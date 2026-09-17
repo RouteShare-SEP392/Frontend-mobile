@@ -10,6 +10,7 @@ import { ApolloProviderWithClerk } from '@/graphql/apollo-provider-with-clerk';
 import { useMutation } from '@apollo/client/react';
 import { SYNC_CURRENT_USER } from '@/graphql/mutations/auth.mutations';
 import { ActivityIndicator, View, Text, TouchableOpacity } from 'react-native';
+import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import * as WebBrowser from 'expo-web-browser';
 
 // Complete any pending auth session from WebBrowser redirect
@@ -100,8 +101,8 @@ export default function RootLayout() {
     return (
       <SafeAreaProvider>
         <View className="flex-1 items-center justify-center bg-white px-6">
-          <View className="w-16 h-16 rounded-2xl bg-emerald-50 items-center justify-center mb-4">
-            <Text className="text-3xl">🚗</Text>
+          <View className="mb-4">
+            <RouteShareLogo size={64} />
           </View>
           <Text className="text-2xl font-bold text-gray-900 text-center">
             RouteShare Mobile

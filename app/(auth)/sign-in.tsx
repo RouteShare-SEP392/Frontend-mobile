@@ -16,6 +16,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Car, Mail, Lock, AlertCircle, ShieldCheck, X } from 'lucide-react-native';
 import { translateClerkError } from '@/lib/clerk-error-translator';
 import { GoogleIcon } from '@/components/icons/google-icon';
+import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 
 // Complete any pending auth session
 WebBrowser.maybeCompleteAuthSession();
@@ -182,8 +183,8 @@ export default function SignInScreen() {
       >
         {/* Brand Header */}
         <View className="items-center mb-8">
-          <View className="w-16 h-16 rounded-2xl bg-emerald-500 items-center justify-center mb-4 shadow-lg shadow-emerald-200">
-            <Car size={36} color="#ffffff" strokeWidth={2.2} />
+          <View className="mb-4 items-center justify-center">
+            <RouteShareLogo size={68} />
           </View>
           <Text className="text-2xl font-bold text-gray-900 tracking-tight">
             RouteShare

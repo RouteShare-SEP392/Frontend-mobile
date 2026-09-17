@@ -15,6 +15,7 @@ import { useMutation } from '@apollo/client/react';
 import { SYNC_CURRENT_USER } from '@/graphql/mutations/auth.mutations';
 import { Car, Mail, Lock, Phone, ShieldCheck, AlertCircle, X, User } from 'lucide-react-native';
 import { translateClerkError } from '@/lib/clerk-error-translator';
+import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 
 export default function SignUpScreen() {
   const router = useRouter();
@@ -136,8 +137,8 @@ export default function SignUpScreen() {
       >
         {/* Header */}
         <View className="items-center mb-8">
-          <View className="w-16 h-16 rounded-2xl bg-emerald-500 items-center justify-center mb-4 shadow-lg shadow-emerald-200">
-            <Car size={36} color="#ffffff" strokeWidth={2.2} />
+          <View className="mb-4 items-center justify-center">
+            <RouteShareLogo size={68} />
           </View>
           <Text className="text-2xl font-bold text-gray-900 tracking-tight">
             {pendingVerification ? 'Xác thực tài khoản' : 'Tạo tài khoản RouteShare'}
