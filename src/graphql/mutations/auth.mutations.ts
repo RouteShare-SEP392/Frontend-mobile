@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client';
 
 export const SYNC_CURRENT_USER = gql`
-  mutation SyncCurrentUser($token: String) {
-    syncCurrentUser(token: $token) {
+  mutation SyncCurrentUser($token: String, $password: String) {
+    syncCurrentUser(token: $token, password: $password) {
       id
       clerkId
       email

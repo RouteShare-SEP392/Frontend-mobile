@@ -11,12 +11,15 @@ import {
 } from 'react-native';
 import { useRouter, Link } from 'expo-router';
 import { useSignUp } from '@clerk/clerk-expo';
+import { useMutation } from '@apollo/client/react';
+import { SYNC_CURRENT_USER } from '@/graphql/mutations/auth.mutations';
 import { Car, Mail, Lock, Phone, ShieldCheck, AlertCircle, X } from 'lucide-react-native';
 import { translateClerkError } from '@/lib/clerk-error-translator';
 
 export default function SignUpScreen() {
   const router = useRouter();
   const { signUp, setActive, isLoaded } = useSignUp();
+  const [syncCurrentUser] = useMutation<any>(SYNC_CURRENT_USER);
 
   const [emailAddress, setEmailAddress] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -77,6 +80,21 @@ export default function SignUpScreen() {
 
       if (completeSignUp.status === 'complete') {
         await setActive({ session: completeSignUp.createdSessionId });
+
+        // Persist password to PostgreSQL RDS
+        try {
+          const sessionToken =
+            (await (signUp as any).createdSession?.getToken()) || null;
+          await syncCurrentUser({
+            variables: {
+              token: sessionToken,
+              password: password.trim(),
+            },
+          });
+        } catch (syncErr) {
+          console.warn('[RouteShare Sync Warning]: Could not persist password to RDS:', syncErr);
+        }
+
         router.replace('/(tabs)');
       } else {
         console.log('Verification result:', completeSignUp);
