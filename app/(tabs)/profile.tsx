@@ -42,7 +42,8 @@ export default function ProfileScreen() {
     'Người dùng RouteShare';
   const email = user?.emailAddresses?.[0]?.emailAddress || 'Chưa cập nhật email';
   const phone = user?.phoneNumbers?.[0]?.phoneNumber || 'Chưa cập nhật số ĐT';
-  const avatarUrl = user?.imageUrl;
+  const hasRealImage = Boolean(user?.hasImage);
+  const avatarUrl = hasRealImage ? user?.imageUrl : null;
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
@@ -56,8 +57,10 @@ export default function ProfileScreen() {
                 className="w-16 h-16 rounded-full bg-gray-200"
               />
             ) : (
-              <View className="w-16 h-16 rounded-full bg-emerald-100 items-center justify-center">
-                <User size={30} color="#10b981" />
+              <View className="w-16 h-16 rounded-full bg-emerald-500 items-center justify-center shadow-sm">
+                <Text className="text-white text-2xl font-bold">
+                  {fullName.trim().charAt(0).toUpperCase()}
+                </Text>
               </View>
             )}
 

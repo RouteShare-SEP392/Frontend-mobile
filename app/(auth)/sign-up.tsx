@@ -13,7 +13,7 @@ import { useRouter } from 'expo-router';
 import { useSignUp } from '@clerk/clerk-expo';
 import { useMutation } from '@apollo/client/react';
 import { SYNC_CURRENT_USER } from '@/graphql/mutations/auth.mutations';
-import { Car, Mail, Lock, Phone, ShieldCheck, AlertCircle, X } from 'lucide-react-native';
+import { Car, Mail, Lock, Phone, ShieldCheck, AlertCircle, X, User } from 'lucide-react-native';
 import { translateClerkError } from '@/lib/clerk-error-translator';
 
 export default function SignUpScreen() {
@@ -21,6 +21,7 @@ export default function SignUpScreen() {
   const { signUp, setActive, isLoaded } = useSignUp();
   const [syncCurrentUser] = useMutation<any>(SYNC_CURRENT_USER);
 
+  const [fullName, setFullName] = useState('');
   const [emailAddress, setEmailAddress] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
@@ -42,10 +43,24 @@ export default function SignUpScreen() {
     setErrorMessage(null);
 
     try {
+      const nameParts = fullName.trim().split(' ').filter(Boolean);
+      const firstName = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : nameParts[0] || '';
+      const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+
       const signUpParams: any = {
         emailAddress: emailAddress.trim(),
         password,
       };
+
+      if (firstName) {
+        signUpParams.firstName = firstName;
+      }
+      if (lastName) {
+        signUpParams.lastName = lastName;
+      }
+      if (fullName.trim()) {
+        signUpParams.unsafeMetadata = { fullName: fullName.trim() };
+      }
 
       if (phoneNumber.trim()) {
         signUpParams.phoneNumber = phoneNumber.trim();
@@ -151,6 +166,24 @@ export default function SignUpScreen() {
 
         {!pendingVerification ? (
           <>
+            {/* Input: Full Name */}
+            <View className="mb-4">
+              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
+                Họ và tên
+              </Text>
+              <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
+                <User size={18} color="#9ca3af" />
+                <TextInput
+                  value={fullName}
+                  onChangeText={setFullName}
+                  placeholder="Nguyễn Văn A"
+                  placeholderTextColor="#9ca3af"
+                  autoCapitalize="words"
+                  className="ml-2.5 flex-1 text-sm text-gray-900"
+                />
+              </View>
+            </View>
+
             {/* Input: Email */}
             <View className="mb-4">
               <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
