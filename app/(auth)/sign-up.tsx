@@ -161,7 +161,7 @@ export default function SignUpScreen() {
                 <TextInput
                   value={emailAddress}
                   onChangeText={setEmailAddress}
-                  placeholder="nhap-email@example.com"
+                  placeholder="routeshare@gmail.com"
                   placeholderTextColor="#9ca3af"
                   autoCapitalize="none"
                   keyboardType="email-address"
@@ -215,8 +215,8 @@ export default function SignUpScreen() {
               onPress={onSignUpPress}
               disabled={loading || !emailAddress || !password}
               className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !emailAddress || !password
-                  ? 'bg-emerald-300 shadow-none'
-                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+                ? 'bg-emerald-300 shadow-none'
+                : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
                 }`}
             >
               {loading ? (
@@ -251,8 +251,8 @@ export default function SignUpScreen() {
               onPress={onVerifyPress}
               disabled={loading || !code}
               className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !code
-                  ? 'bg-emerald-300 shadow-none'
-                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+                ? 'bg-emerald-300 shadow-none'
+                : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
                 }`}
             >
               {loading ? (

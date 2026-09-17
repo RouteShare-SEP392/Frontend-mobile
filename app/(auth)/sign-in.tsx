@@ -235,14 +235,14 @@ export default function SignInScreen() {
             {/* Input: Email or Phone */}
             <View className="mb-4">
               <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
-                Email hoặc Số điện thoại
+                Email
               </Text>
               <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
                 <Mail size={18} color="#9ca3af" />
                 <TextInput
                   value={identifier}
                   onChangeText={setIdentifier}
-                  placeholder="nhap-email@example.com hoặc 0912..."
+                  placeholder="routeshare@gmail.com"
                   placeholderTextColor="#9ca3af"
                   autoCapitalize="none"
                   keyboardType="email-address"
@@ -285,8 +285,8 @@ export default function SignInScreen() {
               onPress={onSignInPress}
               disabled={loading || !identifier || !password}
               className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !identifier || !password
-                  ? 'bg-emerald-300 shadow-none'
-                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+                ? 'bg-emerald-300 shadow-none'
+                : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
                 }`}
             >
               {loading ? (
@@ -334,8 +334,8 @@ export default function SignInScreen() {
               onPress={onVerify2FAPress}
               disabled={loading || !secondFactorCode}
               className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !secondFactorCode
-                  ? 'bg-emerald-300 shadow-none'
-                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+                ? 'bg-emerald-300 shadow-none'
+                : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
                 }`}
             >
               {loading ? (

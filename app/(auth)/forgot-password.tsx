@@ -289,9 +289,8 @@ export default function ForgotPasswordScreen() {
         {/* Step Indicator */}
         <View className="flex-row items-center justify-center mb-6 space-x-2">
           <View
-            className={`w-8 h-8 rounded-full items-center justify-center ${
-              step >= 1 ? 'bg-emerald-500' : 'bg-gray-200'
-            }`}
+            className={`w-8 h-8 rounded-full items-center justify-center ${step >= 1 ? 'bg-emerald-500' : 'bg-gray-200'
+              }`}
           >
             <Text className="text-xs font-bold text-white">1</Text>
           </View>
@@ -299,9 +298,8 @@ export default function ForgotPasswordScreen() {
             className={`h-1 w-10 ${step >= 2 ? 'bg-emerald-500' : 'bg-gray-200'}`}
           />
           <View
-            className={`w-8 h-8 rounded-full items-center justify-center ${
-              step >= 2 ? 'bg-emerald-500' : 'bg-gray-200'
-            }`}
+            className={`w-8 h-8 rounded-full items-center justify-center ${step >= 2 ? 'bg-emerald-500' : 'bg-gray-200'
+              }`}
           >
             <Text className="text-xs font-bold text-white">2</Text>
           </View>
@@ -309,9 +307,8 @@ export default function ForgotPasswordScreen() {
             className={`h-1 w-10 ${step >= 3 ? 'bg-emerald-500' : 'bg-gray-200'}`}
           />
           <View
-            className={`w-8 h-8 rounded-full items-center justify-center ${
-              step === 3 ? 'bg-emerald-500' : 'bg-gray-200'
-            }`}
+            className={`w-8 h-8 rounded-full items-center justify-center ${step === 3 ? 'bg-emerald-500' : 'bg-gray-200'
+              }`}
           >
             <Text className="text-xs font-bold text-white">3</Text>
           </View>
@@ -396,7 +393,7 @@ export default function ForgotPasswordScreen() {
                 <TextInput
                   value={email}
                   onChangeText={setEmail}
-                  placeholder="nhap-email@example.com"
+                  placeholder="routeshare@gmail.com"
                   placeholderTextColor="#9ca3af"
                   autoCapitalize="none"
                   keyboardType="email-address"
@@ -408,11 +405,10 @@ export default function ForgotPasswordScreen() {
             <TouchableOpacity
               onPress={onRequestReset}
               disabled={loading || !email.trim()}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading || !email.trim()
-                  ? 'bg-emerald-300 shadow-none'
-                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
-              }`}
+              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !email.trim()
+                ? 'bg-emerald-300 shadow-none'
+                : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+                }`}
             >
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
@@ -452,11 +448,10 @@ export default function ForgotPasswordScreen() {
             <TouchableOpacity
               onPress={onVerifyOtp}
               disabled={loading || !code.trim()}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading || !code.trim()
-                  ? 'bg-emerald-300 shadow-none'
-                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
-              }`}
+              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !code.trim()
+                ? 'bg-emerald-300 shadow-none'
+                : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+                }`}
             >
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
@@ -527,11 +522,10 @@ export default function ForgotPasswordScreen() {
             <TouchableOpacity
               onPress={onSetNewPassword}
               disabled={loading || !newPassword || !confirmPassword}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading || !newPassword || !confirmPassword
-                  ? 'bg-emerald-300 shadow-none'
-                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
-              }`}
+              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !newPassword || !confirmPassword
+                ? 'bg-emerald-300 shadow-none'
+                : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+                }`}
             >
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
