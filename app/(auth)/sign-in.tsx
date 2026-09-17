@@ -9,12 +9,13 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import { useRouter, Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useSignIn, useOAuth } from '@clerk/clerk-expo';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Car, Mail, Lock, AlertCircle, ShieldCheck, X } from 'lucide-react-native';
 import { translateClerkError } from '@/lib/clerk-error-translator';
+import { GoogleIcon } from '@/components/icons/google-icon';
 
 // Complete any pending auth session
 WebBrowser.maybeCompleteAuthSession();
@@ -215,7 +216,9 @@ export default function SignInScreen() {
               disabled={loading}
               className="flex-row items-center justify-center bg-white border border-gray-300 rounded-xl py-3.5 px-4 mb-5 shadow-sm active:bg-gray-50"
             >
-              <Text className="text-base mr-2.5">🌐</Text>
+              <View className="mr-2.5">
+                <GoogleIcon size={18} />
+              </View>
               <Text className="font-semibold text-gray-800 text-sm">
                 Tiếp tục với Google
               </Text>
@@ -281,11 +284,10 @@ export default function SignInScreen() {
             <TouchableOpacity
               onPress={onSignInPress}
               disabled={loading || !identifier || !password}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading || !identifier || !password
+              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !identifier || !password
                   ? 'bg-emerald-300 shadow-none'
                   : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
-              }`}
+                }`}
             >
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
@@ -331,11 +333,10 @@ export default function SignInScreen() {
             <TouchableOpacity
               onPress={onVerify2FAPress}
               disabled={loading || !secondFactorCode}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading || !secondFactorCode
+              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !secondFactorCode
                   ? 'bg-emerald-300 shadow-none'
                   : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
-              }`}
+                }`}
             >
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />

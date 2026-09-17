@@ -15,6 +15,7 @@ import { useMutation } from '@apollo/client/react';
 import { SYNC_CURRENT_USER } from '@/graphql/mutations/auth.mutations';
 import { Mail, Lock, KeyRound, ShieldCheck, AlertCircle, ArrowLeft, X, CheckCircle2 } from 'lucide-react-native';
 import { translateClerkError } from '@/lib/clerk-error-translator';
+import { GoogleIcon } from '@/components/icons/google-icon';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -373,7 +374,9 @@ export default function ForgotPasswordScreen() {
               disabled={loading}
               className="flex-row items-center justify-center bg-white border border-gray-300 rounded-xl py-3.5 px-4 shadow-sm active:bg-gray-50"
             >
-              <Text className="text-base mr-2.5">🌐</Text>
+              <View className="mr-2.5">
+                <GoogleIcon size={18} />
+              </View>
               <Text className="font-semibold text-gray-800 text-sm">
                 Tiếp tục với Google (Đăng nhập ngay)
               </Text>

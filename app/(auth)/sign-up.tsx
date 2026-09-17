@@ -9,7 +9,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import { useRouter, Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useSignUp } from '@clerk/clerk-expo';
 import { useMutation } from '@apollo/client/react';
 import { SYNC_CURRENT_USER } from '@/graphql/mutations/auth.mutations';
@@ -206,7 +206,7 @@ export default function SignUpScreen() {
                 />
               </View>
               <Text className="text-[11px] text-gray-400 mt-1.5 ml-1">
-                Chỉ cần tối thiểu 8 ký tự bất kỳ (không bắt buộc chữ hoa, thường hay ký tự đặc biệt).
+                Tối thiểu 8 ký tự bất kỳ (Hạn chế đặt mật khẩu đơn giản).
               </Text>
             </View>
 
@@ -214,11 +214,10 @@ export default function SignUpScreen() {
             <TouchableOpacity
               onPress={onSignUpPress}
               disabled={loading || !emailAddress || !password}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading || !emailAddress || !password
+              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !emailAddress || !password
                   ? 'bg-emerald-300 shadow-none'
                   : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
-              }`}
+                }`}
             >
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
@@ -251,11 +250,10 @@ export default function SignUpScreen() {
             <TouchableOpacity
               onPress={onVerifyPress}
               disabled={loading || !code}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading || !code
+              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !code
                   ? 'bg-emerald-300 shadow-none'
                   : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
-              }`}
+                }`}
             >
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
