@@ -1,16 +1,9 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  Image,
-} from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUser, useClerk } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import {
-  User,
   ShieldCheck,
   Car,
   Sliders,
@@ -52,10 +45,7 @@ export default function ProfileScreen() {
         <View className="bg-white px-6 pt-6 pb-6 border-b border-gray-100">
           <View className="flex-row items-center">
             {avatarUrl ? (
-              <Image
-                source={{ uri: avatarUrl }}
-                className="w-16 h-16 rounded-full bg-gray-200"
-              />
+              <Image source={{ uri: avatarUrl }} className="w-16 h-16 rounded-full bg-gray-200" />
             ) : (
               <View className="w-16 h-16 rounded-full bg-emerald-500 items-center justify-center shadow-sm">
                 <Text className="text-white text-2xl font-bold">
@@ -114,9 +104,7 @@ export default function ProfileScreen() {
                 <Sliders size={18} color="#10b981" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-semibold text-gray-800">
-                  Sở thích đi xe
-                </Text>
+                <Text className="text-sm font-semibold text-gray-800">Sở thích đi xe</Text>
                 <Text className="text-[11px] text-gray-400">
                   Trò chuyện, âm nhạc, hút thuốc, thú cưng
                 </Text>
@@ -130,12 +118,8 @@ export default function ProfileScreen() {
                 <Car size={18} color="#3b82f6" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-semibold text-gray-800">
-                  Phương tiện của tôi
-                </Text>
-                <Text className="text-[11px] text-gray-400">
-                  Quản lý ôtô 4 chỗ, 7 chỗ, xe máy
-                </Text>
+                <Text className="text-sm font-semibold text-gray-800">Phương tiện của tôi</Text>
+                <Text className="text-[11px] text-gray-400">Quản lý ôtô 4 chỗ, 7 chỗ, xe máy</Text>
               </View>
               <ChevronRight size={18} color="#9ca3af" />
             </TouchableOpacity>
@@ -149,9 +133,7 @@ export default function ProfileScreen() {
                 <Text className="text-sm font-semibold text-gray-800">
                   Xác thực tài khoản & Giấy tờ
                 </Text>
-                <Text className="text-[11px] text-gray-400">
-                  CCCD, Bằng lái xe, Cà-vẹt xe
-                </Text>
+                <Text className="text-[11px] text-gray-400">CCCD, Bằng lái xe, Cà-vẹt xe</Text>
               </View>
               <ChevronRight size={18} color="#9ca3af" />
             </TouchableOpacity>
@@ -165,9 +147,7 @@ export default function ProfileScreen() {
             className="flex-row items-center justify-center bg-red-50 border border-red-200 py-3.5 rounded-xl active:bg-red-100"
           >
             <LogOut size={18} color="#ef4444" />
-            <Text className="text-red-600 font-bold text-sm ml-2">
-              Đăng xuất tài khoản
-            </Text>
+            <Text className="text-red-600 font-bold text-sm ml-2">Đăng xuất tài khoản</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

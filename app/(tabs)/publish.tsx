@@ -1,16 +1,14 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { PlusCircle, MapPin, Calendar, Clock, DollarSign, Shield } from 'lucide-react-native';
+import { MapPin, Shield } from 'lucide-react-native';
 
 export default function PublishScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <ScrollView className="flex-1 px-6 pt-6">
         <View className="mb-6">
-          <Text className="text-2xl font-bold text-gray-900">
-            Đăng chuyến đi
-          </Text>
+          <Text className="text-2xl font-bold text-gray-900">Đăng chuyến đi</Text>
           <Text className="text-xs text-gray-500 mt-1">
             Dành cho tài xế có lộ trình đi sẵn và còn chỗ trống
           </Text>
@@ -20,11 +18,10 @@ export default function PublishScreen() {
         <View className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-6 flex-row items-center">
           <Shield size={24} color="#10b981" />
           <View className="ml-3 flex-1">
-            <Text className="text-xs font-bold text-emerald-800">
-              Chia sẻ chi phí hợp pháp
-            </Text>
+            <Text className="text-xs font-bold text-emerald-800">Chia sẻ chi phí hợp pháp</Text>
             <Text className="text-[11px] text-emerald-700 mt-0.5">
-              RouteShare chỉ tính chi phí san sẻ thực tế (xăng, phí cầu đường), không phải dịch vụ vận tải taxi thương mại.
+              RouteShare chỉ tính chi phí san sẻ thực tế (xăng, phí cầu đường), không phải dịch vụ
+              vận tải taxi thương mại.
             </Text>
           </View>
         </View>

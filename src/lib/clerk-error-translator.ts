@@ -3,7 +3,7 @@
  */
 export function translateClerkError(
   err: any,
-  fallbackMessage: string = 'Đã có lỗi xảy ra. Vui lòng thử lại.'
+  fallbackMessage: string = 'Đã có lỗi xảy ra. Vui lòng thử lại.',
 ): string {
   if (!err) return fallbackMessage;
 

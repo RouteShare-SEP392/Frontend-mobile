@@ -16,7 +16,14 @@ export function RouteShareLogo({ size = 44, variant = 'badge' }: RouteShareLogoP
     return (
       <Svg width={size} height={size} viewBox="8 8 28 27" fill="none">
         <Defs>
-          <LinearGradient id="rsLogoGlyphGrad" x1="8" y1="8" x2="36" y2="35" gradientUnits="userSpaceOnUse">
+          <LinearGradient
+            id="rsLogoGlyphGrad"
+            x1="8"
+            y1="8"
+            x2="36"
+            y2="35"
+            gradientUnits="userSpaceOnUse"
+          >
             <Stop offset="0%" stopColor="#10b981" />
             <Stop offset="100%" stopColor="#047857" />
           </LinearGradient>
@@ -45,7 +52,14 @@ export function RouteShareLogo({ size = 44, variant = 'badge' }: RouteShareLogoP
   return (
     <Svg width={size} height={size} viewBox="0 0 44 44" fill="none">
       <Defs>
-        <LinearGradient id="rsLogoBadgeGrad" x1="2" y1="1" x2="42" y2="41" gradientUnits="userSpaceOnUse">
+        <LinearGradient
+          id="rsLogoBadgeGrad"
+          x1="2"
+          y1="1"
+          x2="42"
+          y2="41"
+          gradientUnits="userSpaceOnUse"
+        >
           <Stop offset="0%" stopColor="#10b981" />
           <Stop offset="100%" stopColor="#059669" />
         </LinearGradient>

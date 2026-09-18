@@ -6,9 +6,7 @@ import { ENV } from '@/config/env';
  * Creates an Apollo Client instance configured to attach Clerk session tokens
  * automatically to the GraphQL Authorization header.
  */
-export const createApolloClient = (
-  getToken: () => Promise<string | null>,
-) => {
+export const createApolloClient = (getToken: () => Promise<string | null>) => {
   const httpLink = createHttpLink({
     uri: ENV.GRAPHQL_ENDPOINT,
   });
