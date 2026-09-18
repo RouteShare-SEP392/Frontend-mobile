@@ -132,6 +132,25 @@ export default function TabLayout() {
           tabBarAccessibilityLabel: 'Tài khoản',
         }}
       />
+      {/* ── Sub-screens in search flow that retain the bottom tab navigation ── */}
+      <Tabs.Screen
+        name="trip-search-results"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="trip-detail"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="booking-status"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }

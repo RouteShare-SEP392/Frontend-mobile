@@ -38,7 +38,7 @@ function NavigationGuard() {
     }
   }, [isLoaded, isSignedIn, segments, router]);
 
-  // Synchronize authenticated user with RouteShare PostgreSQL database
+  // Synchronize authenticated user with RouteShare PostgreSQL database (run once on sign-in)
   useEffect(() => {
     if (isLoaded && isSignedIn) {
       let isMounted = true;
@@ -67,7 +67,7 @@ function NavigationGuard() {
         isMounted = false;
       };
     }
-  }, [isLoaded, isSignedIn, getToken, syncCurrentUser]);
+  }, [isLoaded, isSignedIn, syncCurrentUser, getToken]);
 
   if (!isLoaded) {
     return (
@@ -82,6 +82,7 @@ function NavigationGuard() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="profile-detail" options={{ headerShown: false }} />
       <Stack.Screen name="+not-found" options={{ title: 'Không tìm thấy' }} />
     </Stack>
   );

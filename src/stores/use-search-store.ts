@@ -13,8 +13,8 @@ export interface TripSearchState {
 }
 
 export const useTripSearchStore = create<TripSearchState>((set) => ({
-  origin: '',
-  destination: '',
+  origin: 'FPT University HCMC',
+  destination: 'Chợ Bến Thành, Q.1',
   departureDate: new Date().toISOString().split('T')[0],
   seatsNeeded: 1,
   setOrigin: (origin) => set({ origin }),
@@ -23,8 +23,8 @@ export const useTripSearchStore = create<TripSearchState>((set) => ({
   setSeatsNeeded: (seatsNeeded) => set({ seatsNeeded }),
   reset: () =>
     set({
-      origin: '',
-      destination: '',
+      origin: 'FPT University HCMC',
+      destination: 'Chợ Bến Thành, Q.1',
       departureDate: new Date().toISOString().split('T')[0],
       seatsNeeded: 1,
     }),

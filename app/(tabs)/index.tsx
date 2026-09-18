@@ -1,142 +1,87 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useUser } from '@clerk/clerk-expo';
-import { useTripSearchStore } from '@/stores/use-search-store';
-import { MapPin, Calendar, Users, Search, ShieldCheck, Leaf, PiggyBank } from 'lucide-react-native';
+import { useHomeScreen } from '@/hooks/use-home-screen';
+import { Wallet, ChevronRight, CalendarDays } from 'lucide-react-native';
+import { TripSearchCard } from '@/components/home/trip-search-card';
 
 export default function HomeScreen() {
-  const { user } = useUser();
-  const { origin, destination, departureDate, seatsNeeded, setOrigin, setDestination } =
-    useTripSearchStore();
-
-  const onSearchPress = () => {
-    console.log('Searching trips with:', {
-      origin,
-      destination,
-      departureDate,
-      seatsNeeded,
-    });
-  };
+  const { avatarUrl, displayName, initials, greeting } = useHomeScreen();
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
-      <ScrollView className="flex-1">
-        {/* Hero Header */}
-        <View className="bg-emerald-500 px-6 pt-8 pb-14 rounded-b-3xl shadow-sm">
-          <Text className="text-white text-sm font-medium opacity-90">
-            Xin chào,{' '}
-            {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split('@')[0] || 'bạn'}! 👋
-          </Text>
-          <Text className="text-white text-2xl font-bold mt-1">Hôm nay bạn muốn đi đâu?</Text>
-          <Text className="text-emerald-100 text-xs mt-1">
-            Tìm chuyến đi cùng lộ trình, chia sẻ chi phí minh bạch
-          </Text>
+    <SafeAreaView className="flex-1 bg-emerald-500" edges={['top']}>
+      <ScrollView className="flex-1 bg-gray-50" showsVerticalScrollIndicator={false}>
+        {/* ── 1. Header ── */}
+        <View className="bg-emerald-500 px-5 pt-4 pb-6">
+          <View className="flex-row items-center">
+            {avatarUrl ? (
+              <Image
+                source={{ uri: avatarUrl }}
+                className="w-12 h-12 rounded-full border-2 border-emerald-300/40 mr-3 bg-emerald-600"
+              />
+            ) : (
+              <View className="w-12 h-12 rounded-full bg-emerald-600 border-2 border-emerald-300/40 items-center justify-center mr-3">
+                <Text className="text-white font-bold text-base">{initials}</Text>
+              </View>
+            )}
+            <View className="flex-1">
+              <Text className="text-emerald-100 text-xs">{greeting}</Text>
+              <Text className="text-white text-xl font-bold mt-0.5">{displayName}</Text>
+              <View className="flex-row items-center mt-0.5">
+                <View className="w-2 h-2 rounded-full bg-emerald-200 mr-1.5" />
+                <Text className="text-emerald-100 text-xs">TP. Hồ Chí Minh</Text>
+              </View>
+            </View>
+          </View>
         </View>
 
-        {/* Search Card (Floating) */}
-        <View className="mx-6 -mt-8 bg-white rounded-2xl p-5 shadow-lg shadow-gray-200 border border-gray-100">
-          {/* Origin Input */}
-          <View className="flex-row items-center border-b border-gray-100 pb-3 mb-3">
-            <View className="w-8 h-8 rounded-full bg-emerald-50 items-center justify-center mr-3">
-              <MapPin size={18} color="#10b981" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-[10px] uppercase font-bold text-gray-400">Điểm xuất phát</Text>
-              <TextInput
-                value={origin}
-                onChangeText={setOrigin}
-                placeholder="Nhập điểm đi (VD: Quận 1, TP.HCM)"
-                placeholderTextColor="#9ca3af"
-                className="text-sm font-semibold text-gray-800 mt-0.5"
-              />
-            </View>
+        {/* ── 2. Wallet Card ── */}
+        <View className="mx-5 mt-4 bg-white rounded-2xl px-4 py-3.5 flex-row items-center border border-gray-100 shadow-sm">
+          <View className="w-10 h-10 rounded-xl bg-emerald-50 items-center justify-center mr-3">
+            <Wallet size={20} color="#10b981" />
           </View>
-
-          {/* Destination Input */}
-          <View className="flex-row items-center border-b border-gray-100 pb-3 mb-3">
-            <View className="w-8 h-8 rounded-full bg-red-50 items-center justify-center mr-3">
-              <MapPin size={18} color="#ef4444" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-[10px] uppercase font-bold text-gray-400">Điểm đến</Text>
-              <TextInput
-                value={destination}
-                onChangeText={setDestination}
-                placeholder="Nhập điểm đến (VD: Vũng Tàu, Đồng Nai)"
-                placeholderTextColor="#9ca3af"
-                className="text-sm font-semibold text-gray-800 mt-0.5"
-              />
-            </View>
+          <View className="flex-1">
+            <Text className="text-[11px] text-gray-400">Số dư ví RouteShare</Text>
+            <Text className="text-base font-bold text-emerald-600">450.000 đ</Text>
           </View>
-
-          {/* Date & Seats Row */}
-          <View className="flex-row items-center justify-between border-b border-gray-100 pb-3 mb-4">
-            <View className="flex-row items-center flex-1 mr-2">
-              <Calendar size={18} color="#6b7280" className="mr-2.5" />
-              <View>
-                <Text className="text-[10px] uppercase font-bold text-gray-400">Ngày đi</Text>
-                <Text className="text-xs font-semibold text-gray-700 mt-0.5">{departureDate}</Text>
-              </View>
-            </View>
-
-            <View className="flex-row items-center flex-1 ml-2">
-              <Users size={18} color="#6b7280" className="mr-2.5" />
-              <View>
-                <Text className="text-[10px] uppercase font-bold text-gray-400">Số người</Text>
-                <Text className="text-xs font-semibold text-gray-700 mt-0.5">
-                  {seatsNeeded} người
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Search Button */}
-          <TouchableOpacity
-            onPress={onSearchPress}
-            className="bg-emerald-500 py-3.5 rounded-xl flex-row items-center justify-center active:bg-emerald-600 shadow-sm shadow-emerald-200"
-          >
-            <Search size={18} color="#ffffff" strokeWidth={2.5} />
-            <Text className="text-white font-bold text-sm ml-2">Tìm kiếm chuyến đi</Text>
+          <TouchableOpacity className="flex-row items-center">
+            <Text className="text-emerald-500 font-bold text-sm mr-0.5">Nạp ví</Text>
+            <ChevronRight size={16} color="#10b981" />
           </TouchableOpacity>
         </View>
 
-        {/* Value Propositions */}
-        <View className="px-6 mt-8 mb-10">
-          <Text className="text-base font-bold text-gray-900 mb-4">Tại sao chọn RouteShare?</Text>
+        {/* ── 3. Fixed Routes Card ── */}
+        <View className="mx-5 mt-3 bg-white rounded-2xl px-4 py-3.5 border border-gray-100 shadow-sm">
+          <View className="flex-row items-center justify-between mb-3">
+            <View className="flex-row items-center">
+              <CalendarDays size={16} color="#374151" />
+              <Text className="text-sm font-bold text-gray-800 ml-2">Lịch trình cố định</Text>
+            </View>
+            <TouchableOpacity className="flex-row items-center">
+              <Text className="text-emerald-500 font-semibold text-xs mr-0.5">Quản lý lịch</Text>
+              <ChevronRight size={14} color="#10b981" />
+            </TouchableOpacity>
+          </View>
 
-          <View className="flex-row justify-between">
-            <View className="flex-1 bg-white p-4 rounded-xl border border-gray-100 mr-2 items-center">
-              <View className="w-10 h-10 rounded-full bg-emerald-50 items-center justify-center mb-2">
-                <PiggyBank size={20} color="#10b981" />
-              </View>
-              <Text className="text-xs font-bold text-gray-800 text-center">Tiết kiệm chi phí</Text>
-              <Text className="text-[10px] text-gray-400 text-center mt-1">
-                San sẻ tiền xăng & phí cầu đường
+          <View className="flex-row">
+            <View className="flex-1 bg-gray-50 rounded-xl p-3 mr-2">
+              <Text className="text-xs font-bold text-gray-800 mb-1" numberOfLines={1}>
+                Sáng đi học / đi làm
               </Text>
+              <Text className="text-[11px] text-gray-400">07:00 · T2, T3, T4, T5, T6</Text>
             </View>
 
-            <View className="flex-1 bg-white p-4 rounded-xl border border-gray-100 mx-1 items-center">
-              <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mb-2">
-                <ShieldCheck size={20} color="#3b82f6" />
-              </View>
-              <Text className="text-xs font-bold text-gray-800 text-center">An tâm & Tin cậy</Text>
-              <Text className="text-[10px] text-gray-400 text-center mt-1">
-                Xác thực CCCD & Bằng lái minh bạch
+            <View className="flex-1 bg-gray-50 rounded-xl p-3 ml-2">
+              <Text className="text-xs font-bold text-gray-800 mb-1" numberOfLines={1}>
+                Chiều về nhà
               </Text>
-            </View>
-
-            <View className="flex-1 bg-white p-4 rounded-xl border border-gray-100 ml-2 items-center">
-              <View className="w-10 h-10 rounded-full bg-green-50 items-center justify-center mb-2">
-                <Leaf size={20} color="#16a34a" />
-              </View>
-              <Text className="text-xs font-bold text-gray-800 text-center">Bảo vệ môi trường</Text>
-              <Text className="text-[10px] text-gray-400 text-center mt-1">
-                Giảm khí thải carbon & kẹt xe
-              </Text>
+              <Text className="text-[11px] text-gray-400">17:30 · T2, T3</Text>
             </View>
           </View>
         </View>
+
+        {/* ── 4. Integrated Trip Search Card (Matches Image Mockup) ── */}
+        <TripSearchCard />
       </ScrollView>
     </SafeAreaView>
   );
