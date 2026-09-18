@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+ios/
+android/
+package-lock.json
+
+# Long-form docs, not code — don't auto-reformat prose
+*.md
+!README.md

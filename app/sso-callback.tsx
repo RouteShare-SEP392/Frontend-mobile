@@ -1,4 +1,4 @@
-﻿import React, { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { View, ActivityIndicator, Text } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -13,9 +13,7 @@ export default function SSOCallback() {
   return (
     <View className="flex-1 items-center justify-center bg-white">
       <ActivityIndicator size="large" color="#10b981" />
-      <Text className="text-xs text-gray-400 mt-3 font-medium">
-        Đang hoàn tất đăng nhập...
-      </Text>
+      <Text className="text-xs text-gray-400 mt-3 font-medium">Đang hoàn tất đăng nhập...</Text>
     </View>
   );
 }

@@ -38,9 +38,7 @@ export default function VerifyOtpScreen() {
         setErrorMessage('Xác thực chưa hoàn tất. Vui lòng thử lại.');
       }
     } catch (err: any) {
-      setErrorMessage(
-        translateClerkError(err, 'Mã xác thực không đúng hoặc đã hết hạn.')
-      );
+      setErrorMessage(translateClerkError(err, 'Mã xác thực không đúng hoặc đã hết hạn.'));
     } finally {
       setLoading(false);
     }
@@ -55,9 +53,7 @@ export default function VerifyOtpScreen() {
         <View className="w-16 h-16 rounded-2xl bg-emerald-100 items-center justify-center mb-4">
           <ShieldCheck size={36} color="#10b981" />
         </View>
-        <Text className="text-2xl font-bold text-gray-900">
-          Nhập mã xác thực
-        </Text>
+        <Text className="text-2xl font-bold text-gray-900">Nhập mã xác thực</Text>
         <Text className="text-sm text-gray-500 mt-2 text-center">
           Vui lòng nhập mã OTP đã được gửi đến số điện thoại hoặc email của bạn.
         </Text>
@@ -67,9 +63,7 @@ export default function VerifyOtpScreen() {
         <View className="flex-row items-center justify-between bg-red-50 border border-red-200 rounded-xl p-3.5 mb-4">
           <View className="flex-row items-center flex-1 mr-2">
             <AlertCircle size={18} color="#ef4444" />
-            <Text className="ml-2 text-xs text-red-600 flex-1 leading-4">
-              {errorMessage}
-            </Text>
+            <Text className="ml-2 text-xs text-red-600 flex-1 leading-4">{errorMessage}</Text>
           </View>
           <TouchableOpacity onPress={() => setErrorMessage(null)} hitSlop={8}>
             <X size={16} color="#ef4444" />

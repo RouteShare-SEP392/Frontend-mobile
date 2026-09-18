@@ -1,10 +1,20 @@
 import { useCallback, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import { useSignIn as useClerkSignIn } from '@clerk/clerk-expo';
 import { useMutation } from '@apollo/client/react';
 import { SYNC_CURRENT_USER } from '@/graphql/mutations/auth.mutations';
 import { translateClerkError } from '@/lib/clerk-error-translator';
 import { useGoogleOAuth } from '@/hooks/use-google-oauth';
+import {
+  forgotPasswordEmailSchema,
+  forgotPasswordOtpSchema,
+  forgotPasswordNewPasswordSchema,
+  type ForgotPasswordEmailFormValues,
+  type ForgotPasswordOtpFormValues,
+  type ForgotPasswordNewPasswordFormValues,
+} from '@/lib/validation/auth.schemas';
 
 /**
  * Owns the 3-step reset-password flow (request OTP -> verify OTP -> set new
@@ -18,24 +28,32 @@ export function useForgotPassword() {
 
   // 3-Step Flow: 1 = Email, 2 = Verify OTP, 3 = New Password
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  // Kept outside the form so step 2/3 can still read/display it (e.g. resend OTP, header text).
+  const [submittedEmail, setSubmittedEmail] = useState('');
+  const [submittedCode, setSubmittedCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isGoogleAccount, setIsGoogleAccount] = useState(false);
 
-  // Step 1: Request Password Reset OTP
-  const onRequestReset = useCallback(async () => {
-    if (!isLoaded || !signIn) return;
+  const emailForm = useForm<ForgotPasswordEmailFormValues>({
+    resolver: zodResolver(forgotPasswordEmailSchema),
+    defaultValues: { email: '' },
+  });
 
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
-      setErrorMessage('Vui lòng nhập địa chỉ email của bạn.');
-      return;
-    }
+  const otpForm = useForm<ForgotPasswordOtpFormValues>({
+    resolver: zodResolver(forgotPasswordOtpSchema),
+    defaultValues: { code: '' },
+  });
+
+  const newPasswordForm = useForm<ForgotPasswordNewPasswordFormValues>({
+    resolver: zodResolver(forgotPasswordNewPasswordSchema),
+    defaultValues: { newPassword: '', confirmPassword: '' },
+  });
+
+  // Step 1: Request Password Reset OTP
+  const onRequestReset = emailForm.handleSubmit(async ({ email }) => {
+    if (!isLoaded || !signIn) return;
 
     setLoading(true);
     setErrorMessage(null);
@@ -45,9 +63,10 @@ export function useForgotPassword() {
     try {
       await signIn.create({
         strategy: 'reset_password_email_code',
-        identifier: trimmedEmail,
+        identifier: email,
       });
-      setSuccessMessage(`Mã xác thực đã được gửi tới ${trimmedEmail}.`);
+      setSubmittedEmail(email);
+      setSuccessMessage(`Mã xác thực đã được gửi tới ${email}.`);
       setStep(2);
     } catch (err: any) {
       console.error('Password reset request error:', err);
@@ -63,27 +82,24 @@ export function useForgotPassword() {
       ) {
         setIsGoogleAccount(true);
         setErrorMessage(
-          'Email này được đăng ký trực tiếp bằng tài khoản Google. Bạn có thể bấm nút "Tiếp tục với Google" bên dưới để đăng nhập ngay mà không cần mật khẩu.'
+          'Email này được đăng ký trực tiếp bằng tài khoản Google. Bạn có thể bấm nút "Tiếp tục với Google" bên dưới để đăng nhập ngay mà không cần mật khẩu.',
         );
       } else {
         setErrorMessage(
-          translateClerkError(err, 'Không thể gửi mã xác thực. Vui lòng kiểm tra lại địa chỉ email.')
+          translateClerkError(
+            err,
+            'Không thể gửi mã xác thực. Vui lòng kiểm tra lại địa chỉ email.',
+          ),
         );
       }
     } finally {
       setLoading(false);
     }
-  }, [isLoaded, signIn, email]);
+  });
 
   // Step 2: Verify OTP Code before showing Password input
-  const onVerifyOtp = useCallback(async () => {
+  const onVerifyOtp = otpForm.handleSubmit(async ({ code }) => {
     if (!isLoaded || !signIn) return;
-
-    const trimmedCode = code.trim();
-    if (!trimmedCode) {
-      setErrorMessage('Vui lòng nhập mã xác thực OTP.');
-      return;
-    }
 
     setLoading(true);
     setErrorMessage(null);
@@ -93,15 +109,13 @@ export function useForgotPassword() {
       // Attempt verification of OTP code
       const result = await signIn.attemptFirstFactor({
         strategy: 'reset_password_email_code',
-        code: trimmedCode,
+        code,
       });
 
       console.log('Clerk OTP attempt result status:', result.status);
 
-      if (
-        result.status === 'needs_new_password' ||
-        result.status === 'needs_first_factor'
-      ) {
+      if (result.status === 'needs_new_password' || result.status === 'needs_first_factor') {
+        setSubmittedCode(code);
         setSuccessMessage('Mã xác thực chính xác! Vui lòng thiết lập mật khẩu mới.');
         setStep(3);
       } else if (result.status === 'complete') {
@@ -110,6 +124,7 @@ export function useForgotPassword() {
         router.replace('/(tabs)');
       } else {
         // Advance to step 3 to input password
+        setSubmittedCode(code);
         setStep(3);
       }
     } catch (err: any) {
@@ -124,34 +139,25 @@ export function useForgotPassword() {
         errCode === 'param_missing' ||
         rawMsg.includes('password')
       ) {
+        setSubmittedCode(code);
         setSuccessMessage('Mã xác thực hợp lệ! Hãy nhập mật khẩu mới.');
         setStep(3);
       } else {
         setErrorMessage(
           translateClerkError(
             err,
-            'Mã xác thực không chính xác hoặc đã hết hạn. Vui lòng kiểm tra lại.'
-          )
+            'Mã xác thực không chính xác hoặc đã hết hạn. Vui lòng kiểm tra lại.',
+          ),
         );
       }
     } finally {
       setLoading(false);
     }
-  }, [isLoaded, signIn, code, setActive, router]);
+  });
 
   // Step 3: Set New Password & Sync with PostgreSQL RDS
-  const onSetNewPassword = useCallback(async () => {
+  const onSetNewPassword = newPasswordForm.handleSubmit(async ({ newPassword }) => {
     if (!isLoaded || !signIn) return;
-
-    if (newPassword.length < 8) {
-      setErrorMessage('Mật khẩu mới phải có ít nhất 8 ký tự.');
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setErrorMessage('Mật khẩu xác nhận không khớp với mật khẩu mới.');
-      return;
-    }
 
     setLoading(true);
     setErrorMessage(null);
@@ -170,14 +176,14 @@ export function useForgotPassword() {
           console.warn('resetPassword method failed, trying attemptFirstFactor fallback:', e);
           result = await signIn.attemptFirstFactor({
             strategy: 'reset_password_email_code',
-            code: code.trim(),
+            code: submittedCode,
             password: newPassword,
           });
         }
       } else {
         result = await signIn.attemptFirstFactor({
           strategy: 'reset_password_email_code',
-          code: code.trim(),
+          code: submittedCode,
           password: newPassword,
         });
       }
@@ -188,8 +194,7 @@ export function useForgotPassword() {
 
         // Zero-Trust: Hash and synchronize new password to PostgreSQL RDS
         try {
-          const sessionToken =
-            (await (signIn as any).createdSession?.getToken()) || null;
+          const sessionToken = (await (signIn as any).createdSession?.getToken()) || null;
           console.log('[RouteShare] Syncing updated password to PostgreSQL RDS...');
           await syncCurrentUser({
             variables: {
@@ -208,13 +213,11 @@ export function useForgotPassword() {
       }
     } catch (err: any) {
       console.error('Password reset submit error:', err);
-      setErrorMessage(
-        translateClerkError(err, 'Đặt lại mật khẩu thất bại. Vui lòng thử lại.')
-      );
+      setErrorMessage(translateClerkError(err, 'Đặt lại mật khẩu thất bại. Vui lòng thử lại.'));
     } finally {
       setLoading(false);
     }
-  }, [isLoaded, signIn, code, newPassword, confirmPassword, setActive, syncCurrentUser, router]);
+  });
 
   // 1-Tap Google Sign-in fallback for Google OAuth accounts
   const onGoogleSignInPress = useCallback(async () => {
@@ -229,7 +232,7 @@ export function useForgotPassword() {
     } catch (err: any) {
       console.error('Google OAuth error:', err);
       setErrorMessage(
-        translateClerkError(err, 'Đăng nhập bằng Google thất bại. Vui lòng thử lại.')
+        translateClerkError(err, 'Đăng nhập bằng Google thất bại. Vui lòng thử lại.'),
       );
     } finally {
       setLoading(false);
@@ -239,14 +242,14 @@ export function useForgotPassword() {
   return {
     step,
     setStep,
-    email,
-    setEmail,
-    code,
-    setCode,
-    newPassword,
-    setNewPassword,
-    confirmPassword,
-    setConfirmPassword,
+    emailControl: emailForm.control,
+    emailErrors: emailForm.formState.errors,
+    submittedEmail,
+    otpControl: otpForm.control,
+    otpErrors: otpForm.formState.errors,
+    onResendOtp: onRequestReset,
+    newPasswordControl: newPasswordForm.control,
+    newPasswordErrors: newPasswordForm.formState.errors,
     loading,
     errorMessage,
     setErrorMessage,

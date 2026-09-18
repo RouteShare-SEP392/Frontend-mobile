@@ -9,6 +9,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
+import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 import { Mail, Lock, AlertCircle, ShieldCheck, X } from 'lucide-react-native';
 import { GoogleIcon } from '@/components/icons/google-icon';
@@ -20,14 +21,12 @@ export default function SignInScreen() {
   useWarmUpBrowser();
   const router = useRouter();
   const {
-    identifier,
-    setIdentifier,
-    password,
-    setPassword,
+    control,
+    formErrors,
+    secondFactorControl,
+    secondFactorErrors,
     pending2FA,
     setPending2FA,
-    secondFactorCode,
-    setSecondFactorCode,
     loading,
     errorMessage,
     setErrorMessage,
@@ -51,9 +50,7 @@ export default function SignInScreen() {
           <View className="mb-4 items-center justify-center">
             <RouteShareLogo size={68} />
           </View>
-          <Text className="text-2xl font-bold text-gray-900 tracking-tight">
-            RouteShare
-          </Text>
+          <Text className="text-2xl font-bold text-gray-900 tracking-tight">RouteShare</Text>
           <Text className="text-sm text-gray-500 mt-1 text-center">
             Chia sẻ chuyến đi • San sẻ chi phí • Gắn kết cộng đồng
           </Text>
@@ -64,9 +61,7 @@ export default function SignInScreen() {
           <View className="flex-row items-center justify-between bg-red-50 border border-red-200 rounded-xl p-3.5 mb-4">
             <View className="flex-row items-center flex-1 mr-2">
               <AlertCircle size={18} color="#ef4444" />
-              <Text className="ml-2 text-xs text-red-600 flex-1 leading-4">
-                {errorMessage}
-              </Text>
+              <Text className="ml-2 text-xs text-red-600 flex-1 leading-4">{errorMessage}</Text>
             </View>
             <TouchableOpacity onPress={() => setErrorMessage(null)} hitSlop={8}>
               <X size={16} color="#ef4444" />
@@ -85,9 +80,7 @@ export default function SignInScreen() {
               <View className="mr-2.5">
                 <GoogleIcon size={18} />
               </View>
-              <Text className="font-semibold text-gray-800 text-sm">
-                Tiếp tục với Google
-              </Text>
+              <Text className="font-semibold text-gray-800 text-sm">Tiếp tục với Google</Text>
             </TouchableOpacity>
 
             <View className="flex-row items-center my-4">
@@ -100,60 +93,74 @@ export default function SignInScreen() {
 
             {/* Input: Email or Phone */}
             <View className="mb-4">
-              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
-                Email
-              </Text>
+              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">Email</Text>
               <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
                 <Mail size={18} color="#9ca3af" />
-                <TextInput
-                  value={identifier}
-                  onChangeText={setIdentifier}
-                  placeholder="routeshare@gmail.com"
-                  placeholderTextColor="#9ca3af"
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  className="ml-2.5 flex-1 text-sm text-gray-900"
+                <Controller
+                  control={control}
+                  name="identifier"
+                  render={({ field: { value, onChange } }) => (
+                    <TextInput
+                      value={value}
+                      onChangeText={onChange}
+                      placeholder="routeshare@gmail.com"
+                      placeholderTextColor="#9ca3af"
+                      autoCapitalize="none"
+                      keyboardType="email-address"
+                      className="ml-2.5 flex-1 text-sm text-gray-900"
+                    />
+                  )}
                 />
               </View>
+              {formErrors.identifier && (
+                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                  {formErrors.identifier.message}
+                </Text>
+              )}
             </View>
 
             {/* Input: Password */}
             <View className="mb-6">
               <View className="flex-row justify-between items-center mb-1.5 ml-1">
-                <Text className="text-xs font-semibold text-gray-700">
-                  Mật khẩu
-                </Text>
+                <Text className="text-xs font-semibold text-gray-700">Mật khẩu</Text>
                 <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')}>
-                  <Text className="text-xs font-semibold text-emerald-600">
-                    Quên mật khẩu?
-                  </Text>
+                  <Text className="text-xs font-semibold text-emerald-600">Quên mật khẩu?</Text>
                 </TouchableOpacity>
               </View>
               <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
                 <Lock size={18} color="#9ca3af" />
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="Nhập mật khẩu"
-                  placeholderTextColor="#9ca3af"
-                  secureTextEntry
-                  autoCapitalize="none"
-                  className="ml-2.5 flex-1 text-sm text-gray-900"
+                <Controller
+                  control={control}
+                  name="password"
+                  render={({ field: { value, onChange } }) => (
+                    <TextInput
+                      value={value}
+                      onChangeText={onChange}
+                      placeholder="Nhập mật khẩu"
+                      placeholderTextColor="#9ca3af"
+                      secureTextEntry
+                      autoCapitalize="none"
+                      className="ml-2.5 flex-1 text-sm text-gray-900"
+                    />
+                  )}
                 />
               </View>
-              <Text className="text-[11px] text-gray-400 mt-1.5 ml-1">
-                Mật khẩu chỉ cần tối thiểu 8 ký tự bất kỳ.
-              </Text>
+              {formErrors.password && (
+                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                  {formErrors.password.message}
+                </Text>
+              )}
             </View>
 
             {/* Submit Button */}
             <TouchableOpacity
               onPress={onSignInPress}
-              disabled={loading || !identifier || !password}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !identifier || !password
-                ? 'bg-emerald-300 shadow-none'
-                : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
-                }`}
+              disabled={loading}
+              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
+                loading
+                  ? 'bg-emerald-300 shadow-none'
+                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+              }`}
             >
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
@@ -166,9 +173,7 @@ export default function SignInScreen() {
             <View className="flex-row justify-center items-center mt-6">
               <Text className="text-sm text-gray-500">Chưa có tài khoản? </Text>
               <TouchableOpacity onPress={() => router.push('/(auth)/sign-up')}>
-                <Text className="text-sm font-bold text-emerald-600">
-                  Đăng ký ngay
-                </Text>
+                <Text className="text-sm font-bold text-emerald-600">Đăng ký ngay</Text>
               </TouchableOpacity>
             </View>
           </>
@@ -184,32 +189,42 @@ export default function SignInScreen() {
               </Text>
               <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
                 <ShieldCheck size={18} color="#9ca3af" />
-                <TextInput
-                  value={secondFactorCode}
-                  onChangeText={setSecondFactorCode}
-                  placeholder="Nhập 6 số xác thực"
-                  placeholderTextColor="#9ca3af"
-                  keyboardType="numeric"
-                  className="ml-2.5 flex-1 text-sm text-gray-900 tracking-widest font-semibold"
+                <Controller
+                  control={secondFactorControl}
+                  name="code"
+                  render={({ field: { value, onChange } }) => (
+                    <TextInput
+                      value={value}
+                      onChangeText={onChange}
+                      placeholder="Nhập 6 số xác thực"
+                      placeholderTextColor="#9ca3af"
+                      keyboardType="numeric"
+                      className="ml-2.5 flex-1 text-sm text-gray-900 tracking-widest font-semibold"
+                    />
+                  )}
                 />
               </View>
+              {secondFactorErrors.code && (
+                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                  {secondFactorErrors.code.message}
+                </Text>
+              )}
             </View>
 
             {/* Verify 2FA Button */}
             <TouchableOpacity
               onPress={onVerify2FAPress}
-              disabled={loading || !secondFactorCode}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${loading || !secondFactorCode
-                ? 'bg-emerald-300 shadow-none'
-                : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
-                }`}
+              disabled={loading}
+              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
+                loading
+                  ? 'bg-emerald-300 shadow-none'
+                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+              }`}
             >
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
               ) : (
-                <Text className="text-white font-bold text-base">
-                  Xác nhận & Hoàn tất
-                </Text>
+                <Text className="text-white font-bold text-base">Xác nhận & Hoàn tất</Text>
               )}
             </TouchableOpacity>
 
@@ -217,9 +232,7 @@ export default function SignInScreen() {
               onPress={() => setPending2FA(false)}
               className="mt-4 py-2 items-center"
             >
-              <Text className="text-xs text-gray-500 font-medium">
-                Quay lại màn hình đăng nhập
-              </Text>
+              <Text className="text-xs text-gray-500 font-medium">Quay lại màn hình đăng nhập</Text>
             </TouchableOpacity>
           </>
         )}

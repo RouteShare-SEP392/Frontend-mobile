@@ -1,5 +1,5 @@
 import '../global.css';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -9,7 +9,7 @@ import { ENV } from '@/config/env';
 import { ApolloProviderWithClerk } from '@/graphql/apollo-provider-with-clerk';
 import { useMutation } from '@apollo/client/react';
 import { SYNC_CURRENT_USER } from '@/graphql/mutations/auth.mutations';
-import { ActivityIndicator, View, Text, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, View, Text } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -36,7 +36,7 @@ function NavigationGuard() {
     } else if (isSignedIn && inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [isLoaded, isSignedIn, segments]);
+  }, [isLoaded, isSignedIn, segments, router]);
 
   // Synchronize authenticated user with RouteShare PostgreSQL database
   useEffect(() => {
@@ -54,7 +54,7 @@ function NavigationGuard() {
                 res.data.syncCurrentUser.email,
                 '(ID:',
                 res.data.syncCurrentUser.id,
-                ')'
+                ')',
               );
             }
           }
@@ -67,7 +67,7 @@ function NavigationGuard() {
         isMounted = false;
       };
     }
-  }, [isLoaded, isSignedIn]);
+  }, [isLoaded, isSignedIn, getToken, syncCurrentUser]);
 
   if (!isLoaded) {
     return (
@@ -88,25 +88,23 @@ function NavigationGuard() {
 }
 
 export default function RootLayout() {
-  const [previewMode, setPreviewMode] = useState(false);
-
   const isClerkKeyConfigured = Boolean(
     ENV.CLERK_PUBLISHABLE_KEY &&
-      ENV.CLERK_PUBLISHABLE_KEY.startsWith('pk_') &&
-      ENV.CLERK_PUBLISHABLE_KEY !== 'pk_test_PLACEHOLDER_KEY',
+    ENV.CLERK_PUBLISHABLE_KEY.startsWith('pk_') &&
+    ENV.CLERK_PUBLISHABLE_KEY !== 'pk_test_PLACEHOLDER_KEY',
   );
 
-  // If Clerk key is not configured and user has not enabled preview mode, show friendly setup screen
-  if (!isClerkKeyConfigured && !previewMode) {
+  // Every screen in this app calls Clerk hooks (useAuth, useUser, useSignIn...),
+  // which throw if rendered without a real <ClerkProvider>. There is no safe
+  // way to preview the UI without a real key, so require one up front.
+  if (!isClerkKeyConfigured) {
     return (
       <SafeAreaProvider>
         <View className="flex-1 items-center justify-center bg-white px-6">
           <View className="mb-4">
             <RouteShareLogo size={64} />
           </View>
-          <Text className="text-2xl font-bold text-gray-900 text-center">
-            RouteShare Mobile
-          </Text>
+          <Text className="text-2xl font-bold text-gray-900 text-center">RouteShare Mobile</Text>
           <Text className="text-xs text-gray-500 text-center mt-2 mb-6">
             Nền tảng chia sẻ chuyến đi & san sẻ chi phí BlaBlaCar Vietnam
           </Text>
@@ -116,48 +114,21 @@ export default function RootLayout() {
               Chưa cấu hình Clerk Publishable Key
             </Text>
             <Text className="text-[11px] text-amber-700">
-              Để kích hoạt đăng nhập thực tế, vui lòng mở file{' '}
+              Để chạy được ứng dụng, vui lòng mở file{' '}
               <Text className="font-bold">Frontend-mobile/.env</Text> và thay{' '}
-              <Text className="font-mono">pk_test_PLACEHOLDER_KEY</Text> bằng key từ Clerk Dashboard của bạn.
+              <Text className="font-mono">pk_test_PLACEHOLDER_KEY</Text> bằng key từ Clerk Dashboard
+              của bạn (miễn phí, tạo trong vài phút tại dashboard.clerk.com).
             </Text>
           </View>
-
-          <TouchableOpacity
-            onPress={() => setPreviewMode(true)}
-            className="w-full bg-emerald-500 py-3.5 rounded-xl items-center shadow-md shadow-emerald-200 active:bg-emerald-600"
-          >
-            <Text className="text-white font-bold text-sm">
-              Khám phá giao diện ngay (Preview Mode)
-            </Text>
-          </TouchableOpacity>
         </View>
         <StatusBar style="dark" />
       </SafeAreaProvider>
     );
   }
 
-  // If in preview mode (without Clerk key), render screens directly
-  if (previewMode) {
-    return (
-      <SafeAreaProvider>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="index" options={{ headerShown: false }} />
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-          <Stack.Screen name="+not-found" options={{ title: 'Không tìm thấy' }} />
-        </Stack>
-        <StatusBar style="dark" />
-      </SafeAreaProvider>
-    );
-  }
-
-  // Normal mode with Clerk Authentication
   return (
     <SafeAreaProvider>
-      <ClerkProvider
-        publishableKey={ENV.CLERK_PUBLISHABLE_KEY}
-        tokenCache={tokenCache}
-      >
+      <ClerkProvider publishableKey={ENV.CLERK_PUBLISHABLE_KEY} tokenCache={tokenCache}>
         <ClerkLoaded>
           <ApolloProviderWithClerk>
             <NavigationGuard />
