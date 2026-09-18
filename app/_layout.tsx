@@ -9,7 +9,7 @@ import { ENV } from '@/config/env';
 import { ApolloProviderWithClerk } from '@/graphql/apollo-provider-with-clerk';
 import { useMutation } from '@apollo/client/react';
 import { SYNC_CURRENT_USER } from '@/graphql/mutations/auth.mutations';
-import { ActivityIndicator, View, Text } from 'react-native';
+import { ActivityIndicator, View, Text, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -26,6 +26,21 @@ function NavigationGuard() {
   const router = useRouter();
   const [syncCurrentUser] = useMutation<any>(SYNC_CURRENT_USER);
   const hasSyncedRef = useRef(false);
+
+  // Set brand favicon & page title on web browsers
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.title = 'RouteShare — Đi Chung Xe Tiết Kiệm';
+      let link: HTMLLinkElement | null = document.querySelector("link[rel*='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.type = 'image/svg+xml';
+      link.href = '/favicon.svg';
+    }
+  }, []);
 
   useEffect(() => {
     if (!isLoaded) return;
