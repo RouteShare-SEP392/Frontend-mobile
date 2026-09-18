@@ -1,5 +1,5 @@
 import '../global.css';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -25,6 +25,7 @@ function NavigationGuard() {
   const segments = useSegments();
   const router = useRouter();
   const [syncCurrentUser] = useMutation<any>(SYNC_CURRENT_USER);
+  const hasSyncedRef = useRef(false);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -40,7 +41,13 @@ function NavigationGuard() {
 
   // Synchronize authenticated user with RouteShare PostgreSQL database (run once on sign-in)
   useEffect(() => {
-    if (isLoaded && isSignedIn) {
+    if (!isSignedIn) {
+      hasSyncedRef.current = false;
+      return;
+    }
+
+    if (isLoaded && isSignedIn && !hasSyncedRef.current) {
+      hasSyncedRef.current = true;
       let isMounted = true;
       const doSync = async () => {
         try {
@@ -60,6 +67,7 @@ function NavigationGuard() {
           }
         } catch (err: any) {
           console.warn('[RouteShare Sync Warning]:', err?.message || err);
+          hasSyncedRef.current = false; // Allow retry on failure
         }
       };
       doSync();
