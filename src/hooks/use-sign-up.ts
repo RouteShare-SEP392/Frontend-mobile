@@ -82,10 +82,33 @@ export function useSignUp() {
         setSubmittedPassword(password);
         setPendingVerification(true);
       } catch (err: any) {
-        console.error('Sign up error:', err);
-        setErrorMessage(
-          translateClerkError(err, 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.'),
+        console.warn('[RouteShare Auth]: Sign up error handled:', err?.message || err);
+        const translated = translateClerkError(
+          err,
+          'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.',
         );
+        setErrorMessage(translated);
+
+        // Highlight directly under the invalid field
+        const firstError = err?.errors?.[0];
+        const paramName = (
+          firstError?.meta?.paramName ||
+          firstError?.paramName ||
+          ''
+        ).toLowerCase();
+        const code = (firstError?.code || '').toLowerCase();
+
+        if (
+          paramName === 'email_address' ||
+          code.includes('email') ||
+          code === 'form_identifier_exists'
+        ) {
+          form.setError('emailAddress', { type: 'manual', message: translated });
+        } else if (paramName === 'password' || code.includes('password')) {
+          form.setError('password', { type: 'manual', message: translated });
+        } else if (paramName === 'phone_number' || code.includes('phone')) {
+          form.setError('phoneNumber', { type: 'manual', message: translated });
+        }
       } finally {
         setLoading(false);
       }

@@ -30,7 +30,7 @@ function NavigationGuard() {
   // Set brand favicon & page title on web browsers
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      document.title = 'RouteShare — Đi Chung Xe Tiết Kiệm';
+      document.title = 'RouteShare';
       let link: HTMLLinkElement | null = document.querySelector("link[rel*='icon']");
       if (!link) {
         link = document.createElement('link');

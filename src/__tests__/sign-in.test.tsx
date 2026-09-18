@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-import SignInScreen from './sign-in';
+import SignInScreen from '@app/(auth)/sign-in';
 
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
@@ -81,7 +81,9 @@ describe('SignInScreen', () => {
     await fireEvent.press(screen.getByText('Đăng nhập'));
 
     await waitFor(() => {
-      expect(screen.getByText('Mật khẩu không chính xác. Vui lòng kiểm tra lại.')).toBeTruthy();
+      expect(
+        screen.getAllByText('Mật khẩu không chính xác. Vui lòng kiểm tra lại.').length,
+      ).toBeGreaterThanOrEqual(1);
     });
     expect(mockReplace).not.toHaveBeenCalled();
   });
