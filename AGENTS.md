@@ -34,11 +34,11 @@ All AI agents working in this repository MUST strictly follow these rules.
 
 | State Type | Tool | Example |
 |-----------|------|---------|
-| Local screen state | `useState` / `useReducer` | Form inputs for origin/destination |
-| Global state (rarely changes) | Zustand or Context | `currentRole`, account info, wallet |
-| Server state (API data) | TanStack Query (React Query) | Trip list, bookings, messages |
+| Local screen state | `useState` / `useReducer` | Form inputs for origin/destination, modal open flags |
+| Global client state (rarely changes) | Zustand | Trip search filter draft (`useTripSearchStore`), local UI preferences |
+| Server state (API data) | Apollo Client (GraphQL) | User profile, trip lists, bookings, messages |
 
-**Critical rule**: Do NOT put server data into Context/Redux and manually manage loading/error/cache. Let React Query handle cache, refetch, and optimistic updates. Context/Zustand only holds pure UI state (selected role, theme, auth token).
+**Critical rule**: Do NOT put server data into Context/Redux/Zustand and manually manage loading/error/cache. Let Apollo Client (`useQuery`, `useMutation`) manage cache normalization via `InMemoryCache`, automated refetching, and optimistic updates. Zustand/Context ONLY holds pure local UI state.
 
 ## 6. Styling
 
@@ -48,19 +48,22 @@ All AI agents working in this repository MUST strictly follow these rules.
 - **No hardcoded colors/spacing** in components — always use tokens (`theme.colors.primary`, `theme.spacing.md`).
 - Support **Dark Mode** via theme context from the start if planned.
 
-## 7. Navigation (Expo Router — File-Based)
+## 7. Navigation (Expo Router v57 — File-Based Only)
 
-- **Expo Router** with file-based routing: `app/` directory maps to screens.
-- Separate `(auth)` group from `(tabs)` main stack.
+- **Expo Router v57 is the SOLE navigation standard**: The `app/` directory maps directly to screens and layouts.
+- **Strict Prohibition**: NEVER create or configure manual React Navigation stacks (e.g. `createNativeStackNavigator`, `NavigationContainer`) outside the `app/` directory. All navigators must be defined via Expo Router file conventions (`_layout.tsx`, `(auth)`, `(tabs)`).
+- Separate `(auth)` route group from `(tabs)` main stack.
 - Type-safe route params — declare types for each screen's params.
-- **Do NOT pass complex objects** (full trip) via route params — pass only `id`, let the destination screen fetch via React Query (avoids stale/mismatched data).
+- **Do NOT pass complex objects** (full trip) via route params — pass only `id`, let the destination screen fetch the fresh entity via Apollo Client GraphQL query (avoids stale/mismatched data).
 
-## 8. API Layer & Security
+## 8. API Layer & Security (100% GraphQL via Apollo Client)
 
-- **GraphQL via Apollo Client** — single configured instance with auth header interceptor.
+- **GraphQL via Apollo Client is the SOLE backend communication protocol**: The RouteShare backend is a NestJS GraphQL server (`schema.gql`).
+- **Strict Prohibition**: NEVER install or use `axios`, `fetch`, or RESTful HTTP client wrappers to call custom endpoints. All data queries, mutations, and subscriptions MUST be executed through `@apollo/client` hooks (`useQuery`, `useMutation`).
+- **Authentication**: All GraphQL operations are authenticated via **Clerk Session Bearer Tokens** injected automatically by the Apollo Client auth link (`ApolloProviderWithClerk`).
 - **Never store tokens in AsyncStorage** — use `expo-secure-store` (AsyncStorage is unencrypted, readable on rooted/jailbroken devices).
-- Environment variables (`API URL`, `Clerk keys`) via `.env` + Expo config — never commit secrets to git.
-- Type API responses from backend, validate at API boundary with `zod` — don't trust server responses to match declared types 100%.
+- Environment variables (`GRAPHQL_ENDPOINT`, `Clerk keys`) via `.env` + Expo config (`src/config/env.ts`) — never commit secrets to git.
+- Type API responses from backend GraphQL schema, validate at API boundary with `zod` where necessary.
 
 ## 9. Lists & Performance
 
