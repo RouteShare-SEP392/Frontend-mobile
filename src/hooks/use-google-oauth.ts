@@ -1,44 +1,90 @@
-import { useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { useOAuth } from '@clerk/clerk-expo';
+import * as WebBrowser from 'expo-web-browser';
+import * as Google from 'expo-auth-session/providers/google';
+import { useAuth } from '@/context/auth.context';
 
-type GoogleOAuthResult = { ok: true } | { ok: false; errorMessage?: string };
+WebBrowser.maybeCompleteAuthSession();
 
-/**
- * Shared Google OAuth flow used by both sign-in and forgot-password (Google-only
- * account fallback), so the session-extraction logic only lives in one place.
- */
+const GOOGLE_WEB_CLIENT_ID =
+  process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ||
+  '9029839848-5cnriouff5iosc0ek0p5i5169e0m091g.apps.googleusercontent.com';
+
+const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID;
+const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+
 export function useGoogleOAuth() {
   const router = useRouter();
-  const { startOAuthFlow } = useOAuth({ strategy: 'oauth_google' });
+  const { loginWithGoogle } = useAuth();
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const signInWithGoogle = useCallback(async (): Promise<GoogleOAuthResult> => {
-    const result = await startOAuthFlow();
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
+    clientId: GOOGLE_WEB_CLIENT_ID,
+    webClientId: GOOGLE_WEB_CLIENT_ID,
+    androidClientId: GOOGLE_ANDROID_CLIENT_ID,
+    iosClientId: GOOGLE_IOS_CLIENT_ID,
+  });
 
-    // Silent no-op if user simply dismissed or closed the browser popup
-    if (
-      result?.authSessionResult?.type === 'cancel' ||
-      result?.authSessionResult?.type === 'dismiss'
-    ) {
-      return { ok: false };
+  useEffect(() => {
+    if (!response) return;
+
+    if (response.type === 'success') {
+      const idToken = response.params?.id_token;
+      if (!idToken) {
+        setErrorMessage('Không nhận được mã xác thực id_token từ Google.');
+        return;
+      }
+
+      setLoading(true);
+      loginWithGoogle(idToken)
+        .then(() => {
+          router.replace('/(tabs)');
+        })
+        .catch((err: any) => {
+          console.error('Google Sign In Error:', err);
+          const msg =
+            err.graphQLErrors?.[0]?.message ||
+            err.message ||
+            'Đăng nhập Google thất bại. Vui lòng thử lại.';
+          setErrorMessage(msg);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    } else if (response.type === 'error') {
+      console.error('Google Auth Session Error:', response.error);
+      setErrorMessage(
+        response.error?.message ||
+          'Lỗi xác thực với Google. Vui lòng kiểm tra lại cấu hình tài khoản Google.',
+      );
+    }
+  }, [response, loginWithGoogle, router]);
+
+  const signInWithGoogle = async (): Promise<{ ok: boolean; errorMessage?: string }> => {
+    setErrorMessage(null);
+    if (!request) {
+      return { ok: false, errorMessage: 'Đang tải cấu hình Google... Vui lòng thử lại sau giây lát.' };
     }
 
-    const activeSessionId =
-      result?.createdSessionId ||
-      result?.signIn?.createdSessionId ||
-      result?.signUp?.createdSessionId;
-
-    if (activeSessionId && result?.setActive) {
-      await result.setActive({ session: activeSessionId });
-      router.replace('/(tabs)');
+    try {
+      setLoading(true);
+      const res = await promptAsync();
+      if (res.type === 'cancel' || res.type === 'dismiss') {
+        setLoading(false);
+        return { ok: false };
+      }
       return { ok: true };
+    } catch (err: any) {
+      setLoading(false);
+      console.error('Google Prompt Error:', err);
+      return { ok: false, errorMessage: err.message || 'Lỗi mở cửa sổ đăng nhập Google.' };
     }
+  };
 
-    return {
-      ok: false,
-      errorMessage: 'Đăng nhập bằng Google không thành công. Vui lòng thử lại.',
-    };
-  }, [startOAuthFlow, router]);
-
-  return { signInWithGoogle };
+  return {
+    signInWithGoogle,
+    loading,
+    errorMessage,
+  };
 }

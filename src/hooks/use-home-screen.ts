@@ -1,12 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'expo-router';
-import { useUser } from '@clerk/clerk-expo';
+import { useAuth } from '@/context/auth.context';
 import { useTripSearchStore } from '@/stores/use-search-store';
-
-import { useQuery } from '@apollo/client/react';
-import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
-
-// ─── Helper functions (pure, no React) ───
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -15,13 +10,14 @@ function getGreeting(): string {
   return 'Chào buổi tối';
 }
 
-function getInitials(user: any): string {
-  if (user?.firstName && user?.lastName) {
-    return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }
-  if (user?.firstName) return user.firstName.substring(0, 2).toUpperCase();
-  const email = user?.emailAddresses?.[0]?.emailAddress;
-  if (email) return email.substring(0, 2).toUpperCase();
+  if (parts.length === 1 && parts[0].length >= 2) {
+    return parts[0].substring(0, 2).toUpperCase();
+  }
   return 'RS';
 }
 
@@ -34,27 +30,18 @@ function formatVietnameseDate(dateStr: string): string {
   return `${dayName}, ${dd}/${mm}`;
 }
 
-// ─── Types ───
-
 export type TripType = 'single' | 'recurring';
 
 export interface HomeScreenData {
-  /** Avatar image URL if present */
   avatarUrl: string | null;
-  /** Display name for greeting */
   displayName: string;
-  /** 2-char initials for avatar fallback */
   initials: string;
-  /** Vietnamese greeting based on time of day */
   greeting: string;
-  /** Trip search fields from Zustand store */
   origin: string;
   destination: string;
   departureDate: string;
-  /** Formatted Vietnamese date string, e.g. "Thứ 6, 12/09" */
   departureDateFormatted: string;
   seatsNeeded: number;
-  /** Current trip type selection */
   tripType: TripType;
 }
 
@@ -68,10 +55,9 @@ export interface HomeScreenActions {
   onSearchPress: () => void;
 }
 
-// ─── Hook ───
-
 export function useHomeScreen(): HomeScreenData & HomeScreenActions {
-  const { user } = useUser();
+  const { user } = useAuth();
+  const router = useRouter();
   const {
     origin,
     destination,
@@ -84,20 +70,9 @@ export function useHomeScreen(): HomeScreenData & HomeScreenActions {
 
   const [tripType, setTripType] = useState<TripType>('single');
 
-  const { data } = useQuery<MeQueryResult>(ME_QUERY, {
-    fetchPolicy: 'cache-first',
-    errorPolicy: 'all',
-  });
-
-  const hasRealImage = Boolean(user?.hasImage);
-  const avatarUrl =
-    data?.me?.profile?.avatarUrl || (hasRealImage ? (user?.imageUrl ?? null) : null);
-  const displayName =
-    data?.me?.profile?.fullName ||
-    user?.firstName ||
-    user?.emailAddresses?.[0]?.emailAddress?.split('@')[0] ||
-    'Bạn';
-  const initials = getInitials(user);
+  const avatarUrl = user?.avatarUrl || null;
+  const displayName = user?.fullName || 'Bạn';
+  const initials = getInitials(displayName);
   const greeting = getGreeting();
   const departureDateFormatted = useMemo(
     () => formatVietnameseDate(departureDate),
@@ -118,14 +93,11 @@ export function useHomeScreen(): HomeScreenData & HomeScreenActions {
     if (seatsNeeded < 6) setSeatsNeeded(seatsNeeded + 1);
   }, [seatsNeeded, setSeatsNeeded]);
 
-  const router = useRouter();
-
   const onSearchPress = useCallback(() => {
-    router.push('/trip-search-results');
+    router.push('/(tabs)/trips');
   }, [router]);
 
   return {
-    // Data
     avatarUrl,
     displayName,
     initials,
@@ -136,7 +108,6 @@ export function useHomeScreen(): HomeScreenData & HomeScreenActions {
     departureDateFormatted,
     seatsNeeded,
     tripType,
-    // Actions
     setOrigin,
     setDestination,
     setTripType,

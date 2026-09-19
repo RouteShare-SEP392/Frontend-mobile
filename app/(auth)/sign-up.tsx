@@ -11,25 +11,28 @@ import {
 } from 'react-native';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
-import { Mail, Lock, Phone, ShieldCheck, AlertCircle, X, User } from 'lucide-react-native';
+import { Mail, Lock, AlertCircle, X, User, ShieldCheck, CheckCircle2 } from 'lucide-react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { useSignUp } from '@/hooks/use-sign-up';
 
 export default function SignUpScreen() {
   const router = useRouter();
   const {
+    step,
+    setStep,
     control,
     formErrors,
-    emailAddress,
     otpControl,
     otpErrors,
-    pendingVerification,
-    setPendingVerification,
     loading,
     errorMessage,
     setErrorMessage,
+    successMessage,
+    resendCooldown,
+    submittedEmail,
     onSignUpPress,
-    onVerifyPress,
+    onVerifyOtpPress,
+    onResendOtp,
   } = useSignUp();
 
   return (
@@ -48,12 +51,12 @@ export default function SignUpScreen() {
             <RouteShareLogo size={68} />
           </View>
           <Text className="text-2xl font-bold text-gray-900 tracking-tight">
-            {pendingVerification ? 'Xác thực tài khoản' : 'Tạo tài khoản RouteShare'}
+            {step === 1 ? 'Tạo tài khoản RouteShare' : 'Xác thực mã OTP'}
           </Text>
           <Text className="text-sm text-gray-500 mt-1 text-center">
-            {pendingVerification
-              ? `Nhập mã xác thực 6 số gửi đến ${emailAddress}`
-              : 'Gia nhập cộng đồng chia sẻ chuyến đi văn minh'}
+            {step === 1
+              ? 'Gia nhập cộng đồng chia sẻ chuyến đi văn minh'
+              : `Mã xác thực 6 số đã được gửi tới email ${submittedEmail}`}
           </Text>
         </View>
 
@@ -70,7 +73,15 @@ export default function SignUpScreen() {
           </View>
         )}
 
-        {!pendingVerification ? (
+        {/* Success Alert */}
+        {successMessage && (
+          <View className="flex-row items-center bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 mb-4">
+            <CheckCircle2 size={18} color="#10b981" />
+            <Text className="ml-2 text-xs text-emerald-700 flex-1 leading-4">{successMessage}</Text>
+          </View>
+        )}
+
+        {step === 1 ? (
           <>
             {/* Input: Full Name */}
             <View className="mb-4">
@@ -92,6 +103,11 @@ export default function SignUpScreen() {
                   )}
                 />
               </View>
+              {formErrors.fullName && (
+                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                  {formErrors.fullName.message}
+                </Text>
+              )}
             </View>
 
             {/* Input: Email */}
@@ -101,7 +117,7 @@ export default function SignUpScreen() {
                 <Mail size={18} color="#9ca3af" />
                 <Controller
                   control={control}
-                  name="emailAddress"
+                  name="email"
                   render={({ field: { value, onChange } }) => (
                     <TextInput
                       value={value}
@@ -115,44 +131,15 @@ export default function SignUpScreen() {
                   )}
                 />
               </View>
-              {formErrors.emailAddress && (
+              {formErrors.email && (
                 <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
-                  {formErrors.emailAddress.message}
-                </Text>
-              )}
-            </View>
-
-            {/* Input: Phone Number */}
-            <View className="mb-4">
-              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
-                Số điện thoại (+84...)
-              </Text>
-              <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
-                <Phone size={18} color="#9ca3af" />
-                <Controller
-                  control={control}
-                  name="phoneNumber"
-                  render={({ field: { value, onChange } }) => (
-                    <TextInput
-                      value={value}
-                      onChangeText={onChange}
-                      placeholder="+84912345678"
-                      placeholderTextColor="#9ca3af"
-                      keyboardType="phone-pad"
-                      className="ml-2.5 flex-1 text-sm text-gray-900"
-                    />
-                  )}
-                />
-              </View>
-              {formErrors.phoneNumber && (
-                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
-                  {formErrors.phoneNumber.message}
+                  {formErrors.email.message}
                 </Text>
               )}
             </View>
 
             {/* Input: Password */}
-            <View className="mb-6">
+            <View className="mb-4">
               <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
                 Mật khẩu (tối thiểu 8 ký tự)
               </Text>
@@ -174,13 +161,39 @@ export default function SignUpScreen() {
                   )}
                 />
               </View>
-              {formErrors.password ? (
+              {formErrors.password && (
                 <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
                   {formErrors.password.message}
                 </Text>
-              ) : (
-                <Text className="text-[11px] text-gray-400 mt-1.5 ml-1">
-                  Tối thiểu 8 ký tự bất kỳ (Hạn chế đặt mật khẩu đơn giản).
+              )}
+            </View>
+
+            {/* Input: Confirm Password */}
+            <View className="mb-6">
+              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
+                Nhập lại mật khẩu
+              </Text>
+              <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
+                <Lock size={18} color="#9ca3af" />
+                <Controller
+                  control={control}
+                  name="confirmPassword"
+                  render={({ field: { value, onChange } }) => (
+                    <TextInput
+                      value={value}
+                      onChangeText={onChange}
+                      placeholder="Xác nhận lại mật khẩu"
+                      placeholderTextColor="#9ca3af"
+                      secureTextEntry
+                      autoCapitalize="none"
+                      className="ml-2.5 flex-1 text-sm text-gray-900"
+                    />
+                  )}
+                />
+              </View>
+              {formErrors.confirmPassword && (
+                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                  {formErrors.confirmPassword.message}
                 </Text>
               )}
             </View>
@@ -203,14 +216,14 @@ export default function SignUpScreen() {
             </TouchableOpacity>
           </>
         ) : (
+          /* Step 2: Only 6-digit OTP input box */
           <>
-            {/* Input: Verification Code */}
             <View className="mb-6">
-              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
-                Mã xác thực OTP
+              <Text className="text-xs font-semibold text-gray-700 mb-2 ml-1 text-center">
+                Nhập mã xác thực 6 chữ số
               </Text>
-              <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
-                <ShieldCheck size={18} color="#9ca3af" />
+              <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 focus:border-emerald-500">
+                <ShieldCheck size={22} color="#10b981" />
                 <Controller
                   control={otpControl}
                   name="code"
@@ -218,16 +231,18 @@ export default function SignUpScreen() {
                     <TextInput
                       value={value}
                       onChangeText={onChange}
-                      placeholder="Nhập 6 số xác thực"
+                      placeholder="123456"
                       placeholderTextColor="#9ca3af"
                       keyboardType="numeric"
-                      className="ml-2.5 flex-1 text-sm text-gray-900 tracking-widest font-semibold"
+                      maxLength={6}
+                      autoFocus
+                      className="ml-3 flex-1 text-2xl text-center text-gray-900 font-bold tracking-[10px]"
                     />
                   )}
                 />
               </View>
               {otpErrors.code && (
-                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                <Text className="text-[11px] text-red-500 mt-1.5 text-center">
                   {otpErrors.code.message}
                 </Text>
               )}
@@ -235,7 +250,7 @@ export default function SignUpScreen() {
 
             {/* Verify Button */}
             <TouchableOpacity
-              onPress={onVerifyPress}
+              onPress={onVerifyOtpPress}
               disabled={loading}
               className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
                 loading
@@ -250,25 +265,39 @@ export default function SignUpScreen() {
               )}
             </TouchableOpacity>
 
+            {/* Resend OTP */}
+            <View className="flex-row justify-center items-center mt-4">
+              <Text className="text-xs text-gray-500">Chưa nhận được mã? </Text>
+              <TouchableOpacity
+                onPress={onResendOtp}
+                disabled={resendCooldown > 0 || loading}
+              >
+                <Text
+                  className={`text-xs font-bold ${
+                    resendCooldown > 0 ? 'text-gray-400' : 'text-emerald-600'
+                  }`}
+                >
+                  {resendCooldown > 0 ? `Gửi lại sau (${resendCooldown}s)` : 'Gửi lại mã'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Back to form */}
             <TouchableOpacity
-              onPress={() => setPendingVerification(false)}
+              onPress={() => setStep(1)}
               className="mt-4 py-2 items-center"
             >
-              <Text className="text-xs text-gray-500 font-medium">Quay lại thay đổi email</Text>
+              <Text className="text-xs text-gray-400 font-medium">Quay lại chỉnh sửa thông tin</Text>
             </TouchableOpacity>
           </>
         )}
 
-        {/* Footer Link */}
         <View className="flex-row justify-center items-center mt-6">
           <Text className="text-sm text-gray-500">Đã có tài khoản? </Text>
           <TouchableOpacity onPress={() => router.push('/(auth)/sign-in')}>
             <Text className="text-sm font-bold text-emerald-600">Đăng nhập</Text>
           </TouchableOpacity>
         </View>
-
-        {/* Required for Clerk Turnstile CAPTCHA on Web */}
-        <View nativeID="clerk-captcha" />
       </ScrollView>
     </KeyboardAvoidingView>
   );

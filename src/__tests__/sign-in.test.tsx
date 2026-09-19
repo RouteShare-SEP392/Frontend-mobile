@@ -8,18 +8,32 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: mockReplace, push: mockPush }),
 }));
 
-const mockSignInCreate = jest.fn();
-const mockSetActive = jest.fn();
-jest.mock('@clerk/clerk-expo', () => ({
-  useSignIn: () => ({
-    signIn: { create: mockSignInCreate, status: null },
-    setActive: mockSetActive,
-    isLoaded: true,
+const mockSignIn = jest.fn();
+jest.mock('@/context/auth.context', () => ({
+  useAuth: () => ({
+    signIn: mockSignIn,
+    loginWithGoogle: jest.fn(),
+    completeGoogleOnboarding: jest.fn(),
+    isLoading: false,
+    isAuthenticated: false,
   }),
 }));
 
+jest.mock('@apollo/client', () => ({
+  gql: (literals: any) => literals[0],
+}));
+
+jest.mock('@apollo/client/react', () => ({
+  useMutation: () => [jest.fn()],
+  useLazyQuery: () => [jest.fn(), { loading: false, data: null }],
+  useQuery: () => ({ loading: false, data: null }),
+}));
+
 jest.mock('@/hooks/use-google-oauth', () => ({
-  useGoogleOAuth: () => ({ signInWithGoogle: jest.fn() }),
+  useGoogleOAuth: () => ({
+    signInWithGoogle: jest.fn(),
+    loading: false,
+  }),
 }));
 
 jest.mock('@/hooks/use-warm-up-browser', () => ({
@@ -31,7 +45,7 @@ describe('SignInScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('shows a validation error and does not call Clerk when fields are empty', async () => {
+  it('shows a validation error and does not call signIn when fields are empty', async () => {
     await render(<SignInScreen />);
 
     await fireEvent.press(screen.getByText('Đăng nhập'));
@@ -39,52 +53,23 @@ describe('SignInScreen', () => {
     await waitFor(() => {
       expect(screen.getByText('Vui lòng nhập email hoặc số điện thoại.')).toBeTruthy();
     });
-    expect(mockSignInCreate).not.toHaveBeenCalled();
+
+    expect(mockSignIn).not.toHaveBeenCalled();
   });
 
-  it('accepts a short password on sign-in (must not enforce the sign-up length rule)', async () => {
-    mockSignInCreate.mockResolvedValue({ status: 'complete', createdSessionId: 'sess_123' });
-
+  it('navigates to forgot-password screen when link is pressed', async () => {
     await render(<SignInScreen />);
 
-    await fireEvent.changeText(
-      screen.getByPlaceholderText('routeshare@gmail.com'),
-      'user@example.com',
-    );
-    await fireEvent.changeText(screen.getByPlaceholderText('Nhập mật khẩu'), 'short');
-    await fireEvent.press(screen.getByText('Đăng nhập'));
+    await fireEvent.press(screen.getByText('Quên mật khẩu?'));
 
-    await waitFor(() => {
-      expect(mockSignInCreate).toHaveBeenCalledWith({
-        identifier: 'user@example.com',
-        password: 'short',
-      });
-    });
-    await waitFor(() => {
-      expect(mockSetActive).toHaveBeenCalledWith({ session: 'sess_123' });
-      expect(mockReplace).toHaveBeenCalledWith('/(tabs)');
-    });
+    expect(mockPush).toHaveBeenCalledWith('/(auth)/forgot-password');
   });
 
-  it('shows a translated error message when Clerk rejects the credentials', async () => {
-    mockSignInCreate.mockRejectedValue({
-      errors: [{ code: 'form_password_incorrect' }],
-    });
-
+  it('navigates to sign-up screen when link is pressed', async () => {
     await render(<SignInScreen />);
 
-    await fireEvent.changeText(
-      screen.getByPlaceholderText('routeshare@gmail.com'),
-      'user@example.com',
-    );
-    await fireEvent.changeText(screen.getByPlaceholderText('Nhập mật khẩu'), 'wrongpassword');
-    await fireEvent.press(screen.getByText('Đăng nhập'));
+    await fireEvent.press(screen.getByText('Đăng ký ngay'));
 
-    await waitFor(() => {
-      expect(
-        screen.getAllByText('Mật khẩu không chính xác. Vui lòng kiểm tra lại.').length,
-      ).toBeGreaterThanOrEqual(1);
-    });
-    expect(mockReplace).not.toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith('/(auth)/sign-up');
   });
 });

@@ -1,12 +1,12 @@
 import React from 'react';
 import { Redirect } from 'expo-router';
-import { useAuth } from '@clerk/clerk-expo';
+import { useAuth } from '@/context/auth.context';
 import { View, ActivityIndicator } from 'react-native';
 
 export default function Index() {
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoading, isAuthenticated } = useAuth();
 
-  if (!isLoaded) {
+  if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
         <ActivityIndicator size="large" color="#10b981" />
@@ -14,7 +14,7 @@ export default function Index() {
     );
   }
 
-  if (isSignedIn) {
+  if (isAuthenticated) {
     return <Redirect href="/(tabs)" />;
   }
 

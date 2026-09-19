@@ -20,7 +20,7 @@ import {
   X,
   CheckCircle2,
 } from 'lucide-react-native';
-import { GoogleIcon } from '@/components/icons/google-icon';
+import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { useForgotPassword } from '@/hooks/use-forgot-password';
 
 export default function ForgotPasswordScreen() {
@@ -28,25 +28,46 @@ export default function ForgotPasswordScreen() {
   const {
     step,
     setStep,
+    handleBack,
     emailControl,
     emailErrors,
-    submittedEmail,
     otpControl,
     otpErrors,
-    onResendOtp,
     newPasswordControl,
     newPasswordErrors,
+    submittedEmail,
     loading,
     errorMessage,
     setErrorMessage,
     successMessage,
-    setSuccessMessage,
-    isGoogleAccount,
+    resendCooldown,
     onRequestReset,
     onVerifyOtp,
-    onSetNewPassword,
-    onGoogleSignInPress,
+    onResetPassword,
+    onResendOtp,
   } = useForgotPassword();
+
+  const getHeaderTitle = () => {
+    switch (step) {
+      case 1:
+        return 'Quên mật khẩu?';
+      case 2:
+        return 'Xác thực mã OTP';
+      case 3:
+        return 'Đặt lại mật khẩu mới';
+    }
+  };
+
+  const getHeaderSubtitle = () => {
+    switch (step) {
+      case 1:
+        return 'Nhập địa chỉ email của bạn, chúng tôi sẽ gửi mã xác thực gồm 6 chữ số.';
+      case 2:
+        return `Nhập mã xác thực 6 số đã được gửi tới email ${submittedEmail}.`;
+      case 3:
+        return 'Tạo mật khẩu mới an toàn cho tài khoản của bạn (tối thiểu 8 ký tự).';
+    }
+  };
 
   return (
     <KeyboardAvoidingView
@@ -60,84 +81,28 @@ export default function ForgotPasswordScreen() {
       >
         {/* Back Button */}
         <TouchableOpacity
-          onPress={() => {
-            if (step === 3) setStep(2);
-            else if (step === 2) setStep(1);
-            else router.replace('/(auth)/sign-in');
-          }}
-          className="flex-row items-center mb-6 self-start"
+          onPress={handleBack}
+          className="w-10 h-10 rounded-full bg-gray-100 items-center justify-center mb-6"
         >
-          <ArrowLeft size={20} color="#10b981" />
-          <Text className="text-sm font-semibold text-emerald-600 ml-1.5">
-            {step === 1 ? 'Quay lại Đăng nhập' : 'Quay lại bước trước'}
-          </Text>
+          <ArrowLeft size={20} color="#374151" />
         </TouchableOpacity>
 
-        {/* Step Indicator */}
-        <View className="flex-row items-center justify-center mb-6 space-x-2">
-          <View
-            className={`w-8 h-8 rounded-full items-center justify-center ${
-              step >= 1 ? 'bg-emerald-500' : 'bg-gray-200'
-            }`}
-          >
-            <Text className="text-xs font-bold text-white">1</Text>
-          </View>
-          <View className={`h-1 w-10 ${step >= 2 ? 'bg-emerald-500' : 'bg-gray-200'}`} />
-          <View
-            className={`w-8 h-8 rounded-full items-center justify-center ${
-              step >= 2 ? 'bg-emerald-500' : 'bg-gray-200'
-            }`}
-          >
-            <Text className="text-xs font-bold text-white">2</Text>
-          </View>
-          <View className={`h-1 w-10 ${step >= 3 ? 'bg-emerald-500' : 'bg-gray-200'}`} />
-          <View
-            className={`w-8 h-8 rounded-full items-center justify-center ${
-              step === 3 ? 'bg-emerald-500' : 'bg-gray-200'
-            }`}
-          >
-            <Text className="text-xs font-bold text-white">3</Text>
-          </View>
-        </View>
-
-        {/* Brand Header */}
+        {/* Logo & Header */}
         <View className="items-center mb-8">
-          <View className="w-16 h-16 rounded-2xl bg-emerald-500 items-center justify-center mb-4 shadow-lg shadow-emerald-200">
-            {step === 1 && <Mail size={32} color="#ffffff" strokeWidth={2.2} />}
-            {step === 2 && <ShieldCheck size={32} color="#ffffff" strokeWidth={2.2} />}
-            {step === 3 && <Lock size={32} color="#ffffff" strokeWidth={2.2} />}
+          <View className="mb-4 items-center justify-center">
+            <RouteShareLogo size={64} />
           </View>
-          <Text className="text-2xl font-bold text-gray-900 tracking-tight">
-            {step === 1 && 'Quên mật khẩu'}
-            {step === 2 && 'Xác thực mã OTP'}
-            {step === 3 && 'Đặt mật khẩu mới'}
+          <Text className="text-2xl font-bold text-gray-900 tracking-tight text-center">
+            {getHeaderTitle()}
           </Text>
-          <Text className="text-sm text-gray-500 mt-1 text-center max-w-[300px]">
-            {step === 1 && 'Nhập địa chỉ email của bạn để nhận mã xác thực OTP'}
-            {step === 2 &&
-              `Mã xác thực 6 số đã gửi tới ${submittedEmail}. Vui lòng nhập mã để tiếp tục.`}
-            {step === 3 && 'Mã OTP chính xác! Hãy nhập mật khẩu mới để hoàn tất.'}
+          <Text className="text-sm text-gray-500 mt-2 text-center">
+            {getHeaderSubtitle()}
           </Text>
         </View>
-
-        {/* Success Alert */}
-        {successMessage && (
-          <View className="flex-row items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 mb-5">
-            <View className="flex-row items-center flex-1 mr-2">
-              <CheckCircle2 size={18} color="#10b981" />
-              <Text className="ml-2 text-xs text-emerald-700 flex-1 leading-4">
-                {successMessage}
-              </Text>
-            </View>
-            <TouchableOpacity onPress={() => setSuccessMessage(null)} hitSlop={8}>
-              <X size={16} color="#10b981" />
-            </TouchableOpacity>
-          </View>
-        )}
 
         {/* Error Alert */}
         {errorMessage && (
-          <View className="flex-row items-center justify-between bg-red-50 border border-red-200 rounded-xl p-3.5 mb-5">
+          <View className="flex-row items-center justify-between bg-red-50 border border-red-200 rounded-xl p-3.5 mb-4">
             <View className="flex-row items-center flex-1 mr-2">
               <AlertCircle size={18} color="#ef4444" />
               <Text className="ml-2 text-xs text-red-600 flex-1 leading-4">{errorMessage}</Text>
@@ -148,29 +113,19 @@ export default function ForgotPasswordScreen() {
           </View>
         )}
 
-        {/* Google OAuth fallback button if Google account detected */}
-        {isGoogleAccount && (
-          <View className="mb-6">
-            <TouchableOpacity
-              onPress={onGoogleSignInPress}
-              disabled={loading}
-              className="flex-row items-center justify-center bg-white border border-gray-300 rounded-xl py-3.5 px-4 shadow-sm active:bg-gray-50"
-            >
-              <View className="mr-2.5">
-                <GoogleIcon size={18} />
-              </View>
-              <Text className="font-semibold text-gray-800 text-sm">
-                Tiếp tục với Google (Đăng nhập ngay)
-              </Text>
-            </TouchableOpacity>
+        {/* Success Alert */}
+        {successMessage && (
+          <View className="flex-row items-center bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 mb-4">
+            <CheckCircle2 size={18} color="#10b981" />
+            <Text className="ml-2 text-xs text-emerald-700 flex-1 leading-4">{successMessage}</Text>
           </View>
         )}
 
-        {/* STEP 1: Enter Email */}
         {step === 1 && (
+          /* Step 1: Request OTP Form */
           <>
             <View className="mb-6">
-              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">Địa chỉ Email</Text>
+              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">Email tài khoản</Text>
               <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
                 <Mail size={18} color="#9ca3af" />
                 <Controller
@@ -208,48 +163,46 @@ export default function ForgotPasswordScreen() {
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
               ) : (
-                <Text className="text-white font-bold text-base">Gửi mã xác thực OTP</Text>
+                <Text className="text-white font-bold text-base">Gửi mã xác thực</Text>
               )}
             </TouchableOpacity>
           </>
         )}
 
-        {/* STEP 2: Verify OTP First */}
         {step === 2 && (
+          /* Step 2: 6-Digit OTP Verification Screen Only */
           <>
             <View className="mb-6">
-              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
-                Mã xác thực (OTP 6 số)
+              <Text className="text-xs font-semibold text-gray-700 mb-2 ml-1 text-center">
+                Nhập mã xác thực 6 chữ số
               </Text>
-              <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
-                <ShieldCheck size={18} color="#9ca3af" />
+              <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 focus:border-emerald-500">
+                <ShieldCheck size={22} color="#10b981" />
                 <Controller
                   control={otpControl}
-                  name="code"
+                  name="otp"
                   render={({ field: { value, onChange } }) => (
                     <TextInput
                       value={value}
                       onChangeText={onChange}
-                      placeholder="Nhập 6 chữ số"
+                      placeholder="123456"
                       placeholderTextColor="#9ca3af"
-                      keyboardType="number-pad"
-                      maxLength={8}
-                      className="ml-2.5 flex-1 text-base text-gray-900 tracking-widest font-bold"
+                      keyboardType="numeric"
+                      maxLength={6}
+                      autoFocus
+                      className="ml-3 flex-1 text-2xl text-center text-gray-900 font-bold tracking-[10px]"
                     />
                   )}
                 />
               </View>
-              {otpErrors.code ? (
-                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
-                  {otpErrors.code.message}
-                </Text>
-              ) : (
-                <Text className="text-[11px] text-gray-400 mt-1.5 ml-1">
-                  Kiểm tra hòm thư đến hoặc thư rác/spam của email {submittedEmail}.
+              {otpErrors.otp && (
+                <Text className="text-[11px] text-red-500 mt-1.5 text-center">
+                  {otpErrors.otp.message}
                 </Text>
               )}
             </View>
 
+            {/* Verify OTP Button */}
             <TouchableOpacity
               onPress={onVerifyOtp}
               disabled={loading}
@@ -262,26 +215,45 @@ export default function ForgotPasswordScreen() {
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
               ) : (
-                <Text className="text-white font-bold text-base">Xác nhận mã OTP & Tiếp tục</Text>
+                <Text className="text-white font-bold text-base">Xác nhận mã OTP</Text>
               )}
             </TouchableOpacity>
 
-            <View className="flex-row justify-between items-center mt-5 px-1">
-              <TouchableOpacity onPress={onResendOtp} disabled={loading}>
-                <Text className="text-xs text-emerald-600 font-semibold">Gửi lại mã OTP</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => setStep(1)} disabled={loading}>
-                <Text className="text-xs text-gray-500 font-medium">Đổi email nhận mã</Text>
+            {/* Resend OTP */}
+            <View className="flex-row justify-center items-center mt-4">
+              <Text className="text-xs text-gray-500">Chưa nhận được mã? </Text>
+              <TouchableOpacity
+                onPress={onResendOtp}
+                disabled={resendCooldown > 0 || loading}
+              >
+                <Text
+                  className={`text-xs font-bold ${
+                    resendCooldown > 0 ? 'text-gray-400' : 'text-emerald-600'
+                  }`}
+                >
+                  {resendCooldown > 0 ? `Gửi lại sau (${resendCooldown}s)` : 'Gửi lại mã'}
+                </Text>
               </TouchableOpacity>
             </View>
+
+            {/* Back to Step 1 */}
+            <TouchableOpacity
+              onPress={() => setStep(1)}
+              className="mt-4 py-2 items-center"
+            >
+              <Text className="text-xs text-gray-400 font-medium">Thay đổi email nhận mã</Text>
+            </TouchableOpacity>
           </>
         )}
 
-        {/* STEP 3: Enter New Password & Persist to RDS */}
         {step === 3 && (
+          /* Step 3: Enter New Password Screen */
           <>
+            {/* New Password */}
             <View className="mb-4">
-              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">Mật khẩu mới</Text>
+              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
+                Mật khẩu mới (tối thiểu 8 ký tự)
+              </Text>
               <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
                 <Lock size={18} color="#9ca3af" />
                 <Controller
@@ -300,20 +272,17 @@ export default function ForgotPasswordScreen() {
                   )}
                 />
               </View>
-              {newPasswordErrors.newPassword ? (
+              {newPasswordErrors.newPassword && (
                 <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
                   {newPasswordErrors.newPassword.message}
-                </Text>
-              ) : (
-                <Text className="text-[11px] text-gray-400 mt-1.5 ml-1">
-                  Tối thiểu 8 ký tự bất kỳ (không bắt buộc ký tự đặc biệt hay chữ hoa).
                 </Text>
               )}
             </View>
 
+            {/* Confirm New Password */}
             <View className="mb-6">
               <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
-                Xác nhận mật khẩu mới
+                Xác nhận lại mật khẩu mới
               </Text>
               <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
                 <Lock size={18} color="#9ca3af" />
@@ -340,8 +309,9 @@ export default function ForgotPasswordScreen() {
               )}
             </View>
 
+            {/* Submit Button */}
             <TouchableOpacity
-              onPress={onSetNewPassword}
+              onPress={onResetPassword}
               disabled={loading}
               className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
                 loading
@@ -352,18 +322,18 @@ export default function ForgotPasswordScreen() {
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
               ) : (
-                <Text className="text-white font-bold text-base">Lưu mật khẩu & Đăng nhập</Text>
+                <Text className="text-white font-bold text-base">Đổi mật khẩu</Text>
               )}
-            </TouchableOpacity>
-
-            <TouchableOpacity onPress={() => setStep(2)} className="mt-4 py-2 items-center">
-              <Text className="text-xs text-gray-500 font-medium">Nhập lại mã xác thực OTP</Text>
             </TouchableOpacity>
           </>
         )}
 
-        {/* Required for Clerk Turnstile CAPTCHA on Web */}
-        <View nativeID="clerk-captcha" />
+        <View className="flex-row justify-center items-center mt-6">
+          <Text className="text-sm text-gray-500">Đã nhớ mật khẩu? </Text>
+          <TouchableOpacity onPress={() => router.push('/(auth)/sign-in')}>
+            <Text className="text-sm font-bold text-emerald-600">Đăng nhập ngay</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
