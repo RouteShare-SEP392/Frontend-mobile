@@ -158,8 +158,8 @@ export default function SignInScreen() {
               disabled={loading}
               className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
                 loading
-                  ? 'bg-emerald-300 shadow-none'
-                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+                  ? 'bg-[#0F9D76]/60 shadow-none'
+                  : 'bg-[#0F9D76] shadow-emerald-200 active:bg-[#0c7f5f]'
               }`}
             >
               {loading ? (

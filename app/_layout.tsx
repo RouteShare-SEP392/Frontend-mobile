@@ -1,5 +1,5 @@
 import '../global.css';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -9,7 +9,7 @@ import { ENV } from '@/config/env';
 import { ApolloProviderWithClerk } from '@/graphql/apollo-provider-with-clerk';
 import { useMutation } from '@apollo/client/react';
 import { SYNC_CURRENT_USER } from '@/graphql/mutations/auth.mutations';
-import { ActivityIndicator, View, Text } from 'react-native';
+import { ActivityIndicator, View, Text, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -25,6 +25,22 @@ function NavigationGuard() {
   const segments = useSegments();
   const router = useRouter();
   const [syncCurrentUser] = useMutation<any>(SYNC_CURRENT_USER);
+  const hasSyncedRef = useRef(false);
+
+  // Set brand favicon & page title on web browsers
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.title = 'RouteShare';
+      let link: HTMLLinkElement | null = document.querySelector("link[rel*='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.type = 'image/svg+xml';
+      link.href = '/favicon.svg';
+    }
+  }, []);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -38,9 +54,15 @@ function NavigationGuard() {
     }
   }, [isLoaded, isSignedIn, segments, router]);
 
-  // Synchronize authenticated user with RouteShare PostgreSQL database
+  // Synchronize authenticated user with RouteShare PostgreSQL database (run once on sign-in)
   useEffect(() => {
-    if (isLoaded && isSignedIn) {
+    if (!isSignedIn) {
+      hasSyncedRef.current = false;
+      return;
+    }
+
+    if (isLoaded && isSignedIn && !hasSyncedRef.current) {
+      hasSyncedRef.current = true;
       let isMounted = true;
       const doSync = async () => {
         try {
@@ -60,6 +82,7 @@ function NavigationGuard() {
           }
         } catch (err: any) {
           console.warn('[RouteShare Sync Warning]:', err?.message || err);
+          hasSyncedRef.current = false; // Allow retry on failure
         }
       };
       doSync();
@@ -67,7 +90,7 @@ function NavigationGuard() {
         isMounted = false;
       };
     }
-  }, [isLoaded, isSignedIn, getToken, syncCurrentUser]);
+  }, [isLoaded, isSignedIn, syncCurrentUser, getToken]);
 
   if (!isLoaded) {
     return (
@@ -82,6 +105,7 @@ function NavigationGuard() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="profile-detail" options={{ headerShown: false }} />
       <Stack.Screen name="+not-found" options={{ title: 'Không tìm thấy' }} />
     </Stack>
   );

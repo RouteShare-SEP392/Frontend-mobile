@@ -69,7 +69,7 @@ export function useForgotPassword() {
       setSuccessMessage(`Mã xác thực đã được gửi tới ${email}.`);
       setStep(2);
     } catch (err: any) {
-      console.error('Password reset request error:', err);
+      console.warn('[RouteShare Auth]: Password reset request handled:', err?.message || err);
       const firstError = err?.errors?.[0];
       const errCode = firstError?.code || '';
       const rawMsg = (firstError?.longMessage || firstError?.message || '').toLowerCase();

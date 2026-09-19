@@ -72,9 +72,21 @@ export function useSignIn() {
         setErrorMessage(`Trạng thái đăng nhập: ${result.status}`);
       }
     } catch (err: any) {
-      setErrorMessage(
-        translateClerkError(err, 'Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.'),
+      const translated = translateClerkError(
+        err,
+        'Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.',
       );
+      setErrorMessage(translated);
+
+      const firstError = err?.errors?.[0];
+      const code = (firstError?.code || '').toLowerCase();
+      const paramName = (firstError?.meta?.paramName || firstError?.paramName || '').toLowerCase();
+
+      if (code === 'form_password_incorrect' || paramName === 'password') {
+        form.setError('password', { type: 'manual', message: translated });
+      } else if (code === 'form_identifier_not_found' || paramName === 'identifier') {
+        form.setError('identifier', { type: 'manual', message: translated });
+      }
     } finally {
       setLoading(false);
     }

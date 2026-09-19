@@ -51,12 +51,21 @@ export function translateClerkError(
   }
 
   // 6. Trường hợp: Email / SĐT đã được sử dụng
+  const paramName = (firstError?.meta?.paramName || firstError?.paramName || '').toLowerCase();
   if (
     code === 'form_identifier_exists' ||
+    code === 'email_address_exists' ||
+    code === 'phone_number_exists' ||
     rawMsg.includes('that email address is taken') ||
     rawMsg.includes('already exists') ||
     rawMsg.includes('identifier has already been taken')
   ) {
+    if (paramName === 'email_address' || rawMsg.includes('email')) {
+      return 'Email này đã được đăng ký. Vui lòng đăng nhập hoặc sử dụng email khác.';
+    }
+    if (paramName === 'phone_number' || rawMsg.includes('phone')) {
+      return 'Số điện thoại này đã được đăng ký. Vui lòng sử dụng số điện thoại khác.';
+    }
     return 'Email hoặc số điện thoại này đã được đăng ký. Vui lòng đăng nhập hoặc sử dụng tài khoản khác.';
   }
 
@@ -82,6 +91,31 @@ export function translateClerkError(
     rawMsg.includes('pwned')
   ) {
     return 'Mật khẩu này quá phổ biến hoặc dễ đoán (như 12345678). Bạn chỉ cần đặt mật khẩu 8 ký tự bất kỳ, tránh các dãy số liên tiếp.';
+  }
+
+  // 8b. Trường hợp: Mật khẩu chưa đáp ứng độ phức tạp yêu cầu từ Clerk
+  if (
+    code === 'form_password_validation_failed' ||
+    code === 'form_password_not_strong_enough' ||
+    rawMsg.includes('password must contain') ||
+    rawMsg.includes('not meet the criteria')
+  ) {
+    const needsNumber = rawMsg.includes('number') || rawMsg.includes('digit');
+    const needsUpper = rawMsg.includes('uppercase');
+    const needsSpecial = rawMsg.includes('special') || rawMsg.includes('symbol');
+    if (needsNumber && needsUpper) {
+      return 'Mật khẩu cần chứa ít nhất 1 chữ in hoa và 1 chữ số.';
+    }
+    if (needsNumber) {
+      return 'Mật khẩu cần chứa ít nhất 1 chữ số.';
+    }
+    if (needsUpper) {
+      return 'Mật khẩu cần chứa ít nhất 1 chữ cái in hoa.';
+    }
+    if (needsSpecial) {
+      return 'Mật khẩu cần chứa ít nhất 1 ký tự đặc biệt.';
+    }
+    return 'Mật khẩu chưa đáp ứng tiêu chuẩn an toàn. Vui lòng kết hợp chữ và số.';
   }
 
   // 9. Trường hợp: Mã OTP không chính xác

@@ -1304,6 +1304,42 @@ At minimum:
 
     Local + JWT
 
+Clerk OAuth & PostgreSQL Data Synchronization Architecture:
+-----------------------------------------------------------
+RouteShare uses a hybrid identity approach:
+1. Client-Side Authentication via Clerk:
+   - Supports Google OAuth, Apple, Email/Password, and OTP.
+   - Manages MFA, session lifecycle, and token rotation.
+2. Authoritative Database in PostgreSQL (AWS RDS):
+   - All domain entities (Users, Profiles, Vehicles, Trips, Bookings, Wallets)
+     reside in PostgreSQL.
+3. Zero-Trust Synchronization Flow (syncCurrentUser Mutation):
+   - Upon successful client login, Apollo Client attaches the Clerk session
+     token in `Authorization: Bearer <token>`.
+   - The client invokes `syncCurrentUser(token?: String)` GraphQL mutation.
+   - Backend `AuthService.syncClerkUser` verifies the token with Clerk
+     (`verifyToken(token, { secretKey })`).
+   - Backend fetches verified user profile from Clerk API (`clerkClient.users.getUser`).
+   - Backend performs UPSERT into PostgreSQL:
+     * Finds user by `clerk_id`.
+     * If not found, links existing user with matching `email` and assigns `clerk_id`.
+     * If not found, creates new `User` with `role: PASSENGER`, `status: ACTIVE`.
+     * Creates or updates `Profile` with `fullName` and `avatarUrl`.
+4. Schema Flexibility for OAuth Users:
+   - `users.phone_number` is nullable (collected later via profile / verification).
+   - `users.password_hash` is nullable (no password stored for OAuth users).
+   - `users.clerk_id` is unique and indexed.
+5. 100% Vietnamese UI & Error Translation Invariant:
+   - Every text element, placeholder, label, and error banner MUST be in Vietnamese.
+   - Raw English errors from Clerk, AWS, or database MUST be caught and mapped
+     via translateClerkError into polite, friendly Vietnamese.
+   - For Google OAuth accounts without passwords attempting password login
+     (strategy_for_user_invalid), the system explicitly informs:
+     "Email này đã được đăng ký bằng tài khoản Google. Vui lòng nhấn nút 'Tiếp tục với Google' ở trên để đăng nhập."
+6. Password Policy Invariant:
+   - Password policy strictly requires a minimum of 8 characters (length >= 8).
+   - No mandatory requirement for uppercase, lowercase, numbers, or special characters. Any 8+ character password is accepted.
+
 ================================================================================
 16. LOGIN FLOW
 ================================================================================

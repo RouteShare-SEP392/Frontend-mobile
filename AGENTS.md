@@ -1,3 +1,141 @@
-# Expo HAS CHANGED
+# RouteShare Frontend-Mobile — AI Agent Rules & Coding Standards
 
-Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any code.
+This workspace belongs to the **RouteShare** mobile frontend (React Native / Expo).
+All AI agents working in this repository MUST strictly follow these rules.
+
+## 1. Master Context Reference
+
+- **Primary Source of Truth**: Before making any architectural, business-logic, or implementation decisions, consult [ROUTESHARE_MASTER_CONTEXT.md](./ROUTESHARE_MASTER_CONTEXT.md).
+- **Living Document**: If the user modifies business rules, workflows, or architecture, update `ROUTESHARE_MASTER_CONTEXT.md` accordingly.
+- **Core Identity**: RouteShare is a **cost-sharing carpooling platform** for existing private trips, NOT a ride-hailing/taxi service.
+
+## 2. Expo & React Native Version Lock
+
+> **Expo HAS CHANGED** — Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any code.
+
+- Lock React Native / Expo SDK version per lockfile. Nobody runs `expo upgrade` mid-sprint without team approval.
+
+## 3. Language & Tooling — Mandatory
+
+- **TypeScript `strict: true`** from the first commit. No `.jsx`/`.js` files "to convert later".
+- **ESLint** (`@react-native`, `eslint-plugin-react-hooks`) + **Prettier**, enforced via **Husky + lint-staged** at pre-commit. No PR merges if lint fails.
+- **Absolute imports** via `babel-plugin-module-resolver` (`@/features/...` instead of `../../../..`).
+
+## 4. Component Standards
+
+- **Function components + hooks only**. No class components.
+- **1 component / 1 file**, filename = component name, PascalCase (`TripCard.tsx`).
+- **Separate UI from logic**: component only renders; all logic (fetch, computation, side-effects) goes into a custom hook (`useTripCard.ts`) or feature hook. Testing hooks is much easier than testing components.
+- Props always have an explicit `interface Props { ... }`. Never use `any`.
+- **~150–200 lines max per component** — split if larger.
+- **No inline function/object literals in list items** (`onPress={() => doX(item)}` in `renderItem` of FlatList) — causes unnecessary re-renders. Use `useCallback` or a child component that receives `item` as a prop.
+
+## 5. State Management — 3 Distinct Layers
+
+| State Type | Tool | Example |
+|-----------|------|---------|
+| Local screen state | `useState` / `useReducer` | Form inputs for origin/destination, modal open flags |
+| Global client state (rarely changes) | Zustand | Trip search filter draft (`useTripSearchStore`), local UI preferences |
+| Server state (API data) | Apollo Client (GraphQL) | User profile, trip lists, bookings, messages |
+
+**Critical rule**: Do NOT put server data into Context/Redux/Zustand and manually manage loading/error/cache. Let Apollo Client (`useQuery`, `useMutation`) manage cache normalization via `InMemoryCache`, automated refetching, and optimistic updates. Zustand/Context ONLY holds pure local UI state.
+
+## 6. Styling
+
+- **`StyleSheet.create({...})`** at the bottom of the file — no inline style objects in JSX (RN optimizes StyleSheet by sending IDs over the bridge instead of objects on every render).
+- **NativeWind (TailwindCSS)** is also used — follow the configured `tailwind.config.js` tokens.
+- **Design tokens** centralized in theme/tokens: brand colors (`#0F9D76` green, `#EE7A22` orange, `#101B17` text, `#8A9993` secondary), 8px grid (spacing multiples of 4: 4/8/12/16/24/32).
+- **No hardcoded colors/spacing** in components — always use tokens (`theme.colors.primary`, `theme.spacing.md`).
+- Support **Dark Mode** via theme context from the start if planned.
+
+## 7. Navigation (Expo Router v57 — File-Based Only)
+
+- **Expo Router v57 is the SOLE navigation standard**: The `app/` directory maps directly to screens and layouts.
+- **Strict Prohibition**: NEVER create or configure manual React Navigation stacks (e.g. `createNativeStackNavigator`, `NavigationContainer`) outside the `app/` directory. All navigators must be defined via Expo Router file conventions (`_layout.tsx`, `(auth)`, `(tabs)`).
+- Separate `(auth)` route group from `(tabs)` main stack.
+- Type-safe route params — declare types for each screen's params.
+- **Do NOT pass complex objects** (full trip) via route params — pass only `id`, let the destination screen fetch the fresh entity via Apollo Client GraphQL query (avoids stale/mismatched data).
+
+## 8. API Layer & Security (100% GraphQL via Apollo Client)
+
+- **GraphQL via Apollo Client is the SOLE backend communication protocol**: The RouteShare backend is a NestJS GraphQL server (`schema.gql`).
+- **Strict Prohibition**: NEVER install or use `axios`, `fetch`, or RESTful HTTP client wrappers to call custom endpoints. All data queries, mutations, and subscriptions MUST be executed through `@apollo/client` hooks (`useQuery`, `useMutation`).
+- **Authentication**: All GraphQL operations are authenticated via **Clerk Session Bearer Tokens** injected automatically by the Apollo Client auth link (`ApolloProviderWithClerk`).
+- **Never store tokens in AsyncStorage** — use `expo-secure-store` (AsyncStorage is unencrypted, readable on rooted/jailbroken devices).
+- Environment variables (`GRAPHQL_ENDPOINT`, `Clerk keys`) via `.env` + Expo config (`src/config/env.ts`) — never commit secrets to git.
+- Type API responses from backend GraphQL schema, validate at API boundary with `zod` where necessary.
+
+## 9. Lists & Performance
+
+- Always use **`FlatList` / `SectionList`** for lists (trip history, messages, search results) — never `.map()` inside `ScrollView` (will jank/crash on long lists).
+- `keyExtractor` always uses real `id`, never array `index`.
+- Images: **`expo-image`** or `react-native-fast-image` (cache + resize), not plain `Image` for network images.
+- `useMemo`/`useCallback` only when there's a measurable reason (list re-render, heavy computation) — don't wrap everything.
+
+## 10. Maps & Location (Carpooling-Specific)
+
+- Request location permission via `react-native-permissions`, always show an explanation screen BEFORE the system popup (higher acceptance rate).
+- **Separate `MapView` component from route/marker logic** — map renders are expensive, avoid re-rendering map when unrelated state (price, filter) changes.
+- Real-time location (driver moving) via **WebSocket/Firebase Realtime**, not REST polling — saves battery and data.
+
+## 11. Forms & Validation
+
+- **`react-hook-form` + `zod` resolver** for all forms (sign-up, create trip, booking). No manual `useState` per field — hard to maintain and easy to miss validation, especially for multi-step forms (6-step CreateTrip wizard is a prime example).
+
+## 12. Testing
+
+- **Jest + `@testing-library/react-native`** for unit/component tests — prioritize testing hook logic (price calculation, route matching) and business components (no need to test 100% of pure UI).
+- **Detox or Maestro** for E2E flows: login → search trip → book, publish trip → approve booking.
+- CI runs **lint + typecheck + unit tests** on every PR before merge.
+
+## 13. Error Handling & Observability
+
+- **`ErrorBoundary`** at root + per stack navigator (one screen crash shouldn't take down the whole app).
+- Integrate **Sentry** (or equivalent) for real crash capture from day one.
+- **Never log sensitive data** (phone numbers, ID cards, tokens) to console/log services.
+
+## 14. UI Localization Invariant
+
+- **100% of UI strings** (labels, placeholders, error messages) MUST be in **Vietnamese**.
+- Raw English errors from Clerk, Apollo, or AWS MUST pass through a translation layer (`translateClerkError`) to present clear, polite, actionable Vietnamese messages.
+- For Google OAuth accounts without passwords attempting password login: `"Email này đã được đăng ký bằng tài khoản Google. Vui lòng nhấn nút 'Tiếp tục với Google' ở trên để đăng nhập."`
+
+## 15. Accessibility & Mobile UX
+
+- All tappable elements: `accessibilityRole`, `accessibilityLabel`.
+- Minimum touch target: **44×44pt** (small icon buttons need `hitSlop`).
+- `KeyboardAvoidingView` + `SafeAreaView` / `react-native-safe-area-context` for all screens with input/notch.
+
+## 16. Git & Workflow
+
+- **Conventional Commits**: `feat:`, `fix:`, `chore:`...
+- Branch by feature: `feature/ten-tinh-nang`. Small PRs (under ~400 lines diff), mandatory review before merge.
+
+## 17. Folder Structure Convention
+
+```
+app/    — Route screens only (managed by Expo Router)
+src/    — Shared logic, NOT screens. Imported via @/ alias.
+```
+
+| Folder | Contains |
+|--------|----------|
+| `src/hooks/` | State + event handlers (`onPress`, `useEffect`) for one or many screens |
+| `src/components/` | Reusable JSX (icons, buttons, inputs) |
+| `src/graphql/` | Everything API-related (Apollo client, mutations, queries) |
+| `src/lib/` | Pure functions, not React (error translation, token caching) |
+| `src/stores/` | Global state that lives across the app (Zustand) |
+| `src/config/` | Environment variable readers / config |
+| `src/types/` | Shared TypeScript type definitions / enums |
+
+## 18. Password Policy
+
+- Minimum 8 characters (`minLength >= 8`).
+- Do NOT enforce arbitrary complexity (no mandatory uppercase, lowercase, numbers, or special characters). Any 8+ character string is valid.
+
+## 19. Clerk OAuth & Data Sync
+
+- Identity authentication via **Clerk** (Google OAuth, Apple, Email/Password, OTP).
+- PostgreSQL RDS is the single source of truth for all business entities.
+- Clients call `syncCurrentUser` GraphQL mutation with Clerk Bearer token upon login.
+- OAuth users have nullable `phone_number` and `password_hash`. Existing email accounts are linked via `clerk_id`.
