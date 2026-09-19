@@ -14,14 +14,22 @@ import {
   TrendingUp,
   ChevronRight,
 } from 'lucide-react-native';
-import { MockRouteMap } from '@/components/map/mock-route-map';
+import { RouteMapPreview } from '@/components/map/route-map-preview';
 import { MOCK_TRIPS } from '@/mocks/trip-mock-data';
 import { TripSearchResult } from '@/types/trip';
+import { useTripSearchStore } from '@/stores/use-search-store';
 
 export default function TripSearchResultsScreen() {
   const router = useRouter();
+  const { origin, destination, setOrigin, setDestination } = useTripSearchStore();
   const [selectedFilter, setSelectedFilter] = useState<'best' | 'closest' | 'cheapest'>('best');
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+
+  const handleSwapLocations = () => {
+    const temp = origin;
+    setOrigin(destination);
+    setDestination(temp);
+  };
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -53,7 +61,7 @@ export default function TripSearchResultsScreen() {
           <View className="flex-row items-center">
             <View className="w-2.5 h-2.5 rounded-full bg-blue-600 mr-2.5" />
             <Text className="text-xs font-bold text-gray-900" numberOfLines={1}>
-              FPT University HCMC
+              {origin?.label ?? '—'}
             </Text>
           </View>
 
@@ -62,19 +70,24 @@ export default function TripSearchResultsScreen() {
           <View className="flex-row items-center">
             <View className="w-2.5 h-2.5 rounded-sm bg-orange-500 mr-2.5" />
             <Text className="text-xs font-bold text-gray-900" numberOfLines={1}>
-              Chợ Bến Thành, Q.1
+              {destination?.label ?? '—'}
             </Text>
           </View>
         </View>
 
-        <TouchableOpacity className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 items-center justify-center ml-2">
+        <TouchableOpacity
+          onPress={handleSwapLocations}
+          className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 items-center justify-center ml-2"
+          accessibilityRole="button"
+          accessibilityLabel="Đổi điểm đón và điểm đến"
+        >
           <ArrowUpDown size={15} color="#4b5563" />
         </TouchableOpacity>
       </View>
 
       {/* ── Upper Map Area ── */}
       <View className="w-full">
-        <MockRouteMap height={210} showDetailTags={false} />
+        <RouteMapPreview origin={origin} destination={destination} height={210} />
       </View>
 
       {/* ── Bottom Sheet List of Trips (Image 2) ── */}

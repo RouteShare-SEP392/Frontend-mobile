@@ -1,10 +1,9 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import {
   Car,
   Bike,
   Repeat,
-  ArrowUpDown,
   Calendar,
   Clock,
   User,
@@ -16,6 +15,9 @@ import {
 import { useTripSearch } from '@/hooks/use-trip-search';
 import { VehicleSelectModal } from './vehicle-select-modal';
 import { DurationCalendarModal } from './duration-calendar-modal';
+import { RouteAddressPicker } from './route-address-picker';
+import { DatePickerModal } from './date-picker-modal';
+import { TimePickerModal } from './time-picker-modal';
 
 export function TripSearchCard() {
   const {
@@ -25,12 +27,25 @@ export function TripSearchCard() {
     destination,
     setOrigin,
     setDestination,
+    cityBias,
     handleSwapLocations,
     selectedDays,
     toggleDay,
     selectWeekdayPreset,
     selectAllWeekPreset,
     fixedTime,
+    openDatePicker,
+    isDatePickerOpen,
+    closeDatePicker,
+    datePickerViewDate,
+    datePickerPrevMonth,
+    datePickerNextMonth,
+    confirmDepartureDate,
+    departureDateValue,
+    openTimePicker,
+    isTimePickerOpen,
+    closeTimePicker,
+    confirmFixedTime,
     vehicleType,
     isVehicleModalOpen,
     setVehicleModalOpen,
@@ -104,57 +119,27 @@ export function TripSearchCard() {
       </Text>
 
       {/* ── 3. Origin & Destination ── */}
-      <View className="bg-white rounded-2xl p-3.5 border border-gray-200/80 mb-3">
-        <View className="flex-row items-start">
-          <View className="items-center mr-3 pt-1">
-            <View className="w-3 h-3 rounded-full bg-emerald-600" />
-            <View className="w-0.5 h-8 bg-gray-200 my-1" />
-            <View className="w-3 h-3 rounded-sm bg-orange-500" />
-          </View>
-
-          <View className="flex-1">
-            <View className="pb-2 border-b border-gray-100">
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                Điểm đón
-              </Text>
-              <TextInput
-                value={origin}
-                onChangeText={setOrigin}
-                placeholder="FPT University HCMC"
-                placeholderTextColor="#9ca3af"
-                className="text-sm font-bold text-gray-900 mt-0.5 py-0"
-              />
-            </View>
-
-            <View className="pt-2">
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                Điểm đến
-              </Text>
-              <TextInput
-                value={destination}
-                onChangeText={setDestination}
-                placeholder="Chợ Bến Thành, Q.1"
-                placeholderTextColor="#9ca3af"
-                className="text-sm font-bold text-gray-900 mt-0.5 py-0"
-              />
-            </View>
-          </View>
-
-          <TouchableOpacity
-            onPress={handleSwapLocations}
-            className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 items-center justify-center self-center ml-2 active:bg-gray-100"
-          >
-            <ArrowUpDown size={15} color="#4b5563" />
-          </TouchableOpacity>
-        </View>
-      </View>
+      <RouteAddressPicker
+        origin={origin}
+        destination={destination}
+        onChangeOrigin={setOrigin}
+        onChangeDestination={setDestination}
+        onSwap={handleSwapLocations}
+        bias={cityBias}
+      />
 
       {/* ── 4. Dynamic Middle Section ── */}
       {tripType === 'single' ? (
         <>
           {/* Row 1: Ngày đi & Giờ đón */}
           <View className="flex-row mb-3">
-            <View className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 mr-1.5">
+            <TouchableOpacity
+              onPress={openDatePicker}
+              activeOpacity={0.7}
+              className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 mr-1.5"
+              accessibilityRole="button"
+              accessibilityLabel="Chọn ngày đi"
+            >
               <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                 Ngày đi
               </Text>
@@ -164,17 +149,23 @@ export function TripSearchCard() {
                   {departureDateFormatted}
                 </Text>
               </View>
-            </View>
+            </TouchableOpacity>
 
-            <View className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 ml-1.5">
+            <TouchableOpacity
+              onPress={openTimePicker}
+              activeOpacity={0.7}
+              className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 ml-1.5"
+              accessibilityRole="button"
+              accessibilityLabel="Chọn giờ đón"
+            >
               <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                 Giờ đón
               </Text>
               <View className="flex-row items-center mt-1.5">
                 <Clock size={15} color="#059669" />
-                <Text className="text-sm font-bold text-gray-900 ml-2">07:30 AM</Text>
+                <Text className="text-sm font-bold text-gray-900 ml-2">{fixedTime}</Text>
               </View>
-            </View>
+            </TouchableOpacity>
           </View>
 
           {/* Row 2: Phương tiện & Số người đi cùng */}
@@ -327,7 +318,13 @@ export function TripSearchCard() {
 
           {/* Fixed Time & Vehicle */}
           <View className="flex-row">
-            <View className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 mr-1.5">
+            <TouchableOpacity
+              onPress={openTimePicker}
+              activeOpacity={0.7}
+              className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 mr-1.5"
+              accessibilityRole="button"
+              accessibilityLabel="Chọn giờ đón cố định"
+            >
               <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                 Giờ đón cố định
               </Text>
@@ -335,7 +332,7 @@ export function TripSearchCard() {
                 <Clock size={15} color="#059669" />
                 <Text className="text-sm font-bold text-gray-900 ml-2">{fixedTime}</Text>
               </View>
-            </View>
+            </TouchableOpacity>
 
             <TouchableOpacity
               onPress={() => setVehicleModalOpen(true)}
@@ -391,6 +388,23 @@ export function TripSearchCard() {
         onPresetRange={handlePresetMonthRange}
         onConfirm={handleConfirmCalendar}
         onClose={handleCloseCalendar}
+      />
+
+      <DatePickerModal
+        visible={isDatePickerOpen}
+        selectedDate={departureDateValue}
+        calendarViewDate={datePickerViewDate}
+        onPrevMonth={datePickerPrevMonth}
+        onNextMonth={datePickerNextMonth}
+        onSelectDay={confirmDepartureDate}
+        onClose={closeDatePicker}
+      />
+
+      <TimePickerModal
+        visible={isTimePickerOpen}
+        value={fixedTime}
+        onConfirm={confirmFixedTime}
+        onClose={closeTimePicker}
       />
     </View>
   );

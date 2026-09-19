@@ -37,8 +37,6 @@ export interface HomeScreenData {
   displayName: string;
   initials: string;
   greeting: string;
-  origin: string;
-  destination: string;
   departureDate: string;
   departureDateFormatted: string;
   seatsNeeded: number;
@@ -46,10 +44,7 @@ export interface HomeScreenData {
 }
 
 export interface HomeScreenActions {
-  setOrigin: (origin: string) => void;
-  setDestination: (destination: string) => void;
   setTripType: (type: TripType) => void;
-  handleSwapLocations: () => void;
   handleDecrement: () => void;
   handleIncrement: () => void;
   onSearchPress: () => void;
@@ -58,15 +53,7 @@ export interface HomeScreenActions {
 export function useHomeScreen(): HomeScreenData & HomeScreenActions {
   const { user } = useAuth();
   const router = useRouter();
-  const {
-    origin,
-    destination,
-    departureDate,
-    seatsNeeded,
-    setOrigin,
-    setDestination,
-    setSeatsNeeded,
-  } = useTripSearchStore();
+  const { departureDate, seatsNeeded, setSeatsNeeded } = useTripSearchStore();
 
   const [tripType, setTripType] = useState<TripType>('single');
 
@@ -78,12 +65,6 @@ export function useHomeScreen(): HomeScreenData & HomeScreenActions {
     () => formatVietnameseDate(departureDate),
     [departureDate],
   );
-
-  const handleSwapLocations = useCallback(() => {
-    const temp = origin;
-    setOrigin(destination);
-    setDestination(temp);
-  }, [origin, destination, setOrigin, setDestination]);
 
   const handleDecrement = useCallback(() => {
     if (seatsNeeded > 1) setSeatsNeeded(seatsNeeded - 1);
@@ -102,16 +83,11 @@ export function useHomeScreen(): HomeScreenData & HomeScreenActions {
     displayName,
     initials,
     greeting,
-    origin,
-    destination,
     departureDate,
     departureDateFormatted,
     seatsNeeded,
     tripType,
-    setOrigin,
-    setDestination,
     setTripType,
-    handleSwapLocations,
     handleDecrement,
     handleIncrement,
     onSearchPress,
