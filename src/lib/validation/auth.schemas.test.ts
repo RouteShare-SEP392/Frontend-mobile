@@ -4,6 +4,8 @@ import {
   signUpOtpSchema,
   googleOnboardingSchema,
   forgotPasswordResetSchema,
+  phoneVerificationSchema,
+  phoneOtpVerificationSchema,
 } from './auth.schemas';
 
 describe('signInSchema', () => {
@@ -99,3 +101,30 @@ describe('forgotPasswordResetSchema', () => {
     expect(result.success).toBe(false);
   });
 });
+
+describe('phoneVerificationSchema', () => {
+  it('accepts valid 10-digit Vietnamese phone numbers', () => {
+    expect(phoneVerificationSchema.safeParse({ phone: '0912345678' }).success).toBe(true);
+    expect(phoneVerificationSchema.safeParse({ phone: '0387654321' }).success).toBe(true);
+    expect(phoneVerificationSchema.safeParse({ phone: '+84912345678' }).success).toBe(true);
+  });
+
+  it('rejects invalid or non-VN phone numbers', () => {
+    expect(phoneVerificationSchema.safeParse({ phone: '0123456789' }).success).toBe(false);
+    expect(phoneVerificationSchema.safeParse({ phone: '12345' }).success).toBe(false);
+    expect(phoneVerificationSchema.safeParse({ phone: '' }).success).toBe(false);
+  });
+});
+
+describe('phoneOtpVerificationSchema', () => {
+  it('accepts valid 6-digit OTP code', () => {
+    expect(phoneOtpVerificationSchema.safeParse({ otp: '654321' }).success).toBe(true);
+  });
+
+  it('rejects invalid OTP length or non-digits', () => {
+    expect(phoneOtpVerificationSchema.safeParse({ otp: '12345' }).success).toBe(false);
+    expect(phoneOtpVerificationSchema.safeParse({ otp: '1234567' }).success).toBe(false);
+    expect(phoneOtpVerificationSchema.safeParse({ otp: 'abcdef' }).success).toBe(false);
+  });
+});
+

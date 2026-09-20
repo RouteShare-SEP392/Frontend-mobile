@@ -132,3 +132,23 @@ export const ME_QUERY = gql`
     }
   }
 `;
+
+export const REQUEST_PHONE_VERIFICATION_OTP = gql`
+  mutation RequestPhoneVerificationOtp($phone: String!) {
+    requestPhoneVerificationOtp(phone: $phone) {
+      success
+      message
+      cooldownSeconds
+    }
+  }
+`;
+
+export const VERIFY_PHONE = gql`
+  ${USER_FRAGMENT}
+  mutation VerifyPhone($phone: String!, $otp: String!) {
+    verifyPhone(phone: $phone, otp: $otp) {
+      ...UserFields
+    }
+  }
+`;
+

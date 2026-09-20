@@ -2,11 +2,17 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHomeScreen } from '@/hooks/use-home-screen';
-import { Wallet, ChevronRight, CalendarDays } from 'lucide-react-native';
+import { useAuth } from '@/context/auth.context';
+import { useRouter } from 'expo-router';
+import { Wallet, ChevronRight, CalendarDays, ShieldAlert } from 'lucide-react-native';
 import { TripSearchCard } from '@/components/home/trip-search-card';
 
 export default function HomeScreen() {
   const { avatarUrl, displayName, initials, greeting } = useHomeScreen();
+  const { user } = useAuth();
+  const router = useRouter();
+
+  const isPhoneUnverified = user && !user.isPhoneVerified;
 
   return (
     <SafeAreaView className="flex-1 bg-emerald-500" edges={['top']}>
@@ -34,6 +40,29 @@ export default function HomeScreen() {
             </View>
           </View>
         </View>
+
+        {/* ── Soft Gate Phone Verification Banner ── */}
+        {isPhoneUnverified && (
+          <View className="mx-5 mt-3 bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex-row items-center shadow-sm">
+            <View className="w-9 h-9 rounded-full bg-amber-100 items-center justify-center mr-3">
+              <ShieldAlert size={20} color="#d97706" />
+            </View>
+            <View className="flex-1 mr-2">
+              <Text className="text-xs font-bold text-amber-900">
+                Chưa xác thực số điện thoại
+              </Text>
+              <Text className="text-[11px] text-amber-700 mt-0.5">
+                Xác thực để đặt chuyến hoặc đăng chuyến xe.
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => router.push('/verify-phone')}
+              className="bg-amber-500 px-3 py-1.5 rounded-lg active:bg-amber-600"
+            >
+              <Text className="text-white font-bold text-xs">Xác thực</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {/* ── 2. Wallet Card ── */}
         <View className="mx-5 mt-4 bg-white rounded-2xl px-4 py-3.5 flex-row items-center border border-gray-100 shadow-sm">
