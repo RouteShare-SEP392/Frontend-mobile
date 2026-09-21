@@ -10,7 +10,14 @@ import {
   ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Phone, ShieldCheck, AlertCircle, CheckCircle2, ArrowLeft, RefreshCw } from 'lucide-react-native';
+import {
+  Phone,
+  ShieldCheck,
+  AlertCircle,
+  CheckCircle2,
+  ArrowLeft,
+  RefreshCw,
+} from 'lucide-react-native';
 import { useAuth } from '@/context/auth.context';
 import { usePhoneVerification } from '@/hooks/use-phone-verification';
 
@@ -240,9 +247,7 @@ export default function VerifyPhoneScreen() {
                     cooldown > 0 ? 'text-gray-400' : 'text-emerald-600 underline'
                   }`}
                 >
-                  {cooldown > 0
-                    ? `Gửi lại mã sau ${cooldown}s`
-                    : 'Không nhận được mã? Gửi lại'}
+                  {cooldown > 0 ? `Gửi lại mã sau ${cooldown}s` : 'Không nhận được mã? Gửi lại'}
                 </Text>
               </TouchableOpacity>
             </View>

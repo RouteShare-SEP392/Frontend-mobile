@@ -48,9 +48,7 @@ export default function HomeScreen() {
               <ShieldAlert size={20} color="#d97706" />
             </View>
             <View className="flex-1 mr-2">
-              <Text className="text-xs font-bold text-amber-900">
-                Chưa xác thực số điện thoại
-              </Text>
+              <Text className="text-xs font-bold text-amber-900">Chưa xác thực số điện thoại</Text>
               <Text className="text-[11px] text-amber-700 mt-0.5">
                 Xác thực để đặt chuyến hoặc đăng chuyến xe.
               </Text>

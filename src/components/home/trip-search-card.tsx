@@ -53,7 +53,7 @@ export function TripSearchCard() {
     currentMaxSeats,
     handleDecrement,
     handleIncrement,
-    onSearchPress,
+    handleSearch,
   } = useTripSearch();
 
   const isWeekdayPreset =
@@ -68,13 +68,13 @@ export function TripSearchCard() {
         <TouchableOpacity
           onPress={() => setTripType('single')}
           className={`flex-1 flex-row items-center justify-center py-2.5 px-3 rounded-full ${
-            tripType === 'single' ? 'bg-white shadow-sm' : ''
+            tripType === 'single' ? 'bg-emerald-600' : ''
           }`}
         >
-          <Car size={15} color={tripType === 'single' ? '#059669' : '#4b5563'} />
+          <Car size={15} color={tripType === 'single' ? '#ffffff' : '#4b5563'} />
           <Text
             className={`ml-2 text-xs font-bold ${
-              tripType === 'single' ? 'text-emerald-700' : 'text-gray-600'
+              tripType === 'single' ? 'text-white' : 'text-gray-600'
             }`}
           >
             Chuyến lẻ (1 lần)
@@ -84,7 +84,7 @@ export function TripSearchCard() {
         <TouchableOpacity
           onPress={() => setTripType('recurring')}
           className={`flex-1 flex-row items-center justify-center py-2.5 px-3 rounded-full ${
-            tripType === 'recurring' ? 'bg-emerald-600 shadow-sm' : ''
+            tripType === 'recurring' ? 'bg-emerald-600' : ''
           }`}
         >
           <Repeat size={14} color={tripType === 'recurring' ? '#ffffff' : '#4b5563'} />
@@ -153,87 +153,95 @@ export function TripSearchCard() {
       {tripType === 'single' ? (
         <>
           {/* Row 1: Ngày đi & Giờ đón */}
-          <View className="flex-row mb-3">
-            <View className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 mr-1.5">
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                Ngày đi
-              </Text>
-              <View className="flex-row items-center mt-1.5">
-                <Calendar size={15} color="#059669" />
-                <Text className="text-sm font-bold text-gray-900 ml-2">
-                  {departureDateFormatted}
+          <View className="flex-row gap-2.5 mb-3">
+            <View className="flex-1">
+              <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
+                <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+                  Ngày đi
                 </Text>
+                <View className="flex-row items-center h-7">
+                  <Calendar size={15} color="#059669" />
+                  <Text className="text-sm font-bold text-gray-900 ml-2" numberOfLines={1}>
+                    {departureDateFormatted}
+                  </Text>
+                </View>
               </View>
             </View>
 
-            <View className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 ml-1.5">
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                Giờ đón
-              </Text>
-              <View className="flex-row items-center mt-1.5">
-                <Clock size={15} color="#059669" />
-                <Text className="text-sm font-bold text-gray-900 ml-2">07:30 AM</Text>
+            <View className="flex-1">
+              <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
+                <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+                  Giờ đón
+                </Text>
+                <View className="flex-row items-center h-7">
+                  <Clock size={15} color="#059669" />
+                  <Text className="text-sm font-bold text-gray-900 ml-2">07:30 AM</Text>
+                </View>
               </View>
             </View>
           </View>
 
           {/* Row 2: Phương tiện & Số người đi cùng */}
-          <View className="flex-row mb-1">
+          <View className="flex-row gap-2.5 mb-1">
             {/* Phương tiện (Xe máy / Ôtô 4 chỗ / Ôtô 7 chỗ) */}
-            <TouchableOpacity
-              onPress={() => setVehicleModalOpen(true)}
-              activeOpacity={0.7}
-              className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 mr-1.5"
-            >
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                Phương tiện
-              </Text>
-              <View className="flex-row items-center justify-between mt-1.5">
-                <View className="flex-row items-center flex-1">
-                  {vehicleType === 'Xe máy' ? (
-                    <Bike size={15} color="#059669" />
-                  ) : (
-                    <Car size={15} color="#059669" />
-                  )}
-                  <Text className="text-sm font-bold text-gray-900 ml-1.5" numberOfLines={1}>
-                    {vehicleType}
-                  </Text>
+            <View className="flex-1">
+              <TouchableOpacity
+                onPress={() => setVehicleModalOpen(true)}
+                activeOpacity={0.7}
+                className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between"
+              >
+                <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+                  Phương tiện
+                </Text>
+                <View className="flex-row items-center justify-between h-7">
+                  <View className="flex-row items-center flex-1 mr-1">
+                    {vehicleType === 'Xe máy' ? (
+                      <Bike size={15} color="#059669" />
+                    ) : (
+                      <Car size={15} color="#059669" />
+                    )}
+                    <Text className="text-sm font-bold text-gray-900 ml-1.5" numberOfLines={1}>
+                      {vehicleType}
+                    </Text>
+                  </View>
+                  <ChevronDown size={14} color="#6b7280" />
                 </View>
-                <ChevronDown size={14} color="#6b7280" />
-              </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
+            </View>
 
             {/* Số người đi cùng */}
-            <View className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 ml-1.5">
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                Số người
-              </Text>
-              <View className="flex-row items-center justify-between mt-1">
-                <View className="flex-row items-center">
-                  <User size={14} color="#059669" />
-                  <Text className="text-xs font-bold text-gray-900 ml-1">
-                    {seatsNeeded}/{currentMaxSeats}
-                  </Text>
-                </View>
-                <View className="flex-row items-center bg-gray-100 rounded-lg p-0.5">
-                  <TouchableOpacity
-                    onPress={handleDecrement}
-                    disabled={seatsNeeded <= 1}
-                    className="w-6 h-6 rounded bg-white items-center justify-center shadow-xs"
-                  >
-                    <Minus size={12} color={seatsNeeded <= 1 ? '#d1d5db' : '#374151'} />
-                  </TouchableOpacity>
-                  <Text className="text-xs font-bold text-gray-900 px-2">{seatsNeeded}</Text>
-                  <TouchableOpacity
-                    onPress={handleIncrement}
-                    disabled={seatsNeeded >= currentMaxSeats}
-                    className="w-6 h-6 rounded bg-white items-center justify-center shadow-xs"
-                  >
-                    <Plus
-                      size={12}
-                      color={seatsNeeded >= currentMaxSeats ? '#d1d5db' : '#374151'}
-                    />
-                  </TouchableOpacity>
+            <View className="flex-1">
+              <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
+                <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+                  Số người
+                </Text>
+                <View className="flex-row items-center justify-between h-7">
+                  <View className="flex-row items-center">
+                    <User size={14} color="#059669" />
+                    <Text className="text-xs font-bold text-gray-900 ml-1">
+                      {seatsNeeded}/{currentMaxSeats}
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center bg-gray-100 rounded-lg p-0.5">
+                    <TouchableOpacity
+                      onPress={handleDecrement}
+                      disabled={seatsNeeded <= 1}
+                      className="w-6 h-6 rounded bg-white items-center justify-center border border-gray-200"
+                    >
+                      <Minus size={12} color={seatsNeeded <= 1 ? '#d1d5db' : '#374151'} />
+                    </TouchableOpacity>
+                    <Text className="text-xs font-bold text-gray-900 px-1.5">{seatsNeeded}</Text>
+                    <TouchableOpacity
+                      onPress={handleIncrement}
+                      disabled={seatsNeeded >= currentMaxSeats}
+                      className="w-6 h-6 rounded bg-white items-center justify-center border border-gray-200"
+                    >
+                      <Plus
+                        size={12}
+                        color={seatsNeeded >= currentMaxSeats ? '#d1d5db' : '#374151'}
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
             </View>
@@ -288,7 +296,7 @@ export function TripSearchCard() {
                     key={day}
                     onPress={() => toggleDay(day)}
                     className={`w-9 h-9 rounded-full items-center justify-center ${
-                      isSelected ? 'bg-emerald-600 shadow-xs' : 'bg-white border border-gray-200'
+                      isSelected ? 'bg-emerald-600' : 'bg-white border border-gray-200'
                     }`}
                   >
                     <Text
@@ -326,46 +334,50 @@ export function TripSearchCard() {
           </TouchableOpacity>
 
           {/* Fixed Time & Vehicle */}
-          <View className="flex-row">
-            <View className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 mr-1.5">
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                Giờ đón cố định
-              </Text>
-              <View className="flex-row items-center mt-1.5">
-                <Clock size={15} color="#059669" />
-                <Text className="text-sm font-bold text-gray-900 ml-2">{fixedTime}</Text>
+          <View className="flex-row gap-2.5">
+            <View className="flex-1">
+              <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
+                <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+                  Giờ đón cố định
+                </Text>
+                <View className="flex-row items-center h-7">
+                  <Clock size={15} color="#059669" />
+                  <Text className="text-sm font-bold text-gray-900 ml-2">{fixedTime}</Text>
+                </View>
               </View>
             </View>
 
-            <TouchableOpacity
-              onPress={() => setVehicleModalOpen(true)}
-              activeOpacity={0.7}
-              className="flex-1 bg-white rounded-2xl p-3 border border-gray-200/80 ml-1.5"
-            >
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                Phương tiện
-              </Text>
-              <View className="flex-row items-center justify-between mt-1.5">
-                <View className="flex-row items-center flex-1">
-                  {vehicleType === 'Xe máy' ? (
-                    <Bike size={15} color="#059669" />
-                  ) : (
-                    <Car size={15} color="#059669" />
-                  )}
-                  <Text className="text-sm font-bold text-gray-900 ml-1.5" numberOfLines={1}>
-                    {vehicleType}
-                  </Text>
+            <View className="flex-1">
+              <TouchableOpacity
+                onPress={() => setVehicleModalOpen(true)}
+                activeOpacity={0.7}
+                className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between"
+              >
+                <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+                  Phương tiện
+                </Text>
+                <View className="flex-row items-center justify-between h-7">
+                  <View className="flex-row items-center flex-1 mr-1">
+                    {vehicleType === 'Xe máy' ? (
+                      <Bike size={15} color="#059669" />
+                    ) : (
+                      <Car size={15} color="#059669" />
+                    )}
+                    <Text className="text-sm font-bold text-gray-900 ml-1.5" numberOfLines={1}>
+                      {vehicleType}
+                    </Text>
+                  </View>
+                  <ChevronDown size={14} color="#6b7280" />
                 </View>
-                <ChevronDown size={14} color="#6b7280" />
-              </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
+            </View>
           </View>
         </>
       )}
 
       {/* ── 5. Search Action Button ── */}
       <TouchableOpacity
-        onPress={onSearchPress}
+        onPress={handleSearch}
         activeOpacity={0.8}
         className="mt-4 bg-emerald-600 py-3.5 rounded-2xl items-center justify-center active:bg-emerald-700 shadow-md shadow-emerald-600/20"
       >
