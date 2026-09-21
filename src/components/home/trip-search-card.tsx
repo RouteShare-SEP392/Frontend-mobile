@@ -13,13 +13,11 @@ import {
   ChevronDown,
   CalendarRange,
 } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
 import { useTripSearch } from '@/hooks/use-trip-search';
 import { VehicleSelectModal } from './vehicle-select-modal';
 import { DurationCalendarModal } from './duration-calendar-modal';
 
 export function TripSearchCard() {
-  const router = useRouter();
   const {
     tripType,
     setTripType,
@@ -55,11 +53,8 @@ export function TripSearchCard() {
     currentMaxSeats,
     handleDecrement,
     handleIncrement,
+    handleSearch,
   } = useTripSearch();
-
-  const onSearchPress = () => {
-    router.push('/(tabs)/trip-search-results');
-  };
 
   const isWeekdayPreset =
     selectedDays.length === 5 &&
@@ -159,7 +154,7 @@ export function TripSearchCard() {
         <>
           {/* Row 1: Ngày đi & Giờ đón */}
           <View className="flex-row gap-2.5 mb-3">
-            <View style={{ flex: 1 }}>
+            <View className="flex-1">
               <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
                 <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                   Ngày đi
@@ -173,7 +168,7 @@ export function TripSearchCard() {
               </View>
             </View>
 
-            <View style={{ flex: 1 }}>
+            <View className="flex-1">
               <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
                 <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                   Giờ đón
@@ -189,7 +184,7 @@ export function TripSearchCard() {
           {/* Row 2: Phương tiện & Số người đi cùng */}
           <View className="flex-row gap-2.5 mb-1">
             {/* Phương tiện (Xe máy / Ôtô 4 chỗ / Ôtô 7 chỗ) */}
-            <View style={{ flex: 1 }}>
+            <View className="flex-1">
               <TouchableOpacity
                 onPress={() => setVehicleModalOpen(true)}
                 activeOpacity={0.7}
@@ -215,7 +210,7 @@ export function TripSearchCard() {
             </View>
 
             {/* Số người đi cùng */}
-            <View style={{ flex: 1 }}>
+            <View className="flex-1">
               <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
                 <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                   Số người
@@ -340,7 +335,7 @@ export function TripSearchCard() {
 
           {/* Fixed Time & Vehicle */}
           <View className="flex-row gap-2.5">
-            <View style={{ flex: 1 }}>
+            <View className="flex-1">
               <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
                 <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                   Giờ đón cố định
@@ -352,7 +347,7 @@ export function TripSearchCard() {
               </View>
             </View>
 
-            <View style={{ flex: 1 }}>
+            <View className="flex-1">
               <TouchableOpacity
                 onPress={() => setVehicleModalOpen(true)}
                 activeOpacity={0.7}
@@ -382,7 +377,7 @@ export function TripSearchCard() {
 
       {/* ── 5. Search Action Button ── */}
       <TouchableOpacity
-        onPress={onSearchPress}
+        onPress={handleSearch}
         activeOpacity={0.8}
         className="mt-4 bg-emerald-600 py-3.5 rounded-2xl items-center justify-center active:bg-emerald-700 shadow-md shadow-emerald-600/20"
       >

@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
+import { useRouter } from 'expo-router';
 import { useTripSearchStore } from '@/stores/use-search-store';
 
 export type TripType = 'single' | 'recurring';
@@ -32,6 +33,7 @@ export function formatDateDMY(date: Date): string {
 }
 
 export function useTripSearch() {
+  const router = useRouter();
   const {
     origin,
     destination,
@@ -41,6 +43,10 @@ export function useTripSearch() {
     setDestination,
     setSeatsNeeded,
   } = useTripSearchStore();
+
+  const handleSearch = useCallback(() => {
+    router.push('/(tabs)/trip-search-results');
+  }, [router]);
 
   const [tripType, setTripType] = useState<TripType>('single');
   const [selectedDays, setSelectedDays] = useState<string[]>(['T2', 'T3', 'T4', 'T5', 'T6']);
@@ -220,5 +226,6 @@ export function useTripSearch() {
     currentMaxSeats,
     handleDecrement,
     handleIncrement,
+    handleSearch,
   };
 }
