@@ -31,7 +31,7 @@ export function useGoogleOAuth() {
   useEffect(() => {
     if (request?.redirectUri && __DEV__) {
       console.log(
-        '📍 [Google OAuth] Authorized Redirect URI cần có trên Google Cloud Console:',
+        '[Google OAuth] Authorized Redirect URI cần có trên Google Cloud Console:',
         request.redirectUri,
       );
     }

@@ -268,10 +268,7 @@ export default function SignUpScreen() {
             {/* Resend OTP */}
             <View className="flex-row justify-center items-center mt-4">
               <Text className="text-xs text-gray-500">Chưa nhận được mã? </Text>
-              <TouchableOpacity
-                onPress={onResendOtp}
-                disabled={resendCooldown > 0 || loading}
-              >
+              <TouchableOpacity onPress={onResendOtp} disabled={resendCooldown > 0 || loading}>
                 <Text
                   className={`text-xs font-bold ${
                     resendCooldown > 0 ? 'text-gray-400' : 'text-emerald-600'
@@ -283,11 +280,10 @@ export default function SignUpScreen() {
             </View>
 
             {/* Back to form */}
-            <TouchableOpacity
-              onPress={() => setStep(1)}
-              className="mt-4 py-2 items-center"
-            >
-              <Text className="text-xs text-gray-400 font-medium">Quay lại chỉnh sửa thông tin</Text>
+            <TouchableOpacity onPress={() => setStep(1)} className="mt-4 py-2 items-center">
+              <Text className="text-xs text-gray-400 font-medium">
+                Quay lại chỉnh sửa thông tin
+              </Text>
             </TouchableOpacity>
           </>
         )}

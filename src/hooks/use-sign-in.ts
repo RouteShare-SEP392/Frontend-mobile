@@ -28,7 +28,10 @@ export function useSignIn() {
       router.replace('/(tabs)');
     } catch (err: any) {
       console.error('Sign In Error:', err);
-      const msg = err.graphQLErrors?.[0]?.message || err.message || 'Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.';
+      const msg =
+        err.graphQLErrors?.[0]?.message ||
+        err.message ||
+        'Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.';
       setErrorMessage(msg);
     } finally {
       setLoading(false);
