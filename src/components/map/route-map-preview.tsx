@@ -12,10 +12,12 @@ import { MockRouteMap } from './mock-route-map';
 const isExpoGo = Constants.appOwnership === 'expo';
 const canUseNativeMapbox = Platform.OS === 'web' || !isExpoGo;
 
-let Mapbox: typeof import('@rnmapbox/maps').default | undefined;
-let MapView: typeof import('@rnmapbox/maps').MapView | undefined;
-let Camera: typeof import('@rnmapbox/maps').Camera | undefined;
-let PointAnnotation: typeof import('@rnmapbox/maps').PointAnnotation | undefined;
+type NativeMapComponent = React.ComponentType<React.PropsWithChildren<Record<string, unknown>>>;
+
+let Mapbox: { setAccessToken: (token: string) => void } | undefined;
+let MapView: NativeMapComponent | undefined;
+let Camera: NativeMapComponent | undefined;
+let PointAnnotation: NativeMapComponent | undefined;
 
 if (canUseNativeMapbox) {
   // A static `import` would run unconditionally at module-evaluation time

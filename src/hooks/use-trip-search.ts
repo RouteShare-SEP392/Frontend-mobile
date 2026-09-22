@@ -207,7 +207,7 @@ export function useTripSearch() {
     setCalendarModalOpen(false);
   }, [tempStartDate, tempEndDate]);
 
-  const onSearchPress = useCallback(() => {
+  const handleSearch = useCallback(() => {
     router.push('/(tabs)/trip-search-results');
   }, [router]);
 
