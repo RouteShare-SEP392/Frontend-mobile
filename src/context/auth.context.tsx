@@ -29,6 +29,7 @@ export interface User {
   totalRidesAsPassenger: number;
   isPhoneVerified: boolean;
   isIdentityVerified: boolean;
+  isDriverApproved?: boolean;
   createdAt: string;
   updatedAt: string;
 }
