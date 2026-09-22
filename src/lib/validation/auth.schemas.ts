@@ -77,3 +77,20 @@ export const forgotPasswordResetSchema = z
     path: ['confirmPassword'],
   });
 export type ForgotPasswordResetFormValues = z.infer<typeof forgotPasswordResetSchema>;
+
+export const phoneVerificationSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập số điện thoại.')
+    .regex(
+      /^(0|\+84)(3|5|7|8|9)[0-9]{8}$/,
+      'Số điện thoại không đúng định dạng di động Việt Nam (VD: 0912345678).',
+    ),
+});
+export type PhoneVerificationFormValues = z.infer<typeof phoneVerificationSchema>;
+
+export const phoneOtpVerificationSchema = z.object({
+  otp: otpCodeSchema,
+});
+export type PhoneOtpVerificationFormValues = z.infer<typeof phoneOtpVerificationSchema>;

@@ -304,6 +304,6 @@ export function useTripSearch() {
     currentMaxSeats,
     handleDecrement,
     handleIncrement,
-    onSearchPress,
+    handleSearch,
   };
 }

@@ -4,11 +4,16 @@ import {
   signUpOtpSchema,
   googleOnboardingSchema,
   forgotPasswordResetSchema,
+  phoneVerificationSchema,
+  phoneOtpVerificationSchema,
 } from './auth.schemas';
 
 describe('signInSchema', () => {
   it('accepts valid identifier and password', () => {
-    const result = signInSchema.safeParse({ identifier: 'user@example.com', password: 'password123' });
+    const result = signInSchema.safeParse({
+      identifier: 'user@example.com',
+      password: 'password123',
+    });
     expect(result.success).toBe(true);
   });
 
@@ -58,19 +63,24 @@ describe('signUpSchema', () => {
   });
 
   it('rejects a password shorter than 8 characters', () => {
-    expect(signUpSchema.safeParse({ ...base, password: 'short', confirmPassword: 'short' }).success).toBe(false);
+    expect(
+      signUpSchema.safeParse({ ...base, password: 'short', confirmPassword: 'short' }).success,
+    ).toBe(false);
   });
 
   it('rejects mismatched passwords', () => {
     expect(
-      signUpSchema.safeParse({ ...base, password: 'password123', confirmPassword: 'different123' }).success,
+      signUpSchema.safeParse({ ...base, password: 'password123', confirmPassword: 'different123' })
+        .success,
     ).toBe(false);
   });
 });
 
 describe('googleOnboardingSchema', () => {
   it('accepts a valid phone and 6-digit OTP', () => {
-    expect(googleOnboardingSchema.safeParse({ phone: '0912345678', otp: '123456' }).success).toBe(true);
+    expect(googleOnboardingSchema.safeParse({ phone: '0912345678', otp: '123456' }).success).toBe(
+      true,
+    );
   });
 
   it('rejects an invalid phone', () => {
@@ -97,5 +107,31 @@ describe('forgotPasswordResetSchema', () => {
       confirmPassword: 'different1',
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe('phoneVerificationSchema', () => {
+  it('accepts valid 10-digit Vietnamese phone numbers', () => {
+    expect(phoneVerificationSchema.safeParse({ phone: '0912345678' }).success).toBe(true);
+    expect(phoneVerificationSchema.safeParse({ phone: '0387654321' }).success).toBe(true);
+    expect(phoneVerificationSchema.safeParse({ phone: '+84912345678' }).success).toBe(true);
+  });
+
+  it('rejects invalid or non-VN phone numbers', () => {
+    expect(phoneVerificationSchema.safeParse({ phone: '0123456789' }).success).toBe(false);
+    expect(phoneVerificationSchema.safeParse({ phone: '12345' }).success).toBe(false);
+    expect(phoneVerificationSchema.safeParse({ phone: '' }).success).toBe(false);
+  });
+});
+
+describe('phoneOtpVerificationSchema', () => {
+  it('accepts valid 6-digit OTP code', () => {
+    expect(phoneOtpVerificationSchema.safeParse({ otp: '654321' }).success).toBe(true);
+  });
+
+  it('rejects invalid OTP length or non-digits', () => {
+    expect(phoneOtpVerificationSchema.safeParse({ otp: '12345' }).success).toBe(false);
+    expect(phoneOtpVerificationSchema.safeParse({ otp: '1234567' }).success).toBe(false);
+    expect(phoneOtpVerificationSchema.safeParse({ otp: 'abcdef' }).success).toBe(false);
   });
 });

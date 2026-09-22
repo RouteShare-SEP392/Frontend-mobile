@@ -95,9 +95,7 @@ export default function ForgotPasswordScreen() {
           <Text className="text-2xl font-bold text-gray-900 tracking-tight text-center">
             {getHeaderTitle()}
           </Text>
-          <Text className="text-sm text-gray-500 mt-2 text-center">
-            {getHeaderSubtitle()}
-          </Text>
+          <Text className="text-sm text-gray-500 mt-2 text-center">{getHeaderSubtitle()}</Text>
         </View>
 
         {/* Error Alert */}
@@ -125,7 +123,9 @@ export default function ForgotPasswordScreen() {
           /* Step 1: Request OTP Form */
           <>
             <View className="mb-6">
-              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">Email tài khoản</Text>
+              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
+                Email tài khoản
+              </Text>
               <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
                 <Mail size={18} color="#9ca3af" />
                 <Controller
@@ -222,10 +222,7 @@ export default function ForgotPasswordScreen() {
             {/* Resend OTP */}
             <View className="flex-row justify-center items-center mt-4">
               <Text className="text-xs text-gray-500">Chưa nhận được mã? </Text>
-              <TouchableOpacity
-                onPress={onResendOtp}
-                disabled={resendCooldown > 0 || loading}
-              >
+              <TouchableOpacity onPress={onResendOtp} disabled={resendCooldown > 0 || loading}>
                 <Text
                   className={`text-xs font-bold ${
                     resendCooldown > 0 ? 'text-gray-400' : 'text-emerald-600'
@@ -237,10 +234,7 @@ export default function ForgotPasswordScreen() {
             </View>
 
             {/* Back to Step 1 */}
-            <TouchableOpacity
-              onPress={() => setStep(1)}
-              className="mt-4 py-2 items-center"
-            >
+            <TouchableOpacity onPress={() => setStep(1)} className="mt-4 py-2 items-center">
               <Text className="text-xs text-gray-400 font-medium">Thay đổi email nhận mã</Text>
             </TouchableOpacity>
           </>

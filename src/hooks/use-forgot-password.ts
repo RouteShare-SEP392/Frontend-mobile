@@ -79,7 +79,9 @@ export function useForgotPassword() {
         setSubmittedEmail(cleanEmail);
         setStep(2);
         setResendCooldown(data.requestForgotPasswordOtp.cooldownSeconds || 60);
-        setSuccessMessage(data.requestForgotPasswordOtp.message || 'Mã xác thực đã được gửi tới email của bạn.');
+        setSuccessMessage(
+          data.requestForgotPasswordOtp.message || 'Mã xác thực đã được gửi tới email của bạn.',
+        );
       }
     } catch (err: any) {
       console.error('Request Forgot Password Error:', err);
@@ -111,7 +113,9 @@ export function useForgotPassword() {
       if (res?.success && res?.resetToken) {
         setResetToken(res.resetToken);
         setStep(3);
-        setSuccessMessage(res.message || 'Xác thực mã OTP thành công. Vui lòng thiết lập mật khẩu mới.');
+        setSuccessMessage(
+          res.message || 'Xác thực mã OTP thành công. Vui lòng thiết lập mật khẩu mới.',
+        );
       }
     } catch (err: any) {
       console.error('Verify OTP Error:', err);
