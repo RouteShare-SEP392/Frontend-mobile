@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Star,
   Wallet,
+  Car,
 } from 'lucide-react-native';
 import { useProfile } from '@/hooks/use-profile';
 
@@ -133,20 +134,38 @@ export default function ProfileScreen() {
             <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>
 
-          {/* Xác thực CCCD gắn chip */}
+          {/* Hồ sơ Tài xế & KYC */}
           <TouchableOpacity
             activeOpacity={0.7}
-            className="flex-row items-center p-4 active:bg-gray-50"
+            onPress={() => router.push('/driver-profile')}
+            className="flex-row items-center p-4 border-b border-gray-100 active:bg-gray-50"
           >
             <View className="w-8 items-center mr-2">
               <ShieldCheck size={20} color="#10b981" />
             </View>
-            <Text className="text-sm font-semibold text-gray-800 flex-1">
-              Xác thực CCCD gắn chip
-            </Text>
-            <View className="bg-emerald-50 px-3 py-1 rounded-full">
-              <Text className="text-emerald-600 text-xs font-semibold">Đã xác thực</Text>
+            <View className="flex-1">
+              <Text className="text-sm font-semibold text-gray-800">Hồ sơ Tài xế & KYC</Text>
+              <Text className="text-xs text-gray-400 mt-0.5">
+                Xác thực CCCD, Bằng lái xe để đăng chuyến
+              </Text>
             </View>
+            <ChevronRight size={18} color="#9ca3af" />
+          </TouchableOpacity>
+
+          {/* Phương tiện của tôi */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => router.push('/vehicles')}
+            className="flex-row items-center p-4 active:bg-gray-50"
+          >
+            <View className="w-8 items-center mr-2">
+              <Car size={20} color="#3b82f6" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-sm font-semibold text-gray-800">Phương tiện của tôi</Text>
+              <Text className="text-xs text-gray-400 mt-0.5">Quản lý ô tô, xe máy & Cà-vẹt xe</Text>
+            </View>
+            <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>
         </View>
 

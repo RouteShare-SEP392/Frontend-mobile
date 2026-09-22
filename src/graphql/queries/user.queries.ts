@@ -19,6 +19,7 @@ export const ME_QUERY = gql`
       totalRidesAsPassenger
       isPhoneVerified
       isIdentityVerified
+      isDriverApproved
       createdAt
       updatedAt
     }
@@ -42,6 +43,7 @@ export interface UserData {
   totalRidesAsPassenger: number;
   isPhoneVerified: boolean;
   isIdentityVerified: boolean;
+  isDriverApproved?: boolean;
   createdAt: string;
   updatedAt: string;
 }

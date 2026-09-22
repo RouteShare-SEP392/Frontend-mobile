@@ -17,6 +17,7 @@ export const USER_FRAGMENT = gql`
     totalRidesAsPassenger
     isPhoneVerified
     isIdentityVerified
+    isDriverApproved
     createdAt
     updatedAt
   }
@@ -151,4 +152,3 @@ export const VERIFY_PHONE = gql`
     }
   }
 `;
-
