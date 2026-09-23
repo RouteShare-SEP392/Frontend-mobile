@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHomeScreen } from '@/hooks/use-home-screen';
 import { useAuth } from '@/context/auth.context';
 import { useRouter } from 'expo-router';
-import { Wallet, ChevronRight, CalendarDays, ShieldAlert } from 'lucide-react-native';
+import { ChevronRight, CalendarDays, ShieldAlert } from 'lucide-react-native';
 import { TripSearchCard } from '@/components/home/trip-search-card';
 
 export default function HomeScreen() {
@@ -18,32 +18,37 @@ export default function HomeScreen() {
     <SafeAreaView className="flex-1 bg-emerald-500" edges={['top']}>
       <ScrollView className="flex-1 bg-gray-50" showsVerticalScrollIndicator={false}>
         {/* ── 1. Header ── */}
-        <View className="bg-emerald-500 px-5 pt-4 pb-6">
+        <View className="bg-emerald-500 px-5 pt-2 pb-3">
           <View className="flex-row items-center">
             {avatarUrl ? (
               <Image
                 source={{ uri: avatarUrl }}
-                className="w-12 h-12 rounded-full border-2 border-emerald-300/40 mr-3 bg-emerald-600"
+                className="w-9 h-9 rounded-full border-2 border-emerald-300/40 mr-2.5 bg-emerald-600"
               />
             ) : (
-              <View className="w-12 h-12 rounded-full bg-emerald-600 border-2 border-emerald-300/40 items-center justify-center mr-3">
-                <Text className="text-white font-bold text-base">{initials}</Text>
+              <View className="w-9 h-9 rounded-full bg-emerald-600 border-2 border-emerald-300/40 items-center justify-center mr-2.5">
+                <Text className="text-white font-bold text-sm">{initials}</Text>
               </View>
             )}
             <View className="flex-1">
-              <Text className="text-emerald-100 text-xs">{greeting}</Text>
-              <Text className="text-white text-xl font-bold mt-0.5">{displayName}</Text>
-              <View className="flex-row items-center mt-0.5">
-                <View className="w-2 h-2 rounded-full bg-emerald-200 mr-1.5" />
-                <Text className="text-emerald-100 text-xs">TP. Hồ Chí Minh</Text>
-              </View>
+              <Text className="text-emerald-100 text-[11px]">{greeting}</Text>
+              <Text className="text-white text-base font-bold">{displayName}</Text>
+            </View>
+            <View className="flex-row items-center bg-emerald-600/40 px-2 py-1 rounded-full">
+              <View className="w-1.5 h-1.5 rounded-full bg-emerald-200 mr-1" />
+              <Text className="text-emerald-100 text-[11px]">TP. HCM</Text>
             </View>
           </View>
         </View>
 
+        {/* ── 2. Integrated Trip Search Card (Matches Image Mockup) ── */}
+        {/* Shown right after the header so it's visible without scrolling —
+            searching for a trip is the primary action on this screen. */}
+        <TripSearchCard />
+
         {/* ── Soft Gate Phone Verification Banner ── */}
         {isPhoneUnverified && (
-          <View className="mx-5 mt-3 bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex-row items-center shadow-sm">
+          <View className="mx-5 mt-1 bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex-row items-center shadow-sm">
             <View className="w-9 h-9 rounded-full bg-amber-100 items-center justify-center mr-3">
               <ShieldAlert size={20} color="#d97706" />
             </View>
@@ -62,29 +67,19 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* ── 2. Wallet Card ── */}
-        <View className="mx-5 mt-4 bg-white rounded-2xl px-4 py-3.5 flex-row items-center border border-gray-100 shadow-sm">
-          <View className="w-10 h-10 rounded-xl bg-emerald-50 items-center justify-center mr-3">
-            <Wallet size={20} color="#10b981" />
-          </View>
-          <View className="flex-1">
-            <Text className="text-[11px] text-gray-400">Số dư ví RouteShare</Text>
-            <Text className="text-base font-bold text-emerald-600">450.000 đ</Text>
-          </View>
-          <TouchableOpacity className="flex-row items-center">
-            <Text className="text-emerald-500 font-bold text-sm mr-0.5">Nạp ví</Text>
-            <ChevronRight size={16} color="#10b981" />
-          </TouchableOpacity>
-        </View>
-
         {/* ── 3. Fixed Routes Card ── */}
-        <View className="mx-5 mt-3 bg-white rounded-2xl px-4 py-3.5 border border-gray-100 shadow-sm">
+        <View className="mx-5 mt-4 bg-white rounded-2xl px-4 py-3.5 border border-gray-100 shadow-sm mb-8">
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center">
               <CalendarDays size={16} color="#374151" />
               <Text className="text-sm font-bold text-gray-800 ml-2">Lịch trình cố định</Text>
             </View>
-            <TouchableOpacity className="flex-row items-center">
+            <TouchableOpacity
+              onPress={() => router.push('/fixed-schedules')}
+              className="flex-row items-center"
+              accessibilityRole="button"
+              accessibilityLabel="Quản lý lịch trình cố định"
+            >
               <Text className="text-emerald-500 font-semibold text-xs mr-0.5">Quản lý lịch</Text>
               <ChevronRight size={14} color="#10b981" />
             </TouchableOpacity>
@@ -106,9 +101,6 @@ export default function HomeScreen() {
             </View>
           </View>
         </View>
-
-        {/* ── 4. Integrated Trip Search Card (Matches Image Mockup) ── */}
-        <TripSearchCard />
       </ScrollView>
     </SafeAreaView>
   );

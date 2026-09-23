@@ -71,7 +71,11 @@ export default function ProfileScreen() {
               <Text className="text-sm font-bold text-gray-900">450.000 đ</Text>
             </View>
 
-            <TouchableOpacity className="flex-row items-center" activeOpacity={0.7}>
+            <TouchableOpacity
+              onPress={() => router.push('/wallet-detail')}
+              className="flex-row items-center"
+              activeOpacity={0.7}
+            >
               <Text className="text-xs font-semibold text-emerald-600 mr-0.5">Chi tiết ví</Text>
               <ChevronRight size={14} color="#10b981" />
             </TouchableOpacity>

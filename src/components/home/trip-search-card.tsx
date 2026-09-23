@@ -305,10 +305,15 @@ export const TripSearchCard = React.memo(function TripSearchCard() {
             className="bg-white rounded-2xl p-3.5 border border-gray-200/80 mb-3"
           >
             <View className="flex-row items-center justify-between">
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+              <Text
+                className="flex-1 text-[10px] uppercase font-bold text-gray-400 tracking-wider mr-2"
+                numberOfLines={1}
+              >
                 Thời gian định kỳ (Duration)
               </Text>
-              <Text className="text-xs font-semibold text-emerald-700">{durationWeeks}</Text>
+              <Text className="text-xs font-semibold text-emerald-700 shrink-0" numberOfLines={1}>
+                {durationWeeks}
+              </Text>
             </View>
             <View className="flex-row items-center justify-between mt-1.5">
               <View className="flex-row items-center">
