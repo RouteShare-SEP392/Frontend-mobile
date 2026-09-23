@@ -16,7 +16,7 @@ interface DurationCalendarModalProps {
   onClose: () => void;
 }
 
-export function DurationCalendarModal({
+export const DurationCalendarModal = React.memo(function DurationCalendarModal({
   visible,
   startDate,
   endDate,
@@ -28,6 +28,11 @@ export function DurationCalendarModal({
   onConfirm,
   onClose,
 }: DurationCalendarModalProps) {
+  // A RN <Modal visible={false}> still mounts and re-renders its subtree —
+  // bail out before rebuilding the day grid so closed modals don't do work
+  // on every unrelated re-render of the parent screen.
+  if (!visible) return null;
+
   const year = calendarViewDate.getFullYear();
   const month = calendarViewDate.getMonth();
   const monthLabel = `Tháng ${String(month + 1).padStart(2, '0')}, ${year}`;
@@ -194,4 +199,4 @@ export function DurationCalendarModal({
       </View>
     </Modal>
   );
-}
+});

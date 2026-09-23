@@ -17,7 +17,7 @@ interface DatePickerModalProps {
  * DurationCalendarModal), unlike @react-native-community/datetimepicker this
  * has no native dependency, so it renders identically on web too.
  */
-export function DatePickerModal({
+export const DatePickerModal = React.memo(function DatePickerModal({
   visible,
   selectedDate,
   calendarViewDate,
@@ -26,6 +26,11 @@ export function DatePickerModal({
   onSelectDay,
   onClose,
 }: DatePickerModalProps) {
+  // A RN <Modal visible={false}> still mounts and re-renders its subtree —
+  // bail out before rebuilding the day grid so closed modals don't do work
+  // on every unrelated re-render of the parent screen.
+  if (!visible) return null;
+
   const year = calendarViewDate.getFullYear();
   const month = calendarViewDate.getMonth();
   const monthLabel = `Tháng ${String(month + 1).padStart(2, '0')}, ${year}`;
@@ -132,4 +137,4 @@ export function DatePickerModal({
       </View>
     </Modal>
   );
-}
+});

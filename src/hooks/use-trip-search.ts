@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
+import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTripSearchStore } from '@/stores/use-search-store';
 import { useCurrentCity } from '@/hooks/use-current-city';
@@ -53,7 +54,7 @@ export function useTripSearch() {
   } = useTripSearchStore();
   const { bias: cityBias } = useCurrentCity();
 
-  const [tripType, setTripType] = useState<TripType>('recurring');
+  const [tripType, setTripType] = useState<TripType>('single');
   const [selectedDays, setSelectedDays] = useState<string[]>(['T2', 'T3', 'T4', 'T5', 'T6']);
   const [vehicleType, setVehicleType] = useState<VehicleType>('Ôtô 4 chỗ');
   const [isVehicleModalOpen, setVehicleModalOpen] = useState(false);
@@ -135,6 +136,8 @@ export function useTripSearch() {
     [seatsNeeded, setSeatsNeeded],
   );
 
+  const closeVehicleModal = useCallback(() => setVehicleModalOpen(false), []);
+
   const handleDecrement = useCallback(() => {
     if (seatsNeeded > 1) setSeatsNeeded(seatsNeeded - 1);
   }, [seatsNeeded, setSeatsNeeded]);
@@ -208,8 +211,12 @@ export function useTripSearch() {
   }, [tempStartDate, tempEndDate]);
 
   const handleSearch = useCallback(() => {
+    if (!origin || !destination) {
+      Alert.alert('Thiếu thông tin', 'Vui lòng chọn điểm đón và điểm đến trước khi tìm chuyến.');
+      return;
+    }
     router.push('/(tabs)/trip-search-results');
-  }, [router]);
+  }, [origin, destination, router]);
 
   // ── Departure Date Picker (Ngày đi) ──
   const openDatePicker = useCallback(() => {
@@ -230,7 +237,10 @@ export function useTripSearch() {
 
   const confirmDepartureDate = useCallback(
     (selected: Date) => {
-      setDepartureDate(selected.toISOString().slice(0, 10));
+      const yyyy = selected.getFullYear();
+      const mm = String(selected.getMonth() + 1).padStart(2, '0');
+      const dd = String(selected.getDate()).padStart(2, '0');
+      setDepartureDate(`${yyyy}-${mm}-${dd}`);
       setDatePickerOpen(false);
     },
     [setDepartureDate],
@@ -283,6 +293,7 @@ export function useTripSearch() {
     vehicleType,
     isVehicleModalOpen,
     setVehicleModalOpen,
+    closeVehicleModal,
     handleSelectVehicle,
     durationStartDate,
     durationEndDate,

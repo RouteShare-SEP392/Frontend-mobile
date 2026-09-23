@@ -19,7 +19,7 @@ import { RouteAddressPicker } from './route-address-picker';
 import { DatePickerModal } from './date-picker-modal';
 import { TimePickerModal } from './time-picker-modal';
 
-export function TripSearchCard() {
+export const TripSearchCard = React.memo(function TripSearchCard() {
   const {
     tripType,
     setTripType,
@@ -49,6 +49,7 @@ export function TripSearchCard() {
     vehicleType,
     isVehicleModalOpen,
     setVehicleModalOpen,
+    closeVehicleModal,
     handleSelectVehicle,
     durationText,
     durationWeeks,
@@ -162,7 +163,7 @@ export function TripSearchCard() {
                 </Text>
                 <View className="flex-row items-center h-7">
                   <Clock size={15} color="#059669" />
-                  <Text className="text-sm font-bold text-gray-900 ml-2">07:30 AM</Text>
+                  <Text className="text-sm font-bold text-gray-900 ml-2">{fixedTime}</Text>
                 </View>
               </TouchableOpacity>
             </View>
@@ -380,7 +381,7 @@ export function TripSearchCard() {
         visible={isVehicleModalOpen}
         selectedVehicle={vehicleType}
         onSelect={handleSelectVehicle}
-        onClose={() => setVehicleModalOpen(false)}
+        onClose={closeVehicleModal}
       />
 
       <DurationCalendarModal
@@ -414,4 +415,4 @@ export function TripSearchCard() {
       />
     </View>
   );
-}
+});

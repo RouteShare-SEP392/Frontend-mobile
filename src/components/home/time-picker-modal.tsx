@@ -20,7 +20,12 @@ function pad(n: number): string {
 }
 
 /** Simple hour/minute stepper — no native dependency, so it works on web too. */
-export function TimePickerModal({ visible, value, onConfirm, onClose }: TimePickerModalProps) {
+export const TimePickerModal = React.memo(function TimePickerModal({
+  visible,
+  value,
+  onConfirm,
+  onClose,
+}: TimePickerModalProps) {
   const [hour, setHour] = useState(() => parseTime(value).hour);
   const [minute, setMinute] = useState(() => parseTime(value).minute);
 
@@ -33,6 +38,11 @@ export function TimePickerModal({ visible, value, onConfirm, onClose }: TimePick
     }, 0);
     return () => clearTimeout(timeoutId);
   }, [visible, value]);
+
+  // A RN <Modal visible={false}> still mounts and re-renders its subtree —
+  // bail out (after the hooks above, per rules-of-hooks) so closed modals
+  // don't re-render on every unrelated re-render of the parent screen.
+  if (!visible) return null;
 
   const adjustHour = (delta: number) => setHour((h) => (h + delta + 24) % 24);
   const adjustMinute = (delta: number) => setMinute((m) => (m + delta + 60) % 60);
@@ -118,4 +128,4 @@ export function TimePickerModal({ visible, value, onConfirm, onClose }: TimePick
       </View>
     </Modal>
   );
-}
+});

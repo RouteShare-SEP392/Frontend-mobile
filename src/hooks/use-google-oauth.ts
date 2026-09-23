@@ -1,5 +1,4 @@
 import { useEffect, useState, useMemo } from 'react';
-import { useRouter } from 'expo-router';
 import * as Google from 'expo-auth-session/providers/google';
 import { useAuth } from '@/context/auth.context';
 
@@ -11,7 +10,6 @@ const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_I
 const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 
 export function useGoogleOAuth() {
-  const router = useRouter();
   const { loginWithGoogle } = useAuth();
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -55,8 +53,10 @@ export function useGoogleOAuth() {
 
         setLoading(true);
         try {
+          // NavigationGuard (app/_layout.tsx) redirects to /(tabs) reactively
+          // once isAuthenticated flips true — an explicit replace() here would
+          // race it and can corrupt the navigator state.
           await loginWithGoogle(idToken);
-          router.replace('/(tabs)');
         } catch (err: any) {
           console.error('Google Sign In Error:', err);
           const msg =
@@ -95,7 +95,7 @@ export function useGoogleOAuth() {
     return () => {
       isMounted = false;
     };
-  }, [response, loginWithGoogle, router, request?.redirectUri]);
+  }, [response, loginWithGoogle, request?.redirectUri]);
 
   const signInWithGoogle = async (): Promise<{ ok: boolean; errorMessage?: string }> => {
     setErrorMessage(null);

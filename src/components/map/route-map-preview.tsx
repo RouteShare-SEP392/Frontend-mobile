@@ -9,8 +9,16 @@ import { MockRouteMap } from './mock-route-map';
 // native dev-client build or the web target can. Requiring the module at
 // import time crashes immediately in Expo Go, so it's deferred behind this
 // guard and only pulled in on platforms that can actually run it.
-const isExpoGo = Constants.appOwnership === 'expo';
-const canUseNativeMapbox = Platform.OS === 'web' || !isExpoGo;
+//
+// `appOwnership` is deprecated and can be `null` in newer Expo Go builds —
+// check both it and the current `executionEnvironment` so Expo Go is never
+// misdetected as a dev-client/standalone build (which would let the native
+// require below run and crash).
+const isExpoGo =
+  Constants.appOwnership === 'expo' ||
+  Constants.executionEnvironment === Constants.ExecutionEnvironment.StoreClient;
+const hasValidMapboxToken = ENV.MAPBOX_ACCESS_TOKEN !== 'pk_PLACEHOLDER_MAPBOX_TOKEN';
+const canUseNativeMapbox = (Platform.OS === 'web' || !isExpoGo) && hasValidMapboxToken;
 
 type NativeMapComponent = React.ComponentType<React.PropsWithChildren<Record<string, unknown>>>;
 
@@ -20,15 +28,26 @@ let Camera: NativeMapComponent | undefined;
 let PointAnnotation: NativeMapComponent | undefined;
 
 if (canUseNativeMapbox) {
-  // A static `import` would run unconditionally at module-evaluation time
-  // (before this guard could run) and crash Expo Go immediately.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const RNMapbox = require('@rnmapbox/maps');
-  Mapbox = RNMapbox.default;
-  MapView = RNMapbox.MapView;
-  Camera = RNMapbox.Camera;
-  PointAnnotation = RNMapbox.PointAnnotation;
-  Mapbox!.setAccessToken(ENV.MAPBOX_ACCESS_TOKEN);
+  try {
+    // A static `import` would run unconditionally at module-evaluation time
+    // (before this guard could run) and crash Expo Go immediately.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const RNMapbox = require('@rnmapbox/maps');
+    Mapbox = RNMapbox.default;
+    MapView = RNMapbox.MapView;
+    Camera = RNMapbox.Camera;
+    PointAnnotation = RNMapbox.PointAnnotation;
+    Mapbox!.setAccessToken(ENV.MAPBOX_ACCESS_TOKEN);
+  } catch (err) {
+    // @rnmapbox/maps failed to load/initialize on this platform (e.g. web
+    // build without native module support) — fall back to MockRouteMap
+    // below instead of crashing the screen.
+    console.warn('[RouteMapPreview] Failed to load @rnmapbox/maps, falling back to mock map:', err);
+    Mapbox = undefined;
+    MapView = undefined;
+    Camera = undefined;
+    PointAnnotation = undefined;
+  }
 }
 
 interface RouteMapPreviewProps {
@@ -51,13 +70,14 @@ export function RouteMapPreview({ origin, destination, height = 210 }: RouteMapP
   }, [origin, destination]);
 
   if (!canUseNativeMapbox || !MapView || !Camera || !PointAnnotation) {
+    const notice = !hasValidMapboxToken
+      ? 'Chưa cấu hình Mapbox — đang hiện bản đồ minh hoạ'
+      : 'Bản đồ thật cần build dev client — đang hiện bản đồ minh hoạ trong Expo Go';
     return (
       <View style={[styles.container, { height }]}>
         <MockRouteMap height={height} showDetailTags={false} />
         <View style={styles.expoGoNotice}>
-          <Text style={styles.expoGoNoticeText}>
-            Bản đồ thật cần build dev client — đang hiện bản đồ minh hoạ trong Expo Go
-          </Text>
+          <Text style={styles.expoGoNoticeText}>{notice}</Text>
         </View>
       </View>
     );

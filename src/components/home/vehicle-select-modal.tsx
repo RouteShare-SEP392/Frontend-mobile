@@ -10,12 +10,17 @@ interface VehicleSelectModalProps {
   onClose: () => void;
 }
 
-export function VehicleSelectModal({
+export const VehicleSelectModal = React.memo(function VehicleSelectModal({
   visible,
   selectedVehicle,
   onSelect,
   onClose,
 }: VehicleSelectModalProps) {
+  // A RN <Modal visible={false}> still mounts and re-renders its subtree —
+  // bail out so a closed modal doesn't re-render on every unrelated
+  // re-render of the parent screen.
+  if (!visible) return null;
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 bg-black/50 justify-end">
@@ -84,4 +89,4 @@ export function VehicleSelectModal({
       </View>
     </Modal>
   );
-}
+});

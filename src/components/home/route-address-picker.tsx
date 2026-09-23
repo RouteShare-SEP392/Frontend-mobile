@@ -10,14 +10,14 @@ type ActiveField = 'origin' | 'destination' | null;
 interface RouteAddressPickerProps {
   origin: GeoAddress | null;
   destination: GeoAddress | null;
-  onChangeOrigin: (address: GeoAddress) => void;
-  onChangeDestination: (address: GeoAddress) => void;
+  onChangeOrigin: (address: GeoAddress | null) => void;
+  onChangeDestination: (address: GeoAddress | null) => void;
   onSwap: () => void;
   bias?: GeocodeBias | null;
 }
 
 /** Real Mapbox-backed origin/destination search — street names and POIs alike (e.g. "viện bảo tàng"). */
-export function RouteAddressPicker({
+export const RouteAddressPicker = React.memo(function RouteAddressPicker({
   origin,
   destination,
   onChangeOrigin,
@@ -29,16 +29,22 @@ export function RouteAddressPicker({
   const originSearch = useAddressAutocomplete(bias);
   const destinationSearch = useAddressAutocomplete(bias);
 
-  const active =
+  const activeSearch =
     activeField === 'origin'
       ? originSearch
       : activeField === 'destination'
         ? destinationSearch
         : null;
 
+  const showDropdown = Boolean(
+    activeSearch &&
+    (activeSearch.results.length > 0 || activeSearch.loading || activeSearch.errorMessage),
+  );
+
   const focusField = (field: 'origin' | 'destination') => {
     setActiveField(field);
-    (field === 'origin' ? originSearch : destinationSearch).setQuery('');
+    const current = field === 'origin' ? origin : destination;
+    (field === 'origin' ? originSearch : destinationSearch).setQuery(current?.label ?? '');
   };
 
   const selectResult = (address: GeoAddress) => {
@@ -52,14 +58,26 @@ export function RouteAddressPicker({
   // out from under the tap — delay the close just long enough for the tap
   // to land, same fix needed on both native and web (mousedown fires the
   // blur before the click event that would trigger onPress).
+  //
+  // If the user typed something without tapping a suggestion, the typed
+  // text was never geocoded — clear the stale selection instead of
+  // silently keeping the old address behind newly-typed text.
   const blurField = (field: 'origin' | 'destination') => {
     setTimeout(() => {
-      setActiveField((f) => (f === field ? null : f));
+      setActiveField((f) => {
+        if (f !== field) return f;
+        const search = field === 'origin' ? originSearch : destinationSearch;
+        const current = field === 'origin' ? origin : destination;
+        if (search.query !== (current?.label ?? '')) {
+          (field === 'origin' ? onChangeOrigin : onChangeDestination)(null);
+        }
+        return null;
+      });
     }, 150);
   };
 
   return (
-    <>
+    <View>
       <View className="bg-white rounded-2xl p-3.5 border border-gray-200/80 mb-1">
         <View className="flex-row items-start">
           <View className="items-center mr-3 pt-1">
@@ -119,20 +137,17 @@ export function RouteAddressPicker({
         </View>
       </View>
 
-      {activeField && (active!.results.length > 0 || active!.loading || !!active!.errorMessage) ? (
+      {showDropdown && activeSearch ? (
         <View className="bg-white border border-gray-200 rounded-2xl mb-3 overflow-hidden shadow-sm">
-          {active!.loading && (
+          {activeSearch.loading ? (
             <View className="px-3.5 py-3 flex-row items-center">
               <ActivityIndicator size="small" color="#059669" />
               <Text className="ml-2 text-xs text-gray-400">Đang tìm...</Text>
             </View>
-          )}
-          {!active!.loading && active!.errorMessage && (
-            <Text className="text-xs text-red-500 px-3.5 py-3">{active!.errorMessage}</Text>
-          )}
-          {!active!.loading &&
-            !active!.errorMessage &&
-            active!.results.map((result) => (
+          ) : activeSearch.errorMessage ? (
+            <Text className="text-xs text-red-500 px-3.5 py-3">{activeSearch.errorMessage}</Text>
+          ) : (
+            activeSearch.results.map((result) => (
               <TouchableOpacity
                 key={result.id}
                 onPress={() =>
@@ -151,11 +166,12 @@ export function RouteAddressPicker({
                   {result.label}
                 </Text>
               </TouchableOpacity>
-            ))}
+            ))
+          )}
         </View>
       ) : (
         <View className="mb-3" />
       )}
-    </>
+    </View>
   );
-}
+});
