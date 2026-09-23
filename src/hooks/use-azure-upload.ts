@@ -5,11 +5,7 @@ import { useApolloClient } from '@apollo/client/react';
 import { GET_PRESIGNED_UPLOAD_URL, PresignedUrlData } from '@/graphql/queries/driver.queries';
 
 export type UploadPurpose =
-  | 'IDENTITY_CARD'
-  | 'DRIVER_LICENSE'
-  | 'VEHICLE_REGISTRATION'
-  | 'AVATAR'
-  | 'VEHICLE_PHOTO';
+  'IDENTITY_CARD' | 'DRIVER_LICENSE' | 'VEHICLE_REGISTRATION' | 'AVATAR' | 'VEHICLE_PHOTO';
 
 export interface UploadResult {
   localUri: string;

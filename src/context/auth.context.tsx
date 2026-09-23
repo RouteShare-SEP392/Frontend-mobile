@@ -101,7 +101,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
           } catch {
             // Token expired or user deleted from DB - clean up invalid session
-            console.warn('[RouteShare Auth] Session invalid or user not found in DB. Cleaning up...');
+            console.warn(
+              '[RouteShare Auth] Session invalid or user not found in DB. Cleaning up...',
+            );
             setToken(null);
             setUser(null);
             await authStorage.deleteItem(TOKEN_KEY);
