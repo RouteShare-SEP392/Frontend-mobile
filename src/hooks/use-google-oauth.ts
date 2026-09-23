@@ -31,7 +31,7 @@ export function useGoogleOAuth() {
   useEffect(() => {
     if (request?.redirectUri && __DEV__) {
       console.log(
-        '[Google OAuth] Authorized Redirect URI cần có trên Google Cloud Console:',
+        '📍 [Google OAuth] Authorized Redirect URI cần có trên Google Cloud Console:',
         request.redirectUri,
       );
     }
@@ -40,12 +40,7 @@ export function useGoogleOAuth() {
   useEffect(() => {
     if (!response) return;
 
-    let isMounted = true;
-
-    const handleResponse = async () => {
-      await Promise.resolve();
-      if (!isMounted) return;
-
+    const handleOAuthResponse = async () => {
       if (response.type === 'success') {
         const idToken = response.params?.id_token;
         if (!idToken) {
@@ -63,13 +58,9 @@ export function useGoogleOAuth() {
             err.graphQLErrors?.[0]?.message ||
             err.message ||
             'Đăng nhập Google thất bại. Vui lòng thử lại.';
-          if (isMounted) {
-            setErrorMessage(msg);
-          }
+          setErrorMessage(msg);
         } finally {
-          if (isMounted) {
-            setLoading(false);
-          }
+          setLoading(false);
         }
       } else if (response.type === 'error') {
         console.error('Google Auth Session Error:', response.error);
@@ -90,11 +81,7 @@ export function useGoogleOAuth() {
       }
     };
 
-    handleResponse();
-
-    return () => {
-      isMounted = false;
-    };
+    handleOAuthResponse();
   }, [response, loginWithGoogle, router, request?.redirectUri]);
 
   const signInWithGoogle = async (): Promise<{ ok: boolean; errorMessage?: string }> => {

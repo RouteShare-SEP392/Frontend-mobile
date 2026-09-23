@@ -16,7 +16,7 @@ import { ME_QUERY, MeQueryResult } from '@/graphql/queries/user.queries';
 
 export default function PublishScreen() {
   const router = useRouter();
-  const { data, loading, refetch } = useQuery<MeQueryResult>(ME_QUERY, {
+  const { data, loading } = useQuery<MeQueryResult>(ME_QUERY, {
     fetchPolicy: 'network-only',
   });
 

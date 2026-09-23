@@ -65,6 +65,11 @@ function NavigationGuard() {
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
       <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+      <Stack.Screen name="driver-profile" />
+      <Stack.Screen name="vehicles" />
+      <Stack.Screen name="add-vehicle" />
+      <Stack.Screen name="profile-detail" />
+      <Stack.Screen name="verify-phone" />
     </Stack>
   );
 }
