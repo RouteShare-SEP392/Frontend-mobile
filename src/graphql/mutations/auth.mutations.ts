@@ -17,6 +17,7 @@ export const USER_FRAGMENT = gql`
     totalRidesAsPassenger
     isPhoneVerified
     isIdentityVerified
+    isDriverApproved
     createdAt
     updatedAt
   }
