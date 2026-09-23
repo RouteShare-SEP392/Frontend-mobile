@@ -26,9 +26,9 @@ import { CREATE_VEHICLE, SUBMIT_VEHICLE_VERIFICATION } from '@/graphql/mutations
 import { useAzureUpload } from '@/hooks/use-azure-upload';
 
 const VEHICLE_TYPES = [
-  { id: 'CAR_4_SEATS', label: 'Ô tô 4-5 chỗ', defaultSeats: 4, icon: Car },
+  { id: 'CAR_4_SEATS', label: 'Ô tô 4-5 chỗ', defaultSeats: 5, icon: Car },
   { id: 'CAR_7_SEATS', label: 'Ô tô 7 chỗ', defaultSeats: 7, icon: Car },
-  { id: 'MOTORBIKE', label: 'Xe máy', defaultSeats: 1, icon: Bike },
+  { id: 'MOTORBIKE', label: 'Xe máy', defaultSeats: 2, icon: Bike },
 ];
 
 const AVAILABLE_COMFORTS = [
@@ -62,7 +62,7 @@ export default function AddVehicleScreen() {
   const [year, setYear] = useState('');
   const [color, setColor] = useState('');
   const [plateNumber, setPlateNumber] = useState('');
-  const [seatCapacity, setSeatCapacity] = useState('4');
+  const [seatCapacity, setSeatCapacity] = useState('5');
   const [selectedComforts, setSelectedComforts] = useState<string[]>([
     'Điều hòa mát lạnh',
     'Không hút thuốc',
@@ -297,12 +297,14 @@ export default function AddVehicleScreen() {
               />
             </View>
             <View className="flex-1">
-              <Text className="text-xs font-bold text-gray-700 mb-1">Số ghế chia sẻ *</Text>
+              <Text className="text-xs font-bold text-gray-700 mb-1">
+                Tổng số chỗ ngồi (theo đăng kiểm) *
+              </Text>
               <TextInput
                 value={seatCapacity}
                 onChangeText={setSeatCapacity}
                 keyboardType="number-pad"
-                placeholder="Số chỗ"
+                placeholder="VD: 5"
                 className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900"
               />
             </View>
@@ -311,7 +313,7 @@ export default function AddVehicleScreen() {
           {/* Ảnh chụp xe (tùy chọn) */}
           <Text className="text-xs font-bold text-gray-700 mb-1">Ảnh thực tế xe (tùy chọn)</Text>
           {vehiclePhotoUrl ? (
-            <View className="relative mb-2">
+            <View key="vehicle-has-photo" className="relative mb-2">
               <Image
                 source={{ uri: vehiclePhotoUrl }}
                 className="w-full h-32 rounded-xl bg-gray-100 border border-gray-200"
@@ -319,7 +321,8 @@ export default function AddVehicleScreen() {
               />
               <TouchableOpacity
                 onPress={handleUploadVehiclePhoto}
-                className="absolute bottom-1 right-1 bg-black/60 px-2 py-1 rounded-md flex-row items-center"
+                style={{ backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
+                className="absolute bottom-1 right-1 px-2 py-1 rounded-md flex-row items-center"
               >
                 <Camera size={11} color="#ffffff" />
                 <Text className="text-[10px] text-white ml-1 font-semibold">Đổi ảnh</Text>
@@ -327,6 +330,7 @@ export default function AddVehicleScreen() {
             </View>
           ) : (
             <TouchableOpacity
+              key="vehicle-no-photo"
               onPress={handleUploadVehiclePhoto}
               disabled={isUploading}
               className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-gray-50 items-center justify-center active:bg-gray-100"
@@ -397,7 +401,7 @@ export default function AddVehicleScreen() {
             <View className="flex-1 mr-2">
               <Text className="text-xs font-semibold text-gray-600 mb-1.5">Mặt trước Cà-vẹt</Text>
               {regFrontUrl ? (
-                <View className="relative">
+                <View key="reg-front-has-photo" className="relative">
                   <Image
                     source={{ uri: regFrontUrl }}
                     className="w-full h-24 rounded-xl bg-gray-100 border border-gray-200"
@@ -405,7 +409,8 @@ export default function AddVehicleScreen() {
                   />
                   <TouchableOpacity
                     onPress={handleUploadRegFront}
-                    className="absolute bottom-1 right-1 bg-black/60 px-2 py-1 rounded-md flex-row items-center"
+                    style={{ backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
+                    className="absolute bottom-1 right-1 px-2 py-1 rounded-md flex-row items-center"
                   >
                     <Camera size={11} color="#ffffff" />
                     <Text className="text-[10px] text-white ml-1 font-semibold">Đổi ảnh</Text>
@@ -413,6 +418,7 @@ export default function AddVehicleScreen() {
                 </View>
               ) : (
                 <TouchableOpacity
+                  key="reg-front-no-photo"
                   onPress={handleUploadRegFront}
                   disabled={isUploading}
                   className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-gray-50 items-center justify-center active:bg-gray-100"
@@ -427,7 +433,7 @@ export default function AddVehicleScreen() {
             <View className="flex-1">
               <Text className="text-xs font-semibold text-gray-600 mb-1.5">Mặt sau Cà-vẹt</Text>
               {regBackUrl ? (
-                <View className="relative">
+                <View key="reg-back-has-photo" className="relative">
                   <Image
                     source={{ uri: regBackUrl }}
                     className="w-full h-24 rounded-xl bg-gray-100 border border-gray-200"
@@ -435,7 +441,8 @@ export default function AddVehicleScreen() {
                   />
                   <TouchableOpacity
                     onPress={handleUploadRegBack}
-                    className="absolute bottom-1 right-1 bg-black/60 px-2 py-1 rounded-md flex-row items-center"
+                    style={{ backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
+                    className="absolute bottom-1 right-1 px-2 py-1 rounded-md flex-row items-center"
                   >
                     <Camera size={11} color="#ffffff" />
                     <Text className="text-[10px] text-white ml-1 font-semibold">Đổi ảnh</Text>
@@ -443,6 +450,7 @@ export default function AddVehicleScreen() {
                 </View>
               ) : (
                 <TouchableOpacity
+                  key="reg-back-no-photo"
                   onPress={handleUploadRegBack}
                   disabled={isUploading}
                   className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-gray-50 items-center justify-center active:bg-gray-100"

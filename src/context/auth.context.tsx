@@ -92,9 +92,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             if (data?.me) {
               setUser(data.me);
               await authStorage.setItem(USER_KEY, JSON.stringify(data.me));
+            } else {
+              // User no longer exists in DB
+              setToken(null);
+              setUser(null);
+              await authStorage.deleteItem(TOKEN_KEY);
+              await authStorage.deleteItem(USER_KEY);
             }
           } catch {
-            // Token might have expired
+            // Token expired or user deleted from DB - clean up invalid session
+            console.warn('[RouteShare Auth] Session invalid or user not found in DB. Cleaning up...');
+            setToken(null);
+            setUser(null);
+            await authStorage.deleteItem(TOKEN_KEY);
+            await authStorage.deleteItem(USER_KEY);
           }
         }
       } catch (err) {
