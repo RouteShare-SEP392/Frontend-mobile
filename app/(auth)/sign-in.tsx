@@ -79,7 +79,9 @@ export default function SignInScreen() {
         {/* Divider */}
         <View className="flex-row items-center mb-5">
           <View className="flex-1 h-px bg-gray-200" />
-          <Text className="px-3 text-xs text-gray-400 font-medium">hoặc đăng nhập bằng tài khoản</Text>
+          <Text className="px-3 text-xs text-gray-400 font-medium">
+            hoặc đăng nhập bằng tài khoản
+          </Text>
           <View className="flex-1 h-px bg-gray-200" />
         </View>
 

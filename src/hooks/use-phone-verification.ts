@@ -1,9 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useMutation } from '@apollo/client/react';
-import {
-  REQUEST_PHONE_VERIFICATION_OTP,
-  VERIFY_PHONE,
-} from '@/graphql/mutations/auth.mutations';
+import { REQUEST_PHONE_VERIFICATION_OTP, VERIFY_PHONE } from '@/graphql/mutations/auth.mutations';
 import { useAuth, User } from '@/context/auth.context';
 
 export function usePhoneVerification() {

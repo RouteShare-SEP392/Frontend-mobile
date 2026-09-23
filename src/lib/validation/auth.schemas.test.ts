@@ -10,7 +10,10 @@ import {
 
 describe('signInSchema', () => {
   it('accepts valid identifier and password', () => {
-    const result = signInSchema.safeParse({ identifier: 'user@example.com', password: 'password123' });
+    const result = signInSchema.safeParse({
+      identifier: 'user@example.com',
+      password: 'password123',
+    });
     expect(result.success).toBe(true);
   });
 
@@ -60,19 +63,24 @@ describe('signUpSchema', () => {
   });
 
   it('rejects a password shorter than 8 characters', () => {
-    expect(signUpSchema.safeParse({ ...base, password: 'short', confirmPassword: 'short' }).success).toBe(false);
+    expect(
+      signUpSchema.safeParse({ ...base, password: 'short', confirmPassword: 'short' }).success,
+    ).toBe(false);
   });
 
   it('rejects mismatched passwords', () => {
     expect(
-      signUpSchema.safeParse({ ...base, password: 'password123', confirmPassword: 'different123' }).success,
+      signUpSchema.safeParse({ ...base, password: 'password123', confirmPassword: 'different123' })
+        .success,
     ).toBe(false);
   });
 });
 
 describe('googleOnboardingSchema', () => {
   it('accepts a valid phone and 6-digit OTP', () => {
-    expect(googleOnboardingSchema.safeParse({ phone: '0912345678', otp: '123456' }).success).toBe(true);
+    expect(googleOnboardingSchema.safeParse({ phone: '0912345678', otp: '123456' }).success).toBe(
+      true,
+    );
   });
 
   it('rejects an invalid phone', () => {
@@ -127,4 +135,3 @@ describe('phoneOtpVerificationSchema', () => {
     expect(phoneOtpVerificationSchema.safeParse({ otp: 'abcdef' }).success).toBe(false);
   });
 });
-
