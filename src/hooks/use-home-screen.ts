@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/auth.context';
+import { MapLocation } from '@/constants/map-locations';
 import { useTripSearchStore } from '@/stores/use-search-store';
 
 function getGreeting(): string {
@@ -37,6 +38,8 @@ export interface HomeScreenData {
   displayName: string;
   initials: string;
   greeting: string;
+  origin: MapLocation;
+  destination: MapLocation;
   departureDate: string;
   departureDateFormatted: string;
   seatsNeeded: number;
@@ -44,6 +47,8 @@ export interface HomeScreenData {
 }
 
 export interface HomeScreenActions {
+  setOrigin: (origin: MapLocation) => void;
+  setDestination: (destination: MapLocation) => void;
   setTripType: (type: TripType) => void;
   handleDecrement: () => void;
   handleIncrement: () => void;
@@ -53,7 +58,15 @@ export interface HomeScreenActions {
 export function useHomeScreen(): HomeScreenData & HomeScreenActions {
   const { user } = useAuth();
   const router = useRouter();
-  const { departureDate, seatsNeeded, setSeatsNeeded } = useTripSearchStore();
+  const {
+    origin,
+    destination,
+    setOrigin,
+    setDestination,
+    departureDate,
+    seatsNeeded,
+    setSeatsNeeded,
+  } = useTripSearchStore();
 
   const [tripType, setTripType] = useState<TripType>('single');
 
@@ -83,6 +96,10 @@ export function useHomeScreen(): HomeScreenData & HomeScreenActions {
     displayName,
     initials,
     greeting,
+    origin,
+    destination,
+    setOrigin,
+    setDestination,
     departureDate,
     departureDateFormatted,
     seatsNeeded,

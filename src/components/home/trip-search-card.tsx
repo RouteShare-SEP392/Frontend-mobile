@@ -11,13 +11,16 @@ import {
   Plus,
   ChevronDown,
   CalendarRange,
+  ArrowUpDown,
 } from 'lucide-react-native';
 import { useTripSearch } from '@/hooks/use-trip-search';
 import { VehicleSelectModal } from './vehicle-select-modal';
 import { DurationCalendarModal } from './duration-calendar-modal';
-import { RouteAddressPicker } from './route-address-picker';
 import { DatePickerModal } from './date-picker-modal';
 import { TimePickerModal } from './time-picker-modal';
+import { AddressAutocomplete } from '@/components/map/address-autocomplete';
+import { MapPickerModal } from '@/components/map/map-picker-modal';
+import { RouteMap } from '@/components/map/route-map';
 
 export const TripSearchCard = React.memo(function TripSearchCard() {
   const {
@@ -25,10 +28,14 @@ export const TripSearchCard = React.memo(function TripSearchCard() {
     setTripType,
     origin,
     destination,
-    setOrigin,
-    setDestination,
-    cityBias,
+    handleSelectOrigin,
+    handleSelectDestination,
     handleSwapLocations,
+    mapPickerTarget,
+    openOriginMapPicker,
+    openDestinationMapPicker,
+    closeMapPicker,
+    handleMapPickerConfirm,
     selectedDays,
     toggleDay,
     selectWeekdayPreset,
@@ -120,14 +127,57 @@ export const TripSearchCard = React.memo(function TripSearchCard() {
       </Text>
 
       {/* ── 3. Origin & Destination ── */}
-      <RouteAddressPicker
-        origin={origin}
-        destination={destination}
-        onChangeOrigin={setOrigin}
-        onChangeDestination={setDestination}
-        onSwap={handleSwapLocations}
-        bias={cityBias}
-      />
+      <View className="bg-white rounded-2xl p-3.5 border border-gray-200/80 mb-3">
+        <View className="flex-row items-start">
+          <View className="items-center mr-3 pt-1">
+            <View className="w-3 h-3 rounded-full bg-emerald-600" />
+            <View className="w-0.5 h-8 bg-gray-200 my-1" />
+            <View className="w-3 h-3 rounded-sm bg-orange-500" />
+          </View>
+
+          <View className="flex-1">
+            <View className="pb-2 border-b border-gray-100">
+              <AddressAutocomplete
+                label="Điểm đón"
+                value={origin}
+                placeholder="FPT University HCMC"
+                pinColor="#059669"
+                onSelect={handleSelectOrigin}
+                onOpenMapPicker={openOriginMapPicker}
+              />
+            </View>
+
+            <View className="pt-2">
+              <AddressAutocomplete
+                label="Điểm đến"
+                value={destination}
+                placeholder="Chợ Bến Thành, Q.1"
+                pinColor="#f97316"
+                onSelect={handleSelectDestination}
+                onOpenMapPicker={openDestinationMapPicker}
+              />
+            </View>
+          </View>
+
+          <TouchableOpacity
+            onPress={handleSwapLocations}
+            className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 items-center justify-center self-center ml-2 active:bg-gray-100"
+          >
+            <ArrowUpDown size={15} color="#4b5563" />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* ── 3b. Live route preview (OSM + OSRM) ── */}
+      <View className="rounded-2xl overflow-hidden border border-gray-200 mb-3">
+        <RouteMap
+          height={260}
+          origin={origin}
+          destination={destination}
+          showDetailTags
+          interactive
+        />
+      </View>
 
       {/* ── 4. Dynamic Middle Section ── */}
       {tripType === 'single' ? (
@@ -417,6 +467,21 @@ export const TripSearchCard = React.memo(function TripSearchCard() {
         value={fixedTime}
         onConfirm={confirmFixedTime}
         onClose={closeTimePicker}
+      />
+
+      <MapPickerModal
+        visible={mapPickerTarget === 'origin'}
+        title="Chọn điểm đón"
+        initialLocation={origin}
+        onClose={closeMapPicker}
+        onConfirm={handleMapPickerConfirm}
+      />
+      <MapPickerModal
+        visible={mapPickerTarget === 'destination'}
+        title="Chọn điểm đến"
+        initialLocation={destination}
+        onClose={closeMapPicker}
+        onConfirm={handleMapPickerConfirm}
       />
     </View>
   );

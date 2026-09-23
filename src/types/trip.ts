@@ -1,9 +1,3 @@
-export interface GeoAddress {
-  label: string;
-  latitude: number;
-  longitude: number;
-}
-
 export interface Driver {
   id: string;
   name: string;
