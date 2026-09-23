@@ -2,6 +2,7 @@ import '../global.css';
 import React, { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ApolloProvider } from '@apollo/client/react';
 import { apolloClient } from '@/graphql/apollo-client';
@@ -71,13 +72,15 @@ function NavigationGuard() {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <ApolloProvider client={apolloClient}>
-        <AuthProvider>
-          <StatusBar style="auto" />
-          <NavigationGuard />
-        </AuthProvider>
-      </ApolloProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ApolloProvider client={apolloClient}>
+          <AuthProvider>
+            <StatusBar style="auto" />
+            <NavigationGuard />
+          </AuthProvider>
+        </ApolloProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import {
   ChevronLeft,
   ArrowUpDown,
@@ -16,10 +17,13 @@ import {
 } from 'lucide-react-native';
 import { RouteMap } from '@/components/map/route-map';
 import { MapPickerModal } from '@/components/map/map-picker-modal';
+import { AddressAutocomplete } from '@/components/map/address-autocomplete';
 import { MOCK_TRIPS } from '@/mocks/trip-mock-data';
 import { TripSearchResult } from '@/types/trip';
 import { useTripSearchStore } from '@/stores/use-search-store';
 import { MapLocation } from '@/constants/map-locations';
+
+const SCREEN_HEIGHT = Dimensions.get('window').height;
 
 export default function TripSearchResultsScreen() {
   const router = useRouter();
@@ -27,6 +31,11 @@ export default function TripSearchResultsScreen() {
   const [selectedFilter, setSelectedFilter] = useState<'best' | 'closest' | 'cheapest'>('best');
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [mapPickerTarget, setMapPickerTarget] = useState<'origin' | 'destination' | null>(null);
+
+  const sheetRef = useRef<BottomSheet>(null);
+  // Peek (just the filter row), half (default — map + a few results), and
+  // near-full (mostly list, map barely peeking) snap positions.
+  const snapPoints = useMemo(() => ['14%', '50%', '90%'], []);
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -37,65 +46,78 @@ export default function TripSearchResultsScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-      {/* ── Top Bar ── */}
-      <View className="px-4 py-2 flex-row items-center justify-between border-b border-gray-100 bg-white z-10">
-        <TouchableOpacity
-          onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center active:bg-gray-100"
-        >
-          <ChevronLeft size={22} color="#1f2937" />
-        </TouchableOpacity>
+    <View className="flex-1 bg-white">
+      {/* ── Full-screen map background — revealed as the sheet below is dragged down ── */}
+      <RouteMap
+        height={SCREEN_HEIGHT}
+        origin={origin}
+        destination={destination}
+        showDetailTags={false}
+        interactive
+      />
 
-        <TouchableOpacity className="py-1 px-2" onPress={() => setMapPickerTarget('origin')}>
-          <Text className="text-emerald-700 font-bold text-xs">Chọn từ bản đồ</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* ── Route Search Pill (Image 2) ── */}
-      <View className="mx-4 my-2.5 bg-white rounded-2xl p-3 border border-gray-200 shadow-sm flex-row items-center z-10">
-        <View className="flex-1">
-          <View className="flex-row items-center">
-            <View className="w-2.5 h-2.5 rounded-full bg-blue-600 mr-2.5" />
-            <Text className="text-xs font-bold text-gray-900" numberOfLines={1}>
-              {origin.label}
-            </Text>
-          </View>
-
-          <View className="h-[1px] bg-gray-100 my-2 ml-5" />
-
-          <View className="flex-row items-center">
-            <View className="w-2.5 h-2.5 rounded-sm bg-orange-500 mr-2.5" />
-            <Text className="text-xs font-bold text-gray-900" numberOfLines={1}>
-              {destination.label}
-            </Text>
-          </View>
+      {/* ── Top overlay: back button + editable origin/destination search ── */}
+      <SafeAreaView edges={['top']} className="absolute top-0 left-0 right-0">
+        <View className="px-4 py-2">
+          <TouchableOpacity
+            onPress={() => router.back()}
+            className="w-10 h-10 rounded-full bg-white items-center justify-center shadow-md active:bg-gray-50"
+            accessibilityRole="button"
+            accessibilityLabel="Quay lại"
+          >
+            <ChevronLeft size={22} color="#1f2937" />
+          </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          onPress={swapLocations}
-          className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 items-center justify-center ml-2"
-        >
-          <ArrowUpDown size={15} color="#4b5563" />
-        </TouchableOpacity>
-      </View>
+        <View className="mx-4 bg-white rounded-2xl p-3 border border-gray-200 shadow-md flex-row items-center">
+          <View className="items-center mr-2.5 pt-1">
+            <View className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+            <View className="w-0.5 h-7 bg-gray-200 my-1" />
+            <View className="w-2.5 h-2.5 rounded-sm bg-orange-500" />
+          </View>
 
-      {/* ── Upper Map Area ── */}
-      <View className="w-full">
-        <RouteMap
-          height={280}
-          origin={origin}
-          destination={destination}
-          showDetailTags={false}
-          interactive
-        />
-      </View>
+          <View className="flex-1">
+            <View className="pb-2 border-b border-gray-100">
+              <AddressAutocomplete
+                label="Điểm đón"
+                value={origin}
+                placeholder="Nhập điểm đón"
+                pinColor="#2563eb"
+                onSelect={setOrigin}
+                onOpenMapPicker={() => setMapPickerTarget('origin')}
+              />
+            </View>
+            <View className="pt-2">
+              <AddressAutocomplete
+                label="Điểm đến"
+                value={destination}
+                placeholder="Nhập điểm đến"
+                pinColor="#f97316"
+                onSelect={setDestination}
+                onOpenMapPicker={() => setMapPickerTarget('destination')}
+              />
+            </View>
+          </View>
 
-      {/* ── Bottom Sheet List of Trips (Image 2) ── */}
-      <View className="flex-1 bg-white rounded-t-3xl -mt-5 pt-3 border-t border-gray-100 shadow-xl">
-        {/* Drag handle */}
-        <View className="w-12 h-1 bg-gray-300 rounded-full self-center mb-3" />
+          <TouchableOpacity
+            onPress={swapLocations}
+            className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 items-center justify-center self-center ml-2 active:bg-gray-100"
+            accessibilityRole="button"
+            accessibilityLabel="Đổi điểm đón và điểm đến"
+          >
+            <ArrowUpDown size={15} color="#4b5563" />
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
 
+      {/* ── Draggable bottom sheet with trip results — pull down to see the map ── */}
+      <BottomSheet
+        ref={sheetRef}
+        index={1}
+        snapPoints={snapPoints}
+        handleIndicatorStyle={{ backgroundColor: '#d1d5db', width: 48 }}
+        backgroundStyle={{ borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
+      >
         {/* Filter Pills */}
         <View className="flex-row px-5 pb-3">
           <TouchableOpacity
@@ -160,13 +182,17 @@ export default function TripSearchResultsScreen() {
             Tìm thấy <Text className="font-bold text-gray-900">3 chuyến</Text> đi qua lộ trình của
             bạn
           </Text>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => sheetRef.current?.snapToIndex(2)}>
             <Text className="text-xs font-bold text-emerald-700">Xem danh sách đầy đủ ▲</Text>
           </TouchableOpacity>
         </View>
 
         {/* Scrollable Trip Cards */}
-        <ScrollView className="flex-1 px-5 pt-1 pb-6" showsVerticalScrollIndicator={false}>
+        <BottomSheetScrollView
+          className="flex-1 px-5 pt-1"
+          contentContainerStyle={{ paddingBottom: 24 }}
+          showsVerticalScrollIndicator={false}
+        >
           {MOCK_TRIPS.map((trip) => {
             const isFav = Boolean(favorites[trip.id]);
             return (
@@ -292,8 +318,9 @@ export default function TripSearchResultsScreen() {
               </View>
             );
           })}
-        </ScrollView>
-      </View>
+        </BottomSheetScrollView>
+      </BottomSheet>
+
       <MapPickerModal
         visible={mapPickerTarget !== null}
         title={mapPickerTarget === 'origin' ? 'Chọn điểm đón' : 'Chọn điểm đến'}
@@ -305,6 +332,6 @@ export default function TripSearchResultsScreen() {
           setMapPickerTarget(null);
         }}
       />
-    </SafeAreaView>
+    </View>
   );
 }
