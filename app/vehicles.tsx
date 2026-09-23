@@ -30,12 +30,11 @@ import { TOGGLE_VEHICLE_ACTIVE } from '@/graphql/mutations/driver.mutations';
 
 export default function VehiclesScreen() {
   const router = useRouter();
-  const { data, loading, error, refetch } = useQuery<{ myVehicles: VehicleItem[] }>(
-    GET_MY_VEHICLES,
-    { fetchPolicy: 'network-only' },
-  );
+  const { data, loading, refetch } = useQuery<{ myVehicles: VehicleItem[] }>(GET_MY_VEHICLES, {
+    fetchPolicy: 'network-only',
+  });
 
-  const [toggleVehicleActive, { loading: toggling }] = useMutation(TOGGLE_VEHICLE_ACTIVE);
+  const [toggleVehicleActive] = useMutation(TOGGLE_VEHICLE_ACTIVE);
 
   const vehicles = data?.myVehicles || [];
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -25,7 +25,6 @@ import {
   FileText,
   Camera,
   ChevronDown,
-  Info,
 } from 'lucide-react-native';
 import {
   GET_MY_DRIVER_PROFILE,
@@ -50,7 +49,7 @@ const LICENSE_CLASSES = [
 
 export default function DriverProfileScreen() {
   const router = useRouter();
-  const { data, loading, error, refetch } = useQuery<{ myDriverProfile: DriverProfileData | null }>(
+  const { data, loading, refetch } = useQuery<{ myDriverProfile: DriverProfileData | null }>(
     GET_MY_DRIVER_PROFILE,
     { fetchPolicy: 'network-only' },
   );
@@ -67,13 +66,13 @@ export default function DriverProfileScreen() {
   const [experienceInput, setExperienceInput] = useState('1');
 
   // KYC CCCD state
-  const [idNumber, setIdNumber] = useState('');
+  const [idNumberInput, setIdNumberInput] = useState<string | null>(null);
   const [idFrontUrl, setIdFrontUrl] = useState('');
   const [idBackUrl, setIdBackUrl] = useState('');
 
   // KYC GPLX state
-  const [licenseNumber, setLicenseNumber] = useState('');
-  const [licenseClass, setLicenseClass] = useState('B2');
+  const [licenseNumberInput, setLicenseNumberInput] = useState<string | null>(null);
+  const [licenseClassInput, setLicenseClassInput] = useState<string | null>(null);
   const [licenseFrontUrl, setLicenseFrontUrl] = useState('');
   const [licenseBackUrl, setLicenseBackUrl] = useState('');
   const [showClassModal, setShowClassModal] = useState(false);
@@ -88,20 +87,9 @@ export default function DriverProfileScreen() {
     (v) => v.type === 'DRIVER_LICENSE',
   );
 
-  useEffect(() => {
-    if (idCardVerification?.documentNumber && !idNumber) {
-      setIdNumber(idCardVerification.documentNumber);
-    }
-  }, [idCardVerification?.documentNumber]);
-
-  useEffect(() => {
-    if (licenseVerification?.documentNumber && !licenseNumber) {
-      setLicenseNumber(licenseVerification.documentNumber);
-    }
-    if (licenseVerification?.licenseClass) {
-      setLicenseClass(licenseVerification.licenseClass);
-    }
-  }, [licenseVerification?.documentNumber, licenseVerification?.licenseClass]);
+  const idNumber = idNumberInput ?? idCardVerification?.documentNumber ?? '';
+  const licenseNumber = licenseNumberInput ?? licenseVerification?.documentNumber ?? '';
+  const licenseClass = licenseClassInput ?? licenseVerification?.licenseClass ?? 'B2';
 
   const handleRegisterProfile = async () => {
     const exp = parseInt(experienceInput, 10);
@@ -278,7 +266,10 @@ export default function DriverProfileScreen() {
       <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
         {/* If no profile yet: Show Registration Card */}
         {!profile ? (
-          <View key="no-profile-card" className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-6">
+          <View
+            key="no-profile-card"
+            className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-6"
+          >
             <View className="w-12 h-12 rounded-2xl bg-emerald-100 items-center justify-center mb-3">
               <ShieldCheck size={26} color="#10b981" />
             </View>
@@ -324,7 +315,10 @@ export default function DriverProfileScreen() {
           </View>
         ) : (
           /* Profile Exists: Show Status Overview Card */
-          <View key="has-profile-card" className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-4">
+          <View
+            key="has-profile-card"
+            className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-4"
+          >
             <View className="flex-row items-center justify-between mb-3">
               <Text className="text-xs font-bold uppercase text-gray-400">Trạng thái tài xế</Text>
               {renderStatusBadge(profile.verificationStatus)}
@@ -381,7 +375,7 @@ export default function DriverProfileScreen() {
           <Text className="text-xs font-bold text-gray-700 mb-1">Số CCCD (12 chữ số) *</Text>
           <TextInput
             value={idNumber}
-            onChangeText={setIdNumber}
+            onChangeText={setIdNumberInput}
             keyboardType="number-pad"
             placeholder="Nhập 12 chữ số CCCD"
             editable={idCardVerification?.status !== 'APPROVED'}
@@ -528,7 +522,7 @@ export default function DriverProfileScreen() {
           <Text className="text-xs font-bold text-gray-700 mb-1">Số Giấy phép lái xe *</Text>
           <TextInput
             value={licenseNumber}
-            onChangeText={setLicenseNumber}
+            onChangeText={setLicenseNumberInput}
             keyboardType="number-pad"
             placeholder="Nhập số trên thẻ PET GPLX"
             editable={licenseVerification?.status !== 'APPROVED'}
@@ -642,7 +636,7 @@ export default function DriverProfileScreen() {
                 <TouchableOpacity
                   key={item.value}
                   onPress={() => {
-                    setLicenseClass(item.value);
+                    setLicenseClassInput(item.value);
                     setShowClassModal(false);
                   }}
                   className={`p-3.5 rounded-xl mb-2 border ${

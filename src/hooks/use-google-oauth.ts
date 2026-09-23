@@ -30,59 +30,67 @@ export function useGoogleOAuth() {
 
   useEffect(() => {
     if (request?.redirectUri && __DEV__) {
-      console.log('📍 [Google OAuth] Authorized Redirect URI cần có trên Google Cloud Console:', request.redirectUri);
+      console.log(
+        '📍 [Google OAuth] Authorized Redirect URI cần có trên Google Cloud Console:',
+        request.redirectUri,
+      );
     }
   }, [request?.redirectUri]);
 
   useEffect(() => {
     if (!response) return;
 
-    if (response.type === 'success') {
-      const idToken = response.params?.id_token;
-      if (!idToken) {
-        setErrorMessage('Không nhận được mã xác thực id_token từ Google.');
-        return;
-      }
+    const handleOAuthResponse = async () => {
+      if (response.type === 'success') {
+        const idToken = response.params?.id_token;
+        if (!idToken) {
+          setErrorMessage('Không nhận được mã xác thực id_token từ Google.');
+          return;
+        }
 
-      setLoading(true);
-      loginWithGoogle(idToken)
-        .then(() => {
+        setLoading(true);
+        try {
+          await loginWithGoogle(idToken);
           router.replace('/(tabs)');
-        })
-        .catch((err: any) => {
+        } catch (err: any) {
           console.error('Google Sign In Error:', err);
           const msg =
             err.graphQLErrors?.[0]?.message ||
             err.message ||
             'Đăng nhập Google thất bại. Vui lòng thử lại.';
           setErrorMessage(msg);
-        })
-        .finally(() => {
+        } finally {
           setLoading(false);
-        });
-    } else if (response.type === 'error') {
-      console.error('Google Auth Session Error:', response.error);
-      const isStateMismatch =
-        response.error?.message?.includes('Cross-Site') ||
-        response.error?.message?.includes('state');
+        }
+      } else if (response.type === 'error') {
+        console.error('Google Auth Session Error:', response.error);
+        const isStateMismatch =
+          response.error?.message?.includes('Cross-Site') ||
+          response.error?.message?.includes('state');
 
-      if (isStateMismatch) {
-        setErrorMessage(
-          `Phiên đăng nhập Google bị lệch (State mismatch). Hãy kiểm tra URI chuyển hướng: ${request?.redirectUri || 'Chưa xác định'}`,
-        );
-      } else {
-        setErrorMessage(
-          response.error?.message ||
-            'Lỗi xác thực với Google. Vui lòng kiểm tra lại cấu hình tài khoản Google.',
-        );
+        if (isStateMismatch) {
+          setErrorMessage(
+            `Phiên đăng nhập Google bị lệch (State mismatch). Hãy kiểm tra URI chuyển hướng: ${request?.redirectUri || 'Chưa xác định'}`,
+          );
+        } else {
+          setErrorMessage(
+            response.error?.message ||
+              'Lỗi xác thực với Google. Vui lòng kiểm tra lại cấu hình tài khoản Google.',
+          );
+        }
       }
-    }
+    };
+
+    handleOAuthResponse();
   }, [response, loginWithGoogle, router, request?.redirectUri]);
 
   const signInWithGoogle = async (): Promise<{ ok: boolean; errorMessage?: string }> => {
     setErrorMessage(null);
     if (!request) {
-      return { ok: false, errorMessage: 'Đang tải cấu hình Google... Vui lòng thử lại sau giây lát.' };
+      return {
+        ok: false,
+        errorMessage: 'Đang tải cấu hình Google... Vui lòng thử lại sau giây lát.',
+      };
     }
 
     try {

@@ -12,16 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useMutation } from '@apollo/client/react';
-import {
-  ChevronLeft,
-  Car,
-  Bike,
-  UploadCloud,
-  Camera,
-  FileText,
-  Sparkles,
-  Check,
-} from 'lucide-react-native';
+import { ChevronLeft, Car, Bike, UploadCloud, Camera, FileText, Check } from 'lucide-react-native';
 import { CREATE_VEHICLE, SUBMIT_VEHICLE_VERIFICATION } from '@/graphql/mutations/driver.mutations';
 import { useAzureUpload } from '@/hooks/use-azure-upload';
 
