@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { useTripSearchStore } from '@/stores/use-search-store';
+import { MapLocation } from '@/constants/map-locations';
 
 export type TripType = 'single' | 'recurring';
 export type VehicleType = 'Xe máy' | 'Ôtô 4 chỗ' | 'Ôtô 7 chỗ';
@@ -41,6 +42,7 @@ export function useTripSearch() {
     seatsNeeded,
     setOrigin,
     setDestination,
+    swapLocations,
     setSeatsNeeded,
   } = useTripSearchStore();
 
@@ -53,13 +55,12 @@ export function useTripSearch() {
   const [fixedTime, setFixedTime] = useState('07:00 AM');
   const [vehicleType, setVehicleType] = useState<VehicleType>('Ôtô 4 chỗ');
   const [isVehicleModalOpen, setVehicleModalOpen] = useState(false);
+  const [mapPickerTarget, setMapPickerTarget] = useState<'origin' | 'destination' | null>(null);
 
-  // ── Duration State for Recurring Trip ──
   const [durationStartDate, setDurationStartDate] = useState<Date>(new Date(2026, 8, 18));
   const [durationEndDate, setDurationEndDate] = useState<Date>(new Date(2026, 9, 18));
   const [isCalendarModalOpen, setCalendarModalOpen] = useState(false);
 
-  // Temporary date selection while modal is open
   const [tempStartDate, setTempStartDate] = useState<Date>(new Date(2026, 8, 18));
   const [tempEndDate, setTempEndDate] = useState<Date | null>(new Date(2026, 9, 18));
   const [calendarViewDate, setCalendarViewDate] = useState<Date>(new Date(2026, 8, 1));
@@ -82,10 +83,31 @@ export function useTripSearch() {
   }, [durationStartDate, durationEndDate]);
 
   const handleSwapLocations = useCallback(() => {
-    const temp = origin;
-    setOrigin(destination);
-    setDestination(temp);
-  }, [origin, destination, setOrigin, setDestination]);
+    swapLocations();
+  }, [swapLocations]);
+
+  const handleSelectOrigin = useCallback(
+    (location: MapLocation) => setOrigin(location),
+    [setOrigin],
+  );
+
+  const handleSelectDestination = useCallback(
+    (location: MapLocation) => setDestination(location),
+    [setDestination],
+  );
+
+  const openOriginMapPicker = useCallback(() => setMapPickerTarget('origin'), []);
+  const openDestinationMapPicker = useCallback(() => setMapPickerTarget('destination'), []);
+  const closeMapPicker = useCallback(() => setMapPickerTarget(null), []);
+
+  const handleMapPickerConfirm = useCallback(
+    (location: MapLocation) => {
+      if (mapPickerTarget === 'origin') setOrigin(location);
+      if (mapPickerTarget === 'destination') setDestination(location);
+      setMapPickerTarget(null);
+    },
+    [mapPickerTarget, setOrigin, setDestination],
+  );
 
   const toggleDay = useCallback((day: string) => {
     setSelectedDays((prev) =>
@@ -101,7 +123,6 @@ export function useTripSearch() {
     setSelectedDays(['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']);
   }, []);
 
-  // Max seats dependent on vehicle
   const currentMaxSeats = useMemo(() => {
     const found = VEHICLE_OPTIONS.find((v) => v.id === vehicleType);
     return found ? found.maxSeats : 4;
@@ -127,7 +148,6 @@ export function useTripSearch() {
     if (seatsNeeded < currentMaxSeats) setSeatsNeeded(seatsNeeded + 1);
   }, [seatsNeeded, currentMaxSeats, setSeatsNeeded]);
 
-  // ── Calendar Modal Handlers ──
   const handleOpenCalendar = useCallback(() => {
     setTempStartDate(durationStartDate);
     setTempEndDate(durationEndDate);
@@ -193,9 +213,14 @@ export function useTripSearch() {
     setTripType,
     origin,
     destination,
-    setOrigin,
-    setDestination,
+    handleSelectOrigin,
+    handleSelectDestination,
     handleSwapLocations,
+    mapPickerTarget,
+    openOriginMapPicker,
+    openDestinationMapPicker,
+    closeMapPicker,
+    handleMapPickerConfirm,
     selectedDays,
     toggleDay,
     selectWeekdayPreset,

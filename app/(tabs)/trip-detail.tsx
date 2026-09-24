@@ -15,10 +15,14 @@ import {
   MessageSquare,
   ArrowRight,
 } from 'lucide-react-native';
-import { MockRouteMap } from '@/components/map/mock-route-map';
+import { RouteMap } from '@/components/map/route-map';
+import { useTripSearchStore } from '@/stores/use-search-store';
+import { useComputedRoute } from '@/hooks/use-computed-route';
 
 export default function TripDetailScreen() {
   const router = useRouter();
+  const { origin, destination } = useTripSearchStore();
+  const { distanceMeters } = useComputedRoute(origin, destination);
   const [seats, setSeats] = useState(1);
   const [isSaved, setIsSaved] = useState(false);
   const [message, setMessage] = useState('');
@@ -64,7 +68,13 @@ export default function TripDetailScreen() {
       <ScrollView className="flex-1 bg-gray-50" showsVerticalScrollIndicator={false}>
         {/* ── Map Area with Detail Pins ── */}
         <View className="relative">
-          <MockRouteMap height={200} showDetailTags={true} />
+          <RouteMap
+            height={200}
+            origin={origin}
+            destination={destination}
+            showDetailTags
+            interactive
+          />
           <TouchableOpacity className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white items-center justify-center shadow-md border border-gray-100">
             <Compass size={18} color="#059669" />
           </TouchableOpacity>
@@ -151,15 +161,15 @@ export default function TripDetailScreen() {
                 <View className="flex-1">
                   <View className="pb-3">
                     <Text className="text-[11px] font-bold text-gray-500">ĐIỂM ĐÓN (07:00)</Text>
-                    <Text className="text-sm font-bold text-gray-900 mt-0.5">
-                      FPT University HCMC
+                    <Text className="text-sm font-bold text-gray-900 mt-0.5" numberOfLines={2}>
+                      {origin.label}
                     </Text>
                   </View>
 
                   <View className="pt-2">
                     <Text className="text-[11px] font-bold text-gray-500">ĐIỂM TRẢ (08:00)</Text>
-                    <Text className="text-sm font-bold text-gray-900 mt-0.5">
-                      Chợ Bến Thành, Q.1
+                    <Text className="text-sm font-bold text-gray-900 mt-0.5" numberOfLines={2}>
+                      {destination.label}
                     </Text>
                   </View>
                 </View>
@@ -201,7 +211,9 @@ export default function TripDetailScreen() {
             <View className="mt-4 pt-3 border-t border-gray-100">
               <View className="flex-row justify-between py-1">
                 <Text className="text-xs text-gray-500">Cự ly thực tế chặng đón - trả:</Text>
-                <Text className="text-xs font-bold text-gray-800">9,0 km</Text>
+                <Text className="text-xs font-bold text-gray-800">
+                  {(distanceMeters / 1000).toFixed(1)} km
+                </Text>
               </View>
 
               <View className="flex-row justify-between py-1">

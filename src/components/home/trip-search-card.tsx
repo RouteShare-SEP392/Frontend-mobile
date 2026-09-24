@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import {
   Car,
   Bike,
@@ -16,6 +16,9 @@ import {
 import { useTripSearch } from '@/hooks/use-trip-search';
 import { VehicleSelectModal } from './vehicle-select-modal';
 import { DurationCalendarModal } from './duration-calendar-modal';
+import { AddressAutocomplete } from '@/components/map/address-autocomplete';
+import { MapPickerModal } from '@/components/map/map-picker-modal';
+import { RouteMap } from '@/components/map/route-map';
 
 export function TripSearchCard() {
   const {
@@ -23,9 +26,14 @@ export function TripSearchCard() {
     setTripType,
     origin,
     destination,
-    setOrigin,
-    setDestination,
+    handleSelectOrigin,
+    handleSelectDestination,
     handleSwapLocations,
+    mapPickerTarget,
+    openOriginMapPicker,
+    openDestinationMapPicker,
+    closeMapPicker,
+    handleMapPickerConfirm,
     selectedDays,
     toggleDay,
     selectWeekdayPreset,
@@ -114,28 +122,24 @@ export function TripSearchCard() {
 
           <View className="flex-1">
             <View className="pb-2 border-b border-gray-100">
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                Điểm đón
-              </Text>
-              <TextInput
+              <AddressAutocomplete
+                label="Điểm đón"
                 value={origin}
-                onChangeText={setOrigin}
                 placeholder="FPT University HCMC"
-                placeholderTextColor="#9ca3af"
-                className="text-sm font-bold text-gray-900 mt-0.5 py-0"
+                pinColor="#059669"
+                onSelect={handleSelectOrigin}
+                onOpenMapPicker={openOriginMapPicker}
               />
             </View>
 
             <View className="pt-2">
-              <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                Điểm đến
-              </Text>
-              <TextInput
+              <AddressAutocomplete
+                label="Điểm đến"
                 value={destination}
-                onChangeText={setDestination}
                 placeholder="Chợ Bến Thành, Q.1"
-                placeholderTextColor="#9ca3af"
-                className="text-sm font-bold text-gray-900 mt-0.5 py-0"
+                pinColor="#f97316"
+                onSelect={handleSelectDestination}
+                onOpenMapPicker={openDestinationMapPicker}
               />
             </View>
           </View>
@@ -147,6 +151,17 @@ export function TripSearchCard() {
             <ArrowUpDown size={15} color="#4b5563" />
           </TouchableOpacity>
         </View>
+      </View>
+
+      {/* ── 3b. Live route preview (OSM + OSRM) ── */}
+      <View className="rounded-2xl overflow-hidden border border-gray-200 mb-3">
+        <RouteMap
+          height={260}
+          origin={origin}
+          destination={destination}
+          showDetailTags
+          interactive
+        />
       </View>
 
       {/* ── 4. Dynamic Middle Section ── */}
@@ -403,6 +418,21 @@ export function TripSearchCard() {
         onPresetRange={handlePresetMonthRange}
         onConfirm={handleConfirmCalendar}
         onClose={handleCloseCalendar}
+      />
+
+      <MapPickerModal
+        visible={mapPickerTarget === 'origin'}
+        title="Chọn điểm đón"
+        initialLocation={origin}
+        onClose={closeMapPicker}
+        onConfirm={handleMapPickerConfirm}
+      />
+      <MapPickerModal
+        visible={mapPickerTarget === 'destination'}
+        title="Chọn điểm đến"
+        initialLocation={destination}
+        onClose={closeMapPicker}
+        onConfirm={handleMapPickerConfirm}
       />
     </View>
   );

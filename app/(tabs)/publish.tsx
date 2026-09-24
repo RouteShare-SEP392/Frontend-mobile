@@ -1,17 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import {
-  MapPin,
   Shield,
   ShieldAlert,
   Car,
   ChevronRight,
   ShieldCheck,
   Sparkles,
+  ArrowUpDown,
 } from 'lucide-react-native';
+
+import { AddressAutocomplete } from '@/components/map/address-autocomplete';
+import { MapPickerModal } from '@/components/map/map-picker-modal';
+import { RouteMap } from '@/components/map/route-map';
+import { FPT_HCMC, BEN_THANH_MARKET, MapLocation } from '@/constants/map-locations';
 import { ME_QUERY, MeQueryResult } from '@/graphql/queries/user.queries';
 
 export default function PublishScreen() {
@@ -20,8 +25,23 @@ export default function PublishScreen() {
     fetchPolicy: 'network-only',
   });
 
+  const [origin, setOrigin] = useState<MapLocation>(FPT_HCMC);
+  const [destination, setDestination] = useState<MapLocation>(BEN_THANH_MARKET);
+  const [mapPickerTarget, setMapPickerTarget] = useState<'origin' | 'destination' | null>(null);
+
   const user = data?.me;
   const isDriverApproved = user?.isDriverApproved === true;
+
+  const swapLocations = () => {
+    setOrigin(destination);
+    setDestination(origin);
+  };
+
+  const handleMapPickerConfirm = (location: MapLocation) => {
+    if (mapPickerTarget === 'origin') setOrigin(location);
+    if (mapPickerTarget === 'destination') setDestination(location);
+    setMapPickerTarget(null);
+  };
 
   if (loading && !user) {
     return (
@@ -32,7 +52,6 @@ export default function PublishScreen() {
     );
   }
 
-  // ── Soft-Gate: Tài xế chưa được phê duyệt KYC / Xe ──
   if (!isDriverApproved) {
     return (
       <SafeAreaView className="flex-1 bg-gray-50">
@@ -44,7 +63,6 @@ export default function PublishScreen() {
             </Text>
           </View>
 
-          {/* Gate Card */}
           <View className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm items-center mb-6">
             <View className="w-16 h-16 rounded-full bg-amber-50 items-center justify-center mb-4 border-2 border-amber-100">
               <ShieldAlert size={32} color="#d97706" />
@@ -60,7 +78,6 @@ export default function PublishScreen() {
               khi đăng chuyến đi.
             </Text>
 
-            {/* Checklist items */}
             <View className="w-full bg-gray-50 rounded-2xl p-4 mb-6 space-y-3">
               <TouchableOpacity
                 onPress={() => router.push('/driver-profile')}
@@ -95,7 +112,6 @@ export default function PublishScreen() {
               </TouchableOpacity>
             </View>
 
-            {/* Action Buttons */}
             <TouchableOpacity
               onPress={() => router.push('/driver-profile')}
               className="w-full bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600 mb-3"
@@ -111,7 +127,6 @@ export default function PublishScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Info footer */}
           <View className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-8 flex-row items-start">
             <Sparkles size={20} color="#059669" className="mt-0.5" />
             <View className="ml-3 flex-1">
@@ -127,10 +142,9 @@ export default function PublishScreen() {
     );
   }
 
-  // ── Approved Driver Flow: Giao diện đăng chuyến đi ──
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
-      <ScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false}>
+      <ScrollView className="flex-1 px-6 pt-6" keyboardShouldPersistTaps="handled">
         <View className="mb-6 flex-row items-center justify-between">
           <View>
             <Text className="text-2xl font-bold text-gray-900">Đăng chuyến đi</Text>
@@ -144,7 +158,6 @@ export default function PublishScreen() {
           </View>
         </View>
 
-        {/* Informational Banner */}
         <View className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-6 flex-row items-center">
           <Shield size={24} color="#10b981" />
           <View className="ml-3 flex-1">
@@ -156,39 +169,80 @@ export default function PublishScreen() {
           </View>
         </View>
 
-        {/* Route Steps Preview */}
-        <View className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-6">
+        <View className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-4">
           <Text className="text-sm font-bold text-gray-800 mb-4">
             Thiết lập lộ trình & Điểm đón/trả
           </Text>
 
-          <View className="flex-row items-center mb-4">
-            <View className="w-8 h-8 rounded-full bg-emerald-100 items-center justify-center mr-3">
-              <MapPin size={16} color="#10b981" />
+          <View className="flex-row items-start">
+            <View className="items-center mr-3 pt-1">
+              <View className="w-3 h-3 rounded-full bg-emerald-600" />
+              <View className="w-0.5 h-12 bg-gray-200 my-1" />
+              <View className="w-3 h-3 rounded-sm bg-orange-500" />
             </View>
-            <View className="flex-1">
-              <Text className="text-xs text-gray-400 font-semibold">Điểm xuất phát</Text>
-              <Text className="text-sm font-medium text-gray-700">Chọn địa chỉ xuất phát...</Text>
-            </View>
-          </View>
 
-          <View className="w-[1px] h-4 bg-gray-200 ml-4 mb-2" />
-
-          <View className="flex-row items-center mb-4">
-            <View className="w-8 h-8 rounded-full bg-red-100 items-center justify-center mr-3">
-              <MapPin size={16} color="#ef4444" />
-            </View>
             <View className="flex-1">
-              <Text className="text-xs text-gray-400 font-semibold">Điểm đến</Text>
-              <Text className="text-sm font-medium text-gray-700">Chọn địa chỉ điểm đến...</Text>
+              <View className="pb-3 border-b border-gray-100">
+                <AddressAutocomplete
+                  label="Điểm xuất phát"
+                  value={origin}
+                  placeholder="Nhập địa chỉ xuất phát..."
+                  pinColor="#059669"
+                  onSelect={setOrigin}
+                  onOpenMapPicker={() => setMapPickerTarget('origin')}
+                />
+              </View>
+
+              <View className="pt-3">
+                <AddressAutocomplete
+                  label="Điểm đến"
+                  value={destination}
+                  placeholder="Nhập địa chỉ điểm đến..."
+                  pinColor="#f97316"
+                  onSelect={setDestination}
+                  onOpenMapPicker={() => setMapPickerTarget('destination')}
+                />
+              </View>
             </View>
+
+            <TouchableOpacity
+              onPress={swapLocations}
+              className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 items-center justify-center self-center ml-2 active:bg-gray-100"
+            >
+              <ArrowUpDown size={15} color="#4b5563" />
+            </TouchableOpacity>
           </View>
         </View>
 
-        <TouchableOpacity className="bg-emerald-500 py-4 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600 mb-10">
+        <View className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm mb-6">
+          <RouteMap
+            height={220}
+            origin={origin}
+            destination={destination}
+            showDetailTags
+            interactive
+          />
+        </View>
+
+        <TouchableOpacity className="bg-emerald-500 py-4 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600 mb-8">
           <Text className="text-white font-bold text-base">Bắt đầu tạo chuyến</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <MapPickerModal
+        visible={mapPickerTarget === 'origin'}
+        title="Chọn điểm xuất phát"
+        initialLocation={origin}
+        onClose={() => setMapPickerTarget(null)}
+        onConfirm={handleMapPickerConfirm}
+      />
+      <MapPickerModal
+        visible={mapPickerTarget === 'destination'}
+        title="Chọn điểm đến"
+        initialLocation={destination}
+        onClose={() => setMapPickerTarget(null)}
+        onConfirm={handleMapPickerConfirm}
+      />
     </SafeAreaView>
   );
 }
