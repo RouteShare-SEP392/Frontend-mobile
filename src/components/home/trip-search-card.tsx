@@ -4,6 +4,7 @@ import {
   Car,
   Bike,
   Repeat,
+  ArrowUpDown,
   Calendar,
   Clock,
   User,
@@ -15,9 +16,9 @@ import {
 import { useTripSearch } from '@/hooks/use-trip-search';
 import { VehicleSelectModal } from './vehicle-select-modal';
 import { DurationCalendarModal } from './duration-calendar-modal';
-import { RouteAddressPicker } from './route-address-picker';
-import { DatePickerModal } from './date-picker-modal';
-import { TimePickerModal } from './time-picker-modal';
+import { AddressAutocomplete } from '@/components/map/address-autocomplete';
+import { MapPickerModal } from '@/components/map/map-picker-modal';
+import { RouteMap } from '@/components/map/route-map';
 
 export function TripSearchCard() {
   const {
@@ -25,27 +26,19 @@ export function TripSearchCard() {
     setTripType,
     origin,
     destination,
-    setOrigin,
-    setDestination,
-    cityBias,
+    handleSelectOrigin,
+    handleSelectDestination,
     handleSwapLocations,
+    mapPickerTarget,
+    openOriginMapPicker,
+    openDestinationMapPicker,
+    closeMapPicker,
+    handleMapPickerConfirm,
     selectedDays,
     toggleDay,
     selectWeekdayPreset,
     selectAllWeekPreset,
     fixedTime,
-    openDatePicker,
-    isDatePickerOpen,
-    closeDatePicker,
-    datePickerViewDate,
-    datePickerPrevMonth,
-    datePickerNextMonth,
-    confirmDepartureDate,
-    departureDateValue,
-    openTimePicker,
-    isTimePickerOpen,
-    closeTimePicker,
-    confirmFixedTime,
     vehicleType,
     isVehicleModalOpen,
     setVehicleModalOpen,
@@ -119,14 +112,57 @@ export function TripSearchCard() {
       </Text>
 
       {/* ── 3. Origin & Destination ── */}
-      <RouteAddressPicker
-        origin={origin}
-        destination={destination}
-        onChangeOrigin={setOrigin}
-        onChangeDestination={setDestination}
-        onSwap={handleSwapLocations}
-        bias={cityBias}
-      />
+      <View className="bg-white rounded-2xl p-3.5 border border-gray-200/80 mb-3">
+        <View className="flex-row items-start">
+          <View className="items-center mr-3 pt-1">
+            <View className="w-3 h-3 rounded-full bg-emerald-600" />
+            <View className="w-0.5 h-8 bg-gray-200 my-1" />
+            <View className="w-3 h-3 rounded-sm bg-orange-500" />
+          </View>
+
+          <View className="flex-1">
+            <View className="pb-2 border-b border-gray-100">
+              <AddressAutocomplete
+                label="Điểm đón"
+                value={origin}
+                placeholder="FPT University HCMC"
+                pinColor="#059669"
+                onSelect={handleSelectOrigin}
+                onOpenMapPicker={openOriginMapPicker}
+              />
+            </View>
+
+            <View className="pt-2">
+              <AddressAutocomplete
+                label="Điểm đến"
+                value={destination}
+                placeholder="Chợ Bến Thành, Q.1"
+                pinColor="#f97316"
+                onSelect={handleSelectDestination}
+                onOpenMapPicker={openDestinationMapPicker}
+              />
+            </View>
+          </View>
+
+          <TouchableOpacity
+            onPress={handleSwapLocations}
+            className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 items-center justify-center self-center ml-2 active:bg-gray-100"
+          >
+            <ArrowUpDown size={15} color="#4b5563" />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* ── 3b. Live route preview (OSM + OSRM) ── */}
+      <View className="rounded-2xl overflow-hidden border border-gray-200 mb-3">
+        <RouteMap
+          height={260}
+          origin={origin}
+          destination={destination}
+          showDetailTags
+          interactive
+        />
+      </View>
 
       {/* ── 4. Dynamic Middle Section ── */}
       {tripType === 'single' ? (
@@ -134,11 +170,7 @@ export function TripSearchCard() {
           {/* Row 1: Ngày đi & Giờ đón */}
           <View className="flex-row gap-2.5 mb-3">
             <View className="flex-1">
-              <TouchableOpacity
-                onPress={openDatePicker}
-                activeOpacity={0.7}
-                className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between"
-              >
+              <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
                 <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                   Ngày đi
                 </Text>
@@ -148,15 +180,11 @@ export function TripSearchCard() {
                     {departureDateFormatted}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </View>
             </View>
 
             <View className="flex-1">
-              <TouchableOpacity
-                onPress={openTimePicker}
-                activeOpacity={0.7}
-                className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between"
-              >
+              <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
                 <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                   Giờ đón
                 </Text>
@@ -164,7 +192,7 @@ export function TripSearchCard() {
                   <Clock size={15} color="#059669" />
                   <Text className="text-sm font-bold text-gray-900 ml-2">07:30 AM</Text>
                 </View>
-              </TouchableOpacity>
+              </View>
             </View>
           </View>
 
@@ -323,11 +351,7 @@ export function TripSearchCard() {
           {/* Fixed Time & Vehicle */}
           <View className="flex-row gap-2.5">
             <View className="flex-1">
-              <TouchableOpacity
-                onPress={openTimePicker}
-                activeOpacity={0.7}
-                className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between"
-              >
+              <View className="bg-white rounded-2xl p-3 border border-gray-200/80 h-[68px] justify-between">
                 <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                   Giờ đón cố định
                 </Text>
@@ -335,7 +359,7 @@ export function TripSearchCard() {
                   <Clock size={15} color="#059669" />
                   <Text className="text-sm font-bold text-gray-900 ml-2">{fixedTime}</Text>
                 </View>
-              </TouchableOpacity>
+              </View>
             </View>
 
             <View className="flex-1">
@@ -396,21 +420,19 @@ export function TripSearchCard() {
         onClose={handleCloseCalendar}
       />
 
-      <DatePickerModal
-        visible={isDatePickerOpen}
-        selectedDate={departureDateValue}
-        calendarViewDate={datePickerViewDate}
-        onPrevMonth={datePickerPrevMonth}
-        onNextMonth={datePickerNextMonth}
-        onSelectDay={confirmDepartureDate}
-        onClose={closeDatePicker}
+      <MapPickerModal
+        visible={mapPickerTarget === 'origin'}
+        title="Chọn điểm đón"
+        initialLocation={origin}
+        onClose={closeMapPicker}
+        onConfirm={handleMapPickerConfirm}
       />
-
-      <TimePickerModal
-        visible={isTimePickerOpen}
-        value={fixedTime}
-        onConfirm={confirmFixedTime}
-        onClose={closeTimePicker}
+      <MapPickerModal
+        visible={mapPickerTarget === 'destination'}
+        title="Chọn điểm đến"
+        initialLocation={destination}
+        onClose={closeMapPicker}
+        onConfirm={handleMapPickerConfirm}
       />
     </View>
   );

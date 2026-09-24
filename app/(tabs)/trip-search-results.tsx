@@ -14,22 +14,19 @@ import {
   TrendingUp,
   ChevronRight,
 } from 'lucide-react-native';
-import { RouteMapPreview } from '@/components/map/route-map-preview';
+import { RouteMap } from '@/components/map/route-map';
+import { MapPickerModal } from '@/components/map/map-picker-modal';
 import { MOCK_TRIPS } from '@/mocks/trip-mock-data';
 import { TripSearchResult } from '@/types/trip';
 import { useTripSearchStore } from '@/stores/use-search-store';
+import { MapLocation } from '@/constants/map-locations';
 
 export default function TripSearchResultsScreen() {
   const router = useRouter();
-  const { origin, destination, setOrigin, setDestination } = useTripSearchStore();
+  const { origin, destination, setOrigin, setDestination, swapLocations } = useTripSearchStore();
   const [selectedFilter, setSelectedFilter] = useState<'best' | 'closest' | 'cheapest'>('best');
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
-
-  const handleSwapLocations = () => {
-    const temp = origin;
-    setOrigin(destination);
-    setDestination(temp);
-  };
+  const [mapPickerTarget, setMapPickerTarget] = useState<'origin' | 'destination' | null>(null);
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -50,7 +47,7 @@ export default function TripSearchResultsScreen() {
           <ChevronLeft size={22} color="#1f2937" />
         </TouchableOpacity>
 
-        <TouchableOpacity className="py-1 px-2">
+        <TouchableOpacity className="py-1 px-2" onPress={() => setMapPickerTarget('origin')}>
           <Text className="text-emerald-700 font-bold text-xs">Chọn từ bản đồ</Text>
         </TouchableOpacity>
       </View>
@@ -61,7 +58,7 @@ export default function TripSearchResultsScreen() {
           <View className="flex-row items-center">
             <View className="w-2.5 h-2.5 rounded-full bg-blue-600 mr-2.5" />
             <Text className="text-xs font-bold text-gray-900" numberOfLines={1}>
-              {origin?.label ?? '—'}
+              {origin.label}
             </Text>
           </View>
 
@@ -70,16 +67,14 @@ export default function TripSearchResultsScreen() {
           <View className="flex-row items-center">
             <View className="w-2.5 h-2.5 rounded-sm bg-orange-500 mr-2.5" />
             <Text className="text-xs font-bold text-gray-900" numberOfLines={1}>
-              {destination?.label ?? '—'}
+              {destination.label}
             </Text>
           </View>
         </View>
 
         <TouchableOpacity
-          onPress={handleSwapLocations}
+          onPress={swapLocations}
           className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 items-center justify-center ml-2"
-          accessibilityRole="button"
-          accessibilityLabel="Đổi điểm đón và điểm đến"
         >
           <ArrowUpDown size={15} color="#4b5563" />
         </TouchableOpacity>
@@ -87,7 +82,13 @@ export default function TripSearchResultsScreen() {
 
       {/* ── Upper Map Area ── */}
       <View className="w-full">
-        <RouteMapPreview origin={origin} destination={destination} height={210} />
+        <RouteMap
+          height={280}
+          origin={origin}
+          destination={destination}
+          showDetailTags={false}
+          interactive
+        />
       </View>
 
       {/* ── Bottom Sheet List of Trips (Image 2) ── */}
@@ -293,6 +294,17 @@ export default function TripSearchResultsScreen() {
           })}
         </ScrollView>
       </View>
+      <MapPickerModal
+        visible={mapPickerTarget !== null}
+        title={mapPickerTarget === 'origin' ? 'Chọn điểm đón' : 'Chọn điểm đến'}
+        initialLocation={mapPickerTarget === 'origin' ? origin : destination}
+        onClose={() => setMapPickerTarget(null)}
+        onConfirm={(loc: MapLocation) => {
+          if (mapPickerTarget === 'origin') setOrigin(loc);
+          if (mapPickerTarget === 'destination') setDestination(loc);
+          setMapPickerTarget(null);
+        }}
+      />
     </SafeAreaView>
   );
 }

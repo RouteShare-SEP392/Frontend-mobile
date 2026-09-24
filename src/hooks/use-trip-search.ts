@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { useTripSearchStore } from '@/stores/use-search-store';
-import { useCurrentCity } from '@/hooks/use-current-city';
+import { MapLocation } from '@/constants/map-locations';
 
 export type TripType = 'single' | 'recurring';
 export type VehicleType = 'Xe máy' | 'Ôtô 4 chỗ' | 'Ôtô 7 chỗ';
@@ -33,52 +33,37 @@ export function formatDateDMY(date: Date): string {
   return `${dd}/${mm}/${yyyy}`;
 }
 
-function addMonths(date: Date, months: number): Date {
-  return new Date(date.getFullYear(), date.getMonth() + months, date.getDate());
-}
-
 export function useTripSearch() {
   const router = useRouter();
   const {
     origin,
     destination,
     departureDate,
-    fixedTime,
     seatsNeeded,
     setOrigin,
     setDestination,
-    setDepartureDate,
-    setFixedTime,
+    swapLocations,
     setSeatsNeeded,
   } = useTripSearchStore();
-  const { bias: cityBias } = useCurrentCity();
 
-  const [tripType, setTripType] = useState<TripType>('recurring');
+  const handleSearch = useCallback(() => {
+    router.push('/(tabs)/trip-search-results');
+  }, [router]);
+
+  const [tripType, setTripType] = useState<TripType>('single');
   const [selectedDays, setSelectedDays] = useState<string[]>(['T2', 'T3', 'T4', 'T5', 'T6']);
+  const [fixedTime, setFixedTime] = useState('07:00 AM');
   const [vehicleType, setVehicleType] = useState<VehicleType>('Ôtô 4 chỗ');
   const [isVehicleModalOpen, setVehicleModalOpen] = useState(false);
+  const [mapPickerTarget, setMapPickerTarget] = useState<'origin' | 'destination' | null>(null);
 
-  // ── Duration State for Recurring Trip ──
-  const today = useMemo(() => new Date(), []);
-  const [durationStartDate, setDurationStartDate] = useState<Date>(today);
-  const [durationEndDate, setDurationEndDate] = useState<Date>(() => addMonths(today, 1));
+  const [durationStartDate, setDurationStartDate] = useState<Date>(new Date(2026, 8, 18));
+  const [durationEndDate, setDurationEndDate] = useState<Date>(new Date(2026, 9, 18));
   const [isCalendarModalOpen, setCalendarModalOpen] = useState(false);
 
-  // ── Departure Date Picker (Ngày đi) ──
-  const [isDatePickerOpen, setDatePickerOpen] = useState(false);
-  const [datePickerViewDate, setDatePickerViewDate] = useState<Date>(
-    () => new Date(today.getFullYear(), today.getMonth(), 1),
-  );
-
-  // ── Fixed Time Picker (Giờ đón / Giờ đón cố định) ──
-  const [isTimePickerOpen, setTimePickerOpen] = useState(false);
-
-  // Temporary date selection while modal is open
-  const [tempStartDate, setTempStartDate] = useState<Date>(today);
-  const [tempEndDate, setTempEndDate] = useState<Date | null>(() => addMonths(today, 1));
-  const [calendarViewDate, setCalendarViewDate] = useState<Date>(
-    () => new Date(today.getFullYear(), today.getMonth(), 1),
-  );
+  const [tempStartDate, setTempStartDate] = useState<Date>(new Date(2026, 8, 18));
+  const [tempEndDate, setTempEndDate] = useState<Date | null>(new Date(2026, 9, 18));
+  const [calendarViewDate, setCalendarViewDate] = useState<Date>(new Date(2026, 8, 1));
 
   const departureDateFormatted = useMemo(
     () => formatVietnameseDate(departureDate),
@@ -98,10 +83,31 @@ export function useTripSearch() {
   }, [durationStartDate, durationEndDate]);
 
   const handleSwapLocations = useCallback(() => {
-    const temp = origin;
-    setOrigin(destination);
-    setDestination(temp);
-  }, [origin, destination, setOrigin, setDestination]);
+    swapLocations();
+  }, [swapLocations]);
+
+  const handleSelectOrigin = useCallback(
+    (location: MapLocation) => setOrigin(location),
+    [setOrigin],
+  );
+
+  const handleSelectDestination = useCallback(
+    (location: MapLocation) => setDestination(location),
+    [setDestination],
+  );
+
+  const openOriginMapPicker = useCallback(() => setMapPickerTarget('origin'), []);
+  const openDestinationMapPicker = useCallback(() => setMapPickerTarget('destination'), []);
+  const closeMapPicker = useCallback(() => setMapPickerTarget(null), []);
+
+  const handleMapPickerConfirm = useCallback(
+    (location: MapLocation) => {
+      if (mapPickerTarget === 'origin') setOrigin(location);
+      if (mapPickerTarget === 'destination') setDestination(location);
+      setMapPickerTarget(null);
+    },
+    [mapPickerTarget, setOrigin, setDestination],
+  );
 
   const toggleDay = useCallback((day: string) => {
     setSelectedDays((prev) =>
@@ -117,7 +123,6 @@ export function useTripSearch() {
     setSelectedDays(['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']);
   }, []);
 
-  // Max seats dependent on vehicle
   const currentMaxSeats = useMemo(() => {
     const found = VEHICLE_OPTIONS.find((v) => v.id === vehicleType);
     return found ? found.maxSeats : 4;
@@ -143,7 +148,6 @@ export function useTripSearch() {
     if (seatsNeeded < currentMaxSeats) setSeatsNeeded(seatsNeeded + 1);
   }, [seatsNeeded, currentMaxSeats, setSeatsNeeded]);
 
-  // ── Calendar Modal Handlers ──
   const handleOpenCalendar = useCallback(() => {
     setTempStartDate(durationStartDate);
     setTempEndDate(durationEndDate);
@@ -180,16 +184,13 @@ export function useTripSearch() {
     [tempStartDate, tempEndDate],
   );
 
-  const handlePresetMonthRange = useCallback(
-    (months: number) => {
-      const start = today;
-      const end = addMonths(today, months);
-      setTempStartDate(start);
-      setTempEndDate(end);
-      setCalendarViewDate(new Date(start.getFullYear(), start.getMonth(), 1));
-    },
-    [today],
-  );
+  const handlePresetMonthRange = useCallback((months: number) => {
+    const start = new Date(2026, 8, 18);
+    const end = new Date(2026, 8 + months, 18);
+    setTempStartDate(start);
+    setTempEndDate(end);
+    setCalendarViewDate(new Date(2026, 8, 1));
+  }, []);
 
   const handleConfirmCalendar = useCallback(() => {
     if (tempStartDate && tempEndDate) {
@@ -207,79 +208,25 @@ export function useTripSearch() {
     setCalendarModalOpen(false);
   }, [tempStartDate, tempEndDate]);
 
-  const handleSearch = useCallback(() => {
-    router.push('/(tabs)/trip-search-results');
-  }, [router]);
-
-  // ── Departure Date Picker (Ngày đi) ──
-  const openDatePicker = useCallback(() => {
-    const initialDate = departureDate ? new Date(departureDate) : new Date();
-    setDatePickerViewDate(new Date(initialDate.getFullYear(), initialDate.getMonth(), 1));
-    setDatePickerOpen(true);
-  }, [departureDate]);
-
-  const closeDatePicker = useCallback(() => setDatePickerOpen(false), []);
-
-  const datePickerPrevMonth = useCallback(() => {
-    setDatePickerViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
-  }, []);
-
-  const datePickerNextMonth = useCallback(() => {
-    setDatePickerViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
-  }, []);
-
-  const confirmDepartureDate = useCallback(
-    (selected: Date) => {
-      setDepartureDate(selected.toISOString().slice(0, 10));
-      setDatePickerOpen(false);
-    },
-    [setDepartureDate],
-  );
-
-  // ── Fixed Time Picker (Giờ đón / Giờ đón cố định) ──
-  const openTimePicker = useCallback(() => setTimePickerOpen(true), []);
-  const closeTimePicker = useCallback(() => setTimePickerOpen(false), []);
-
-  const confirmFixedTime = useCallback(
-    (time: string) => {
-      setFixedTime(time);
-      setTimePickerOpen(false);
-    },
-    [setFixedTime],
-  );
-
-  const departureDateValue = useMemo(
-    () => (departureDate ? new Date(departureDate) : new Date()),
-    [departureDate],
-  );
-
   return {
     tripType,
     setTripType,
     origin,
     destination,
-    setOrigin,
-    setDestination,
-    cityBias,
+    handleSelectOrigin,
+    handleSelectDestination,
     handleSwapLocations,
+    mapPickerTarget,
+    openOriginMapPicker,
+    openDestinationMapPicker,
+    closeMapPicker,
+    handleMapPickerConfirm,
     selectedDays,
     toggleDay,
     selectWeekdayPreset,
     selectAllWeekPreset,
     fixedTime,
     setFixedTime,
-    openDatePicker,
-    isDatePickerOpen,
-    closeDatePicker,
-    datePickerViewDate,
-    datePickerPrevMonth,
-    datePickerNextMonth,
-    confirmDepartureDate,
-    departureDateValue,
-    openTimePicker,
-    isTimePickerOpen,
-    closeTimePicker,
-    confirmFixedTime,
     vehicleType,
     isVehicleModalOpen,
     setVehicleModalOpen,
