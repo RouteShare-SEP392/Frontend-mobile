@@ -1,86 +1,98 @@
-import React, { useMemo } from 'react';
-import { View, StyleSheet, Platform, Text } from 'react-native';
-import Constants from 'expo-constants';
-import { ENV } from '@/config/env';
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import Svg, { Path, Circle, Rect, Text as SvgText } from 'react-native-svg';
 import type { GeoAddress } from '@/types/trip';
-import { MockRouteMap } from './mock-route-map';
-
-// Expo Go can't load custom native modules like @rnmapbox/maps — only a
-// native dev-client build or the web target can. Requiring the module at
-// import time crashes immediately in Expo Go, so it's deferred behind this
-// guard and only pulled in on platforms that can actually run it.
-const isExpoGo = Constants.appOwnership === 'expo';
-const canUseNativeMapbox = Platform.OS === 'web' || !isExpoGo;
-
-type NativeMapComponent = React.ComponentType<React.PropsWithChildren<Record<string, unknown>>>;
-
-let Mapbox: { setAccessToken: (token: string) => void } | undefined;
-let MapView: NativeMapComponent | undefined;
-let Camera: NativeMapComponent | undefined;
-let PointAnnotation: NativeMapComponent | undefined;
-
-if (canUseNativeMapbox) {
-  // A static `import` would run unconditionally at module-evaluation time
-  // (before this guard could run) and crash Expo Go immediately.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const RNMapbox = require('@rnmapbox/maps');
-  Mapbox = RNMapbox.default;
-  MapView = RNMapbox.MapView;
-  Camera = RNMapbox.Camera;
-  PointAnnotation = RNMapbox.PointAnnotation;
-  Mapbox!.setAccessToken(ENV.MAPBOX_ACCESS_TOKEN);
-}
 
 interface RouteMapPreviewProps {
   origin: GeoAddress | null;
   destination: GeoAddress | null;
   height?: number;
+  distanceKm?: number;
+  durationMinutes?: number;
 }
 
-/** Real Mapbox map showing the searched origin/destination — replaces the static MockRouteMap. */
-export function RouteMapPreview({ origin, destination, height = 210 }: RouteMapPreviewProps) {
-  const centerCoordinate = useMemo((): [number, number] => {
-    if (origin && destination) {
-      return [
-        (origin.longitude + destination.longitude) / 2,
-        (origin.latitude + destination.latitude) / 2,
-      ];
-    }
-    const point = origin ?? destination;
-    return point ? [point.longitude, point.latitude] : [106.6297, 10.8231]; // Ho Chi Minh City fallback
-  }, [origin, destination]);
-
-  if (!canUseNativeMapbox || !MapView || !Camera || !PointAnnotation) {
-    return (
-      <View style={[styles.container, { height }]}>
-        <MockRouteMap height={height} showDetailTags={false} />
-        <View style={styles.expoGoNotice}>
-          <Text style={styles.expoGoNoticeText}>
-            Bản đồ thật cần build dev client — đang hiện bản đồ minh hoạ trong Expo Go
-          </Text>
-        </View>
-      </View>
-    );
-  }
+/** Cross-platform SVG route map preview — replaces native Mapbox binary to support Expo Go and Web without crash. */
+export function RouteMapPreview({
+  origin,
+  destination,
+  height = 210,
+  distanceKm,
+  durationMinutes,
+}: RouteMapPreviewProps) {
+  const hasRoute = Boolean(origin && destination);
 
   return (
     <View style={[styles.container, { height }]}>
-      <MapView style={StyleSheet.absoluteFill} scaleBarEnabled={false} logoEnabled={false}>
-        <Camera zoomLevel={origin && destination ? 11 : 13} centerCoordinate={centerCoordinate} />
-        {origin && (
-          <PointAnnotation id="origin" coordinate={[origin.longitude, origin.latitude]}>
-            <View style={styles.originMarker} />
-          </PointAnnotation>
+      <Svg width="100%" height="100%" viewBox="0 0 380 210">
+        <Rect width="380" height="210" fill="#f0fdf4" />
+
+        {/* Decorative Grid Lines */}
+        <Path
+          d="M0,40 L380,45 M0,100 L380,105 M0,160 L380,155"
+          stroke="#dcfce7"
+          strokeWidth="1.5"
+          fill="none"
+        />
+        <Path
+          d="M60,0 L65,210 M160,0 L155,210 M260,0 L265,210"
+          stroke="#dcfce7"
+          strokeWidth="1.5"
+          fill="none"
+        />
+
+        {hasRoute ? (
+          <>
+            {/* S-curve route path */}
+            <Path
+              d="M70,150 C140,150 160,60 310,60"
+              stroke="#10b981"
+              strokeWidth="6"
+              strokeLinecap="round"
+              fill="none"
+            />
+
+            {/* Origin Pin (Blue) */}
+            <Circle cx="70" cy="150" r="8" fill="#2563eb" stroke="#ffffff" strokeWidth="2.5" />
+            <SvgText
+              x="70"
+              y="180"
+              fontSize="11"
+              fontWeight="bold"
+              fill="#1e3a8a"
+              textAnchor="middle"
+            >
+              Điểm đón
+            </SvgText>
+
+            {/* Destination Pin (Emerald) */}
+            <Circle cx="310" cy="60" r="8" fill="#10b981" stroke="#ffffff" strokeWidth="2.5" />
+            <SvgText
+              x="310"
+              y="42"
+              fontSize="11"
+              fontWeight="bold"
+              fill="#065f46"
+              textAnchor="middle"
+            >
+              Điểm đến
+            </SvgText>
+          </>
+        ) : (
+          <SvgText x="190" y="110" fontSize="13" fill="#9ca3af" textAnchor="middle">
+            Chọn điểm đi và điểm đến để xem lộ trình
+          </SvgText>
         )}
-        {destination && (
-          <PointAnnotation
-            id="destination"
-            coordinate={[destination.longitude, destination.latitude]}
-          >
-            <View style={styles.destinationMarker} />
-          </PointAnnotation>
-        )}
-      </MapView>
+      </Svg>
+
+      {/* Floating Info Pill */}
+      {hasRoute && (
+        <View style={styles.infoPill}>
+          <Text style={styles.infoPillText}>
+            {distanceKm ? `${distanceKm} km` : 'Lộ trình gợi ý'}
+            {durationMinutes ? ` · ~${durationMinutes} phút` : ''}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -88,39 +100,31 @@ export function RouteMapPreview({ origin, destination, height = 210 }: RouteMapP
 const styles = StyleSheet.create({
   container: {
     width: '100%',
+    borderRadius: 16,
     overflow: 'hidden',
-    backgroundColor: '#f0f5f2',
+    backgroundColor: '#f0fdf4',
+    borderWidth: 1,
+    borderColor: '#bbf7d0',
+    position: 'relative',
   },
-  originMarker: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: '#2563eb',
-    borderWidth: 2.5,
-    borderColor: '#ffffff',
-  },
-  destinationMarker: {
-    width: 14,
-    height: 14,
-    borderRadius: 3,
-    backgroundColor: '#f97316',
-    borderWidth: 2,
-    borderColor: '#ffffff',
-  },
-  expoGoNotice: {
+  infoPill: {
     position: 'absolute',
-    bottom: 8,
-    left: 8,
-    right: 8,
-    backgroundColor: 'rgba(17, 24, 39, 0.75)',
-    borderRadius: 8,
-    paddingVertical: 5,
-    paddingHorizontal: 8,
+    bottom: 12,
+    right: 12,
+    backgroundColor: '#ffffff',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
   },
-  expoGoNoticeText: {
-    color: '#ffffff',
-    fontSize: 10,
-    fontWeight: '600',
-    textAlign: 'center',
+  infoPillText: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    color: '#065f46',
   },
 });

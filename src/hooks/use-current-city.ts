@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react';
 import * as Location from 'expo-location';
-import { reverseGeocodeCity, type GeocodeBias } from '@/lib/mapbox';
+import type { GeocodeBias } from '@/hooks/use-address-autocomplete';
 
 interface UseCurrentCityReturn {
   cityName: string | null;
-  /** Ready to pass straight into `geocodeAddress(query, bias)`. */
   bias: GeocodeBias | null;
   loading: boolean;
   error: string | null;
 }
 
 /**
- * Detects the device's current city via GPS + Mapbox reverse geocoding, so
- * address search (StepRoute/SearchTrip) can be scoped to that area instead
- * of returning unrelated matches from anywhere in Vietnam.
+ * Detects the device's current city via native GPS, scoping address search
+ * without third-party external reverse-geocoding APIs.
  */
 export function useCurrentCity(): UseCurrentCityReturn {
   const [cityName, setCityName] = useState<string | null>(null);
@@ -44,16 +42,13 @@ export function useCurrentCity(): UseCurrentCityReturn {
         if (cancelled) return;
 
         const { longitude, latitude } = position.coords;
-        const result = await reverseGeocodeCity(longitude, latitude);
+        const [place] = await Location.reverseGeocodeAsync({ latitude, longitude });
         if (cancelled) return;
 
         setLoading(false);
-        if (result.ok) {
-          setCityName(result.city.city);
-          setBias({ proximity: { longitude, latitude }, bbox: result.city.bbox });
-        } else {
-          setError(result.error);
-        }
+        const detectedCity = place?.region || place?.city || place?.subregion || 'Hồ Chí Minh';
+        setCityName(detectedCity);
+        setBias({ proximity: { longitude, latitude } });
       } catch {
         if (cancelled) return;
         setLoading(false);

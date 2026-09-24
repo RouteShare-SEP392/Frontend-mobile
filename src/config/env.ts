@@ -18,7 +18,6 @@ const getGraphQLUri = (): string => {
 
 export const ENV = {
   CLERK_PUBLISHABLE_KEY: process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_PLACEHOLDER_KEY',
-  MAPBOX_ACCESS_TOKEN: process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN || 'pk_PLACEHOLDER_MAPBOX_TOKEN',
   get GRAPHQL_ENDPOINT(): string {
     return getGraphQLUri();
   },
@@ -30,14 +29,5 @@ if (
 ) {
   console.warn(
     '[RouteShare Config Warning]: EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is not configured or using placeholder. Please set your key in Frontend-mobile/.env.',
-  );
-}
-
-if (
-  !process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN ||
-  process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN === 'pk_PLACEHOLDER_MAPBOX_TOKEN'
-) {
-  console.warn(
-    '[RouteShare Config Warning]: EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN is not configured or using placeholder. Please set your key in Frontend-mobile/.env.',
   );
 }

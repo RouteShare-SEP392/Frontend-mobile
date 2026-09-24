@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { ArrowUpDown, MapPin } from 'lucide-react-native';
-import { useAddressAutocomplete } from '@/hooks/use-address-autocomplete';
+import { useAddressAutocomplete, type GeocodeBias } from '@/hooks/use-address-autocomplete';
 import type { GeoAddress } from '@/types/trip';
-import type { GeocodeBias } from '@/lib/mapbox';
 
 type ActiveField = 'origin' | 'destination' | null;
 

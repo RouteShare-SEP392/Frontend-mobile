@@ -35,8 +35,7 @@
           "locationAlwaysAndWhenInUsePermission": "Allow RouteShare to use your location for finding nearby carpool trips."
         }
       ],
-      "expo-web-browser",
-      "@rnmapbox/maps"
+      "expo-web-browser"
     ]
   }
 }
