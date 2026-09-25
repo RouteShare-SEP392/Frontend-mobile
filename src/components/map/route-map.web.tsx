@@ -31,10 +31,14 @@ function FitBounds({
   mapRef,
 
   coords,
+
+  extraBottomPadding = 0,
 }: {
   mapRef: React.RefObject<MapRef | null>;
 
   coords: [number, number][];
+
+  extraBottomPadding?: number;
 }) {
   useEffect(() => {
     if (!mapRef.current || coords.length < 2) return;
@@ -50,9 +54,16 @@ function FitBounds({
         [Math.max(...lngs), Math.max(...lats)],
       ],
 
-      { padding: 48, duration: 400, maxZoom: 15 },
+      {
+        // The route info card sits over the bottom of the map when
+        // showDetailTags is on — pad that edge extra so it never covers
+        // the destination marker.
+        padding: { top: 48, right: 48, bottom: 48 + extraBottomPadding, left: 48 },
+        duration: 400,
+        maxZoom: 15,
+      },
     );
-  }, [coords, mapRef]);
+  }, [coords, mapRef, extraBottomPadding]);
 
   return null;
 }
@@ -72,7 +83,7 @@ export function RouteMap({
 
   const token = getMapboxAccessToken();
 
-  const { loading, polyline, distanceMeters, durationSeconds } = useComputedRoute(
+  const { loading, polyline, distanceMeters, durationSeconds, isEstimated } = useComputedRoute(
     origin,
 
     destination,
@@ -177,7 +188,7 @@ export function RouteMap({
 
               borderRadius: 8,
 
-              background: '#2563eb',
+              background: '#059669',
 
               border: '2px solid #fff',
 
@@ -205,7 +216,11 @@ export function RouteMap({
         </Marker>
 
         <VietnamTerritoryMarkers />
-        <FitBounds mapRef={mapRef} coords={fitCoords} />
+        <FitBounds
+          mapRef={mapRef}
+          coords={fitCoords}
+          extraBottomPadding={showDetailTags ? 62 : 0}
+        />
       </Map>
 
       {loading && (
@@ -219,8 +234,10 @@ export function RouteMap({
           <Text style={styles.tag}>{origin.label}</Text>
 
           <Text style={styles.tagMuted}>
-            → {destination.label} · {(distanceMeters / 1000).toFixed(1)} km ·{' '}
+            → {destination.label} · {isEstimated ? '≈' : ''}
+            {(distanceMeters / 1000).toFixed(1)} km · {isEstimated ? '≈' : ''}
             {Math.max(1, Math.round(durationSeconds / 60))} phút
+            {isEstimated ? ' (ước tính)' : ''}
           </Text>
         </View>
       )}

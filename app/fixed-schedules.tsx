@@ -13,34 +13,12 @@ import {
   CalendarDays,
 } from 'lucide-react-native';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
-
-interface FixedSchedule {
-  id: string;
-  title: string;
-  time: string;
-  days: string[];
-}
-
-const ALL_DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-
-// Mock data — matches the two examples shown on the Home screen's "Lịch
-// trình cố định" card. No fixed-schedule backend/API exists yet.
-const INITIAL_SCHEDULES: FixedSchedule[] = [
-  { id: '1', title: 'Sáng đi học / đi làm', time: '07:00', days: ['T2', 'T3', 'T4', 'T5', 'T6'] },
-  { id: '2', title: 'Chiều về nhà', time: '17:30', days: ['T2', 'T3'] },
-];
-
-function formatDays(days: string[]): string {
-  if (days.length === 5 && ALL_DAYS.slice(0, 5).every((d) => days.includes(d))) {
-    return 'T2 – T6';
-  }
-  if (days.length === 7) return 'Cả tuần';
-  return days.join(', ');
-}
+import { useFixedSchedulesStore, FixedSchedule } from '@/stores/use-fixed-schedules-store';
+import { ALL_DAYS, formatDays } from '@/lib/format-days';
 
 export default function FixedSchedulesScreen() {
   const router = useRouter();
-  const [schedules, setSchedules] = useState<FixedSchedule[]>(INITIAL_SCHEDULES);
+  const { schedules, addSchedule, updateSchedule, removeSchedule } = useFixedSchedulesStore();
 
   const [isSheetOpen, setSheetOpen] = useState(false);
   const [isTimePickerOpen, setTimePickerOpen] = useState(false);
@@ -83,16 +61,9 @@ export default function FixedSchedulesScreen() {
     }
 
     if (editingId) {
-      setSchedules((prev) =>
-        prev.map((s) =>
-          s.id === editingId ? { ...s, title: trimmedTitle, time, days: selectedDays } : s,
-        ),
-      );
+      updateSchedule(editingId, { title: trimmedTitle, time, days: selectedDays });
     } else {
-      setSchedules((prev) => [
-        ...prev,
-        { id: Date.now().toString(), title: trimmedTitle, time, days: selectedDays },
-      ]);
+      addSchedule({ title: trimmedTitle, time, days: selectedDays });
     }
     setSheetOpen(false);
   };
@@ -103,7 +74,7 @@ export default function FixedSchedulesScreen() {
       {
         text: 'Xoá',
         style: 'destructive',
-        onPress: () => setSchedules((prev) => prev.filter((s) => s.id !== schedule.id)),
+        onPress: () => removeSchedule(schedule.id),
       },
     ]);
   };

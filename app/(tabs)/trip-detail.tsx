@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ChevronLeft,
   Star,
@@ -17,21 +17,28 @@ import {
 } from 'lucide-react-native';
 import { RouteMap } from '@/components/map/route-map';
 import { useTripSearchStore } from '@/stores/use-search-store';
-import { useComputedRoute } from '@/hooks/use-computed-route';
+import { useTripFare } from '@/hooks/use-trip-fare';
+import { formatFareRange, formatKm, formatVnd } from '@/lib/cost-estimate';
+import { StopSelectorCard } from '@/components/trip-detail/stop-selector-card';
 
 export default function TripDetailScreen() {
   const router = useRouter();
-  const { origin, destination } = useTripSearchStore();
-  const { distanceMeters } = useComputedRoute(origin, destination);
-  const [seats, setSeats] = useState(1);
+  const { tripId } = useLocalSearchParams<{ tripId?: string }>();
+  const seatsNeeded = useTripSearchStore((state) => state.seatsNeeded);
+  const [requestedSeats, setSeats] = useState(seatsNeeded);
   const [isSaved, setIsSaved] = useState(false);
   const [message, setMessage] = useState('');
 
-  const pricePerSeat = 45000;
-  const totalPrice = seats * pricePerSeat;
+  // The exact per-driver fare is calculated here only — the results list
+  // shows a single system estimate. Price follows the chosen pickup/drop-off.
+  const fare = useTripFare(tripId);
+  const { trip, maxSeats } = fare;
+  // The search allows up to 4 seats; this trip may have fewer free.
+  const seats = Math.min(requestedSeats, maxSeats);
+  const totalLabel = formatVnd(fare.pricePerSeat * seats);
 
   const handleIncrement = () => {
-    if (seats < 3) setSeats(seats + 1);
+    if (seats < maxSeats) setSeats(seats + 1);
   };
 
   const handleDecrement = () => {
@@ -56,7 +63,7 @@ export default function TripDetailScreen() {
 
           <View>
             <Text className="text-base font-bold text-gray-900">Chi tiết chuyến đi</Text>
-            <Text className="text-[11px] text-gray-400">#RS-4821 · Hôm nay, 12/09</Text>
+            <Text className="text-[11px] text-gray-400">{trip.tripCode}</Text>
           </View>
         </View>
 
@@ -70,8 +77,8 @@ export default function TripDetailScreen() {
         <View className="relative">
           <RouteMap
             height={200}
-            origin={origin}
-            destination={destination}
+            origin={fare.pickup}
+            destination={fare.dropoff}
             showDetailTags
             interactive
           />
@@ -86,25 +93,31 @@ export default function TripDetailScreen() {
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center flex-1 mr-2">
                 <View className="w-14 h-14 rounded-full bg-emerald-100 items-center justify-center mr-3.5">
-                  <Text className="text-emerald-800 font-bold text-xl">QH</Text>
+                  <Text className="text-emerald-800 font-bold text-xl">{trip.driver.initials}</Text>
                 </View>
 
                 <View className="flex-1">
                   <View className="flex-row items-center">
-                    <Text className="text-lg font-bold text-gray-900 mr-1.5">Quốc Huy</Text>
+                    <Text className="text-lg font-bold text-gray-900 mr-1.5">
+                      {trip.driver.name}
+                    </Text>
                     <ShieldCheck size={16} color="#059669" />
                   </View>
 
                   <View className="flex-row items-center mt-0.5">
                     <Star size={12} color="#f59e0b" fill="#f59e0b" />
-                    <Text className="text-xs font-bold text-gray-800 ml-1">4.8</Text>
-                    <Text className="text-xs text-gray-400 ml-1">· 96 chuyến lái</Text>
+                    <Text className="text-xs font-bold text-gray-800 ml-1">
+                      {trip.driver.rating}
+                    </Text>
+                    <Text className="text-xs text-gray-400 ml-1">
+                      · {trip.driver.completedTripsCount ?? 0} chuyến lái
+                    </Text>
                   </View>
 
                   <View className="flex-row items-center mt-1">
                     <Phone size={12} color="#059669" />
                     <Text className="text-xs font-semibold text-emerald-800 ml-1.5">
-                      0908 123 456
+                      {trip.driver.phone}
                     </Text>
                   </View>
                 </View>
@@ -135,53 +148,34 @@ export default function TripDetailScreen() {
             <View className="flex-row items-center justify-between mt-4 pt-3 border-t border-gray-100">
               <View className="flex-row items-center">
                 <Car size={15} color="#4b5563" />
-                <Text className="text-xs font-semibold text-gray-800 ml-2">Honda City · Trắng</Text>
+                <Text className="text-xs font-semibold text-gray-800 ml-2">
+                  {[trip.driver.vehicleName, trip.driver.vehicleColor].filter(Boolean).join(' · ')}
+                </Text>
               </View>
 
               <View className="bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                <Text className="text-xs font-mono font-bold text-emerald-800">51G-119.02</Text>
+                <Text className="text-xs font-mono font-bold text-emerald-800">
+                  {trip.driver.vehiclePlate}
+                </Text>
               </View>
             </View>
           </View>
 
-          {/* ── Card 2: Pickup & Dropoff ── */}
-          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
-            <Text className="text-[11px] uppercase font-bold text-gray-400 tracking-wider mb-3">
-              Điểm đón & Điểm trả của bạn
-            </Text>
-
-            <View className="bg-gray-50/80 rounded-2xl p-4 border border-gray-100">
-              <View className="flex-row items-start">
-                <View className="items-center mr-3 pt-1">
-                  <View className="w-3.5 h-3.5 rounded-full bg-emerald-600" />
-                  <View className="w-0.5 h-10 bg-gray-200 my-1" />
-                  <View className="w-3.5 h-3.5 rounded-sm bg-orange-500" />
-                </View>
-
-                <View className="flex-1">
-                  <View className="pb-3">
-                    <Text className="text-[11px] font-bold text-gray-500">ĐIỂM ĐÓN (07:00)</Text>
-                    <Text className="text-sm font-bold text-gray-900 mt-0.5" numberOfLines={2}>
-                      {origin.label}
-                    </Text>
-                  </View>
-
-                  <View className="pt-2">
-                    <Text className="text-[11px] font-bold text-gray-500">ĐIỂM TRẢ (08:00)</Text>
-                    <Text className="text-sm font-bold text-gray-900 mt-0.5" numberOfLines={2}>
-                      {destination.label}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </View>
+          {/* ── Card 2: Pickup & Dropoff among the driver's stops ── */}
+          <StopSelectorCard
+            pickup={fare.pickup}
+            dropoff={fare.dropoff}
+            pickupOptions={fare.pickupOptions}
+            dropoffOptions={fare.dropoffOptions}
+            onSelectPickup={fare.selectPickup}
+            onSelectDropoff={fare.selectDropoff}
+          />
 
           {/* ── Card 3: Seats & Pricing ── */}
           <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
             <View className="flex-row items-center justify-between mb-3">
               <Text className="text-sm font-bold text-gray-900">Số chỗ bạn cần</Text>
-              <Text className="text-xs text-gray-400">Tối đa 3 chỗ</Text>
+              <Text className="text-xs text-gray-400">Tối đa {maxSeats} chỗ</Text>
             </View>
 
             {/* Counter */}
@@ -200,39 +194,46 @@ export default function TripDetailScreen() {
 
               <TouchableOpacity
                 onPress={handleIncrement}
-                disabled={seats >= 3}
+                disabled={seats >= maxSeats}
                 className="w-11 h-11 rounded-2xl bg-gray-100 items-center justify-center active:bg-gray-200 ml-3"
               >
-                <Plus size={18} color={seats >= 3 ? '#d1d5db' : '#374151'} />
+                <Plus size={18} color={seats >= maxSeats ? '#d1d5db' : '#374151'} />
               </TouchableOpacity>
             </View>
 
             {/* Cost breakdown */}
             <View className="mt-4 pt-3 border-t border-gray-100">
               <View className="flex-row justify-between py-1">
-                <Text className="text-xs text-gray-500">Cự ly thực tế chặng đón - trả:</Text>
-                <Text className="text-xs font-bold text-gray-800">
-                  {(distanceMeters / 1000).toFixed(1)} km
-                </Text>
+                <Text className="text-xs text-gray-500">Cự ly chặng đón - trả:</Text>
+                <Text className="text-xs font-bold text-gray-800">{formatKm(fare.distanceKm)}</Text>
               </View>
 
               <View className="flex-row justify-between py-1">
                 <Text className="text-xs text-gray-500">Đơn giá cấu hình:</Text>
-                <Text className="text-xs font-bold text-emerald-700">5.000 đ/km</Text>
+                <Text className="text-xs font-bold text-emerald-700">
+                  {formatVnd(fare.ratePerKm)}/km
+                </Text>
               </View>
 
               <View className="flex-row justify-between py-1">
                 <Text className="text-xs text-gray-500">Đơn giá mỗi ghế:</Text>
-                <Text className="text-xs font-bold text-gray-800">45.000 đ</Text>
+                <Text className="text-xs font-bold text-gray-800">
+                  {formatVnd(fare.pricePerSeat)}
+                </Text>
               </View>
+
+              {fare.estimate && (
+                <View className="flex-row justify-between py-1">
+                  <Text className="text-xs text-gray-400">Giá dự kiến lúc tìm:</Text>
+                  <Text className="text-xs text-gray-400">{formatFareRange(fare.estimate)}</Text>
+                </View>
+              )}
 
               <View className="h-[1px] bg-gray-100 my-2" />
 
               <View className="flex-row justify-between items-center py-1">
                 <Text className="text-sm font-bold text-gray-900">Tổng cộng ({seats} ghế):</Text>
-                <Text className="text-base font-bold text-emerald-700">
-                  {totalPrice.toLocaleString('vi-VN')} đ
-                </Text>
+                <Text className="text-base font-bold text-emerald-700">{totalLabel}</Text>
               </View>
             </View>
           </View>
@@ -264,9 +265,7 @@ export default function TripDetailScreen() {
           <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
             Tổng cộng ({seats} chỗ)
           </Text>
-          <Text className="text-xl font-bold text-gray-900 mt-0.5">
-            {totalPrice.toLocaleString('vi-VN')} đ
-          </Text>
+          <Text className="text-xl font-bold text-gray-900 mt-0.5">{totalLabel}</Text>
         </View>
 
         <TouchableOpacity

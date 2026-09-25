@@ -14,6 +14,7 @@ import {
   Clock,
   TrendingUp,
   ChevronRight,
+  Wallet,
 } from 'lucide-react-native';
 import { RouteMap } from '@/components/map/route-map';
 import { MapPickerModal } from '@/components/map/map-picker-modal';
@@ -22,15 +23,20 @@ import { MOCK_TRIPS } from '@/mocks/trip-mock-data';
 import { TripSearchResult } from '@/types/trip';
 import { useTripSearchStore } from '@/stores/use-search-store';
 import { MapLocation } from '@/constants/map-locations';
+import { useFareEstimate } from '@/hooks/use-fare-estimate';
+import { formatFareRange } from '@/lib/cost-estimate';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
 export default function TripSearchResultsScreen() {
   const router = useRouter();
   const { origin, destination, setOrigin, setDestination, swapLocations } = useTripSearchStore();
-  const [selectedFilter, setSelectedFilter] = useState<'best' | 'closest' | 'cheapest'>('best');
+  const [selectedFilter, setSelectedFilter] = useState<'best' | 'closest' | 'soonest'>('best');
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [mapPickerTarget, setMapPickerTarget] = useState<'origin' | 'destination' | null>(null);
+  // One system-wide estimate for the whole list — per-driver fares are only
+  // calculated when a trip's detail is opened.
+  const fareEstimate = useFareEstimate();
 
   const sheetRef = useRef<BottomSheet>(null);
   // Peek (just the filter row), half (default — map + a few results), and
@@ -42,7 +48,7 @@ export default function TripSearchResultsScreen() {
   };
 
   const handleSelectTrip = (trip: TripSearchResult) => {
-    router.push('/(tabs)/trip-detail');
+    router.push({ pathname: '/(tabs)/trip-detail', params: { tripId: trip.id } });
   };
 
   return (
@@ -157,21 +163,21 @@ export default function TripSearchResultsScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={() => setSelectedFilter('cheapest')}
+            onPress={() => setSelectedFilter('soonest')}
             className={`px-3 py-1.5 rounded-full ml-2 ${
-              selectedFilter === 'cheapest'
+              selectedFilter === 'soonest'
                 ? 'bg-emerald-50 border border-emerald-200'
                 : 'bg-gray-100'
             }`}
           >
             <Text
               className={`text-xs ${
-                selectedFilter === 'cheapest'
+                selectedFilter === 'soonest'
                   ? 'text-emerald-800 font-bold'
                   : 'text-gray-700 font-semibold'
               }`}
             >
-              Giá thấp
+              🕒 Giờ gần nhất
             </Text>
           </TouchableOpacity>
         </View>
@@ -186,6 +192,23 @@ export default function TripSearchResultsScreen() {
             <Text className="text-xs font-bold text-emerald-700">Xem danh sách đầy đủ ▲</Text>
           </TouchableOpacity>
         </View>
+
+        {/* System fare estimate — shown once for the whole list */}
+        {fareEstimate && (
+          <View className="mx-5 mb-2 bg-emerald-50 rounded-xl px-3 py-2.5 flex-row items-start">
+            <Wallet size={16} color="#059669" style={{ marginTop: 1 }} />
+            <View className="flex-1 ml-2">
+              <Text className="text-xs text-gray-700">
+                Giá dự kiến{' '}
+                <Text className="font-bold text-emerald-800">{formatFareRange(fareEstimate)}</Text>
+                /người
+              </Text>
+              <Text className="text-[10px] text-gray-500 mt-0.5">
+                Giá chính xác theo điểm đón/trả của từng tài xế, xem trong chi tiết chuyến.
+              </Text>
+            </View>
+          </View>
+        )}
 
         {/* Scrollable Trip Cards */}
         <BottomSheetScrollView
@@ -287,14 +310,6 @@ export default function TripSearchResultsScreen() {
                     </Text>
                     <Text className="text-[10px] text-gray-400">(so với tuyến bạn)</Text>
                   </View>
-
-                  {/* Giá / người */}
-                  <View className="items-end">
-                    <Text className="text-base font-bold text-emerald-700">
-                      {trip.pricePerSeat.toLocaleString('vi-VN')} đ
-                    </Text>
-                    <Text className="text-[10px] text-gray-400">/người</Text>
-                  </View>
                 </View>
 
                 {/* Pickup point & Action button row */}
@@ -311,7 +326,7 @@ export default function TripSearchResultsScreen() {
                     activeOpacity={0.8}
                     className="bg-emerald-600 px-3.5 py-2 rounded-xl flex-row items-center shadow-sm"
                   >
-                    <Text className="text-white text-xs font-bold mr-1">Xem chi tiết chuyến</Text>
+                    <Text className="text-white text-xs font-bold mr-1">Xem giá & chi tiết</Text>
                     <ChevronRight size={14} color="#ffffff" />
                   </TouchableOpacity>
                 </View>

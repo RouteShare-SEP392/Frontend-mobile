@@ -1,8 +1,11 @@
-import { useState, useCallback, useMemo } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useMemo } from 'react';
+import { useRouter, type Href } from 'expo-router';
 import { useAuth } from '@/context/auth.context';
-import { MapLocation } from '@/constants/map-locations';
-import { useTripSearchStore } from '@/stores/use-search-store';
+import { SavedPlace } from '@/constants/saved-places';
+import { useTripSearchStore, RecentSearch } from '@/stores/use-search-store';
+
+/** Home shows only the latest few; the full list lives on the search screen. */
+const HOME_RECENT_LIMIT = 3;
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -22,91 +25,59 @@ function getInitials(name: string): string {
   return 'RS';
 }
 
-function formatVietnameseDate(dateStr: string): string {
-  const date = new Date(dateStr);
-  const dayNames = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-  const dayName = dayNames[date.getDay()];
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  return `${dayName}, ${dd}/${mm}`;
-}
-
-export type TripType = 'single' | 'recurring';
-
-export interface HomeScreenData {
-  avatarUrl: string | null;
-  displayName: string;
-  initials: string;
-  greeting: string;
-  origin: MapLocation;
-  destination: MapLocation;
-  departureDate: string;
-  departureDateFormatted: string;
-  seatsNeeded: number;
-  tripType: TripType;
-}
-
-export interface HomeScreenActions {
-  setOrigin: (origin: MapLocation) => void;
-  setDestination: (destination: MapLocation) => void;
-  setTripType: (type: TripType) => void;
-  handleDecrement: () => void;
-  handleIncrement: () => void;
-  onSearchPress: () => void;
-}
-
-export function useHomeScreen(): HomeScreenData & HomeScreenActions {
+export function useHomeScreen() {
   const { user } = useAuth();
   const router = useRouter();
-  const {
-    origin,
-    destination,
-    setOrigin,
-    setDestination,
-    departureDate,
-    seatsNeeded,
-    setSeatsNeeded,
-  } = useTripSearchStore();
+  const setDestination = useTripSearchStore((state) => state.setDestination);
+  const applyRecentSearch = useTripSearchStore((state) => state.applyRecentSearch);
+  const recentSearches = useTripSearchStore((state) => state.recentSearches);
 
-  const [tripType, setTripType] = useState<TripType>('single');
-
-  const avatarUrl = user?.avatarUrl || null;
   const displayName = user?.fullName || 'Bạn';
-  const initials = getInitials(displayName);
-  const greeting = getGreeting();
-  const departureDateFormatted = useMemo(
-    () => formatVietnameseDate(departureDate),
-    [departureDate],
+  const homeRecentSearches = useMemo(
+    () => recentSearches.slice(0, HOME_RECENT_LIMIT),
+    [recentSearches],
   );
 
-  const handleDecrement = useCallback(() => {
-    if (seatsNeeded > 1) setSeatsNeeded(seatsNeeded - 1);
-  }, [seatsNeeded, setSeatsNeeded]);
+  const navigate = useCallback((href: Href) => router.push(href), [router]);
 
-  const handleIncrement = useCallback(() => {
-    if (seatsNeeded < 6) setSeatsNeeded(seatsNeeded + 1);
-  }, [seatsNeeded, setSeatsNeeded]);
+  const openSearch = useCallback(() => router.push('/search'), [router]);
 
-  const onSearchPress = useCallback(() => {
-    router.push('/(tabs)/trips');
-  }, [router]);
+  // Saved-place chips ("Nhà", "Công ty") prefill the destination.
+  const openSearchToPlace = useCallback(
+    (place: SavedPlace) => {
+      setDestination(place.location);
+      router.push('/search');
+    },
+    [setDestination, router],
+  );
+
+  // Recent routes open the form prefilled so date/time can still be adjusted.
+  const openRecentSearch = useCallback(
+    (recent: RecentSearch) => {
+      applyRecentSearch(recent);
+      router.push('/search');
+    },
+    [applyRecentSearch, router],
+  );
+
+  const openProfile = useCallback(() => router.push('/(tabs)/profile'), [router]);
+  const openVerifyPhone = useCallback(() => router.push('/verify-phone'), [router]);
+  // Booked trips live in "Chuyến đi" — trip-detail is the pre-booking screen.
+  const openUpcomingTrip = useCallback(() => router.push('/(tabs)/my-trips'), [router]);
 
   return {
-    avatarUrl,
+    avatarUrl: user?.avatarUrl || null,
     displayName,
-    initials,
-    greeting,
-    origin,
-    destination,
-    setOrigin,
-    setDestination,
-    departureDate,
-    departureDateFormatted,
-    seatsNeeded,
-    tripType,
-    setTripType,
-    handleDecrement,
-    handleIncrement,
-    onSearchPress,
+    initials: getInitials(displayName),
+    greeting: getGreeting(),
+    isPhoneUnverified: !!user && !user.isPhoneVerified,
+    recentSearches: homeRecentSearches,
+    navigate,
+    openSearch,
+    openSearchToPlace,
+    openRecentSearch,
+    openProfile,
+    openVerifyPhone,
+    openUpcomingTrip,
   };
 }

@@ -66,6 +66,9 @@ function NavigationGuard() {
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
+      {/* Search flow opened from Home — full screen, no tab bar. */}
+      <Stack.Screen name="search" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
     </Stack>
   );
 }

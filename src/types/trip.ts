@@ -20,11 +20,23 @@ export interface TripSearchResult {
   departureTime: string;
   timeFlexibility: string;
   routeDeviation: string;
-  pricePerSeat: number;
+  // No price here on purpose: the list shows one system estimate; the exact
+  // per-driver fare is calculated only when the trip detail is opened.
   pickupPoint: string;
   dropoffPoint: string;
   availableSeats: number;
   totalDistanceKm: number;
-  pricePerKm: number;
   isBestMatch?: boolean;
+}
+
+/** A stop on the driver's route where passengers may be picked up / dropped off. */
+export interface TripStop {
+  id: string;
+  label: string;
+  latitude: number;
+  longitude: number;
+  /** Estimated time the driver reaches this stop, "HH:MM". */
+  time: string;
+  /** Road distance from the driver's origin to this stop. */
+  distanceFromStartKm: number;
 }

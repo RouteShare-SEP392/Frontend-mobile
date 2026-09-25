@@ -43,7 +43,7 @@ export function RouteMap({
   interactive = true,
 }: Props) {
   const mapRef = useRef<MapView>(null);
-  const { loading, polyline, distanceMeters, durationSeconds } = useComputedRoute(
+  const { loading, polyline, distanceMeters, durationSeconds, isEstimated } = useComputedRoute(
     origin,
     destination,
   );
@@ -62,7 +62,10 @@ export function RouteMap({
   useEffect(() => {
     if (!mapRef.current || fitPoints.length < 2) return;
     mapRef.current.fitToCoordinates(fitPoints, {
-      edgePadding: { top: 48, right: 48, bottom: 48, left: 48 },
+      // The route info card (tagRow) sits over the bottom of the map when
+      // showDetailTags is on — pad that edge extra so it never covers the
+      // destination marker.
+      edgePadding: { top: 48, right: 48, bottom: showDetailTags ? 110 : 48, left: 48 },
       animated: true,
     });
   }, [
@@ -71,6 +74,7 @@ export function RouteMap({
     destination.latitude,
     destination.longitude,
     polyline.length,
+    showDetailTags,
   ]);
 
   return (
@@ -100,13 +104,17 @@ export function RouteMap({
         <Marker
           coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
           title={origin.label}
-          pinColor="#2563eb"
-        />
+          anchor={{ x: 0.5, y: 0.5 }}
+        >
+          <View style={styles.originMarker} />
+        </Marker>
         <Marker
           coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
           title={destination.label}
-          pinColor="#f97316"
-        />
+          anchor={{ x: 0.5, y: 0.5 }}
+        >
+          <View style={styles.destinationMarker} />
+        </Marker>
       </MapView>
 
       {interactive && <MapZoomControls mapRef={mapRef} />}
@@ -121,8 +129,10 @@ export function RouteMap({
         <View style={styles.tagRow}>
           <Text style={styles.tag}>{origin.label}</Text>
           <Text style={styles.tagMuted}>
-            → {destination.label} · {(distanceMeters / 1000).toFixed(1)} km ·{' '}
+            → {destination.label} · {isEstimated ? '≈' : ''}
+            {(distanceMeters / 1000).toFixed(1)} km · {isEstimated ? '≈' : ''}
             {Math.max(1, Math.round(durationSeconds / 60))} phút
+            {isEstimated ? ' (ước tính)' : ''}
           </Text>
         </View>
       )}

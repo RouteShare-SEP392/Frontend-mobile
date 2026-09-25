@@ -45,4 +45,23 @@ export const routeMapStyles = StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: 4,
   },
+  // Marker shapes/colors match the origin/destination dots used everywhere
+  // else in the app (route-address inputs, trip-search-card) — green
+  // circle for the pickup point, orange square for the destination.
+  originMarker: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#059669',
+    borderWidth: 2,
+    borderColor: '#ffffff',
+  },
+  destinationMarker: {
+    width: 16,
+    height: 16,
+    borderRadius: 3,
+    backgroundColor: '#f97316',
+    borderWidth: 2,
+    borderColor: '#ffffff',
+  },
 });

@@ -4419,5 +4419,66 @@ Then produce:
 Do not modify code during this initial audit unless explicitly requested.
 
 ================================================================================
+100. MOBILE APP NAVIGATION & HOME (Frontend-mobile)
+================================================================================
+
+One account, one navigation tree. Driver capability (is_driver_verified) only
+adds content (e.g. "Đăng chuyến" becomes usable); it never swaps the tab bar
+or switches to a separate "driver mode" UI.
+
+Bottom tabs (4):
+
+    Trang chủ | Chuyến đi | Tin nhắn | Tài khoản
+
+"Đăng chuyến" is NOT a tab; it is reached from the Home service grid.
+
+Home (app/(tabs)/index.tsx) is intentionally light — no map, no address
+input, no network images. Sections, top to bottom:
+
+    1. Header (greeting, avatar)
+    2. Fake search box "Bạn muốn đi đâu?" + saved-place chips (Nhà, Công ty)
+    3. Service grid: Đi chung, Đăng chuyến, Lịch cố định, Ví
+    4. Upcoming trip card (only when one exists)
+    5. Pending actions (e.g. phone verification)
+    6. Recent searches ("Đi gần đây")
+
+Search flow (full-screen stack, no tab bar):
+
+    Home → /search → /(tabs)/trip-search-results → trip-detail → booking-status
+
+Origin/destination are edited inline on /search (Grab-style): tapping a field
+turns it into an input and swaps the rest of the form for suggestions (saved
+places, recent places, "Chọn trên bản đồ"). Picking the origin moves focus to
+the destination; picking the destination returns to the full form.
+
+Search form fields: Điểm đón, Điểm đến, Ngày đi · Giờ, switch "Định kỳ"
+(when on: weekdays, default T2–T6, and end date, default 4 weeks), số người
+(max 4). No vehicle-type field (filter on results instead) and no route map
+preview on the form. Recurring search no longer auto-creates a fixed
+schedule; the ⭐ header button saves the route to "Lịch cố định" with an
+auto-generated title.
+
+Two-tier fare display (to keep search cheap):
+
+    1. System estimate — results list only (not on the search form).
+       Passenger's own pickup → drop-off (straight line × 1.3) × system
+       cost rate, shown as a ±15% range. Computed once per search on-device,
+       independent of any driver. Trip cards in the list carry NO price and
+       there is no "cheapest" sort.
+    2. Exact fare — trip detail only.
+       Calculated for that single trip when its detail is opened, using the
+       driver's actual pickup/drop-off stops and segment co-riders. The
+       detail screen also shows the original estimate for comparison.
+
+On trip detail the passenger chooses pickup and drop-off among the driver's
+own stops (trip_stops). Each option shows its per-seat price, looked up from
+the trip's precomputed from-stop → to-stop pricing (trip_pricing); defaults are
+the stops nearest to the passenger's searched origin/destination. Choosing a
+different stop changes the price instantly — no recalculation request.
+
+The app-side rate lives only in src/lib/cost-estimate.ts (mock until it is
+read from the cost-sharing policy config).
+
+================================================================================
 END OF ROUTESHARE MASTER PROJECT CONTEXT
 ================================================================================
