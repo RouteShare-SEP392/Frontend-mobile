@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -20,10 +20,7 @@ import {
   CheckCircle2,
   Calendar,
   Clock,
-  Users,
-  DollarSign,
   AlertCircle,
-  Briefcase,
   Zap,
 } from 'lucide-react-native';
 import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
@@ -36,13 +33,33 @@ import { TimePickerModal } from '@/components/home/time-picker-modal';
 export default function PublishScreen() {
   const router = useRouter();
   const { data, loading } = useQuery<MeQueryResult>(ME_QUERY, {
-    fetchPolicy: 'network-only',
+    fetchPolicy: 'cache-first',
   });
 
   const user = data?.me;
   const isDriverApproved = user?.isDriverApproved === true;
 
   const wizard = usePublishTrip();
+
+  const wizardOrigin = wizard.origin;
+  const mapOrigin = useMemo(() => {
+    if (!wizardOrigin) return undefined;
+    return {
+      latitude: wizardOrigin.latitude,
+      longitude: wizardOrigin.longitude,
+      label: wizardOrigin.label,
+    };
+  }, [wizardOrigin]);
+
+  const wizardDestination = wizard.destination;
+  const mapDestination = useMemo(() => {
+    if (!wizardDestination) return undefined;
+    return {
+      latitude: wizardDestination.latitude,
+      longitude: wizardDestination.longitude,
+      label: wizardDestination.label,
+    };
+  }, [wizardDestination]);
 
   // Modals for Step 4
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -156,24 +173,68 @@ export default function PublishScreen() {
   // ── Success State ──
   if (wizard.submissionSuccess) {
     return (
-      <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center px-6">
-        <View className="bg-white rounded-3xl p-8 items-center border border-gray-100 shadow-md w-full max-w-sm">
-          <View className="w-16 h-16 rounded-full bg-emerald-100 items-center justify-center mb-4">
+      <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center px-5">
+        <View className="bg-white rounded-3xl p-6 items-center border border-gray-100 shadow-md w-full max-w-sm">
+          <View className="w-16 h-16 rounded-full bg-emerald-100 items-center justify-center mb-3">
             <CheckCircle2 size={36} color="#059669" />
           </View>
           <Text className="text-xl font-bold text-gray-900 text-center">
             Đăng chuyến thành công!
           </Text>
-          <Text className="text-xs text-gray-500 text-center mt-2 leading-5">
-            Lộ trình của bạn đã được xuất bản lên hệ thống RouteShare. Hành khách có lộ trình phù
-            hợp sẽ tìm thấy và gửi yêu cầu ghép chuyến.
+          <Text className="text-xs text-gray-500 text-center mt-1 leading-5">
+            Lộ trình của bạn đã được xuất bản lên RouteShare. Hành khách có thể tìm thấy và gửi yêu
+            cầu ghép xe.
           </Text>
+
+          {/* Trip Summary Card */}
+          <View className="w-full bg-gray-50 rounded-2xl p-4 my-4 border border-gray-100">
+            <View className="flex-row items-center mb-2">
+              <View className="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2" />
+              <Text className="text-xs text-gray-800 font-semibold flex-1" numberOfLines={1}>
+                {wizard.origin?.label}
+              </Text>
+            </View>
+            <View className="flex-row items-center mb-3">
+              <View className="w-2.5 h-2.5 rounded-sm bg-orange-500 mr-2" />
+              <Text className="text-xs text-gray-800 font-semibold flex-1" numberOfLines={1}>
+                {wizard.destination?.label}
+              </Text>
+            </View>
+
+            <View className="h-[1px] bg-gray-200/80 my-2" />
+
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center">
+                <Clock size={12} color="#6b7280" />
+                <Text className="text-[11px] text-gray-600 ml-1 font-medium">
+                  {wizard.departureTimeStr} - {wizard.departureDate.toLocaleDateString('vi-VN')}
+                </Text>
+              </View>
+              <View className="flex-row items-center">
+                <Car size={12} color="#6b7280" />
+                <Text className="text-[11px] text-gray-600 ml-1 font-medium">
+                  {wizard.selectedVehicle?.plateNumber}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Action Buttons */}
+          <TouchableOpacity
+            onPress={() => {
+              wizard.resetWizard();
+              router.push('/(tabs)/my-trips');
+            }}
+            className="w-full bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600"
+          >
+            <Text className="text-white font-bold text-sm">Xem chuyến đi của tôi</Text>
+          </TouchableOpacity>
 
           <TouchableOpacity
             onPress={wizard.resetWizard}
-            className="w-full bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200 mt-6 active:bg-emerald-600"
+            className="w-full bg-gray-100 py-3 rounded-xl items-center justify-center mt-2.5 active:bg-gray-200"
           >
-            <Text className="text-white font-bold text-sm">Về trang chủ</Text>
+            <Text className="text-gray-700 font-semibold text-xs">Đăng thêm chuyến khác</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -454,24 +515,8 @@ export default function PublishScreen() {
             <View className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm mb-2">
               <RouteMap
                 height={240}
-                origin={
-                  wizard.origin
-                    ? {
-                        latitude: wizard.origin.latitude,
-                        longitude: wizard.origin.longitude,
-                        label: wizard.origin.label,
-                      }
-                    : undefined
-                }
-                destination={
-                  wizard.destination
-                    ? {
-                        latitude: wizard.destination.latitude,
-                        longitude: wizard.destination.longitude,
-                        label: wizard.destination.label,
-                      }
-                    : undefined
-                }
+                origin={mapOrigin}
+                destination={mapDestination}
                 showDetailTags={true}
                 interactive={true}
               />
