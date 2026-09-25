@@ -1,10 +1,14 @@
 import { useCallback, useMemo, useState } from 'react';
 import { MOCK_TRIPS } from '@/mocks/trip-mock-data';
 import { getMockTripStops } from '@/mocks/trip-stops-mock-data';
+import { mockTripDepartureAt } from '@/mocks/search-trips-mock';
+import { formatTimeWithDay } from '@/lib/format-date';
 import { COST_RATE_PER_KM, estimateFare, farePerSeat } from '@/lib/cost-estimate';
-import { haversineDistanceMeters } from '@/lib/geo';
+import {
+  indexOfNearestStop as indexOfNearest,
+  stopDistanceKm as distanceKm,
+} from '@/lib/trip-stops';
 import { useTripSearchStore } from '@/stores/use-search-store';
-import { MapLocation } from '@/constants/map-locations';
 import { MAX_SEATS } from '@/hooks/use-trip-search';
 import { TripStop } from '@/types/trip';
 
@@ -14,18 +18,6 @@ export interface StopOption {
   distanceFromYouKm: number;
   /** Price per seat if this option is chosen (with the other end unchanged). */
   pricePerSeat: number;
-}
-
-function distanceKm(stop: TripStop, point: MapLocation): number {
-  return haversineDistanceMeters(stop, point) / 1000;
-}
-
-function indexOfNearest(stops: TripStop[], point: MapLocation, from: number, to: number): number {
-  let best = from;
-  for (let i = from + 1; i <= to; i++) {
-    if (distanceKm(stops[i], point) < distanceKm(stops[best], point)) best = i;
-  }
-  return best;
 }
 
 /** Mock of the precomputed pricing matrix (from stop → to stop) for this trip. */
@@ -41,6 +33,8 @@ function segmentPrice(from: TripStop, to: TripStop): number {
 export function useTripFare(tripId: string | undefined) {
   const origin = useTripSearchStore((state) => state.origin);
   const destination = useTripSearchStore((state) => state.destination);
+  const departureDate = useTripSearchStore((state) => state.departureDate);
+  const fixedTime = useTripSearchStore((state) => state.fixedTime);
 
   const trip = useMemo(() => MOCK_TRIPS.find((t) => t.id === tripId) ?? MOCK_TRIPS[0], [tripId]);
   const stops = useMemo(() => getMockTripStops(trip.id), [trip.id]);
@@ -105,8 +99,15 @@ export function useTripFare(tripId: string | undefined) {
 
   const estimate = useMemo(() => estimateFare(origin, destination), [origin, destination]);
 
+  // Same departure the results card showed (date + time, never time alone).
+  const departureLabel = useMemo(
+    () => formatTimeWithDay(mockTripDepartureAt(trip, departureDate, fixedTime).toISOString()),
+    [trip, departureDate, fixedTime],
+  );
+
   return {
     trip,
+    departureLabel,
     maxSeats: Math.min(trip.availableSeats, MAX_SEATS),
     pickup,
     dropoff,

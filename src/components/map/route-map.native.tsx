@@ -15,6 +15,34 @@ interface Props {
   destination?: MapLocation;
   showDetailTags?: boolean;
   interactive?: boolean;
+  /** Extra room at the top/bottom when UI (overlays, bottom sheets) covers part of the map. */
+  fitPadding?: { top?: number; bottom?: number };
+}
+
+/**
+ * Region that shows `points` inside the visible band of a map of `height`
+ * whose top/bottom are covered by UI. Computed directly instead of relying on
+ * fitToCoordinates' edgePadding, which did not keep the route out from under
+ * the results bottom sheet.
+ */
+function regionForVisibleBand(
+  points: { latitude: number; longitude: number }[],
+  height: number,
+  padTop: number,
+  padBottom: number,
+) {
+  const base = regionFromPoints(points);
+  const band = Math.max(height - padTop - padBottom, height * 0.2);
+  const latSpan = base.latitudeDelta / 1.5;
+  const latitudeDelta = Math.max((latSpan * 1.3 * height) / band, 0.02);
+  // Screen offset of the band's centre from the map's centre (positive = below).
+  const offset = (padTop - padBottom) / 2;
+  return {
+    latitude: base.latitude + (offset / height) * latitudeDelta,
+    longitude: base.longitude,
+    latitudeDelta,
+    longitudeDelta: Math.max((base.longitudeDelta / 1.5) * 1.3, 0.02),
+  };
 }
 
 function regionFromPoints(points: { latitude: number; longitude: number }[]) {
@@ -41,6 +69,7 @@ export function RouteMap({
   destination = DEFAULT_ROUTE.destination,
   showDetailTags = false,
   interactive = true,
+  fitPadding,
 }: Props) {
   const mapRef = useRef<MapView>(null);
   const { loading, polyline, distanceMeters, durationSeconds, isEstimated } = useComputedRoute(
@@ -57,15 +86,36 @@ export function RouteMap({
     [origin, destination, polyline],
   );
 
-  const initialRegion = useMemo(() => regionFromPoints(fitPoints), [fitPoints]);
+  const padTop = fitPadding?.top;
+  const padBottom = fitPadding?.bottom;
+  const bandRegion = useMemo(
+    () =>
+      padTop !== undefined || padBottom !== undefined
+        ? regionForVisibleBand(fitPoints, height, padTop ?? 48, padBottom ?? 48)
+        : null,
+    [fitPoints, height, padTop, padBottom],
+  );
+  const initialRegion = useMemo(
+    () => bandRegion ?? regionFromPoints(fitPoints),
+    [bandRegion, fitPoints],
+  );
 
   useEffect(() => {
     if (!mapRef.current || fitPoints.length < 2) return;
+    if (bandRegion) {
+      mapRef.current.animateToRegion(bandRegion, 300);
+      return;
+    }
     mapRef.current.fitToCoordinates(fitPoints, {
       // The route info card (tagRow) sits over the bottom of the map when
       // showDetailTags is on — pad that edge extra so it never covers the
       // destination marker.
-      edgePadding: { top: 48, right: 48, bottom: showDetailTags ? 110 : 48, left: 48 },
+      edgePadding: {
+        top: fitPadding?.top ?? 48,
+        right: 48,
+        bottom: fitPadding?.bottom ?? (showDetailTags ? 110 : 48),
+        left: 48,
+      },
       animated: true,
     });
   }, [
@@ -75,6 +125,7 @@ export function RouteMap({
     destination.longitude,
     polyline.length,
     showDetailTags,
+    bandRegion,
   ]);
 
   return (
@@ -96,7 +147,7 @@ export function RouteMap({
         <VietnamTerritoryMarkers />
         <Polyline
           coordinates={polyline}
-          strokeColor="#059669"
+          strokeColor="#1F5C45"
           strokeWidth={5}
           lineCap="round"
           lineJoin="round"
@@ -121,7 +172,7 @@ export function RouteMap({
 
       {loading && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator color="#059669" />
+          <ActivityIndicator color="#1F5C45" />
         </View>
       )}
 

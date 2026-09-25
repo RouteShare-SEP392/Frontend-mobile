@@ -67,7 +67,7 @@ const STATUS_LABEL: Record<TransactionStatus, string> = {
 const STATUS_BG: Record<TransactionStatus, string> = {
   PENDING: 'bg-amber-50',
   HELD: 'bg-blue-50',
-  RELEASED: 'bg-emerald-50',
+  RELEASED: 'bg-brand-50',
   REFUNDED: 'bg-purple-50',
   FAILED: 'bg-red-50',
 };
@@ -75,7 +75,7 @@ const STATUS_BG: Record<TransactionStatus, string> = {
 const STATUS_TEXT: Record<TransactionStatus, string> = {
   PENDING: 'text-amber-700',
   HELD: 'text-blue-700',
-  RELEASED: 'text-emerald-700',
+  RELEASED: 'text-brand-700',
   REFUNDED: 'text-purple-700',
   FAILED: 'text-red-700',
 };
@@ -89,28 +89,28 @@ export default function WalletDetailScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
       {/* Top App Bar */}
       <View className="flex-row items-center px-4 py-3 bg-white border-b border-gray-100">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center mr-2 active:bg-gray-100"
+          className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-2 active:bg-gray-100"
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
         >
-          <ChevronLeft size={22} color="#374151" />
+          <ChevronLeft size={22} color="#1A1F1C" />
         </TouchableOpacity>
-        <Text className="text-lg font-bold text-gray-900 flex-1">Chi tiết ví</Text>
+        <Text className="text-lg font-bold text-ink flex-1">Chi tiết ví</Text>
       </View>
 
       <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
         {/* Balance Card */}
-        <View className="bg-emerald-600 rounded-3xl p-5 shadow-md shadow-emerald-600/20">
+        <View className="bg-brand-700 rounded-3xl p-5 shadow-md shadow-brand-700/20">
           <View className="flex-row items-center">
             <View className="w-10 h-10 rounded-xl bg-white/15 items-center justify-center mr-3">
               <Wallet size={20} color="#ffffff" />
             </View>
-            <Text className="text-emerald-100 text-xs">Số dư ví RouteShare</Text>
+            <Text className="text-brand-50 text-xs">Số dư ví RouteShare</Text>
           </View>
           <Text className="text-white text-3xl font-bold mt-3">
             {MOCK_BALANCE.toLocaleString('vi-VN')} đ
@@ -128,7 +128,7 @@ export default function WalletDetailScreen() {
         </View>
 
         {/* Transaction History */}
-        <Text className="text-xs uppercase font-bold text-gray-400 tracking-wider mt-6 mb-2 px-1">
+        <Text className="text-xs uppercase font-bold text-muted tracking-wider mt-6 mb-2 px-1">
           Lịch sử giao dịch
         </Text>
 
@@ -142,21 +142,21 @@ export default function WalletDetailScreen() {
             >
               <View
                 className={`w-10 h-10 rounded-xl items-center justify-center mr-3 ${
-                  tx.amount > 0 ? 'bg-emerald-50' : 'bg-red-50'
+                  tx.amount > 0 ? 'bg-brand-50' : 'bg-red-50'
                 }`}
               >
                 {tx.amount > 0 ? (
-                  <ArrowDownCircle size={18} color="#10b981" />
+                  <ArrowDownCircle size={18} color="#1F5C45" />
                 ) : (
                   <ArrowUpCircle size={18} color="#ef4444" />
                 )}
               </View>
 
               <View className="flex-1">
-                <Text className="text-sm font-semibold text-gray-800" numberOfLines={1}>
+                <Text className="text-sm font-semibold text-ink" numberOfLines={1}>
                   {tx.title}
                 </Text>
-                <Text className="text-xs text-gray-400 mt-0.5">{tx.date}</Text>
+                <Text className="text-xs text-muted mt-0.5">{tx.date}</Text>
                 <View
                   className={`self-start px-2 py-0.5 rounded-full mt-1.5 ${STATUS_BG[tx.status]}`}
                 >
@@ -168,7 +168,7 @@ export default function WalletDetailScreen() {
 
               <Text
                 className={`text-sm font-bold ml-2 ${
-                  tx.amount > 0 ? 'text-emerald-600' : 'text-gray-900'
+                  tx.amount > 0 ? 'text-brand-700' : 'text-ink'
                 }`}
               >
                 {formatCurrency(tx.amount)}

@@ -9,6 +9,7 @@ import { HomeServiceGrid } from '@/components/home/home-service-grid';
 import { UpcomingTripCard } from '@/components/home/upcoming-trip-card';
 import { PhoneVerificationBanner } from '@/components/home/phone-verification-banner';
 import { HomeRecentSearches } from '@/components/home/home-recent-searches';
+import { HomeFrequentRoutes } from '@/components/home/home-frequent-routes';
 
 /**
  * Home — deliberately light: no map, no address input, no network images.
@@ -19,10 +20,10 @@ export default function HomeScreen() {
   const { upcomingTrip } = useHomeSummary();
 
   return (
-    <SafeAreaView className="flex-1 bg-emerald-500" edges={['top']}>
-      <ScrollView className="flex-1 bg-gray-50" showsVerticalScrollIndicator={false}>
+    <SafeAreaView className="flex-1 bg-brand-700" edges={['top']}>
+      <ScrollView className="flex-1 bg-canvas" showsVerticalScrollIndicator={false}>
         {/* ── 1. Header ── */}
-        <View className="bg-emerald-500 px-5 pt-2 pb-11">
+        <View className="bg-brand-700 px-5 pt-2 pb-11">
           <HomeHeader
             avatarUrl={home.avatarUrl}
             initials={home.initials}
@@ -44,7 +45,10 @@ export default function HomeScreen() {
         {/* ── 5. Pending actions ── */}
         {home.isPhoneUnverified && <PhoneVerificationBanner onPressVerify={home.openVerifyPhone} />}
 
-        {/* ── 6. Recent searches ── */}
+        {/* ── 6. Frequent routes (fixed schedules with a saved route) ── */}
+        <HomeFrequentRoutes schedules={home.frequentRoutes} onSelect={home.openFrequentRoute} />
+
+        {/* ── 7. Recent searches ── */}
         <HomeRecentSearches recentSearches={home.recentSearches} onSelect={home.openRecentSearch} />
 
         <View className="h-8" />

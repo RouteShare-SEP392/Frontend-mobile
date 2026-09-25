@@ -6,9 +6,9 @@ export default function NotFoundScreen() {
     <>
       <Stack.Screen options={{ title: 'Trang không tồn tại' }} />
       <View className="flex-1 items-center justify-center p-6 bg-white">
-        <Text className="text-xl font-bold text-gray-800 mb-2">Không tìm thấy màn hình này!</Text>
+        <Text className="text-xl font-bold text-ink mb-2">Không tìm thấy màn hình này!</Text>
         <Link href="/(tabs)" asChild>
-          <TouchableOpacity className="mt-4 p-3 bg-emerald-500 rounded-lg">
+          <TouchableOpacity className="mt-4 p-3 bg-brand-700 rounded-lg">
             <Text className="text-white font-semibold">Về trang chủ RouteShare</Text>
           </TouchableOpacity>
         </Link>

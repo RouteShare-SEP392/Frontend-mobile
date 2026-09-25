@@ -4444,7 +4444,24 @@ input, no network images. Sections, top to bottom:
 
 Search flow (full-screen stack, no tab bar):
 
-    Home → /search → /(tabs)/trip-search-results → trip-detail → booking-status
+    Home → /search → /trip-search-results → /trip-detail → /booking-status
+
+All of these are root-stack screens (not inside the tab navigator) so back
+navigation walks the flow one screen at a time and no tab bar is shown.
+The results screen shows a read-only search summary; editing goes back to
+/search. Each result carries only the driver's stop nearest to the passenger
+(label, time, distance) — no full stop list and no price.
+Every result shows its full departure (time + day, e.g. "07:30 · T7, 26/09"),
+never time alone; a day different from the searched day is highlighted. If no
+departure is within 60 minutes of the requested time, the list says so
+explicitly ("Không có chuyến lúc 15:15 · T6, 25/09. Đây là các chuyến gần nhất.").
+
+Booked trips: "Chuyến đi" cards and the Home upcoming-trip card open
+/booking/[id] (pickup note, driver, chat, cancel for PENDING/CONFIRMED,
+rating for COMPLETED). Chat header opens the same booking screen.
+
+Fixed schedules ("Lịch cố định") store the route as well as time/days, so
+choosing one fills the whole search form. Home shows them as "Tuyến bạn hay đi".
 
 Origin/destination are edited inline on /search (Grab-style): tapping a field
 turns it into an input and swaps the rest of the form for suggestions (saved

@@ -1,9 +1,10 @@
 import { useState, useCallback, useMemo } from 'react';
 import { Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTripSearchStore, RecentSearch } from '@/stores/use-search-store';
 import { useFixedSchedulesStore, FixedSchedule } from '@/stores/use-fixed-schedules-store';
 import { WEEKDAYS, WEEK_DAYS } from '@/lib/format-days';
+import { MapLocation } from '@/constants/map-locations';
 
 /** Seat cap for a passenger search — no vehicle filter on the form, results screen filters by free seats. */
 export const MAX_SEATS = 4;
@@ -43,8 +44,15 @@ export function formatDateDMY(date: Date): string {
   return `${dd}/${mm}/${date.getFullYear()}`;
 }
 
+function isSamePoint(a: MapLocation | undefined, b: MapLocation): boolean {
+  return !!a && a.latitude === b.latitude && a.longitude === b.longitude;
+}
+
 export function useTripSearch() {
   const router = useRouter();
+  // Opened from a "Tuyến bạn hay đi" shortcut on Home: route + time are
+  // already in the store, this only restores the recurring part.
+  const { scheduleId } = useLocalSearchParams<{ scheduleId?: string }>();
   const {
     origin,
     destination,
@@ -52,6 +60,8 @@ export function useTripSearch() {
     fixedTime,
     seatsNeeded,
     recentSearches,
+    setOrigin,
+    setDestination,
     setDepartureDate,
     setFixedTime,
     swapLocations,
@@ -65,8 +75,11 @@ export function useTripSearch() {
   const departureDateValue = useMemo(() => parseLocalDate(departureDate), [departureDate]);
 
   // ── "Định kỳ" toggle (works like "Khứ hồi": switching it on reveals one extra block) ──
-  const [isRecurring, setRecurring] = useState(false);
-  const [selectedDays, setSelectedDays] = useState<string[]>(WEEKDAYS);
+  const [initialSchedule] = useState(() => fixedSchedules.find((s) => s.id === scheduleId));
+  const [isRecurring, setRecurring] = useState(!!initialSchedule);
+  const [selectedDays, setSelectedDays] = useState<string[]>(
+    () => initialSchedule?.days ?? WEEKDAYS,
+  );
   const [recurringEndDate, setRecurringEndDate] = useState<Date>(() =>
     addDays(departureDateValue, DEFAULT_RECURRING_DAYS),
   );
@@ -179,20 +192,26 @@ export function useTripSearch() {
     [applyRecentSearch],
   );
 
-  // Fixed schedules only hold time + weekdays (no route) — they fill the recurring part.
+  // A fixed schedule fills the whole form: route (when saved), time and recurring days.
   const selectFixedSchedule = useCallback(
     (schedule: FixedSchedule) => {
+      if (schedule.origin) setOrigin(schedule.origin);
+      if (schedule.destination) setDestination(schedule.destination);
       setFixedTime(schedule.time);
       setSelectedDays(schedule.days);
       toggleRecurring(true);
     },
-    [setFixedTime, toggleRecurring],
+    [setOrigin, setDestination, setFixedTime, toggleRecurring],
   );
 
   // ── ⭐ Save route as a fixed schedule (named automatically) ──
   const autoScheduleTitle = `${origin.label} → ${destination.label}`;
   const isSavedSchedule = fixedSchedules.some(
-    (s) => s.title === autoScheduleTitle && s.time === fixedTime,
+    (s) =>
+      s.time === fixedTime &&
+      (s.origin && s.destination
+        ? isSamePoint(s.origin, origin) && isSamePoint(s.destination, destination)
+        : s.title === autoScheduleTitle),
   );
 
   const saveAsFixedSchedule = useCallback(() => {
@@ -205,7 +224,7 @@ export function useTripSearch() {
       Alert.alert('Thiếu ngày lặp lại', 'Vui lòng chọn ít nhất 1 ngày trong tuần.');
       return;
     }
-    addFixedSchedule({ title: autoScheduleTitle, time: fixedTime, days });
+    addFixedSchedule({ title: autoScheduleTitle, time: fixedTime, days, origin, destination });
     Alert.alert('Đã lưu', 'Tuyến đã được thêm vào Lịch cố định.');
   }, [
     isSavedSchedule,
@@ -215,6 +234,8 @@ export function useTripSearch() {
     addFixedSchedule,
     autoScheduleTitle,
     fixedTime,
+    origin,
+    destination,
   ]);
 
   // ── Search ──
@@ -231,7 +252,7 @@ export function useTripSearch() {
       return;
     }
     addRecentSearch();
-    router.push('/(tabs)/trip-search-results');
+    router.push('/trip-search-results');
   }, [isSameLocation, isRecurring, selectedDays, addRecentSearch, router]);
 
   const goBack = useCallback(() => router.back(), [router]);

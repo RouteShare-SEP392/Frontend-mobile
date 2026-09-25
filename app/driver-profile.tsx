@@ -199,9 +199,9 @@ export default function DriverProfileScreen() {
     switch (status) {
       case 'APPROVED':
         return (
-          <View className="flex-row items-center bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-            <CheckCircle2 size={13} color="#059669" />
-            <Text className="text-emerald-700 text-xs font-bold ml-1.5">Đã duyệt</Text>
+          <View className="flex-row items-center bg-brand-50 px-3 py-1 rounded-full border border-brand-200">
+            <CheckCircle2 size={13} color="#1F5C45" />
+            <Text className="text-brand-700 text-xs font-bold ml-1.5">Đã duyệt</Text>
           </View>
         );
       case 'PENDING':
@@ -221,38 +221,38 @@ export default function DriverProfileScreen() {
       default:
         return (
           <View className="flex-row items-center bg-gray-100 px-3 py-1 rounded-full">
-            <Text className="text-gray-500 text-xs font-medium">Chưa nộp hồ sơ</Text>
+            <Text className="text-muted text-xs font-medium">Chưa nộp hồ sơ</Text>
           </View>
         );
     }
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
       {/* Top App Bar */}
       <View className="flex-row items-center px-4 py-3 bg-white border-b border-gray-100">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center mr-2 active:bg-gray-100"
+          className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-2 active:bg-gray-100"
         >
-          <ChevronLeft size={22} color="#374151" />
+          <ChevronLeft size={22} color="#1A1F1C" />
         </TouchableOpacity>
-        <Text className="text-lg font-bold text-gray-900 flex-1">Hồ sơ Tài xế & KYC</Text>
+        <Text className="text-lg font-bold text-ink flex-1">Hồ sơ Tài xế & KYC</Text>
         <TouchableOpacity
           onPress={() => refetch()}
-          className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center active:bg-gray-100"
+          className="w-10 h-10 rounded-full bg-canvas items-center justify-center active:bg-gray-100"
         >
           {loading ? (
-            <ActivityIndicator size="small" color="#10b981" />
+            <ActivityIndicator size="small" color="#1F5C45" />
           ) : (
-            <RefreshCw size={18} color="#10b981" />
+            <RefreshCw size={18} color="#1F5C45" />
           )}
         </TouchableOpacity>
       </View>
 
       {/* Global Upload Progress Indicator */}
       {isUploading && (
-        <View className="bg-emerald-500 px-4 py-2 flex-row items-center justify-center">
+        <View className="bg-brand-700 px-4 py-2 flex-row items-center justify-center">
           <ActivityIndicator size="small" color="#ffffff" />
           <Text className="text-white text-xs font-semibold ml-2">
             {uploadProgress || 'Đang tải ảnh an toàn lên đám mây...'}
@@ -264,27 +264,25 @@ export default function DriverProfileScreen() {
         {/* If no profile yet: Show Registration Card */}
         {!profile ? (
           <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-6">
-            <View className="w-12 h-12 rounded-2xl bg-emerald-100 items-center justify-center mb-3">
-              <ShieldCheck size={26} color="#10b981" />
+            <View className="w-12 h-12 rounded-2xl bg-brand-50 items-center justify-center mb-3">
+              <ShieldCheck size={26} color="#1F5C45" />
             </View>
-            <Text className="text-lg font-bold text-gray-900">Đăng ký trở thành Tài xế</Text>
-            <Text className="text-xs text-gray-500 mt-1 mb-4 leading-5">
+            <Text className="text-lg font-bold text-ink">Đăng ký trở thành Tài xế</Text>
+            <Text className="text-xs text-muted mt-1 mb-4 leading-5">
               Bạn có lịch trình di chuyển định kỳ và muốn san sẻ chi phí xăng xe với hành khách cùng
               tuyến đường? Hãy hoàn tất đăng ký hồ sơ tài xế.
             </Text>
 
-            <Text className="text-xs font-bold text-gray-700 mb-1">
-              Số năm kinh nghiệm lái xe *
-            </Text>
+            <Text className="text-xs font-bold text-ink mb-1">Số năm kinh nghiệm lái xe *</Text>
             <TextInput
               value={experienceInput}
               onChangeText={setExperienceInput}
               keyboardType="number-pad"
               placeholder="VD: 2"
-              className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 mb-3"
+              className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink mb-3"
             />
 
-            <Text className="text-xs font-bold text-gray-700 mb-1">Tiểu sử giới thiệu tài xế</Text>
+            <Text className="text-xs font-bold text-ink mb-1">Tiểu sử giới thiệu tài xế</Text>
             <TextInput
               value={bioInput}
               onChangeText={setBioInput}
@@ -292,13 +290,13 @@ export default function DriverProfileScreen() {
               multiline
               numberOfLines={3}
               textAlignVertical="top"
-              className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 mb-4 h-20"
+              className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink mb-4 h-20"
             />
 
             <TouchableOpacity
               onPress={handleRegisterProfile}
               disabled={registering}
-              className="bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600"
+              className="bg-brand-700 py-3.5 rounded-xl items-center justify-center shadow-md shadow-brand-200 active:bg-brand-900"
             >
               {registering ? (
                 <ActivityIndicator color="#ffffff" />
@@ -311,19 +309,19 @@ export default function DriverProfileScreen() {
           /* Profile Exists: Show Status Overview Card */
           <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-4">
             <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-xs font-bold uppercase text-gray-400">Trạng thái tài xế</Text>
+              <Text className="text-xs font-bold uppercase text-muted">Trạng thái tài xế</Text>
               {renderStatusBadge(profile.verificationStatus)}
             </View>
 
             <View className="flex-row items-center mb-3">
-              <View className="w-10 h-10 rounded-full bg-emerald-100 items-center justify-center mr-3">
-                <ShieldCheck size={20} color="#10b981" />
+              <View className="w-10 h-10 rounded-full bg-brand-50 items-center justify-center mr-3">
+                <ShieldCheck size={20} color="#1F5C45" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-gray-900">
+                <Text className="text-sm font-bold text-ink">
                   Kinh nghiệm: {profile.experienceYears} năm
                 </Text>
-                <Text className="text-xs text-gray-500 mt-0.5">
+                <Text className="text-xs text-muted mt-0.5">
                   {profile.bio || 'Chưa cập nhật tiểu sử'}
                 </Text>
               </View>
@@ -345,12 +343,12 @@ export default function DriverProfileScreen() {
         <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-4">
           <View className="flex-row items-center justify-between mb-2">
             <View className="flex-row items-center">
-              <FileText size={18} color="#10b981" />
-              <Text className="text-sm font-bold text-gray-900 ml-2">Căn cước công dân (CCCD)</Text>
+              <FileText size={18} color="#1F5C45" />
+              <Text className="text-sm font-bold text-ink ml-2">Căn cước công dân (CCCD)</Text>
             </View>
             {renderStatusBadge(idCardVerification?.status)}
           </View>
-          <Text className="text-xs text-gray-400 mb-4">
+          <Text className="text-xs text-muted mb-4">
             Yêu cầu ảnh chụp rõ 2 mặt, không mất góc, không bị lóa sáng.
           </Text>
 
@@ -363,7 +361,7 @@ export default function DriverProfileScreen() {
             </View>
           )}
 
-          <Text className="text-xs font-bold text-gray-700 mb-1">Số CCCD (12 chữ số) *</Text>
+          <Text className="text-xs font-bold text-ink mb-1">Số CCCD (12 chữ số) *</Text>
           <TextInput
             defaultValue={idCardVerification?.documentNumber || ''}
             value={idNumber || idCardVerification?.documentNumber || ''}
@@ -371,14 +369,14 @@ export default function DriverProfileScreen() {
             keyboardType="number-pad"
             placeholder="Nhập 12 chữ số CCCD"
             editable={idCardVerification?.status !== 'APPROVED'}
-            className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 mb-4"
+            className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink mb-4"
           />
 
           {/* Photo pair */}
           <View className="flex-row space-x-3 mb-4">
             {/* Front Photo */}
             <View className="flex-1 mr-2">
-              <Text className="text-xs font-semibold text-gray-600 mb-1.5">Mặt trước</Text>
+              <Text className="text-xs font-semibold text-muted mb-1.5">Mặt trước</Text>
               {idFrontUrl || idCardVerification?.frontPhotoUrl ? (
                 <View className="relative">
                   <Image
@@ -400,19 +398,17 @@ export default function DriverProfileScreen() {
                 <TouchableOpacity
                   onPress={handleUploadIdFront}
                   disabled={isUploading}
-                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-gray-50 items-center justify-center active:bg-gray-100"
+                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
                 >
                   <UploadCloud size={22} color="#9ca3af" />
-                  <Text className="text-[11px] text-gray-500 mt-1 font-medium">
-                    Tải ảnh mặt trước
-                  </Text>
+                  <Text className="text-[11px] text-muted mt-1 font-medium">Tải ảnh mặt trước</Text>
                 </TouchableOpacity>
               )}
             </View>
 
             {/* Back Photo */}
             <View className="flex-1">
-              <Text className="text-xs font-semibold text-gray-600 mb-1.5">Mặt sau</Text>
+              <Text className="text-xs font-semibold text-muted mb-1.5">Mặt sau</Text>
               {idBackUrl || idCardVerification?.backPhotoUrl ? (
                 <View className="relative">
                   <Image
@@ -434,12 +430,10 @@ export default function DriverProfileScreen() {
                 <TouchableOpacity
                   onPress={handleUploadIdBack}
                   disabled={isUploading}
-                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-gray-50 items-center justify-center active:bg-gray-100"
+                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
                 >
                   <UploadCloud size={22} color="#9ca3af" />
-                  <Text className="text-[11px] text-gray-500 mt-1 font-medium">
-                    Tải ảnh mặt sau
-                  </Text>
+                  <Text className="text-[11px] text-muted mt-1 font-medium">Tải ảnh mặt sau</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -449,7 +443,7 @@ export default function DriverProfileScreen() {
             <TouchableOpacity
               onPress={handleSubmitIdCard}
               disabled={submittingVerification || isUploading}
-              className="bg-emerald-500 py-3 rounded-xl items-center justify-center active:bg-emerald-600"
+              className="bg-brand-700 py-3 rounded-xl items-center justify-center active:bg-brand-900"
             >
               {submittingVerification ? (
                 <ActivityIndicator color="#ffffff" size="small" />
@@ -467,11 +461,11 @@ export default function DriverProfileScreen() {
           <View className="flex-row items-center justify-between mb-2">
             <View className="flex-row items-center">
               <FileText size={18} color="#3b82f6" />
-              <Text className="text-sm font-bold text-gray-900 ml-2">Giấy phép lái xe (GPLX)</Text>
+              <Text className="text-sm font-bold text-ink ml-2">Giấy phép lái xe (GPLX)</Text>
             </View>
             {renderStatusBadge(licenseVerification?.status)}
           </View>
-          <Text className="text-xs text-gray-400 mb-4">
+          <Text className="text-xs text-muted mb-4">
             Bằng lái phù hợp với phương tiện đăng ký (xe máy: A1/A2, ô tô: B1/B2/C...).
           </Text>
 
@@ -485,15 +479,15 @@ export default function DriverProfileScreen() {
           )}
 
           {/* Hạng bằng lái xe */}
-          <Text className="text-xs font-bold text-gray-700 mb-1">Hạng bằng lái xe *</Text>
+          <Text className="text-xs font-bold text-ink mb-1">Hạng bằng lái xe *</Text>
           <TouchableOpacity
             onPress={() => {
               if (licenseVerification?.status !== 'APPROVED') setShowClassModal(true);
             }}
             disabled={licenseVerification?.status === 'APPROVED'}
-            className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 flex-row items-center justify-between mb-3"
+            className="bg-canvas border border-gray-200 rounded-xl px-4 py-3.5 flex-row items-center justify-between mb-3"
           >
-            <Text className="text-sm font-semibold text-gray-800">
+            <Text className="text-sm font-semibold text-ink">
               {licenseVerification?.licenseClass || licenseClass} -{' '}
               {LICENSE_CLASSES.find(
                 (c) => c.value === (licenseVerification?.licenseClass || licenseClass),
@@ -507,7 +501,7 @@ export default function DriverProfileScreen() {
           </TouchableOpacity>
 
           {/* Số GPLX */}
-          <Text className="text-xs font-bold text-gray-700 mb-1">Số Giấy phép lái xe *</Text>
+          <Text className="text-xs font-bold text-ink mb-1">Số Giấy phép lái xe *</Text>
           <TextInput
             defaultValue={licenseVerification?.documentNumber || ''}
             value={licenseNumber || licenseVerification?.documentNumber || ''}
@@ -515,14 +509,14 @@ export default function DriverProfileScreen() {
             keyboardType="number-pad"
             placeholder="Nhập số trên thẻ PET GPLX"
             editable={licenseVerification?.status !== 'APPROVED'}
-            className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 mb-4"
+            className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink mb-4"
           />
 
           {/* Photo pair */}
           <View className="flex-row space-x-3 mb-4">
             {/* Front Photo */}
             <View className="flex-1 mr-2">
-              <Text className="text-xs font-semibold text-gray-600 mb-1.5">Mặt trước GPLX</Text>
+              <Text className="text-xs font-semibold text-muted mb-1.5">Mặt trước GPLX</Text>
               {licenseFrontUrl || licenseVerification?.frontPhotoUrl ? (
                 <View className="relative">
                   <Image
@@ -544,19 +538,17 @@ export default function DriverProfileScreen() {
                 <TouchableOpacity
                   onPress={handleUploadLicenseFront}
                   disabled={isUploading}
-                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-gray-50 items-center justify-center active:bg-gray-100"
+                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
                 >
                   <UploadCloud size={22} color="#9ca3af" />
-                  <Text className="text-[11px] text-gray-500 mt-1 font-medium">
-                    Tải ảnh mặt trước
-                  </Text>
+                  <Text className="text-[11px] text-muted mt-1 font-medium">Tải ảnh mặt trước</Text>
                 </TouchableOpacity>
               )}
             </View>
 
             {/* Back Photo */}
             <View className="flex-1">
-              <Text className="text-xs font-semibold text-gray-600 mb-1.5">Mặt sau GPLX</Text>
+              <Text className="text-xs font-semibold text-muted mb-1.5">Mặt sau GPLX</Text>
               {licenseBackUrl || licenseVerification?.backPhotoUrl ? (
                 <View className="relative">
                   <Image
@@ -580,12 +572,10 @@ export default function DriverProfileScreen() {
                 <TouchableOpacity
                   onPress={handleUploadLicenseBack}
                   disabled={isUploading}
-                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-gray-50 items-center justify-center active:bg-gray-100"
+                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
                 >
                   <UploadCloud size={22} color="#9ca3af" />
-                  <Text className="text-[11px] text-gray-500 mt-1 font-medium">
-                    Tải ảnh mặt sau
-                  </Text>
+                  <Text className="text-[11px] text-muted mt-1 font-medium">Tải ảnh mặt sau</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -613,9 +603,7 @@ export default function DriverProfileScreen() {
       <Modal visible={showClassModal} transparent animationType="fade">
         <View className="flex-1 bg-black/50 justify-end">
           <View className="bg-white rounded-t-3xl p-5 max-h-[70%]">
-            <Text className="text-base font-bold text-gray-900 mb-3">
-              Chọn hạng giấy phép lái xe
-            </Text>
+            <Text className="text-base font-bold text-ink mb-3">Chọn hạng giấy phép lái xe</Text>
             <ScrollView showsVerticalScrollIndicator={false}>
               {LICENSE_CLASSES.map((item) => (
                 <TouchableOpacity
@@ -626,13 +614,13 @@ export default function DriverProfileScreen() {
                   }}
                   className={`p-3.5 rounded-xl mb-2 border ${
                     licenseClass === item.value
-                      ? 'border-emerald-500 bg-emerald-50'
-                      : 'border-gray-100 bg-gray-50'
+                      ? 'border-brand-700 bg-brand-50'
+                      : 'border-gray-100 bg-canvas'
                   }`}
                 >
                   <Text
                     className={`font-semibold text-sm ${
-                      licenseClass === item.value ? 'text-emerald-700' : 'text-gray-800'
+                      licenseClass === item.value ? 'text-brand-700' : 'text-ink'
                     }`}
                   >
                     {item.label}
@@ -644,7 +632,7 @@ export default function DriverProfileScreen() {
               onPress={() => setShowClassModal(false)}
               className="mt-3 bg-gray-100 py-3 rounded-xl items-center"
             >
-              <Text className="font-semibold text-gray-700 text-sm">Đóng</Text>
+              <Text className="font-semibold text-ink text-sm">Đóng</Text>
             </TouchableOpacity>
           </View>
         </View>

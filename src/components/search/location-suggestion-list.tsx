@@ -11,6 +11,7 @@ import { Map } from 'lucide-react-native';
 import { MapLocation } from '@/constants/map-locations';
 import { LocationPickerRow } from '@/hooks/use-location-search';
 import { LocationOptionRow } from './location-option-row';
+import { colors } from '@/theme/colors';
 
 interface Props {
   rows: LocationPickerRow[];
@@ -35,7 +36,7 @@ export const LocationSuggestionList = React.memo(function LocationSuggestionList
   const renderItem = useCallback<ListRenderItem<LocationPickerRow>>(
     ({ item }) =>
       item.type === 'header' ? (
-        <Text className="px-5 pt-4 pb-1 text-[11px] uppercase font-bold text-gray-400 tracking-wider">
+        <Text className="px-5 pt-4 pb-1 text-xs uppercase font-bold text-muted tracking-wider">
           {item.title}
         </Text>
       ) : (
@@ -61,27 +62,25 @@ export const LocationSuggestionList = React.memo(function LocationSuggestionList
         <View>
           <TouchableOpacity
             onPress={onOpenMap}
-            className="flex-row items-center px-5 py-3 border-b border-gray-100 active:bg-gray-50"
+            className="flex-row items-center px-5 py-3 border-b border-gray-100 active:bg-canvas"
             accessibilityRole="button"
             accessibilityLabel="Chọn trên bản đồ"
           >
-            <View className="w-9 h-9 rounded-full bg-emerald-50 items-center justify-center mr-3">
-              <Map size={16} color="#059669" />
+            <View className="w-9 h-9 rounded-full bg-brand-50 items-center justify-center mr-3">
+              <Map size={16} color={colors.primary} />
             </View>
-            <Text className="text-sm font-semibold text-emerald-700">Chọn trên bản đồ</Text>
+            <Text className="text-sm font-semibold text-brand-700">Chọn trên bản đồ</Text>
           </TouchableOpacity>
           {loading && (
             <View className="py-3 items-center">
-              <ActivityIndicator size="small" color="#059669" />
+              <ActivityIndicator size="small" color={colors.primary} />
             </View>
           )}
         </View>
       }
       ListEmptyComponent={
         isTyping && !loading ? (
-          <Text className="px-5 py-6 text-sm text-gray-400 text-center">
-            Không tìm thấy địa chỉ
-          </Text>
+          <Text className="px-5 py-6 text-sm text-muted text-center">Không tìm thấy địa chỉ</Text>
         ) : null
       }
     />

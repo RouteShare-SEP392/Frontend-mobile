@@ -58,8 +58,8 @@ export const DatePickerModal = React.memo(function DatePickerModal({
         <View className="bg-white rounded-t-3xl p-5 pb-8 shadow-2xl max-h-[85%]">
           <View className="flex-row items-center justify-between pb-3 border-b border-gray-100 mb-3">
             <View className="flex-row items-center">
-              <CalendarIcon size={18} color="#059669" />
-              <Text className="text-base font-bold text-gray-900 ml-2">Chọn ngày khởi hành</Text>
+              <CalendarIcon size={18} color="#1F5C45" />
+              <Text className="text-base font-bold text-ink ml-2">Chọn ngày khởi hành</Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
@@ -67,7 +67,7 @@ export const DatePickerModal = React.memo(function DatePickerModal({
               accessibilityRole="button"
               accessibilityLabel="Đóng"
             >
-              <X size={16} color="#4b5563" />
+              <X size={16} color="#5B6660" />
             </TouchableOpacity>
           </View>
 
@@ -79,22 +79,22 @@ export const DatePickerModal = React.memo(function DatePickerModal({
                 accessibilityRole="button"
                 accessibilityLabel="Tháng trước"
               >
-                <ChevronLeft size={16} color="#374151" />
+                <ChevronLeft size={16} color="#1A1F1C" />
               </TouchableOpacity>
-              <Text className="text-sm font-bold text-gray-900">{monthLabel}</Text>
+              <Text className="text-sm font-bold text-ink">{monthLabel}</Text>
               <TouchableOpacity
                 onPress={onNextMonth}
                 className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center active:bg-gray-200"
                 accessibilityRole="button"
                 accessibilityLabel="Tháng sau"
               >
-                <ChevronRight size={16} color="#374151" />
+                <ChevronRight size={16} color="#1A1F1C" />
               </TouchableOpacity>
             </View>
 
             <View className="flex-row justify-between mb-2 px-1">
               {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => (
-                <Text key={d} className="text-xs font-semibold text-gray-400 w-9 text-center">
+                <Text key={d} className="text-xs font-semibold text-muted w-9 text-center">
                   {d}
                 </Text>
               ))}
@@ -110,9 +110,9 @@ export const DatePickerModal = React.memo(function DatePickerModal({
                 const isSelected = cellMs === selectedMs;
 
                 let cellStyle = 'w-[14.28%] h-10 items-center justify-center my-0.5';
-                let textStyle = 'text-xs font-medium text-gray-800';
+                let textStyle = 'text-xs font-medium text-ink';
                 if (isSelected) {
-                  cellStyle += ' bg-emerald-600 rounded-full';
+                  cellStyle += ' bg-brand-700 rounded-full';
                   textStyle = 'text-xs font-bold text-white';
                 } else if (isPast) {
                   textStyle = 'text-xs font-medium text-gray-300';

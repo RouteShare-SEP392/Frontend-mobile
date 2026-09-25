@@ -54,8 +54,8 @@ function NavigationGuard() {
       <View className="flex-1 bg-white items-center justify-center">
         <View className="items-center">
           <RouteShareLogo size={80} />
-          <ActivityIndicator size="large" color="#10b981" className="mt-6" />
-          <Text className="text-gray-400 text-xs mt-3 font-medium">Đang tải RouteShare...</Text>
+          <ActivityIndicator size="large" color="#1F5C45" className="mt-6" />
+          <Text className="text-muted text-xs mt-3 font-medium">Đang tải RouteShare...</Text>
         </View>
       </View>
     );
@@ -68,7 +68,11 @@ function NavigationGuard() {
       <Stack.Screen name="(tabs)" />
       {/* Search flow opened from Home — full screen, no tab bar. */}
       <Stack.Screen name="search" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="trip-search-results" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="trip-detail" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="booking-status" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="booking/[id]" options={{ animation: 'slide_from_right' }} />
     </Stack>
   );
 }

@@ -33,7 +33,7 @@ export const StopOptionRow = React.memo(function StopOptionRow({
       onPress={handlePress}
       activeOpacity={0.7}
       className={`flex-row items-center rounded-2xl px-3 py-2.5 mb-2 border ${
-        selected ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-gray-200'
+        selected ? 'bg-brand-50 border-brand-200' : 'bg-white border-gray-200'
       }`}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
@@ -42,25 +42,23 @@ export const StopOptionRow = React.memo(function StopOptionRow({
       {/* Radio */}
       <View
         className={`w-5 h-5 rounded-full border-2 items-center justify-center mr-3 ${
-          selected ? 'border-emerald-600' : 'border-gray-300'
+          selected ? 'border-brand-700' : 'border-gray-300'
         }`}
       >
-        {selected && <View className="w-2.5 h-2.5 rounded-full bg-emerald-600" />}
+        {selected && <View className="w-2.5 h-2.5 rounded-full bg-brand-700" />}
       </View>
 
       <View className="flex-1 mr-2">
         <View className="flex-row items-center">
-          <Text className="text-xs font-bold text-gray-500 mr-1.5">{stop.time}</Text>
-          <Text className="flex-1 text-sm font-semibold text-gray-900" numberOfLines={1}>
+          <Text className="text-xs font-bold text-muted mr-1.5">{stop.time}</Text>
+          <Text className="flex-1 text-sm font-semibold text-ink" numberOfLines={1}>
             {stop.label}
           </Text>
         </View>
-        <Text className={`text-[11px] mt-0.5 ${isFar ? 'text-amber-600' : 'text-gray-400'}`}>
-          {hint}
-        </Text>
+        <Text className={`text-xs mt-0.5 ${isFar ? 'text-amber-600' : 'text-muted'}`}>{hint}</Text>
       </View>
 
-      <Text className={`text-sm font-bold ${selected ? 'text-emerald-700' : 'text-gray-700'}`}>
+      <Text className={`text-sm font-bold ${selected ? 'text-brand-700' : 'text-ink'}`}>
         {formatVnd(pricePerSeat)}
       </Text>
     </TouchableOpacity>

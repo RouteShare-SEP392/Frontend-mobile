@@ -12,6 +12,7 @@ import { SearchQuickPicks } from '@/components/search/search-quick-picks';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
 import { MapPickerModal } from '@/components/map/map-picker-modal';
+import { colors } from '@/theme/colors';
 
 /**
  * Trip search form — opened from Home. Origin/destination are edited inline
@@ -36,7 +37,7 @@ export default function SearchScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
       {/* ── Header ── */}
       <View className="flex-row items-center px-3 pt-1 pb-2">
         <TouchableOpacity
@@ -45,9 +46,9 @@ export default function SearchScreen() {
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
         >
-          <ChevronLeft size={24} color="#111827" />
+          <ChevronLeft size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text className="flex-1 text-lg font-bold text-gray-900 ml-1">
+        <Text className="flex-1 text-lg font-bold text-ink ml-1">
           {loc.isEditing ? loc.editingTitle : 'Tìm chuyến'}
         </Text>
         {!loc.isEditing && (
@@ -61,8 +62,8 @@ export default function SearchScreen() {
           >
             <Star
               size={18}
-              color={s.isSavedSchedule ? '#f59e0b' : '#374151'}
-              fill={s.isSavedSchedule ? '#f59e0b' : 'transparent'}
+              color={s.isSavedSchedule ? colors.star : colors.textBody}
+              fill={s.isSavedSchedule ? colors.star : 'transparent'}
             />
           </TouchableOpacity>
         )}
@@ -111,13 +112,13 @@ export default function SearchScreen() {
               disabled={!s.canSearch}
               activeOpacity={0.8}
               className={`mt-4 py-3.5 rounded-2xl flex-row items-center justify-center ${
-                s.canSearch ? 'bg-emerald-600 active:bg-emerald-700' : 'bg-gray-300'
+                s.canSearch ? 'bg-brand-700 active:bg-brand-900' : 'bg-gray-300'
               }`}
               accessibilityRole="button"
               accessibilityLabel="Tìm chuyến"
               accessibilityState={{ disabled: !s.canSearch }}
             >
-              <Search size={18} color="#ffffff" />
+              <Search size={18} color={colors.white} />
               <Text className="text-white font-bold text-base ml-2">Tìm chuyến</Text>
             </TouchableOpacity>
           </View>

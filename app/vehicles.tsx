@@ -57,9 +57,9 @@ export default function VehiclesScreen() {
     switch (status) {
       case 'APPROVED':
         return (
-          <View className="flex-row items-center bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-            <CheckCircle2 size={12} color="#059669" />
-            <Text className="text-emerald-700 text-[11px] font-bold ml-1">Đã kiểm duyệt</Text>
+          <View className="flex-row items-center bg-brand-50 px-2.5 py-0.5 rounded-full border border-brand-200">
+            <CheckCircle2 size={12} color="#1F5C45" />
+            <Text className="text-brand-700 text-[11px] font-bold ml-1">Đã kiểm duyệt</Text>
           </View>
         );
       case 'PENDING':
@@ -79,7 +79,7 @@ export default function VehiclesScreen() {
       default:
         return (
           <View className="flex-row items-center bg-gray-100 px-2.5 py-0.5 rounded-full">
-            <Text className="text-gray-500 text-[11px] font-medium">Chưa xác thực</Text>
+            <Text className="text-muted text-[11px] font-medium">Chưa xác thực</Text>
           </View>
         );
     }
@@ -98,24 +98,24 @@ export default function VehiclesScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
       {/* Top App Bar */}
       <View className="flex-row items-center px-4 py-3 bg-white border-b border-gray-100">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center mr-2 active:bg-gray-100"
+          className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-2 active:bg-gray-100"
         >
-          <ChevronLeft size={22} color="#374151" />
+          <ChevronLeft size={22} color="#1A1F1C" />
         </TouchableOpacity>
-        <Text className="text-lg font-bold text-gray-900 flex-1">Phương tiện của tôi</Text>
+        <Text className="text-lg font-bold text-ink flex-1">Phương tiện của tôi</Text>
         <TouchableOpacity
           onPress={() => refetch()}
-          className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center active:bg-gray-100"
+          className="w-10 h-10 rounded-full bg-canvas items-center justify-center active:bg-gray-100"
         >
           {loading ? (
-            <ActivityIndicator size="small" color="#10b981" />
+            <ActivityIndicator size="small" color="#1F5C45" />
           ) : (
-            <RefreshCw size={18} color="#10b981" />
+            <RefreshCw size={18} color="#1F5C45" />
           )}
         </TouchableOpacity>
       </View>
@@ -123,24 +123,24 @@ export default function VehiclesScreen() {
       <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
         {loading && vehicles.length === 0 ? (
           <View className="py-16 items-center justify-center">
-            <ActivityIndicator size="large" color="#10b981" />
-            <Text className="text-xs text-gray-400 mt-2">Đang tải danh sách phương tiện...</Text>
+            <ActivityIndicator size="large" color="#1F5C45" />
+            <Text className="text-xs text-muted mt-2">Đang tải danh sách phương tiện...</Text>
           </View>
         ) : vehicles.length === 0 ? (
           <View className="bg-white rounded-3xl p-8 items-center border border-gray-100 shadow-sm mt-6">
-            <View className="w-16 h-16 rounded-full bg-emerald-50 items-center justify-center mb-3">
-              <Car size={32} color="#10b981" />
+            <View className="w-16 h-16 rounded-full bg-brand-50 items-center justify-center mb-3">
+              <Car size={32} color="#1F5C45" />
             </View>
-            <Text className="text-base font-bold text-gray-900 text-center">
+            <Text className="text-base font-bold text-ink text-center">
               Bạn chưa có phương tiện nào
             </Text>
-            <Text className="text-xs text-gray-500 text-center mt-1 mb-6 leading-5">
+            <Text className="text-xs text-muted text-center mt-1 mb-6 leading-5">
               Thêm phương tiện cá nhân (ô tô hoặc xe máy) và nộp ảnh giấy đăng ký xe (cà-vẹt) để bắt
               đầu đăng chuyến đi san sẻ chi phí.
             </Text>
             <TouchableOpacity
               onPress={() => router.push('/add-vehicle')}
-              className="bg-emerald-500 px-6 py-3 rounded-xl flex-row items-center shadow-md shadow-emerald-200 active:bg-emerald-600"
+              className="bg-brand-700 px-6 py-3 rounded-xl flex-row items-center shadow-md shadow-brand-200 active:bg-brand-900"
             >
               <Plus size={18} color="#ffffff" />
               <Text className="text-white font-bold text-sm ml-2">Thêm phương tiện mới</Text>
@@ -156,18 +156,18 @@ export default function VehiclesScreen() {
                 {/* Header row: Name & Active Switch */}
                 <View className="flex-row items-center justify-between mb-3">
                   <View className="flex-row items-center flex-1 pr-2">
-                    <View className="w-10 h-10 rounded-2xl bg-emerald-100 items-center justify-center mr-3">
+                    <View className="w-10 h-10 rounded-2xl bg-brand-50 items-center justify-center mr-3">
                       {v.vehicleType === 'MOTORBIKE' ? (
-                        <Bike size={20} color="#059669" />
+                        <Bike size={20} color="#1F5C45" />
                       ) : (
-                        <Car size={20} color="#059669" />
+                        <Car size={20} color="#1F5C45" />
                       )}
                     </View>
                     <View className="flex-1">
-                      <Text className="text-base font-bold text-gray-900" numberOfLines={1}>
+                      <Text className="text-base font-bold text-ink" numberOfLines={1}>
                         {v.make} {v.model} {v.year ? `(${v.year})` : ''}
                       </Text>
-                      <Text className="text-xs text-gray-500 mt-0.5">
+                      <Text className="text-xs text-muted mt-0.5">
                         {getVehicleTypeLabel(v.vehicleType)} · Màu {v.color}
                       </Text>
                     </View>
@@ -178,10 +178,10 @@ export default function VehiclesScreen() {
                     <Switch
                       value={v.isActive}
                       onValueChange={() => handleToggleActive(v.id, v.isActive)}
-                      trackColor={{ false: '#e5e7eb', true: '#a7f3d0' }}
-                      thumbColor={v.isActive ? '#10b981' : '#9ca3af'}
+                      trackColor={{ false: '#e5e7eb', true: '#C7D6D0' }}
+                      thumbColor={v.isActive ? '#1F5C45' : '#9ca3af'}
                     />
-                    <Text className="text-[10px] text-gray-400 mt-0.5">
+                    <Text className="text-[10px] text-muted mt-0.5">
                       {v.isActive ? 'Đang hoạt động' : 'Tạm dừng'}
                     </Text>
                   </View>
@@ -197,11 +197,11 @@ export default function VehiclesScreen() {
                 )}
 
                 {/* Details row: Plate number & Capacity */}
-                <View className="flex-row items-center justify-between bg-gray-50 rounded-2xl p-3 mb-3">
+                <View className="flex-row items-center justify-between bg-canvas rounded-2xl p-3 mb-3">
                   {/* Plate number */}
                   <View className="flex-row items-center">
                     <View className="bg-white border-2 border-gray-800 rounded-lg px-2.5 py-1">
-                      <Text className="font-mono font-bold text-gray-900 text-xs tracking-wider">
+                      <Text className="font-mono font-bold text-ink text-xs tracking-wider">
                         {v.plateNumber}
                       </Text>
                     </View>
@@ -209,8 +209,8 @@ export default function VehiclesScreen() {
 
                   {/* Seat capacity */}
                   <View className="flex-row items-center">
-                    <Users size={14} color="#6b7280" />
-                    <Text className="text-xs font-semibold text-gray-700 ml-1.5">
+                    <Users size={14} color="#5B6660" />
+                    <Text className="text-xs font-semibold text-ink ml-1.5">
                       {v.seatCapacity} chỗ ngồi
                     </Text>
                   </View>
@@ -225,10 +225,10 @@ export default function VehiclesScreen() {
                     {v.comfortFeatures.map((feature, idx) => (
                       <View
                         key={idx}
-                        className="bg-emerald-50 px-2 py-0.5 rounded-md flex-row items-center"
+                        className="bg-brand-50 px-2 py-0.5 rounded-md flex-row items-center"
                       >
-                        <Sparkles size={10} color="#059669" />
-                        <Text className="text-[10px] text-emerald-700 font-medium ml-1">
+                        <Sparkles size={10} color="#1F5C45" />
+                        <Text className="text-[10px] text-brand-700 font-medium ml-1">
                           {feature}
                         </Text>
                       </View>
@@ -255,7 +255,7 @@ export default function VehiclesScreen() {
       <View className="p-4 bg-white border-t border-gray-100 shadow-lg">
         <TouchableOpacity
           onPress={() => router.push('/add-vehicle')}
-          className="bg-emerald-500 py-3.5 rounded-2xl flex-row items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600"
+          className="bg-brand-700 py-3.5 rounded-2xl flex-row items-center justify-center shadow-md shadow-brand-200 active:bg-brand-900"
         >
           <Plus size={20} color="#ffffff" />
           <Text className="text-white font-bold text-base ml-2">Thêm phương tiện mới</Text>

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { CalendarDays, Car, PlusCircle, Wallet, type LucideIcon } from 'lucide-react-native';
 import type { Href } from 'expo-router';
 import { ServiceTile } from './service-tile';
+import { colors } from '@/theme/colors';
 
 interface Props {
   onNavigate: (href: Href) => void;
@@ -24,15 +25,15 @@ const SERVICES: Service[] = [
     label: 'Đi chung',
     href: '/search',
     Icon: Car,
-    iconColor: '#059669',
-    bgClassName: 'bg-emerald-50',
+    iconColor: colors.primary,
+    bgClassName: 'bg-brand-50',
   },
   {
     key: 'publish',
     label: 'Đăng chuyến',
     href: '/(tabs)/publish',
     Icon: PlusCircle,
-    iconColor: '#ea580c',
+    iconColor: colors.serviceOrange,
     bgClassName: 'bg-orange-50',
   },
   {
@@ -40,7 +41,7 @@ const SERVICES: Service[] = [
     label: 'Lịch cố định',
     href: '/fixed-schedules',
     Icon: CalendarDays,
-    iconColor: '#2563eb',
+    iconColor: colors.serviceBlue,
     bgClassName: 'bg-blue-50',
   },
   {
@@ -48,7 +49,7 @@ const SERVICES: Service[] = [
     label: 'Ví',
     href: '/wallet-detail',
     Icon: Wallet,
-    iconColor: '#7c3aed',
+    iconColor: colors.serviceViolet,
     bgClassName: 'bg-violet-50',
   },
 ];

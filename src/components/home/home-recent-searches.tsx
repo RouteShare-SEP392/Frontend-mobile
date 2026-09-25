@@ -16,7 +16,7 @@ export const HomeRecentSearches = React.memo(function HomeRecentSearches({
 
   return (
     <View className="mx-5 mt-4 bg-white rounded-3xl px-4 py-3 border border-gray-100">
-      <Text className="text-[11px] uppercase font-bold text-gray-400 tracking-wider mb-0.5">
+      <Text className="text-xs uppercase font-bold text-muted tracking-wider mb-0.5">
         Đi gần đây
       </Text>
       {recentSearches.map((recent) => (

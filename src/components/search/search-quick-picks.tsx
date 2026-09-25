@@ -27,7 +27,7 @@ export const SearchQuickPicks = React.memo(function SearchQuickPicks({
     <View className="mx-5 mt-4 mb-8 bg-white rounded-3xl px-4 py-3 border border-gray-100">
       {recentSearches.length > 0 && (
         <View className="mb-1">
-          <Text className="text-[11px] uppercase font-bold text-gray-400 tracking-wider mb-0.5">
+          <Text className="text-xs uppercase font-bold text-muted tracking-wider mb-0.5">
             Tìm gần đây
           </Text>
           {recentSearches.map((recent) => (
@@ -38,7 +38,7 @@ export const SearchQuickPicks = React.memo(function SearchQuickPicks({
 
       {fixedSchedules.length > 0 && (
         <View>
-          <Text className="text-[11px] uppercase font-bold text-gray-400 tracking-wider mt-1 mb-0.5">
+          <Text className="text-xs uppercase font-bold text-muted tracking-wider mt-1 mb-0.5">
             Lịch cố định của bạn
           </Text>
           {fixedSchedules.slice(0, MAX_SCHEDULES).map((schedule) => (

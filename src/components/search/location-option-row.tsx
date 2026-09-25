@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Briefcase, Clock, Home, MapPin } from 'lucide-react-native';
 import { MapLocation } from '@/constants/map-locations';
 import { LocationOptionIcon } from '@/hooks/use-location-search';
+import { colors } from '@/theme/colors';
 
 interface Props {
   title: string;
@@ -12,12 +13,12 @@ interface Props {
   onSelect: (location: MapLocation) => void;
 }
 
-const ICON_COLOR = '#059669';
+const ICON_COLOR = colors.primary;
 
 function OptionIcon({ icon }: { icon: LocationOptionIcon }) {
   if (icon === 'home') return <Home size={16} color={ICON_COLOR} />;
   if (icon === 'work') return <Briefcase size={16} color={ICON_COLOR} />;
-  if (icon === 'recent') return <Clock size={16} color="#6b7280" />;
+  if (icon === 'recent') return <Clock size={16} color={colors.textMuted} />;
   return <MapPin size={16} color={ICON_COLOR} />;
 }
 
@@ -33,7 +34,7 @@ export const LocationOptionRow = React.memo(function LocationOptionRow({
   return (
     <TouchableOpacity
       onPress={handlePress}
-      className="flex-row items-center px-5 py-3 active:bg-gray-50"
+      className="flex-row items-center px-5 py-3 active:bg-canvas"
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
     >
@@ -41,11 +42,11 @@ export const LocationOptionRow = React.memo(function LocationOptionRow({
         <OptionIcon icon={icon} />
       </View>
       <View className="flex-1">
-        <Text className="text-sm font-semibold text-gray-900" numberOfLines={1}>
+        <Text className="text-sm font-semibold text-ink" numberOfLines={1}>
           {title}
         </Text>
         {subtitle && (
-          <Text className="text-xs text-gray-400 mt-0.5" numberOfLines={1}>
+          <Text className="text-xs text-muted mt-0.5" numberOfLines={1}>
             {subtitle}
           </Text>
         )}

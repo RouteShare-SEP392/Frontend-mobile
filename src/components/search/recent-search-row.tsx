@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { History } from 'lucide-react-native';
 import { RecentSearch } from '@/stores/use-search-store';
+import { colors } from '@/theme/colors';
 
 interface Props {
   recent: RecentSearch;
@@ -15,15 +16,15 @@ export const RecentSearchRow = React.memo(function RecentSearchRow({ recent, onS
   return (
     <TouchableOpacity
       onPress={handlePress}
-      className="flex-row items-center py-2.5 active:bg-gray-50"
+      className="flex-row items-center py-2.5 active:bg-canvas"
       accessibilityRole="button"
       accessibilityLabel={`Tìm lại ${route}, ${recent.fixedTime}`}
     >
-      <History size={16} color="#6b7280" />
-      <Text className="flex-1 text-sm text-gray-800 ml-2.5" numberOfLines={1}>
+      <History size={16} color={colors.textMuted} />
+      <Text className="flex-1 text-sm text-ink ml-2.5" numberOfLines={1}>
         {route}
       </Text>
-      <Text className="text-xs text-gray-400 ml-2">{recent.fixedTime}</Text>
+      <Text className="text-xs text-muted ml-2">{recent.fixedTime}</Text>
     </TouchableOpacity>
   );
 });

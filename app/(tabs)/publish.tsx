@@ -45,20 +45,20 @@ export default function PublishScreen() {
 
   if (loading && !user) {
     return (
-      <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center">
-        <ActivityIndicator size="large" color="#10b981" />
-        <Text className="text-xs text-gray-500 mt-2">Đang kiểm tra quyền tài xế...</Text>
+      <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
+        <ActivityIndicator size="large" color="#1F5C45" />
+        <Text className="text-xs text-muted mt-2">Đang kiểm tra quyền tài xế...</Text>
       </SafeAreaView>
     );
   }
 
   if (!isDriverApproved) {
     return (
-      <SafeAreaView className="flex-1 bg-gray-50">
+      <SafeAreaView className="flex-1 bg-canvas">
         <ScrollView className="flex-1 px-5 pt-6" showsVerticalScrollIndicator={false}>
           <View className="mb-5">
-            <Text className="text-2xl font-bold text-gray-900">Đăng chuyến đi</Text>
-            <Text className="text-xs text-gray-500 mt-1">
+            <Text className="text-2xl font-bold text-ink">Đăng chuyến đi</Text>
+            <Text className="text-xs text-muted mt-1">
               Dành cho tài xế có lộ trình đi sẵn và còn ghế trống
             </Text>
           </View>
@@ -68,26 +68,26 @@ export default function PublishScreen() {
               <ShieldAlert size={32} color="#d97706" />
             </View>
 
-            <Text className="text-lg font-bold text-gray-900 text-center">
+            <Text className="text-lg font-bold text-ink text-center">
               Kích hoạt tài khoản Tài xế
             </Text>
 
-            <Text className="text-xs text-gray-600 text-center mt-2 mb-6 leading-5">
+            <Text className="text-xs text-muted text-center mt-2 mb-6 leading-5">
               Để bảo vệ an toàn cho cả hai bên và tuân thủ quy chuẩn san sẻ chi phí, RouteShare yêu
               cầu tài xế hoàn tất xác thực CCCD, Giấy phép lái xe và Phương tiện kèm cà-vẹt trước
               khi đăng chuyến đi.
             </Text>
 
-            <View className="w-full bg-gray-50 rounded-2xl p-4 mb-6 space-y-3">
+            <View className="w-full bg-canvas rounded-2xl p-4 mb-6 space-y-3">
               <TouchableOpacity
                 onPress={() => router.push('/driver-profile')}
                 className="flex-row items-center justify-between py-2 border-b border-gray-200"
               >
                 <View className="flex-row items-center flex-1">
-                  <ShieldCheck size={18} color="#10b981" />
+                  <ShieldCheck size={18} color="#1F5C45" />
                   <View className="ml-2.5 flex-1">
-                    <Text className="text-xs font-bold text-gray-800">1. Hồ sơ CCCD & GPLX</Text>
-                    <Text className="text-[11px] text-gray-400">
+                    <Text className="text-xs font-bold text-ink">1. Hồ sơ CCCD & GPLX</Text>
+                    <Text className="text-[11px] text-muted">
                       Tải ảnh 2 mặt & thông tin bằng lái
                     </Text>
                   </View>
@@ -102,8 +102,8 @@ export default function PublishScreen() {
                 <View className="flex-row items-center flex-1">
                   <Car size={18} color="#3b82f6" />
                   <View className="ml-2.5 flex-1">
-                    <Text className="text-xs font-bold text-gray-800">2. Phương tiện & Cà-vẹt</Text>
-                    <Text className="text-[11px] text-gray-400">
+                    <Text className="text-xs font-bold text-ink">2. Phương tiện & Cà-vẹt</Text>
+                    <Text className="text-[11px] text-muted">
                       Đăng ký thông tin xe và giấy lưu hành
                     </Text>
                   </View>
@@ -114,7 +114,7 @@ export default function PublishScreen() {
 
             <TouchableOpacity
               onPress={() => router.push('/driver-profile')}
-              className="w-full bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600 mb-3"
+              className="w-full bg-brand-700 py-3.5 rounded-xl items-center justify-center shadow-md shadow-brand-200 active:bg-brand-900 mb-3"
             >
               <Text className="text-white font-bold text-sm">Hoàn tất Hồ sơ & KYC</Text>
             </TouchableOpacity>
@@ -123,15 +123,15 @@ export default function PublishScreen() {
               onPress={() => router.push('/vehicles')}
               className="w-full bg-gray-100 py-3.5 rounded-xl items-center justify-center active:bg-gray-200"
             >
-              <Text className="text-gray-700 font-semibold text-sm">Quản lý phương tiện</Text>
+              <Text className="text-ink font-semibold text-sm">Quản lý phương tiện</Text>
             </TouchableOpacity>
           </View>
 
-          <View className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-8 flex-row items-start">
-            <Sparkles size={20} color="#059669" className="mt-0.5" />
+          <View className="bg-brand-50 border border-brand-200 rounded-2xl p-4 mb-8 flex-row items-start">
+            <Sparkles size={20} color="#1F5C45" className="mt-0.5" />
             <View className="ml-3 flex-1">
-              <Text className="text-xs font-bold text-emerald-800">Xét duyệt nhanh chóng</Text>
-              <Text className="text-[11px] text-emerald-700 mt-0.5 leading-4">
+              <Text className="text-xs font-bold text-brand-900">Xét duyệt nhanh chóng</Text>
+              <Text className="text-[11px] text-brand-700 mt-0.5 leading-4">
                 Đội ngũ kiểm duyệt RouteShare hỗ trợ xác minh thông tin trong vòng vài giờ làm việc.
                 Bạn sẽ nhận được thông báo ngay khi hồ sơ được duyệt.
               </Text>
@@ -143,26 +143,26 @@ export default function PublishScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-canvas">
       <ScrollView className="flex-1 px-6 pt-6" keyboardShouldPersistTaps="handled">
         <View className="mb-6 flex-row items-center justify-between">
           <View>
-            <Text className="text-2xl font-bold text-gray-900">Đăng chuyến đi</Text>
-            <Text className="text-xs text-gray-500 mt-1">
+            <Text className="text-2xl font-bold text-ink">Đăng chuyến đi</Text>
+            <Text className="text-xs text-muted mt-1">
               Dành cho tài xế có lộ trình đi sẵn và còn chỗ trống
             </Text>
           </View>
-          <View className="bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 flex-row items-center">
-            <ShieldCheck size={14} color="#059669" />
-            <Text className="text-[11px] font-bold text-emerald-700 ml-1">Tài xế đã duyệt</Text>
+          <View className="bg-brand-50 px-3 py-1 rounded-full border border-brand-200 flex-row items-center">
+            <ShieldCheck size={14} color="#1F5C45" />
+            <Text className="text-[11px] font-bold text-brand-700 ml-1">Tài xế đã duyệt</Text>
           </View>
         </View>
 
-        <View className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-6 flex-row items-center">
-          <Shield size={24} color="#10b981" />
+        <View className="bg-brand-50 border border-brand-200 rounded-2xl p-4 mb-6 flex-row items-center">
+          <Shield size={24} color="#1F5C45" />
           <View className="ml-3 flex-1">
-            <Text className="text-xs font-bold text-emerald-800">Chia sẻ chi phí hợp pháp</Text>
-            <Text className="text-[11px] text-emerald-700 mt-0.5">
+            <Text className="text-xs font-bold text-brand-900">Chia sẻ chi phí hợp pháp</Text>
+            <Text className="text-[11px] text-brand-700 mt-0.5">
               RouteShare chỉ tính chi phí san sẻ thực tế (xăng, phí cầu đường), không phải dịch vụ
               vận tải taxi thương mại.
             </Text>
@@ -170,15 +170,13 @@ export default function PublishScreen() {
         </View>
 
         <View className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-4">
-          <Text className="text-sm font-bold text-gray-800 mb-4">
-            Thiết lập lộ trình & Điểm đón/trả
-          </Text>
+          <Text className="text-sm font-bold text-ink mb-4">Thiết lập lộ trình & Điểm đón/trả</Text>
 
           <View className="flex-row items-start">
             <View className="items-center mr-3 pt-1">
-              <View className="w-3 h-3 rounded-full bg-emerald-600" />
+              <View className="w-3 h-3 rounded-full bg-brand-700" />
               <View className="w-0.5 h-12 bg-gray-200 my-1" />
-              <View className="w-3 h-3 rounded-sm bg-orange-500" />
+              <View className="w-3 h-3 rounded-sm bg-accent border border-brand-900" />
             </View>
 
             <View className="flex-1">
@@ -187,7 +185,7 @@ export default function PublishScreen() {
                   label="Điểm xuất phát"
                   value={origin}
                   placeholder="Nhập địa chỉ xuất phát..."
-                  pinColor="#059669"
+                  pinColor="#1F5C45"
                   onSelect={setOrigin}
                   onOpenMapPicker={() => setMapPickerTarget('origin')}
                 />
@@ -198,7 +196,7 @@ export default function PublishScreen() {
                   label="Điểm đến"
                   value={destination}
                   placeholder="Nhập địa chỉ điểm đến..."
-                  pinColor="#f97316"
+                  pinColor="#143D2E"
                   onSelect={setDestination}
                   onOpenMapPicker={() => setMapPickerTarget('destination')}
                 />
@@ -207,9 +205,9 @@ export default function PublishScreen() {
 
             <TouchableOpacity
               onPress={swapLocations}
-              className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 items-center justify-center self-center ml-2 active:bg-gray-100"
+              className="w-9 h-9 rounded-full bg-canvas border border-gray-200 items-center justify-center self-center ml-2 active:bg-gray-100"
             >
-              <ArrowUpDown size={15} color="#4b5563" />
+              <ArrowUpDown size={15} color="#5B6660" />
             </TouchableOpacity>
           </View>
         </View>
@@ -224,7 +222,7 @@ export default function PublishScreen() {
           />
         </View>
 
-        <TouchableOpacity className="bg-emerald-500 py-4 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600 mb-8">
+        <TouchableOpacity className="bg-brand-700 py-4 rounded-xl items-center justify-center shadow-md shadow-brand-200 active:bg-brand-900 mb-8">
           <Text className="text-white font-bold text-base">Bắt đầu tạo chuyến</Text>
         </TouchableOpacity>
       </ScrollView>

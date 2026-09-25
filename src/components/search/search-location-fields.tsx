@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { ArrowUpDown } from 'lucide-react-native';
 import { MapLocation } from '@/constants/map-locations';
 import { LocationTarget } from '@/hooks/use-location-search';
+import { colors } from '@/theme/colors';
 
 interface Props {
   origin: MapLocation;
@@ -47,8 +48,8 @@ function LocationField({
       <View className={`w-3 h-3 mr-3 ${dotClassName}`} />
       <View className="flex-1">
         <Text
-          className={`text-[10px] uppercase font-bold tracking-wider ${
-            isEditing ? 'text-emerald-600' : 'text-gray-400'
+          className={`text-xs uppercase font-bold tracking-wider ${
+            isEditing ? 'text-brand-700' : 'text-muted'
           }`}
         >
           {label}
@@ -58,14 +59,14 @@ function LocationField({
             value={query}
             onChangeText={onChangeQuery}
             placeholder={value}
-            placeholderTextColor="#9ca3af"
+            placeholderTextColor={colors.textSubtle}
             autoFocus
             returnKeyType="search"
-            className="text-[15px] font-bold text-gray-900 mt-0.5 py-0"
+            className="text-[15px] font-bold text-ink mt-0.5 py-0"
             accessibilityLabel={label}
           />
         ) : (
-          <Text className="text-[15px] font-bold text-gray-900 mt-0.5" numberOfLines={1}>
+          <Text className="text-[15px] font-bold text-ink mt-0.5" numberOfLines={1}>
             {value}
           </Text>
         )}
@@ -87,14 +88,14 @@ export const SearchLocationFields = React.memo(function SearchLocationFields({
   return (
     <View
       className={`rounded-2xl px-4 flex-row items-center ${
-        editingTarget ? 'bg-white border border-emerald-200' : 'bg-gray-50'
+        editingTarget ? 'bg-white border border-brand-200' : 'bg-canvas'
       }`}
     >
       <View className="flex-1">
         <LocationField
           label="Điểm đón"
           value={origin.label}
-          dotClassName="rounded-full bg-emerald-600"
+          dotClassName="rounded-full bg-brand-700"
           isEditing={editingTarget === 'origin'}
           query={query}
           onChangeQuery={onChangeQuery}
@@ -104,7 +105,7 @@ export const SearchLocationFields = React.memo(function SearchLocationFields({
         <LocationField
           label="Điểm đến"
           value={destination.label}
-          dotClassName="rounded-sm bg-orange-500"
+          dotClassName="rounded-sm bg-accent border border-brand-900"
           isEditing={editingTarget === 'destination'}
           query={query}
           onChangeQuery={onChangeQuery}
@@ -119,7 +120,7 @@ export const SearchLocationFields = React.memo(function SearchLocationFields({
           accessibilityRole="button"
           accessibilityLabel="Đổi điểm đón và điểm đến"
         >
-          <ArrowUpDown size={16} color="#374151" />
+          <ArrowUpDown size={16} color={colors.textBody} />
         </TouchableOpacity>
       )}
     </View>

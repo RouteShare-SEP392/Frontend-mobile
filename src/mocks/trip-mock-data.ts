@@ -32,7 +32,7 @@ export const MOCK_TRIPS: TripSearchResult[] = [
     driver: {
       id: 'driver-2',
       name: 'Nguyễn Minh',
-      initials: 'QB',
+      initials: 'NM',
       rating: 4.9,
       reviewCount: 21,
       completedTripsCount: 54,

@@ -45,3 +45,28 @@ export function formatBubbleTime(iso: string): string {
   const date = new Date(iso);
   return dayOffset(date) === 0 ? formatTime(date) : `${formatMessageTime(iso)} ${formatTime(date)}`;
 }
+
+/** "T7, 26/09" — always explicit, never "Ngày mai". */
+export function formatShortDay(date: Date): string {
+  return `${WEEK_DAYS[date.getDay()]}, ${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
+}
+
+/**
+ * "07:30 · T7, 26/09" — for search results, where the day must be compared
+ * with the day the passenger searched for (relative words would be ambiguous).
+ */
+export function formatTimeWithDay(iso: string): string {
+  const date = new Date(iso);
+  return `${formatTime(date)} · ${formatShortDay(date)}`;
+}
+
+export function isSameDay(a: Date, b: Date): boolean {
+  return startOfDay(a) === startOfDay(b);
+}
+
+/** "YYYY-MM-DD" + "HH:MM" → local Date. */
+export function toLocalDateTime(dateStr: string, time: string): Date {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [h, min] = time.split(':').map(Number);
+  return new Date(y, m - 1, d, h, min);
+}

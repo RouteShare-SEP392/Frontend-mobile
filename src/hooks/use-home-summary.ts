@@ -1,5 +1,5 @@
 import { BookingStatus } from '@/types';
-import { MOCK_UPCOMING_BOOKINGS } from '@/mocks/booking-mock-data';
+import { useBookingsStore } from '@/stores/use-bookings-store';
 import { formatTripDateTime } from '@/lib/format-date';
 
 export type UpcomingTripStatus = BookingStatus.CONFIRMED | BookingStatus.PENDING;
@@ -23,7 +23,7 @@ export interface HomeSummary {
 // only one loading state instead of one per section. Uses the same mock
 // bookings as "Chuyến đi" so both screens agree.
 export function useHomeSummary(): HomeSummary & { loading: boolean } {
-  const next = MOCK_UPCOMING_BOOKINGS[0];
+  const next = useBookingsStore((state) => state.upcoming[0]);
   const upcomingTrip: UpcomingTrip | null =
     next && (next.status === BookingStatus.CONFIRMED || next.status === BookingStatus.PENDING)
       ? {

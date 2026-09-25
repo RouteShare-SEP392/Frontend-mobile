@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Search } from 'lucide-react-native';
 import { SAVED_PLACES, SavedPlace } from '@/constants/saved-places';
 import { SavedPlaceChip } from './saved-place-chip';
+import { colors } from '@/theme/colors';
 
 interface Props {
   onPressSearch: () => void;
@@ -26,8 +27,8 @@ export const HomeSearchEntry = React.memo(function HomeSearchEntry({
         accessibilityRole="search"
         accessibilityLabel="Bạn muốn đi đâu? Mở tìm chuyến"
       >
-        <Search size={18} color="#059669" />
-        <Text className="text-[15px] font-semibold text-gray-500 ml-2.5">Bạn muốn đi đâu?</Text>
+        <Search size={18} color={colors.primary} />
+        <Text className="text-[15px] font-semibold text-muted ml-2.5">Bạn muốn đi đâu?</Text>
       </TouchableOpacity>
 
       <View className="flex-row mt-2.5">

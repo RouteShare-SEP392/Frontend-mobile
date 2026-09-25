@@ -25,6 +25,9 @@ interface Props {
   showDetailTags?: boolean;
 
   interactive?: boolean;
+
+  /** Extra room at the bottom when UI covers part of the map (top is not supported on web). */
+  fitPadding?: { top?: number; bottom?: number };
 }
 
 function FitBounds({
@@ -78,6 +81,8 @@ export function RouteMap({
   showDetailTags = false,
 
   interactive = true,
+
+  fitPadding,
 }: Props) {
   const mapRef = useRef<MapRef>(null);
 
@@ -173,7 +178,7 @@ export function RouteMap({
 
             type="line"
 
-            paint={{ 'line-color': '#059669', 'line-width': 5, 'line-opacity': 0.9 }}
+            paint={{ 'line-color': '#1F5C45', 'line-width': 5, 'line-opacity': 0.9 }}
 
             layout={{ 'line-cap': 'round', 'line-join': 'round' }}
           />
@@ -188,7 +193,7 @@ export function RouteMap({
 
               borderRadius: 8,
 
-              background: '#059669',
+              background: '#1F5C45',
 
               border: '2px solid #fff',
 
@@ -206,9 +211,9 @@ export function RouteMap({
 
               borderRadius: 3,
 
-              background: '#f97316',
+              background: '#C8F25A',
 
-              border: '2px solid #fff',
+              border: '2px solid #143D2E',
 
               boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
             }}
@@ -219,13 +224,15 @@ export function RouteMap({
         <FitBounds
           mapRef={mapRef}
           coords={fitCoords}
-          extraBottomPadding={showDetailTags ? 62 : 0}
+          extraBottomPadding={
+            (fitPadding?.bottom ? fitPadding.bottom - 48 : 0) + (showDetailTags ? 62 : 0)
+          }
         />
       </Map>
 
       {loading && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator color="#059669" />
+          <ActivityIndicator color="#1F5C45" />
         </View>
       )}
 

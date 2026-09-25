@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUnreadMessageCount } from '@/stores/use-messages-store';
 import { Home, Car, MessageSquare, User } from 'lucide-react-native';
 
-const ACTIVE_COLOR = '#10b981';
+const ACTIVE_COLOR = '#1F5C45';
 const INACTIVE_COLOR = '#9ca3af';
 const ICON_SIZE = 22;
 // Visual (icon + label) height of the bar; the safe-area bottom inset is
@@ -124,25 +124,6 @@ export default function TabLayout() {
       {/* ── "Đăng chuyến" is reached from the Home service grid, not the tab bar ── */}
       <Tabs.Screen
         name="publish"
-        options={{
-          href: null,
-        }}
-      />
-      {/* ── Sub-screens in search flow that retain the bottom tab navigation ── */}
-      <Tabs.Screen
-        name="trip-search-results"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="trip-detail"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="booking-status"
         options={{
           href: null,
         }}

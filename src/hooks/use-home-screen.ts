@@ -1,11 +1,14 @@
 import { useCallback, useMemo } from 'react';
-import { useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { useAuth } from '@/context/auth.context';
 import { SavedPlace } from '@/constants/saved-places';
 import { useTripSearchStore, RecentSearch } from '@/stores/use-search-store';
+import { FixedSchedule, useFixedSchedulesStore } from '@/stores/use-fixed-schedules-store';
 
 /** Home shows only the latest few; the full list lives on the search screen. */
 const HOME_RECENT_LIMIT = 3;
+const HOME_ROUTES_LIMIT = 3;
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -31,8 +34,24 @@ export function useHomeScreen() {
   const setDestination = useTripSearchStore((state) => state.setDestination);
   const applyRecentSearch = useTripSearchStore((state) => state.applyRecentSearch);
   const recentSearches = useTripSearchStore((state) => state.recentSearches);
+  const setOrigin = useTripSearchStore((state) => state.setOrigin);
+  const setFixedTime = useTripSearchStore((state) => state.setFixedTime);
+  const schedules = useFixedSchedulesStore((state) => state.schedules);
+
+  // Home's header is dark moss: light status bar text while Home is focused,
+  // back to dark when leaving (every other screen has a light background).
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle('dark');
+    }, []),
+  );
 
   const displayName = user?.fullName || 'Bạn';
+  const frequentRoutes = useMemo(
+    () => schedules.filter((s) => s.origin && s.destination).slice(0, HOME_ROUTES_LIMIT),
+    [schedules],
+  );
   const homeRecentSearches = useMemo(
     () => recentSearches.slice(0, HOME_RECENT_LIMIT),
     [recentSearches],
@@ -60,10 +79,23 @@ export function useHomeScreen() {
     [applyRecentSearch, router],
   );
 
+  // Route + time go to the store; the search screen restores the recurring days from scheduleId.
+  const openFrequentRoute = useCallback(
+    (schedule: FixedSchedule) => {
+      if (schedule.origin) setOrigin(schedule.origin);
+      if (schedule.destination) setDestination(schedule.destination);
+      setFixedTime(schedule.time);
+      router.push({ pathname: '/search', params: { scheduleId: schedule.id } });
+    },
+    [setOrigin, setDestination, setFixedTime, router],
+  );
+
   const openProfile = useCallback(() => router.push('/(tabs)/profile'), [router]);
   const openVerifyPhone = useCallback(() => router.push('/verify-phone'), [router]);
-  // Booked trips live in "Chuyến đi" — trip-detail is the pre-booking screen.
-  const openUpcomingTrip = useCallback(() => router.push('/(tabs)/my-trips'), [router]);
+  const openUpcomingTrip = useCallback(
+    (bookingId: string) => router.push({ pathname: '/booking/[id]', params: { id: bookingId } }),
+    [router],
+  );
 
   return {
     avatarUrl: user?.avatarUrl || null,
@@ -72,6 +104,8 @@ export function useHomeScreen() {
     greeting: getGreeting(),
     isPhoneUnverified: !!user && !user.isPhoneVerified,
     recentSearches: homeRecentSearches,
+    frequentRoutes,
+    openFrequentRoute,
     navigate,
     openSearch,
     openSearchToPlace,

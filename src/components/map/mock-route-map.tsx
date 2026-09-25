@@ -43,7 +43,7 @@ export function MockRouteMap({ height = 260, showDetailTags = false }: Props) {
         />
 
         {/* Area Labels */}
-        <SvgText x="190" y="145" fontSize="16" fontWeight="bold" fill="#6b7280" textAnchor="middle">
+        <SvgText x="190" y="145" fontSize="16" fontWeight="bold" fill="#5B6660" textAnchor="middle">
           Ho Chi Minh City
         </SvgText>
         <SvgText x="90" y="70" fontSize="10" fill="#9ca3af" textAnchor="middle">
@@ -65,7 +65,7 @@ export function MockRouteMap({ height = 260, showDetailTags = false }: Props) {
         {/* ── Main Green Route Path (Car Route) ── */}
         <Path
           d="M290,45 L250,90 L220,140 L160,165 L105,185"
-          stroke="#10b981"
+          stroke="#1F5C45"
           strokeWidth="6"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -82,7 +82,7 @@ export function MockRouteMap({ height = 260, showDetailTags = false }: Props) {
           width="12"
           height="12"
           rx="3"
-          fill="#f97316"
+          fill="#C8F25A"
           stroke="#ffffff"
           strokeWidth="2"
         />
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   topPillText: {
     fontSize: 11,
     fontWeight: 'bold',
-    color: '#065f46',
+    color: '#143D2E',
   },
   routeTagPill: {
     position: 'absolute',
@@ -150,12 +150,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#d1fae5',
+    borderColor: '#EAF4EE',
   },
   routeTagText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#047857',
+    color: '#1F5C45',
   },
   pickupPin: {
     position: 'absolute',
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10b981',
+    backgroundColor: '#1F5C45',
     marginRight: 4,
   },
   dropoffPin: {
@@ -198,12 +198,12 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 2,
-    backgroundColor: '#f97316',
+    backgroundColor: '#C8F25A',
     marginRight: 4,
   },
   pinText: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#374151',
+    color: '#1A1F1C',
   },
 });

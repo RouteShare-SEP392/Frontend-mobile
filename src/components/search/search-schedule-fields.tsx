@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Switch } from 'react-native';
 import { Calendar, ChevronRight } from 'lucide-react-native';
 import { ALL_DAYS } from '@/lib/format-days';
 import { DayChip } from './day-chip';
+import { colors } from '@/theme/colors';
 
 interface Props {
   dateLabel: string;
@@ -33,16 +34,16 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
   onPressEndDate,
 }: Props) {
   return (
-    <View className="bg-gray-50 rounded-2xl px-4 py-3 mt-2.5">
+    <View className="bg-canvas rounded-2xl px-4 py-3 mt-2.5">
       <View className="flex-row items-center">
-        <Calendar size={18} color="#059669" />
+        <Calendar size={18} color={colors.primary} />
         <TouchableOpacity
           onPress={onPressDate}
           className="ml-2.5 py-1"
           accessibilityRole="button"
           accessibilityLabel={`${isRecurring ? 'Ngày bắt đầu' : 'Ngày đi'}: ${dateLabel}`}
         >
-          <Text className="text-[15px] font-bold text-gray-900">
+          <Text className="text-[15px] font-bold text-ink">
             {isRecurring ? `Từ ${dateLabel}` : dateLabel}
           </Text>
         </TouchableOpacity>
@@ -53,16 +54,16 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
           accessibilityRole="button"
           accessibilityLabel={`Giờ đón: ${time}`}
         >
-          <Text className="text-[15px] font-bold text-gray-900">{time}</Text>
+          <Text className="text-[15px] font-bold text-ink">{time}</Text>
         </TouchableOpacity>
 
         <View className="flex-1" />
-        <Text className="text-sm text-gray-500 mr-2">Định kỳ</Text>
+        <Text className="text-sm text-muted mr-2">Định kỳ</Text>
         <Switch
           value={isRecurring}
           onValueChange={onToggleRecurring}
-          trackColor={{ false: '#e5e7eb', true: '#10b981' }}
-          thumbColor="#ffffff"
+          trackColor={{ false: colors.border, true: colors.primaryBright }}
+          thumbColor={colors.white}
           accessibilityLabel="Đi định kỳ"
         />
       </View>
@@ -86,11 +87,11 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
             accessibilityRole="button"
             accessibilityLabel={`Đến ngày ${endDateLabel}`}
           >
-            <Text className="text-sm text-gray-500">Đến ngày</Text>
-            <Text className="text-sm font-bold text-gray-900 ml-1.5">{endDateLabel}</Text>
-            <Text className="text-xs text-emerald-700 ml-1.5">({weeks} tuần)</Text>
+            <Text className="text-sm text-muted">Đến ngày</Text>
+            <Text className="text-sm font-bold text-ink ml-1.5">{endDateLabel}</Text>
+            <Text className="text-xs text-brand-700 ml-1.5">({weeks} tuần)</Text>
             <View className="flex-1" />
-            <ChevronRight size={16} color="#9ca3af" />
+            <ChevronRight size={16} color={colors.textSubtle} />
           </TouchableOpacity>
         </View>
       )}

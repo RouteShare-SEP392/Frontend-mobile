@@ -46,8 +46,8 @@ export default function SignInScreen() {
           <View className="mb-4 items-center justify-center">
             <RouteShareLogo size={68} />
           </View>
-          <Text className="text-2xl font-bold text-gray-900 tracking-tight">RouteShare</Text>
-          <Text className="text-sm text-gray-500 mt-1 text-center">
+          <Text className="text-2xl font-bold text-ink tracking-tight">RouteShare</Text>
+          <Text className="text-sm text-muted mt-1 text-center">
             Chia sẻ chuyến đi • San sẻ chi phí • Gắn kết cộng đồng
           </Text>
         </View>
@@ -73,24 +73,22 @@ export default function SignInScreen() {
           className="flex-row items-center justify-center border border-gray-300 rounded-xl py-3.5 px-4 mb-5 bg-white shadow-sm"
         >
           <GoogleIcon size={20} />
-          <Text className="ml-3 font-semibold text-gray-700 text-sm">Tiếp tục với Google</Text>
+          <Text className="ml-3 font-semibold text-ink text-sm">Tiếp tục với Google</Text>
         </TouchableOpacity>
 
         {/* Divider */}
         <View className="flex-row items-center mb-5">
           <View className="flex-1 h-px bg-gray-200" />
-          <Text className="px-3 text-xs text-gray-400 font-medium">
-            hoặc đăng nhập bằng tài khoản
-          </Text>
+          <Text className="px-3 text-xs text-muted font-medium">hoặc đăng nhập bằng tài khoản</Text>
           <View className="flex-1 h-px bg-gray-200" />
         </View>
 
         {/* Input: Identifier */}
         <View className="mb-4">
-          <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
+          <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">
             Email hoặc Số điện thoại
           </Text>
-          <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
+          <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
             <Mail size={18} color="#9ca3af" />
             <Controller
               control={control}
@@ -103,7 +101,7 @@ export default function SignInScreen() {
                   placeholderTextColor="#9ca3af"
                   autoCapitalize="none"
                   keyboardType="email-address"
-                  className="ml-2.5 flex-1 text-sm text-gray-900"
+                  className="ml-2.5 flex-1 text-sm text-ink"
                 />
               )}
             />
@@ -117,8 +115,8 @@ export default function SignInScreen() {
 
         {/* Input: Password */}
         <View className="mb-2">
-          <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">Mật khẩu</Text>
-          <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
+          <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">Mật khẩu</Text>
+          <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
             <Lock size={18} color="#9ca3af" />
             <Controller
               control={control}
@@ -131,7 +129,7 @@ export default function SignInScreen() {
                   placeholderTextColor="#9ca3af"
                   secureTextEntry
                   autoCapitalize="none"
-                  className="ml-2.5 flex-1 text-sm text-gray-900"
+                  className="ml-2.5 flex-1 text-sm text-ink"
                 />
               )}
             />
@@ -146,7 +144,7 @@ export default function SignInScreen() {
         {/* Forgot Password Link */}
         <View className="items-end mb-6">
           <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')} className="py-1">
-            <Text className="text-xs font-semibold text-emerald-600">Quên mật khẩu?</Text>
+            <Text className="text-xs font-semibold text-brand-700">Quên mật khẩu?</Text>
           </TouchableOpacity>
         </View>
 
@@ -156,8 +154,8 @@ export default function SignInScreen() {
           disabled={loading}
           className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
             loading
-              ? 'bg-emerald-300 shadow-none'
-              : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+              ? 'bg-brand-200 shadow-none'
+              : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
           }`}
         >
           {loading ? (
@@ -169,9 +167,9 @@ export default function SignInScreen() {
 
         {/* Link to Sign Up */}
         <View className="flex-row justify-center items-center mt-8">
-          <Text className="text-sm text-gray-500">Chưa có tài khoản? </Text>
+          <Text className="text-sm text-muted">Chưa có tài khoản? </Text>
           <TouchableOpacity onPress={() => router.push('/(auth)/sign-up')}>
-            <Text className="text-sm font-bold text-emerald-600">Đăng ký ngay</Text>
+            <Text className="text-sm font-bold text-brand-700">Đăng ký ngay</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
