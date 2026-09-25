@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { ArrowUpDown, MapPin } from 'lucide-react-native';
-import { useAddressAutocomplete, type GeocodeBias } from '@/hooks/use-address-autocomplete';
+import {
+  useAddressAutocomplete,
+  type GeocodeBias,
+  type GeocodeResult,
+} from '@/hooks/use-address-autocomplete';
 import type { GeoAddress } from '@/types/trip';
 
 type ActiveField = 'origin' | 'destination' | null;
@@ -15,7 +19,7 @@ interface RouteAddressPickerProps {
   bias?: GeocodeBias | null;
 }
 
-/** Real Mapbox-backed origin/destination search — street names and POIs alike (e.g. "viện bảo tàng"). */
+/** Real Mapbox/Goong-backed origin/destination search with Lazy Place Detail resolution */
 export function RouteAddressPicker({
   origin,
   destination,
@@ -40,21 +44,23 @@ export function RouteAddressPicker({
     (field === 'origin' ? originSearch : destinationSearch).setQuery('');
   };
 
-  const selectResult = (address: GeoAddress) => {
+  const selectResult = async (item: GeocodeResult) => {
+    if (!active) return;
+    const address = await active.resolveDetail(item);
+    if (!address) return;
+
     if (activeField === 'origin') onChangeOrigin(address);
     if (activeField === 'destination') onChangeDestination(address);
     setActiveField(null);
   };
 
-  // Blurring the TextInput (which happens the instant a suggestion row is
-  // tapped, before that row's onPress fires) must not remove the dropdown
-  // out from under the tap — delay the close just long enough for the tap
-  // to land, same fix needed on both native and web (mousedown fires the
-  // blur before the click event that would trigger onPress).
   const blurField = (field: 'origin' | 'destination') => {
     setTimeout(() => {
-      setActiveField((f) => (f === field ? null : f));
-    }, 150);
+      setActiveField((f) => {
+        if (active?.resolvingId) return f;
+        return f === field ? null : f;
+      });
+    }, 250);
   };
 
   return (
@@ -77,7 +83,7 @@ export function RouteAddressPicker({
                 onChangeText={originSearch.setQuery}
                 onFocus={() => focusField('origin')}
                 onBlur={() => blurField('origin')}
-                placeholder="Nhập điểm đón"
+                placeholder="Nhập điểm đón (tối thiểu 3 ký tự)"
                 placeholderTextColor="#9ca3af"
                 className="text-sm font-bold text-gray-900 mt-0.5 py-0"
                 accessibilityRole="search"
@@ -98,7 +104,7 @@ export function RouteAddressPicker({
                 onChangeText={destinationSearch.setQuery}
                 onFocus={() => focusField('destination')}
                 onBlur={() => blurField('destination')}
-                placeholder="Nhập điểm đến"
+                placeholder="Nhập điểm đến (tối thiểu 3 ký tự)"
                 placeholderTextColor="#9ca3af"
                 className="text-sm font-bold text-gray-900 mt-0.5 py-0"
                 accessibilityRole="search"
@@ -118,12 +124,16 @@ export function RouteAddressPicker({
         </View>
       </View>
 
-      {activeField && (active!.results.length > 0 || active!.loading || !!active!.errorMessage) ? (
+      {activeField &&
+      (active!.results.length > 0 ||
+        active!.loading ||
+        active!.resolvingId ||
+        !!active!.errorMessage) ? (
         <View className="bg-white border border-gray-200 rounded-2xl mb-3 overflow-hidden shadow-sm">
           {active!.loading && (
             <View className="px-3.5 py-3 flex-row items-center">
               <ActivityIndicator size="small" color="#059669" />
-              <Text className="ml-2 text-xs text-gray-400">Đang tìm...</Text>
+              <Text className="ml-2 text-xs text-gray-400">Đang tìm địa điểm...</Text>
             </View>
           )}
           {!active!.loading && active!.errorMessage && (
@@ -131,26 +141,35 @@ export function RouteAddressPicker({
           )}
           {!active!.loading &&
             !active!.errorMessage &&
-            active!.results.map((result) => (
-              <TouchableOpacity
-                key={result.id}
-                onPress={() =>
-                  selectResult({
-                    label: result.label,
-                    latitude: result.latitude,
-                    longitude: result.longitude,
-                  })
-                }
-                className="flex-row items-center px-3.5 py-3 border-b border-gray-100 active:bg-gray-50"
-                accessibilityRole="button"
-                accessibilityLabel={result.label}
-              >
-                <MapPin size={16} color="#9ca3af" />
-                <Text className="ml-2.5 flex-1 text-sm text-gray-700" numberOfLines={2}>
-                  {result.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            active!.results.map((result) => {
+              const isResolving = active!.resolvingId === result.id;
+              return (
+                <TouchableOpacity
+                  key={result.id}
+                  disabled={!!active!.resolvingId}
+                  onPress={() => selectResult(result)}
+                  className="flex-row items-center px-3.5 py-3 border-b border-gray-100 active:bg-gray-50"
+                  accessibilityRole="button"
+                  accessibilityLabel={result.label}
+                >
+                  {isResolving ? (
+                    <ActivityIndicator size="small" color="#059669" />
+                  ) : (
+                    <MapPin size={16} color="#9ca3af" />
+                  )}
+                  <View className="ml-2.5 flex-1">
+                    <Text className="text-sm text-gray-800 font-medium" numberOfLines={1}>
+                      {result.shortLabel || result.label}
+                    </Text>
+                    {result.shortLabel && result.shortLabel !== result.label && (
+                      <Text className="text-[11px] text-gray-400 mt-0.5" numberOfLines={1}>
+                        {result.label}
+                      </Text>
+                    )}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
         </View>
       ) : (
         <View className="mb-3" />

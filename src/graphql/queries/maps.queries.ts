@@ -25,3 +25,17 @@ export const PREVIEW_ROUTE_QUERY = gql`
     }
   }
 `;
+
+export const PLACE_DETAIL_QUERY = gql`
+  query PlaceDetail($placeId: String!) {
+    placeDetail(placeId: $placeId) {
+      placeId
+      label
+      shortLabel
+      latitude
+      longitude
+      city
+      district
+    }
+  }
+`;

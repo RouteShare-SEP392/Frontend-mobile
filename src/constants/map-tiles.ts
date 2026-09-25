@@ -1,7 +1,7 @@
 export const MAPBOX_STYLE_ID = 'mapbox/streets-v12';
 
 export function getMapboxAccessToken(): string {
-  return process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '';
+  return process.env.EXPO_PUBLIC_MAPBOX_TOKEN || process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
 }
 
 export function getMapboxTileUrlTemplate(): string {
