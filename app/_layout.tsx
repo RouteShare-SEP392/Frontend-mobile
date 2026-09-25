@@ -64,8 +64,8 @@ function NavigationGuard() {
   return (
     <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
       <Stack.Screen name="index" />
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+      <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
       {/* Search flow opened from Home — full screen, no tab bar. */}
       <Stack.Screen name="search" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="trip-search-results" options={{ animation: 'slide_from_right' }} />
@@ -73,6 +73,12 @@ function NavigationGuard() {
       <Stack.Screen name="booking-status" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="booking/[id]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="published-trip-detail" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="driver-profile" />
+      <Stack.Screen name="vehicles" />
+      <Stack.Screen name="add-vehicle" />
+      <Stack.Screen name="profile-detail" />
+      <Stack.Screen name="verify-phone" />
     </Stack>
   );
 }

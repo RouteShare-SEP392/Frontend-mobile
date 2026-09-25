@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useApolloClient } from '@apollo/client/react';
 import { GET_PRESIGNED_UPLOAD_URL, PresignedUrlData } from '@/graphql/queries/driver.queries';
@@ -20,6 +20,49 @@ export function useAzureUpload() {
   const pickImage = async (
     sourceType: 'camera' | 'library',
   ): Promise<ImagePicker.ImagePickerAsset | null> => {
+    // ── Web Platform Handler ──
+    if (Platform.OS === 'web') {
+      try {
+        const result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ['images'],
+          allowsEditing: false, // on web, allowsEditing can freeze modal
+          quality: 0.8,
+        });
+
+        if (!result.canceled && result.assets && result.assets.length > 0) {
+          return result.assets[0];
+        }
+        return null;
+      } catch (err: any) {
+        console.warn('Expo ImagePicker web fallback to input element:', err);
+        // Fallback: Create dynamic hidden input element on web browser
+        return new Promise<ImagePicker.ImagePickerAsset | null>((resolve) => {
+          if (typeof document === 'undefined') return resolve(null);
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = 'image/*';
+          input.onchange = (e: any) => {
+            const file = e.target?.files?.[0];
+            if (file) {
+              const url = URL.createObjectURL(file);
+              resolve({
+                uri: url,
+                fileName: file.name,
+                mimeType: file.type || 'image/jpeg',
+                width: 0,
+                height: 0,
+                file,
+              } as any);
+            } else {
+              resolve(null);
+            }
+          };
+          input.click();
+        });
+      }
+    }
+
+    // ── Native Mobile Platform Handler ──
     if (sourceType === 'camera') {
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) {
@@ -62,19 +105,38 @@ export function useAzureUpload() {
     purpose: UploadPurpose,
   ): Promise<UploadResult> => {
     setIsUploading(true);
-    setUploadProgress('Đang lấy liên kết tải lên an toàn...');
+    setUploadProgress('Đang xử lý tệp ảnh...');
 
     try {
       const fileName = asset.fileName || `doc_${Date.now()}.jpg`;
 
-      // 1. Get Presigned SAS URL from Backend
+      // 1. Read local file as blob
+      let blob: Blob;
+      if (Platform.OS === 'web' && (asset as any).file instanceof Blob) {
+        blob = (asset as any).file;
+      } else {
+        const fileResponse = await fetch(asset.uri);
+        blob = await fileResponse.blob();
+      }
+
+      // Determine valid mimeType (fallback to image/jpeg)
+      const rawMime = asset.mimeType || blob.type || '';
+      let mimeType = 'image/jpeg';
+      if (rawMime.includes('png') || fileName.toLowerCase().endsWith('.png')) {
+        mimeType = 'image/png';
+      } else if (rawMime.includes('webp') || fileName.toLowerCase().endsWith('.webp')) {
+        mimeType = 'image/webp';
+      }
+
+      // 2. Get Presigned SAS URL from Backend
+      setUploadProgress('Đang lấy liên kết tải lên an toàn...');
       const { data } = await apolloClient.query<{ getPresignedUploadUrl: PresignedUrlData }>({
         query: GET_PRESIGNED_UPLOAD_URL,
         variables: {
           input: {
             purpose,
             fileName,
-            mimeType: 'image/jpeg',
+            mimeType,
           },
         },
         fetchPolicy: 'network-only',
@@ -86,16 +148,12 @@ export function useAzureUpload() {
 
       const { uploadUrl, fileUrl } = data.getPresignedUploadUrl;
 
-      // 2. Read local file as blob
-      setUploadProgress('Đang tải ảnh lên máy chủ...');
-      const fileResponse = await fetch(asset.uri);
-      const blob = await fileResponse.blob();
-
       // 3. Direct HTTP PUT upload to Azure Blob Storage
+      setUploadProgress('Đang tải ảnh lên máy chủ Azure...');
       const azureResponse = await fetch(uploadUrl, {
         method: 'PUT',
         headers: {
-          'Content-Type': 'image/jpeg',
+          'Content-Type': mimeType,
           'x-ms-blob-type': 'BlockBlob',
         },
         body: blob,
@@ -115,7 +173,11 @@ export function useAzureUpload() {
     } catch (error: any) {
       setIsUploading(false);
       setUploadProgress(null);
-      Alert.alert('Lỗi tải ảnh', error.message || 'Không thể tải ảnh lên. Vui lòng thử lại sau.');
+      const isCors = Platform.OS === 'web' && error?.message?.includes('Failed to fetch');
+      const msg = isCors
+        ? 'Lỗi kết nối Azure Blob (CORS): Trình duyệt web đã chặn tải lên. Vui lòng bật CORS cho origin web trên Azure Portal Storage Account.'
+        : error.message || 'Không thể tải ảnh lên. Vui lòng thử lại sau.';
+      Alert.alert('Lỗi tải ảnh', msg);
       throw error;
     }
   };
@@ -124,6 +186,20 @@ export function useAzureUpload() {
     purpose: UploadPurpose,
     dialogTitle = 'Chọn nguồn ảnh',
   ): Promise<UploadResult | null> => {
+    // ── On Web: Direct file picker without mobile modal alert ──
+    if (Platform.OS === 'web') {
+      const asset = await pickImage('library');
+      if (asset) {
+        try {
+          return await uploadAssetToAzure(asset, purpose);
+        } catch {
+          return null;
+        }
+      }
+      return null;
+    }
+
+    // ── On Native: Alert modal to choose Camera or Library ──
     return new Promise((resolve) => {
       Alert.alert(
         dialogTitle,

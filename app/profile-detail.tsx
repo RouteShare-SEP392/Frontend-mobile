@@ -186,7 +186,7 @@ export default function ProfileDetailScreen() {
           <View className="h-[1px] bg-gray-100 my-2" />
           <View className="flex-row justify-between items-center py-1">
             <Text className="text-xs text-muted">Nguồn xác thực</Text>
-            <Text className="text-xs font-semibold text-brand-700">Clerk + RouteShare RDS</Text>
+            <Text className="text-xs font-semibold text-brand-700">RouteShare Native JWT</Text>
           </View>
         </View>
       </ScrollView>

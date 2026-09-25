@@ -25,7 +25,6 @@ import {
   FileText,
   Camera,
   ChevronDown,
-  Info,
 } from 'lucide-react-native';
 import {
   GET_MY_DRIVER_PROFILE,
@@ -50,7 +49,7 @@ const LICENSE_CLASSES = [
 
 export default function DriverProfileScreen() {
   const router = useRouter();
-  const { data, loading, error, refetch } = useQuery<{ myDriverProfile: DriverProfileData | null }>(
+  const { data, loading, refetch } = useQuery<{ myDriverProfile: DriverProfileData | null }>(
     GET_MY_DRIVER_PROFILE,
     { fetchPolicy: 'network-only' },
   );
@@ -67,13 +66,13 @@ export default function DriverProfileScreen() {
   const [experienceInput, setExperienceInput] = useState('1');
 
   // KYC CCCD state
-  const [idNumber, setIdNumber] = useState('');
+  const [idNumberInput, setIdNumberInput] = useState<string | null>(null);
   const [idFrontUrl, setIdFrontUrl] = useState('');
   const [idBackUrl, setIdBackUrl] = useState('');
 
   // KYC GPLX state
-  const [licenseNumber, setLicenseNumber] = useState('');
-  const [licenseClass, setLicenseClass] = useState('B2');
+  const [licenseNumberInput, setLicenseNumberInput] = useState<string | null>(null);
+  const [licenseClassInput, setLicenseClassInput] = useState<string | null>(null);
   const [licenseFrontUrl, setLicenseFrontUrl] = useState('');
   const [licenseBackUrl, setLicenseBackUrl] = useState('');
   const [showClassModal, setShowClassModal] = useState(false);
@@ -87,6 +86,10 @@ export default function DriverProfileScreen() {
   const licenseVerification: DriverVerificationItem | undefined = verifications.find(
     (v) => v.type === 'DRIVER_LICENSE',
   );
+
+  const idNumber = idNumberInput ?? idCardVerification?.documentNumber ?? '';
+  const licenseNumber = licenseNumberInput ?? licenseVerification?.documentNumber ?? '';
+  const licenseClass = licenseClassInput ?? licenseVerification?.licenseClass ?? 'B2';
 
   const handleRegisterProfile = async () => {
     const exp = parseInt(experienceInput, 10);
@@ -263,7 +266,10 @@ export default function DriverProfileScreen() {
       <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
         {/* If no profile yet: Show Registration Card */}
         {!profile ? (
-          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-6">
+          <View
+            key="no-profile-card"
+            className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-6"
+          >
             <View className="w-12 h-12 rounded-2xl bg-brand-50 items-center justify-center mb-3">
               <ShieldCheck size={26} color="#1F5C45" />
             </View>
@@ -307,7 +313,10 @@ export default function DriverProfileScreen() {
           </View>
         ) : (
           /* Profile Exists: Show Status Overview Card */
-          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-4">
+          <View
+            key="has-profile-card"
+            className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-4"
+          >
             <View className="flex-row items-center justify-between mb-3">
               <Text className="text-xs font-bold uppercase text-muted">Trạng thái tài xế</Text>
               {renderStatusBadge(profile.verificationStatus)}
@@ -363,9 +372,8 @@ export default function DriverProfileScreen() {
 
           <Text className="text-xs font-bold text-ink mb-1">Số CCCD (12 chữ số) *</Text>
           <TextInput
-            defaultValue={idCardVerification?.documentNumber || ''}
-            value={idNumber || idCardVerification?.documentNumber || ''}
-            onChangeText={setIdNumber}
+            value={idNumber}
+            onChangeText={setIdNumberInput}
             keyboardType="number-pad"
             placeholder="Nhập 12 chữ số CCCD"
             editable={idCardVerification?.status !== 'APPROVED'}
@@ -378,7 +386,7 @@ export default function DriverProfileScreen() {
             <View className="flex-1 mr-2">
               <Text className="text-xs font-semibold text-muted mb-1.5">Mặt trước</Text>
               {idFrontUrl || idCardVerification?.frontPhotoUrl ? (
-                <View className="relative">
+                <View key="id-front-has-photo" className="relative">
                   <Image
                     source={{ uri: idFrontUrl || idCardVerification?.frontPhotoUrl }}
                     className="w-full h-24 rounded-xl bg-gray-100 border border-gray-200"
@@ -387,7 +395,8 @@ export default function DriverProfileScreen() {
                   {idCardVerification?.status !== 'APPROVED' && (
                     <TouchableOpacity
                       onPress={handleUploadIdFront}
-                      className="absolute bottom-1 right-1 bg-black/60 px-2 py-1 rounded-md flex-row items-center"
+                      style={{ backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
+                      className="absolute bottom-1 right-1 px-2 py-1 rounded-md flex-row items-center"
                     >
                       <Camera size={11} color="#ffffff" />
                       <Text className="text-[10px] text-white ml-1 font-semibold">Đổi ảnh</Text>
@@ -396,6 +405,7 @@ export default function DriverProfileScreen() {
                 </View>
               ) : (
                 <TouchableOpacity
+                  key="id-front-no-photo"
                   onPress={handleUploadIdFront}
                   disabled={isUploading}
                   className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
@@ -410,7 +420,7 @@ export default function DriverProfileScreen() {
             <View className="flex-1">
               <Text className="text-xs font-semibold text-muted mb-1.5">Mặt sau</Text>
               {idBackUrl || idCardVerification?.backPhotoUrl ? (
-                <View className="relative">
+                <View key="id-back-has-photo" className="relative">
                   <Image
                     source={{ uri: (idBackUrl || idCardVerification?.backPhotoUrl) ?? undefined }}
                     className="w-full h-24 rounded-xl bg-gray-100 border border-gray-200"
@@ -419,7 +429,8 @@ export default function DriverProfileScreen() {
                   {idCardVerification?.status !== 'APPROVED' && (
                     <TouchableOpacity
                       onPress={handleUploadIdBack}
-                      className="absolute bottom-1 right-1 bg-black/60 px-2 py-1 rounded-md flex-row items-center"
+                      style={{ backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
+                      className="absolute bottom-1 right-1 px-2 py-1 rounded-md flex-row items-center"
                     >
                       <Camera size={11} color="#ffffff" />
                       <Text className="text-[10px] text-white ml-1 font-semibold">Đổi ảnh</Text>
@@ -428,6 +439,7 @@ export default function DriverProfileScreen() {
                 </View>
               ) : (
                 <TouchableOpacity
+                  key="id-back-no-photo"
                   onPress={handleUploadIdBack}
                   disabled={isUploading}
                   className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
@@ -503,9 +515,8 @@ export default function DriverProfileScreen() {
           {/* Số GPLX */}
           <Text className="text-xs font-bold text-ink mb-1">Số Giấy phép lái xe *</Text>
           <TextInput
-            defaultValue={licenseVerification?.documentNumber || ''}
-            value={licenseNumber || licenseVerification?.documentNumber || ''}
-            onChangeText={setLicenseNumber}
+            value={licenseNumber}
+            onChangeText={setLicenseNumberInput}
             keyboardType="number-pad"
             placeholder="Nhập số trên thẻ PET GPLX"
             editable={licenseVerification?.status !== 'APPROVED'}
@@ -518,7 +529,7 @@ export default function DriverProfileScreen() {
             <View className="flex-1 mr-2">
               <Text className="text-xs font-semibold text-muted mb-1.5">Mặt trước GPLX</Text>
               {licenseFrontUrl || licenseVerification?.frontPhotoUrl ? (
-                <View className="relative">
+                <View key="license-front-has-photo" className="relative">
                   <Image
                     source={{ uri: licenseFrontUrl || licenseVerification?.frontPhotoUrl }}
                     className="w-full h-24 rounded-xl bg-gray-100 border border-gray-200"
@@ -527,7 +538,8 @@ export default function DriverProfileScreen() {
                   {licenseVerification?.status !== 'APPROVED' && (
                     <TouchableOpacity
                       onPress={handleUploadLicenseFront}
-                      className="absolute bottom-1 right-1 bg-black/60 px-2 py-1 rounded-md flex-row items-center"
+                      style={{ backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
+                      className="absolute bottom-1 right-1 px-2 py-1 rounded-md flex-row items-center"
                     >
                       <Camera size={11} color="#ffffff" />
                       <Text className="text-[10px] text-white ml-1 font-semibold">Đổi ảnh</Text>
@@ -536,6 +548,7 @@ export default function DriverProfileScreen() {
                 </View>
               ) : (
                 <TouchableOpacity
+                  key="license-front-no-photo"
                   onPress={handleUploadLicenseFront}
                   disabled={isUploading}
                   className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
@@ -550,7 +563,7 @@ export default function DriverProfileScreen() {
             <View className="flex-1">
               <Text className="text-xs font-semibold text-muted mb-1.5">Mặt sau GPLX</Text>
               {licenseBackUrl || licenseVerification?.backPhotoUrl ? (
-                <View className="relative">
+                <View key="license-back-has-photo" className="relative">
                   <Image
                     source={{
                       uri: (licenseBackUrl || licenseVerification?.backPhotoUrl) ?? undefined,
@@ -561,7 +574,8 @@ export default function DriverProfileScreen() {
                   {licenseVerification?.status !== 'APPROVED' && (
                     <TouchableOpacity
                       onPress={handleUploadLicenseBack}
-                      className="absolute bottom-1 right-1 bg-black/60 px-2 py-1 rounded-md flex-row items-center"
+                      style={{ backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
+                      className="absolute bottom-1 right-1 px-2 py-1 rounded-md flex-row items-center"
                     >
                       <Camera size={11} color="#ffffff" />
                       <Text className="text-[10px] text-white ml-1 font-semibold">Đổi ảnh</Text>
@@ -570,6 +584,7 @@ export default function DriverProfileScreen() {
                 </View>
               ) : (
                 <TouchableOpacity
+                  key="license-back-no-photo"
                   onPress={handleUploadLicenseBack}
                   disabled={isUploading}
                   className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
@@ -601,7 +616,7 @@ export default function DriverProfileScreen() {
 
       {/* License Class Selection Modal */}
       <Modal visible={showClassModal} transparent animationType="fade">
-        <View className="flex-1 bg-black/50 justify-end">
+        <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
           <View className="bg-white rounded-t-3xl p-5 max-h-[70%]">
             <Text className="text-base font-bold text-ink mb-3">Chọn hạng giấy phép lái xe</Text>
             <ScrollView showsVerticalScrollIndicator={false}>
@@ -609,7 +624,7 @@ export default function DriverProfileScreen() {
                 <TouchableOpacity
                   key={item.value}
                   onPress={() => {
-                    setLicenseClass(item.value);
+                    setLicenseClassInput(item.value);
                     setShowClassModal(false);
                   }}
                   className={`p-3.5 rounded-xl mb-2 border ${

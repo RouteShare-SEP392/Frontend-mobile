@@ -32,40 +32,49 @@ interface Props {
 
 function FitBounds({
   mapRef,
-
   coords,
 
   extraBottomPadding = 0,
 }: {
   mapRef: React.RefObject<MapRef | null>;
-
   coords: [number, number][];
 
   extraBottomPadding?: number;
 }) {
+  const lastBoundsKey = useRef<string>('');
+
   useEffect(() => {
     if (!mapRef.current || coords.length < 2) return;
 
     const lngs = coords.map((c) => c[0]);
-
     const lats = coords.map((c) => c[1]);
+    const minLng = Math.min(...lngs);
+    const minLat = Math.min(...lats);
+    const maxLng = Math.max(...lngs);
+    const maxLat = Math.max(...lats);
 
-    mapRef.current.fitBounds(
-      [
-        [Math.min(...lngs), Math.min(...lats)],
+    const boundsKey = `${minLng.toFixed(5)},${minLat.toFixed(5)},${maxLng.toFixed(5)},${maxLat.toFixed(5)},${extraBottomPadding}`;
+    if (lastBoundsKey.current === boundsKey) return;
+    lastBoundsKey.current = boundsKey;
 
-        [Math.max(...lngs), Math.max(...lats)],
-      ],
-
-      {
-        // The route info card sits over the bottom of the map when
-        // showDetailTags is on — pad that edge extra so it never covers
-        // the destination marker.
-        padding: { top: 48, right: 48, bottom: 48 + extraBottomPadding, left: 48 },
-        duration: 400,
-        maxZoom: 15,
-      },
-    );
+    try {
+      mapRef.current.fitBounds(
+        [
+          [minLng, minLat],
+          [maxLng, maxLat],
+        ],
+        {
+          // The route info card sits over the bottom of the map when
+          // showDetailTags is on — pad that edge extra so it never covers
+          // the destination marker.
+          padding: { top: 48, right: 48, bottom: 48 + extraBottomPadding, left: 48 },
+          duration: 400,
+          maxZoom: 15,
+        },
+      );
+    } catch {
+      // Map may be unmounting
+    }
   }, [coords, mapRef, extraBottomPadding]);
 
   return null;
@@ -100,39 +109,44 @@ export function RouteMap({
     [polyline],
   );
 
-  const fitCoords = useMemo<[number, number][]>(
-    () => [
-      [origin.longitude, origin.latitude],
+  const originLng = origin?.longitude;
+  const originLat = origin?.latitude;
+  const destLng = destination?.longitude;
+  const destLat = destination?.latitude;
 
-      ...routeCoords,
-
-      [destination.longitude, destination.latitude],
-    ],
-
-    [origin, destination, routeCoords],
-  );
+  const fitCoords = useMemo<[number, number][]>(() => {
+    const coords: [number, number][] = [];
+    if (typeof originLng === 'number' && typeof originLat === 'number') {
+      coords.push([originLng, originLat]);
+    }
+    coords.push(...routeCoords);
+    if (typeof destLng === 'number' && typeof destLat === 'number') {
+      coords.push([destLng, destLat]);
+    }
+    return coords;
+  }, [originLng, originLat, destLng, destLat, routeCoords]);
 
   const routeGeoJson = useMemo(
     () => ({
       type: 'Feature' as const,
-
       properties: {},
-
       geometry: {
         type: 'LineString' as const,
-
         coordinates:
           routeCoords.length > 1
             ? routeCoords
-            : [
-                [origin.longitude, origin.latitude],
-
-                [destination.longitude, destination.latitude],
-              ],
+            : typeof originLng === 'number' &&
+                typeof originLat === 'number' &&
+                typeof destLng === 'number' &&
+                typeof destLat === 'number'
+              ? [
+                  [originLng, originLat],
+                  [destLng, destLat],
+                ]
+              : [],
       },
     }),
-
-    [routeCoords, origin, destination],
+    [routeCoords, originLng, originLat, destLng, destLat],
   );
 
   if (!token) {

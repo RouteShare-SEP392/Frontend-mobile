@@ -1,0 +1,34 @@
+export interface PublishedTripStop {
+  id: string;
+  sequenceOrder: number;
+  stopName: string;
+  stopAddress: string;
+  stopType: string;
+}
+
+export type PublishedTripStatus = 'DRAFT' | 'PUBLISHED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+
+export interface PublishedTrip {
+  id: string;
+  departureTime: string;
+  estimatedArrivalTime: string;
+  totalSeatsOffered: number;
+  availableSeats: number;
+  totalDistanceKm: number;
+  totalDurationMinutes: number;
+  status: PublishedTripStatus;
+  vehicle?: {
+    id: string;
+    make: string;
+    model: string;
+    plateNumber: string;
+    color?: string;
+    photoUrl?: string;
+  };
+  stops: PublishedTripStop[];
+  pricing?: {
+    id: string;
+    baseCostPerKm: number;
+    totalEstimatedFare: number;
+  };
+}
