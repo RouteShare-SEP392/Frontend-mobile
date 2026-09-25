@@ -29,7 +29,7 @@ import {
 import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
 import { usePublishTrip } from '@/hooks/use-publish-trip';
 import { RouteAddressPicker } from '@/components/home/route-address-picker';
-import { RouteMapPreview } from '@/components/map/route-map-preview';
+import { RouteMap } from '@/components/map/route-map';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
 
@@ -450,14 +450,32 @@ export default function PublishScreen() {
               3. Xem lộ trình & Thiết lập chi phí san sẻ
             </Text>
 
-            {/* SVG Map Preview */}
-            <RouteMapPreview
-              origin={wizard.origin}
-              destination={wizard.destination}
-              height={180}
-              distanceKm={wizard.routeData?.distanceKm}
-              durationMinutes={wizard.routeData?.durationMinutes}
-            />
+            {/* Real Interactive Mapbox Map */}
+            <View className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm mb-2">
+              <RouteMap
+                height={240}
+                origin={
+                  wizard.origin
+                    ? {
+                        latitude: wizard.origin.latitude,
+                        longitude: wizard.origin.longitude,
+                        label: wizard.origin.label,
+                      }
+                    : undefined
+                }
+                destination={
+                  wizard.destination
+                    ? {
+                        latitude: wizard.destination.latitude,
+                        longitude: wizard.destination.longitude,
+                        label: wizard.destination.label,
+                      }
+                    : undefined
+                }
+                showDetailTags={true}
+                interactive={true}
+              />
+            </View>
 
             {/* Fare Breakdown Card */}
             <View className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm mt-3">

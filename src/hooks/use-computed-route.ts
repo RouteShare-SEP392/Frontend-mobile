@@ -17,10 +17,13 @@ export function useComputedRoute(origin: MapLocation, destination: MapLocation) 
   });
 
   const route = data?.computeRoute;
-  const polyline: RouteCoordinate[] = route?.polyline ?? [
-    { latitude: origin.latitude, longitude: origin.longitude },
-    { latitude: destination.latitude, longitude: destination.longitude },
-  ];
+  const polyline: RouteCoordinate[] =
+    route?.points && route.points.length > 0
+      ? route.points
+      : [
+          { latitude: origin.latitude, longitude: origin.longitude },
+          { latitude: destination.latitude, longitude: destination.longitude },
+        ];
 
   return {
     loading,
