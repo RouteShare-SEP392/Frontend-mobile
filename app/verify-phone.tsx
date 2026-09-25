@@ -123,23 +123,23 @@ export default function VerifyPhoneScreen() {
             className="w-10 h-10 items-center justify-center rounded-full bg-gray-100 mr-3"
             accessibilityLabel="Quay lại"
           >
-            <ArrowLeft size={20} color="#374151" />
+            <ArrowLeft size={20} color="#1A1F1C" />
           </TouchableOpacity>
-          <Text className="text-xl font-bold text-gray-900">
+          <Text className="text-xl font-bold text-ink">
             {step === 1 ? 'Xác thực số điện thoại' : 'Nhập mã xác thực SMS'}
           </Text>
         </View>
 
         {/* Icon & Subtitle Header */}
         <View className="items-center mb-8">
-          <View className="w-16 h-16 rounded-full bg-emerald-50 items-center justify-center mb-3">
+          <View className="w-16 h-16 rounded-full bg-brand-50 items-center justify-center mb-3">
             {step === 1 ? (
-              <Phone size={32} color="#10b981" />
+              <Phone size={32} color="#1F5C45" />
             ) : (
-              <ShieldCheck size={32} color="#10b981" />
+              <ShieldCheck size={32} color="#1F5C45" />
             )}
           </View>
-          <Text className="text-sm text-gray-500 text-center px-4">
+          <Text className="text-sm text-muted text-center px-4">
             {step === 1
               ? 'Xác minh số điện thoại chính chủ để đảm bảo an toàn và liên lạc thuận tiện trong mọi chuyến đi.'
               : `Mã OTP 6 chữ số đã được gửi qua SMS tới số ${phoneNumber.trim()}`}
@@ -156,9 +156,9 @@ export default function VerifyPhoneScreen() {
 
         {/* Global Success Banner */}
         {successMessage && (
-          <View className="flex-row items-center bg-emerald-50 border border-emerald-200 rounded-xl p-3 mb-6">
-            <CheckCircle2 size={18} color="#10b981" />
-            <Text className="text-xs text-emerald-700 ml-2 flex-1">{successMessage}</Text>
+          <View className="flex-row items-center bg-brand-50 border border-brand-200 rounded-xl p-3 mb-6">
+            <CheckCircle2 size={18} color="#1F5C45" />
+            <Text className="text-xs text-brand-700 ml-2 flex-1">{successMessage}</Text>
           </View>
         )}
 
@@ -166,10 +166,10 @@ export default function VerifyPhoneScreen() {
           /* Step 1: Input Phone Number */
           <View>
             <View className="mb-6">
-              <Text className="text-xs font-semibold text-gray-700 mb-1.5 ml-1">
+              <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">
                 Số điện thoại di động
               </Text>
-              <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:border-emerald-500">
+              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
                 <Phone size={18} color="#9ca3af" />
                 <TextInput
                   value={phoneNumber}
@@ -181,10 +181,10 @@ export default function VerifyPhoneScreen() {
                   placeholderTextColor="#9ca3af"
                   keyboardType="phone-pad"
                   autoFocus
-                  className="ml-2.5 flex-1 text-base text-gray-900"
+                  className="ml-2.5 flex-1 text-base text-ink"
                 />
               </View>
-              <Text className="text-[11px] text-gray-400 mt-1.5 ml-1">
+              <Text className="text-[11px] text-muted mt-1.5 ml-1">
                 Đầu số hợp lệ: 03x, 05x, 07x, 08x, 09x (hoặc +84)
               </Text>
             </View>
@@ -194,8 +194,8 @@ export default function VerifyPhoneScreen() {
               disabled={isSendingOtp}
               className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
                 isSendingOtp
-                  ? 'bg-emerald-300 shadow-none'
-                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+                  ? 'bg-brand-200 shadow-none'
+                  : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
               }`}
             >
               {isSendingOtp ? (
@@ -209,11 +209,11 @@ export default function VerifyPhoneScreen() {
           /* Step 2: Input 6-digit OTP */
           <View>
             <View className="mb-6">
-              <Text className="text-xs font-semibold text-gray-700 mb-2 ml-1 text-center">
+              <Text className="text-xs font-semibold text-ink mb-2 ml-1 text-center">
                 Mã xác thực 6 chữ số
               </Text>
-              <View className="flex-row items-center bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 focus:border-emerald-500">
-                <ShieldCheck size={22} color="#10b981" />
+              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-4 py-3.5 focus:border-brand-700">
+                <ShieldCheck size={22} color="#1F5C45" />
                 <TextInput
                   value={otpCode}
                   onChangeText={(text) => {
@@ -225,7 +225,7 @@ export default function VerifyPhoneScreen() {
                   keyboardType="numeric"
                   maxLength={6}
                   autoFocus
-                  className="ml-3 flex-1 text-2xl text-center text-gray-900 font-bold tracking-[10px]"
+                  className="ml-3 flex-1 text-2xl text-center text-ink font-bold tracking-[10px]"
                 />
               </View>
             </View>
@@ -239,12 +239,12 @@ export default function VerifyPhoneScreen() {
               >
                 <RefreshCw
                   size={14}
-                  color={cooldown > 0 ? '#9ca3af' : '#10b981'}
+                  color={cooldown > 0 ? '#9ca3af' : '#1F5C45'}
                   className="mr-1.5"
                 />
                 <Text
                   className={`text-xs font-medium ${
-                    cooldown > 0 ? 'text-gray-400' : 'text-emerald-600 underline'
+                    cooldown > 0 ? 'text-muted' : 'text-brand-700 underline'
                   }`}
                 >
                   {cooldown > 0 ? `Gửi lại mã sau ${cooldown}s` : 'Không nhận được mã? Gửi lại'}
@@ -257,8 +257,8 @@ export default function VerifyPhoneScreen() {
               disabled={isVerifying || otpCode.length !== 6}
               className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
                 isVerifying || otpCode.length !== 6
-                  ? 'bg-emerald-300 shadow-none'
-                  : 'bg-emerald-500 shadow-emerald-200 active:bg-emerald-600'
+                  ? 'bg-brand-200 shadow-none'
+                  : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
               }`}
             >
               {isVerifying ? (
@@ -276,7 +276,7 @@ export default function VerifyPhoneScreen() {
               }}
               className="mt-4 py-2 items-center"
             >
-              <Text className="text-xs text-gray-500">Đổi số điện thoại khác</Text>
+              <Text className="text-xs text-muted">Đổi số điện thoại khác</Text>
             </TouchableOpacity>
           </View>
         )}

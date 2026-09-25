@@ -545,7 +545,7 @@ export default function TripDetailScreen() {
             </View>
 
             <TouchableOpacity
-              onPress={() => router.push('/(tabs)/booking-status')}
+              onPress={() => router.push('/booking-status')}
               activeOpacity={0.8}
               className="bg-emerald-600 py-3.5 px-6 rounded-2xl flex-row items-center shadow-md shadow-emerald-600/20"
             >

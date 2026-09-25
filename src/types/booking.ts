@@ -1,0 +1,31 @@
+import { BookingStatus } from '@/types';
+
+export interface BookingDriver {
+  id: string;
+  name: string;
+  initials: string;
+  rating: number;
+  vehicleLabel: string;
+  vehiclePlate: string;
+}
+
+/** A passenger's booking as shown in "Chuyến đi" (upcoming + history). */
+export interface MyBooking {
+  id: string;
+  tripCode: string;
+  status: BookingStatus;
+  /** ISO datetime of pickup. */
+  departureAt: string;
+  originLabel: string;
+  destinationLabel: string;
+  pickupNote?: string;
+  driver: BookingDriver;
+  seats: number;
+  /** Exact fare fixed at booking time (all seats). */
+  totalPrice: number;
+  conversationId?: string;
+  /** Stars the passenger gave the driver — only for COMPLETED. */
+  myRating?: number;
+  /** Why it ended without completing (CANCELLED / REJECTED / EXPIRED). */
+  endedReason?: string;
+}

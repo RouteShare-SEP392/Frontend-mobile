@@ -25,14 +25,21 @@ interface Props {
   showDetailTags?: boolean;
 
   interactive?: boolean;
+
+  /** Extra room at the bottom when UI covers part of the map (top is not supported on web). */
+  fitPadding?: { top?: number; bottom?: number };
 }
 
 function FitBounds({
   mapRef,
   coords,
+
+  extraBottomPadding = 0,
 }: {
   mapRef: React.RefObject<MapRef | null>;
   coords: [number, number][];
+
+  extraBottomPadding?: number;
 }) {
   const lastBoundsKey = useRef<string>('');
 
@@ -46,7 +53,7 @@ function FitBounds({
     const maxLng = Math.max(...lngs);
     const maxLat = Math.max(...lats);
 
-    const boundsKey = `${minLng.toFixed(5)},${minLat.toFixed(5)},${maxLng.toFixed(5)},${maxLat.toFixed(5)}`;
+    const boundsKey = `${minLng.toFixed(5)},${minLat.toFixed(5)},${maxLng.toFixed(5)},${maxLat.toFixed(5)},${extraBottomPadding}`;
     if (lastBoundsKey.current === boundsKey) return;
     lastBoundsKey.current = boundsKey;
 
@@ -56,12 +63,19 @@ function FitBounds({
           [minLng, minLat],
           [maxLng, maxLat],
         ],
-        { padding: 48, duration: 400, maxZoom: 15 },
+        {
+          // The route info card sits over the bottom of the map when
+          // showDetailTags is on — pad that edge extra so it never covers
+          // the destination marker.
+          padding: { top: 48, right: 48, bottom: 48 + extraBottomPadding, left: 48 },
+          duration: 400,
+          maxZoom: 15,
+        },
       );
     } catch {
       // Map may be unmounting
     }
-  }, [coords, mapRef]);
+  }, [coords, mapRef, extraBottomPadding]);
 
   return null;
 }
@@ -76,12 +90,14 @@ export function RouteMap({
   showDetailTags = false,
 
   interactive = true,
+
+  fitPadding,
 }: Props) {
   const mapRef = useRef<MapRef>(null);
 
   const token = getMapboxAccessToken();
 
-  const { loading, polyline, distanceMeters, durationSeconds } = useComputedRoute(
+  const { loading, polyline, distanceMeters, durationSeconds, isEstimated } = useComputedRoute(
     origin,
 
     destination,
@@ -176,7 +192,7 @@ export function RouteMap({
 
             type="line"
 
-            paint={{ 'line-color': '#059669', 'line-width': 5, 'line-opacity': 0.9 }}
+            paint={{ 'line-color': '#1F5C45', 'line-width': 5, 'line-opacity': 0.9 }}
 
             layout={{ 'line-cap': 'round', 'line-join': 'round' }}
           />
@@ -191,7 +207,7 @@ export function RouteMap({
 
               borderRadius: 8,
 
-              background: '#2563eb',
+              background: '#1F5C45',
 
               border: '2px solid #fff',
 
@@ -209,9 +225,9 @@ export function RouteMap({
 
               borderRadius: 3,
 
-              background: '#f97316',
+              background: '#C8F25A',
 
-              border: '2px solid #fff',
+              border: '2px solid #143D2E',
 
               boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
             }}
@@ -219,12 +235,18 @@ export function RouteMap({
         </Marker>
 
         <VietnamTerritoryMarkers />
-        <FitBounds mapRef={mapRef} coords={fitCoords} />
+        <FitBounds
+          mapRef={mapRef}
+          coords={fitCoords}
+          extraBottomPadding={
+            (fitPadding?.bottom ? fitPadding.bottom - 48 : 0) + (showDetailTags ? 62 : 0)
+          }
+        />
       </Map>
 
       {loading && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator color="#059669" />
+          <ActivityIndicator color="#1F5C45" />
         </View>
       )}
 
@@ -233,8 +255,10 @@ export function RouteMap({
           <Text style={styles.tag}>{origin.label}</Text>
 
           <Text style={styles.tagMuted}>
-            → {destination.label} · {(distanceMeters / 1000).toFixed(1)} km ·{' '}
+            → {destination.label} · {isEstimated ? '≈' : ''}
+            {(distanceMeters / 1000).toFixed(1)} km · {isEstimated ? '≈' : ''}
             {Math.max(1, Math.round(durationSeconds / 60))} phút
+            {isEstimated ? ' (ước tính)' : ''}
           </Text>
         </View>
       )}

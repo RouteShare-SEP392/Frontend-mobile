@@ -1,0 +1,104 @@
+import React, { useCallback } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { BadgeCheck, Car, ChevronRight, Clock, MapPin, Star } from 'lucide-react-native';
+import { TripResult } from '@/mocks/search-trips-mock';
+import { formatKm } from '@/lib/cost-estimate';
+import { formatShortDay, isSameDay } from '@/lib/format-date';
+import { colors } from '@/theme/colors';
+
+interface Props {
+  trip: TripResult;
+  /** The date/time the passenger searched for — a different day is highlighted. */
+  requestedAt: Date;
+  onOpen: (tripId: string) => void;
+}
+
+/** Walking distance to the nearest pickup above which it is flagged as far. */
+const FAR_KM = 2;
+
+export const TripResultCard = React.memo(function TripResultCard({
+  trip,
+  requestedAt,
+  onOpen,
+}: Props) {
+  const handleOpen = useCallback(() => onOpen(trip.id), [onOpen, trip.id]);
+  const { nearestPickup } = trip;
+  const isFar = nearestPickup.distanceKm > FAR_KM;
+  const departure = new Date(trip.departureAt);
+  const dayLabel = formatShortDay(departure);
+  const isOtherDay = !isSameDay(departure, requestedAt);
+
+  return (
+    <TouchableOpacity
+      onPress={handleOpen}
+      activeOpacity={0.85}
+      className="bg-white rounded-2xl p-4 mb-3.5 border border-gray-200"
+      accessibilityRole="button"
+      accessibilityLabel={`Chuyến của ${trip.driver.name}, khởi hành ${trip.departureTime} ${dayLabel}, đón gần bạn nhất tại ${nearestPickup.label}`}
+    >
+      {/* Driver */}
+      <View className="flex-row items-center">
+        <View className="w-12 h-12 rounded-full bg-brand-50 items-center justify-center mr-3">
+          <Text className="text-brand-900 font-bold text-base">{trip.driver.initials}</Text>
+        </View>
+        <View className="flex-1">
+          <View className="flex-row items-center flex-wrap">
+            <Text className="font-bold text-lg text-ink mr-1.5">{trip.driver.name}</Text>
+            {trip.driver.isVerified && (
+              <BadgeCheck size={16} color={colors.info} fill={colors.infoSoft} />
+            )}
+            {trip.isBestMatch && (
+              <View className="bg-accent px-2 py-0.5 rounded-full ml-2">
+                <Text className="text-xs font-bold text-brand-900">Phù hợp nhất</Text>
+              </View>
+            )}
+          </View>
+          <View className="flex-row items-center mt-0.5">
+            <Star size={12} color={colors.star} fill={colors.star} />
+            <Text className="text-xs font-bold text-ink ml-1">{trip.driver.rating}</Text>
+            <Text className="text-xs text-muted ml-0.5">({trip.driver.reviewCount} đánh giá)</Text>
+          </View>
+          <View className="flex-row items-center mt-1">
+            <Car size={13} color={colors.textMuted} />
+            <Text className="text-xs text-muted ml-1.5">
+              {trip.driver.vehicleName} ·{' '}
+              <Text className="text-brand-700 font-semibold">Còn {trip.availableSeats} chỗ</Text>
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Departure + nearest pickup */}
+      <View className="bg-canvas rounded-xl p-3 mt-3 flex-row">
+        <View className="mr-4">
+          <View className="flex-row items-center">
+            <Clock size={12} color={colors.primary} />
+            <Text className="text-xs text-muted font-semibold ml-1">Khởi hành</Text>
+          </View>
+          <Text className="text-sm font-bold text-ink mt-0.5">
+            {trip.departureTime}
+            <Text className={isOtherDay ? 'text-amber-600' : 'text-ink'}> · {dayLabel}</Text>
+          </Text>
+          <Text className="text-xs text-muted">{trip.timeFlexibility}</Text>
+        </View>
+        <View className="flex-1">
+          <View className="flex-row items-center">
+            <MapPin size={12} color={colors.primary} />
+            <Text className="text-xs text-muted font-semibold ml-1">Đón gần bạn nhất</Text>
+          </View>
+          <Text className="text-sm font-bold text-ink mt-0.5" numberOfLines={1}>
+            {nearestPickup.label}
+          </Text>
+          <Text className={`text-xs ${isFar ? 'text-amber-600' : 'text-muted'}`}>
+            {nearestPickup.time} · cách bạn {formatKm(nearestPickup.distanceKm)}
+          </Text>
+        </View>
+      </View>
+
+      <View className="flex-row items-center justify-end mt-3">
+        <Text className="text-sm font-bold text-brand-700 mr-0.5">Xem giá & chi tiết</Text>
+        <ChevronRight size={16} color={colors.primaryDark} />
+      </View>
+    </TouchableOpacity>
+  );
+});

@@ -946,3 +946,90 @@ Ref: system_settings.updated_by > users.id
 1. **Direct Inline Execution**: Execute edits directly in the chat session for instant feedback; do not spawn subagents for normal interactive tasks.
 2. **Lean Testing**: Only run heavy test suites for major workflow completions or core engine refactors; do not spam test suites against remote RDS for simple tweaks.
 3. **Zero-Trust Security**: No unwhitelisted inputs (\`ValidationPipe\`), zero credential leaks in logs or git, 100% Vietnamese UI and error messages.
+
+================================================================================
+100. MOBILE APP NAVIGATION & HOME (Frontend-mobile)
+================================================================================
+
+One account, one navigation tree. Driver capability (is_driver_verified) only
+adds content (e.g. "Đăng chuyến" becomes usable); it never swaps the tab bar
+or switches to a separate "driver mode" UI.
+
+Bottom tabs (4):
+
+    Trang chủ | Chuyến đi | Tin nhắn | Tài khoản
+
+"Đăng chuyến" is NOT a tab; it is reached from the Home service grid.
+
+Home (app/(tabs)/index.tsx) is intentionally light — no map, no address
+input, no network images. Sections, top to bottom:
+
+    1. Header (greeting, avatar)
+    2. Fake search box "Bạn muốn đi đâu?" + saved-place chips (Nhà, Công ty)
+    3. Service grid: Đi chung, Đăng chuyến, Lịch cố định, Ví
+    4. Upcoming trip card (only when one exists)
+    5. Pending actions (e.g. phone verification)
+    6. Recent searches ("Đi gần đây")
+
+Search flow (full-screen stack, no tab bar):
+
+    Home → /search → /trip-search-results → /trip-detail → /booking-status
+
+All of these are root-stack screens (not inside the tab navigator) so back
+navigation walks the flow one screen at a time and no tab bar is shown.
+The results screen shows a read-only search summary; editing goes back to
+/search. Each result carries only the driver's stop nearest to the passenger
+(label, time, distance) — no full stop list and no price.
+Every result shows its full departure (time + day, e.g. "07:30 · T7, 26/09"),
+never time alone; a day different from the searched day is highlighted. If no
+departure is within 60 minutes of the requested time, the list says so
+explicitly ("Không có chuyến lúc 15:15 · T6, 25/09. Đây là các chuyến gần nhất.").
+
+Booked trips: "Chuyến đi" cards and the Home upcoming-trip card open
+/booking/[id] (pickup note, driver, chat, cancel for PENDING/CONFIRMED,
+rating for COMPLETED). Chat header opens the same booking screen.
+
+Fixed schedules ("Lịch cố định") store the route as well as time/days, so
+choosing one fills the whole search form. Home shows them as "Tuyến bạn hay đi".
+
+Origin/destination are edited inline on /search (Grab-style): tapping a field
+turns it into an input and swaps the rest of the form for suggestions (saved
+places, recent places, "Chọn trên bản đồ"). Picking the origin moves focus to
+the destination; picking the destination returns to the full form.
+
+Search form fields: Điểm đón, Điểm đến, Ngày đi · Giờ, switch "Định kỳ"
+(when on: weekdays, default T2–T6, and end date, default 4 weeks), số người
+(max 4). No vehicle-type field (filter on results instead) and no route map
+preview on the form. Recurring search no longer auto-creates a fixed
+schedule; the ⭐ header button saves the route to "Lịch cố định" with an
+auto-generated title.
+
+Two-tier fare display (to keep search cheap):
+
+    1. System estimate — results list only (not on the search form).
+       Passenger's own pickup → drop-off (straight line × 1.3) × system
+       cost rate, shown as a ±15% range. Computed once per search on-device,
+       independent of any driver. Trip cards in the list carry NO price and
+       there is no "cheapest" sort.
+    2. Exact fare — trip detail only.
+       Calculated for that single trip when its detail is opened, using the
+       driver's actual pickup/drop-off stops and segment co-riders. The
+       detail screen also shows the original estimate for comparison.
+
+On trip detail the passenger chooses pickup and drop-off among the driver's
+own stops (trip_stops). Each option shows its per-seat price, looked up from
+the trip's precomputed from-stop → to-stop pricing (trip_pricing); defaults are
+the stops nearest to the passenger's searched origin/destination. Choosing a
+different stop changes the price instantly — no recalculation request.
+
+The app-side rate lives only in src/lib/cost-estimate.ts (mock until it is
+read from the cost-sharing policy config).
+
+================================================================================
+END OF ROUTESHARE MASTER PROJECT CONTEXT
+================================================================================
+
+Driver side: "Chuyến đi" also lists the trips the user published as a driver
+("Chuyến bạn đăng", real data via myPublishedTrips) above passenger bookings.
+Those cards open /published-trip-detail?id=<tripId>, a root-stack screen
+separate from the passenger /trip-detail.

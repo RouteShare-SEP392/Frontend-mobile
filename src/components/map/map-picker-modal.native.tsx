@@ -86,7 +86,7 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
       <View style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.iconBtn}>
-            <X size={22} color="#374151" />
+            <X size={22} color="#1A1F1C" />
           </TouchableOpacity>
           <Text style={styles.title}>{title}</Text>
           <TouchableOpacity
@@ -94,7 +94,7 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
             disabled={!pin || resolving}
             style={[styles.iconBtn, (!pin || resolving) && styles.disabled]}
           >
-            <Check size={22} color="#059669" />
+            <Check size={22} color="#1F5C45" />
           </TouchableOpacity>
         </View>
 
@@ -118,7 +118,7 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
             <Marker
               coordinate={{ latitude: pin.latitude, longitude: pin.longitude }}
               title={pin.label}
-              pinColor="#059669"
+              pinColor="#1F5C45"
             />
           )}
         </MapView>
@@ -126,12 +126,12 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
         <MapZoomControls mapRef={mapRef} />
 
         <TouchableOpacity style={styles.locateBtn} onPress={handleMyLocation}>
-          <LocateFixed size={20} color="#059669" />
+          <LocateFixed size={20} color="#1F5C45" />
         </TouchableOpacity>
 
         <View style={styles.footer}>
           {resolving ? (
-            <ActivityIndicator color="#059669" />
+            <ActivityIndicator color="#1F5C45" />
           ) : (
             <Text style={styles.footerText} numberOfLines={2}>
               {pin?.label ?? 'Chạm vào bản đồ để chọn điểm'}
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   disabled: { opacity: 0.4 },
-  title: { fontSize: 16, fontWeight: '700', color: '#111827', flex: 1, textAlign: 'center' },
+  title: { fontSize: 16, fontWeight: '700', color: '#1A1F1C', flex: 1, textAlign: 'center' },
   map: { flex: 1 },
   locateBtn: {
     position: 'absolute',
@@ -186,5 +186,5 @@ const styles = StyleSheet.create({
     minHeight: 56,
     justifyContent: 'center',
   },
-  footerText: { fontSize: 13, color: '#374151', textAlign: 'center' },
+  footerText: { fontSize: 13, color: '#1A1F1C', textAlign: 'center' },
 });

@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'expo-router';
 import { useMutation } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import { REQUEST_REGISTER_OTP } from '@/graphql/mutations/auth.mutations';
@@ -13,7 +12,6 @@ import {
 } from '@/lib/validation/auth.schemas';
 
 export function useSignUp() {
-  const router = useRouter();
   const { signUp } = useAuth();
   const [requestRegisterOtpMutation] = useMutation<any>(REQUEST_REGISTER_OTP);
 
@@ -89,14 +87,15 @@ export function useSignUp() {
     setErrorMessage(null);
 
     try {
+      // NavigationGuard (app/_layout.tsx) redirects to /(tabs) reactively
+      // once isAuthenticated flips true — an explicit replace() here would
+      // race it and can corrupt the navigator state.
       await signUp({
         fullName: formData.fullName.trim(),
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
         otp: code.trim(),
       });
-
-      router.replace('/(tabs)');
     } catch (err: any) {
       console.error('Verify Register OTP Error:', err);
       const msg =

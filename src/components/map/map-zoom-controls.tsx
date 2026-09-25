@@ -24,14 +24,14 @@ export function MapZoomControls({ mapRef }: Props) {
   return (
     <View style={styles.container} pointerEvents="box-none">
       <TouchableOpacity style={styles.btn} onPress={() => adjustZoom(1)} activeOpacity={0.8}>
-        <Plus size={18} color="#374151" />
+        <Plus size={18} color="#1A1F1C" />
       </TouchableOpacity>
       <TouchableOpacity
         style={[styles.btn, styles.btnBottom]}
         onPress={() => adjustZoom(-1)}
         activeOpacity={0.8}
       >
-        <Minus size={18} color="#374151" />
+        <Minus size={18} color="#1A1F1C" />
       </TouchableOpacity>
     </View>
   );

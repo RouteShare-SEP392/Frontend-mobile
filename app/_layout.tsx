@@ -2,6 +2,7 @@ import '../global.css';
 import React, { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ApolloProvider } from '@apollo/client/react';
 import { apolloClient } from '@/graphql/apollo-client';
@@ -53,18 +54,26 @@ function NavigationGuard() {
       <View className="flex-1 bg-white items-center justify-center">
         <View className="items-center">
           <RouteShareLogo size={80} />
-          <ActivityIndicator size="large" color="#10b981" className="mt-6" />
-          <Text className="text-gray-400 text-xs mt-3 font-medium">Đang tải RouteShare...</Text>
+          <ActivityIndicator size="large" color="#1F5C45" className="mt-6" />
+          <Text className="text-muted text-xs mt-3 font-medium">Đang tải RouteShare...</Text>
         </View>
       </View>
     );
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
       <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+      {/* Search flow opened from Home — full screen, no tab bar. */}
+      <Stack.Screen name="search" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="trip-search-results" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="trip-detail" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="booking-status" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="booking/[id]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="published-trip-detail" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="driver-profile" />
       <Stack.Screen name="vehicles" />
       <Stack.Screen name="add-vehicle" />
@@ -76,13 +85,15 @@ function NavigationGuard() {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <ApolloProvider client={apolloClient}>
-        <AuthProvider>
-          <StatusBar style="auto" />
-          <NavigationGuard />
-        </AuthProvider>
-      </ApolloProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ApolloProvider client={apolloClient}>
+          <AuthProvider>
+            <StatusBar style="auto" />
+            <NavigationGuard />
+          </AuthProvider>
+        </ApolloProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

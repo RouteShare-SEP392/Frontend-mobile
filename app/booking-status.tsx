@@ -26,22 +26,22 @@ export default function BookingStatusScreen() {
       {
         text: 'Hủy yêu cầu',
         style: 'destructive',
-        onPress: () => router.replace('/(tabs)'),
+        onPress: () => router.dismissTo('/(tabs)'),
       },
     ]);
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
       {/* ── Top Bar ── */}
       <View className="px-4 py-2.5 flex-row items-center border-b border-gray-100 bg-white">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center mr-3 active:bg-gray-100"
+          className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-3 active:bg-gray-100"
         >
-          <ChevronLeft size={22} color="#1f2937" />
+          <ChevronLeft size={22} color="#1A1F1C" />
         </TouchableOpacity>
-        <Text className="text-base font-bold text-gray-900">Yêu cầu đặt chỗ</Text>
+        <Text className="text-base font-bold text-ink">Yêu cầu đặt chỗ</Text>
       </View>
 
       <ScrollView className="flex-1 px-4 pt-4 pb-6" showsVerticalScrollIndicator={false}>
@@ -49,13 +49,13 @@ export default function BookingStatusScreen() {
         <View className="bg-white rounded-3xl p-6 items-center border border-gray-100 shadow-sm mb-3">
           {/* Avatar with pending bubble indicator */}
           <View className="relative mb-3">
-            <View className="w-24 h-24 rounded-full bg-emerald-100 items-center justify-center border-4 border-emerald-50">
-              <Text className="text-emerald-800 font-bold text-3xl">QH</Text>
+            <View className="w-24 h-24 rounded-full bg-brand-50 items-center justify-center border-4 border-brand-50">
+              <Text className="text-brand-900 font-bold text-3xl">QH</Text>
             </View>
 
             <View className="absolute -bottom-1 -right-1 bg-white rounded-full p-1 border border-gray-200 shadow-md">
-              <View className="bg-emerald-50 rounded-full px-1.5 py-0.5">
-                <MoreHorizontal size={14} color="#059669" />
+              <View className="bg-brand-50 rounded-full px-1.5 py-0.5">
+                <MoreHorizontal size={14} color="#1F5C45" />
               </View>
             </View>
           </View>
@@ -63,30 +63,30 @@ export default function BookingStatusScreen() {
           {/* Status Badge */}
           <View
             className={`px-3 py-1 rounded-full flex-row items-center ${
-              isApproved ? 'bg-emerald-50' : 'bg-orange-50'
+              isApproved ? 'bg-brand-50' : 'bg-orange-50'
             }`}
           >
             <View
               className={`w-2 h-2 rounded-full mr-1.5 ${
-                isApproved ? 'bg-emerald-600' : 'bg-orange-500'
+                isApproved ? 'bg-brand-700' : 'bg-orange-500'
               }`}
             />
             <Text
-              className={`text-xs font-bold ${isApproved ? 'text-emerald-700' : 'text-orange-700'}`}
+              className={`text-xs font-bold ${isApproved ? 'text-brand-700' : 'text-orange-700'}`}
             >
               {isApproved ? 'Đã phê duyệt' : 'Đã gửi yêu cầu'}
             </Text>
           </View>
 
           {/* Heading with prominent font */}
-          <Text className="text-xl font-bold text-gray-900 text-center mt-3 px-2">
+          <Text className="text-xl font-bold text-ink text-center mt-3 px-2">
             {isApproved
               ? 'Quốc Huy đã đồng ý yêu cầu của bạn!'
               : 'Đang chờ Quốc Huy duyệt yêu cầu của bạn'}
           </Text>
 
           {/* Subtitle */}
-          <Text className="text-xs text-gray-500 text-center mt-2 px-3 leading-5">
+          <Text className="text-xs text-muted text-center mt-2 px-3 leading-5">
             {isApproved
               ? 'Chuyến đi của bạn đã được xác nhận. Vui lòng có mặt đúng giờ tại điểm đón ĐH FPT lúc 07:00.'
               : 'Tài xế thường phản hồi trong vòng 3–5 phút. Bạn sẽ nhận thông báo ngay khi có kết quả.'}
@@ -98,17 +98,17 @@ export default function BookingStatusScreen() {
           <View className="flex-row items-center justify-between px-2">
             {/* Step 1: Gửi yêu cầu */}
             <View className="items-center">
-              <View className="w-8 h-8 rounded-full bg-emerald-600 items-center justify-center shadow-sm">
+              <View className="w-8 h-8 rounded-full bg-brand-700 items-center justify-center shadow-sm">
                 <Check size={16} color="#ffffff" strokeWidth={3} />
               </View>
-              <Text className="text-xs font-bold text-gray-900 mt-2">Gửi yêu cầu</Text>
-              <Text className="text-[10px] text-gray-400 mt-0.5">07:12</Text>
+              <Text className="text-xs font-bold text-ink mt-2">Gửi yêu cầu</Text>
+              <Text className="text-[10px] text-muted mt-0.5">07:12</Text>
             </View>
 
             {/* Line 1 */}
             <View
               className={`flex-1 h-[2px] mx-2 -mt-6 ${
-                isApproved ? 'bg-emerald-500' : 'bg-orange-400'
+                isApproved ? 'bg-brand-700' : 'bg-orange-400'
               }`}
             />
 
@@ -116,7 +116,7 @@ export default function BookingStatusScreen() {
             <View className="items-center">
               <View
                 className={`w-8 h-8 rounded-full items-center justify-center ${
-                  isApproved ? 'bg-emerald-600' : 'bg-white border-2 border-orange-500'
+                  isApproved ? 'bg-brand-700' : 'bg-white border-2 border-orange-500'
                 }`}
               >
                 {isApproved ? (
@@ -126,15 +126,13 @@ export default function BookingStatusScreen() {
                 )}
               </View>
               <Text
-                className={`text-xs font-bold mt-2 ${
-                  isApproved ? 'text-gray-900' : 'text-orange-600'
-                }`}
+                className={`text-xs font-bold mt-2 ${isApproved ? 'text-ink' : 'text-orange-600'}`}
               >
                 Tài xế duyệt
               </Text>
               <Text
                 className={`text-[10px] mt-0.5 ${
-                  isApproved ? 'text-emerald-600 font-semibold' : 'text-orange-500'
+                  isApproved ? 'text-brand-700 font-semibold' : 'text-orange-500'
                 }`}
               >
                 {isApproved ? 'Đã duyệt' : 'Đang chờ...'}
@@ -143,32 +141,30 @@ export default function BookingStatusScreen() {
 
             {/* Line 2 */}
             <View
-              className={`flex-1 h-[2px] mx-2 -mt-6 ${
-                isApproved ? 'bg-emerald-500' : 'bg-gray-200'
-              }`}
+              className={`flex-1 h-[2px] mx-2 -mt-6 ${isApproved ? 'bg-brand-700' : 'bg-gray-200'}`}
             />
 
             {/* Step 3: Xác nhận */}
             <View className="items-center">
               <View
                 className={`w-8 h-8 rounded-full items-center justify-center ${
-                  isApproved ? 'bg-emerald-600' : 'bg-gray-100'
+                  isApproved ? 'bg-brand-700' : 'bg-gray-100'
                 }`}
               >
                 {isApproved ? (
                   <Check size={16} color="#ffffff" strokeWidth={3} />
                 ) : (
-                  <Text className="text-gray-400 font-bold text-xs">3</Text>
+                  <Text className="text-muted font-bold text-xs">3</Text>
                 )}
               </View>
               <Text
                 className={`text-xs mt-2 ${
-                  isApproved ? 'font-bold text-gray-900' : 'font-semibold text-gray-400'
+                  isApproved ? 'font-bold text-ink' : 'font-semibold text-muted'
                 }`}
               >
                 Xác nhận
               </Text>
-              <Text className="text-[10px] text-gray-400 mt-0.5">Khởi hành 07:00</Text>
+              <Text className="text-[10px] text-muted mt-0.5">Khởi hành 07:00</Text>
             </View>
           </View>
         </View>
@@ -176,36 +172,36 @@ export default function BookingStatusScreen() {
         {/* ── Driver Mini Card (Image 4) ── */}
         <View className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm mb-3 flex-row items-center justify-between">
           <View className="flex-row items-center flex-1 mr-2">
-            <View className="w-12 h-12 rounded-full bg-emerald-100 items-center justify-center mr-3">
-              <Text className="text-emerald-800 font-bold text-base">QH</Text>
+            <View className="w-12 h-12 rounded-full bg-brand-50 items-center justify-center mr-3">
+              <Text className="text-brand-900 font-bold text-base">QH</Text>
             </View>
 
             <View className="flex-1">
               <View className="flex-row items-center">
-                <Text className="text-lg font-bold text-gray-900 mr-1.5">Quốc Huy</Text>
-                <ShieldCheck size={15} color="#059669" />
+                <Text className="text-lg font-bold text-ink mr-1.5">Quốc Huy</Text>
+                <ShieldCheck size={15} color="#1F5C45" />
               </View>
-              <Text className="text-xs text-gray-500 mt-0.5">★ 4.8 · Honda City</Text>
+              <Text className="text-xs text-muted mt-0.5">★ 4.8 · Honda City</Text>
             </View>
           </View>
 
-          <TouchableOpacity className="bg-emerald-50 px-3.5 py-2 rounded-xl flex-row items-center border border-emerald-100 active:bg-emerald-100">
-            <MessageSquare size={14} color="#059669" />
-            <Text className="text-xs font-bold text-emerald-800 ml-1.5">Nhắn tin</Text>
+          <TouchableOpacity className="bg-brand-50 px-3.5 py-2 rounded-xl flex-row items-center border border-brand-50 active:bg-brand-50">
+            <MessageSquare size={14} color="#1F5C45" />
+            <Text className="text-xs font-bold text-brand-900 ml-1.5">Nhắn tin</Text>
           </TouchableOpacity>
         </View>
 
         {/* ── Demo Simulation Card (Image 4) ── */}
-        <View className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 flex-row items-center justify-between shadow-sm mb-4">
+        <View className="bg-brand-50/80 border border-brand-200 rounded-2xl p-4 flex-row items-center justify-between shadow-sm mb-4">
           <View className="flex-row items-center flex-1 mr-2">
-            <View className="w-8 h-8 rounded-full bg-emerald-100 items-center justify-center mr-2.5">
-              <Zap size={16} color="#059669" />
+            <View className="w-8 h-8 rounded-full bg-brand-50 items-center justify-center mr-2.5">
+              <Zap size={16} color="#1F5C45" />
             </View>
             <View className="flex-1">
-              <Text className="text-xs font-bold text-emerald-900">
+              <Text className="text-xs font-bold text-brand-900">
                 Demo: Giả lập tài xế phê duyệt ngay
               </Text>
-              <Text className="text-[10px] text-emerald-700 mt-0.5">
+              <Text className="text-[10px] text-brand-700 mt-0.5">
                 Xem phản hồi giao diện khi được duyệt
               </Text>
             </View>
@@ -215,7 +211,7 @@ export default function BookingStatusScreen() {
             onPress={handleSimulateApproval}
             disabled={isApproved}
             className={`px-3 py-2 rounded-xl ${
-              isApproved ? 'bg-gray-300' : 'bg-emerald-600 active:bg-emerald-700'
+              isApproved ? 'bg-gray-300' : 'bg-brand-700 active:bg-brand-900'
             }`}
           >
             <Text className="text-white text-xs font-bold">
@@ -229,14 +225,14 @@ export default function BookingStatusScreen() {
       <View className="bg-white px-4 py-3.5 border-t border-gray-100 flex-row items-center">
         <TouchableOpacity
           onPress={handleCancelBooking}
-          className="flex-1 bg-white border border-gray-200 py-3.5 rounded-2xl items-center justify-center mr-2 active:bg-gray-50"
+          className="flex-1 bg-white border border-gray-200 py-3.5 rounded-2xl items-center justify-center mr-2 active:bg-canvas"
         >
           <Text className="text-red-600 font-bold text-sm">Hủy yêu cầu</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={() => router.replace('/(tabs)')}
-          className="flex-1 bg-emerald-600 py-3.5 rounded-2xl items-center justify-center ml-2 active:bg-emerald-700 shadow-md shadow-emerald-600/20"
+          onPress={() => router.dismissTo('/(tabs)')}
+          className="flex-1 bg-brand-700 py-3.5 rounded-2xl items-center justify-center ml-2 active:bg-brand-900 shadow-md shadow-brand-700/20"
         >
           <Text className="text-white font-bold text-sm">Về trang chủ</Text>
         </TouchableOpacity>

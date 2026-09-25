@@ -12,8 +12,8 @@ export default function SSOCallback() {
 
   return (
     <View className="flex-1 items-center justify-center bg-white">
-      <ActivityIndicator size="large" color="#10b981" />
-      <Text className="text-xs text-gray-400 mt-3 font-medium">Đang hoàn tất đăng nhập...</Text>
+      <ActivityIndicator size="large" color="#1F5C45" />
+      <Text className="text-xs text-muted mt-3 font-medium">Đang hoàn tất đăng nhập...</Text>
     </View>
   );
 }

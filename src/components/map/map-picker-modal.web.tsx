@@ -21,7 +21,7 @@ export function MapPickerModal({ visible, title, onClose }: Props) {
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
             <TouchableOpacity onPress={onClose}>
-              <X size={20} color="#374151" />
+              <X size={20} color="#1A1F1C" />
             </TouchableOpacity>
           </View>
           <Text style={styles.body}>
@@ -58,10 +58,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 12,
   },
-  title: { fontSize: 16, fontWeight: '700', color: '#111827', flex: 1, marginRight: 8 },
-  body: { fontSize: 13, color: '#4b5563', lineHeight: 20, marginBottom: 16 },
+  title: { fontSize: 16, fontWeight: '700', color: '#1A1F1C', flex: 1, marginRight: 8 },
+  body: { fontSize: 13, color: '#5B6660', lineHeight: 20, marginBottom: 16 },
   btn: {
-    backgroundColor: '#059669',
+    backgroundColor: '#1F5C45',
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',

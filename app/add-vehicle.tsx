@@ -168,21 +168,21 @@ export default function AddVehicleScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
       {/* Top App Bar */}
       <View className="flex-row items-center px-4 py-3 bg-white border-b border-gray-100">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center mr-2 active:bg-gray-100"
+          className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-2 active:bg-gray-100"
         >
-          <ChevronLeft size={22} color="#374151" />
+          <ChevronLeft size={22} color="#1A1F1C" />
         </TouchableOpacity>
-        <Text className="text-lg font-bold text-gray-900 flex-1">Thêm phương tiện mới</Text>
+        <Text className="text-lg font-bold text-ink flex-1">Thêm phương tiện mới</Text>
       </View>
 
       {/* Global Upload Progress Indicator */}
       {isUploading && (
-        <View className="bg-emerald-500 px-4 py-2 flex-row items-center justify-center">
+        <View className="bg-brand-700 px-4 py-2 flex-row items-center justify-center">
           <ActivityIndicator size="small" color="#ffffff" />
           <Text className="text-white text-xs font-semibold ml-2">
             {uploadProgress || 'Đang tải ảnh an toàn lên đám mây...'}
@@ -192,9 +192,7 @@ export default function AddVehicleScreen() {
 
       <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
         {/* Section 1: Loại phương tiện */}
-        <Text className="text-xs font-bold uppercase text-gray-400 mb-2 ml-1">
-          Loại phương tiện *
-        </Text>
+        <Text className="text-xs font-bold uppercase text-muted mb-2 ml-1">Loại phương tiện *</Text>
         <View className="flex-row space-x-2.5 mb-5">
           {VEHICLE_TYPES.map((type) => {
             const Icon = type.icon;
@@ -209,13 +207,13 @@ export default function AddVehicleScreen() {
                   )
                 }
                 className={`flex-1 p-3.5 rounded-2xl items-center border mr-2 last:mr-0 ${
-                  isSelected ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-white'
+                  isSelected ? 'border-brand-700 bg-brand-50' : 'border-gray-200 bg-white'
                 }`}
               >
-                <Icon size={24} color={isSelected ? '#059669' : '#6b7280'} />
+                <Icon size={24} color={isSelected ? '#1F5C45' : '#5B6660'} />
                 <Text
                   className={`text-xs font-bold mt-2 text-center ${
-                    isSelected ? 'text-emerald-800' : 'text-gray-700'
+                    isSelected ? 'text-brand-900' : 'text-ink'
                   }`}
                 >
                   {type.label}
@@ -226,28 +224,28 @@ export default function AddVehicleScreen() {
         </View>
 
         {/* Section 2: Thông tin chi tiết */}
-        <Text className="text-xs font-bold uppercase text-gray-400 mb-2 ml-1">
+        <Text className="text-xs font-bold uppercase text-muted mb-2 ml-1">
           Thông tin chi tiết phương tiện
         </Text>
         <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-5">
           {/* Hãng xe & Dòng xe */}
           <View className="flex-row space-x-3 mb-3">
             <View className="flex-1 mr-2">
-              <Text className="text-xs font-bold text-gray-700 mb-1">Hãng xe *</Text>
+              <Text className="text-xs font-bold text-ink mb-1">Hãng xe *</Text>
               <TextInput
                 value={make}
                 onChangeText={setMake}
                 placeholder="VD: Honda, Toyota..."
-                className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900"
+                className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink"
               />
             </View>
             <View className="flex-1">
-              <Text className="text-xs font-bold text-gray-700 mb-1">Dòng xe (Model) *</Text>
+              <Text className="text-xs font-bold text-ink mb-1">Dòng xe (Model) *</Text>
               <TextInput
                 value={model}
                 onChangeText={setModel}
                 placeholder="VD: City, Vios, SH..."
-                className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900"
+                className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink"
               />
             </View>
           </View>
@@ -255,22 +253,22 @@ export default function AddVehicleScreen() {
           {/* Năm sản xuất & Màu xe */}
           <View className="flex-row space-x-3 mb-3">
             <View className="flex-1 mr-2">
-              <Text className="text-xs font-bold text-gray-700 mb-1">Năm sản xuất</Text>
+              <Text className="text-xs font-bold text-ink mb-1">Năm sản xuất</Text>
               <TextInput
                 value={year}
                 onChangeText={setYear}
                 keyboardType="number-pad"
                 placeholder="VD: 2022"
-                className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900"
+                className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink"
               />
             </View>
             <View className="flex-1">
-              <Text className="text-xs font-bold text-gray-700 mb-1">Màu sơn xe *</Text>
+              <Text className="text-xs font-bold text-ink mb-1">Màu sơn xe *</Text>
               <TextInput
                 value={color}
                 onChangeText={setColor}
                 placeholder="VD: Trắng, Đen..."
-                className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900"
+                className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink"
               />
             </View>
           </View>
@@ -278,17 +276,17 @@ export default function AddVehicleScreen() {
           {/* Biển số xe & Số chỗ ngồi */}
           <View className="flex-row space-x-3 mb-3">
             <View className="flex-1 mr-2">
-              <Text className="text-xs font-bold text-gray-700 mb-1">Biển số xe *</Text>
+              <Text className="text-xs font-bold text-ink mb-1">Biển số xe *</Text>
               <TextInput
                 value={plateNumber}
                 onChangeText={setPlateNumber}
                 autoCapitalize="characters"
                 placeholder="VD: 51G-123.45"
-                className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 font-mono"
+                className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink font-mono"
               />
             </View>
             <View className="flex-1">
-              <Text className="text-xs font-bold text-gray-700 mb-1">
+              <Text className="text-xs font-bold text-ink mb-1">
                 Tổng số chỗ ngồi (theo đăng kiểm) *
               </Text>
               <TextInput
@@ -296,13 +294,13 @@ export default function AddVehicleScreen() {
                 onChangeText={setSeatCapacity}
                 keyboardType="number-pad"
                 placeholder="VD: 5"
-                className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900"
+                className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink"
               />
             </View>
           </View>
 
           {/* Ảnh chụp xe (tùy chọn) */}
-          <Text className="text-xs font-bold text-gray-700 mb-1">Ảnh thực tế xe (tùy chọn)</Text>
+          <Text className="text-xs font-bold text-ink mb-1">Ảnh thực tế xe (tùy chọn)</Text>
           {vehiclePhotoUrl ? (
             <View key="vehicle-has-photo" className="relative mb-2">
               <Image
@@ -324,10 +322,10 @@ export default function AddVehicleScreen() {
               key="vehicle-no-photo"
               onPress={handleUploadVehiclePhoto}
               disabled={isUploading}
-              className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-gray-50 items-center justify-center active:bg-gray-100"
+              className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
             >
               <UploadCloud size={20} color="#9ca3af" />
-              <Text className="text-[11px] text-gray-500 mt-1 font-medium">
+              <Text className="text-[11px] text-muted mt-1 font-medium">
                 Tải ảnh chụp xe thực tế
               </Text>
             </TouchableOpacity>
@@ -335,7 +333,7 @@ export default function AddVehicleScreen() {
         </View>
 
         {/* Section 3: Tiện nghi phương tiện */}
-        <Text className="text-xs font-bold uppercase text-gray-400 mb-2 ml-1">
+        <Text className="text-xs font-bold uppercase text-muted mb-2 ml-1">
           Tiện nghi & Quy định trên xe
         </Text>
         <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-5">
@@ -347,14 +345,12 @@ export default function AddVehicleScreen() {
                   key={item}
                   onPress={() => toggleComfort(item)}
                   className={`px-3 py-2 rounded-xl flex-row items-center border ${
-                    active ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-gray-50'
+                    active ? 'border-brand-700 bg-brand-50' : 'border-gray-200 bg-canvas'
                   }`}
                 >
-                  {active && <Check size={13} color="#059669" className="mr-1.5" />}
+                  {active && <Check size={13} color="#1F5C45" className="mr-1.5" />}
                   <Text
-                    className={`text-xs font-semibold ${
-                      active ? 'text-emerald-700' : 'text-gray-700'
-                    }`}
+                    className={`text-xs font-semibold ${active ? 'text-brand-700' : 'text-ink'}`}
                   >
                     {item}
                   </Text>
@@ -365,32 +361,32 @@ export default function AddVehicleScreen() {
         </View>
 
         {/* Section 4: Nộp Cà-vẹt xe (Giấy đăng ký) */}
-        <Text className="text-xs font-bold uppercase text-gray-400 mb-2 ml-1">
+        <Text className="text-xs font-bold uppercase text-muted mb-2 ml-1">
           Giấy đăng ký xe (Cà-vẹt xe)
         </Text>
         <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-10">
           <View className="flex-row items-center mb-1">
-            <FileText size={18} color="#10b981" />
-            <Text className="text-sm font-bold text-gray-900 ml-2">
+            <FileText size={18} color="#1F5C45" />
+            <Text className="text-sm font-bold text-ink ml-2">
               Xác minh quyền sở hữu / lưu hành
             </Text>
           </View>
-          <Text className="text-xs text-gray-400 mb-3">
+          <Text className="text-xs text-muted mb-3">
             Để đăng chuyến đi trên RouteShare, xe cần được kiểm duyệt giấy tờ cà-vẹt hợp lệ.
           </Text>
 
-          <Text className="text-xs font-bold text-gray-700 mb-1">Số giấy đăng ký xe (Cà-vẹt)</Text>
+          <Text className="text-xs font-bold text-ink mb-1">Số giấy đăng ký xe (Cà-vẹt)</Text>
           <TextInput
             value={registrationDocNumber}
             onChangeText={setRegistrationDocNumber}
             placeholder="Nhập số trên giấy đăng ký"
-            className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 mb-4"
+            className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink mb-4"
           />
 
           <View className="flex-row space-x-3 mb-2">
             {/* Front Photo */}
             <View className="flex-1 mr-2">
-              <Text className="text-xs font-semibold text-gray-600 mb-1.5">Mặt trước Cà-vẹt</Text>
+              <Text className="text-xs font-semibold text-muted mb-1.5">Mặt trước Cà-vẹt</Text>
               {regFrontUrl ? (
                 <View key="reg-front-has-photo" className="relative">
                   <Image
@@ -412,17 +408,17 @@ export default function AddVehicleScreen() {
                   key="reg-front-no-photo"
                   onPress={handleUploadRegFront}
                   disabled={isUploading}
-                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-gray-50 items-center justify-center active:bg-gray-100"
+                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
                 >
                   <UploadCloud size={20} color="#9ca3af" />
-                  <Text className="text-[11px] text-gray-500 mt-1 font-medium">Tải mặt trước</Text>
+                  <Text className="text-[11px] text-muted mt-1 font-medium">Tải mặt trước</Text>
                 </TouchableOpacity>
               )}
             </View>
 
             {/* Back Photo */}
             <View className="flex-1">
-              <Text className="text-xs font-semibold text-gray-600 mb-1.5">Mặt sau Cà-vẹt</Text>
+              <Text className="text-xs font-semibold text-muted mb-1.5">Mặt sau Cà-vẹt</Text>
               {regBackUrl ? (
                 <View key="reg-back-has-photo" className="relative">
                   <Image
@@ -444,10 +440,10 @@ export default function AddVehicleScreen() {
                   key="reg-back-no-photo"
                   onPress={handleUploadRegBack}
                   disabled={isUploading}
-                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-gray-50 items-center justify-center active:bg-gray-100"
+                  className="w-full h-24 rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
                 >
                   <UploadCloud size={20} color="#9ca3af" />
-                  <Text className="text-[11px] text-gray-500 mt-1 font-medium">Tải mặt sau</Text>
+                  <Text className="text-[11px] text-muted mt-1 font-medium">Tải mặt sau</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -460,7 +456,7 @@ export default function AddVehicleScreen() {
         <TouchableOpacity
           onPress={handleSubmit}
           disabled={creating || submittingVerification || isUploading}
-          className="bg-emerald-500 py-3.5 rounded-2xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600"
+          className="bg-brand-700 py-3.5 rounded-2xl items-center justify-center shadow-md shadow-brand-200 active:bg-brand-900"
         >
           {creating || submittingVerification ? (
             <ActivityIndicator color="#ffffff" />

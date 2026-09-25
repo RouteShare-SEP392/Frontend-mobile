@@ -2,11 +2,15 @@ import { useMemo } from 'react';
 import { useQuery } from '@apollo/client/react';
 import { COMPUTE_ROUTE } from '@/graphql/queries/routing.queries';
 import { MapLocation } from '@/constants/map-locations';
+import { estimateRoadDistanceMeters } from '@/lib/geo';
 
 export interface RouteCoordinate {
   latitude: number;
   longitude: number;
 }
+
+// A car can't average highway speed through city traffic/lights.
+const ESTIMATED_AVERAGE_SPEED_KMH = 30;
 
 export function useComputedRoute(origin?: MapLocation, destination?: MapLocation) {
   const originLat = origin?.latitude;
@@ -35,9 +39,10 @@ export function useComputedRoute(origin?: MapLocation, destination?: MapLocation
   });
 
   const route = data?.computeRoute;
+  const hasRoute = Boolean(route?.points && route.points.length > 0);
 
   const polyline: RouteCoordinate[] = useMemo(() => {
-    if (route?.points && route.points.length > 0) {
+    if (hasRoute) {
       return route.points;
     }
     if (hasValidCoords) {
@@ -47,14 +52,36 @@ export function useComputedRoute(origin?: MapLocation, destination?: MapLocation
       ];
     }
     return [];
-  }, [route?.points, hasValidCoords, originLat, originLng, destLat, destLng]);
+  }, [hasRoute, route?.points, hasValidCoords, originLat, originLng, destLat, destLng]);
+
+  if (hasRoute) {
+    return {
+      loading,
+      error,
+      polyline,
+      distanceMeters: route.distanceMeters as number,
+      durationSeconds: route.durationSeconds as number,
+      isEstimated: false,
+      origin,
+      destination,
+    };
+  }
+
+  // Backend routing is unavailable (query failed or returned nothing) —
+  // fall back to a straight line, but still give a rough, clearly-labeled
+  // distance/duration estimate instead of silently showing 0.
+  const estimatedDistanceMeters =
+    origin && destination && hasValidCoords ? estimateRoadDistanceMeters(origin, destination) : 0;
+  const estimatedDurationSeconds =
+    (estimatedDistanceMeters / 1000 / ESTIMATED_AVERAGE_SPEED_KMH) * 3600;
 
   return {
     loading,
     error,
     polyline,
-    distanceMeters: route?.distanceMeters ?? 0,
-    durationSeconds: route?.durationSeconds ?? 0,
+    distanceMeters: estimatedDistanceMeters,
+    durationSeconds: estimatedDurationSeconds,
+    isEstimated: true,
     origin,
     destination,
   };
