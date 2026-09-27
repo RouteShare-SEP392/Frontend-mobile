@@ -61,16 +61,36 @@ export function generateRouteMapHtml({
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     * { box-sizing: border-box; }
-    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #f3f4f6; overflow: hidden; }
-    .origin-marker {
-      width: 16px; height: 16px; border-radius: 50%;
-      background: #1F5C45; border: 3px solid #ffffff;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f3f4f6; }
+    #map { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; }
+    .grab-marker-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 60px;
+      height: 52px;
+      pointer-events: none;
     }
-    .dest-marker {
-      width: 18px; height: 18px; border-radius: 50%;
-      background: #111827; border: 3px solid #ffffff;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+    .grab-pin-badge {
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+    }
+    .origin-badge {
+      background: #059669;
+    }
+    .dest-badge {
+      background: #EA580C;
+    }
+    .grab-pin-svg {
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
     }
     .island-badge {
       background: rgba(255,255,255,0.92);
@@ -122,44 +142,84 @@ export function generateRouteMapHtml({
       });
 
       // Add polyline
+      var poly = null;
       if (points.length > 1) {
-        const poly = L.polyline(points, {
+        poly = L.polyline(points, {
           color: '#1F5C45',
           weight: 5,
           opacity: 0.95,
           lineCap: 'round',
           lineJoin: 'round'
         }).addTo(map);
-
-        map.fitBounds(poly.getBounds(), {
-          paddingTopLeft: [24, ${padTop}],
-          paddingBottomRight: [24, ${padBottom}],
-          maxZoom: 16
-        });
-      } else if (origin) {
-        map.setView(origin, 14);
-      } else {
-        map.setView([10.823, 106.63], 12);
       }
 
-      // Add origin marker
+      // Add origin marker (Điểm đón)
       if (origin) {
-        const originIcon = L.divIcon({
+        var originHtml = '<div class="grab-marker-wrap">' +
+          '<div class="grab-pin-badge origin-badge">Điểm đón</div>' +
+          '<svg class="grab-pin-svg" width="24" height="32" viewBox="0 0 24 32" fill="none">' +
+          '<path d="M12 0C5.373 0 0 5.373 0 12C0 21 12 32 12 32C12 32 24 21 24 12C24 5.373 18.627 0 12 0Z" fill="#059669"/>' +
+          '<circle cx="12" cy="11" r="5" fill="#ffffff"/>' +
+          '<circle cx="12" cy="11" r="2.5" fill="#059669"/>' +
+          '</svg>' +
+          '</div>';
+        var originIcon = L.divIcon({
           className: '',
-          html: '<div class="origin-marker"></div>',
-          iconAnchor: [8, 8]
+          html: originHtml,
+          iconSize: [60, 52],
+          iconAnchor: [30, 52]
         });
         L.marker(origin, { icon: originIcon }).addTo(map);
       }
 
-      // Add dest marker
+      // Add dest marker (Điểm trả)
       if (dest) {
-        const destIcon = L.divIcon({
+        var destHtml = '<div class="grab-marker-wrap">' +
+          '<div class="grab-pin-badge dest-badge">Điểm trả</div>' +
+          '<svg class="grab-pin-svg" width="24" height="32" viewBox="0 0 24 32" fill="none">' +
+          '<path d="M12 0C5.373 0 0 5.373 0 12C0 21 12 32 12 32C12 32 24 21 24 12C24 5.373 18.627 0 12 0Z" fill="#EA580C"/>' +
+          '<rect x="8" y="7" width="8" height="8" rx="1.5" fill="#ffffff"/>' +
+          '<rect x="10" y="9" width="4" height="4" rx="0.5" fill="#EA580C"/>' +
+          '</svg>' +
+          '</div>';
+        var destIcon = L.divIcon({
           className: '',
-          html: '<div class="dest-marker"></div>',
-          iconAnchor: [9, 9]
+          html: destHtml,
+          iconSize: [60, 52],
+          iconAnchor: [30, 52]
         });
         L.marker(dest, { icon: destIcon }).addTo(map);
+      }
+
+      function updateBounds() {
+        if (!map) return;
+        map.invalidateSize();
+        if (poly) {
+          try {
+            map.fitBounds(poly.getBounds(), {
+              padding: [24, 24],
+              maxZoom: 15,
+              animate: false
+            });
+          } catch(e) {}
+        } else if (origin) {
+          map.setView(origin, 14);
+        } else {
+          map.setView([10.823, 106.63], 12);
+        }
+      }
+
+      updateBounds();
+      window.addEventListener('resize', updateBounds);
+      window.addEventListener('load', updateBounds);
+      setTimeout(updateBounds, 100);
+      setTimeout(updateBounds, 300);
+      setTimeout(updateBounds, 700);
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(function() {
+          updateBounds();
+        }).observe(document.getElementById('map'));
       }
 
       window.zoomIn = function() { map.zoomIn(); };
@@ -192,7 +252,8 @@ export function generatePickerMapHtml({ initialLocation, token }: PickerMapHtmlO
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     * { box-sizing: border-box; }
-    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #f3f4f6; overflow: hidden; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f3f4f6; }
+    #map { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; }
     .pin-marker {
       width: 28px; height: 28px;
       display: flex; align-items: center; justify-content: center;
@@ -221,6 +282,21 @@ export function generatePickerMapHtml({ initialLocation, token }: PickerMapHtmlO
         zoomControl: false,
         attributionControl: false
       }).setView([${initialLocation.latitude}, ${initialLocation.longitude}], 15);
+
+      function updatePickerSize() {
+        if (map) {
+          map.invalidateSize();
+        }
+      }
+      window.addEventListener('resize', updatePickerSize);
+      window.addEventListener('load', updatePickerSize);
+      setTimeout(updatePickerSize, 100);
+      setTimeout(updatePickerSize, 300);
+      setTimeout(updatePickerSize, 600);
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(updatePickerSize).observe(document.getElementById('map'));
+      }
 
       L.tileLayer('${tileUrl}', {
         maxZoom: 19,
