@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 
-import { View, Text, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator, StyleProp, ViewStyle } from 'react-native';
 
 import Map, { Layer, Marker, Source, type MapRef } from 'react-map-gl/mapbox';
 
@@ -17,17 +17,14 @@ import { VietnamTerritoryMarkers } from '@/components/map/vietnam-territory-mark
 
 interface Props {
   height?: number;
-
+  style?: StyleProp<ViewStyle>;
   origin?: MapLocation;
-
   destination?: MapLocation;
-
   showDetailTags?: boolean;
-
   interactive?: boolean;
-
   /** Extra room at the bottom when UI covers part of the map (top is not supported on web). */
   fitPadding?: { top?: number; bottom?: number };
+  allowFullscreen?: boolean;
 }
 
 function FitBounds({
@@ -81,17 +78,14 @@ function FitBounds({
 }
 
 export function RouteMap({
-  height = 260,
-
+  height,
+  style,
   origin = DEFAULT_ROUTE.origin,
-
   destination = DEFAULT_ROUTE.destination,
-
   showDetailTags = false,
-
   interactive = true,
-
   fitPadding,
+  allowFullscreen = true,
 }: Props) {
   const mapRef = useRef<MapRef>(null);
 
@@ -158,7 +152,14 @@ export function RouteMap({
   }
 
   return (
-    <View style={[styles.container, styles.webContainer, { height }]}>
+    <View
+      style={[
+        styles.container,
+        styles.webContainer,
+        height !== undefined ? { height } : { flex: 1 },
+        style,
+      ]}
+    >
       <Map
         ref={mapRef}
 
@@ -198,40 +199,62 @@ export function RouteMap({
           />
         </Source>
 
-        <Marker longitude={origin.longitude} latitude={origin.latitude} anchor="center">
-          <div
-            style={{
-              width: 16,
-
-              height: 16,
-
-              borderRadius: 8,
-
-              background: '#1F5C45',
-
-              border: '2px solid #fff',
-
-              boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
-            }}
-          />
+        <Marker longitude={origin.longitude} latitude={origin.latitude} anchor="bottom">
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div
+              style={{
+                background: '#059669',
+                color: '#fff',
+                fontSize: 9,
+                fontWeight: 700,
+                padding: '2px 6px',
+                borderRadius: 8,
+                marginBottom: 2,
+                boxShadow: '0 2px 4px rgba(0,0,0,0.25)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Điểm đón
+            </div>
+            <svg width="24" height="32" viewBox="0 0 24 32" fill="none">
+              <path
+                d="M12 0C5.373 0 0 5.373 0 12C0 21 12 32 12 32C12 32 24 21 24 12C24 5.373 18.627 0 12 0Z"
+                fill="#059669"
+                style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))' }}
+              />
+              <circle cx="12" cy="11" r="5" fill="#ffffff" />
+              <circle cx="12" cy="11" r="2.5" fill="#059669" />
+            </svg>
+          </div>
         </Marker>
 
-        <Marker longitude={destination.longitude} latitude={destination.latitude} anchor="center">
-          <div
-            style={{
-              width: 16,
-
-              height: 16,
-
-              borderRadius: 3,
-
-              background: '#C8F25A',
-
-              border: '2px solid #143D2E',
-
-              boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
-            }}
-          />
+        <Marker longitude={destination.longitude} latitude={destination.latitude} anchor="bottom">
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div
+              style={{
+                background: '#EA580C',
+                color: '#fff',
+                fontSize: 9,
+                fontWeight: 700,
+                padding: '2px 6px',
+                borderRadius: 8,
+                marginBottom: 2,
+                boxShadow: '0 2px 4px rgba(0,0,0,0.25)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Điểm trả
+            </div>
+            <svg width="24" height="32" viewBox="0 0 24 32" fill="none">
+              <path
+                d="M12 0C5.373 0 0 5.373 0 12C0 21 12 32 12 32C12 32 24 21 24 12C24 5.373 18.627 0 12 0Z"
+                fill="#EA580C"
+                style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))' }}
+              />
+              <rect x="8" y="7" width="8" height="8" rx="1.5" fill="#ffffff" />
+              <rect x="10" y="9" width="4" height="4" rx="0.5" fill="#EA580C" />
+            </svg>
+          </div>
         </Marker>
 
         <VietnamTerritoryMarkers />

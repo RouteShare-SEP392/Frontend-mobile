@@ -1,12 +1,22 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import * as Google from 'expo-auth-session/providers/google';
+import { makeRedirectUri } from 'expo-auth-session';
 import { useAuth } from '@/context/auth.context';
 
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
 
 const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID;
 const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+
+// Cấu hình redirectUri hỗ trợ cả proxy (Expo Go) và web/native scheme
+const GOOGLE_REDIRECT_URI =
+  process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI ||
+  makeRedirectUri({
+    scheme: 'routeshare',
+    native: 'com.routeshare.app:/oauthredirect',
+    ...({ useProxy: true } as any),
+  });
 
 export function useGoogleOAuth() {
   const router = useRouter();
@@ -20,11 +30,16 @@ export function useGoogleOAuth() {
       webClientId: GOOGLE_WEB_CLIENT_ID,
       androidClientId: GOOGLE_ANDROID_CLIENT_ID,
       iosClientId: GOOGLE_IOS_CLIENT_ID,
+      redirectUri: GOOGLE_REDIRECT_URI,
     }),
     [],
   );
 
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest(googleAuthConfig);
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest(googleAuthConfig, {
+    scheme: 'routeshare',
+    native: 'com.routeshare.app:/oauthredirect',
+    ...({ useProxy: true } as any),
+  });
 
   useEffect(() => {
     if (request?.redirectUri && __DEV__) {
@@ -92,7 +107,9 @@ export function useGoogleOAuth() {
     }
 
     try {
-      const res = await promptAsync();
+      const res = await promptAsync({
+        ...({ useProxy: true } as any),
+      });
       if (res.type === 'cancel' || res.type === 'dismiss') {
         return { ok: false };
       }

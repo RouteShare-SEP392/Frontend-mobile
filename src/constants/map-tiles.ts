@@ -7,15 +7,14 @@ export function getMapboxAccessToken(): string {
 export function getMapboxTileUrlTemplate(): string {
   const token = getMapboxAccessToken();
 
-  return `https://api.mapbox.com/styles/v1/${MAPBOX_STYLE_ID}/tiles/512/{z}/{x}/{y}@2x?access_token=${token}`;
+  return `https://api.mapbox.com/styles/v1/${MAPBOX_STYLE_ID}/tiles/256/{z}/{x}/{y}@2x?access_token=${token}`;
 }
 
 export const MAPBOX_STYLE_URL = `mapbox://styles/${MAPBOX_STYLE_ID}`;
 
 export const MAP_TILE = {
   maximumZ: 22,
-  maximumNativeZ: 22,
-  tileSize: 512,
+  tileSize: 256,
   flipY: false,
 } as const;
 

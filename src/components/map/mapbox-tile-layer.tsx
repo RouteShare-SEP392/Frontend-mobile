@@ -8,10 +8,9 @@ export function MapboxTileLayer() {
     <UrlTile
       urlTemplate={getMapboxTileUrlTemplate()}
       maximumZ={MAP_TILE.maximumZ}
-      maximumNativeZ={MAP_TILE.maximumNativeZ}
       tileSize={MAP_TILE.tileSize}
       flipY={MAP_TILE.flipY}
-      zIndex={-1}
+      zIndex={1}
       shouldReplaceMapContent
     />
   );

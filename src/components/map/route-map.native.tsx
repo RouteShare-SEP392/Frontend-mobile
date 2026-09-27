@@ -1,22 +1,38 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  ActivityIndicator,
+  StyleSheet,
+  Platform,
+  Modal,
+  TouchableOpacity,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Maximize2, ChevronLeft } from 'lucide-react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
+import { WebView } from 'react-native-webview';
 import { useComputedRoute } from '@/hooks/use-computed-route';
 import { DEFAULT_ROUTE, HCMC_REGION, MapLocation } from '@/constants/map-locations';
-import { MAP_VIEW_BASE_PROPS } from '@/constants/map-tiles';
+import { getMapboxAccessToken, MAP_VIEW_BASE_PROPS } from '@/constants/map-tiles';
 import { routeMapStyles as styles } from '@/components/map/route-map.styles';
 import { MapZoomControls } from '@/components/map/map-zoom-controls';
 import { MapboxTileLayer } from '@/components/map/mapbox-tile-layer';
 import { VietnamTerritoryMarkers } from '@/components/map/vietnam-territory-markers';
+import { generateRouteMapHtml } from '@/components/map/leaflet-html';
 
 interface Props {
   height?: number;
+  style?: StyleProp<ViewStyle>;
   origin?: MapLocation;
   destination?: MapLocation;
   showDetailTags?: boolean;
   interactive?: boolean;
   /** Extra room at the top/bottom when UI (overlays, bottom sheets) covers part of the map. */
   fitPadding?: { top?: number; bottom?: number };
+  allowFullscreen?: boolean;
 }
 
 /**
@@ -64,14 +80,21 @@ function regionFromPoints(points: { latitude: number; longitude: number }[]) {
 }
 
 export function RouteMap({
-  height = 260,
+  height,
+  style,
   origin = DEFAULT_ROUTE.origin,
   destination = DEFAULT_ROUTE.destination,
   showDetailTags = false,
   interactive = true,
   fitPadding,
+  allowFullscreen = true,
 }: Props) {
   const mapRef = useRef<MapView>(null);
+  const webViewRef = useRef<WebView>(null);
+  const fullscreenMapRef = useRef<MapView>(null);
+  const fullscreenWebViewRef = useRef<WebView>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const token = getMapboxAccessToken();
   const { loading, polyline, distanceMeters, durationSeconds, isEstimated } = useComputedRoute(
     origin,
     destination,
@@ -88,19 +111,47 @@ export function RouteMap({
 
   const padTop = fitPadding?.top;
   const padBottom = fitPadding?.bottom;
+  const effectiveHeight = height ?? 260;
   const bandRegion = useMemo(
     () =>
       padTop !== undefined || padBottom !== undefined
-        ? regionForVisibleBand(fitPoints, height, padTop ?? 48, padBottom ?? 48)
+        ? regionForVisibleBand(fitPoints, effectiveHeight, padTop ?? 48, padBottom ?? 48)
         : null,
-    [fitPoints, height, padTop, padBottom],
+    [fitPoints, effectiveHeight, padTop, padBottom],
   );
   const initialRegion = useMemo(
     () => bandRegion ?? regionFromPoints(fitPoints),
     [bandRegion, fitPoints],
   );
 
+  const routeHtml = useMemo(() => {
+    if (Platform.OS !== 'android') return '';
+    return generateRouteMapHtml({
+      origin,
+      destination,
+      polyline,
+      token,
+      interactive,
+      padTop: padTop ?? 48,
+      padBottom: padBottom ?? (showDetailTags ? 110 : 48),
+    });
+  }, [origin, destination, polyline, token, interactive, padTop, padBottom, showDetailTags]);
+
+  const fullscreenRouteHtml = useMemo(() => {
+    if (Platform.OS !== 'android') return '';
+    return generateRouteMapHtml({
+      origin,
+      destination,
+      polyline,
+      token,
+      interactive: true,
+      padTop: 32,
+      padBottom: 32,
+    });
+  }, [origin, destination, polyline, token]);
+
   useEffect(() => {
+    if (Platform.OS === 'android') return;
     if (!mapRef.current || fitPoints.length < 2) return;
     if (bandRegion) {
       mapRef.current.animateToRegion(bandRegion, 300);
@@ -129,46 +180,92 @@ export function RouteMap({
   ]);
 
   return (
-    <View style={[styles.container, { height }]}>
-      <MapView
-        ref={mapRef}
-        style={StyleSheet.absoluteFill as object}
-        initialRegion={initialRegion}
-        {...MAP_VIEW_BASE_PROPS}
-        showsUserLocation
-        showsCompass={interactive}
-        zoomEnabled={interactive}
-        scrollEnabled={interactive}
-        rotateEnabled={interactive}
-        pitchEnabled={false}
-        toolbarEnabled={false}
-      >
-        <MapboxTileLayer />
-        <VietnamTerritoryMarkers />
-        <Polyline
-          coordinates={polyline}
-          strokeColor="#1F5C45"
-          strokeWidth={5}
-          lineCap="round"
-          lineJoin="round"
+    <View style={[styles.container, height !== undefined ? { height } : { flex: 1 }, style]}>
+      {Platform.OS === 'android' ? (
+        <WebView
+          ref={webViewRef}
+          style={StyleSheet.absoluteFill as object}
+          originWhitelist={['*']}
+          source={{ html: routeHtml }}
+          scrollEnabled={false}
+          javaScriptEnabled
+          domStorageEnabled
+          overScrollMode="never"
         />
-        <Marker
-          coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
-          title={origin.label}
-          anchor={{ x: 0.5, y: 0.5 }}
+      ) : (
+        <MapView
+          ref={mapRef}
+          style={StyleSheet.absoluteFill as object}
+          initialRegion={initialRegion}
+          {...MAP_VIEW_BASE_PROPS}
+          showsUserLocation
+          showsCompass={interactive}
+          zoomEnabled={interactive}
+          scrollEnabled={interactive}
+          rotateEnabled={interactive}
+          pitchEnabled={false}
+          toolbarEnabled={false}
         >
-          <View style={styles.originMarker} />
-        </Marker>
-        <Marker
-          coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
-          title={destination.label}
-          anchor={{ x: 0.5, y: 0.5 }}
-        >
-          <View style={styles.destinationMarker} />
-        </Marker>
-      </MapView>
+          <MapboxTileLayer />
+          <VietnamTerritoryMarkers />
+          <Polyline
+            coordinates={polyline}
+            strokeColor="#1F5C45"
+            strokeWidth={5}
+            lineCap="round"
+            lineJoin="round"
+            zIndex={5}
+          />
+          <Marker
+            coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
+            title={origin.label}
+            anchor={{ x: 0.5, y: 1.0 }}
+            zIndex={10}
+          >
+            <View style={styles.originMarker}>
+              <View style={styles.markerBadgeOrigin}>
+                <Text style={styles.markerBadgeText}>Điểm đón</Text>
+              </View>
+              <View style={styles.originPin}>
+                <View style={styles.originPinInner} />
+              </View>
+              <View style={styles.pinTipOrigin} />
+            </View>
+          </Marker>
+          <Marker
+            coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
+            title={destination.label}
+            anchor={{ x: 0.5, y: 1.0 }}
+            zIndex={10}
+          >
+            <View style={styles.destinationMarker}>
+              <View style={styles.markerBadgeDest}>
+                <Text style={styles.markerBadgeText}>Điểm trả</Text>
+              </View>
+              <View style={styles.destPin}>
+                <View style={styles.destPinInner} />
+              </View>
+              <View style={styles.pinTipDest} />
+            </View>
+          </Marker>
+        </MapView>
+      )}
 
-      {interactive && <MapZoomControls mapRef={mapRef} />}
+      {interactive && (
+        <MapZoomControls
+          mapRef={mapRef}
+          onZoomIn={() => {
+            if (Platform.OS === 'android') {
+              webViewRef.current?.injectJavaScript('window.zoomIn && window.zoomIn(); true;');
+            }
+          }}
+          onZoomOut={() => {
+            if (Platform.OS === 'android') {
+              webViewRef.current?.injectJavaScript('window.zoomOut && window.zoomOut(); true;');
+            }
+          }}
+        />
+      )}
 
       {loading && (
         <View style={styles.loadingOverlay}>
@@ -188,7 +285,141 @@ export function RouteMap({
         </View>
       )}
 
+      {allowFullscreen && interactive && (
+        <TouchableOpacity
+          style={styles.expandBtn}
+          onPress={() => setIsFullscreen(true)}
+          activeOpacity={0.8}
+          accessibilityLabel="Xem toàn màn hình"
+        >
+          <Maximize2 size={16} color="#1F5C45" />
+        </TouchableOpacity>
+      )}
+
       <Text style={styles.attribution}>© Mapbox · Route: Mapbox</Text>
+
+      {allowFullscreen && (
+        <Modal
+          visible={isFullscreen}
+          animationType="slide"
+          onRequestClose={() => setIsFullscreen(false)}
+        >
+          <SafeAreaView style={styles.fullscreenModal} edges={['top', 'bottom']}>
+            <View style={styles.fullscreenHeader}>
+              <TouchableOpacity
+                style={styles.fullscreenBackBtn}
+                onPress={() => setIsFullscreen(false)}
+                activeOpacity={0.8}
+              >
+                <ChevronLeft size={24} color="#1A1F1C" />
+              </TouchableOpacity>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.fullscreenTitle} numberOfLines={1}>
+                  {origin.label || 'Điểm đón'} → {destination.label || 'Điểm đến'}
+                </Text>
+                <Text style={styles.fullscreenSubtitle}>
+                  {isEstimated ? '≈' : ''}
+                  {(distanceMeters / 1000).toFixed(1)} km · {isEstimated ? '≈' : ''}
+                  {Math.max(1, Math.round(durationSeconds / 60))} phút
+                </Text>
+              </View>
+            </View>
+
+            <View style={{ flex: 1, position: 'relative' }}>
+              {Platform.OS === 'android' ? (
+                <WebView
+                  ref={fullscreenWebViewRef}
+                  style={StyleSheet.absoluteFill as object}
+                  originWhitelist={['*']}
+                  source={{ html: fullscreenRouteHtml }}
+                  scrollEnabled={false}
+                  javaScriptEnabled
+                  domStorageEnabled
+                  overScrollMode="never"
+                />
+              ) : (
+                <MapView
+                  ref={fullscreenMapRef}
+                  style={StyleSheet.absoluteFill as object}
+                  initialRegion={initialRegion}
+                  {...MAP_VIEW_BASE_PROPS}
+                  showsUserLocation
+                  showsCompass
+                  zoomEnabled
+                  scrollEnabled
+                  rotateEnabled
+                  pitchEnabled={false}
+                  toolbarEnabled={false}
+                >
+                  <MapboxTileLayer />
+                  <VietnamTerritoryMarkers />
+                  <Polyline
+                    coordinates={polyline}
+                    strokeColor="#1F5C45"
+                    strokeWidth={5}
+                    lineCap="round"
+                    lineJoin="round"
+                    zIndex={5}
+                  />
+                  <Marker
+                    coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
+                    title={origin.label}
+                    anchor={{ x: 0.5, y: 1.0 }}
+                    zIndex={10}
+                  >
+                    <View style={styles.originMarker}>
+                      <View style={styles.markerBadgeOrigin}>
+                        <Text style={styles.markerBadgeText}>Điểm đón</Text>
+                      </View>
+                      <View style={styles.originPin}>
+                        <View style={styles.originPinInner} />
+                      </View>
+                      <View style={styles.pinTipOrigin} />
+                    </View>
+                  </Marker>
+                  <Marker
+                    coordinate={{
+                      latitude: destination.latitude,
+                      longitude: destination.longitude,
+                    }}
+                    title={destination.label}
+                    anchor={{ x: 0.5, y: 1.0 }}
+                    zIndex={10}
+                  >
+                    <View style={styles.destinationMarker}>
+                      <View style={styles.markerBadgeDest}>
+                        <Text style={styles.markerBadgeText}>Điểm trả</Text>
+                      </View>
+                      <View style={styles.destPin}>
+                        <View style={styles.destPinInner} />
+                      </View>
+                      <View style={styles.pinTipDest} />
+                    </View>
+                  </Marker>
+                </MapView>
+              )}
+
+              <MapZoomControls
+                mapRef={fullscreenMapRef}
+                onZoomIn={() => {
+                  if (Platform.OS === 'android') {
+                    fullscreenWebViewRef.current?.injectJavaScript(
+                      'window.zoomIn && window.zoomIn(); true;',
+                    );
+                  }
+                }}
+                onZoomOut={() => {
+                  if (Platform.OS === 'android') {
+                    fullscreenWebViewRef.current?.injectJavaScript(
+                      'window.zoomOut && window.zoomOut(); true;',
+                    );
+                  }
+                }}
+              />
+            </View>
+          </SafeAreaView>
+        </Modal>
+      )}
     </View>
   );
 }

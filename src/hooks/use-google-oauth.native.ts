@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import * as Google from 'expo-auth-session/providers/google';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { makeRedirectUri } from 'expo-auth-session';
 import { useAuth } from '@/context/auth.context';
 
 const GOOGLE_WEB_CLIENT_ID =
@@ -8,6 +10,19 @@ const GOOGLE_WEB_CLIENT_ID =
 
 const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID;
 const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+
+const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
+// Cấu hình redirectUri: Trong Expo Go ưu tiên proxy HTTPS auth.expo.io, trên standalone dùng scheme native
+const GOOGLE_REDIRECT_URI =
+  process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI ||
+  (isExpoGo
+    ? 'https://auth.expo.io/@anonymous/routeshare-mobile'
+    : makeRedirectUri({
+        scheme: 'routeshare',
+        native: 'com.routeshare.app:/oauthredirect',
+        ...({ useProxy: true } as any),
+      }));
 
 export function useGoogleOAuth() {
   const { loginWithGoogle } = useAuth();
@@ -20,11 +35,16 @@ export function useGoogleOAuth() {
       webClientId: GOOGLE_WEB_CLIENT_ID,
       androidClientId: GOOGLE_ANDROID_CLIENT_ID,
       iosClientId: GOOGLE_IOS_CLIENT_ID,
+      redirectUri: GOOGLE_REDIRECT_URI,
     }),
     [],
   );
 
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest(googleAuthConfig);
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest(googleAuthConfig, {
+    scheme: 'routeshare',
+    native: 'com.routeshare.app:/oauthredirect',
+    ...({ useProxy: true } as any),
+  });
 
   useEffect(() => {
     if (request?.redirectUri && __DEV__) {
@@ -97,7 +117,9 @@ export function useGoogleOAuth() {
     }
 
     try {
-      const res = await promptAsync();
+      const res = await promptAsync({
+        ...({ useProxy: true } as any),
+      });
       if (res.type === 'cancel' || res.type === 'dismiss') {
         return { ok: false };
       }

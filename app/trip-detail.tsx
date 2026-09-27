@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState, useMemo, useRef } from 'react';
+import { View, Text, TouchableOpacity, TextInput, Dimensions, StyleSheet } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import {
   ChevronLeft,
   Star,
   Phone,
   Car,
   ShieldCheck,
-  Compass,
   Minus,
   Plus,
   MessageSquare,
@@ -21,12 +21,20 @@ import { formatFareRange, formatKm, formatVnd } from '@/lib/cost-estimate';
 import { StopSelectorCard } from '@/components/trip-detail/stop-selector-card';
 import { colors } from '@/theme/colors';
 
+const SCREEN_HEIGHT = Dimensions.get('window').height;
+const SHEET_DEFAULT_RATIO = 0.52;
+
 export default function TripDetailScreen() {
   const router = useRouter();
   const { tripId } = useLocalSearchParams<{ tripId?: string }>();
+  const insets = useSafeAreaInsets();
   const seatsNeeded = useTripSearchStore((state) => state.seatsNeeded);
   const [requestedSeats, setSeats] = useState(seatsNeeded);
   const [message, setMessage] = useState('');
+
+  const sheetRef = useRef<BottomSheet>(null);
+  const snapPoints = useMemo(() => ['16%', '52%', '90%'], []);
+  const [sheetIndex, setSheetIndex] = useState(1);
 
   // The exact per-driver fare is calculated here only — the results list
   // shows a single system estimate. Price follows the chosen pickup/drop-off.
@@ -35,6 +43,14 @@ export default function TripDetailScreen() {
   // The search allows up to 4 seats; this trip may have fewer free.
   const seats = Math.min(requestedSeats, maxSeats);
   const totalLabel = formatVnd(fare.pricePerSeat * seats);
+
+  const fitPadding = useMemo(
+    () => ({
+      top: insets.top + 80,
+      bottom: SCREEN_HEIGHT * SHEET_DEFAULT_RATIO + 24,
+    }),
+    [insets.top],
+  );
 
   const handleIncrement = () => {
     if (seats < maxSeats) setSeats(seats + 1);
@@ -49,57 +65,117 @@ export default function TripDetailScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
-      {/* ── Header ── */}
-      <View className="px-4 py-2.5 flex-row items-center justify-between border-b border-gray-100 bg-white">
-        <View className="flex-row items-center flex-1 mr-2">
-          <TouchableOpacity
-            onPress={() => router.back()}
-            className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-3 active:bg-gray-100"
-          >
-            <ChevronLeft size={22} color={colors.textStrong} />
-          </TouchableOpacity>
+    <View className="flex-1 bg-gray-100">
+      {/* ── Background Route Map ── */}
+      <RouteMap
+        height={SCREEN_HEIGHT}
+        origin={fare.pickup}
+        destination={fare.dropoff}
+        showDetailTags={false}
+        interactive
+        fitPadding={fitPadding}
+        allowFullscreen={false}
+      />
 
-          <View>
-            <Text className="text-base font-bold text-ink">Chi tiết chuyến đi</Text>
-            <Text className="text-xs text-muted">
-              {trip.tripCode} · Khởi hành {fare.departureLabel}
-            </Text>
+      {/* ── Floating Header Overlay ── */}
+      <SafeAreaView edges={['top']} className="absolute top-0 left-0 right-0 z-10">
+        <View className="mx-4 mt-2 px-3.5 py-2.5 flex-row items-center justify-between rounded-2xl bg-white/95 border border-gray-100 shadow-md">
+          <View className="flex-row items-center flex-1 mr-2">
+            <TouchableOpacity
+              onPress={() => router.back()}
+              className="w-9 h-9 rounded-full bg-canvas items-center justify-center mr-2.5 active:bg-gray-100"
+            >
+              <ChevronLeft size={20} color={colors.textStrong} />
+            </TouchableOpacity>
+
+            <View className="flex-1">
+              <Text className="text-sm font-bold text-ink" numberOfLines={1}>
+                Chi tiết chuyến đi
+              </Text>
+              <Text className="text-[11px] text-muted">
+                {trip.tripCode} · Khởi hành {fare.departureLabel}
+              </Text>
+            </View>
+          </View>
+
+          <View className="bg-gray-100 px-2.5 py-1 rounded-full">
+            <Text className="text-[10px] font-semibold text-muted">Chưa đặt chỗ</Text>
           </View>
         </View>
+      </SafeAreaView>
 
-        <View className="bg-gray-100 px-3 py-1 rounded-full">
-          <Text className="text-xs font-semibold text-muted">Chưa đặt chỗ</Text>
-        </View>
-      </View>
-
-      <ScrollView className="flex-1 bg-canvas" showsVerticalScrollIndicator={false}>
-        {/* ── Map Area with Detail Pins ── */}
-        <View className="relative">
-          <RouteMap
-            height={200}
-            origin={fare.pickup}
-            destination={fare.dropoff}
-            showDetailTags
-            interactive
-          />
-          <TouchableOpacity className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white items-center justify-center shadow-md border border-gray-100">
-            <Compass size={18} color={colors.primary} />
+      {/* ── Draggable BottomSheet with Trip Details ── */}
+      <BottomSheet
+        ref={sheetRef}
+        index={1}
+        snapPoints={snapPoints}
+        onChange={setSheetIndex}
+        handleIndicatorStyle={styles.sheetHandle}
+        backgroundStyle={styles.sheetBackground}
+      >
+        {/* Peek summary bar when sheet is collapsed to 16% */}
+        {sheetIndex === 0 && (
+          <TouchableOpacity
+            onPress={() => sheetRef.current?.snapToIndex(1)}
+            activeOpacity={0.8}
+            className="px-5 py-1 flex-row items-center justify-between"
+          >
+            <View className="flex-row items-center flex-1 mr-3">
+              <View className="w-9 h-9 rounded-full bg-brand-50 items-center justify-center mr-2.5">
+                <Text className="text-brand-900 font-bold text-sm">{trip.driver.initials}</Text>
+              </View>
+              <View className="flex-1">
+                <View className="flex-row items-center">
+                  <Text className="text-xs font-bold text-ink" numberOfLines={1}>
+                    {trip.driver.name}
+                  </Text>
+                  <Text className="text-[11px] text-muted ml-1.5">
+                    · {trip.driver.vehiclePlate}
+                  </Text>
+                </View>
+                <Text className="text-[11px] text-brand-700 font-medium mt-0.5" numberOfLines={1}>
+                  {fare.pickup.label} → {fare.dropoff.label}
+                </Text>
+              </View>
+            </View>
+            <View className="bg-brand-700 px-3 py-1.5 rounded-xl">
+              <Text className="text-xs font-bold text-white">{totalLabel} ▲</Text>
+            </View>
           </TouchableOpacity>
-        </View>
+        )}
 
-        <View className="px-4 pt-3 pb-8">
+        <BottomSheetScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: 24 + insets.bottom }]}
+        >
+          {/* Quick Snap Header */}
+          <View className="flex-row items-center justify-between pb-2.5 px-1">
+            <Text className="text-xs font-bold text-muted uppercase tracking-wider">
+              Thông tin chuyến đi
+            </Text>
+            {sheetIndex === 1 && (
+              <TouchableOpacity onPress={() => sheetRef.current?.snapToIndex(2)} hitSlop={8}>
+                <Text className="text-xs font-bold text-brand-700">Xem toàn bộ ▲</Text>
+              </TouchableOpacity>
+            )}
+            {sheetIndex === 2 && (
+              <TouchableOpacity onPress={() => sheetRef.current?.snapToIndex(0)} hitSlop={8}>
+                <Text className="text-xs font-bold text-brand-700">Xem bản đồ ▼</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
           {/* ── Card 1: Driver & Vehicle ── */}
           <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center flex-1 mr-2">
-                <View className="w-14 h-14 rounded-full bg-brand-50 items-center justify-center mr-3.5">
+                <View className="w-13 h-13 rounded-full bg-brand-50 items-center justify-center mr-3.5">
                   <Text className="text-brand-900 font-bold text-xl">{trip.driver.initials}</Text>
                 </View>
 
                 <View className="flex-1">
                   <View className="flex-row items-center">
-                    <Text className="text-lg font-bold text-ink mr-1.5">{trip.driver.name}</Text>
+                    <Text className="text-base font-bold text-ink mr-1.5">{trip.driver.name}</Text>
                     <ShieldCheck size={16} color={colors.primary} />
                   </View>
 
@@ -215,7 +291,7 @@ export default function TripDetailScreen() {
           </View>
 
           {/* ── Card 4: Note to Driver ── */}
-          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-4">
+          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
             <View className="flex-row items-center mb-2">
               <MessageSquare size={16} color={colors.primary} />
               <Text className="text-xs font-bold text-ink ml-2">
@@ -232,27 +308,50 @@ export default function TripDetailScreen() {
               className="bg-canvas rounded-2xl p-3.5 text-xs text-ink border border-gray-200 mt-1"
             />
           </View>
-        </View>
-      </ScrollView>
 
-      {/* ── Bottom Sticky Bar (Image 3) ── */}
-      <View className="bg-white px-5 py-3.5 border-t border-gray-100 shadow-lg flex-row items-center justify-between">
-        <View>
-          <Text className="text-xs uppercase font-bold text-muted tracking-wider">
-            Tổng cộng ({seats} chỗ)
-          </Text>
-          <Text className="text-xl font-bold text-ink mt-0.5">{totalLabel}</Text>
-        </View>
+          {/* ── Card 5: Action Button ── */}
+          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-6 flex-row items-center justify-between">
+            <View>
+              <Text className="text-[10px] uppercase font-bold text-muted tracking-wider">
+                Tổng cộng ({seats} chỗ)
+              </Text>
+              <Text className="text-lg font-bold text-ink mt-0.5">{totalLabel}</Text>
+            </View>
 
-        <TouchableOpacity
-          onPress={handleSubmitBooking}
-          activeOpacity={0.8}
-          className="bg-brand-700 py-3.5 px-6 rounded-2xl flex-row items-center shadow-md shadow-brand-700/20"
-        >
-          <Text className="text-white font-bold text-sm mr-2">Gửi yêu cầu đặt chỗ</Text>
-          <ArrowRight size={16} color={colors.white} />
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+            <TouchableOpacity
+              onPress={handleSubmitBooking}
+              activeOpacity={0.8}
+              className="bg-brand-700 py-3 px-5 rounded-2xl flex-row items-center shadow-md shadow-brand-700/20"
+            >
+              <Text className="text-white font-bold text-xs mr-1.5">Gửi yêu cầu đặt chỗ</Text>
+              <ArrowRight size={14} color={colors.white} />
+            </TouchableOpacity>
+          </View>
+        </BottomSheetScrollView>
+      </BottomSheet>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  sheetHandle: {
+    backgroundColor: colors.borderStrong,
+    width: 44,
+    height: 4,
+    borderRadius: 2,
+  },
+  sheetBackground: {
+    backgroundColor: colors.canvas,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 12,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 4,
+  },
+});
