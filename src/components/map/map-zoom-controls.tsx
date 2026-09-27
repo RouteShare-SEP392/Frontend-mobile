@@ -4,12 +4,23 @@ import { Plus, Minus } from 'lucide-react-native';
 import MapView from 'react-native-maps';
 
 interface Props {
-  mapRef: React.RefObject<MapView | null>;
+  mapRef?: React.RefObject<MapView | null>;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
 }
 
-export function MapZoomControls({ mapRef }: Props) {
+export function MapZoomControls({ mapRef, onZoomIn, onZoomOut }: Props) {
   const adjustZoom = async (delta: number) => {
-    const map = mapRef.current;
+    if (delta > 0 && onZoomIn) {
+      onZoomIn();
+      return;
+    }
+    if (delta < 0 && onZoomOut) {
+      onZoomOut();
+      return;
+    }
+
+    const map = mapRef?.current;
     if (!map) return;
 
     try {

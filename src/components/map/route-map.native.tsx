@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
+import { WebView } from 'react-native-webview';
 import { useComputedRoute } from '@/hooks/use-computed-route';
 import { DEFAULT_ROUTE, HCMC_REGION, MapLocation } from '@/constants/map-locations';
-import { MAP_VIEW_BASE_PROPS } from '@/constants/map-tiles';
+import { getMapboxAccessToken, MAP_VIEW_BASE_PROPS } from '@/constants/map-tiles';
 import { routeMapStyles as styles } from '@/components/map/route-map.styles';
 import { MapZoomControls } from '@/components/map/map-zoom-controls';
 import { MapboxTileLayer } from '@/components/map/mapbox-tile-layer';
 import { VietnamTerritoryMarkers } from '@/components/map/vietnam-territory-markers';
+import { generateRouteMapHtml } from '@/components/map/leaflet-html';
 
 interface Props {
   height?: number;
@@ -72,6 +74,8 @@ export function RouteMap({
   fitPadding,
 }: Props) {
   const mapRef = useRef<MapView>(null);
+  const webViewRef = useRef<WebView>(null);
+  const token = getMapboxAccessToken();
   const { loading, polyline, distanceMeters, durationSeconds, isEstimated } = useComputedRoute(
     origin,
     destination,
@@ -100,7 +104,21 @@ export function RouteMap({
     [bandRegion, fitPoints],
   );
 
+  const routeHtml = useMemo(() => {
+    if (Platform.OS !== 'android') return '';
+    return generateRouteMapHtml({
+      origin,
+      destination,
+      polyline,
+      token,
+      interactive,
+      padTop: padTop ?? 48,
+      padBottom: padBottom ?? (showDetailTags ? 110 : 48),
+    });
+  }, [origin, destination, polyline, token, interactive, padTop, padBottom, showDetailTags]);
+
   useEffect(() => {
+    if (Platform.OS === 'android') return;
     if (!mapRef.current || fitPoints.length < 2) return;
     if (bandRegion) {
       mapRef.current.animateToRegion(bandRegion, 300);
@@ -130,45 +148,75 @@ export function RouteMap({
 
   return (
     <View style={[styles.container, { height }]}>
-      <MapView
-        ref={mapRef}
-        style={StyleSheet.absoluteFill as object}
-        initialRegion={initialRegion}
-        {...MAP_VIEW_BASE_PROPS}
-        showsUserLocation
-        showsCompass={interactive}
-        zoomEnabled={interactive}
-        scrollEnabled={interactive}
-        rotateEnabled={interactive}
-        pitchEnabled={false}
-        toolbarEnabled={false}
-      >
-        <MapboxTileLayer />
-        <VietnamTerritoryMarkers />
-        <Polyline
-          coordinates={polyline}
-          strokeColor="#1F5C45"
-          strokeWidth={5}
-          lineCap="round"
-          lineJoin="round"
+      {Platform.OS === 'android' ? (
+        <WebView
+          ref={webViewRef}
+          style={StyleSheet.absoluteFill as object}
+          originWhitelist={['*']}
+          source={{ html: routeHtml }}
+          scrollEnabled={false}
+          javaScriptEnabled
+          domStorageEnabled
+          overScrollMode="never"
         />
-        <Marker
-          coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
-          title={origin.label}
-          anchor={{ x: 0.5, y: 0.5 }}
+      ) : (
+        <MapView
+          ref={mapRef}
+          style={StyleSheet.absoluteFill as object}
+          initialRegion={initialRegion}
+          {...MAP_VIEW_BASE_PROPS}
+          showsUserLocation
+          showsCompass={interactive}
+          zoomEnabled={interactive}
+          scrollEnabled={interactive}
+          rotateEnabled={interactive}
+          pitchEnabled={false}
+          toolbarEnabled={false}
         >
-          <View style={styles.originMarker} />
-        </Marker>
-        <Marker
-          coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
-          title={destination.label}
-          anchor={{ x: 0.5, y: 0.5 }}
-        >
-          <View style={styles.destinationMarker} />
-        </Marker>
-      </MapView>
+          <MapboxTileLayer />
+          <VietnamTerritoryMarkers />
+          <Polyline
+            coordinates={polyline}
+            strokeColor="#1F5C45"
+            strokeWidth={5}
+            lineCap="round"
+            lineJoin="round"
+            zIndex={5}
+          />
+          <Marker
+            coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
+            title={origin.label}
+            anchor={{ x: 0.5, y: 0.5 }}
+            zIndex={10}
+          >
+            <View style={styles.originMarker} />
+          </Marker>
+          <Marker
+            coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
+            title={destination.label}
+            anchor={{ x: 0.5, y: 0.5 }}
+            zIndex={10}
+          >
+            <View style={styles.destinationMarker} />
+          </Marker>
+        </MapView>
+      )}
 
-      {interactive && <MapZoomControls mapRef={mapRef} />}
+      {interactive && (
+        <MapZoomControls
+          mapRef={mapRef}
+          onZoomIn={() => {
+            if (Platform.OS === 'android') {
+              webViewRef.current?.injectJavaScript('window.zoomIn && window.zoomIn(); true;');
+            }
+          }}
+          onZoomOut={() => {
+            if (Platform.OS === 'android') {
+              webViewRef.current?.injectJavaScript('window.zoomOut && window.zoomOut(); true;');
+            }
+          }}
+        />
+      )}
 
       {loading && (
         <View style={styles.loadingOverlay}>

@@ -13,6 +13,7 @@ export function VietnamTerritoryMarkers() {
           coordinate={{ latitude: island.latitude, longitude: island.longitude }}
           anchor={{ x: 0.5, y: 0.5 }}
           tracksViewChanges={false}
+          zIndex={10}
         >
           <View style={styles.badge}>
             <View style={styles.dot} />
