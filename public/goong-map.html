@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/@goongmaps/goong-js/dist/goong-js.css"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body,
+      #map {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #e5e7eb;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@goongmaps/goong-js/dist/goong-js.js"></script>
+    <script>
+      let mapInstance = null;
+
+      function post(type, extra) {
+        if (window.ReactNativeWebView) {
+          window.ReactNativeWebView.postMessage(JSON.stringify({ type, ...(extra || {}) }));
+        }
+      }
+
+      function renderMap(config) {
+        if (!window.goongjs) {
+          post('error', { message: 'goong-js failed to load' });
+          return;
+        }
+
+        try {
+          if (mapInstance) {
+            mapInstance.remove();
+            mapInstance = null;
+          }
+
+          goongjs.accessToken = config.apiKey;
+          mapInstance = new goongjs.Map({
+            container: 'map',
+            style: config.styleUrl,
+            center: config.center,
+            zoom: config.zoom,
+            interactive: config.interactive !== false,
+            attributionControl: true,
+          });
+
+          mapInstance.on('load', () => {
+            if (config.polyline && config.polyline.length > 1) {
+              const coordinates = config.polyline.map((p) => [p.lng, p.lat]);
+              mapInstance.addSource('route', {
+                type: 'geojson',
+                data: {
+                  type: 'Feature',
+                  properties: {},
+                  geometry: { type: 'LineString', coordinates },
+                },
+              });
+              mapInstance.addLayer({
+                id: 'route-line',
+                type: 'line',
+                source: 'route',
+                paint: { 'line-color': '#059669', 'line-width': 5, 'line-opacity': 0.9 },
+                layout: { 'line-cap': 'round', 'line-join': 'round' },
+              });
+
+              const lngs = coordinates.map((c) => c[0]);
+              const lats = coordinates.map((c) => c[1]);
+              mapInstance.fitBounds(
+                [
+                  [Math.min(...lngs), Math.min(...lats)],
+                  [Math.max(...lngs), Math.max(...lats)],
+                ],
+                { padding: 48, duration: 0, maxZoom: 15 },
+              );
+            }
+
+            (config.markers || []).forEach((m) => {
+              const el = document.createElement('div');
+              el.style.width = '16px';
+              el.style.height = '16px';
+              el.style.borderRadius = m.label ? '3px' : '8px';
+              el.style.background = m.color;
+              el.style.border = '2px solid #fff';
+              el.style.boxShadow = '0 1px 4px rgba(0,0,0,0.3)';
+              new goongjs.Marker({ element: el, anchor: 'center' })
+                .setLngLat([m.lng, m.lat])
+                .addTo(mapInstance);
+            });
+
+            post('ready');
+          });
+
+          mapInstance.on('error', (e) => post('error', { message: e.error?.message || 'map error' }));
+
+          if (config.interactive !== false) {
+            mapInstance.on('click', (e) => {
+              post('press', { latitude: e.lngLat.lat, longitude: e.lngLat.lng });
+            });
+          }
+        } catch (err) {
+          post('error', { message: String(err) });
+        }
+      }
+
+      window.__setMapConfig = function (config) {
+        if (!config || !config.apiKey || !config.styleUrl) {
+          post('error', { message: 'missing map config' });
+          return;
+        }
+        renderMap(config);
+      };
+
+      post('embed-ready');
+    </script>
+  </body>
+</html>

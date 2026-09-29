@@ -1,13 +1,11 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
-import { useComputedRoute } from '@/hooks/use-computed-route';
-import { DEFAULT_ROUTE, HCMC_REGION, MapLocation } from '@/constants/map-locations';
-import { MAP_VIEW_BASE_PROPS } from '@/constants/map-tiles';
+import React, { useMemo } from 'react';
+import { View, Text, ActivityIndicator } from 'react-native';
+
+import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
 import { routeMapStyles as styles } from '@/components/map/route-map.styles';
-import { MapZoomControls } from '@/components/map/map-zoom-controls';
-import { MapboxTileLayer } from '@/components/map/mapbox-tile-layer';
-import { VietnamTerritoryMarkers } from '@/components/map/vietnam-territory-markers';
+import { DEFAULT_ROUTE, MapLocation } from '@/constants/map-locations';
+import { useComputedRoute } from '@/hooks/use-computed-route';
+import { getNativeMapAttribution } from '@/utils/runtime-app';
 
 interface Props {
   height?: number;
@@ -17,24 +15,6 @@ interface Props {
   interactive?: boolean;
 }
 
-function regionFromPoints(points: { latitude: number; longitude: number }[]) {
-  if (points.length === 0) return HCMC_REGION;
-
-  const lats = points.map((p) => p.latitude);
-  const lngs = points.map((p) => p.longitude);
-  const minLat = Math.min(...lats);
-  const maxLat = Math.max(...lats);
-  const minLng = Math.min(...lngs);
-  const maxLng = Math.max(...lngs);
-
-  return {
-    latitude: (minLat + maxLat) / 2,
-    longitude: (minLng + maxLng) / 2,
-    latitudeDelta: Math.max((maxLat - minLat) * 1.5, 0.04),
-    longitudeDelta: Math.max((maxLng - minLng) * 1.5, 0.04),
-  };
-}
-
 export function RouteMap({
   height = 260,
   origin = DEFAULT_ROUTE.origin,
@@ -42,74 +22,47 @@ export function RouteMap({
   showDetailTags = false,
   interactive = true,
 }: Props) {
-  const mapRef = useRef<MapView>(null);
   const { loading, polyline, distanceMeters, durationSeconds } = useComputedRoute(
     origin,
     destination,
   );
 
-  const fitPoints = useMemo(
+  const markers = useMemo(
     () => [
-      { latitude: origin.latitude, longitude: origin.longitude },
-      ...polyline,
-      { latitude: destination.latitude, longitude: destination.longitude },
+      {
+        latitude: origin.latitude,
+        longitude: origin.longitude,
+        color: '#2563eb',
+        label: origin.label,
+      },
+      {
+        latitude: destination.latitude,
+        longitude: destination.longitude,
+        color: '#f97316',
+        label: destination.label,
+      },
     ],
-    [origin, destination, polyline],
+    [origin, destination],
   );
 
-  const initialRegion = useMemo(() => regionFromPoints(fitPoints), [fitPoints]);
-
-  useEffect(() => {
-    if (!mapRef.current || fitPoints.length < 2) return;
-    mapRef.current.fitToCoordinates(fitPoints, {
-      edgePadding: { top: 48, right: 48, bottom: 48, left: 48 },
-      animated: true,
-    });
-  }, [
-    origin.latitude,
-    origin.longitude,
-    destination.latitude,
-    destination.longitude,
-    polyline.length,
-  ]);
+  const center = useMemo(
+    () => ({
+      latitude: (origin.latitude + destination.latitude) / 2,
+      longitude: (origin.longitude + destination.longitude) / 2,
+    }),
+    [origin, destination],
+  );
 
   return (
     <View style={[styles.container, { height }]}>
-      <MapView
-        ref={mapRef}
-        style={StyleSheet.absoluteFill as object}
-        initialRegion={initialRegion}
-        {...MAP_VIEW_BASE_PROPS}
-        showsUserLocation
-        showsCompass={interactive}
-        zoomEnabled={interactive}
-        scrollEnabled={interactive}
-        rotateEnabled={interactive}
-        pitchEnabled={false}
-        toolbarEnabled={false}
-      >
-        <MapboxTileLayer />
-        <VietnamTerritoryMarkers />
-        <Polyline
-          coordinates={polyline}
-          strokeColor="#059669"
-          strokeWidth={5}
-          lineCap="round"
-          lineJoin="round"
-        />
-        <Marker
-          coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
-          title={origin.label}
-          pinColor="#2563eb"
-        />
-        <Marker
-          coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
-          title={destination.label}
-          pinColor="#f97316"
-        />
-      </MapView>
-
-      {interactive && <MapZoomControls mapRef={mapRef} />}
+      <GoongInteractiveMap
+        height={height}
+        center={center}
+        zoom={11}
+        markers={markers}
+        polyline={polyline}
+        interactive={interactive}
+      />
 
       {loading && (
         <View style={styles.loadingOverlay}>
@@ -127,7 +80,7 @@ export function RouteMap({
         </View>
       )}
 
-      <Text style={styles.attribution}>© Mapbox · Route: Mapbox</Text>
+      <Text style={styles.attribution}>{getNativeMapAttribution()}</Text>
     </View>
   );
 }

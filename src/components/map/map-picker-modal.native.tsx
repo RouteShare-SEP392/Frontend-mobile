@@ -1,16 +1,11 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
-import MapView, { Marker, Region } from 'react-native-maps';
 import { useLazyQuery } from '@apollo/client/react';
-import { X, Check, LocateFixed } from 'lucide-react-native';
-import * as Location from 'expo-location';
+import { X, Check } from 'lucide-react-native';
 
-import { HCMC_REGION, MapLocation } from '@/constants/map-locations';
-import { MAP_VIEW_BASE_PROPS } from '@/constants/map-tiles';
+import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
+import { MapLocation } from '@/constants/map-locations';
 import { REVERSE_GEOCODE } from '@/graphql/queries/geocoding.queries';
-import { MapZoomControls } from '@/components/map/map-zoom-controls';
-import { MapboxTileLayer } from '@/components/map/mapbox-tile-layer';
-import { VietnamTerritoryMarkers } from '@/components/map/vietnam-territory-markers';
 
 interface Props {
   visible: boolean;
@@ -21,23 +16,12 @@ interface Props {
 }
 
 export function MapPickerModal({ visible, title, initialLocation, onClose, onConfirm }: Props) {
-  const mapRef = useRef<MapView>(null);
   const [pin, setPin] = useState<MapLocation | null>(initialLocation ?? null);
   const [resolving, setResolving] = useState(false);
   const [reverseGeocode] = useLazyQuery<any>(REVERSE_GEOCODE, { fetchPolicy: 'network-only' });
 
-  const initialRegion: Region = initialLocation
-    ? {
-        latitude: initialLocation.latitude,
-        longitude: initialLocation.longitude,
-        latitudeDelta: 0.08,
-        longitudeDelta: 0.08,
-      }
-    : HCMC_REGION;
-
   const handleMapPress = useCallback(
-    async (event: { nativeEvent: { coordinate: { latitude: number; longitude: number } } }) => {
-      const { latitude, longitude } = event.nativeEvent.coordinate;
+    async (latitude: number, longitude: number) => {
       setPin({ label: 'Đang lấy địa chỉ...', latitude, longitude });
       setResolving(true);
 
@@ -63,23 +47,15 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
     [reverseGeocode],
   );
 
-  const handleMyLocation = useCallback(async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') return;
-
-    const pos = await Location.getCurrentPositionAsync({});
-    const { latitude, longitude } = pos.coords;
-    mapRef.current?.animateToRegion(
-      { latitude, longitude, latitudeDelta: 0.04, longitudeDelta: 0.04 },
-      400,
-    );
-    handleMapPress({ nativeEvent: { coordinate: { latitude, longitude } } });
-  }, [handleMapPress]);
-
   const handleConfirm = () => {
     if (pin) onConfirm(pin);
     onClose();
   };
+
+  const center = pin ?? initialLocation ?? { latitude: 10.8231, longitude: 106.6297, label: '' };
+  const markers = pin
+    ? [{ latitude: pin.latitude, longitude: pin.longitude, color: '#059669', label: pin.label }]
+    : [];
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -98,36 +74,14 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
           </TouchableOpacity>
         </View>
 
-        <MapView
-          ref={mapRef}
-          style={styles.map}
-          initialRegion={initialRegion}
-          {...MAP_VIEW_BASE_PROPS}
-          onPress={handleMapPress}
-          showsUserLocation
-          showsCompass
-          zoomEnabled
-          scrollEnabled
-          rotateEnabled
-          pitchEnabled={false}
-          toolbarEnabled={false}
-        >
-          <MapboxTileLayer />
-          <VietnamTerritoryMarkers />
-          {pin && (
-            <Marker
-              coordinate={{ latitude: pin.latitude, longitude: pin.longitude }}
-              title={pin.label}
-              pinColor="#059669"
-            />
-          )}
-        </MapView>
-
-        <MapZoomControls mapRef={mapRef} />
-
-        <TouchableOpacity style={styles.locateBtn} onPress={handleMyLocation}>
-          <LocateFixed size={20} color="#059669" />
-        </TouchableOpacity>
+        <GoongInteractiveMap
+          style={styles.mapFlex}
+          center={center}
+          zoom={13}
+          markers={markers}
+          interactive
+          onMapPress={handleMapPress}
+        />
 
         <View style={styles.footer}>
           {resolving ? (
@@ -162,22 +116,7 @@ const styles = StyleSheet.create({
   },
   disabled: { opacity: 0.4 },
   title: { fontSize: 16, fontWeight: '700', color: '#111827', flex: 1, textAlign: 'center' },
-  map: { flex: 1 },
-  locateBtn: {
-    position: 'absolute',
-    right: 16,
-    bottom: 96,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 4,
-  },
+  mapFlex: { flex: 1 },
   footer: {
     paddingHorizontal: 16,
     paddingVertical: 14,

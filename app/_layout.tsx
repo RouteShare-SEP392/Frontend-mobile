@@ -9,9 +9,11 @@ import { AuthProvider, useAuth } from '@/context/auth.context';
 import { ActivityIndicator, View, Text, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import * as WebBrowser from 'expo-web-browser';
+import { setupGoongMapLibre } from '@/utils/setup-goong-maplibre';
 
 // Complete any pending auth session from WebBrowser redirect
 WebBrowser.maybeCompleteAuthSession();
+setupGoongMapLibre();
 
 /**
  * Handles protected route navigation based on native authentication state
@@ -20,6 +22,7 @@ function NavigationGuard() {
   const { isLoading, isAuthenticated } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const isMapEmbed = segments[0] === 'map-embed';
 
   // Set brand favicon & page title on web browsers
   useEffect(() => {
@@ -37,7 +40,7 @@ function NavigationGuard() {
   }, []);
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || isMapEmbed) return;
 
     const inAuthGroup = segments[0] === '(auth)';
 
@@ -46,7 +49,15 @@ function NavigationGuard() {
     } else if (isAuthenticated && inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [isLoading, isAuthenticated, segments, router]);
+  }, [isLoading, isAuthenticated, isMapEmbed, segments, router]);
+
+  if (isMapEmbed) {
+    return (
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="map-embed" />
+      </Stack>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -63,6 +74,7 @@ function NavigationGuard() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="map-embed" options={{ animation: 'none' }} />
       <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
       <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
       <Stack.Screen name="driver-profile" />

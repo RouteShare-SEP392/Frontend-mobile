@@ -1,25 +1,25 @@
-export const MAPBOX_STYLE_ID = 'mapbox/streets-v12';
+export const GOONG_MAP_STYLE_ID = 'goong_map_web';
 
-export function getMapboxAccessToken(): string {
-  return process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '';
+export const GOONG_MAP_STYLE_BASE_URL = `https://tiles.goong.io/assets/${GOONG_MAP_STYLE_ID}.json`;
+
+/** Map tiles key (Goong dashboard → Map tiles key) */
+export function getGoongMaptilesKey(): string {
+  return process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY ?? '';
 }
 
-export function getMapboxTileUrlTemplate(): string {
-  const token = getMapboxAccessToken();
-
-  return `https://api.mapbox.com/styles/v1/${MAPBOX_STYLE_ID}/tiles/512/{z}/{x}/{y}@2x?access_token=${token}`;
+export function getGoongStyleUrl(): string {
+  const key = getGoongMaptilesKey();
+  return key ? `${GOONG_MAP_STYLE_BASE_URL}?api_key=${key}` : GOONG_MAP_STYLE_BASE_URL;
 }
-
-export const MAPBOX_STYLE_URL = `mapbox://styles/${MAPBOX_STYLE_ID}`;
 
 export const MAP_TILE = {
-  maximumZ: 22,
-  maximumNativeZ: 22,
-  tileSize: 512,
+  maximumZ: 19,
+  maximumNativeZ: 19,
+  tileSize: 256,
   flipY: false,
 } as const;
 
-/** Hide native Google/Apple tiles — show Mapbox raster tiles only */
+/** Used when overlaying custom UrlTile on react-native-maps (dev build only). */
 export const MAP_VIEW_BASE_PROPS = {
   mapType: 'none' as const,
   loadingEnabled: true,

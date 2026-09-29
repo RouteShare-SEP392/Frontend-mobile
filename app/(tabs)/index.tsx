@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Image, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHomeScreen } from '@/hooks/use-home-screen';
 import { useAuth } from '@/context/auth.context';
@@ -16,7 +16,11 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-emerald-500" edges={['top']}>
-      <ScrollView className="flex-1 bg-gray-50" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1 bg-gray-50"
+        showsVerticalScrollIndicator={false}
+        removeClippedSubviews={Platform.OS === 'android' ? false : undefined}
+      >
         {/* ── 1. Header ── */}
         <View className="bg-emerald-500 px-5 pt-4 pb-6">
           <View className="flex-row items-center">

@@ -1,212 +1,76 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-
+import React, { useMemo } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 
-import Map, { Layer, Marker, Source, type MapRef } from 'react-map-gl/mapbox';
-
-import 'mapbox-gl/dist/mapbox-gl.css';
-
-import { useComputedRoute } from '@/hooks/use-computed-route';
-
-import { DEFAULT_ROUTE, MapLocation } from '@/constants/map-locations';
-
-import { getMapboxAccessToken, MAPBOX_STYLE_URL } from '@/constants/map-tiles';
-
+import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
 import { routeMapStyles as styles } from '@/components/map/route-map.styles';
-import { VietnamTerritoryMarkers } from '@/components/map/vietnam-territory-markers';
+import { getGoongMaptilesKey } from '@/constants/map-tiles';
+import { DEFAULT_ROUTE, MapLocation } from '@/constants/map-locations';
+import { useComputedRoute } from '@/hooks/use-computed-route';
 
 interface Props {
   height?: number;
-
   origin?: MapLocation;
-
   destination?: MapLocation;
-
   showDetailTags?: boolean;
-
   interactive?: boolean;
-}
-
-function FitBounds({
-  mapRef,
-
-  coords,
-}: {
-  mapRef: React.RefObject<MapRef | null>;
-
-  coords: [number, number][];
-}) {
-  useEffect(() => {
-    if (!mapRef.current || coords.length < 2) return;
-
-    const lngs = coords.map((c) => c[0]);
-
-    const lats = coords.map((c) => c[1]);
-
-    mapRef.current.fitBounds(
-      [
-        [Math.min(...lngs), Math.min(...lats)],
-
-        [Math.max(...lngs), Math.max(...lats)],
-      ],
-
-      { padding: 48, duration: 400, maxZoom: 15 },
-    );
-  }, [coords, mapRef]);
-
-  return null;
 }
 
 export function RouteMap({
   height = 260,
-
   origin = DEFAULT_ROUTE.origin,
-
   destination = DEFAULT_ROUTE.destination,
-
   showDetailTags = false,
-
   interactive = true,
 }: Props) {
-  const mapRef = useRef<MapRef>(null);
-
-  const token = getMapboxAccessToken();
-
   const { loading, polyline, distanceMeters, durationSeconds } = useComputedRoute(
     origin,
-
     destination,
   );
 
-  const routeCoords = useMemo<[number, number][]>(
-    () => polyline.map((p) => [p.longitude, p.latitude]),
-
-    [polyline],
-  );
-
-  const fitCoords = useMemo<[number, number][]>(
+  const markers = useMemo(
     () => [
-      [origin.longitude, origin.latitude],
-
-      ...routeCoords,
-
-      [destination.longitude, destination.latitude],
-    ],
-
-    [origin, destination, routeCoords],
-  );
-
-  const routeGeoJson = useMemo(
-    () => ({
-      type: 'Feature' as const,
-
-      properties: {},
-
-      geometry: {
-        type: 'LineString' as const,
-
-        coordinates:
-          routeCoords.length > 1
-            ? routeCoords
-            : [
-                [origin.longitude, origin.latitude],
-
-                [destination.longitude, destination.latitude],
-              ],
+      {
+        latitude: origin.latitude,
+        longitude: origin.longitude,
+        color: '#2563eb',
+        label: origin.label,
       },
-    }),
-
-    [routeCoords, origin, destination],
+      {
+        latitude: destination.latitude,
+        longitude: destination.longitude,
+        color: '#f97316',
+        label: destination.label,
+      },
+    ],
+    [origin, destination],
   );
 
-  if (!token) {
+  const center = useMemo(
+    () => ({
+      latitude: (origin.latitude + destination.latitude) / 2,
+      longitude: (origin.longitude + destination.longitude) / 2,
+    }),
+    [origin, destination],
+  );
+
+  if (!getGoongMaptilesKey()) {
     return (
       <View style={[styles.container, { height, alignItems: 'center', justifyContent: 'center' }]}>
-        <Text style={styles.tagMuted}>Thiếu EXPO_PUBLIC_MAPBOX_TOKEN</Text>
+        <Text style={styles.tagMuted}>Thiếu EXPO_PUBLIC_GOONG_MAPTILES_KEY</Text>
       </View>
     );
   }
 
   return (
     <View style={[styles.container, styles.webContainer, { height }]}>
-      <Map
-        ref={mapRef}
-
-        mapboxAccessToken={token}
-
-        mapStyle={MAPBOX_STYLE_URL}
-
-        initialViewState={{
-          longitude: (origin.longitude + destination.longitude) / 2,
-
-          latitude: (origin.latitude + destination.latitude) / 2,
-
-          zoom: 11,
-        }}
-
-        style={{ width: '100%', height: '100%' }}
-
-        scrollZoom={interactive}
-
-        dragPan={interactive}
-
-        doubleClickZoom={interactive}
-
-        touchZoomRotate={interactive}
-
-        attributionControl
-      >
-        <Source id="route" type="geojson" data={routeGeoJson}>
-          <Layer
-            id="route-line"
-
-            type="line"
-
-            paint={{ 'line-color': '#059669', 'line-width': 5, 'line-opacity': 0.9 }}
-
-            layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-          />
-        </Source>
-
-        <Marker longitude={origin.longitude} latitude={origin.latitude} anchor="center">
-          <div
-            style={{
-              width: 16,
-
-              height: 16,
-
-              borderRadius: 8,
-
-              background: '#2563eb',
-
-              border: '2px solid #fff',
-
-              boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
-            }}
-          />
-        </Marker>
-
-        <Marker longitude={destination.longitude} latitude={destination.latitude} anchor="center">
-          <div
-            style={{
-              width: 16,
-
-              height: 16,
-
-              borderRadius: 3,
-
-              background: '#f97316',
-
-              border: '2px solid #fff',
-
-              boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
-            }}
-          />
-        </Marker>
-
-        <VietnamTerritoryMarkers />
-        <FitBounds mapRef={mapRef} coords={fitCoords} />
-      </Map>
+      <GoongInteractiveMap
+        height={height}
+        center={center}
+        zoom={11}
+        markers={markers}
+        polyline={polyline}
+        interactive={interactive}
+      />
 
       {loading && (
         <View style={styles.loadingOverlay}>
@@ -217,7 +81,6 @@ export function RouteMap({
       {showDetailTags && (
         <View style={styles.tagRow}>
           <Text style={styles.tag}>{origin.label}</Text>
-
           <Text style={styles.tagMuted}>
             → {destination.label} · {(distanceMeters / 1000).toFixed(1)} km ·{' '}
             {Math.max(1, Math.round(durationSeconds / 60))} phút
@@ -225,7 +88,7 @@ export function RouteMap({
         </View>
       )}
 
-      <Text style={styles.attribution}>© Mapbox © OpenStreetMap</Text>
+      <Text style={styles.attribution}>© Goong.io · Bản đồ & tuyến đường Goong</Text>
     </View>
   );
 }
