@@ -62,14 +62,34 @@ export function useTripDetail() {
     [insets.top],
   );
 
+  // ── Total price label ───────────────────────────────────────────────────
+  const totalLabel = useMemo(
+    () => formatVnd(fare.pricePerSeat * seats),
+    [fare.pricePerSeat, seats],
+  );
+
   // ── Submit booking ───────────────────────────────────────────────────────
-  /**
-   * TODO: Replace with real `createBooking` mutation when BE implements
-   * BookingsModule. All booking logic will live here — zero changes to the
-   * screen required at that point.
-   */
   const handleSubmitBooking = () => {
-    router.push('/booking-status');
+    router.push({
+      pathname: '/booking-status',
+      params: {
+        tripId: effectiveTripId ?? '',
+        tripCode: trip.tripCode,
+        driverName: trip.driver.name,
+        driverInitials: trip.driver.initials,
+        driverRating: String(trip.driver.rating),
+        driverPhone: trip.driver.phone,
+        vehicleName: trip.driver.vehicleName,
+        vehiclePlate: trip.driver.vehiclePlate,
+        vehicleColor: trip.driver.vehicleColor,
+        pickupLabel: fare.pickup?.label ?? 'Điểm đón',
+        dropoffLabel: fare.dropoff?.label ?? 'Điểm trả',
+        departureLabel: fare.departureLabel,
+        seats: String(seats),
+        totalPrice: totalLabel,
+        message,
+      },
+    });
   };
 
   return {
@@ -79,7 +99,7 @@ export function useTripDetail() {
     // seat counter
     seats,
     maxSeats,
-    totalLabel: formatVnd(fare.pricePerSeat * seats),
+    totalLabel,
     handleIncrement,
     handleDecrement,
     // note
