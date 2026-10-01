@@ -87,3 +87,59 @@ export const TRIP_DETAIL_QUERY = gql`
     }
   }
 `;
+
+export const SEARCH_TRIPS_QUERY = gql`
+  query SearchTrips($input: SearchTripsInput!) {
+    searchTrips(input: $input) {
+      isBestMatch
+      nearestPickupDistanceKm
+      nearestDropoffDistanceKm
+      nearestPickupLabel
+      trip {
+        id
+        departureTime
+        estimatedArrivalTime
+        totalSeatsOffered
+        availableSeats
+        luggageAllowed
+        isInstantBooking
+        totalDistanceKm
+        totalDurationMinutes
+        status
+        driverNotes
+        driver {
+          id
+          fullName
+          avatarUrl
+          ratingAsDriver
+          totalRidesAsDriver
+          phone
+        }
+        vehicle {
+          id
+          make
+          model
+          color
+          plateNumber
+          photoUrl
+        }
+        stops {
+          id
+          sequenceOrder
+          stopName
+          stopAddress
+          stopType
+          latitude
+          longitude
+          plannedArrivalTime
+          plannedDepartureTime
+        }
+        pricing {
+          id
+          baseCostPerKm
+          totalEstimatedFare
+        }
+      }
+    }
+  }
+`;

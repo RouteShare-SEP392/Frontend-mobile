@@ -15,3 +15,6 @@ export const COMPUTE_ROUTE = gql`
     }
   }
 `;
+
+export const PREVIEW_ROUTE_QUERY = COMPUTE_ROUTE;
+export const COMPUTE_ROUTE_QUERY = COMPUTE_ROUTE;
