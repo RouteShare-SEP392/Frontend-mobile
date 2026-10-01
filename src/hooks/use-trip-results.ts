@@ -1,9 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
+import { useQuery } from '@apollo/client/react';
 import { useTripSearchStore } from '@/stores/use-search-store';
 import { useFareEstimate } from '@/hooks/use-fare-estimate';
 import { mockSearchTrips, TripResult } from '@/mocks/search-trips-mock';
 import { formatShortDay, toLocalDateTime } from '@/lib/format-date';
+import { SEARCH_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
+import { SearchTripsInputGql, SearchTripsResponse } from '@/types/trip-search';
+import { adaptSearchMatches } from '@/lib/trip-search-adapter';
 
 export type ResultsFilter = 'best' | 'closest' | 'soonest';
 
@@ -37,11 +41,42 @@ export function useTripResults() {
   );
   const requestedLabel = `${fixedTime} · ${formatShortDay(requestedAt)}`;
 
-  // Mock search — one Apollo query keyed by the search params once the API exists.
-  const results = useMemo(
-    () => mockSearchTrips(origin, departureDate, fixedTime),
-    [origin, departureDate, fixedTime],
+  // ── GraphQL SearchTrips query ──────────────────────────────────────────
+  const searchInput = useMemo<SearchTripsInputGql>(
+    () => ({
+      origin: {
+        latitude: origin.latitude,
+        longitude: origin.longitude,
+      },
+      destination: {
+        latitude: destination.latitude,
+        longitude: destination.longitude,
+      },
+      departureTime: requestedAt.toISOString(),
+      seatsNeeded: Math.max(1, seatsNeeded),
+      timeWindowMinutes: 180,
+      maxPickupRadiusKm: 15,
+      maxDropoffRadiusKm: 15,
+    }),
+    [origin, destination, requestedAt, seatsNeeded],
   );
+
+  const { data, loading, error } = useQuery<SearchTripsResponse, { input: SearchTripsInputGql }>(
+    SEARCH_TRIPS_QUERY,
+    {
+      variables: { input: searchInput },
+      fetchPolicy: 'cache-and-network',
+    },
+  );
+
+  // ── Results: Prefer real GraphQL trips if available; fallback to mock ─────
+  const results = useMemo<TripResult[]>(() => {
+    if (data?.searchTrips && data.searchTrips.length > 0) {
+      return adaptSearchMatches(data.searchTrips);
+    }
+    return mockSearchTrips(origin, departureDate, fixedTime);
+  }, [data, origin, departureDate, fixedTime]);
+
   const sortedResults = useMemo(() => [...results].sort(SORTERS[filter]), [results, filter]);
 
   // Honest about time: if nothing leaves near the requested time, say so
@@ -65,6 +100,8 @@ export function useTripResults() {
   const editSearch = useCallback(() => router.back(), [router]);
 
   return {
+    loading,
+    error,
     origin,
     destination,
     routeLabel: `${origin.label} → ${destination.label}`,
