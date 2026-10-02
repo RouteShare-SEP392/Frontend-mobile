@@ -9,6 +9,7 @@ import { apolloClient } from '@/graphql/apollo-client';
 import { AuthProvider, useAuth } from '@/context/auth.context';
 import { ActivityIndicator, View, Text, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import * as WebBrowser from 'expo-web-browser';
 
 // Complete any pending auth session from WebBrowser redirect
@@ -21,6 +22,9 @@ function NavigationGuard() {
   const { isLoading, isAuthenticated } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+
+  // Kích hoạt lắng nghe & đăng ký Push Notifications tự động
+  usePushNotifications();
 
   // Set brand favicon & page title on web browsers
   useEffect(() => {

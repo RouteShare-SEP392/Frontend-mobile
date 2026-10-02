@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHomeScreen } from '@/hooks/use-home-screen';
 import { useHomeSummary } from '@/hooks/use-home-summary';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { HomeHeader } from '@/components/home/home-header';
 import { HomeSearchEntry } from '@/components/home/home-search-entry';
 import { HomeServiceGrid } from '@/components/home/home-service-grid';
@@ -18,6 +19,39 @@ import { HomeFrequentRoutes } from '@/components/home/home-frequent-routes';
 export default function HomeScreen() {
   const home = useHomeScreen();
   const { upcomingTrip } = useHomeSummary();
+  const { sendTestNotification, isSendingTest } = usePushNotifications();
+
+  const handleTestNotification = async () => {
+    if (isSendingTest) return;
+
+    Alert.alert(
+      'Thử nghiệm thông báo FCM 🔔',
+      'Bạn có muốn gửi ngay một thông báo đẩy thử nghiệm tới thiết bị này không?',
+      [
+        { text: 'Hủy', style: 'cancel' },
+        {
+          text: 'Bắn ngay 🚀',
+          onPress: async () => {
+            const res = await sendTestNotification(
+              'RouteShare: Chuyến đi sắp khởi hành! ⏰',
+              'Tài xế đang tới điểm đón trong 5 phút nữa. Hãy chuẩn bị nhé! 🚗',
+            );
+            if (res.success) {
+              Alert.alert(
+                'Thành công! 🚀',
+                'Thông báo FCM đã được bắn thành công. Vui lòng kéo thanh thông báo từ đỉnh màn hình xuống để xem!',
+              );
+            } else {
+              Alert.alert(
+                'Lỗi gửi thông báo',
+                'Không thể gửi thông báo. Hãy kiểm tra kết nối mạng và đảm bảo đã đăng nhập.',
+              );
+            }
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-brand-700" edges={['top']}>
@@ -30,6 +64,7 @@ export default function HomeScreen() {
             displayName={home.displayName}
             greeting={home.greeting}
             onPressAvatar={home.openProfile}
+            onPressNotification={handleTestNotification}
           />
         </View>
 
