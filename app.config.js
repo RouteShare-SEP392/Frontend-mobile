@@ -14,6 +14,7 @@ module.exports = {
     },
     android: {
       package: 'com.routeshare.app',
+      googleServicesFile: './google-services.json',
       adaptiveIcon: {
         backgroundColor: '#E6F4FE',
         foregroundImage: './assets/android-icon-foreground.png',
@@ -30,6 +31,13 @@ module.exports = {
       'expo-router',
       'expo-status-bar',
       'expo-secure-store',
+      [
+        'expo-notifications',
+        {
+          icon: './assets/icon.png',
+          color: '#10B981',
+        },
+      ],
       [
         'expo-location',
         {
