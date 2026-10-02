@@ -103,13 +103,9 @@ export function usePublishTrip() {
         setCurrentStep(3);
       }
     } catch {
-      // Fallback
-      setRouteData({
-        distanceKm: 25,
-        durationMinutes: 45,
-        polyline: '',
-      });
-      setCurrentStep(3);
+      setSubmissionError(
+        'Không thể tính toán lộ trình từ bản đồ. Vui lòng kiểm tra lại kết nối mạng hoặc thử lại.',
+      );
     }
   };
 
