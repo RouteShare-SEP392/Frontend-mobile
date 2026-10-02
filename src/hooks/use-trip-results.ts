@@ -150,6 +150,8 @@ export function useTripResults() {
   const editSearch = useCallback(() => router.back(), [router]);
 
   return {
+    loading,
+    error,
     origin,
     destination,
     routeLabel: `${origin.label} → ${destination.label}`,

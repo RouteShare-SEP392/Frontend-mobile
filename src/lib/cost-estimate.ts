@@ -23,9 +23,10 @@ function roundVnd(amount: number): number {
   return Math.max(ROUND_TO_VND, Math.round(amount / ROUND_TO_VND) * ROUND_TO_VND);
 }
 
-/** Price per seat for a given distance at the system rate. */
-export function farePerSeat(distanceKm: number): number {
-  return roundVnd(distanceKm * COST_RATE_PER_KM);
+/** Price per seat for a given distance. Uses the system rate by default;
+ *  pass `ratePerKm` to use the driver's actual configured rate from BE. */
+export function farePerSeat(distanceKm: number, ratePerKm = COST_RATE_PER_KM): number {
+  return roundVnd(distanceKm * ratePerKm);
 }
 
 /**

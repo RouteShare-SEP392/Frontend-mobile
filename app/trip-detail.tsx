@@ -1,7 +1,15 @@
-import React, { useState, useMemo, useRef } from 'react';
-import { View, Text, TouchableOpacity, TextInput, Dimensions, StyleSheet } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import React from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  ActivityIndicator,
+  Dimensions,
+  StyleSheet,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import {
   ChevronLeft,
@@ -15,60 +23,77 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import { RouteMap } from '@/components/map/route-map';
-import { useTripSearchStore } from '@/stores/use-search-store';
-import { useTripFare } from '@/hooks/use-trip-fare';
+import { useTripDetail } from '@/hooks/use-trip-detail';
 import { formatFareRange, formatKm, formatVnd } from '@/lib/cost-estimate';
 import { StopSelectorCard } from '@/components/trip-detail/stop-selector-card';
 import { colors } from '@/theme/colors';
 
-const SCREEN_HEIGHT = Dimensions.get('window').height;
-const SHEET_DEFAULT_RATIO = 0.52;
-
 export default function TripDetailScreen() {
   const router = useRouter();
-  const { tripId } = useLocalSearchParams<{ tripId?: string }>();
-  const insets = useSafeAreaInsets();
-  const seatsNeeded = useTripSearchStore((state) => state.seatsNeeded);
-  const [requestedSeats, setSeats] = useState(seatsNeeded);
-  const [message, setMessage] = useState('');
-
-  const sheetRef = useRef<BottomSheet>(null);
-  const snapPoints = useMemo(() => ['16%', '52%', '90%'], []);
-  const [sheetIndex, setSheetIndex] = useState(1);
-
-  // The exact per-driver fare is calculated here only — the results list
-  // shows a single system estimate. Price follows the chosen pickup/drop-off.
-  const fare = useTripFare(tripId);
-  const { trip, maxSeats } = fare;
-  // The search allows up to 4 seats; this trip may have fewer free.
-  const seats = Math.min(requestedSeats, maxSeats);
-  const totalLabel = formatVnd(fare.pricePerSeat * seats);
-
-  const fitPadding = useMemo(
-    () => ({
-      top: insets.top + 80,
-      bottom: SCREEN_HEIGHT * SHEET_DEFAULT_RATIO + 24,
-    }),
-    [insets.top],
-  );
-
-  const handleIncrement = () => {
-    if (seats < maxSeats) setSeats(seats + 1);
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)');
+    }
   };
 
-  const handleDecrement = () => {
-    if (seats > 1) setSeats(seats - 1);
-  };
+  const {
+    fare,
+    trip,
+    seats,
+    maxSeats,
+    totalLabel,
+    message,
+    setMessage,
+    handleIncrement,
+    handleDecrement,
+    handleSubmitBooking,
+    sheetRef,
+    snapPoints,
+    sheetIndex,
+    setSheetIndex,
+    fitPadding,
+  } = useTripDetail();
 
-  const handleSubmitBooking = () => {
-    router.push('/booking-status');
-  };
+  // ── Loading state ────────────────────────────────────────────────────────
+  if (fare.loading) {
+    return (
+      <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text className="text-sm text-muted mt-3">Đang tải thông tin chuyến...</Text>
+      </SafeAreaView>
+    );
+  }
 
+  // ── Error state ──────────────────────────────────────────────────────────
+  if (fare.error) {
+    return (
+      <SafeAreaView className="flex-1 bg-canvas items-center justify-center px-8">
+        <Text className="text-base font-bold text-ink text-center mb-2">
+          Không tải được chuyến đi
+        </Text>
+        <Text className="text-sm text-muted text-center mb-6">
+          {fare.error.message ?? 'Vui lòng thử lại.'}
+        </Text>
+        <TouchableOpacity
+          onPress={handleBack}
+          className="bg-brand-700 px-6 py-3 rounded-2xl"
+          accessibilityRole="button"
+          accessibilityLabel="Quay lại"
+        >
+          <Text className="text-white font-bold">Quay lại</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+
+  // ── Main screen ──────────────────────────────────────────────────────────
   return (
     <View className="flex-1 bg-gray-100">
       {/* ── Background Route Map ── */}
       <RouteMap
-        height={SCREEN_HEIGHT}
+        height={Dimensions.get('window').height}
         origin={fare.pickup}
         destination={fare.dropoff}
         showDetailTags={false}
@@ -82,8 +107,10 @@ export default function TripDetailScreen() {
         <View className="mx-4 mt-2 px-3.5 py-2.5 flex-row items-center justify-between rounded-2xl bg-white/95 border border-gray-100 shadow-md">
           <View className="flex-row items-center flex-1 mr-2">
             <TouchableOpacity
-              onPress={() => router.back()}
+              onPress={handleBack}
               className="w-9 h-9 rounded-full bg-canvas items-center justify-center mr-2.5 active:bg-gray-100"
+              accessibilityRole="button"
+              accessibilityLabel="Quay lại"
             >
               <ChevronLeft size={20} color={colors.textStrong} />
             </TouchableOpacity>
@@ -134,7 +161,7 @@ export default function TripDetailScreen() {
                   </Text>
                 </View>
                 <Text className="text-[11px] text-brand-700 font-medium mt-0.5" numberOfLines={1}>
-                  {fare.pickup.label} → {fare.dropoff.label}
+                  {fare.pickup?.label} → {fare.dropoff?.label}
                 </Text>
               </View>
             </View>
@@ -146,7 +173,7 @@ export default function TripDetailScreen() {
 
         <BottomSheetScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: 24 + insets.bottom }]}
+          contentContainerStyle={styles.scrollContent}
         >
           {/* Quick Snap Header */}
           <View className="flex-row items-center justify-between pb-2.5 px-1">
@@ -238,6 +265,8 @@ export default function TripDetailScreen() {
                 onPress={handleDecrement}
                 disabled={seats <= 1}
                 className="w-11 h-11 rounded-2xl bg-gray-100 items-center justify-center active:bg-gray-200 mr-3"
+                accessibilityRole="button"
+                accessibilityLabel="Giảm số chỗ"
               >
                 <Minus size={18} color={seats <= 1 ? colors.borderStrong : colors.textBody} />
               </TouchableOpacity>
@@ -250,6 +279,8 @@ export default function TripDetailScreen() {
                 onPress={handleIncrement}
                 disabled={seats >= maxSeats}
                 className="w-11 h-11 rounded-2xl bg-gray-100 items-center justify-center active:bg-gray-200 ml-3"
+                accessibilityRole="button"
+                accessibilityLabel="Tăng số chỗ"
               >
                 <Plus size={18} color={seats >= maxSeats ? colors.borderStrong : colors.textBody} />
               </TouchableOpacity>
@@ -291,7 +322,7 @@ export default function TripDetailScreen() {
           </View>
 
           {/* ── Card 4: Note to Driver ── */}
-          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
+          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-4">
             <View className="flex-row items-center mb-2">
               <MessageSquare size={16} color={colors.primary} />
               <Text className="text-xs font-bold text-ink ml-2">
@@ -308,27 +339,32 @@ export default function TripDetailScreen() {
               className="bg-canvas rounded-2xl p-3.5 text-xs text-ink border border-gray-200 mt-1"
             />
           </View>
-
-          {/* ── Card 5: Action Button ── */}
-          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-6 flex-row items-center justify-between">
-            <View>
-              <Text className="text-[10px] uppercase font-bold text-muted tracking-wider">
-                Tổng cộng ({seats} chỗ)
-              </Text>
-              <Text className="text-lg font-bold text-ink mt-0.5">{totalLabel}</Text>
-            </View>
-
-            <TouchableOpacity
-              onPress={handleSubmitBooking}
-              activeOpacity={0.8}
-              className="bg-brand-700 py-3 px-5 rounded-2xl flex-row items-center shadow-md shadow-brand-700/20"
-            >
-              <Text className="text-white font-bold text-xs mr-1.5">Gửi yêu cầu đặt chỗ</Text>
-              <ArrowRight size={14} color={colors.white} />
-            </TouchableOpacity>
-          </View>
         </BottomSheetScrollView>
       </BottomSheet>
+
+      {/* ── 🔒 Fixed Sticky Bottom Action Bar (Always visible at screen bottom) ── */}
+      <View
+        style={styles.fixedBottomBar}
+        className="absolute bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-100 px-5 py-3.5 flex-row items-center justify-between"
+      >
+        <View>
+          <Text className="text-[10px] uppercase font-bold text-muted tracking-wider">
+            Tổng cộng ({seats} chỗ)
+          </Text>
+          <Text className="text-xl font-extrabold text-brand-900 mt-0.5">{totalLabel}</Text>
+        </View>
+
+        <TouchableOpacity
+          onPress={handleSubmitBooking}
+          activeOpacity={0.85}
+          className="bg-brand-700 py-3.5 px-6 rounded-2xl flex-row items-center shadow-lg shadow-brand-700/30 active:bg-brand-800"
+          accessibilityRole="button"
+          accessibilityLabel="Gửi yêu cầu đặt chỗ"
+        >
+          <Text className="text-white font-bold text-sm mr-2">Gửi yêu cầu đặt chỗ</Text>
+          <ArrowRight size={16} color={colors.white} />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -353,5 +389,14 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 16,
     paddingTop: 4,
+    paddingBottom: 160,
+  },
+
+  fixedBottomBar: {
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 24,
   },
 });

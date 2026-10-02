@@ -15,7 +15,8 @@ function dayOffset(date: Date): number {
   return Math.round((startOfDay(date) - startOfDay(new Date())) / DAY_MS);
 }
 
-function formatTime(date: Date): string {
+export function formatTime(input: Date | string): string {
+  const date = typeof input === 'string' ? new Date(input) : input;
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
