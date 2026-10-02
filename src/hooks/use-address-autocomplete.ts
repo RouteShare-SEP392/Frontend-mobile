@@ -134,7 +134,7 @@ export function useAddressAutocomplete(_bias?: GeocodeBias | null) {
           };
         }
         return null;
-      } catch (err: any) {
+      } catch {
         setErrorMessage('Không thể lấy tọa độ chi tiết của địa điểm này.');
         return null;
       } finally {

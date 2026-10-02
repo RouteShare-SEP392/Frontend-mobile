@@ -177,6 +177,9 @@ export function RouteMap({
     polyline.length,
     showDetailTags,
     bandRegion,
+    fitPadding?.bottom,
+    fitPadding?.top,
+    fitPoints,
   ]);
 
   return (

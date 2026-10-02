@@ -163,8 +163,6 @@ export function useTripResults() {
     filter,
     setFilter,
     results: sortedResults,
-    loading,
-    error,
     refetch,
     openTrip,
     editSearch,
