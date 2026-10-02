@@ -2,14 +2,12 @@
  * useTripFare — Loads real trip data from the BE `tripDetail` query and
  * exposes the stop-selection + per-seat pricing logic for the trip detail
  * screen.
- *
- * Previously used mock data (MOCK_TRIPS / getMockTripStops). Now fully
- * connected to Apollo Client — no mock imports.
  */
 
 import { useCallback, useMemo, useState } from 'react';
-
 import { useQuery } from '@apollo/client/react';
+import { MOCK_TRIPS } from '@/mocks/trip-mock-data';
+import { getMockTripStops } from '@/mocks/trip-stops-mock-data';
 import { formatTimeWithDay } from '@/lib/format-date';
 import { COST_RATE_PER_KM, estimateFare, farePerSeat } from '@/lib/cost-estimate';
 import {
@@ -19,21 +17,9 @@ import {
 import { useTripSearchStore } from '@/stores/use-search-store';
 import { MAX_SEATS } from '@/hooks/use-trip-search';
 import { TripStop } from '@/types/trip';
-import { TripDetail } from '@/types/trip-detail';
-import { adaptStops, adaptDriverCard, DriverCardInfo } from '@/lib/trip-detail-adapter';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
-
-// ─── Hook ────────────────────────────────────────────────────────────────────
-
-/**
- * Exact fare for ONE trip — only runs when the trip detail screen is opened.
- * The passenger picks a pickup and drop-off among the driver's stops; each
- * choice has its own price, derived from the driver's `baseCostPerKm`.
- */
-import { MOCK_TRIPS } from '@/mocks/trip-mock-data';
-import { getMockTripStops } from '@/mocks/trip-stops-mock-data';
-
-// ─── Public types ────────────────────────────────────────────────────────────
+import { TripDetail } from '@/types/trip-detail';
+import { adaptDriverCard, adaptStops, DriverCardInfo } from '@/lib/trip-detail-adapter';
 
 export interface StopOption {
   stop: TripStop;
@@ -51,8 +37,6 @@ export interface TripFareTrip {
   isInstantBooking: boolean;
   driverNotes: string | null;
 }
-
-// ─── Internal helpers ────────────────────────────────────────────────────────
 
 const FALLBACK_DRIVER: DriverCardInfo = {
   id: '',

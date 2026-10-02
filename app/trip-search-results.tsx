@@ -1,5 +1,12 @@
 import React, { useCallback, useMemo, useRef } from 'react';
-import { View, Text, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Dimensions,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { CalendarClock, Wallet } from 'lucide-react-native';
@@ -128,6 +135,37 @@ export default function TripSearchResultsScreen() {
           renderItem={renderItem}
           contentContainerStyle={[styles.listContent, { paddingBottom: 24 + insets.bottom }]}
           showsVerticalScrollIndicator={false}
+          refreshing={Boolean(r.loading)}
+          onRefresh={r.refetch}
+          ListEmptyComponent={
+            r.loading ? (
+              <View className="py-12 items-center justify-center">
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text className="text-xs text-muted mt-3">Đang tìm các chuyến đi phù hợp...</Text>
+              </View>
+            ) : (
+              <View className="py-8 px-4 items-center justify-center">
+                <View className="w-14 h-14 rounded-full bg-gray-100 items-center justify-center mb-3">
+                  <CalendarClock size={28} color={colors.textMuted} />
+                </View>
+                <Text className="text-base font-bold text-ink text-center">
+                  Chưa có chuyến đi phù hợp
+                </Text>
+                <Text className="text-xs text-muted text-center mt-1.5 leading-relaxed px-4">
+                  Hiện chưa có tài xế nào đăng chuyến quanh khung giờ này. Bạn có thể mở rộng thời
+                  gian hoặc thử đổi điểm đón/trả.
+                </Text>
+                <TouchableOpacity
+                  onPress={r.editSearch}
+                  className="mt-5 bg-brand-700 px-6 py-3 rounded-xl flex-row items-center"
+                  accessibilityRole="button"
+                  accessibilityLabel="Đổi thời gian hoặc điểm đón"
+                >
+                  <Text className="text-sm font-bold text-white">Đổi thời gian hoặc điểm đón</Text>
+                </TouchableOpacity>
+              </View>
+            )
+          }
         />
       </BottomSheet>
     </View>

@@ -101,6 +101,8 @@ export const SEARCH_TRIPS_QUERY = gql`
         estimatedArrivalTime
         totalSeatsOffered
         availableSeats
+        luggageAllowed
+        isInstantBooking
         totalDistanceKm
         totalDurationMinutes
         status
@@ -117,8 +119,8 @@ export const SEARCH_TRIPS_QUERY = gql`
           id
           make
           model
-          plateNumber
           color
+          plateNumber
           photoUrl
         }
         stops {

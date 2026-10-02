@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 
 import { View, Text, ActivityIndicator, StyleProp, ViewStyle } from 'react-native';
 
-import Map, { Layer, Marker, Source, type MapRef } from 'react-map-gl/mapbox';
+import { Map, Layer, Marker, Source, type MapRef } from 'react-map-gl/mapbox';
 
 import 'mapbox-gl/dist/mapbox-gl.css';
 
