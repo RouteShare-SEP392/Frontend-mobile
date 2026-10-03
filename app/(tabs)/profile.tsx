@@ -1,5 +1,13 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
@@ -15,10 +23,44 @@ import {
   Car,
 } from 'lucide-react-native';
 import { useProfile } from '@/hooks/use-profile';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { fullName, phone, avatarUrl, initials, roleLabel, handleSignOut } = useProfile();
+  const { sendTestNotification, isSendingTest } = usePushNotifications();
+
+  const handleTestNotification = async () => {
+    if (isSendingTest) return;
+
+    Alert.alert(
+      'Thử nghiệm thông báo FCM 🔔',
+      'Bạn có muốn gửi ngay một thông báo đẩy thử nghiệm tới thiết bị này không?',
+      [
+        { text: 'Hủy', style: 'cancel' },
+        {
+          text: 'Bắn ngay 🚀',
+          onPress: async () => {
+            const res = await sendTestNotification(
+              'RouteShare: Chuyến đi sẵn sàng! 🚗',
+              'Tài xế Nguyễn Văn A vừa xác nhận đón bạn. Chúc bạn có chuyến đi an toàn!',
+            );
+            if (res.success) {
+              Alert.alert(
+                'Thành công! 🚀',
+                'Thông báo FCM đã được bắn thành công. Vui lòng kéo thanh thông báo từ đỉnh màn hình xuống để xem!',
+              );
+            } else {
+              Alert.alert(
+                'Lỗi gửi thông báo',
+                'Không thể gửi thông báo. Hãy kiểm tra kết nối mạng và đảm bảo đã đăng nhập.',
+              );
+            }
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-gray-100" edges={['top']}>
@@ -84,16 +126,31 @@ export default function ProfileScreen() {
 
         {/* ── 2. Menu Card ── */}
         <View className="bg-white rounded-3xl mt-4 border border-gray-100 overflow-hidden shadow-sm">
-          {/* Thông báo */}
+          {/* Thông báo (FCM) */}
           <TouchableOpacity
             activeOpacity={0.7}
+            onPress={handleTestNotification}
+            disabled={isSendingTest}
             className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
           >
             <View className="w-8 items-center mr-2">
-              <Bell size={20} color="#1A1F1C" />
+              <Bell size={20} color="#1F5C45" />
             </View>
-            <Text className="text-sm font-semibold text-ink flex-1">Thông báo</Text>
-            <ChevronRight size={18} color="#9ca3af" />
+            <View className="flex-1">
+              <Text className="text-sm font-semibold text-ink">Thử nghiệm thông báo FCM</Text>
+              <Text className="text-xs text-muted mt-0.5">
+                {isSendingTest
+                  ? 'Đang gửi thông báo...'
+                  : 'Bắn thông báo thử nghiệm về máy ảo/thiết bị này'}
+              </Text>
+            </View>
+            {isSendingTest ? (
+              <ActivityIndicator size="small" color="#1F5C45" />
+            ) : (
+              <View className="bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200/50">
+                <Text className="text-brand-700 text-xs font-bold">Bắn test 🚀</Text>
+              </View>
+            )}
           </TouchableOpacity>
 
           {/* Lịch sử chi phí */}
