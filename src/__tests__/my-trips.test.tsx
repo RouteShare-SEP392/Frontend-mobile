@@ -8,6 +8,10 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn() }),
 }));
 
+jest.mock('@/context/auth.context', () => ({
+  useAuth: () => ({ user: null, isAuthenticated: false }),
+}));
+
 const mocks = [
   {
     request: {

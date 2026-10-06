@@ -106,7 +106,7 @@ export default function PublishScreen() {
             {/* Checklist items */}
             <View className="w-full bg-gray-50 rounded-2xl p-4 mb-6 space-y-3">
               <TouchableOpacity
-                onPress={() => router.push('/driver-profile')}
+                onPress={() => router.push('/driver-onboarding')}
                 className="flex-row items-center justify-between py-2 border-b border-gray-200"
               >
                 <View className="flex-row items-center flex-1">
@@ -140,17 +140,17 @@ export default function PublishScreen() {
 
             {/* Action Buttons */}
             <TouchableOpacity
-              onPress={() => router.push('/driver-profile')}
+              onPress={() => router.push('/driver-onboarding')}
               className="w-full bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600 mb-3"
             >
-              <Text className="text-white font-bold text-sm">Hoàn tất Hồ sơ & KYC</Text>
+              <Text className="text-white font-bold text-sm">Đăng ký làm tài xế</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => router.push('/vehicles')}
+              onPress={() => router.push('/driver-profile')}
               className="w-full bg-gray-100 py-3.5 rounded-xl items-center justify-center active:bg-gray-200"
             >
-              <Text className="text-gray-700 font-semibold text-sm">Quản lý phương tiện</Text>
+              <Text className="text-gray-700 font-semibold text-sm">Xem trạng thái hồ sơ</Text>
             </TouchableOpacity>
           </View>
 

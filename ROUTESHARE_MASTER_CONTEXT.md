@@ -951,22 +951,51 @@ Ref: system_settings.updated_by > users.id
 100. MOBILE APP NAVIGATION & HOME (Frontend-mobile)
 ================================================================================
 
-One account, one navigation tree. Driver capability (is_driver_verified) only
-adds content (e.g. "Đăng chuyến" becomes usable); it never swaps the tab bar
-or switches to a separate "driver mode" UI.
+One account, one navigation tree. Driver capability (isDriverApproved) only
+adds content; it never switches to a separate "driver mode" UI.
 
-Bottom tabs (4):
+Bottom tabs — passengers (4):
 
     Trang chủ | Chuyến đi | Tin nhắn | Tài khoản
 
-"Đăng chuyến" is NOT a tab; it is reached from the Home service grid.
+Bottom tabs — approved drivers (5):
+
+    Trang chủ | Chuyến đi | Đăng chuyến | Tin nhắn | Tài khoản
+
+"Đăng chuyến" appears ONLY after the driver is approved (KYC + vehicle); it is
+not on the Home service grid. Passengers become drivers via
+Tài khoản → "Trở thành tài xế" (label becomes "Hồ sơ tài xế" once approved).
+
+Driver onboarding (app/driver-onboarding.tsx), one wizard:
+
+    [Intro] → ① Thông tin → ② CCCD → ③ GPLX → ④ Phương tiện → [Đã gửi]
+
+- Phone must be verified first (drivers must be reachable); the wizard shows
+  a "Xác thực ngay" gate that opens /verify-phone.
+- Each step calls its mutation immediately (registerDriverProfile,
+  submitDriverVerification ×2, createVehicle + submitVehicleVerification), so
+  progress lives on the backend. Opening the wizard resumes at the first step
+  with nothing submitted (src/lib/driver-kyc.ts → getDriverKycSummary).
+- CCCD = exactly 12 digits; CCCD and GPLX both need front AND back photos.
+- Step ④ only offers vehicle types matching the GPLX class (A/A1/A2 →
+  motorbike, B/B1/B2/C/D/E → car), mirroring backend checkLicenseCompatibility.
+  Seat count is the registration total incl. driver. The cà-vẹt is required.
+- Step ④ can be skipped ("Để sau"): the driver profile is APPROVED once CCCD
+  and GPLX are approved, but publishing still needs an approved vehicle.
+- Rejected documents are never re-opened automatically. /driver-profile is the
+  status screen: one card per item (thông tin, CCCD, GPLX, each vehicle) with
+  "Nộp ngay" / "Nộp lại", which open the wizard in single-step mode
+  (?step=identity|license|profile|vehicle[&vehicleId=…]) and return when done.
+- Resubmitting creates a new verification row; the app always shows the newest
+  one (by createdAt).
+- /add-vehicle reuses the same vehicle step.
 
 Home (app/(tabs)/index.tsx) is intentionally light — no map, no address
 input, no network images. Sections, top to bottom:
 
     1. Header (greeting, avatar)
     2. Fake search box "Bạn muốn đi đâu?" + saved-place chips (Nhà, Công ty)
-    3. Service grid: Đi chung, Đăng chuyến, Lịch cố định, Ví
+    3. Service grid: Đi chung, Lịch cố định, Ví
     4. Upcoming trip card (only when one exists)
     5. Pending actions (e.g. phone verification)
     6. Recent searches ("Đi gần đây")

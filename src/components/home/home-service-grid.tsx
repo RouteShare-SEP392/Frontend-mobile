@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { CalendarDays, Car, PlusCircle, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, Car, Wallet, type LucideIcon } from 'lucide-react-native';
 import type { Href } from 'expo-router';
 import { ServiceTile } from './service-tile';
 import { colors } from '@/theme/colors';
@@ -27,14 +27,6 @@ const SERVICES: Service[] = [
     Icon: Car,
     iconColor: colors.primary,
     bgClassName: 'bg-brand-50',
-  },
-  {
-    key: 'publish',
-    label: 'Đăng chuyến',
-    href: '/(tabs)/publish',
-    Icon: PlusCircle,
-    iconColor: colors.serviceOrange,
-    bgClassName: 'bg-orange-50',
   },
   {
     key: 'schedules',
