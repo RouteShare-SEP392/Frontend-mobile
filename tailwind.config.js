@@ -6,30 +6,20 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // RouteShare Brand Tokens (Rule 6 in AGENTS.md)
+        // RouteShare palette "Rêu / Chanh" — mirrored in src/theme/colors.ts.
         brand: {
-          green: '#0F9D76', // Primary Green
-          orange: '#EE7A22', // Brand Accent Orange
-          text: '#101B17', // Dark Body Text
-          secondary: '#8A9993', // Secondary Gray
-        },
-        primary: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
-          400: '#34d399',
-          500: '#0F9D76', // RouteShare Brand Green (#0F9D76)
-          600: '#0c7f5f',
-          700: '#0a664d',
-          800: '#084f3c',
-          900: '#063b2d',
-          DEFAULT: '#0F9D76',
+          50: '#EAF4EE', // Rêu 50 — soft backgrounds (icon tiles, price banner, badges)
+          200: '#C7D6D0', // light moss — borders, disabled buttons
+          700: '#1F5C45', // Rêu 700 — primary: header, buttons, active tab, links, map route
+          900: '#143D2E', // Rêu 900 — text on lime, pressed state
+          DEFAULT: '#1F5C45',
         },
         accent: {
-          orange: '#EE7A22',
-          DEFAULT: '#EE7A22',
+          DEFAULT: '#C8F25A', // Chanh 400 — selected chip, destination marker, highlight badge
         },
+        ink: '#1A1F1C', // main text
+        muted: '#5B6660', // secondary text (AA contrast on white)
+        canvas: '#F6F8F6', // page background behind cards
       },
     },
   },

@@ -97,7 +97,7 @@ All AI agents working in this repository MUST strictly follow these rules.
 ## 14. UI Localization Invariant
 
 - **100% of UI strings** (labels, placeholders, error messages) MUST be in **Vietnamese**.
-- Raw English errors from Clerk, Apollo, or AWS MUST pass through a translation layer (`translateClerkError`) to present clear, polite, actionable Vietnamese messages.
+- Raw English errors from Apollo, PostgreSQL, or external services MUST pass through a translation layer to present clear, polite, actionable Vietnamese messages.
 - For Google OAuth accounts without passwords attempting password login: `"Email này đã được đăng ký bằng tài khoản Google. Vui lòng nhấn nút 'Tiếp tục với Google' ở trên để đăng nhập."`
 
 ## 15. Accessibility & Mobile UX
@@ -133,9 +133,9 @@ src/    — Shared logic, NOT screens. Imported via @/ alias.
 - Minimum 8 characters (`minLength >= 8`).
 - Do NOT enforce arbitrary complexity (no mandatory uppercase, lowercase, numbers, or special characters). Any 8+ character string is valid.
 
-## 19. Clerk OAuth & Data Sync
+## 19. Native Authentication & Security (NO Clerk Dependency)
 
-- Identity authentication via **Clerk** (Google OAuth, Apple, Email/Password, OTP).
-- PostgreSQL RDS is the single source of truth for all business entities.
-- Clients call `syncCurrentUser` GraphQL mutation with Clerk Bearer token upon login.
-- OAuth users have nullable `phone_number` and `password_hash`. Existing email accounts are linked via `clerk_id`.
+- Identity authentication via **Native NestJS + Passport JWT + Redis** (Email/Password, Google OAuth 2.0 ID Token verification, SMS OTP SpeedSMS.vn).
+- Sessions are stored locally via `expo-secure-store` (Native) / `localStorage` (Web) and injected via Apollo Client Bearer authorization link.
+- Azure PostgreSQL Flexible Server is the single source of truth for all user entities.
+- Zero dependency on third-party auth services (Clerk, Supabase Auth, Firebase Auth).

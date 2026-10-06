@@ -1,0 +1,170 @@
+import { useCallback, useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useQuery } from '@apollo/client/react';
+import { useTripSearchStore } from '@/stores/use-search-store';
+import { useFareEstimate } from '@/hooks/use-fare-estimate';
+import { TripResult } from '@/mocks/search-trips-mock';
+import { formatShortDay, toLocalDateTime } from '@/lib/format-date';
+import { SEARCH_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
+
+export type ResultsFilter = 'best' | 'closest' | 'soonest';
+
+/** A departure within this many minutes of the requested time counts as "at your time". */
+const MATCH_WINDOW_MIN = 60;
+
+function byDeparture(a: TripResult, b: TripResult): number {
+  return a.departureAt.localeCompare(b.departureAt);
+}
+
+const SORTERS: Record<ResultsFilter, (a: TripResult, b: TripResult) => number> = {
+  best: (a, b) => Number(!!b.isBestMatch) - Number(!!a.isBestMatch) || byDeparture(a, b),
+  closest: (a, b) => a.nearestPickup.distanceKm - b.nearestPickup.distanceKm,
+  soonest: byDeparture,
+};
+
+function formatHHMM(date: Date): string {
+  const h = String(date.getHours()).padStart(2, '0');
+  const m = String(date.getMinutes()).padStart(2, '0');
+  return `${h}:${m}`;
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export function useTripResults() {
+  const router = useRouter();
+  const origin = useTripSearchStore((state) => state.origin);
+  const destination = useTripSearchStore((state) => state.destination);
+  const departureDate = useTripSearchStore((state) => state.departureDate);
+  const fixedTime = useTripSearchStore((state) => state.fixedTime);
+  const seatsNeeded = useTripSearchStore((state) => state.seatsNeeded);
+  const fareEstimate = useFareEstimate();
+
+  const [filter, setFilter] = useState<ResultsFilter>('best');
+
+  const requestedAt = useMemo(
+    () => toLocalDateTime(departureDate, fixedTime),
+    [departureDate, fixedTime],
+  );
+  const requestedLabel = `${fixedTime} · ${formatShortDay(requestedAt)}`;
+
+  const searchInput = useMemo(
+    () => ({
+      origin: {
+        latitude: origin.latitude,
+        longitude: origin.longitude,
+      },
+      destination: {
+        latitude: destination.latitude,
+        longitude: destination.longitude,
+      },
+      departureTime: requestedAt.toISOString(),
+      seatsNeeded: Number(seatsNeeded) || 1,
+      timeWindowMinutes: 60,
+      maxPickupRadiusKm: 10,
+      maxDropoffRadiusKm: 10,
+    }),
+    [
+      origin.latitude,
+      origin.longitude,
+      destination.latitude,
+      destination.longitude,
+      requestedAt,
+      seatsNeeded,
+    ],
+  );
+
+  const { data, loading, error, refetch } = useQuery<{ searchTrips: any[] }>(SEARCH_TRIPS_QUERY, {
+    variables: { input: searchInput },
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const results: TripResult[] = useMemo(() => {
+    if (!data?.searchTrips) return [];
+    return data.searchTrips.map((match: any) => {
+      const trip = match.trip;
+      const departureDateObj = new Date(trip.departureTime);
+      const departureTimeStr = formatHHMM(departureDateObj);
+      const driverName = trip.driver?.fullName || 'Tài xế RouteShare';
+      const vehicleMake = trip.vehicle?.make || '';
+      const vehicleModel = trip.vehicle?.model || '';
+      const vehicleName = `${vehicleMake} ${vehicleModel}`.trim() || 'Xe 4 chỗ';
+
+      return {
+        id: trip.id,
+        tripCode: trip.id.slice(0, 8).toUpperCase(),
+        driver: {
+          id: trip.driver?.id || '',
+          name: driverName,
+          avatarUrl: trip.driver?.avatarUrl,
+          initials: getInitials(driverName),
+          rating: Number(trip.driver?.ratingAsDriver || 5.0),
+          reviewCount: Number(trip.driver?.totalRidesAsDriver || 0),
+          phone: trip.driver?.phone || '',
+          vehicleName,
+          vehiclePlate: trip.vehicle?.plateNumber || '',
+          vehicleColor: trip.vehicle?.color,
+          isVerified: true,
+        },
+        departureTime: departureTimeStr,
+        departureAt: trip.departureTime,
+        timeFlexibility: trip.isInstantBooking ? 'Đặt ngay' : 'Xác nhận nhanh',
+        routeDeviation: 'Theo lộ trình',
+        pickupPoint: match.nearestPickupLabel || origin.label,
+        dropoffPoint: destination.label,
+        availableSeats: trip.availableSeats,
+        totalDistanceKm: trip.totalDistanceKm,
+        isBestMatch: match.isBestMatch,
+        nearestPickup: {
+          label: match.nearestPickupLabel || origin.label,
+          time: departureTimeStr,
+          distanceKm: match.nearestPickupDistanceKm,
+        },
+      };
+    });
+  }, [data, destination.label, origin.label]);
+
+  const sortedResults = useMemo(() => [...results].sort(SORTERS[filter]), [results, filter]);
+
+  // Honest about time: if nothing leaves near the requested time, say so
+  // instead of silently showing trips from another day.
+  const hasTripNearRequestedTime = useMemo(
+    () =>
+      results.some(
+        (t) =>
+          Math.abs(new Date(t.departureAt).getTime() - requestedAt.getTime()) <=
+          MATCH_WINDOW_MIN * 60 * 1000,
+      ),
+    [results, requestedAt],
+  );
+
+  const openTrip = useCallback(
+    (tripId: string) => router.push({ pathname: '/trip-detail', params: { tripId } }),
+    [router],
+  );
+
+  // The search form is the previous screen — editing the search just goes back.
+  const editSearch = useCallback(() => router.back(), [router]);
+
+  return {
+    loading,
+    error,
+    origin,
+    destination,
+    routeLabel: `${origin.label} → ${destination.label}`,
+    whenLabel: `${requestedLabel} · ${seatsNeeded} người`,
+    requestedAt,
+    requestedLabel,
+    hasTripNearRequestedTime,
+    fareEstimate,
+    filter,
+    setFilter,
+    results: sortedResults,
+    refetch,
+    openTrip,
+    editSearch,
+  };
+}

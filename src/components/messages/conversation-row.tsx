@@ -1,0 +1,56 @@
+import React, { useCallback } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { ConversationPreview } from '@/hooks/use-conversations';
+import { formatMessageTime } from '@/lib/format-date';
+
+interface Props {
+  preview: ConversationPreview;
+  onPress: (id: string) => void;
+}
+
+export const ConversationRow = React.memo(function ConversationRow({ preview, onPress }: Props) {
+  const handlePress = useCallback(() => onPress(preview.id), [onPress, preview.id]);
+  const hasUnread = preview.unreadCount > 0;
+
+  return (
+    <TouchableOpacity
+      onPress={handlePress}
+      className="flex-row items-center px-5 py-3.5 bg-white active:bg-canvas"
+      accessibilityRole="button"
+      accessibilityLabel={`Tin nhắn với ${preview.name}${
+        hasUnread ? `, ${preview.unreadCount} tin chưa đọc` : ''
+      }`}
+    >
+      <View className="w-12 h-12 rounded-full bg-brand-50 items-center justify-center mr-3">
+        <Text className="text-brand-900 font-bold text-sm">{preview.initials}</Text>
+      </View>
+
+      <View className="flex-1">
+        <View className="flex-row items-center">
+          <Text className="flex-1 text-[15px] font-bold text-ink" numberOfLines={1}>
+            {preview.name}
+          </Text>
+          <Text className={`text-xs ml-2 ${hasUnread ? 'text-brand-700 font-bold' : 'text-muted'}`}>
+            {formatMessageTime(preview.lastMessageAt)}
+          </Text>
+        </View>
+        <Text className="text-xs text-muted mt-0.5" numberOfLines={1}>
+          {preview.tripCode} · {preview.routeLabel}
+        </Text>
+        <View className="flex-row items-center mt-1">
+          <Text
+            className={`flex-1 text-sm ${hasUnread ? 'text-ink font-semibold' : 'text-muted'}`}
+            numberOfLines={1}
+          >
+            {preview.lastMessageFromMe ? `Bạn: ${preview.lastMessage}` : preview.lastMessage}
+          </Text>
+          {hasUnread && (
+            <View className="min-w-[20px] h-5 px-1.5 rounded-full bg-brand-700 items-center justify-center ml-2">
+              <Text className="text-white text-xs font-bold">{preview.unreadCount}</Text>
+            </View>
+          )}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+});

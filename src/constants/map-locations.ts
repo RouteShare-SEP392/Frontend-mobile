@@ -39,3 +39,40 @@ export const HCMC_REGION = {
   latitudeDelta: 0.45,
   longitudeDelta: 0.45,
 };
+
+/** Quần đảo Hoàng Sa — theo phạm vi hành chính Việt Nam (TP. Đà Nẵng) */
+export const HOANG_SA: MapLocation = {
+  label: 'Quần đảo Hoàng Sa, Đà Nẵng, Việt Nam',
+  latitude: 16.833,
+  longitude: 112.333,
+};
+
+/** Quần đảo Trường Sa — theo phạm vi hành chính Việt Nam (Khánh Hòa) */
+export const TRUONG_SA: MapLocation = {
+  label: 'Quần đảo Trường Sa, Khánh Hòa, Việt Nam',
+  latitude: 8.643,
+  longitude: 111.923,
+};
+
+export interface VietnamTerritoryIsland extends MapLocation {
+  id: string;
+  shortLabel: string;
+}
+
+/** Nhãn chủ quyền hiển thị trên bản đồ Việt Nam */
+export const VIETNAM_TERRITORY_ISLANDS: VietnamTerritoryIsland[] = [
+  {
+    id: 'hoang-sa',
+    label: HOANG_SA.label,
+    shortLabel: 'Quần đảo Hoàng Sa',
+    latitude: HOANG_SA.latitude,
+    longitude: HOANG_SA.longitude,
+  },
+  {
+    id: 'truong-sa',
+    label: TRUONG_SA.label,
+    shortLabel: 'Quần đảo Trường Sa',
+    latitude: TRUONG_SA.latitude,
+    longitude: TRUONG_SA.longitude,
+  },
+];

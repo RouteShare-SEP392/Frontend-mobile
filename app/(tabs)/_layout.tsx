@@ -2,14 +2,12 @@ import React from 'react';
 import { Text, type ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Search, PlusCircle, Car, MessageSquare, User } from 'lucide-react-native';
+import { useUnreadMessageCount } from '@/stores/use-messages-store';
+import { Home, Car, MessageSquare, User } from 'lucide-react-native';
 
-const ACTIVE_COLOR = '#10b981';
+const ACTIVE_COLOR = '#1F5C45';
 const INACTIVE_COLOR = '#9ca3af';
 const ICON_SIZE = 22;
-// "Đăng chuyến" is the primary action of the app — a touch more prominent,
-// but still just an icon in an equal-width tab, not a floating action button.
-const CREATE_TRIP_ICON_SIZE = 26;
 // Visual (icon + label) height of the bar; the safe-area bottom inset is
 // added on top of this at render time so the bar never sits under the
 // iOS Home Indicator or an Android gesture/3-button nav bar.
@@ -17,11 +15,8 @@ const TAB_BAR_CONTENT_HEIGHT = 52;
 
 type TabIconProps = { color: ColorValue };
 
-function SearchTabIcon({ color }: TabIconProps) {
-  return <Search size={ICON_SIZE} color={color} />;
-}
-function CreateTripTabIcon({ color }: TabIconProps) {
-  return <PlusCircle size={CREATE_TRIP_ICON_SIZE} color={color} strokeWidth={2.25} />;
+function HomeTabIcon({ color }: TabIconProps) {
+  return <Home size={ICON_SIZE} color={color} />;
 }
 function MyTripsTabIcon({ color }: TabIconProps) {
   return <Car size={ICON_SIZE} color={color} />;
@@ -45,7 +40,7 @@ function createTabLabel(title: string) {
         numberOfLines={1}
         style={{
           color,
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: focused ? '600' : '400',
           marginTop: 2,
         }}
@@ -56,14 +51,14 @@ function createTabLabel(title: string) {
   };
 }
 
-const SearchTabLabel = createTabLabel('Tìm chuyến');
-const CreateTripTabLabel = createTabLabel('Đăng chuyến');
+const HomeTabLabel = createTabLabel('Trang chủ');
 const MyTripsTabLabel = createTabLabel('Chuyến đi');
 const MessagesTabLabel = createTabLabel('Tin nhắn');
 const ProfileTabLabel = createTabLabel('Tài khoản');
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const unreadCount = useUnreadMessageCount();
 
   return (
     <Tabs
@@ -90,19 +85,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Tìm chuyến',
-          tabBarIcon: SearchTabIcon,
-          tabBarLabel: SearchTabLabel,
-          tabBarAccessibilityLabel: 'Tìm chuyến',
-        }}
-      />
-      <Tabs.Screen
-        name="publish"
-        options={{
-          title: 'Đăng chuyến',
-          tabBarIcon: CreateTripTabIcon,
-          tabBarLabel: CreateTripTabLabel,
-          tabBarAccessibilityLabel: 'Đăng chuyến',
+          title: 'Trang chủ',
+          tabBarIcon: HomeTabIcon,
+          tabBarLabel: HomeTabLabel,
+          tabBarAccessibilityLabel: 'Trang chủ',
         }}
       />
       <Tabs.Screen
@@ -120,7 +106,10 @@ export default function TabLayout() {
           title: 'Tin nhắn',
           tabBarIcon: MessagesTabIcon,
           tabBarLabel: MessagesTabLabel,
-          tabBarAccessibilityLabel: 'Tin nhắn',
+          tabBarAccessibilityLabel:
+            unreadCount > 0 ? `Tin nhắn, ${unreadCount} tin chưa đọc` : 'Tin nhắn',
+          tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
+          tabBarBadgeStyle: { backgroundColor: '#ef4444', fontSize: 10 },
         }}
       />
       <Tabs.Screen
@@ -132,21 +121,9 @@ export default function TabLayout() {
           tabBarAccessibilityLabel: 'Tài khoản',
         }}
       />
-      {/* ── Sub-screens in search flow that retain the bottom tab navigation ── */}
+      {/* ── "Đăng chuyến" is reached from the Home service grid, not the tab bar ── */}
       <Tabs.Screen
-        name="trip-search-results"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="trip-detail"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="booking-status"
+        name="publish"
         options={{
           href: null,
         }}

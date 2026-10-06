@@ -1,8 +1,14 @@
-import { useState, useCallback, useMemo } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useMemo } from 'react';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { useAuth } from '@/context/auth.context';
-import { MapLocation } from '@/constants/map-locations';
-import { useTripSearchStore } from '@/stores/use-search-store';
+import { SavedPlace } from '@/constants/saved-places';
+import { useTripSearchStore, RecentSearch } from '@/stores/use-search-store';
+import { FixedSchedule, useFixedSchedulesStore } from '@/stores/use-fixed-schedules-store';
+
+/** Home shows only the latest few; the full list lives on the search screen. */
+const HOME_RECENT_LIMIT = 3;
+const HOME_ROUTES_LIMIT = 3;
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -22,99 +28,90 @@ function getInitials(name: string): string {
   return 'RS';
 }
 
-function formatVietnameseDate(dateStr: string): string {
-  const date = new Date(dateStr);
-  const dayNames = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-  const dayName = dayNames[date.getDay()];
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  return `${dayName}, ${dd}/${mm}`;
-}
-
-export type TripType = 'single' | 'recurring';
-
-export interface HomeScreenData {
-  avatarUrl: string | null;
-  displayName: string;
-  initials: string;
-  greeting: string;
-  origin: MapLocation;
-  destination: MapLocation;
-  departureDate: string;
-  departureDateFormatted: string;
-  seatsNeeded: number;
-  tripType: TripType;
-}
-
-export interface HomeScreenActions {
-  setOrigin: (origin: MapLocation) => void;
-  setDestination: (destination: MapLocation) => void;
-  setTripType: (type: TripType) => void;
-  handleSwapLocations: () => void;
-  handleDecrement: () => void;
-  handleIncrement: () => void;
-  onSearchPress: () => void;
-}
-
-export function useHomeScreen(): HomeScreenData & HomeScreenActions {
+export function useHomeScreen() {
   const { user } = useAuth();
   const router = useRouter();
-  const {
-    origin,
-    destination,
-    departureDate,
-    seatsNeeded,
-    setOrigin,
-    setDestination,
-    setSeatsNeeded,
-  } = useTripSearchStore();
+  const setDestination = useTripSearchStore((state) => state.setDestination);
+  const applyRecentSearch = useTripSearchStore((state) => state.applyRecentSearch);
+  const recentSearches = useTripSearchStore((state) => state.recentSearches);
+  const setOrigin = useTripSearchStore((state) => state.setOrigin);
+  const setFixedTime = useTripSearchStore((state) => state.setFixedTime);
+  const schedules = useFixedSchedulesStore((state) => state.schedules);
 
-  const [tripType, setTripType] = useState<TripType>('single');
-
-  const avatarUrl = user?.avatarUrl || null;
-  const displayName = user?.fullName || 'Bạn';
-  const initials = getInitials(displayName);
-  const greeting = getGreeting();
-  const departureDateFormatted = useMemo(
-    () => formatVietnameseDate(departureDate),
-    [departureDate],
+  // Home's header is dark moss: light status bar text while Home is focused,
+  // back to dark when leaving (every other screen has a light background).
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle('dark');
+    }, []),
   );
 
-  const handleSwapLocations = useCallback(() => {
-    const temp = origin;
-    setOrigin(destination);
-    setDestination(temp);
-  }, [origin, destination, setOrigin, setDestination]);
+  const displayName = user?.fullName || 'Bạn';
+  const frequentRoutes = useMemo(
+    () => schedules.filter((s) => s.origin && s.destination).slice(0, HOME_ROUTES_LIMIT),
+    [schedules],
+  );
+  const homeRecentSearches = useMemo(
+    () => recentSearches.slice(0, HOME_RECENT_LIMIT),
+    [recentSearches],
+  );
 
-  const handleDecrement = useCallback(() => {
-    if (seatsNeeded > 1) setSeatsNeeded(seatsNeeded - 1);
-  }, [seatsNeeded, setSeatsNeeded]);
+  const navigate = useCallback((href: Href) => router.push(href), [router]);
 
-  const handleIncrement = useCallback(() => {
-    if (seatsNeeded < 6) setSeatsNeeded(seatsNeeded + 1);
-  }, [seatsNeeded, setSeatsNeeded]);
+  const openSearch = useCallback(() => router.push('/search'), [router]);
 
-  const onSearchPress = useCallback(() => {
-    router.push('/(tabs)/trips');
-  }, [router]);
+  // Saved-place chips ("Nhà", "Công ty") prefill the destination.
+  const openSearchToPlace = useCallback(
+    (place: SavedPlace) => {
+      setDestination(place.location);
+      router.push('/search');
+    },
+    [setDestination, router],
+  );
+
+  // Recent routes open the form prefilled so date/time can still be adjusted.
+  const openRecentSearch = useCallback(
+    (recent: RecentSearch) => {
+      applyRecentSearch(recent);
+      router.push('/search');
+    },
+    [applyRecentSearch, router],
+  );
+
+  // Route + time go to the store; the search screen restores the recurring days from scheduleId.
+  const openFrequentRoute = useCallback(
+    (schedule: FixedSchedule) => {
+      if (schedule.origin) setOrigin(schedule.origin);
+      if (schedule.destination) setDestination(schedule.destination);
+      setFixedTime(schedule.time);
+      router.push({ pathname: '/search', params: { scheduleId: schedule.id } });
+    },
+    [setOrigin, setDestination, setFixedTime, router],
+  );
+
+  const openProfile = useCallback(() => router.push('/(tabs)/profile'), [router]);
+  const openVerifyPhone = useCallback(() => router.push('/verify-phone'), [router]);
+  const openUpcomingTrip = useCallback(
+    (bookingId: string) => router.push({ pathname: '/booking/[id]', params: { id: bookingId } }),
+    [router],
+  );
 
   return {
-    avatarUrl,
+    avatarUrl: user?.avatarUrl || null,
     displayName,
-    initials,
-    greeting,
-    origin,
-    destination,
-    departureDate,
-    departureDateFormatted,
-    seatsNeeded,
-    tripType,
-    setOrigin,
-    setDestination,
-    setTripType,
-    handleSwapLocations,
-    handleDecrement,
-    handleIncrement,
-    onSearchPress,
+    initials: getInitials(displayName),
+    greeting: getGreeting(),
+    isPhoneUnverified: !!user && !user.isPhoneVerified,
+    recentSearches: homeRecentSearches,
+    frequentRoutes,
+    openFrequentRoute,
+    navigate,
+    openSearch,
+    openSearchToPlace,
+    openRecentSearch,
+    openProfile,
+    openVerifyPhone,
+    openUpcomingTrip,
   };
 }

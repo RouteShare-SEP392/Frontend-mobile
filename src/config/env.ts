@@ -29,17 +29,7 @@ const getGraphQLUri = (): string => {
 };
 
 export const ENV = {
-  CLERK_PUBLISHABLE_KEY: process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_PLACEHOLDER_KEY',
   get GRAPHQL_ENDPOINT(): string {
     return getGraphQLUri();
   },
 };
-
-if (
-  !process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ||
-  process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY === 'pk_test_PLACEHOLDER_KEY'
-) {
-  console.warn(
-    '[RouteShare Config Warning]: EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is not configured or using placeholder. Please set your key in Frontend-mobile/.env.',
-  );
-}

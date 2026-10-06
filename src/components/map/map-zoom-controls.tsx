@@ -4,12 +4,23 @@ import { Plus, Minus } from 'lucide-react-native';
 import MapView from 'react-native-maps';
 
 interface Props {
-  mapRef: React.RefObject<MapView | null>;
+  mapRef?: React.RefObject<MapView | null>;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
 }
 
-export function MapZoomControls({ mapRef }: Props) {
+export function MapZoomControls({ mapRef, onZoomIn, onZoomOut }: Props) {
   const adjustZoom = async (delta: number) => {
-    const map = mapRef.current;
+    if (delta > 0 && onZoomIn) {
+      onZoomIn();
+      return;
+    }
+    if (delta < 0 && onZoomOut) {
+      onZoomOut();
+      return;
+    }
+
+    const map = mapRef?.current;
     if (!map) return;
 
     try {
@@ -24,14 +35,14 @@ export function MapZoomControls({ mapRef }: Props) {
   return (
     <View style={styles.container} pointerEvents="box-none">
       <TouchableOpacity style={styles.btn} onPress={() => adjustZoom(1)} activeOpacity={0.8}>
-        <Plus size={18} color="#374151" />
+        <Plus size={18} color="#1A1F1C" />
       </TouchableOpacity>
       <TouchableOpacity
         style={[styles.btn, styles.btnBottom]}
         onPress={() => adjustZoom(-1)}
         activeOpacity={0.8}
       >
-        <Minus size={18} color="#374151" />
+        <Minus size={18} color="#1A1F1C" />
       </TouchableOpacity>
     </View>
   );

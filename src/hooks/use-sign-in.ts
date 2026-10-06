@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/auth.context';
 import { useGoogleOAuth } from '@/hooks/use-google-oauth';
 import { signInSchema, type SignInFormValues } from '@/lib/validation/auth.schemas';
 
 export function useSignIn() {
-  const router = useRouter();
   const { signIn } = useAuth();
   const { signInWithGoogle, loading: googleLoading, errorMessage: googleError } = useGoogleOAuth();
 
@@ -24,8 +22,10 @@ export function useSignIn() {
     setErrorMessage(null);
 
     try {
+      // NavigationGuard (app/_layout.tsx) redirects to /(tabs) reactively
+      // once isAuthenticated flips true — an explicit replace() here would
+      // race it and can corrupt the navigator state.
       await signIn(identifier.trim(), password);
-      router.replace('/(tabs)');
     } catch (err: any) {
       console.error('Sign In Error:', err);
       const msg =

@@ -1,112 +1,116 @@
 import { useState, useCallback, useMemo } from 'react';
-import { useRouter } from 'expo-router';
-import { useTripSearchStore } from '@/stores/use-search-store';
+import { Alert } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTripSearchStore, RecentSearch } from '@/stores/use-search-store';
+import { useFixedSchedulesStore, FixedSchedule } from '@/stores/use-fixed-schedules-store';
+import { WEEKDAYS, WEEK_DAYS } from '@/lib/format-days';
 import { MapLocation } from '@/constants/map-locations';
 
-export type TripType = 'single' | 'recurring';
-export type VehicleType = 'Xe máy' | 'Ôtô 4 chỗ' | 'Ôtô 7 chỗ';
+/** Seat cap for a passenger search — no vehicle filter on the form, results screen filters by free seats. */
+export const MAX_SEATS = 4;
+/** Default length of a recurring search ("Định kỳ") when first switched on. */
+const DEFAULT_RECURRING_DAYS = 28;
+const DAY_MS = 1000 * 60 * 60 * 24;
 
-export const VEHICLE_OPTIONS: {
-  id: VehicleType;
-  name: VehicleType;
-  desc: string;
-  maxSeats: number;
-}[] = [
-  { id: 'Xe máy', name: 'Xe máy', desc: 'Tiết kiệm, linh hoạt (1 chỗ)', maxSeats: 1 },
-  { id: 'Ôtô 4 chỗ', name: 'Ôtô 4 chỗ', desc: 'Thoải mái, tiện nghi (tối đa 3 chỗ)', maxSeats: 3 },
-  { id: 'Ôtô 7 chỗ', name: 'Ôtô 7 chỗ', desc: 'Rộng rãi, nhiều chỗ (tối đa 6 chỗ)', maxSeats: 6 },
-];
+type DatePickerTarget = 'departure' | 'end';
 
-function formatVietnameseDate(dateStr: string): string {
-  const date = new Date(dateStr);
-  const dayNames = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-  const dayName = dayNames[date.getDay()];
+/** Parses "YYYY-MM-DD" as a LOCAL date (`new Date(str)` would parse it as UTC). */
+function parseLocalDate(dateStr: string): Date {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function toLocalDateString(date: Date): string {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+/** "T6, 25/09" — WEEK_DAYS index 0 is Sunday ("CN"). */
+function formatShortDate(date: Date): string {
   const dd = String(date.getDate()).padStart(2, '0');
   const mm = String(date.getMonth() + 1).padStart(2, '0');
-  return `${dayName}, ${dd}/${mm}`;
+  return `${WEEK_DAYS[date.getDay()]}, ${dd}/${mm}`;
 }
 
 export function formatDateDMY(date: Date): string {
   const dd = String(date.getDate()).padStart(2, '0');
   const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const yyyy = date.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
+  return `${dd}/${mm}/${date.getFullYear()}`;
+}
+
+function isSamePoint(a: MapLocation | undefined, b: MapLocation): boolean {
+  return !!a && a.latitude === b.latitude && a.longitude === b.longitude;
 }
 
 export function useTripSearch() {
   const router = useRouter();
+  // Opened from a "Tuyến bạn hay đi" shortcut on Home: route + time are
+  // already in the store, this only restores the recurring part.
+  const { scheduleId } = useLocalSearchParams<{ scheduleId?: string }>();
   const {
     origin,
     destination,
     departureDate,
+    fixedTime,
     seatsNeeded,
+    recentSearches,
     setOrigin,
     setDestination,
+    setDepartureDate,
+    setFixedTime,
     swapLocations,
     setSeatsNeeded,
+    addRecentSearch,
+    applyRecentSearch,
   } = useTripSearchStore();
+  const fixedSchedules = useFixedSchedulesStore((state) => state.schedules);
+  const addFixedSchedule = useFixedSchedulesStore((state) => state.addSchedule);
 
-  const handleSearch = useCallback(() => {
-    router.push('/(tabs)/trip-search-results');
-  }, [router]);
+  const departureDateValue = useMemo(() => parseLocalDate(departureDate), [departureDate]);
 
-  const [tripType, setTripType] = useState<TripType>('single');
-  const [selectedDays, setSelectedDays] = useState<string[]>(['T2', 'T3', 'T4', 'T5', 'T6']);
-  const [fixedTime, setFixedTime] = useState('07:00 AM');
-  const [vehicleType, setVehicleType] = useState<VehicleType>('Ôtô 4 chỗ');
-  const [isVehicleModalOpen, setVehicleModalOpen] = useState(false);
-  const [mapPickerTarget, setMapPickerTarget] = useState<'origin' | 'destination' | null>(null);
-
-  const [durationStartDate, setDurationStartDate] = useState<Date>(new Date(2026, 8, 18));
-  const [durationEndDate, setDurationEndDate] = useState<Date>(new Date(2026, 9, 18));
-  const [isCalendarModalOpen, setCalendarModalOpen] = useState(false);
-
-  const [tempStartDate, setTempStartDate] = useState<Date>(new Date(2026, 8, 18));
-  const [tempEndDate, setTempEndDate] = useState<Date | null>(new Date(2026, 9, 18));
-  const [calendarViewDate, setCalendarViewDate] = useState<Date>(new Date(2026, 8, 1));
-
-  const departureDateFormatted = useMemo(
-    () => formatVietnameseDate(departureDate),
-    [departureDate],
+  // ── "Định kỳ" toggle (works like "Khứ hồi": switching it on reveals one extra block) ──
+  const [initialSchedule] = useState(() => fixedSchedules.find((s) => s.id === scheduleId));
+  const [isRecurring, setRecurring] = useState(!!initialSchedule);
+  const [selectedDays, setSelectedDays] = useState<string[]>(
+    () => initialSchedule?.days ?? WEEKDAYS,
+  );
+  const [recurringEndDate, setRecurringEndDate] = useState<Date>(() =>
+    addDays(departureDateValue, DEFAULT_RECURRING_DAYS),
   );
 
-  const durationText = useMemo(() => {
-    return `${formatDateDMY(durationStartDate)} – ${formatDateDMY(durationEndDate)}`;
-  }, [durationStartDate, durationEndDate]);
+  // ── Pickers ──
+  const [datePickerTarget, setDatePickerTarget] = useState<DatePickerTarget | null>(null);
+  const [datePickerViewDate, setDatePickerViewDate] = useState<Date>(
+    () => new Date(departureDateValue.getFullYear(), departureDateValue.getMonth(), 1),
+  );
+  const [isTimePickerOpen, setTimePickerOpen] = useState(false);
 
-  const durationWeeks = useMemo(() => {
-    const diffMs = durationEndDate.getTime() - durationStartDate.getTime();
-    const diffDays = Math.max(1, Math.round(diffMs / (1000 * 60 * 60 * 24)));
-    const months = Math.round(diffDays / 30);
-    if (months >= 1) return `Khoảng ${months} tháng (${diffDays} ngày)`;
-    return `${diffDays} ngày`;
-  }, [durationStartDate, durationEndDate]);
-
-  const handleSwapLocations = useCallback(() => {
-    swapLocations();
-  }, [swapLocations]);
-
-  const handleSelectOrigin = useCallback(
-    (location: MapLocation) => setOrigin(location),
-    [setOrigin],
+  const departureDateLabel = useMemo(
+    () => formatShortDate(departureDateValue),
+    [departureDateValue],
+  );
+  const recurringEndDateLabel = formatDateDMY(recurringEndDate);
+  const recurringWeeks = Math.max(
+    1,
+    Math.round((recurringEndDate.getTime() - departureDateValue.getTime()) / (DAY_MS * 7)),
   );
 
-  const handleSelectDestination = useCallback(
-    (location: MapLocation) => setDestination(location),
-    [setDestination],
-  );
-
-  const openOriginMapPicker = useCallback(() => setMapPickerTarget('origin'), []);
-  const openDestinationMapPicker = useCallback(() => setMapPickerTarget('destination'), []);
-  const closeMapPicker = useCallback(() => setMapPickerTarget(null), []);
-
-  const handleMapPickerConfirm = useCallback(
-    (location: MapLocation) => {
-      if (mapPickerTarget === 'origin') setOrigin(location);
-      if (mapPickerTarget === 'destination') setDestination(location);
-      setMapPickerTarget(null);
+  // ── Recurring ──
+  const toggleRecurring = useCallback(
+    (value: boolean) => {
+      setRecurring(value);
+      // Keep the end date after the start date when the user moved "Ngày đi" forward.
+      if (value && recurringEndDate.getTime() <= departureDateValue.getTime()) {
+        setRecurringEndDate(addDays(departureDateValue, DEFAULT_RECURRING_DAYS));
+      }
     },
-    [mapPickerTarget, setOrigin, setDestination],
+    [recurringEndDate, departureDateValue],
   );
 
   const toggleDay = useCallback((day: string) => {
@@ -115,142 +119,180 @@ export function useTripSearch() {
     );
   }, []);
 
-  const selectWeekdayPreset = useCallback(() => {
-    setSelectedDays(['T2', 'T3', 'T4', 'T5', 'T6']);
+  // ── Date picker (shared by "Ngày đi" and "Đến ngày") ──
+  const openDatePickerFor = useCallback((target: DatePickerTarget, date: Date) => {
+    setDatePickerViewDate(new Date(date.getFullYear(), date.getMonth(), 1));
+    setDatePickerTarget(target);
   }, []);
 
-  const selectAllWeekPreset = useCallback(() => {
-    setSelectedDays(['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']);
-  }, []);
-
-  const currentMaxSeats = useMemo(() => {
-    const found = VEHICLE_OPTIONS.find((v) => v.id === vehicleType);
-    return found ? found.maxSeats : 4;
-  }, [vehicleType]);
-
-  const handleSelectVehicle = useCallback(
-    (type: VehicleType) => {
-      setVehicleType(type);
-      setVehicleModalOpen(false);
-      const opt = VEHICLE_OPTIONS.find((v) => v.id === type);
-      if (opt && seatsNeeded > opt.maxSeats) {
-        setSeatsNeeded(opt.maxSeats);
-      }
-    },
-    [seatsNeeded, setSeatsNeeded],
+  const openDepartureDatePicker = useCallback(
+    () => openDatePickerFor('departure', departureDateValue),
+    [openDatePickerFor, departureDateValue],
   );
 
+  const openEndDatePicker = useCallback(
+    () => openDatePickerFor('end', recurringEndDate),
+    [openDatePickerFor, recurringEndDate],
+  );
+
+  const closeDatePicker = useCallback(() => setDatePickerTarget(null), []);
+
+  const datePickerPrevMonth = useCallback(() => {
+    setDatePickerViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+  }, []);
+
+  const datePickerNextMonth = useCallback(() => {
+    setDatePickerViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+  }, []);
+
+  const confirmDate = useCallback(
+    (selected: Date) => {
+      if (datePickerTarget === 'end') {
+        if (selected.getTime() <= departureDateValue.getTime()) {
+          Alert.alert('Ngày không hợp lệ', 'Ngày kết thúc phải sau ngày bắt đầu.');
+          return;
+        }
+        setRecurringEndDate(selected);
+      } else {
+        setDepartureDate(toLocalDateString(selected));
+        if (recurringEndDate.getTime() <= selected.getTime()) {
+          setRecurringEndDate(addDays(selected, DEFAULT_RECURRING_DAYS));
+        }
+      }
+      setDatePickerTarget(null);
+    },
+    [datePickerTarget, departureDateValue, recurringEndDate, setDepartureDate],
+  );
+
+  const datePickerSelectedDate = datePickerTarget === 'end' ? recurringEndDate : departureDateValue;
+
+  // ── Time picker ──
+  const openTimePicker = useCallback(() => setTimePickerOpen(true), []);
+  const closeTimePicker = useCallback(() => setTimePickerOpen(false), []);
+  const confirmTime = useCallback(
+    (time: string) => {
+      setFixedTime(time);
+      setTimePickerOpen(false);
+    },
+    [setFixedTime],
+  );
+
+  // ── Seats ──
   const handleDecrement = useCallback(() => {
     if (seatsNeeded > 1) setSeatsNeeded(seatsNeeded - 1);
   }, [seatsNeeded, setSeatsNeeded]);
 
   const handleIncrement = useCallback(() => {
-    if (seatsNeeded < currentMaxSeats) setSeatsNeeded(seatsNeeded + 1);
-  }, [seatsNeeded, currentMaxSeats, setSeatsNeeded]);
+    if (seatsNeeded < MAX_SEATS) setSeatsNeeded(seatsNeeded + 1);
+  }, [seatsNeeded, setSeatsNeeded]);
 
-  const handleOpenCalendar = useCallback(() => {
-    setTempStartDate(durationStartDate);
-    setTempEndDate(durationEndDate);
-    setCalendarViewDate(new Date(durationStartDate.getFullYear(), durationStartDate.getMonth(), 1));
-    setCalendarModalOpen(true);
-  }, [durationStartDate, durationEndDate]);
-
-  const handleCloseCalendar = useCallback(() => {
-    setCalendarModalOpen(false);
-  }, []);
-
-  const handlePrevMonth = useCallback(() => {
-    setCalendarViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
-  }, []);
-
-  const handleNextMonth = useCallback(() => {
-    setCalendarViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
-  }, []);
-
-  const handleSelectDay = useCallback(
-    (selected: Date) => {
-      if (!tempStartDate || (tempStartDate && tempEndDate)) {
-        setTempStartDate(selected);
-        setTempEndDate(null);
-      } else {
-        if (selected.getTime() < tempStartDate.getTime()) {
-          setTempStartDate(selected);
-          setTempEndDate(null);
-        } else {
-          setTempEndDate(selected);
-        }
-      }
-    },
-    [tempStartDate, tempEndDate],
+  // ── Quick picks below the form ──
+  const selectRecentSearch = useCallback(
+    (recent: RecentSearch) => applyRecentSearch(recent),
+    [applyRecentSearch],
   );
 
-  const handlePresetMonthRange = useCallback((months: number) => {
-    const start = new Date(2026, 8, 18);
-    const end = new Date(2026, 8 + months, 18);
-    setTempStartDate(start);
-    setTempEndDate(end);
-    setCalendarViewDate(new Date(2026, 8, 1));
-  }, []);
+  // A fixed schedule fills the whole form: route (when saved), time and recurring days.
+  const selectFixedSchedule = useCallback(
+    (schedule: FixedSchedule) => {
+      if (schedule.origin) setOrigin(schedule.origin);
+      if (schedule.destination) setDestination(schedule.destination);
+      setFixedTime(schedule.time);
+      setSelectedDays(schedule.days);
+      toggleRecurring(true);
+    },
+    [setOrigin, setDestination, setFixedTime, toggleRecurring],
+  );
 
-  const handleConfirmCalendar = useCallback(() => {
-    if (tempStartDate && tempEndDate) {
-      setDurationStartDate(tempStartDate);
-      setDurationEndDate(tempEndDate);
-    } else if (tempStartDate && !tempEndDate) {
-      setDurationStartDate(tempStartDate);
-      const autoEnd = new Date(
-        tempStartDate.getFullYear(),
-        tempStartDate.getMonth() + 1,
-        tempStartDate.getDate(),
-      );
-      setDurationEndDate(autoEnd);
+  // ── ⭐ Save route as a fixed schedule (named automatically) ──
+  const autoScheduleTitle = `${origin.label} → ${destination.label}`;
+  const isSavedSchedule = fixedSchedules.some(
+    (s) =>
+      s.time === fixedTime &&
+      (s.origin && s.destination
+        ? isSamePoint(s.origin, origin) && isSamePoint(s.destination, destination)
+        : s.title === autoScheduleTitle),
+  );
+
+  const saveAsFixedSchedule = useCallback(() => {
+    if (isSavedSchedule) {
+      Alert.alert('Đã lưu', 'Tuyến này đã có trong Lịch cố định.');
+      return;
     }
-    setCalendarModalOpen(false);
-  }, [tempStartDate, tempEndDate]);
-
-  return {
-    tripType,
-    setTripType,
+    const days = isRecurring ? selectedDays : [WEEK_DAYS[departureDateValue.getDay()]];
+    if (days.length === 0) {
+      Alert.alert('Thiếu ngày lặp lại', 'Vui lòng chọn ít nhất 1 ngày trong tuần.');
+      return;
+    }
+    addFixedSchedule({ title: autoScheduleTitle, time: fixedTime, days, origin, destination });
+    Alert.alert('Đã lưu', 'Tuyến đã được thêm vào Lịch cố định.');
+  }, [
+    isSavedSchedule,
+    isRecurring,
+    selectedDays,
+    departureDateValue,
+    addFixedSchedule,
+    autoScheduleTitle,
+    fixedTime,
     origin,
     destination,
-    handleSelectOrigin,
-    handleSelectDestination,
-    handleSwapLocations,
-    mapPickerTarget,
-    openOriginMapPicker,
-    openDestinationMapPicker,
-    closeMapPicker,
-    handleMapPickerConfirm,
+  ]);
+
+  // ── Search ──
+  const isSameLocation =
+    origin.latitude === destination.latitude && origin.longitude === destination.longitude;
+
+  const handleSearch = useCallback(() => {
+    if (isSameLocation) {
+      Alert.alert('Điểm đón trùng điểm đến', 'Vui lòng chọn điểm đến khác điểm đón.');
+      return;
+    }
+    if (isRecurring && selectedDays.length === 0) {
+      Alert.alert('Thiếu ngày lặp lại', 'Vui lòng chọn ít nhất 1 ngày trong tuần.');
+      return;
+    }
+    addRecentSearch();
+    router.push('/trip-search-results');
+  }, [isSameLocation, isRecurring, selectedDays, addRecentSearch, router]);
+
+  const goBack = useCallback(() => router.back(), [router]);
+
+  return {
+    origin,
+    destination,
+    swapLocations,
+    departureDateLabel,
+    fixedTime,
+    isRecurring,
+    toggleRecurring,
     selectedDays,
     toggleDay,
-    selectWeekdayPreset,
-    selectAllWeekPreset,
-    fixedTime,
-    setFixedTime,
-    vehicleType,
-    isVehicleModalOpen,
-    setVehicleModalOpen,
-    handleSelectVehicle,
-    durationStartDate,
-    durationEndDate,
-    durationText,
-    durationWeeks,
-    isCalendarModalOpen,
-    tempStartDate,
-    tempEndDate,
-    calendarViewDate,
-    handleOpenCalendar,
-    handleCloseCalendar,
-    handlePrevMonth,
-    handleNextMonth,
-    handleSelectDay,
-    handlePresetMonthRange,
-    handleConfirmCalendar,
-    departureDateFormatted,
+    recurringEndDateLabel,
+    recurringWeeks,
+    openDepartureDatePicker,
+    openEndDatePicker,
+    isDatePickerOpen: datePickerTarget !== null,
+    datePickerSelectedDate,
+    datePickerViewDate,
+    datePickerPrevMonth,
+    datePickerNextMonth,
+    confirmDate,
+    closeDatePicker,
+    isTimePickerOpen,
+    openTimePicker,
+    closeTimePicker,
+    confirmTime,
     seatsNeeded,
-    currentMaxSeats,
     handleDecrement,
     handleIncrement,
+    recentSearches,
+    fixedSchedules,
+    selectRecentSearch,
+    selectFixedSchedule,
+    isSavedSchedule,
+    saveAsFixedSchedule,
+    canSearch: !isSameLocation,
     handleSearch,
+    goBack,
   };
 }

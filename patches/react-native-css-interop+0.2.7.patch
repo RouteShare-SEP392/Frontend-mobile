@@ -1,0 +1,24 @@
+diff --git a/node_modules/react-native-css-interop/dist/runtime/native/render-component.js b/node_modules/react-native-css-interop/dist/runtime/native/render-component.js
+index 88d2ec1..69b7cf0 100644
+--- a/node_modules/react-native-css-interop/dist/runtime/native/render-component.js
++++ b/node_modules/react-native-css-interop/dist/runtime/native/render-component.js
+@@ -132,8 +132,17 @@ function stringify(object) {
+         }
+         seen.add(value);
+         const newValue = Array.isArray(value) ? [] : {};
+-        for (const entry of Object.entries(value)) {
+-            newValue[entry[0]] = replace(entry[0], entry[1]);
++        // Object.keys() only reads key names (no getter invocation); the
++        // property read below is wrapped so a throwing getter (e.g. a
++        // React Navigation context default, which throws by design when
++        // read outside a provider) can't crash this debug-only warning.
++        for (const key of Object.keys(value)) {
++            try {
++                newValue[key] = replace(key, value[key]);
++            }
++            catch {
++                newValue[key] = "[Unreadable]";
++            }
+         }
+         seen.delete(value);
+         return newValue;

@@ -1,5 +1,13 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
@@ -15,10 +23,44 @@ import {
   Car,
 } from 'lucide-react-native';
 import { useProfile } from '@/hooks/use-profile';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { fullName, phone, avatarUrl, initials, roleLabel, handleSignOut } = useProfile();
+  const { sendTestNotification, isSendingTest } = usePushNotifications();
+
+  const handleTestNotification = async () => {
+    if (isSendingTest) return;
+
+    Alert.alert(
+      'Thử nghiệm thông báo FCM 🔔',
+      'Bạn có muốn gửi ngay một thông báo đẩy thử nghiệm tới thiết bị này không?',
+      [
+        { text: 'Hủy', style: 'cancel' },
+        {
+          text: 'Bắn ngay 🚀',
+          onPress: async () => {
+            const res = await sendTestNotification(
+              'RouteShare: Chuyến đi sẵn sàng! 🚗',
+              'Tài xế Nguyễn Văn A vừa xác nhận đón bạn. Chúc bạn có chuyến đi an toàn!',
+            );
+            if (res.success) {
+              Alert.alert(
+                'Thành công! 🚀',
+                'Thông báo FCM đã được bắn thành công. Vui lòng kéo thanh thông báo từ đỉnh màn hình xuống để xem!',
+              );
+            } else {
+              Alert.alert(
+                'Lỗi gửi thông báo',
+                'Không thể gửi thông báo. Hãy kiểm tra kết nối mạng và đảm bảo đã đăng nhập.',
+              );
+            }
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-gray-100" edges={['top']}>
@@ -34,26 +76,26 @@ export default function ProfileScreen() {
             {avatarUrl ? (
               <Image source={{ uri: avatarUrl }} className="w-16 h-16 rounded-full bg-gray-100" />
             ) : (
-              <View className="w-16 h-16 rounded-full bg-emerald-100 items-center justify-center">
-                <Text className="text-emerald-800 text-xl font-bold">{initials}</Text>
+              <View className="w-16 h-16 rounded-full bg-brand-50 items-center justify-center">
+                <Text className="text-brand-900 text-xl font-bold">{initials}</Text>
               </View>
             )}
 
             <View className="ml-3.5 flex-1">
               <View className="flex-row items-center flex-wrap">
-                <Text className="text-xl font-bold text-gray-900 mr-2">{fullName}</Text>
-                <View className="bg-emerald-50 px-2.5 py-0.5 rounded-full">
-                  <Text className="text-emerald-600 text-xs font-semibold">{roleLabel}</Text>
+                <Text className="text-xl font-bold text-ink mr-2">{fullName}</Text>
+                <View className="bg-brand-50 px-2.5 py-0.5 rounded-full">
+                  <Text className="text-brand-700 text-xs font-semibold">{roleLabel}</Text>
                 </View>
               </View>
 
-              <Text className="text-sm text-gray-500 mt-0.5">{phone}</Text>
+              <Text className="text-sm text-muted mt-0.5">{phone}</Text>
 
               <View className="flex-row items-center mt-1">
                 <Star size={13} color="#f59e0b" fill="#f59e0b" />
-                <Text className="text-xs font-bold text-gray-800 ml-1">4.9</Text>
-                <Text className="text-xs text-gray-400"> · </Text>
-                <Text className="text-xs text-gray-500">38 chuyến đi</Text>
+                <Text className="text-xs font-bold text-ink ml-1">4.9</Text>
+                <Text className="text-xs text-muted"> · </Text>
+                <Text className="text-xs text-muted">38 chuyến đi</Text>
               </View>
             </View>
 
@@ -66,55 +108,74 @@ export default function ProfileScreen() {
           {/* Wallet summary row */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center">
-              <Wallet size={18} color="#10b981" />
-              <Text className="text-xs text-gray-500 ml-2">Số dư ví: </Text>
-              <Text className="text-sm font-bold text-gray-900">450.000 đ</Text>
+              <Wallet size={18} color="#1F5C45" />
+              <Text className="text-xs text-muted ml-2">Số dư ví: </Text>
+              <Text className="text-sm font-bold text-ink">450.000 đ</Text>
             </View>
 
-            <TouchableOpacity className="flex-row items-center" activeOpacity={0.7}>
-              <Text className="text-xs font-semibold text-emerald-600 mr-0.5">Chi tiết ví</Text>
-              <ChevronRight size={14} color="#10b981" />
+            <TouchableOpacity
+              onPress={() => router.push('/wallet-detail')}
+              className="flex-row items-center"
+              activeOpacity={0.7}
+            >
+              <Text className="text-xs font-semibold text-brand-700 mr-0.5">Chi tiết ví</Text>
+              <ChevronRight size={14} color="#1F5C45" />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* ── 2. Menu Card ── */}
         <View className="bg-white rounded-3xl mt-4 border border-gray-100 overflow-hidden shadow-sm">
-          {/* Thông báo */}
+          {/* Thông báo (FCM) */}
           <TouchableOpacity
             activeOpacity={0.7}
-            className="flex-row items-center p-4 border-b border-gray-100 active:bg-gray-50"
+            onPress={handleTestNotification}
+            disabled={isSendingTest}
+            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
           >
             <View className="w-8 items-center mr-2">
-              <Bell size={20} color="#374151" />
+              <Bell size={20} color="#1F5C45" />
             </View>
-            <Text className="text-sm font-semibold text-gray-800 flex-1">Thông báo</Text>
-            <ChevronRight size={18} color="#9ca3af" />
+            <View className="flex-1">
+              <Text className="text-sm font-semibold text-ink">Thử nghiệm thông báo FCM</Text>
+              <Text className="text-xs text-muted mt-0.5">
+                {isSendingTest
+                  ? 'Đang gửi thông báo...'
+                  : 'Bắn thông báo thử nghiệm về máy ảo/thiết bị này'}
+              </Text>
+            </View>
+            {isSendingTest ? (
+              <ActivityIndicator size="small" color="#1F5C45" />
+            ) : (
+              <View className="bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200/50">
+                <Text className="text-brand-700 text-xs font-bold">Bắn test 🚀</Text>
+              </View>
+            )}
           </TouchableOpacity>
 
           {/* Lịch sử chi phí */}
           <TouchableOpacity
             activeOpacity={0.7}
-            className="flex-row items-center p-4 border-b border-gray-100 active:bg-gray-50"
+            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
           >
             <View className="w-8 items-center mr-2">
-              <Receipt size={20} color="#374151" />
+              <Receipt size={20} color="#1A1F1C" />
             </View>
-            <Text className="text-sm font-semibold text-gray-800 flex-1">Lịch sử chi phí</Text>
+            <Text className="text-sm font-semibold text-ink flex-1">Lịch sử chi phí</Text>
             <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>
 
           {/* Danh sách yêu thích */}
           <TouchableOpacity
             activeOpacity={0.7}
-            className="flex-row items-center p-4 border-b border-gray-100 active:bg-gray-50"
+            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
           >
             <View className="w-8 items-center mr-2">
               <Heart size={20} color="#ef4444" />
             </View>
             <View className="flex-1">
-              <Text className="text-sm font-semibold text-gray-800">Danh sách yêu thích</Text>
-              <Text className="text-xs text-gray-400 mt-0.5">Lưu bạn đồng hành quen thuộc</Text>
+              <Text className="text-sm font-semibold text-ink">Danh sách yêu thích</Text>
+              <Text className="text-xs text-muted mt-0.5">Lưu bạn đồng hành quen thuộc</Text>
             </View>
             <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>
@@ -122,14 +183,14 @@ export default function ProfileScreen() {
           {/* Lịch trình cố định */}
           <TouchableOpacity
             activeOpacity={0.7}
-            className="flex-row items-center p-4 border-b border-gray-100 active:bg-gray-50"
+            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
           >
             <View className="w-8 items-center mr-2">
-              <Calendar size={20} color="#374151" />
+              <Calendar size={20} color="#1A1F1C" />
             </View>
             <View className="flex-1">
-              <Text className="text-sm font-semibold text-gray-800">Lịch trình cố định</Text>
-              <Text className="text-xs text-gray-400 mt-0.5">Nhu cầu đi học/đi làm cố định</Text>
+              <Text className="text-sm font-semibold text-ink">Lịch trình cố định</Text>
+              <Text className="text-xs text-muted mt-0.5">Nhu cầu đi học/đi làm cố định</Text>
             </View>
             <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>
@@ -138,14 +199,14 @@ export default function ProfileScreen() {
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => router.push('/driver-profile')}
-            className="flex-row items-center p-4 border-b border-gray-100 active:bg-gray-50"
+            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
           >
             <View className="w-8 items-center mr-2">
-              <ShieldCheck size={20} color="#10b981" />
+              <ShieldCheck size={20} color="#1F5C45" />
             </View>
             <View className="flex-1">
-              <Text className="text-sm font-semibold text-gray-800">Hồ sơ Tài xế & KYC</Text>
-              <Text className="text-xs text-gray-400 mt-0.5">
+              <Text className="text-sm font-semibold text-ink">Hồ sơ Tài xế & KYC</Text>
+              <Text className="text-xs text-muted mt-0.5">
                 Xác thực CCCD, Bằng lái xe để đăng chuyến
               </Text>
             </View>
@@ -156,14 +217,14 @@ export default function ProfileScreen() {
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => router.push('/vehicles')}
-            className="flex-row items-center p-4 active:bg-gray-50"
+            className="flex-row items-center p-4 active:bg-canvas"
           >
             <View className="w-8 items-center mr-2">
               <Car size={20} color="#3b82f6" />
             </View>
             <View className="flex-1">
-              <Text className="text-sm font-semibold text-gray-800">Phương tiện của tôi</Text>
-              <Text className="text-xs text-gray-400 mt-0.5">Quản lý ô tô, xe máy & Cà-vẹt xe</Text>
+              <Text className="text-sm font-semibold text-ink">Phương tiện của tôi</Text>
+              <Text className="text-xs text-muted mt-0.5">Quản lý ô tô, xe máy & Cà-vẹt xe</Text>
             </View>
             <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>
@@ -173,7 +234,7 @@ export default function ProfileScreen() {
         <TouchableOpacity
           onPress={handleSignOut}
           activeOpacity={0.7}
-          className="bg-white rounded-2xl mt-4 py-3.5 flex-row items-center justify-center border border-gray-100 shadow-sm active:bg-gray-50 mb-8"
+          className="bg-white rounded-2xl mt-4 py-3.5 flex-row items-center justify-center border border-gray-100 shadow-sm active:bg-canvas mb-8"
         >
           <LogOut size={18} color="#dc2626" />
           <Text className="text-red-600 font-bold text-sm ml-2">Đăng xuất</Text>

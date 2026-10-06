@@ -118,7 +118,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     loadSession();
-  }, [fetchMe]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const setSession = async (newToken: string, newUser: User) => {
     setToken(newToken);

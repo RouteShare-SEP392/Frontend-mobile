@@ -1,9 +1,14 @@
-/** Reduce polyline size for WebView payloads (map preview does not need every vertex). */
+/**
+ * Reduce polyline point density for WebView and map rendering.
+ * Used to optimize preview performance on mobile by skipping intermediate vertices.
+ */
 export function simplifyPolyline<T extends { latitude: number; longitude: number }>(
   points: T[],
   maxPoints = 120,
 ): T[] {
-  if (points.length <= maxPoints) return points;
+  if (!points || points.length <= maxPoints) {
+    return points || [];
+  }
 
   const step = Math.ceil(points.length / maxPoints);
   const simplified: T[] = [];
