@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -28,6 +28,7 @@ import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const [imageError, setImageError] = useState(false);
   const { fullName, phone, avatarUrl, initials, roleLabel, handleSignOut } = useProfile();
   const { sendTestNotification, isSendingTest } = usePushNotifications();
   const isDriverApproved = useIsDriverApproved();
@@ -75,8 +76,12 @@ export default function ProfileScreen() {
             onPress={() => router.push('/profile-detail')}
             className="flex-row items-center"
           >
-            {avatarUrl ? (
-              <Image source={{ uri: avatarUrl }} className="w-16 h-16 rounded-full bg-gray-100" />
+            {avatarUrl && !imageError ? (
+              <Image
+                source={{ uri: avatarUrl }}
+                onError={() => setImageError(true)}
+                className="w-16 h-16 rounded-full bg-gray-100"
+              />
             ) : (
               <View className="w-16 h-16 rounded-full bg-brand-50 items-center justify-center">
                 <Text className="text-brand-900 text-xl font-bold">{initials}</Text>

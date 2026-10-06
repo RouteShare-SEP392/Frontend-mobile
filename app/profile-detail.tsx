@@ -11,11 +11,13 @@ import {
   Info,
   RefreshCw,
   Sparkles,
+  Edit3,
 } from 'lucide-react-native';
 import { useProfile } from '@/hooks/use-profile';
 
 export default function ProfileDetailScreen() {
   const router = useRouter();
+  const [imageError, setImageError] = React.useState(false);
   const {
     dbUser,
     profile,
@@ -58,7 +60,16 @@ export default function ProfileDetailScreen() {
         </TouchableOpacity>
         <Text className="text-lg font-bold text-ink flex-1">Thông tin cá nhân</Text>
         <TouchableOpacity
-          onPress={() => refetch()}
+          onPress={() => router.push('/edit-profile')}
+          className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-1 active:bg-gray-100"
+        >
+          <Edit3 size={18} color="#1F5C45" />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            setImageError(false);
+            refetch();
+          }}
           className="w-10 h-10 rounded-full bg-canvas items-center justify-center active:bg-gray-100"
         >
           {loading ? (
@@ -72,16 +83,23 @@ export default function ProfileDetailScreen() {
       <ScrollView className="flex-1 px-5 pt-5" showsVerticalScrollIndicator={false}>
         {/* Avatar & Core Identity */}
         <View className="bg-white rounded-3xl p-6 items-center border border-gray-100 shadow-sm mb-4">
-          {avatarUrl ? (
-            <Image
-              source={{ uri: avatarUrl }}
-              className="w-24 h-24 rounded-full border-4 border-brand-50 mb-3"
-            />
-          ) : (
-            <View className="w-24 h-24 rounded-full bg-brand-50 items-center justify-center border-4 border-brand-50 mb-3">
-              <Text className="text-brand-900 text-3xl font-bold">{initials}</Text>
-            </View>
-          )}
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => router.push('/edit-profile')}
+            className="items-center"
+          >
+            {avatarUrl && !imageError ? (
+              <Image
+                source={{ uri: avatarUrl }}
+                onError={() => setImageError(true)}
+                className="w-24 h-24 rounded-full border-4 border-brand-50 mb-3 bg-gray-100"
+              />
+            ) : (
+              <View className="w-24 h-24 rounded-full bg-brand-50 items-center justify-center border-4 border-brand-50 mb-3">
+                <Text className="text-brand-900 text-3xl font-bold">{initials}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
 
           <Text className="text-xl font-bold text-ink text-center">{fullName}</Text>
 
@@ -93,6 +111,14 @@ export default function ProfileDetailScreen() {
               <Text className="text-blue-700 text-xs font-semibold">{statusLabel}</Text>
             </View>
           </View>
+
+          <TouchableOpacity
+            onPress={() => router.push('/edit-profile')}
+            className="mt-4 px-4 py-2 bg-brand-50 rounded-full flex-row items-center active:bg-brand-100"
+          >
+            <Edit3 size={14} color="#1F5C45" />
+            <Text className="text-xs font-semibold text-brand-800 ml-1.5">Chỉnh sửa hồ sơ</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Section 1: Thông tin liên hệ */}

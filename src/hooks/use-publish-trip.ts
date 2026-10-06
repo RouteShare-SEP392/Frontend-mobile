@@ -63,6 +63,8 @@ export function usePublishTrip() {
     );
   }, [vehiclesData]);
 
+  const isLoadingVehicles = loadingVehicles && !vehiclesData;
+
   const selectedVehicle = useMemo(() => {
     return approvedVehicles.find((v) => v.id === selectedVehicleId) ?? approvedVehicles[0];
   }, [approvedVehicles, selectedVehicleId]);
@@ -181,7 +183,7 @@ export function usePublishTrip() {
     setSelectedVehicleId,
     selectedVehicle,
     approvedVehicles,
-    loadingVehicles,
+    loadingVehicles: isLoadingVehicles,
     seatsOffered,
     setSeatsOffered,
     luggageAllowed,

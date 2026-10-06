@@ -7,6 +7,7 @@ import {
   type VehicleItem,
 } from '@/graphql/queries/driver.queries';
 import { getDriverKycSummary } from '@/lib/driver-kyc';
+import { ME_QUERY } from '@/graphql/queries/user.queries';
 
 /** Query names refetched after every KYC mutation so all driver screens stay in sync. */
 export const DRIVER_KYC_REFETCH_QUERIES = ['GetMyDriverProfile', 'GetMyVehicles', 'Me'];
@@ -28,9 +29,11 @@ export function useDriverKyc() {
 
   const { refetch: refetchProfile } = profileQuery;
   const { refetch: refetchVehicles } = vehiclesQuery;
+  const { refetch: refetchMe } = useQuery(ME_QUERY, { fetchPolicy: 'cache-and-network' });
+
   const refetch = useCallback(
-    () => Promise.all([refetchProfile(), refetchVehicles()]),
-    [refetchProfile, refetchVehicles],
+    () => Promise.all([refetchProfile(), refetchVehicles(), refetchMe?.()]),
+    [refetchProfile, refetchVehicles, refetchMe],
   );
 
   return {
