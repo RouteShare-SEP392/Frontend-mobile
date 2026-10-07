@@ -10,7 +10,8 @@ interface Props {
   subtitle?: string;
   icon: LocationOptionIcon;
   location: MapLocation;
-  onSelect: (location: MapLocation) => void;
+  placeId?: string;
+  onSelect: (location: MapLocation, placeId?: string) => void;
 }
 
 const ICON_COLOR = colors.primary;
@@ -27,9 +28,10 @@ export const LocationOptionRow = React.memo(function LocationOptionRow({
   subtitle,
   icon,
   location,
+  placeId,
   onSelect,
 }: Props) {
-  const handlePress = useCallback(() => onSelect(location), [onSelect, location]);
+  const handlePress = useCallback(() => onSelect(location, placeId), [onSelect, location, placeId]);
 
   return (
     <TouchableOpacity

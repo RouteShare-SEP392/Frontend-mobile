@@ -1,7 +1,7 @@
 import { useLazyQuery } from '@apollo/client/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { SEARCH_PLACES } from '@/graphql/queries/geocoding.queries';
+import { PLACE_DETAIL, SEARCH_PLACES } from '@/graphql/queries/geocoding.queries';
 import { MapLocation } from '@/constants/map-locations';
 
 export interface PlaceSuggestion extends MapLocation {
@@ -11,28 +11,43 @@ export interface PlaceSuggestion extends MapLocation {
   district?: string;
 }
 
+export const MIN_PLACE_QUERY_LENGTH = 3;
+
 export function usePlaceSearch(debounceMs = 400) {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
+  const [resolvingId, setResolvingId] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestIdRef = useRef(0);
 
   const [searchPlaces] = useLazyQuery<any>(SEARCH_PLACES, {
     fetchPolicy: 'network-only',
   });
 
+  const [fetchPlaceDetail] = useLazyQuery<any>(PLACE_DETAIL, {
+    fetchPolicy: 'cache-first',
+  });
+
   const runSearch = useCallback(
     async (text: string) => {
       const trimmed = text.trim();
-      if (trimmed.length < 2) {
+      if (trimmed.length < MIN_PLACE_QUERY_LENGTH) {
         setSuggestions([]);
         setLoading(false);
+        setErrorMessage(null);
         return;
       }
 
+      const requestId = ++requestIdRef.current;
       setLoading(true);
+      setErrorMessage(null);
+
       try {
         const { data } = await searchPlaces({ variables: { query: trimmed, limit: 8 } });
+        if (requestId !== requestIdRef.current) return;
+
         const results: PlaceSuggestion[] =
           data?.searchPlaces?.map((p: PlaceSuggestion) => ({
             placeId: p.placeId,
@@ -44,10 +59,18 @@ export function usePlaceSearch(debounceMs = 400) {
             district: p.district,
           })) ?? [];
         setSuggestions(results);
-      } catch {
+      } catch (err: any) {
+        if (requestId !== requestIdRef.current) return;
         setSuggestions([]);
+        setErrorMessage(
+          err?.networkError?.message ||
+            err?.message ||
+            'Không thể tìm địa chỉ. Kiểm tra kết nối mạng hoặc thử lại.',
+        );
       } finally {
-        setLoading(false);
+        if (requestId === requestIdRef.current) {
+          setLoading(false);
+        }
       }
     },
     [searchPlaces],
@@ -61,9 +84,46 @@ export function usePlaceSearch(debounceMs = 400) {
     };
   }, [query, debounceMs, runSearch]);
 
+  const resolvePlace = useCallback(
+    async (place: PlaceSuggestion): Promise<MapLocation | null> => {
+      if (typeof place.latitude === 'number' && typeof place.longitude === 'number') {
+        return {
+          label: place.label,
+          latitude: place.latitude,
+          longitude: place.longitude,
+        };
+      }
+
+      setResolvingId(place.placeId);
+      setErrorMessage(null);
+      try {
+        const { data } = await fetchPlaceDetail({ variables: { placeId: place.placeId } });
+        const detail = data?.placeDetail;
+        if (detail && typeof detail.latitude === 'number' && typeof detail.longitude === 'number') {
+          return {
+            label: detail.shortLabel || detail.label || place.label,
+            latitude: detail.latitude,
+            longitude: detail.longitude,
+          };
+        }
+        setErrorMessage('Không thể lấy tọa độ của địa chỉ này.');
+        return null;
+      } catch {
+        setErrorMessage('Không thể lấy tọa độ của địa chỉ này.');
+        return null;
+      } finally {
+        setResolvingId(null);
+      }
+    },
+    [fetchPlaceDetail],
+  );
+
   const clearSuggestions = useCallback(() => {
+    requestIdRef.current += 1;
     setSuggestions([]);
     setQuery('');
+    setErrorMessage(null);
+    setLoading(false);
   }, []);
 
   return {
@@ -71,6 +131,9 @@ export function usePlaceSearch(debounceMs = 400) {
     setQuery,
     suggestions,
     loading,
+    resolvingId,
+    errorMessage,
+    resolvePlace,
     clearSuggestions,
   };
 }

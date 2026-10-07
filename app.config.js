@@ -27,10 +27,13 @@ module.exports = {
       favicon: './assets/favicon.png',
       bundler: 'metro',
     },
+    newArchEnabled: true,
     plugins: [
+      'expo-asset',
       'expo-router',
       'expo-status-bar',
       'expo-secure-store',
+      '@maplibre/maplibre-react-native',
       [
         'expo-notifications',
         {

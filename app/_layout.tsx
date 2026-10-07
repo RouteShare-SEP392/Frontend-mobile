@@ -11,9 +11,15 @@ import { ActivityIndicator, View, Text, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import * as WebBrowser from 'expo-web-browser';
+import { preloadGoongPreviewStyle } from '@/utils/goong-style-cache';
+import { setupGoongMapLibre } from '@/utils/setup-goong-maplibre';
 
 // Complete any pending auth session from WebBrowser redirect
 WebBrowser.maybeCompleteAuthSession();
+setupGoongMapLibre();
+if (Platform.OS === 'android') {
+  preloadGoongPreviewStyle();
+}
 
 /**
  * Handles protected route navigation based on native authentication state
@@ -22,6 +28,7 @@ function NavigationGuard() {
   const { isLoading, isAuthenticated } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const isMapEmbed = segments[0] === 'map-embed';
 
   // Kích hoạt lắng nghe & đăng ký Push Notifications tự động
   usePushNotifications();
@@ -42,7 +49,7 @@ function NavigationGuard() {
   }, []);
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || isMapEmbed) return;
 
     const inAuthGroup = segments[0] === '(auth)';
 
@@ -51,7 +58,15 @@ function NavigationGuard() {
     } else if (isAuthenticated && inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [isLoading, isAuthenticated, segments, router]);
+  }, [isLoading, isAuthenticated, isMapEmbed, segments, router]);
+
+  if (isMapEmbed) {
+    return (
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="map-embed" />
+      </Stack>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -68,6 +83,7 @@ function NavigationGuard() {
   return (
     <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="map-embed" options={{ animation: 'none' }} />
       <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
       <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
       {/* Search flow opened from Home — full screen, no tab bar. */}

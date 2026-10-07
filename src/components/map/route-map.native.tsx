@@ -13,15 +13,15 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Maximize2, ChevronLeft } from 'lucide-react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
-import { WebView } from 'react-native-webview';
 import { useComputedRoute } from '@/hooks/use-computed-route';
 import { DEFAULT_ROUTE, HCMC_REGION, MapLocation } from '@/constants/map-locations';
-import { getMapboxAccessToken, MAP_VIEW_BASE_PROPS } from '@/constants/map-tiles';
+import { MAP_VIEW_BASE_PROPS } from '@/constants/map-tiles';
 import { routeMapStyles as styles } from '@/components/map/route-map.styles';
 import { MapZoomControls } from '@/components/map/map-zoom-controls';
 import { MapboxTileLayer } from '@/components/map/mapbox-tile-layer';
 import { VietnamTerritoryMarkers } from '@/components/map/vietnam-territory-markers';
-import { generateRouteMapHtml } from '@/components/map/leaflet-html';
+import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
+import { getNativeMapAttribution } from '@/utils/runtime-app';
 
 interface Props {
   height?: number;
@@ -33,6 +33,8 @@ interface Props {
   /** Extra room at the top/bottom when UI (overlays, bottom sheets) covers part of the map. */
   fitPadding?: { top?: number; bottom?: number };
   allowFullscreen?: boolean;
+  /** Android MapLibre: `preview` uses lightweight raster tiles (search results). */
+  mapVariant?: 'preview' | 'full';
 }
 
 /**
@@ -51,7 +53,6 @@ function regionForVisibleBand(
   const band = Math.max(height - padTop - padBottom, height * 0.2);
   const latSpan = base.latitudeDelta / 1.5;
   const latitudeDelta = Math.max((latSpan * 1.3 * height) / band, 0.02);
-  // Screen offset of the band's centre from the map's centre (positive = below).
   const offset = (padTop - padBottom) / 2;
   return {
     latitude: base.latitude + (offset / height) * latitudeDelta,
@@ -79,7 +80,84 @@ function regionFromPoints(points: { latitude: number; longitude: number }[]) {
   };
 }
 
-export function RouteMap({
+interface NativeRouteMapViewProps {
+  mapRef: React.RefObject<MapView | null>;
+  region: ReturnType<typeof regionFromPoints>;
+  origin: MapLocation;
+  destination: MapLocation;
+  polyline: { latitude: number; longitude: number }[];
+  interactive: boolean;
+}
+
+function NativeRouteMapView({
+  mapRef,
+  region,
+  origin,
+  destination,
+  polyline,
+  interactive,
+}: NativeRouteMapViewProps) {
+  return (
+    <MapView
+      ref={mapRef}
+      style={StyleSheet.absoluteFill as object}
+      initialRegion={region}
+      {...MAP_VIEW_BASE_PROPS}
+      showsUserLocation
+      showsCompass={interactive}
+      zoomEnabled={interactive}
+      scrollEnabled={interactive}
+      rotateEnabled={interactive}
+      pitchEnabled={false}
+      toolbarEnabled={false}
+    >
+      <MapboxTileLayer />
+      <VietnamTerritoryMarkers />
+      <Polyline
+        coordinates={polyline}
+        strokeColor="#1F5C45"
+        strokeWidth={5}
+        lineCap="round"
+        lineJoin="round"
+        zIndex={5}
+      />
+      <Marker
+        coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
+        title={origin.label}
+        anchor={{ x: 0.5, y: 1.0 }}
+        zIndex={10}
+      >
+        <View style={styles.originMarker}>
+          <View style={styles.markerBadgeOrigin}>
+            <Text style={styles.markerBadgeText}>Điểm đón</Text>
+          </View>
+          <View style={styles.originPin}>
+            <View style={styles.originPinInner} />
+          </View>
+          <View style={styles.pinTipOrigin} />
+        </View>
+      </Marker>
+      <Marker
+        coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
+        title={destination.label}
+        anchor={{ x: 0.5, y: 1.0 }}
+        zIndex={10}
+      >
+        <View style={styles.destinationMarker}>
+          <View style={styles.markerBadgeDest}>
+            <Text style={styles.markerBadgeText}>Điểm trả</Text>
+          </View>
+          <View style={styles.destPin}>
+            <View style={styles.destPinInner} />
+          </View>
+          <View style={styles.pinTipDest} />
+        </View>
+      </Marker>
+    </MapView>
+  );
+}
+
+function RouteMapInner({
   height,
   style,
   origin = DEFAULT_ROUTE.origin,
@@ -88,17 +166,26 @@ export function RouteMap({
   interactive = true,
   fitPadding,
   allowFullscreen = true,
+  mapVariant = 'full',
 }: Props) {
   const mapRef = useRef<MapView>(null);
-  const webViewRef = useRef<WebView>(null);
   const fullscreenMapRef = useRef<MapView>(null);
-  const fullscreenWebViewRef = useRef<WebView>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const token = getMapboxAccessToken();
+  const useGoongNativeMap = Platform.OS === 'android';
   const { loading, polyline, distanceMeters, durationSeconds, isEstimated } = useComputedRoute(
     origin,
     destination,
   );
+
+  useEffect(() => {
+    if (!__DEV__ || loading) return;
+    console.log('[MapPerf] • routeMap:polyline', {
+      points: polyline.length,
+      isEstimated,
+      origin: `${origin.latitude.toFixed(4)},${origin.longitude.toFixed(4)}`,
+      destination: `${destination.latitude.toFixed(4)},${destination.longitude.toFixed(4)}`,
+    });
+  }, [loading, polyline.length, isEstimated, origin, destination]);
 
   const fitPoints = useMemo(
     () => [
@@ -109,8 +196,43 @@ export function RouteMap({
     [origin, destination, polyline],
   );
 
+  const markers = useMemo(
+    () => [
+      {
+        latitude: origin.latitude,
+        longitude: origin.longitude,
+        color: '#2563eb',
+        label: origin.label,
+      },
+      {
+        latitude: destination.latitude,
+        longitude: destination.longitude,
+        color: '#f97316',
+        label: destination.label,
+      },
+    ],
+    [origin, destination],
+  );
+
+  const center = useMemo(
+    () => ({
+      latitude: (origin.latitude + destination.latitude) / 2,
+      longitude: (origin.longitude + destination.longitude) / 2,
+    }),
+    [origin, destination],
+  );
+
   const padTop = fitPadding?.top;
   const padBottom = fitPadding?.bottom;
+  const goongFitPadding = useMemo(
+    () => ({
+      top: fitPadding?.top ?? 48,
+      right: 48,
+      bottom: fitPadding?.bottom ?? 48,
+      left: 48,
+    }),
+    [fitPadding?.top, fitPadding?.bottom],
+  );
   const effectiveHeight = height ?? 260;
   const bandRegion = useMemo(
     () =>
@@ -124,43 +246,14 @@ export function RouteMap({
     [bandRegion, fitPoints],
   );
 
-  const routeHtml = useMemo(() => {
-    if (Platform.OS !== 'android') return '';
-    return generateRouteMapHtml({
-      origin,
-      destination,
-      polyline,
-      token,
-      interactive,
-      padTop: padTop ?? 48,
-      padBottom: padBottom ?? (showDetailTags ? 110 : 48),
-    });
-  }, [origin, destination, polyline, token, interactive, padTop, padBottom, showDetailTags]);
-
-  const fullscreenRouteHtml = useMemo(() => {
-    if (Platform.OS !== 'android') return '';
-    return generateRouteMapHtml({
-      origin,
-      destination,
-      polyline,
-      token,
-      interactive: true,
-      padTop: 32,
-      padBottom: 32,
-    });
-  }, [origin, destination, polyline, token]);
-
   useEffect(() => {
-    if (Platform.OS === 'android') return;
+    if (useGoongNativeMap) return;
     if (!mapRef.current || fitPoints.length < 2) return;
     if (bandRegion) {
       mapRef.current.animateToRegion(bandRegion, 300);
       return;
     }
     mapRef.current.fitToCoordinates(fitPoints, {
-      // The route info card (tagRow) sits over the bottom of the map when
-      // showDetailTags is on — pad that edge extra so it never covers the
-      // destination marker.
       edgePadding: {
         top: fitPadding?.top ?? 48,
         right: 48,
@@ -170,6 +263,7 @@ export function RouteMap({
       animated: true,
     });
   }, [
+    useGoongNativeMap,
     origin.latitude,
     origin.longitude,
     destination.latitude,
@@ -184,93 +278,34 @@ export function RouteMap({
 
   return (
     <View style={[styles.container, height !== undefined ? { height } : { flex: 1 }, style]}>
-      {Platform.OS === 'android' ? (
-        <WebView
-          ref={webViewRef}
+      {useGoongNativeMap ? (
+        <GoongInteractiveMap
+          height={height}
           style={StyleSheet.absoluteFill as object}
-          originWhitelist={['*']}
-          source={{ html: routeHtml }}
-          scrollEnabled={false}
-          javaScriptEnabled
-          domStorageEnabled
-          overScrollMode="never"
+          center={center}
+          zoom={11}
+          markers={markers}
+          polyline={polyline}
+          interactive={interactive}
+          fitPadding={goongFitPadding}
+          maxZoom={interactive ? 17 : 15}
+          isEstimatedRoute={isEstimated}
+          mapVariant={mapVariant}
         />
       ) : (
-        <MapView
-          ref={mapRef}
-          style={StyleSheet.absoluteFill as object}
-          initialRegion={initialRegion}
-          {...MAP_VIEW_BASE_PROPS}
-          showsUserLocation
-          showsCompass={interactive}
-          zoomEnabled={interactive}
-          scrollEnabled={interactive}
-          rotateEnabled={interactive}
-          pitchEnabled={false}
-          toolbarEnabled={false}
-        >
-          <MapboxTileLayer />
-          <VietnamTerritoryMarkers />
-          <Polyline
-            coordinates={polyline}
-            strokeColor="#1F5C45"
-            strokeWidth={5}
-            lineCap="round"
-            lineJoin="round"
-            zIndex={5}
-          />
-          <Marker
-            coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
-            title={origin.label}
-            anchor={{ x: 0.5, y: 1.0 }}
-            zIndex={10}
-          >
-            <View style={styles.originMarker}>
-              <View style={styles.markerBadgeOrigin}>
-                <Text style={styles.markerBadgeText}>Điểm đón</Text>
-              </View>
-              <View style={styles.originPin}>
-                <View style={styles.originPinInner} />
-              </View>
-              <View style={styles.pinTipOrigin} />
-            </View>
-          </Marker>
-          <Marker
-            coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
-            title={destination.label}
-            anchor={{ x: 0.5, y: 1.0 }}
-            zIndex={10}
-          >
-            <View style={styles.destinationMarker}>
-              <View style={styles.markerBadgeDest}>
-                <Text style={styles.markerBadgeText}>Điểm trả</Text>
-              </View>
-              <View style={styles.destPin}>
-                <View style={styles.destPinInner} />
-              </View>
-              <View style={styles.pinTipDest} />
-            </View>
-          </Marker>
-        </MapView>
-      )}
-
-      {interactive && (
-        <MapZoomControls
+        <NativeRouteMapView
           mapRef={mapRef}
-          onZoomIn={() => {
-            if (Platform.OS === 'android') {
-              webViewRef.current?.injectJavaScript('window.zoomIn && window.zoomIn(); true;');
-            }
-          }}
-          onZoomOut={() => {
-            if (Platform.OS === 'android') {
-              webViewRef.current?.injectJavaScript('window.zoomOut && window.zoomOut(); true;');
-            }
-          }}
+          region={initialRegion}
+          origin={origin}
+          destination={destination}
+          polyline={polyline}
+          interactive={interactive}
         />
       )}
 
-      {loading && (
+      {!useGoongNativeMap && interactive && <MapZoomControls mapRef={mapRef} />}
+
+      {loading && !useGoongNativeMap && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator color="#1F5C45" />
         </View>
@@ -299,7 +334,13 @@ export function RouteMap({
         </TouchableOpacity>
       )}
 
-      <Text style={styles.attribution}>© Mapbox · Route: Mapbox</Text>
+      <Text style={styles.attribution}>
+        {useGoongNativeMap
+          ? mapVariant === 'preview'
+            ? '© Mapbox · Route preview'
+            : getNativeMapAttribution()
+          : '© Mapbox · Route: Mapbox'}
+      </Text>
 
       {allowFullscreen && (
         <Modal
@@ -329,96 +370,27 @@ export function RouteMap({
             </View>
 
             <View style={{ flex: 1, position: 'relative' }}>
-              {Platform.OS === 'android' ? (
-                <WebView
-                  ref={fullscreenWebViewRef}
-                  style={StyleSheet.absoluteFill as object}
-                  originWhitelist={['*']}
-                  source={{ html: fullscreenRouteHtml }}
-                  scrollEnabled={false}
-                  javaScriptEnabled
-                  domStorageEnabled
-                  overScrollMode="never"
+              {useGoongNativeMap ? (
+                <GoongInteractiveMap
+                  style={{ flex: 1 }}
+                  center={center}
+                  zoom={11}
+                  markers={markers}
+                  polyline={polyline}
+                  interactive
                 />
               ) : (
-                <MapView
-                  ref={fullscreenMapRef}
-                  style={StyleSheet.absoluteFill as object}
-                  initialRegion={initialRegion}
-                  {...MAP_VIEW_BASE_PROPS}
-                  showsUserLocation
-                  showsCompass
-                  zoomEnabled
-                  scrollEnabled
-                  rotateEnabled
-                  pitchEnabled={false}
-                  toolbarEnabled={false}
-                >
-                  <MapboxTileLayer />
-                  <VietnamTerritoryMarkers />
-                  <Polyline
-                    coordinates={polyline}
-                    strokeColor="#1F5C45"
-                    strokeWidth={5}
-                    lineCap="round"
-                    lineJoin="round"
-                    zIndex={5}
-                  />
-                  <Marker
-                    coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
-                    title={origin.label}
-                    anchor={{ x: 0.5, y: 1.0 }}
-                    zIndex={10}
-                  >
-                    <View style={styles.originMarker}>
-                      <View style={styles.markerBadgeOrigin}>
-                        <Text style={styles.markerBadgeText}>Điểm đón</Text>
-                      </View>
-                      <View style={styles.originPin}>
-                        <View style={styles.originPinInner} />
-                      </View>
-                      <View style={styles.pinTipOrigin} />
-                    </View>
-                  </Marker>
-                  <Marker
-                    coordinate={{
-                      latitude: destination.latitude,
-                      longitude: destination.longitude,
-                    }}
-                    title={destination.label}
-                    anchor={{ x: 0.5, y: 1.0 }}
-                    zIndex={10}
-                  >
-                    <View style={styles.destinationMarker}>
-                      <View style={styles.markerBadgeDest}>
-                        <Text style={styles.markerBadgeText}>Điểm trả</Text>
-                      </View>
-                      <View style={styles.destPin}>
-                        <View style={styles.destPinInner} />
-                      </View>
-                      <View style={styles.pinTipDest} />
-                    </View>
-                  </Marker>
-                </MapView>
+                <NativeRouteMapView
+                  mapRef={fullscreenMapRef}
+                  region={initialRegion}
+                  origin={origin}
+                  destination={destination}
+                  polyline={polyline}
+                  interactive
+                />
               )}
 
-              <MapZoomControls
-                mapRef={fullscreenMapRef}
-                onZoomIn={() => {
-                  if (Platform.OS === 'android') {
-                    fullscreenWebViewRef.current?.injectJavaScript(
-                      'window.zoomIn && window.zoomIn(); true;',
-                    );
-                  }
-                }}
-                onZoomOut={() => {
-                  if (Platform.OS === 'android') {
-                    fullscreenWebViewRef.current?.injectJavaScript(
-                      'window.zoomOut && window.zoomOut(); true;',
-                    );
-                  }
-                }}
-              />
+              {!useGoongNativeMap && <MapZoomControls mapRef={fullscreenMapRef} />}
             </View>
           </SafeAreaView>
         </Modal>
@@ -426,3 +398,21 @@ export function RouteMap({
     </View>
   );
 }
+
+function areRouteMapPropsEqual(prev: Props, next: Props): boolean {
+  return (
+    prev.height === next.height &&
+    prev.interactive === next.interactive &&
+    prev.showDetailTags === next.showDetailTags &&
+    prev.allowFullscreen === next.allowFullscreen &&
+    prev.origin?.latitude === next.origin?.latitude &&
+    prev.origin?.longitude === next.origin?.longitude &&
+    prev.destination?.latitude === next.destination?.latitude &&
+    prev.destination?.longitude === next.destination?.longitude &&
+    prev.fitPadding?.top === next.fitPadding?.top &&
+    prev.fitPadding?.bottom === next.fitPadding?.bottom &&
+    prev.mapVariant === next.mapVariant
+  );
+}
+
+export const RouteMap = React.memo(RouteMapInner, areRouteMapPropsEqual);
