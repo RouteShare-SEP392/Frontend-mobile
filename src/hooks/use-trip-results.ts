@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import { useTripSearchStore } from '@/stores/use-search-store';
@@ -44,6 +44,12 @@ export function useTripResults() {
   const fareEstimate = useFareEstimate();
 
   const [filter, setFilter] = useState<ResultsFilter>('best');
+  // Let the map paint first before firing trip search (reduces jank on mount).
+  const [networkReady, setNetworkReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setNetworkReady(true), 400);
+    return () => clearTimeout(timer);
+  }, []);
 
   const requestedAt = useMemo(
     () => toLocalDateTime(departureDate, fixedTime),
@@ -79,7 +85,8 @@ export function useTripResults() {
 
   const { data, loading, error, refetch } = useQuery<{ searchTrips: any[] }>(SEARCH_TRIPS_QUERY, {
     variables: { input: searchInput },
-    fetchPolicy: 'cache-and-network',
+    skip: !networkReady,
+    fetchPolicy: 'cache-first',
   });
 
   const results: TripResult[] = useMemo(() => {

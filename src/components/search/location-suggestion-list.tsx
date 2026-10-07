@@ -17,7 +17,9 @@ interface Props {
   rows: LocationPickerRow[];
   loading: boolean;
   isTyping: boolean;
-  onSelect: (location: MapLocation) => void;
+  isPartialQuery?: boolean;
+  errorMessage?: string | null;
+  onSelect: (location: MapLocation, placeId?: string) => void;
   onOpenMap: () => void;
 }
 
@@ -30,6 +32,8 @@ export const LocationSuggestionList = React.memo(function LocationSuggestionList
   rows,
   loading,
   isTyping,
+  isPartialQuery = false,
+  errorMessage,
   onSelect,
   onOpenMap,
 }: Props) {
@@ -45,6 +49,7 @@ export const LocationSuggestionList = React.memo(function LocationSuggestionList
           subtitle={item.subtitle}
           icon={item.icon}
           location={item.location}
+          placeId={item.placeId}
           onSelect={onSelect}
         />
       ),
@@ -79,9 +84,21 @@ export const LocationSuggestionList = React.memo(function LocationSuggestionList
         </View>
       }
       ListEmptyComponent={
-        isTyping && !loading ? (
+        errorMessage ? (
+          <Text className="px-5 py-6 text-sm text-red-600 text-center">{errorMessage}</Text>
+        ) : isPartialQuery ? (
+          <Text className="px-5 py-6 text-sm text-muted text-center">
+            Nhập ít nhất 3 ký tự để tìm địa chỉ
+          </Text>
+        ) : isTyping && !loading ? (
           <Text className="px-5 py-6 text-sm text-muted text-center">Không tìm thấy địa chỉ</Text>
         ) : null
+      }
+      ListFooterComponent={
+        <Text className="px-5 py-6 text-xs text-muted text-center leading-relaxed">
+          Bấm chọn một gợi ý hoặc &quot;Chọn trên bản đồ&quot;. Chỉ gõ text không lưu địa chỉ. Chọn
+          xong điểm đến sẽ quay lại form để bấm Tìm chuyến.
+        </Text>
       }
     />
   );

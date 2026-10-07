@@ -33,6 +33,8 @@ interface Props {
   /** Extra room at the top/bottom when UI (overlays, bottom sheets) covers part of the map. */
   fitPadding?: { top?: number; bottom?: number };
   allowFullscreen?: boolean;
+  /** Android MapLibre: `preview` uses lightweight raster tiles (search results). */
+  mapVariant?: 'preview' | 'full';
 }
 
 /**
@@ -155,7 +157,7 @@ function NativeRouteMapView({
   );
 }
 
-export function RouteMap({
+function RouteMapInner({
   height,
   style,
   origin = DEFAULT_ROUTE.origin,
@@ -164,6 +166,7 @@ export function RouteMap({
   interactive = true,
   fitPadding,
   allowFullscreen = true,
+  mapVariant = 'full',
 }: Props) {
   const mapRef = useRef<MapView>(null);
   const fullscreenMapRef = useRef<MapView>(null);
@@ -173,6 +176,16 @@ export function RouteMap({
     origin,
     destination,
   );
+
+  useEffect(() => {
+    if (!__DEV__ || loading) return;
+    console.log('[MapPerf] • routeMap:polyline', {
+      points: polyline.length,
+      isEstimated,
+      origin: `${origin.latitude.toFixed(4)},${origin.longitude.toFixed(4)}`,
+      destination: `${destination.latitude.toFixed(4)},${destination.longitude.toFixed(4)}`,
+    });
+  }, [loading, polyline.length, isEstimated, origin, destination]);
 
   const fitPoints = useMemo(
     () => [
@@ -211,6 +224,15 @@ export function RouteMap({
 
   const padTop = fitPadding?.top;
   const padBottom = fitPadding?.bottom;
+  const goongFitPadding = useMemo(
+    () => ({
+      top: fitPadding?.top ?? 48,
+      right: 48,
+      bottom: fitPadding?.bottom ?? 48,
+      left: 48,
+    }),
+    [fitPadding?.top, fitPadding?.bottom],
+  );
   const effectiveHeight = height ?? 260;
   const bandRegion = useMemo(
     () =>
@@ -265,6 +287,10 @@ export function RouteMap({
           markers={markers}
           polyline={polyline}
           interactive={interactive}
+          fitPadding={goongFitPadding}
+          maxZoom={interactive ? 17 : 15}
+          isEstimatedRoute={isEstimated}
+          mapVariant={mapVariant}
         />
       ) : (
         <NativeRouteMapView
@@ -279,7 +305,7 @@ export function RouteMap({
 
       {!useGoongNativeMap && interactive && <MapZoomControls mapRef={mapRef} />}
 
-      {loading && (
+      {loading && !useGoongNativeMap && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator color="#1F5C45" />
         </View>
@@ -309,7 +335,11 @@ export function RouteMap({
       )}
 
       <Text style={styles.attribution}>
-        {useGoongNativeMap ? getNativeMapAttribution() : '© Mapbox · Route: Mapbox'}
+        {useGoongNativeMap
+          ? mapVariant === 'preview'
+            ? '© Mapbox · Route preview'
+            : getNativeMapAttribution()
+          : '© Mapbox · Route: Mapbox'}
       </Text>
 
       {allowFullscreen && (
@@ -368,3 +398,21 @@ export function RouteMap({
     </View>
   );
 }
+
+function areRouteMapPropsEqual(prev: Props, next: Props): boolean {
+  return (
+    prev.height === next.height &&
+    prev.interactive === next.interactive &&
+    prev.showDetailTags === next.showDetailTags &&
+    prev.allowFullscreen === next.allowFullscreen &&
+    prev.origin?.latitude === next.origin?.latitude &&
+    prev.origin?.longitude === next.origin?.longitude &&
+    prev.destination?.latitude === next.destination?.latitude &&
+    prev.destination?.longitude === next.destination?.longitude &&
+    prev.fitPadding?.top === next.fitPadding?.top &&
+    prev.fitPadding?.bottom === next.fitPadding?.bottom &&
+    prev.mapVariant === next.mapVariant
+  );
+}
+
+export const RouteMap = React.memo(RouteMapInner, areRouteMapPropsEqual);

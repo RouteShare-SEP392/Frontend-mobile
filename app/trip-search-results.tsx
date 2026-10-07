@@ -15,6 +15,7 @@ import { SearchSummaryBar } from '@/components/results/search-summary-bar';
 import { ResultsFilterPills } from '@/components/results/results-filter-pills';
 import { TripResultCard } from '@/components/results/trip-result-card';
 import { useTripResults } from '@/hooks/use-trip-results';
+import { useTripSearchStore } from '@/stores/use-search-store';
 import { formatFareRange } from '@/lib/cost-estimate';
 import { TripResult } from '@/mocks/search-trips-mock';
 import { colors } from '@/theme/colors';
@@ -28,6 +29,28 @@ const OVERLAY_HEIGHT = 80;
 function keyExtractor(trip: TripResult) {
   return trip.id;
 }
+
+/** Isolated from list/filter state so MapLibre is not re-rendered on every results update. */
+const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
+  fitPadding,
+}: {
+  fitPadding: { top: number; bottom: number };
+}) {
+  const origin = useTripSearchStore((state) => state.origin);
+  const destination = useTripSearchStore((state) => state.destination);
+
+  return (
+    <RouteMap
+      height={SCREEN_HEIGHT}
+      origin={origin}
+      destination={destination}
+      showDetailTags={false}
+      interactive
+      fitPadding={fitPadding}
+      mapVariant="preview"
+    />
+  );
+});
 
 export default function TripSearchResultsScreen() {
   const insets = useSafeAreaInsets();
@@ -57,14 +80,7 @@ export default function TripSearchResultsScreen() {
   return (
     <View className="flex-1 bg-white">
       {/* ── Full-screen map background — revealed as the sheet below is dragged down ── */}
-      <RouteMap
-        height={SCREEN_HEIGHT}
-        origin={r.origin}
-        destination={r.destination}
-        showDetailTags={false}
-        interactive
-        fitPadding={fitPadding}
-      />
+      <SearchResultsRouteMap fitPadding={fitPadding} />
 
       {/* ── Top overlay: back + search summary (tap to edit) ── */}
       <SafeAreaView edges={['top']} className="absolute top-0 left-0 right-0">
@@ -142,6 +158,25 @@ export default function TripSearchResultsScreen() {
               <View className="py-12 items-center justify-center">
                 <ActivityIndicator size="large" color={colors.primary} />
                 <Text className="text-xs text-muted mt-3">Đang tìm các chuyến đi phù hợp...</Text>
+              </View>
+            ) : r.error ? (
+              <View className="py-8 px-4 items-center justify-center">
+                <Text className="text-base font-bold text-ink text-center">
+                  Không thể tìm chuyến
+                </Text>
+                <Text className="text-xs text-muted text-center mt-1.5 leading-relaxed px-4">
+                  {r.error.message.includes('Network')
+                    ? 'Không kết nối được Backend. Kiểm tra server đang chạy và adb reverse tcp:3000 tcp:3000.'
+                    : r.error.message}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => r.refetch()}
+                  className="mt-5 bg-brand-700 px-6 py-3 rounded-xl"
+                  accessibilityRole="button"
+                  accessibilityLabel="Thử tìm lại"
+                >
+                  <Text className="text-sm font-bold text-white">Thử lại</Text>
+                </TouchableOpacity>
               </View>
             ) : (
               <View className="py-8 px-4 items-center justify-center">

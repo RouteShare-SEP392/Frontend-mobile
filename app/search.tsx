@@ -76,6 +76,8 @@ export default function SearchScreen() {
             rows={loc.rows}
             loading={loc.loading}
             isTyping={loc.isTyping}
+            isPartialQuery={loc.isPartialQuery}
+            errorMessage={loc.errorMessage}
             onSelect={loc.selectLocation}
             onOpenMap={loc.openMap}
           />
@@ -108,15 +110,13 @@ export default function SearchScreen() {
             />
 
             <TouchableOpacity
-              onPress={s.handleSearch}
-              disabled={!s.canSearch}
+              onPress={() => s.handleSearch({ isEditingLocation: loc.isEditing })}
               activeOpacity={0.8}
               className={`mt-4 py-3.5 rounded-2xl flex-row items-center justify-center ${
                 s.canSearch ? 'bg-brand-700 active:bg-brand-900' : 'bg-gray-300'
               }`}
               accessibilityRole="button"
               accessibilityLabel="Tìm chuyến"
-              accessibilityState={{ disabled: !s.canSearch }}
             >
               <Search size={18} color={colors.white} />
               <Text className="text-white font-bold text-base ml-2">Tìm chuyến</Text>

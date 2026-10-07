@@ -23,15 +23,23 @@ interface Props {
 
   interactive?: boolean;
 
+  fitPadding?: { top?: number; right?: number; bottom?: number; left?: number };
+
+  maxZoom?: number;
+
+  isEstimatedRoute?: boolean;
+
+  mapVariant?: 'preview' | 'full';
+
   onMapPress?: (latitude: number, longitude: number) => void;
 
   style?: ViewStyle;
 }
 
-export function GoongInteractiveMap(props: Props) {
+export const GoongInteractiveMap = React.memo(function GoongInteractiveMap(props: Props) {
   if (isExpoGo()) {
     return <GoongExpoGoMap {...props} />;
   }
 
   return <GoongMapLibreMap {...props} />;
-}
+});

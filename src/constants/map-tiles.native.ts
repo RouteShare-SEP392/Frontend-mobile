@@ -8,11 +8,27 @@ export function getGoongMaptilesKey(): string {
   return process.env.EXPO_PUBLIC_GOONG_MAPTILES_KEY ?? '';
 }
 
-/** Goong style via Metro proxy — Android emulator DNS often cannot resolve tiles.goong.io. */
+/**
+ * Android emulator often cannot resolve tiles.goong.io (UnknownHostException).
+ * Metro proxy is slower but required for dev builds on emulator unless DNS works.
+ * Set EXPO_PUBLIC_GOONG_USE_METRO_PROXY=false to try direct CDN (e.g. physical device).
+ */
+export function shouldUseGoongMetroProxy(): boolean {
+  const flag = process.env.EXPO_PUBLIC_GOONG_USE_METRO_PROXY;
+  if (flag === '0' || flag === 'false') return false;
+  if (flag === '1' || flag === 'true') return true;
+  return true;
+}
+
 export function getGoongStyleUrl(): string {
   const key = getGoongMaptilesKey();
   const query = key ? `?api_key=${key}` : '';
-  return `${getMetroEmbedBaseUrl()}/goong-proxy/assets/goong_map_web.json${query}`;
+
+  if (shouldUseGoongMetroProxy()) {
+    return `${getMetroEmbedBaseUrl()}/goong-proxy/assets/goong_map_web.json${query}`;
+  }
+
+  return `${GOONG_MAP_STYLE_BASE_URL}${query}`;
 }
 
 export const MAP_TILE = {

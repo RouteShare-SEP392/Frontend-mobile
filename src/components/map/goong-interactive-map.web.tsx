@@ -14,6 +14,10 @@ interface Props {
   markers?: GoongMapMarker[];
   polyline?: { latitude: number; longitude: number }[];
   interactive?: boolean;
+  fitPadding?: { top?: number; right?: number; bottom?: number; left?: number };
+  maxZoom?: number;
+  isEstimatedRoute?: boolean;
+  mapVariant?: 'preview' | 'full';
   onMapPress?: (latitude: number, longitude: number) => void;
   style?: ViewStyle;
 }

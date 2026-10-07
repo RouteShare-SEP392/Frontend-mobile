@@ -7,7 +7,7 @@ import {
   Marker,
 } from '@maplibre/maplibre-react-native';
 import type { Feature, LineString } from 'geojson';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   NativeSyntheticEvent,
@@ -19,7 +19,10 @@ import {
 } from 'react-native';
 
 import { GoongMapMarker } from '@/components/map/goong-map.types';
+import { getRoutePreviewMapStyle } from '@/constants/goong-preview-style.native';
 import { getGoongMaptilesKey, getGoongStyleUrl } from '@/constants/map-tiles';
+import { getCachedGoongStyle, preloadGoongMapStyle } from '@/utils/goong-style-cache';
+import { mapPerfEnd, mapPerfMark, mapPerfStart } from '@/utils/map-perf-log';
 import { simplifyPolyline } from '@/utils/simplify-polyline';
 
 interface Props {
@@ -29,9 +32,19 @@ interface Props {
   markers?: GoongMapMarker[];
   polyline?: { latitude: number; longitude: number }[];
   interactive?: boolean;
+  fitPadding?: { top?: number; right?: number; bottom?: number; left?: number };
+  /** Caps tile fetches during pinch-zoom on route preview screens. */
+  maxZoom?: number;
+  /** Straight-line estimate while routing API failed — drawn dashed. */
+  isEstimatedRoute?: boolean;
+  /** `preview` = lightweight raster basemap for search results (faster). */
+  mapVariant?: 'preview' | 'full';
   onMapPress?: (latitude: number, longitude: number) => void;
   style?: ViewStyle;
 }
+
+const ROUTE_PREVIEW_MAX_ZOOM = 15;
+const ROUTE_FULL_MAX_ZOOM = 17;
 
 function computeBounds(
   points: { latitude: number; longitude: number }[],
@@ -41,25 +54,65 @@ function computeBounds(
   return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)];
 }
 
+const DEFAULT_FIT_PADDING = { top: 48, right: 48, bottom: 48, left: 48 };
+
 /** Goong map via MapLibre native SDK (official Goong RN integration). */
-export function GoongMapLibreMap({
+function GoongMapLibreMapInner({
   height,
   center,
   zoom = 12,
   markers = [],
   polyline = [],
   interactive = true,
+  fitPadding,
+  maxZoom,
+  isEstimatedRoute = false,
+  mapVariant = 'full',
   onMapPress,
   style,
 }: Props) {
+  const isPreview = mapVariant === 'preview';
+  const effectiveMaxZoom = maxZoom ?? (isPreview ? ROUTE_PREVIEW_MAX_ZOOM : ROUTE_FULL_MAX_ZOOM);
   const cameraRef = useRef<CameraRef>(null);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
+  const [stylePayload, setStylePayload] = useState(() => {
+    if (isPreview) {
+      return getCachedGoongStyle('preview') ?? getRoutePreviewMapStyle();
+    }
+    return getCachedGoongStyle('full') ?? getGoongStyleUrl();
+  });
   const apiKey = getGoongMaptilesKey();
   const styleUrl = getGoongStyleUrl();
   const mapHeightStyle = height != null ? { height } : { flex: 1 as const };
 
-  const simplifiedRoute = useMemo(() => simplifyPolyline(polyline), [polyline]);
+  useEffect(() => {
+    mapPerfStart('goongMap:mount-to-ready');
+    mapPerfMark('goongMap:mount', {
+      variant: mapVariant,
+      styleCached: Boolean(getCachedGoongStyle(mapVariant)),
+      polylinePoints: polyline.length,
+      estimatedRoute: isEstimatedRoute,
+    });
+
+    if (isPreview || getCachedGoongStyle('full')) {
+      return;
+    }
+    mapPerfStart('goongMap:style-preload');
+    void preloadGoongMapStyle().then((loaded) => {
+      if (loaded) {
+        setStylePayload(loaded);
+        mapPerfEnd('goongMap:style-preload', { cached: true });
+      } else {
+        mapPerfEnd('goongMap:style-preload', { cached: false });
+      }
+    });
+  }, [isPreview, mapVariant, isEstimatedRoute, polyline.length]);
+
+  const simplifiedRoute = useMemo(
+    () => simplifyPolyline(polyline, isPreview ? 40 : 80),
+    [polyline, isPreview],
+  );
 
   const routeFeature = useMemo((): Feature<LineString> | null => {
     if (simplifiedRoute.length < 2) return null;
@@ -73,6 +126,16 @@ export function GoongMapLibreMap({
     };
   }, [simplifiedRoute]);
 
+  const cameraPadding = useMemo(
+    () => ({
+      top: fitPadding?.top ?? DEFAULT_FIT_PADDING.top,
+      right: fitPadding?.right ?? DEFAULT_FIT_PADDING.right,
+      bottom: fitPadding?.bottom ?? DEFAULT_FIT_PADDING.bottom,
+      left: fitPadding?.left ?? DEFAULT_FIT_PADDING.left,
+    }),
+    [fitPadding?.top, fitPadding?.right, fitPadding?.bottom, fitPadding?.left],
+  );
+
   const fitCamera = useCallback(() => {
     const points = [
       ...simplifiedRoute,
@@ -81,7 +144,7 @@ export function GoongMapLibreMap({
 
     if (points.length > 1) {
       cameraRef.current?.fitBounds(computeBounds(points), {
-        padding: { top: 48, right: 48, bottom: 48, left: 48 },
+        padding: cameraPadding,
         duration: 0,
       });
       return;
@@ -91,7 +154,20 @@ export function GoongMapLibreMap({
       center: [center.longitude, center.latitude],
       zoom,
     });
-  }, [simplifiedRoute, markers, center.latitude, center.longitude, zoom]);
+  }, [simplifiedRoute, markers, center.latitude, center.longitude, zoom, cameraPadding]);
+
+  useEffect(() => {
+    if (!mapReady) return;
+    fitCamera();
+  }, [mapReady, fitCamera]);
+
+  useEffect(() => {
+    if (!mapReady || polyline.length < 2) return;
+    mapPerfMark('goongMap:route-drawn', {
+      points: polyline.length,
+      estimatedRoute: isEstimatedRoute,
+    });
+  }, [mapReady, polyline.length, isEstimatedRoute]);
 
   const handlePress = (event: NativeSyntheticEvent<{ lngLat: [number, number] }>) => {
     if (!interactive || !onMapPress) return;
@@ -110,16 +186,17 @@ export function GoongMapLibreMap({
   return (
     <View style={[styles.wrapper, mapHeightStyle, style]} collapsable={false}>
       <Map
-        mapStyle={styleUrl}
+        mapStyle={stylePayload}
         style={[styles.map, mapHeightStyle]}
-        androidView={Platform.OS === 'android' ? 'texture' : undefined}
+        androidView={Platform.OS === 'android' ? 'surface' : undefined}
+        preferredFramesPerSecond={Platform.OS === 'android' ? 30 : undefined}
         logo={false}
         attribution
         onPress={handlePress}
         onDidFinishLoadingStyle={() => {
           setMapReady(true);
           setMapError(null);
-          fitCamera();
+          mapPerfEnd('goongMap:mount-to-ready', { variant: mapVariant });
         }}
         onDidFailLoadingMap={() => {
           setMapError('Không tải được style bản đồ Goong');
@@ -132,21 +209,22 @@ export function GoongMapLibreMap({
       >
         <Camera
           ref={cameraRef}
+          maxZoom={effectiveMaxZoom}
           initialViewState={{
             center: [center.longitude, center.latitude],
-            zoom,
+            zoom: Math.min(zoom, effectiveMaxZoom),
           }}
         />
 
-        {routeFeature && (
+        {mapReady && routeFeature && (
           <GeoJSONSource id="route" data={routeFeature}>
             <Layer
               id="route-line"
               type="line"
               paint={{
-                'line-color': '#059669',
-                'line-width': 5,
-                'line-opacity': 0.9,
+                'line-color': isEstimatedRoute ? '#f97316' : '#059669',
+                'line-width': isEstimatedRoute ? 4 : 5,
+                'line-opacity': isEstimatedRoute ? 0.75 : 0.9,
               }}
               layout={{
                 'line-cap': 'round',
@@ -156,23 +234,24 @@ export function GoongMapLibreMap({
           </GeoJSONSource>
         )}
 
-        {markers.map((marker, index) => (
-          <Marker
-            key={`${marker.latitude}-${marker.longitude}-${index}`}
-            id={`marker-${index}`}
-            lngLat={[marker.longitude, marker.latitude]}
-          >
-            <View
-              style={[
-                styles.marker,
-                {
-                  backgroundColor: marker.color,
-                  borderRadius: marker.label ? 3 : 8,
-                },
-              ]}
-            />
-          </Marker>
-        ))}
+        {mapReady &&
+          markers.map((marker, index) => (
+            <Marker
+              key={`${marker.latitude}-${marker.longitude}-${index}`}
+              id={`marker-${index}`}
+              lngLat={[marker.longitude, marker.latitude]}
+            >
+              <View
+                style={[
+                  styles.marker,
+                  {
+                    backgroundColor: marker.color,
+                    borderRadius: marker.label ? 3 : 8,
+                  },
+                ]}
+              />
+            </Marker>
+          ))}
       </Map>
 
       {!mapReady && !mapError && (
@@ -221,3 +300,5 @@ const styles = StyleSheet.create({
     borderColor: '#fff',
   },
 });
+
+export const GoongMapLibreMap = React.memo(GoongMapLibreMapInner);
