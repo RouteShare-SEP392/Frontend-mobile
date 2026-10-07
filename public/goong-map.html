@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
@@ -102,7 +102,9 @@
             post('ready');
           });
 
-          mapInstance.on('error', (e) => post('error', { message: e.error?.message || 'map error' }));
+          mapInstance.on('error', (e) =>
+            post('error', { message: e.error?.message || 'map error' }),
+          );
 
           if (config.interactive !== false) {
             mapInstance.on('click', (e) => {
