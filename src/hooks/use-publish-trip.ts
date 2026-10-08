@@ -161,8 +161,8 @@ export function usePublishTrip() {
           input: {
             vehicleId: vehicleToUse.id,
             departureTime: combinedDate.toISOString(),
-            totalSeatsOffered: effectiveSeatsOffered,
-            luggageAllowed: effectiveLuggageAllowed,
+            totalSeatsOffered: seatsOffered,
+            luggageAllowed: luggageAllowed,
             isInstantBooking,
             driverNotes: driverNotes.trim() || undefined,
             origin: {
@@ -193,13 +193,13 @@ export function usePublishTrip() {
     setCurrentStep,
     // Step 1
     selectedVehicleId: selectedVehicle?.id ?? selectedVehicleId,
-    setSelectedVehicleId: handleSelectVehicleId,
+    setSelectedVehicleId,
     selectedVehicle,
     approvedVehicles,
     loadingVehicles: isLoadingVehicles,
-    seatsOffered: effectiveSeatsOffered,
+    seatsOffered: seatsOffered,
     setSeatsOffered,
-    luggageAllowed: effectiveLuggageAllowed,
+    luggageAllowed: luggageAllowed,
     setLuggageAllowed,
     isInstantBooking,
     setIsInstantBooking,
