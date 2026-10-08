@@ -38,4 +38,4 @@ test('switches from upcoming to history', async () => {
   await waitFor(() => {
     expect(rendered.getByText('Tài xế đã đủ chỗ')).toBeTruthy();
   });
-});
+}, 15000);

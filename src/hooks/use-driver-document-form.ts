@@ -3,7 +3,6 @@ import { Alert } from 'react-native';
 import { useMutation } from '@apollo/client/react';
 import { SUBMIT_DRIVER_VERIFICATION } from '@/graphql/mutations/driver.mutations';
 import type { DriverDocumentType, DriverVerificationItem } from '@/graphql/queries/driver.queries';
-import { IDENTITY_CARD_PATTERN } from '@/constants/driver-kyc';
 import { useAzureUpload } from '@/hooks/use-azure-upload';
 import { DRIVER_KYC_REFETCH_QUERIES } from '@/hooks/use-driver-kyc';
 
@@ -44,21 +43,53 @@ export function useDriverDocumentForm(
     if (res) setBackUrl(res.fileUrl);
   };
 
+  const handleDocumentNumberChange = (raw: string) => {
+    // Chỉ nhận chữ số, tự động lọc khoảng cách và ký tự lạ
+    const digits = raw.replace(/\D/g, '');
+    setDocumentNumber(digits);
+  };
+
+  const validation = (() => {
+    const num = documentNumber.trim();
+    if (!num) return { isValid: false, error: null };
+    if (type === 'IDENTITY_CARD') {
+      if (num.length < 12) {
+        return { isValid: false, error: `Cần đủ 12 chữ số (hiện có ${num.length}/12)` };
+      }
+      if (num.length > 12 || /^(\d)\1{11}$/.test(num)) {
+        return { isValid: false, error: 'Số CCCD không hợp lệ' };
+      }
+      return { isValid: true, error: null };
+    }
+    if (type === 'DRIVER_LICENSE') {
+      if (num.length < 9) {
+        return { isValid: false, error: `Cần từ 9 đến 12 chữ số (hiện có ${num.length} số)` };
+      }
+      if (num.length > 12 || /^(\d)\1{8,}$/.test(num)) {
+        return { isValid: false, error: 'Số GPLX không hợp lệ' };
+      }
+      return { isValid: true, error: null };
+    }
+    return { isValid: true, error: null };
+  })();
+
   /** Resolves true when the document was sent for review. */
   const submit = async (): Promise<boolean> => {
-    const number = documentNumber.replace(/\s/g, '');
+    const number = documentNumber.trim();
 
-    if (type === 'IDENTITY_CARD' && !IDENTITY_CARD_PATTERN.test(number)) {
-      Alert.alert('Số CCCD chưa đúng', 'Số CCCD gồm đúng 12 chữ số.');
-      return false;
+    if (type === 'IDENTITY_CARD') {
+      if (number.length !== 12 || /^(\d)\1{11}$/.test(number)) {
+        Alert.alert('Số CCCD chưa đúng', 'Số Căn cước công dân phải gồm đúng 12 chữ số.');
+        return false;
+      }
     }
     if (type === 'DRIVER_LICENSE') {
       if (!licenseClass) {
         Alert.alert('Thiếu thông tin', 'Vui lòng chọn hạng giấy phép lái xe.');
         return false;
       }
-      if (number.length < 8) {
-        Alert.alert('Số GPLX chưa đúng', 'Vui lòng nhập đầy đủ số trên giấy phép lái xe.');
+      if (number.length < 9 || number.length > 12 || /^(\d)\1{8,}$/.test(number)) {
+        Alert.alert('Số GPLX chưa đúng', 'Số Giấy phép lái xe phải gồm từ 9 đến 12 chữ số.');
         return false;
       }
     }
@@ -89,6 +120,8 @@ export function useDriverDocumentForm(
   return {
     documentNumber,
     setDocumentNumber,
+    handleDocumentNumberChange,
+    validation,
     licenseClass,
     setLicenseClass,
     frontUrl,

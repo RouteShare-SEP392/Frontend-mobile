@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView } from 'react-native';
-import type { VehicleItem } from '@/graphql/queries/driver.queries';
-import { getVehicleTypesForLicense } from '@/lib/driver-kyc';
+import type { VehicleItem, DriverVerificationItem } from '@/graphql/queries/driver.queries';
+import { getVehicleTypesForLicenses } from '@/lib/driver-kyc';
 import { useVehicleForm } from '@/hooks/use-vehicle-form';
 import { RejectionNotice } from './rejection-notice';
 import { StepFooter } from './step-footer';
@@ -11,6 +11,8 @@ import { VehicleFormFields } from './vehicle-form-fields';
 interface Props {
   /** Class of the driver's latest GPLX — narrows the vehicle types offered. */
   licenseClass?: string | null;
+  /** Or list of all driver licenses */
+  licenseClasses?: (DriverVerificationItem | string | null | undefined)[];
   /** Resubmitting the registration paper of this vehicle instead of adding a new one. */
   existingVehicle?: VehicleItem | null;
   onDone: () => void;
@@ -18,8 +20,15 @@ interface Props {
   onSkip?: () => void;
 }
 
-export function VehicleStep({ licenseClass, existingVehicle, onDone, onSkip }: Props) {
-  const allowedTypes = getVehicleTypesForLicense(licenseClass);
+export function VehicleStep({
+  licenseClass,
+  licenseClasses,
+  existingVehicle,
+  onDone,
+  onSkip,
+}: Props) {
+  const allLicenses = licenseClasses ?? (licenseClass ? [licenseClass] : []);
+  const allowedTypes = getVehicleTypesForLicenses(allLicenses);
   const form = useVehicleForm({ allowedTypes, existingVehicleId: existingVehicle?.id });
 
   const handleNext = async () => {
@@ -53,8 +62,8 @@ export function VehicleStep({ licenseClass, existingVehicle, onDone, onSkip }: P
           form={form}
           allowedTypes={allowedTypes}
           licenseHint={
-            licenseClass && allowedTypes.length < 3
-              ? `Chỉ hiện loại xe phù hợp với bằng hạng ${licenseClass}.`
+            allLicenses.length > 0 && allowedTypes.length < 3
+              ? `Chỉ hiện loại xe phù hợp với bằng lái của bạn.`
               : undefined
           }
         />

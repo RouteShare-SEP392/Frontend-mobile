@@ -15,10 +15,13 @@ export const WIZARD_STEPS: OnboardingStep[] = ['profile', 'identity', 'license',
 
 export interface DriverKycSummary {
   hasProfile: boolean;
-  /** Driver profile is APPROVED (CCCD + GPLX approved) → may publish trips. */
+  /** Driver profile is APPROVED (CCCD + ít nhất 1 GPLX approved) → may publish trips. */
   isDriverApproved: boolean;
   profileStatus: VerificationStatus;
   identity: DriverVerificationItem | null;
+  /** Danh sách tất cả các bằng lái (mỗi hạng bằng lấy bản nộp mới nhất) */
+  licenses: DriverVerificationItem[];
+  /** Bằng lái chính / mới nhất (giữ để tương thích ngược) */
   license: DriverVerificationItem | null;
   identityStatus: VerificationStatus;
   licenseStatus: VerificationStatus;
@@ -46,16 +49,50 @@ export function latestDriverDocument(
   return latestVerification((profile?.verifications ?? []).filter((v) => v.type === type));
 }
 
+/**
+ * Lấy danh sách các bằng lái của tài xế (mỗi hạng bằng chỉ lấy bản nộp mới nhất).
+ */
+export function getDriverLicenses(
+  profile: DriverProfileData | null | undefined,
+): DriverVerificationItem[] {
+  const all = (profile?.verifications ?? []).filter((v) => v.type === 'DRIVER_LICENSE');
+  if (all.length === 0) return [];
+
+  const byClass = new Map<string, DriverVerificationItem>();
+  for (const item of all) {
+    const key = item.licenseClass || item.id;
+    const existing = byClass.get(key);
+    if (!existing || (item.createdAt ?? '') > (existing.createdAt ?? '')) {
+      byClass.set(key, item);
+    }
+  }
+
+  return Array.from(byClass.values()).sort((a, b) => {
+    if (a.status === 'APPROVED' && b.status !== 'APPROVED') return -1;
+    if (b.status === 'APPROVED' && a.status !== 'APPROVED') return 1;
+    return (b.createdAt ?? '').localeCompare(a.createdAt ?? '');
+  });
+}
+
 export function getDriverKycSummary(
   profile: DriverProfileData | null | undefined,
   vehicles: VehicleItem[] | null | undefined,
 ): DriverKycSummary {
   const identity = latestDriverDocument(profile, 'IDENTITY_CARD');
-  const license = latestDriverDocument(profile, 'DRIVER_LICENSE');
+  const licenses = getDriverLicenses(profile);
+  const license = licenses[0] ?? latestDriverDocument(profile, 'DRIVER_LICENSE');
   const vehicleList = vehicles ?? [];
 
   const identityStatus = identity?.status ?? 'NOT_SUBMITTED';
-  const licenseStatus = license?.status ?? 'NOT_SUBMITTED';
+
+  let licenseStatus: VerificationStatus = 'NOT_SUBMITTED';
+  if (licenses.some((l) => l.status === 'APPROVED')) {
+    licenseStatus = 'APPROVED';
+  } else if (licenses.some((l) => l.status === 'PENDING')) {
+    licenseStatus = 'PENDING';
+  } else if (licenses.some((l) => l.status === 'REJECTED')) {
+    licenseStatus = 'REJECTED';
+  }
 
   let nextStep: OnboardingStep | null = null;
   if (!profile) nextStep = 'intro';
@@ -68,6 +105,7 @@ export function getDriverKycSummary(
     isDriverApproved: profile?.verificationStatus === 'APPROVED',
     profileStatus: profile?.verificationStatus ?? 'NOT_SUBMITTED',
     identity,
+    licenses,
     license,
     identityStatus,
     licenseStatus,
@@ -102,12 +140,39 @@ export function getStepAfter(current: OnboardingStep, summary: DriverKycSummary)
   return 'done';
 }
 
+/** Vehicle types allowed based on all driver licenses combined. */
+export function getVehicleTypesForLicenses(
+  licensesOrClasses?: (DriverVerificationItem | string | null | undefined)[],
+): VehicleType[] {
+  if (!licensesOrClasses || licensesOrClasses.length === 0) {
+    return ['CAR_4_SEATS', 'CAR_7_SEATS', 'MOTORBIKE'];
+  }
+
+  const classes: string[] = licensesOrClasses
+    .map((item) => (typeof item === 'string' ? item : item?.licenseClass))
+    .filter((c): c is string => Boolean(c));
+
+  if (classes.length === 0) {
+    return ['CAR_4_SEATS', 'CAR_7_SEATS', 'MOTORBIKE'];
+  }
+
+  const allowed = new Set<VehicleType>();
+  for (const cls of classes) {
+    if (MOTORBIKE_LICENSE_CLASSES.includes(cls)) {
+      allowed.add('MOTORBIKE');
+    }
+    if (CAR_LICENSE_CLASSES.includes(cls)) {
+      allowed.add('CAR_4_SEATS');
+      allowed.add('CAR_7_SEATS');
+    }
+  }
+
+  return allowed.size > 0 ? Array.from(allowed) : ['CAR_4_SEATS', 'CAR_7_SEATS', 'MOTORBIKE'];
+}
+
 /** Vehicle types the driver may register with this licence class (all types when unknown). */
 export function getVehicleTypesForLicense(licenseClass?: string | null): VehicleType[] {
-  if (!licenseClass) return ['CAR_4_SEATS', 'CAR_7_SEATS', 'MOTORBIKE'];
-  if (MOTORBIKE_LICENSE_CLASSES.includes(licenseClass)) return ['MOTORBIKE'];
-  if (CAR_LICENSE_CLASSES.includes(licenseClass)) return ['CAR_4_SEATS', 'CAR_7_SEATS'];
-  return ['CAR_4_SEATS', 'CAR_7_SEATS', 'MOTORBIKE'];
+  return getVehicleTypesForLicenses(licenseClass ? [licenseClass] : []);
 }
 
 /** Normalizes a plate the way it is printed: upper-case, no inner spaces. */

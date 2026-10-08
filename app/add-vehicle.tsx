@@ -41,7 +41,11 @@ export default function AddVehicleScreen() {
         </TouchableOpacity>
         <Text className="text-lg font-bold text-ink flex-1">Thêm phương tiện</Text>
       </View>
-      <VehicleStep licenseClass={summary.license?.licenseClass} onDone={handleDone} />
+      <VehicleStep
+        licenseClass={summary.license?.licenseClass}
+        licenseClasses={summary.licenses}
+        onDone={handleDone}
+      />
     </SafeAreaView>
   );
 }

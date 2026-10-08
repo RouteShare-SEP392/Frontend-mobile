@@ -2,6 +2,7 @@ import {
   getDriverKycSummary,
   getStepAfter,
   getVehicleTypesForLicense,
+  getVehicleTypesForLicenses,
   latestVerification,
   normalizePlateNumber,
 } from '@/lib/driver-kyc';
@@ -102,6 +103,15 @@ describe('getVehicleTypesForLicense', () => {
 
   it('allows every type when the licence is unknown', () => {
     expect(getVehicleTypesForLicense(null)).toHaveLength(3);
+  });
+});
+
+describe('getVehicleTypesForLicenses (đa bằng lái)', () => {
+  it('allows both motorbikes and cars when driver holds A1 and B2', () => {
+    const types = getVehicleTypesForLicenses(['A1', 'B2']);
+    expect(types).toContain('MOTORBIKE');
+    expect(types).toContain('CAR_4_SEATS');
+    expect(types).toContain('CAR_7_SEATS');
   });
 });
 

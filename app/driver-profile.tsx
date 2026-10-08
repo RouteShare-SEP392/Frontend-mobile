@@ -17,6 +17,7 @@ import {
   Clock,
   FileText,
   IdCard,
+  Plus,
   ShieldCheck,
   UserRound,
   XCircle,
@@ -58,7 +59,6 @@ export default function DriverProfileScreen() {
     );
   }
 
-  const licenseLabel = LICENSE_CLASSES.find((c) => c.value === summary.license?.licenseClass);
   const isIncomplete = summary.hasProfile && summary.nextStep !== null;
 
   return (
@@ -149,22 +149,61 @@ export default function DriverProfileScreen() {
               actionLabel={actionFor(summary.identityStatus)}
               onAction={() => openStep('identity')}
             />
-            <KycItemCard
-              Icon={FileText}
-              title="Giấy phép lái xe"
-              status={summary.licenseStatus}
-              details={
-                summary.license
-                  ? [
-                      licenseLabel?.label ?? `Hạng ${summary.license.licenseClass ?? '—'}`,
-                      `Số: ${maskNumber(summary.license.documentNumber)}`,
-                    ]
-                  : []
-              }
-              rejectReason={summary.license?.rejectReason}
-              actionLabel={actionFor(summary.licenseStatus)}
-              onAction={() => openStep('license')}
-            />
+            {summary.licenses.length > 0 ? (
+              summary.licenses.map((lic) => {
+                const label = LICENSE_CLASSES.find((c) => c.value === lic.licenseClass);
+                return (
+                  <KycItemCard
+                    key={lic.id}
+                    Icon={FileText}
+                    title={
+                      lic.licenseClass
+                        ? `Giấy phép lái xe (Hạng ${lic.licenseClass})`
+                        : 'Giấy phép lái xe'
+                    }
+                    status={lic.status}
+                    details={[
+                      label?.label ?? `Hạng ${lic.licenseClass ?? '—'}`,
+                      `Số: ${maskNumber(lic.documentNumber)}`,
+                    ]}
+                    rejectReason={lic.rejectReason}
+                    actionLabel={actionFor(lic.status)}
+                    onAction={() =>
+                      router.push({
+                        pathname: '/driver-onboarding',
+                        params: { step: 'license', licenseId: lic.id },
+                      })
+                    }
+                  />
+                );
+              })
+            ) : (
+              <KycItemCard
+                Icon={FileText}
+                title="Giấy phép lái xe"
+                status="NOT_SUBMITTED"
+                details={[]}
+                actionLabel={actionFor('NOT_SUBMITTED')}
+                onAction={() => openStep('license')}
+              />
+            )}
+
+            {summary.licenses.length > 0 && (
+              <TouchableOpacity
+                onPress={() =>
+                  router.push({
+                    pathname: '/driver-onboarding',
+                    params: { step: 'license', mode: 'add' },
+                  })
+                }
+                className="py-2.5 px-4 rounded-xl border border-dashed border-brand-700 bg-brand-50/60 items-center justify-center mb-3 flex-row active:bg-brand-100"
+              >
+                <Plus size={16} color={colors.primary} />
+                <Text className="text-xs font-bold text-brand-700 ml-1.5">
+                  + Thêm giấy phép lái xe khác
+                </Text>
+              </TouchableOpacity>
+            )}
 
             <View className="flex-row items-center justify-between mt-2 mb-2 mx-1">
               <Text className="text-xs font-bold uppercase text-muted">Phương tiện</Text>
@@ -258,7 +297,7 @@ function OverallStatusCard({
         </Text>
       </View>
       <Text className="text-xs text-amber-700 mt-1.5 leading-5">
-        Bạn trở thành tài xế khi cả CCCD và GPLX được duyệt. Kéo xuống để cập nhật trạng thái.
+        Bạn trở thành tài xế khi cả CCCD và GPLX được duyệt.
       </Text>
     </View>
   );

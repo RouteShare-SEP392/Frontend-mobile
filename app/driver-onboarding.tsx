@@ -25,7 +25,12 @@ import { colors } from '@/theme/colors';
  */
 export default function DriverOnboardingScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ step?: OnboardingStep; vehicleId?: string }>();
+  const params = useLocalSearchParams<{
+    step?: OnboardingStep;
+    vehicleId?: string;
+    licenseId?: string;
+    mode?: 'add';
+  }>();
   const { user } = useAuth();
   const { profile, summary, initialLoading } = useDriverKyc();
 
@@ -59,6 +64,13 @@ export default function DriverOnboardingScreen() {
     ? (summary.vehicles.find((v) => v.id === params.vehicleId) ?? null)
     : null;
 
+  const targetLicense =
+    params.mode === 'add'
+      ? null
+      : params.licenseId
+        ? (summary.licenses.find((l) => l.id === params.licenseId) ?? null)
+        : summary.license;
+
   const renderStep = () => {
     if (!user?.isPhoneVerified) {
       return <PhoneRequired onVerify={() => router.push('/verify-phone')} />;
@@ -81,9 +93,9 @@ export default function DriverOnboardingScreen() {
       case 'license':
         return (
           <DocumentStep
-            key="license"
+            key={`license-${targetLicense?.id ?? 'new'}`}
             type="DRIVER_LICENSE"
-            previous={summary.license}
+            previous={targetLicense}
             onDone={() => advance('license')}
           />
         );
@@ -91,6 +103,7 @@ export default function DriverOnboardingScreen() {
         return (
           <VehicleStep
             licenseClass={summary.license?.licenseClass}
+            licenseClasses={summary.licenses}
             existingVehicle={resubmitVehicle}
             onDone={() => advance('vehicle')}
             onSkip={isSingleStep ? undefined : () => setChosenStep('done')}

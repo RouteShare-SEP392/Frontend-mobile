@@ -14,6 +14,7 @@ import { useQuery } from '@apollo/client/react';
 import {
   ShieldAlert,
   Car,
+  Bike,
   ChevronRight,
   ShieldCheck,
   Sparkles,
@@ -448,6 +449,7 @@ export default function PublishScreen() {
               <View className="space-y-2.5">
                 {wizard.approvedVehicles.map((vehicle) => {
                   const isSelected = vehicle.id === wizard.selectedVehicleId;
+                  const VehicleIcon = vehicle.vehicleType === 'MOTORBIKE' ? Bike : Car;
                   return (
                     <TouchableOpacity
                       key={vehicle.id}
@@ -460,7 +462,7 @@ export default function PublishScreen() {
                     >
                       <View className="flex-row items-center flex-1">
                         <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
-                          <Car size={20} color={isSelected ? '#059669' : '#6b7280'} />
+                          <VehicleIcon size={20} color={isSelected ? '#059669' : '#6b7280'} />
                         </View>
                         <View className="flex-1">
                           <Text className="text-sm font-bold text-gray-900">
@@ -517,13 +519,18 @@ export default function PublishScreen() {
 
                 {/* Luggage Capacity */}
                 <View className="mt-4 pt-3 border-t border-gray-100">
-                  <Text className="text-xs font-bold text-gray-800 mb-2">Hành lý mang theo</Text>
+                  <View className="flex-row items-center justify-between mb-2">
+                    <Text className="text-xs font-bold text-gray-800">Hành lý mang theo</Text>
+                  </View>
                   <View className="flex-row space-x-2">
-                    {[
-                      { key: 'SMALL', label: 'Balo nhỏ' },
-                      { key: 'MEDIUM', label: 'Vali vừa' },
-                      { key: 'LARGE', label: 'Vali lớn' },
-                    ].map((lug) => (
+                    {(wizard.selectedVehicle?.vehicleType === 'MOTORBIKE'
+                      ? [{ key: 'SMALL', label: 'Balo nhỏ' }]
+                      : [
+                          { key: 'SMALL', label: 'Balo nhỏ' },
+                          { key: 'MEDIUM', label: 'Vali vừa' },
+                          { key: 'LARGE', label: 'Vali lớn' },
+                        ]
+                    ).map((lug) => (
                       <TouchableOpacity
                         key={lug.key}
                         onPress={() => wizard.setLuggageAllowed(lug.key as any)}

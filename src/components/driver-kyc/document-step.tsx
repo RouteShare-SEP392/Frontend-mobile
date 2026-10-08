@@ -71,14 +71,35 @@ export function DocumentStep({ type, previous, onDone, onBack }: Props) {
           <Text className="text-xs font-bold text-ink mb-1">{copy.numberLabel}</Text>
           <TextInput
             value={form.documentNumber}
-            onChangeText={form.setDocumentNumber}
-            keyboardType={type === 'IDENTITY_CARD' ? 'number-pad' : 'default'}
+            onChangeText={form.handleDocumentNumberChange}
+            keyboardType="number-pad"
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={copy.maxLength}
             placeholder={copy.placeholder}
-            className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink mb-4"
+            className={`bg-canvas border rounded-xl px-4 py-3 text-sm text-ink mb-1 ${
+              form.validation.error
+                ? 'border-red-400'
+                : form.validation.isValid
+                  ? 'border-emerald-500'
+                  : 'border-gray-200'
+            }`}
           />
+          <View className="mb-4">
+            {form.validation.error ? (
+              <Text className="text-[11px] text-red-500">{form.validation.error}</Text>
+            ) : form.validation.isValid ? (
+              <Text className="text-[11px] text-emerald-600 font-medium">
+                {type === 'IDENTITY_CARD' ? '✓ Số CCCD hợp lệ' : '✓ Số GPLX hợp lệ'}
+              </Text>
+            ) : (
+              <Text className="text-[11px] text-gray-400">
+                {type === 'IDENTITY_CARD'
+                  ? 'Gồm đúng 12 chữ số'
+                  : 'Gồm từ 9 đến 12 chữ số in trên bằng lái'}
+              </Text>
+            )}
+          </View>
 
           <View className="flex-row">
             <View className="flex-1 mr-3">
