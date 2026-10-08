@@ -62,7 +62,9 @@ export default function DriverOnboardingScreen() {
 
   const resubmitVehicle = params.vehicleId
     ? (summary.vehicles.find((v) => v.id === params.vehicleId) ?? null)
-    : null;
+    : !isSingleStep
+      ? (summary.vehicles.find((v) => v.verificationStatus === 'NOT_SUBMITTED') ?? null)
+      : null;
 
   const targetLicense =
     params.mode === 'add'

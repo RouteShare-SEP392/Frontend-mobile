@@ -1,6 +1,7 @@
 import {
   getDriverKycSummary,
   getStepAfter,
+  isStepSubmitted,
   getVehicleTypesForLicense,
   getVehicleTypesForLicenses,
   latestVerification,
@@ -79,6 +80,33 @@ describe('getDriverKycSummary — nextStep', () => {
 });
 
 describe('getStepAfter', () => {
+  it('resumes registration for a vehicle created before its document submission failed', () => {
+    const summary = getDriverKycSummary(
+      profile([
+        doc('IDENTITY_CARD', 'PENDING', '2026-10-01T00:00:00Z'),
+        doc('DRIVER_LICENSE', 'PENDING', '2026-10-01T00:00:00Z'),
+      ]),
+      [{ ...vehicle, verificationStatus: 'NOT_SUBMITTED' }],
+    );
+    expect(summary.nextStep).toBe('vehicle');
+    expect(isStepSubmitted('vehicle', summary)).toBe(false);
+    expect(getStepAfter('license', summary)).toBe('vehicle');
+  });
+
+  it('keeps submitted and rejected vehicles on the status screen', () => {
+    for (const status of ['PENDING', 'APPROVED', 'REJECTED'] as const) {
+      const summary = getDriverKycSummary(
+        profile([
+          doc('IDENTITY_CARD', 'APPROVED', '2026-10-01T00:00:00Z'),
+          doc('DRIVER_LICENSE', 'APPROVED', '2026-10-01T00:00:00Z'),
+        ]),
+        [{ ...vehicle, verificationStatus: status }],
+      );
+      expect(summary.nextStep).toBeNull();
+      expect(isStepSubmitted('vehicle', summary)).toBe(true);
+    }
+  });
+
   it('skips steps that are already submitted', () => {
     const summary = getDriverKycSummary(
       profile([doc('DRIVER_LICENSE', 'APPROVED', '2026-10-01T00:00:00Z')]),

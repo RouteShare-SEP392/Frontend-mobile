@@ -39,6 +39,7 @@ export function useVehicleForm({ allowedTypes, existingVehicleId }: Options) {
   const { isUploading, uploadProgress, selectAndUpload } = useAzureUpload();
   const [createVehicle, { loading: creating }] = useMutation<{ createVehicle: { id: string } }>(
     CREATE_VEHICLE,
+    { refetchQueries: ['GetMyVehicles'] },
   );
   const [submitVehicleVerification, { loading: verifying }] = useMutation(
     SUBMIT_VEHICLE_VERIFICATION,

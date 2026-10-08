@@ -69,9 +69,9 @@ export function useEditProfile() {
       const input: UpdateProfileInput = {
         fullName: trimmedName,
         avatarUrl: avatarUrl || undefined,
-        bio: bio.trim() || undefined,
+        bio: bio.trim(),
         gender: gender || undefined,
-        dateOfBirth: dateOfBirth.trim() || undefined,
+        dateOfBirth: dateOfBirth.trim() || null,
       };
 
       const { data } = await updateProfileMutation({
