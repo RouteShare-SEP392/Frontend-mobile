@@ -1,6 +1,9 @@
 import { useState, useCallback, useMemo } from 'react';
 import { Alert } from 'react-native';
+import { useApolloClient } from '@apollo/client/react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { COMPUTE_ROUTE } from '@/graphql/queries/routing.queries';
+import { preloadGoongPreviewStyle } from '@/utils/goong-style-cache';
 import { useTripSearchStore, RecentSearch } from '@/stores/use-search-store';
 import { useFixedSchedulesStore, FixedSchedule } from '@/stores/use-fixed-schedules-store';
 import { WEEKDAYS, WEEK_DAYS } from '@/lib/format-days';
@@ -50,6 +53,7 @@ function isSamePoint(a: MapLocation | undefined, b: MapLocation): boolean {
 
 export function useTripSearch() {
   const router = useRouter();
+  const apolloClient = useApolloClient();
   // Opened from a "Tuyến bạn hay đi" shortcut on Home: route + time are
   // already in the store, this only restores the recurring part.
   const { scheduleId } = useLocalSearchParams<{ scheduleId?: string }>();
@@ -242,18 +246,49 @@ export function useTripSearch() {
   const isSameLocation =
     origin.latitude === destination.latitude && origin.longitude === destination.longitude;
 
-  const handleSearch = useCallback(() => {
-    if (isSameLocation) {
-      Alert.alert('Điểm đón trùng điểm đến', 'Vui lòng chọn điểm đến khác điểm đón.');
-      return;
-    }
-    if (isRecurring && selectedDays.length === 0) {
-      Alert.alert('Thiếu ngày lặp lại', 'Vui lòng chọn ít nhất 1 ngày trong tuần.');
-      return;
-    }
-    addRecentSearch();
-    router.push('/trip-search-results');
-  }, [isSameLocation, isRecurring, selectedDays, addRecentSearch, router]);
+  const handleSearch = useCallback(
+    (options?: { isEditingLocation?: boolean }) => {
+      if (options?.isEditingLocation) {
+        Alert.alert(
+          'Chưa chọn xong địa điểm',
+          'Hãy chọn điểm đón/điểm đến từ danh sách gợi ý hoặc bản đồ, rồi thử lại.',
+        );
+        return;
+      }
+      if (isSameLocation) {
+        Alert.alert(
+          'Điểm đón trùng điểm đến',
+          'Vui lòng chọn điểm đến khác điểm đón. Gõ xong phải bấm chọn một gợi ý — chỉ gõ text không được lưu.',
+        );
+        return;
+      }
+      if (isRecurring && selectedDays.length === 0) {
+        Alert.alert('Thiếu ngày lặp lại', 'Vui lòng chọn ít nhất 1 ngày trong tuần.');
+        return;
+      }
+      addRecentSearch();
+      preloadGoongPreviewStyle();
+      void apolloClient.query({
+        query: COMPUTE_ROUTE,
+        variables: {
+          origin: { latitude: origin.latitude, longitude: origin.longitude },
+          destination: { latitude: destination.latitude, longitude: destination.longitude },
+        },
+        fetchPolicy: 'cache-first',
+      });
+      router.push('/trip-search-results');
+    },
+    [
+      isSameLocation,
+      isRecurring,
+      selectedDays,
+      addRecentSearch,
+      router,
+      apolloClient,
+      origin,
+      destination,
+    ],
+  );
 
   const goBack = useCallback(() => router.back(), [router]);
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler } from 'react-native';
 import { MapLocation } from '@/constants/map-locations';
 import { SAVED_PLACES } from '@/constants/saved-places';
-import { usePlaceSearch } from '@/hooks/use-place-search';
+import { MIN_PLACE_QUERY_LENGTH, usePlaceSearch } from '@/hooks/use-place-search';
 import { useTripSearchStore } from '@/stores/use-search-store';
 
 export type LocationTarget = 'origin' | 'destination';
@@ -18,10 +18,10 @@ export type LocationPickerRow =
       subtitle?: string;
       icon: LocationOptionIcon;
       location: MapLocation;
+      placeId?: string;
     };
 
 const MAX_RECENT_PLACES = 5;
-const MIN_QUERY_LENGTH = 2;
 
 function locationKey(location: MapLocation): string {
   return `${location.latitude},${location.longitude}`;
@@ -40,10 +40,21 @@ export function useLocationSearch() {
 
   const [editingTarget, setEditingTarget] = useState<LocationTarget | null>(null);
   const [isMapOpen, setMapOpen] = useState(false);
-  const { query, setQuery, suggestions, loading, clearSuggestions } = usePlaceSearch();
+  const {
+    query,
+    setQuery,
+    suggestions,
+    loading,
+    resolvingId,
+    errorMessage,
+    resolvePlace,
+    clearSuggestions,
+  } = usePlaceSearch();
 
   const isEditing = editingTarget !== null;
-  const isTyping = query.trim().length >= MIN_QUERY_LENGTH;
+  const trimmedQuery = query.trim();
+  const isTyping = trimmedQuery.length >= MIN_PLACE_QUERY_LENGTH;
+  const isPartialQuery = trimmedQuery.length > 0 && trimmedQuery.length < MIN_PLACE_QUERY_LENGTH;
 
   const rows = useMemo<LocationPickerRow[]>(() => {
     if (!isEditing) return [];
@@ -52,6 +63,7 @@ export function useLocationSearch() {
       return suggestions.map((place) => ({
         type: 'option',
         key: place.placeId,
+        placeId: place.placeId,
         title: place.label,
         subtitle: [place.district, place.city].filter(Boolean).join(' · ') || undefined,
         icon: 'place',
@@ -117,17 +129,28 @@ export function useLocationSearch() {
   }, [clearSuggestions]);
 
   const selectLocation = useCallback(
-    (location: MapLocation) => {
+    async (location: MapLocation, placeId?: string) => {
+      let resolved = location;
+
+      if (placeId) {
+        const place = suggestions.find((item) => item.placeId === placeId);
+        if (place) {
+          const detail = await resolvePlace(place);
+          if (!detail) return;
+          resolved = detail;
+        }
+      }
+
       clearSuggestions();
       if (editingTarget === 'origin') {
-        setOrigin(location);
+        setOrigin(resolved);
         setEditingTarget('destination');
       } else {
-        setDestination(location);
+        setDestination(resolved);
         setEditingTarget(null);
       }
     },
-    [editingTarget, setOrigin, setDestination, clearSuggestions],
+    [editingTarget, setOrigin, setDestination, clearSuggestions, suggestions, resolvePlace],
   );
 
   const openMap = useCallback(() => setMapOpen(true), []);
@@ -136,7 +159,7 @@ export function useLocationSearch() {
   const confirmMapLocation = useCallback(
     (location: MapLocation) => {
       setMapOpen(false);
-      selectLocation(location);
+      void selectLocation(location);
     },
     [selectLocation],
   );
@@ -157,8 +180,10 @@ export function useLocationSearch() {
     editingTitle: editingTarget === 'origin' ? 'Chọn điểm đón' : 'Chọn điểm đến',
     query,
     setQuery,
-    loading,
+    loading: loading || resolvingId !== null,
     isTyping,
+    isPartialQuery,
+    errorMessage,
     rows,
     editOrigin,
     editDestination,
