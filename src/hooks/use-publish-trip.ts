@@ -24,8 +24,10 @@ export function usePublishTrip() {
 
   // Step 1: Vehicle & Seats
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
-  const [seatsOffered, setSeatsOffered] = useState<number>(3);
-  const [luggageAllowed, setLuggageAllowed] = useState<'SMALL' | 'MEDIUM' | 'LARGE'>('MEDIUM');
+  const [requestedSeats, setSeatsOffered] = useState<number>(3);
+  const [requestedLuggage, setLuggageAllowed] = useState<
+    'NO_LUGGAGE' | 'SMALL' | 'MEDIUM' | 'LARGE'
+  >('MEDIUM');
   const [isInstantBooking, setIsInstantBooking] = useState<boolean>(false);
 
   // Step 2: Route Points
@@ -69,26 +71,16 @@ export function usePublishTrip() {
     return approvedVehicles.find((v) => v.id === selectedVehicleId) ?? approvedVehicles[0];
   }, [approvedVehicles, selectedVehicleId]);
 
-  const handleSelectVehicleId = (id: string) => {
-    setSelectedVehicleId(id);
-    const target = approvedVehicles.find((v) => v.id === id);
-    if (target) {
-      const maxSeats = Math.max(1, target.seatCapacity - 1);
-      setSeatsOffered((prev) => Math.min(prev, maxSeats));
-      if (target.vehicleType === 'MOTORBIKE') {
-        setLuggageAllowed('SMALL');
-      }
-    }
-  };
-
-  const effectiveSeatsOffered = useMemo(() => {
-    if (!selectedVehicle) return seatsOffered;
-    const maxSeats = Math.max(1, selectedVehicle.seatCapacity - 1);
-    return Math.min(seatsOffered, maxSeats);
-  }, [selectedVehicle, seatsOffered]);
-
-  const effectiveLuggageAllowed =
-    selectedVehicle?.vehicleType === 'MOTORBIKE' ? 'SMALL' : luggageAllowed;
+  const luggageAllowed =
+    selectedVehicle?.vehicleType === 'MOTORBIKE'
+      ? requestedLuggage === 'NO_LUGGAGE'
+        ? 'NO_LUGGAGE'
+        : 'SMALL'
+      : requestedLuggage;
+  const seatsOffered = Math.min(
+    requestedSeats,
+    Math.max(1, (selectedVehicle?.seatCapacity ?? 4) - 1),
+  );
 
   // Route preview query
   const [previewRoute, { loading: previewLoading }] = useLazyQuery<PreviewRouteData>(
@@ -169,8 +161,8 @@ export function usePublishTrip() {
           input: {
             vehicleId: vehicleToUse.id,
             departureTime: combinedDate.toISOString(),
-            totalSeatsOffered: effectiveSeatsOffered,
-            luggageAllowed: effectiveLuggageAllowed,
+            totalSeatsOffered: seatsOffered,
+            luggageAllowed: luggageAllowed,
             isInstantBooking,
             driverNotes: driverNotes.trim() || undefined,
             origin: {
@@ -201,13 +193,13 @@ export function usePublishTrip() {
     setCurrentStep,
     // Step 1
     selectedVehicleId: selectedVehicle?.id ?? selectedVehicleId,
-    setSelectedVehicleId: handleSelectVehicleId,
+    setSelectedVehicleId,
     selectedVehicle,
     approvedVehicles,
     loadingVehicles: isLoadingVehicles,
-    seatsOffered: effectiveSeatsOffered,
+    seatsOffered: seatsOffered,
     setSeatsOffered,
-    luggageAllowed: effectiveLuggageAllowed,
+    luggageAllowed: luggageAllowed,
     setLuggageAllowed,
     isInstantBooking,
     setIsInstantBooking,

@@ -523,32 +523,39 @@ export default function PublishScreen() {
                     <Text className="text-xs font-bold text-gray-800">Hành lý mang theo</Text>
                   </View>
                   <View className="flex-row space-x-2">
-                    {(wizard.selectedVehicle?.vehicleType === 'MOTORBIKE'
-                      ? [{ key: 'SMALL', label: 'Balo nhỏ' }]
-                      : [
-                          { key: 'SMALL', label: 'Balo nhỏ' },
-                          { key: 'MEDIUM', label: 'Vali vừa' },
-                          { key: 'LARGE', label: 'Vali lớn' },
-                        ]
-                    ).map((lug) => (
-                      <TouchableOpacity
-                        key={lug.key}
-                        onPress={() => wizard.setLuggageAllowed(lug.key as any)}
-                        className={`flex-1 py-2 rounded-xl items-center border ${
-                          wizard.luggageAllowed === lug.key
-                            ? 'bg-emerald-50 border-emerald-500'
-                            : 'bg-gray-50 border-gray-200'
-                        }`}
-                      >
-                        <Text
-                          className={`text-xs font-semibold ${
-                            wizard.luggageAllowed === lug.key ? 'text-emerald-700' : 'text-gray-600'
+                    {[
+                      { key: 'NO_LUGGAGE', label: 'Không hành lý' },
+                      { key: 'SMALL', label: 'Balo nhỏ' },
+                      { key: 'MEDIUM', label: 'Vali vừa' },
+                      { key: 'LARGE', label: 'Vali lớn' },
+                    ]
+                      .filter(
+                        (lug) =>
+                          wizard.selectedVehicle?.vehicleType !== 'MOTORBIKE' ||
+                          lug.key === 'NO_LUGGAGE' ||
+                          lug.key === 'SMALL',
+                      )
+                      .map((lug) => (
+                        <TouchableOpacity
+                          key={lug.key}
+                          onPress={() => wizard.setLuggageAllowed(lug.key as any)}
+                          className={`flex-1 py-2 rounded-xl items-center border ${
+                            wizard.luggageAllowed === lug.key
+                              ? 'bg-emerald-50 border-emerald-500'
+                              : 'bg-gray-50 border-gray-200'
                           }`}
                         >
-                          {lug.label}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
+                          <Text
+                            className={`text-xs font-semibold ${
+                              wizard.luggageAllowed === lug.key
+                                ? 'text-emerald-700'
+                                : 'text-gray-600'
+                            }`}
+                          >
+                            {lug.label}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
                   </View>
                 </View>
 
