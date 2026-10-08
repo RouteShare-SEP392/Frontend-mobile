@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlertCircle, Car, PlusCircle } from 'lucide-react-native';
 import { useMyTrips, type MyTripsTab } from '@/hooks/use-my-trips';
+import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
 import { BookingCard } from '@/components/trips/booking-card';
 import { PublishedTripCard } from '@/components/trips/published-trip-card';
 import { MyBooking } from '@/types/booking';
@@ -41,6 +42,7 @@ export default function MyTripsScreen() {
     openPublish,
     openPublishedTrip,
   } = useMyTrips();
+  const isDriverApproved = useIsDriverApproved();
 
   const renderItem = useCallback<ListRenderItem<MyBooking>>(
     ({ item }) => <BookingCard booking={item} onOpen={openBooking} onOpenChat={openChat} />,
@@ -52,14 +54,16 @@ export default function MyTripsScreen() {
       <View className="px-5 pt-4 pb-4 bg-white border-b border-gray-100">
         <View className="flex-row items-center justify-between">
           <Text className="text-2xl font-bold text-ink">Chuyến đi của tôi</Text>
-          <TouchableOpacity
-            onPress={openPublish}
-            className="w-10 h-10 rounded-full bg-brand-50 items-center justify-center"
-            accessibilityRole="button"
-            accessibilityLabel="Đăng chuyến mới"
-          >
-            <PlusCircle size={20} color={colors.primary} />
-          </TouchableOpacity>
+          {isDriverApproved && (
+            <TouchableOpacity
+              onPress={openPublish}
+              className="w-10 h-10 rounded-full bg-brand-50 items-center justify-center"
+              accessibilityRole="button"
+              accessibilityLabel="Đăng chuyến mới"
+            >
+              <PlusCircle size={20} color={colors.primary} />
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Tab switchers */}

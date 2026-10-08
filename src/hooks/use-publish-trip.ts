@@ -63,9 +63,32 @@ export function usePublishTrip() {
     );
   }, [vehiclesData]);
 
+  const isLoadingVehicles = loadingVehicles && !vehiclesData;
+
   const selectedVehicle = useMemo(() => {
     return approvedVehicles.find((v) => v.id === selectedVehicleId) ?? approvedVehicles[0];
   }, [approvedVehicles, selectedVehicleId]);
+
+  const handleSelectVehicleId = (id: string) => {
+    setSelectedVehicleId(id);
+    const target = approvedVehicles.find((v) => v.id === id);
+    if (target) {
+      const maxSeats = Math.max(1, target.seatCapacity - 1);
+      setSeatsOffered((prev) => Math.min(prev, maxSeats));
+      if (target.vehicleType === 'MOTORBIKE') {
+        setLuggageAllowed('SMALL');
+      }
+    }
+  };
+
+  const effectiveSeatsOffered = useMemo(() => {
+    if (!selectedVehicle) return seatsOffered;
+    const maxSeats = Math.max(1, selectedVehicle.seatCapacity - 1);
+    return Math.min(seatsOffered, maxSeats);
+  }, [selectedVehicle, seatsOffered]);
+
+  const effectiveLuggageAllowed =
+    selectedVehicle?.vehicleType === 'MOTORBIKE' ? 'SMALL' : luggageAllowed;
 
   // Route preview query
   const [previewRoute, { loading: previewLoading }] = useLazyQuery<PreviewRouteData>(
@@ -146,8 +169,8 @@ export function usePublishTrip() {
           input: {
             vehicleId: vehicleToUse.id,
             departureTime: combinedDate.toISOString(),
-            totalSeatsOffered: seatsOffered,
-            luggageAllowed,
+            totalSeatsOffered: effectiveSeatsOffered,
+            luggageAllowed: effectiveLuggageAllowed,
             isInstantBooking,
             driverNotes: driverNotes.trim() || undefined,
             origin: {
@@ -178,13 +201,13 @@ export function usePublishTrip() {
     setCurrentStep,
     // Step 1
     selectedVehicleId: selectedVehicle?.id ?? selectedVehicleId,
-    setSelectedVehicleId,
+    setSelectedVehicleId: handleSelectVehicleId,
     selectedVehicle,
     approvedVehicles,
-    loadingVehicles,
-    seatsOffered,
+    loadingVehicles: isLoadingVehicles,
+    seatsOffered: effectiveSeatsOffered,
     setSeatsOffered,
-    luggageAllowed,
+    luggageAllowed: effectiveLuggageAllowed,
     setLuggageAllowed,
     isInstantBooking,
     setIsInstantBooking,

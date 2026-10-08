@@ -3,7 +3,8 @@ import { Text, type ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUnreadMessageCount } from '@/stores/use-messages-store';
-import { Home, Car, MessageSquare, User } from 'lucide-react-native';
+import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
+import { Home, Car, MessageSquare, PlusCircle, User } from 'lucide-react-native';
 
 const ACTIVE_COLOR = '#1F5C45';
 const INACTIVE_COLOR = '#9ca3af';
@@ -20,6 +21,9 @@ function HomeTabIcon({ color }: TabIconProps) {
 }
 function MyTripsTabIcon({ color }: TabIconProps) {
   return <Car size={ICON_SIZE} color={color} />;
+}
+function PublishTabIcon({ color }: TabIconProps) {
+  return <PlusCircle size={ICON_SIZE} color={color} />;
 }
 function MessagesTabIcon({ color }: TabIconProps) {
   return <MessageSquare size={ICON_SIZE} color={color} />;
@@ -53,12 +57,14 @@ function createTabLabel(title: string) {
 
 const HomeTabLabel = createTabLabel('Trang chủ');
 const MyTripsTabLabel = createTabLabel('Chuyến đi');
+const PublishTabLabel = createTabLabel('Đăng chuyến');
 const MessagesTabLabel = createTabLabel('Tin nhắn');
 const ProfileTabLabel = createTabLabel('Tài khoản');
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const unreadCount = useUnreadMessageCount();
+  const isDriverApproved = useIsDriverApproved();
 
   return (
     <Tabs
@@ -100,6 +106,17 @@ export default function TabLayout() {
           tabBarAccessibilityLabel: 'Chuyến đi của tôi',
         }}
       />
+      {/* Only verified drivers get the "Đăng chuyến" tab; passengers never see it. */}
+      <Tabs.Screen
+        name="publish"
+        options={{
+          title: 'Đăng chuyến',
+          href: isDriverApproved ? undefined : null,
+          tabBarIcon: PublishTabIcon,
+          tabBarLabel: PublishTabLabel,
+          tabBarAccessibilityLabel: 'Đăng chuyến',
+        }}
+      />
       <Tabs.Screen
         name="messages"
         options={{
@@ -119,13 +136,6 @@ export default function TabLayout() {
           tabBarIcon: ProfileTabIcon,
           tabBarLabel: ProfileTabLabel,
           tabBarAccessibilityLabel: 'Tài khoản',
-        }}
-      />
-      {/* ── "Đăng chuyến" is reached from the Home service grid, not the tab bar ── */}
-      <Tabs.Screen
-        name="publish"
-        options={{
-          href: null,
         }}
       />
     </Tabs>
