@@ -1033,3 +1033,10 @@ Driver side: "Chuyến đi" also lists the trips the user published as a driver
 ("Chuyến bạn đăng", real data via myPublishedTrips) above passenger bookings.
 Those cards open /published-trip-detail?id=<tripId>, a root-stack screen
 separate from the passenger /trip-detail.
+
+## Profile and KYC media security — 08/10/2026
+- User-submitted media must resolve to this application's storage account/container, authenticated owner's uploads namespace, and exact purpose. Persist canonical blob keys; never persist newly submitted SAS URLs or sign arbitrary client URLs.
+- KYC collections, document numbers, and read URLs are restricted to the document owner or verified ADMIN. Read SAS lifetime is 15 minutes; existing long-lived tokens require a separate Azure revocation operation and are not revoked by a code change.
+- Profile updates whitelist fullName/avatarUrl/bio/dateOfBirth/gender. fullName cannot be null or blank; dateOfBirth is a real YYYY-MM-DD date no later than today in Vietnam. Omitted values are unchanged; null clears only nullable fields. Verified phone and Google avatar synchronization use dedicated internal methods.
+- GraphQL does not default trip luggage globally: service defaults MOTORBIKE to SMALL and cars to MEDIUM; explicit MEDIUM/LARGE is rejected for MOTORBIKE.
+- Driver reset is a dev/test-only, explicit-target maintenance operation: preview by default, one transaction for apply, rollback on any error, refuse accounts with trip/violation history rather than erase accountability.

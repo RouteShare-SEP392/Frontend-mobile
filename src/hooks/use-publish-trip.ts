@@ -24,8 +24,10 @@ export function usePublishTrip() {
 
   // Step 1: Vehicle & Seats
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
-  const [seatsOffered, setSeatsOffered] = useState<number>(3);
-  const [luggageAllowed, setLuggageAllowed] = useState<'SMALL' | 'MEDIUM' | 'LARGE'>('MEDIUM');
+  const [requestedSeats, setSeatsOffered] = useState<number>(3);
+  const [requestedLuggage, setLuggageAllowed] = useState<
+    'NO_LUGGAGE' | 'SMALL' | 'MEDIUM' | 'LARGE'
+  >('MEDIUM');
   const [isInstantBooking, setIsInstantBooking] = useState<boolean>(false);
 
   // Step 2: Route Points
@@ -66,6 +68,17 @@ export function usePublishTrip() {
   const selectedVehicle = useMemo(() => {
     return approvedVehicles.find((v) => v.id === selectedVehicleId) ?? approvedVehicles[0];
   }, [approvedVehicles, selectedVehicleId]);
+
+  const luggageAllowed =
+    selectedVehicle?.vehicleType === 'MOTORBIKE'
+      ? requestedLuggage === 'NO_LUGGAGE'
+        ? 'NO_LUGGAGE'
+        : 'SMALL'
+      : requestedLuggage;
+  const seatsOffered = Math.min(
+    requestedSeats,
+    Math.max(1, (selectedVehicle?.seatCapacity ?? 4) - 1),
+  );
 
   // Route preview query
   const [previewRoute, { loading: previewLoading }] = useLazyQuery<PreviewRouteData>(
