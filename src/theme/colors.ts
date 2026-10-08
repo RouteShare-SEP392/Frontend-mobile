@@ -12,7 +12,6 @@ export const colors = {
   primaryBorder: '#C7D6D0', // light moss
   accent: '#C8F25A', // Chanh 400 — selected chip, destination marker, highlight badge
   onAccent: '#143D2E', // text/icons on lime
-  serviceOrange: '#ea580c', // "Đăng chuyến" tile
   serviceBlue: '#2563eb', // "Lịch cố định" tile
   serviceViolet: '#7c3aed', // "Ví" tile
   star: '#f59e0b',
