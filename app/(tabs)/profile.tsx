@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -23,12 +23,15 @@ import {
   Car,
 } from 'lucide-react-native';
 import { useProfile } from '@/hooks/use-profile';
+import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const [imageError, setImageError] = useState(false);
   const { fullName, phone, avatarUrl, initials, roleLabel, handleSignOut } = useProfile();
   const { sendTestNotification, isSendingTest } = usePushNotifications();
+  const isDriverApproved = useIsDriverApproved();
 
   const handleTestNotification = async () => {
     if (isSendingTest) return;
@@ -73,8 +76,12 @@ export default function ProfileScreen() {
             onPress={() => router.push('/profile-detail')}
             className="flex-row items-center"
           >
-            {avatarUrl ? (
-              <Image source={{ uri: avatarUrl }} className="w-16 h-16 rounded-full bg-gray-100" />
+            {avatarUrl && !imageError ? (
+              <Image
+                source={{ uri: avatarUrl }}
+                onError={() => setImageError(true)}
+                className="w-16 h-16 rounded-full bg-gray-100"
+              />
             ) : (
               <View className="w-16 h-16 rounded-full bg-brand-50 items-center justify-center">
                 <Text className="text-brand-900 text-xl font-bold">{initials}</Text>
@@ -205,9 +212,13 @@ export default function ProfileScreen() {
               <ShieldCheck size={20} color="#1F5C45" />
             </View>
             <View className="flex-1">
-              <Text className="text-sm font-semibold text-ink">Hồ sơ Tài xế & KYC</Text>
+              <Text className="text-sm font-semibold text-ink">
+                {isDriverApproved ? 'Hồ sơ tài xế' : 'Trở thành tài xế'}
+              </Text>
               <Text className="text-xs text-muted mt-0.5">
-                Xác thực CCCD, Bằng lái xe để đăng chuyến
+                {isDriverApproved
+                  ? 'Giấy tờ, phương tiện & trạng thái duyệt'
+                  : 'Chia sẻ ghế trống, san sẻ chi phí xăng xe'}
               </Text>
             </View>
             <ChevronRight size={18} color="#9ca3af" />

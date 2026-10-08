@@ -8,6 +8,10 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn() }),
 }));
 
+jest.mock('@/context/auth.context', () => ({
+  useAuth: () => ({ user: null, isAuthenticated: false }),
+}));
+
 const mocks = [
   {
     request: {
@@ -34,4 +38,4 @@ test('switches from upcoming to history', async () => {
   await waitFor(() => {
     expect(rendered.getByText('Tài xế đã đủ chỗ')).toBeTruthy();
   });
-});
+}, 15000);

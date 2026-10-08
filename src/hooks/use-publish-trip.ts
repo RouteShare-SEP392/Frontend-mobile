@@ -65,6 +65,8 @@ export function usePublishTrip() {
     );
   }, [vehiclesData]);
 
+  const isLoadingVehicles = loadingVehicles && !vehiclesData;
+
   const selectedVehicle = useMemo(() => {
     return approvedVehicles.find((v) => v.id === selectedVehicleId) ?? approvedVehicles[0];
   }, [approvedVehicles, selectedVehicleId]);
@@ -159,8 +161,8 @@ export function usePublishTrip() {
           input: {
             vehicleId: vehicleToUse.id,
             departureTime: combinedDate.toISOString(),
-            totalSeatsOffered: seatsOffered,
-            luggageAllowed,
+            totalSeatsOffered: effectiveSeatsOffered,
+            luggageAllowed: effectiveLuggageAllowed,
             isInstantBooking,
             driverNotes: driverNotes.trim() || undefined,
             origin: {
@@ -191,13 +193,13 @@ export function usePublishTrip() {
     setCurrentStep,
     // Step 1
     selectedVehicleId: selectedVehicle?.id ?? selectedVehicleId,
-    setSelectedVehicleId,
+    setSelectedVehicleId: handleSelectVehicleId,
     selectedVehicle,
     approvedVehicles,
-    loadingVehicles,
-    seatsOffered,
+    loadingVehicles: isLoadingVehicles,
+    seatsOffered: effectiveSeatsOffered,
     setSeatsOffered,
-    luggageAllowed,
+    luggageAllowed: effectiveLuggageAllowed,
     setLuggageAllowed,
     isInstantBooking,
     setIsInstantBooking,

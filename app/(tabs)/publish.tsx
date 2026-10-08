@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,13 +6,15 @@ import {
   ScrollView,
   ActivityIndicator,
   TextInput,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import {
   ShieldAlert,
   Car,
+  Bike,
   ChevronRight,
   ShieldCheck,
   Sparkles,
@@ -22,8 +24,11 @@ import {
   Clock,
   AlertCircle,
   Zap,
+  XCircle,
+  RefreshCw,
 } from 'lucide-react-native';
 import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
+import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { usePublishTrip } from '@/hooks/use-publish-trip';
 import { RouteAddressPicker } from '@/components/home/route-address-picker';
 import { RouteMap } from '@/components/map/route-map';
@@ -32,9 +37,22 @@ import { TimePickerModal } from '@/components/home/time-picker-modal';
 
 export default function PublishScreen() {
   const router = useRouter();
-  const { data, loading } = useQuery<MeQueryResult>(ME_QUERY, {
-    fetchPolicy: 'cache-first',
+  const {
+    data,
+    loading,
+    refetch: refetchMe,
+  } = useQuery<MeQueryResult>(ME_QUERY, {
+    fetchPolicy: 'cache-and-network',
   });
+  const { profile, summary, refetch: refetchKyc, refreshing } = useDriverKyc();
+
+  // Auto-refresh when user focuses on the Publish tab
+  useFocusEffect(
+    useCallback(() => {
+      refetchMe?.();
+      refetchKyc?.();
+    }, [refetchMe, refetchKyc]),
+  );
 
   const user = data?.me;
   const isDriverApproved = user?.isDriverApproved === true;
@@ -75,7 +93,126 @@ export default function PublishScreen() {
     );
   }
 
-  // ── Soft-Gate: Tài xế chưa được phê duyệt KYC / Xe ──
+  // ── Gating: Hồ sơ đang chờ Admin phê duyệt ──
+  const isPendingReview =
+    !isDriverApproved &&
+    summary.hasProfile &&
+    (summary.profileStatus === 'PENDING' ||
+      summary.identityStatus === 'PENDING' ||
+      summary.licenseStatus === 'PENDING');
+
+  if (isPendingReview) {
+    return (
+      <SafeAreaView className="flex-1 bg-gray-50">
+        <ScrollView
+          className="flex-1 px-5 pt-6"
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                refetchMe();
+                refetchKyc();
+              }}
+              colors={['#10b981']}
+            />
+          }
+        >
+          <View className="mb-5">
+            <Text className="text-2xl font-bold text-gray-900">Đăng chuyến đi</Text>
+            <Text className="text-xs text-gray-500 mt-1">
+              Dành cho tài xế có lộ trình đi sẵn và còn ghế trống
+            </Text>
+          </View>
+
+          {/* Pending Review Card */}
+          <View className="bg-white rounded-3xl p-6 border border-amber-200 shadow-sm items-center mb-6">
+            <View className="w-16 h-16 rounded-full bg-amber-50 items-center justify-center mb-4 border-2 border-amber-200">
+              <Clock size={32} color="#d97706" />
+            </View>
+
+            <Text className="text-lg font-bold text-gray-900 text-center">
+              Hồ sơ đang chờ Admin xét duyệt
+            </Text>
+
+            <Text className="text-xs text-gray-600 text-center mt-2 mb-6 leading-5">
+              Hồ sơ đăng ký tài xế (CCCD, GPLX, Phương tiện) của bạn đã được gửi thành công và đang
+              được quản trị viên kiểm tra. Bạn sẽ có thể tạo chuyến đi ngay sau khi được duyệt.
+            </Text>
+
+            <View className="w-full bg-amber-50/60 rounded-2xl p-4 mb-6 space-y-2.5">
+              <View className="flex-row items-center justify-between">
+                <Text className="text-xs text-gray-700 font-medium">Căn cước công dân (CCCD)</Text>
+                <Text className="text-xs font-bold text-amber-700">
+                  {summary.identityStatus === 'APPROVED' ? '✅ Đã duyệt' : '⏳ Chờ duyệt'}
+                </Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-xs text-gray-700 font-medium">Giấy phép lái xe (GPLX)</Text>
+                <Text className="text-xs font-bold text-amber-700">
+                  {summary.licenseStatus === 'APPROVED' ? '✅ Đã duyệt' : '⏳ Chờ duyệt'}
+                </Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-xs text-gray-700 font-medium">Phương tiện & Cà-vẹt</Text>
+                <Text className="text-xs font-bold text-amber-700">
+                  {summary.hasApprovedVehicle ? '✅ Đã duyệt' : '⏳ Chờ duyệt'}
+                </Text>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => router.push('/driver-profile')}
+              className="w-full bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600 mb-3"
+            >
+              <Text className="text-white font-bold text-sm">Xem chi tiết hồ sơ tài xế</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                refetchMe();
+                refetchKyc();
+              }}
+              className="w-full bg-gray-100 py-3.5 rounded-xl items-center justify-center flex-row active:bg-gray-200"
+            >
+              <RefreshCw size={16} color="#374151" className="mr-2" />
+              <Text className="text-gray-700 font-semibold text-sm ml-1.5">Làm mới trạng thái</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // ── Gating: Hồ sơ bị từ chối ──
+  if (!isDriverApproved && summary.profileStatus === 'REJECTED') {
+    return (
+      <SafeAreaView className="flex-1 bg-gray-50">
+        <ScrollView className="flex-1 px-5 pt-6" showsVerticalScrollIndicator={false}>
+          <View className="bg-white rounded-3xl p-6 border border-red-200 shadow-sm items-center mb-6">
+            <View className="w-16 h-16 rounded-full bg-red-50 items-center justify-center mb-4 border-2 border-red-200">
+              <XCircle size={32} color="#dc2626" />
+            </View>
+            <Text className="text-lg font-bold text-red-900 text-center">
+              Hồ sơ chưa được phê duyệt
+            </Text>
+            <Text className="text-xs text-gray-600 text-center mt-2 mb-6 leading-5">
+              {profile?.rejectionReason ||
+                'Vui lòng kiểm tra lý do và nộp lại giấy tờ để hoàn tất đăng ký.'}
+            </Text>
+            <TouchableOpacity
+              onPress={() => router.push('/driver-profile')}
+              className="w-full bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200"
+            >
+              <Text className="text-white font-bold text-sm">Xem và nộp lại giấy tờ</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // ── Soft-Gate: Tài xế chưa gửi đăng ký KYC ──
   if (!isDriverApproved) {
     return (
       <SafeAreaView className="flex-1 bg-gray-50">
@@ -106,7 +243,7 @@ export default function PublishScreen() {
             {/* Checklist items */}
             <View className="w-full bg-gray-50 rounded-2xl p-4 mb-6 space-y-3">
               <TouchableOpacity
-                onPress={() => router.push('/driver-profile')}
+                onPress={() => router.push('/driver-onboarding')}
                 className="flex-row items-center justify-between py-2 border-b border-gray-200"
               >
                 <View className="flex-row items-center flex-1">
@@ -140,17 +277,17 @@ export default function PublishScreen() {
 
             {/* Action Buttons */}
             <TouchableOpacity
-              onPress={() => router.push('/driver-profile')}
+              onPress={() => router.push('/driver-onboarding')}
               className="w-full bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600 mb-3"
             >
-              <Text className="text-white font-bold text-sm">Hoàn tất Hồ sơ & KYC</Text>
+              <Text className="text-white font-bold text-sm">Đăng ký làm tài xế</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => router.push('/vehicles')}
+              onPress={() => router.push('/driver-profile')}
               className="w-full bg-gray-100 py-3.5 rounded-xl items-center justify-center active:bg-gray-200"
             >
-              <Text className="text-gray-700 font-semibold text-sm">Quản lý phương tiện</Text>
+              <Text className="text-gray-700 font-semibold text-sm">Xem trạng thái hồ sơ</Text>
             </TouchableOpacity>
           </View>
 
@@ -293,7 +430,7 @@ export default function PublishScreen() {
               1. Chọn phương tiện cho chuyến đi
             </Text>
 
-            {wizard.loadingVehicles ? (
+            {wizard.loadingVehicles && wizard.approvedVehicles.length === 0 ? (
               <ActivityIndicator size="small" color="#10b981" />
             ) : wizard.approvedVehicles.length === 0 ? (
               <View className="bg-amber-50 p-4 rounded-2xl border border-amber-200">
@@ -312,6 +449,7 @@ export default function PublishScreen() {
               <View className="space-y-2.5">
                 {wizard.approvedVehicles.map((vehicle) => {
                   const isSelected = vehicle.id === wizard.selectedVehicleId;
+                  const VehicleIcon = vehicle.vehicleType === 'MOTORBIKE' ? Bike : Car;
                   return (
                     <TouchableOpacity
                       key={vehicle.id}
@@ -324,7 +462,7 @@ export default function PublishScreen() {
                     >
                       <View className="flex-row items-center flex-1">
                         <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
-                          <Car size={20} color={isSelected ? '#059669' : '#6b7280'} />
+                          <VehicleIcon size={20} color={isSelected ? '#059669' : '#6b7280'} />
                         </View>
                         <View className="flex-1">
                           <Text className="text-sm font-bold text-gray-900">
@@ -381,7 +519,9 @@ export default function PublishScreen() {
 
                 {/* Luggage Capacity */}
                 <View className="mt-4 pt-3 border-t border-gray-100">
-                  <Text className="text-xs font-bold text-gray-800 mb-2">Hành lý mang theo</Text>
+                  <View className="flex-row items-center justify-between mb-2">
+                    <Text className="text-xs font-bold text-gray-800">Hành lý mang theo</Text>
+                  </View>
                   <View className="flex-row space-x-2">
                     {[
                       { key: 'NO_LUGGAGE', label: 'Không hành lý' },
