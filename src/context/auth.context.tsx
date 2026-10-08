@@ -15,12 +15,12 @@ const USER_KEY = 'routeshare_user_profile';
 export interface User {
   id: string;
   phone: string;
-  email?: string;
+  email?: string | null;
   fullName: string;
-  avatarUrl?: string;
-  bio?: string;
-  gender?: string;
-  dateOfBirth?: string;
+  avatarUrl?: string | null;
+  bio?: string | null;
+  gender?: string | null;
+  dateOfBirth?: string | null;
   role: string;
   status: string;
   ratingAsDriver: number;
