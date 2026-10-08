@@ -1,6 +1,6 @@
 import type { StyleSpecification } from '@maplibre/maplibre-react-native';
 
-import { getMapboxAccessToken } from '@/constants/map-tiles';
+import { getMapboxAccessToken } from '@/constants/mapbox-access-token';
 import { getGoongMaptilesKey, getGoongStyleUrl } from '@/constants/map-tiles.native';
 
 /**

@@ -1,5 +1,7 @@
 import { getMetroEmbedBaseUrl } from '@/utils/metro-host';
 
+export { getMapboxAccessToken } from './mapbox-access-token';
+
 export const GOONG_MAP_STYLE_ID = 'goong_map_web';
 
 export const GOONG_MAP_STYLE_BASE_URL = `https://tiles.goong.io/assets/${GOONG_MAP_STYLE_ID}.json`;

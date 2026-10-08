@@ -1,12 +1,11 @@
+import { getMapboxAccessToken } from './mapbox-access-token';
+export { getMapboxAccessToken } from './mapbox-access-token';
+
 export const MAPBOX_STYLE_ID = 'mapbox/streets-v12';
 
 export const GOONG_MAP_STYLE_ID = 'goong_map_web';
 
 export const GOONG_MAP_STYLE_BASE_URL = `https://tiles.goong.io/assets/${GOONG_MAP_STYLE_ID}.json`;
-
-export function getMapboxAccessToken(): string {
-  return process.env.EXPO_PUBLIC_MAPBOX_TOKEN || process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
-}
 
 export function getMapboxTileUrlTemplate(): string {
   const token = getMapboxAccessToken();
