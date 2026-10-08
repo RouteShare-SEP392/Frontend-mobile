@@ -98,7 +98,7 @@ export function getDriverKycSummary(
   if (!profile) nextStep = 'intro';
   else if (identityStatus === 'NOT_SUBMITTED') nextStep = 'identity';
   else if (licenseStatus === 'NOT_SUBMITTED') nextStep = 'license';
-  else if (vehicleList.length === 0) nextStep = 'vehicle';
+  else if (!vehicleList.some((v) => v.verificationStatus !== 'NOT_SUBMITTED')) nextStep = 'vehicle';
 
   return {
     hasProfile: !!profile,
@@ -125,7 +125,7 @@ export function isStepSubmitted(step: OnboardingStep, summary: DriverKycSummary)
     case 'license':
       return summary.licenseStatus === 'PENDING' || summary.licenseStatus === 'APPROVED';
     case 'vehicle':
-      return summary.vehicles.length > 0;
+      return summary.vehicles.some((v) => v.verificationStatus !== 'NOT_SUBMITTED');
     default:
       return false;
   }

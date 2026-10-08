@@ -30,6 +30,6 @@ export interface UpdateProfileInput {
   fullName?: string;
   avatarUrl?: string;
   bio?: string;
-  dateOfBirth?: string;
+  dateOfBirth?: string | null;
   gender?: 'MALE' | 'FEMALE' | 'OTHER';
 }
