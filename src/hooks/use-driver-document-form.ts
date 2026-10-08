@@ -1,0 +1,136 @@
+import { useState } from 'react';
+import { Alert } from 'react-native';
+import { useMutation } from '@apollo/client/react';
+import { SUBMIT_DRIVER_VERIFICATION } from '@/graphql/mutations/driver.mutations';
+import type { DriverDocumentType, DriverVerificationItem } from '@/graphql/queries/driver.queries';
+import { useAzureUpload } from '@/hooks/use-azure-upload';
+import { DRIVER_KYC_REFETCH_QUERIES } from '@/hooks/use-driver-kyc';
+
+const DOCUMENT_LABEL: Record<DriverDocumentType, string> = {
+  IDENTITY_CARD: 'CCCD',
+  DRIVER_LICENSE: 'GPLX',
+};
+
+/**
+ * Steps ② CCCD and ③ GPLX. A rejected document is pre-filled with its number
+ * so the driver only re-takes what was wrong, but photos must be uploaded again.
+ */
+export function useDriverDocumentForm(
+  type: DriverDocumentType,
+  previous: DriverVerificationItem | null,
+) {
+  const keepPrevious = previous?.status !== 'REJECTED';
+  const [documentNumber, setDocumentNumber] = useState(previous?.documentNumber ?? '');
+  const [licenseClass, setLicenseClass] = useState<string | null>(previous?.licenseClass ?? null);
+  const [frontUrl, setFrontUrl] = useState(keepPrevious ? (previous?.frontPhotoUrl ?? '') : '');
+  const [backUrl, setBackUrl] = useState(keepPrevious ? (previous?.backPhotoUrl ?? '') : '');
+
+  const { isUploading, uploadProgress, selectAndUpload } = useAzureUpload();
+  const [submitVerification, { loading: submitting }] = useMutation(SUBMIT_DRIVER_VERIFICATION, {
+    refetchQueries: DRIVER_KYC_REFETCH_QUERIES,
+    awaitRefetchQueries: true,
+  });
+
+  const label = DOCUMENT_LABEL[type];
+
+  const uploadFront = async () => {
+    const res = await selectAndUpload(type, `Ảnh mặt trước ${label}`);
+    if (res) setFrontUrl(res.fileUrl);
+  };
+
+  const uploadBack = async () => {
+    const res = await selectAndUpload(type, `Ảnh mặt sau ${label}`);
+    if (res) setBackUrl(res.fileUrl);
+  };
+
+  const handleDocumentNumberChange = (raw: string) => {
+    // Chỉ nhận chữ số, tự động lọc khoảng cách và ký tự lạ
+    const digits = raw.replace(/\D/g, '');
+    setDocumentNumber(digits);
+  };
+
+  const validation = (() => {
+    const num = documentNumber.trim();
+    if (!num) return { isValid: false, error: null };
+    if (type === 'IDENTITY_CARD') {
+      if (num.length < 12) {
+        return { isValid: false, error: `Cần đủ 12 chữ số (hiện có ${num.length}/12)` };
+      }
+      if (num.length > 12 || /^(\d)\1{11}$/.test(num)) {
+        return { isValid: false, error: 'Số CCCD không hợp lệ' };
+      }
+      return { isValid: true, error: null };
+    }
+    if (type === 'DRIVER_LICENSE') {
+      if (num.length < 9) {
+        return { isValid: false, error: `Cần từ 9 đến 12 chữ số (hiện có ${num.length} số)` };
+      }
+      if (num.length > 12 || /^(\d)\1{8,}$/.test(num)) {
+        return { isValid: false, error: 'Số GPLX không hợp lệ' };
+      }
+      return { isValid: true, error: null };
+    }
+    return { isValid: true, error: null };
+  })();
+
+  /** Resolves true when the document was sent for review. */
+  const submit = async (): Promise<boolean> => {
+    const number = documentNumber.trim();
+
+    if (type === 'IDENTITY_CARD') {
+      if (number.length !== 12 || /^(\d)\1{11}$/.test(number)) {
+        Alert.alert('Số CCCD chưa đúng', 'Số Căn cước công dân phải gồm đúng 12 chữ số.');
+        return false;
+      }
+    }
+    if (type === 'DRIVER_LICENSE') {
+      if (!licenseClass) {
+        Alert.alert('Thiếu thông tin', 'Vui lòng chọn hạng giấy phép lái xe.');
+        return false;
+      }
+      if (number.length < 9 || number.length > 12 || /^(\d)\1{8,}$/.test(number)) {
+        Alert.alert('Số GPLX chưa đúng', 'Số Giấy phép lái xe phải gồm từ 9 đến 12 chữ số.');
+        return false;
+      }
+    }
+    if (!frontUrl || !backUrl) {
+      Alert.alert('Thiếu ảnh', `Vui lòng tải đủ ảnh mặt trước và mặt sau ${label}.`);
+      return false;
+    }
+
+    try {
+      await submitVerification({
+        variables: {
+          input: {
+            type,
+            documentNumber: number,
+            licenseClass: type === 'DRIVER_LICENSE' ? licenseClass : undefined,
+            frontPhotoUrl: frontUrl,
+            backPhotoUrl: backUrl,
+          },
+        },
+      });
+      return true;
+    } catch (err: any) {
+      Alert.alert(`Không thể nộp ${label}`, err.message || 'Vui lòng thử lại sau.');
+      return false;
+    }
+  };
+
+  return {
+    documentNumber,
+    setDocumentNumber,
+    handleDocumentNumberChange,
+    validation,
+    licenseClass,
+    setLicenseClass,
+    frontUrl,
+    backUrl,
+    uploadFront,
+    uploadBack,
+    isUploading,
+    uploadProgress,
+    submitting,
+    submit,
+  };
+}
