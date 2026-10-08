@@ -1,0 +1,35 @@
+import { gql } from '@apollo/client';
+
+export const UPDATE_PROFILE = gql`
+  mutation UpdateProfile($input: UpdateProfileInput!) {
+    updateProfile(input: $input) {
+      id
+      phone
+      email
+      fullName
+      avatarUrl
+      bio
+      gender
+      dateOfBirth
+      role
+      status
+      ratingAsDriver
+      ratingAsPassenger
+      totalRidesAsDriver
+      totalRidesAsPassenger
+      isPhoneVerified
+      isIdentityVerified
+      isDriverApproved
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+export interface UpdateProfileInput {
+  fullName?: string;
+  avatarUrl?: string;
+  bio?: string;
+  dateOfBirth?: string;
+  gender?: 'MALE' | 'FEMALE' | 'OTHER';
+}

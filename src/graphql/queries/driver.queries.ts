@@ -29,6 +29,7 @@ export const GET_MY_DRIVER_PROFILE = gql`
         backPhotoUrl
         status
         rejectReason
+        createdAt
       }
     }
   }
@@ -59,6 +60,7 @@ export const GET_MY_VEHICLES = gql`
         backPhotoUrl
         status
         rejectReason
+        createdAt
       }
     }
   }
@@ -71,22 +73,27 @@ export interface PresignedUrlData {
   expiresInSeconds: number;
 }
 
+export type VerificationStatus = 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+export type DriverDocumentType = 'IDENTITY_CARD' | 'DRIVER_LICENSE';
+export type VehicleType = 'CAR_4_SEATS' | 'CAR_7_SEATS' | 'MOTORBIKE';
+
 export interface DriverVerificationItem {
   id: string;
-  type: 'IDENTITY_CARD' | 'DRIVER_LICENSE';
+  type: DriverDocumentType;
   licenseClass?: string | null;
   documentNumber: string;
   frontPhotoUrl: string;
   backPhotoUrl?: string | null;
-  status: 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  status: VerificationStatus;
   rejectReason?: string | null;
+  createdAt?: string;
 }
 
 export interface DriverProfileData {
   id: string;
   bio?: string | null;
   experienceYears: number;
-  verificationStatus: 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  verificationStatus: VerificationStatus;
   verifiedAt?: string | null;
   rejectionReason?: string | null;
   verifications?: DriverVerificationItem[];
@@ -98,8 +105,9 @@ export interface VehicleVerificationItem {
   documentNumber: string;
   frontPhotoUrl: string;
   backPhotoUrl?: string | null;
-  status: 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  status: VerificationStatus;
   rejectReason?: string | null;
+  createdAt?: string;
 }
 
 export interface VehicleItem {
@@ -109,11 +117,11 @@ export interface VehicleItem {
   year?: number | null;
   color: string;
   plateNumber: string;
-  vehicleType: 'CAR_4_SEATS' | 'CAR_7_SEATS' | 'MOTORBIKE';
+  vehicleType: VehicleType;
   seatCapacity: number;
   photoUrl?: string | null;
   comfortFeatures?: string[];
-  verificationStatus: 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  verificationStatus: VerificationStatus;
   verifiedAt?: string | null;
   rejectReason?: string | null;
   isActive: boolean;
