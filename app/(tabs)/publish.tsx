@@ -14,7 +14,6 @@ import { useQuery } from '@apollo/client/react';
 import {
   ShieldAlert,
   Car,
-  Bike,
   ChevronRight,
   ShieldCheck,
   Sparkles,
@@ -23,13 +22,13 @@ import {
   Calendar,
   Clock,
   AlertCircle,
-  Zap,
   XCircle,
   RefreshCw,
 } from 'lucide-react-native';
 import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { usePublishTrip } from '@/hooks/use-publish-trip';
+import { VehicleStep } from '@/components/publish/vehicle-step';
 import { RouteAddressPicker } from '@/components/home/route-address-picker';
 import { RouteMap } from '@/components/map/route-map';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
@@ -44,7 +43,14 @@ export default function PublishScreen() {
   } = useQuery<MeQueryResult>(ME_QUERY, {
     fetchPolicy: 'cache-and-network',
   });
-  const { profile, summary, refetch: refetchKyc, refreshing } = useDriverKyc();
+  const {
+    profile,
+    summary,
+    refetch: refetchKyc,
+    refreshing,
+    vehicles,
+    loadingVehicles,
+  } = useDriverKyc();
 
   // Auto-refresh when user focuses on the Publish tab
   useFocusEffect(
@@ -57,7 +63,7 @@ export default function PublishScreen() {
   const user = data?.me;
   const isDriverApproved = user?.isDriverApproved === true;
 
-  const wizard = usePublishTrip();
+  const wizard = usePublishTrip(vehicles, loadingVehicles);
 
   const wizardOrigin = wizard.origin;
   const mapOrigin = useMemo(() => {
@@ -425,182 +431,7 @@ export default function PublishScreen() {
 
         {/* ── STEP 1: VEHICLE & SEATS ── */}
         {wizard.currentStep === 1 && (
-          <View className="space-y-4">
-            <Text className="text-sm font-bold text-gray-800">
-              1. Chọn phương tiện cho chuyến đi
-            </Text>
-
-            {wizard.loadingVehicles && wizard.approvedVehicles.length === 0 ? (
-              <ActivityIndicator size="small" color="#10b981" />
-            ) : wizard.approvedVehicles.length === 0 ? (
-              <View className="bg-amber-50 p-4 rounded-2xl border border-amber-200">
-                <Text className="text-xs text-amber-800 font-semibold">Chưa có xe được duyệt</Text>
-                <Text className="text-[11px] text-amber-700 mt-1">
-                  Vui lòng thêm xe và chờ xét duyệt cà-vẹt trước khi đăng chuyến.
-                </Text>
-                <TouchableOpacity
-                  onPress={() => router.push('/add-vehicle')}
-                  className="mt-3 bg-amber-600 py-2 rounded-lg items-center"
-                >
-                  <Text className="text-white text-xs font-bold">Thêm phương tiện mới</Text>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <View className="space-y-2.5">
-                {wizard.approvedVehicles.map((vehicle) => {
-                  const isSelected = vehicle.id === wizard.selectedVehicleId;
-                  const VehicleIcon = vehicle.vehicleType === 'MOTORBIKE' ? Bike : Car;
-                  return (
-                    <TouchableOpacity
-                      key={vehicle.id}
-                      onPress={() => wizard.setSelectedVehicleId(vehicle.id)}
-                      className={`p-4 rounded-2xl border ${
-                        isSelected
-                          ? 'border-emerald-500 bg-emerald-50/40'
-                          : 'border-gray-200 bg-white'
-                      } flex-row items-center justify-between`}
-                    >
-                      <View className="flex-row items-center flex-1">
-                        <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
-                          <VehicleIcon size={20} color={isSelected ? '#059669' : '#6b7280'} />
-                        </View>
-                        <View className="flex-1">
-                          <Text className="text-sm font-bold text-gray-900">
-                            {vehicle.make} {vehicle.model}
-                          </Text>
-                          <Text className="text-xs text-gray-500 mt-0.5">
-                            Biển số: {vehicle.plateNumber} · {vehicle.seatCapacity} chỗ
-                          </Text>
-                        </View>
-                      </View>
-                      {isSelected && <CheckCircle2 size={20} color="#059669" />}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
-
-            {/* Seat selection */}
-            {wizard.selectedVehicle && (
-              <View className="bg-white rounded-2xl p-4 border border-gray-100 mt-4 shadow-sm">
-                <View className="flex-row items-center justify-between">
-                  <View>
-                    <Text className="text-xs font-bold text-gray-800">Số ghế trống chia sẻ</Text>
-                    <Text className="text-[11px] text-gray-400">
-                      Tối đa {Math.max(1, wizard.selectedVehicle.seatCapacity - 1)} ghế (trừ ghế tài
-                      xế)
-                    </Text>
-                  </View>
-                  <View className="flex-row items-center space-x-3">
-                    <TouchableOpacity
-                      onPress={() => wizard.setSeatsOffered(Math.max(1, wizard.seatsOffered - 1))}
-                      className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center"
-                    >
-                      <Text className="text-base font-bold text-gray-700">-</Text>
-                    </TouchableOpacity>
-                    <Text className="text-base font-bold text-gray-900 w-6 text-center">
-                      {wizard.seatsOffered}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() =>
-                        wizard.setSeatsOffered(
-                          Math.min(
-                            Math.max(1, wizard.selectedVehicle.seatCapacity - 1),
-                            wizard.seatsOffered + 1,
-                          ),
-                        )
-                      }
-                      className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center"
-                    >
-                      <Text className="text-base font-bold text-gray-700">+</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                {/* Luggage Capacity */}
-                <View className="mt-4 pt-3 border-t border-gray-100">
-                  <View className="flex-row items-center justify-between mb-2">
-                    <Text className="text-xs font-bold text-gray-800">Hành lý mang theo</Text>
-                  </View>
-                  <View className="flex-row space-x-2">
-                    {[
-                      { key: 'NO_LUGGAGE', label: 'Không hành lý' },
-                      { key: 'SMALL', label: 'Balo nhỏ' },
-                      { key: 'MEDIUM', label: 'Vali vừa' },
-                      { key: 'LARGE', label: 'Vali lớn' },
-                    ]
-                      .filter(
-                        (lug) =>
-                          wizard.selectedVehicle?.vehicleType !== 'MOTORBIKE' ||
-                          lug.key === 'NO_LUGGAGE' ||
-                          lug.key === 'SMALL',
-                      )
-                      .map((lug) => (
-                        <TouchableOpacity
-                          key={lug.key}
-                          onPress={() => wizard.setLuggageAllowed(lug.key as any)}
-                          className={`flex-1 py-2 rounded-xl items-center border ${
-                            wizard.luggageAllowed === lug.key
-                              ? 'bg-emerald-50 border-emerald-500'
-                              : 'bg-gray-50 border-gray-200'
-                          }`}
-                        >
-                          <Text
-                            className={`text-xs font-semibold ${
-                              wizard.luggageAllowed === lug.key
-                                ? 'text-emerald-700'
-                                : 'text-gray-600'
-                            }`}
-                          >
-                            {lug.label}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                  </View>
-                </View>
-
-                {/* Instant Booking Toggle */}
-                <TouchableOpacity
-                  onPress={() => wizard.setIsInstantBooking(!wizard.isInstantBooking)}
-                  className="mt-4 pt-3 border-t border-gray-100 flex-row items-center justify-between"
-                >
-                  <View className="flex-row items-center flex-1">
-                    <Zap size={16} color={wizard.isInstantBooking ? '#059669' : '#9ca3af'} />
-                    <View className="ml-2 flex-1">
-                      <Text className="text-xs font-bold text-gray-800">Duyệt tự động</Text>
-                      <Text className="text-[11px] text-gray-400">
-                        Hành khách không cần chờ bạn phê duyệt từng lượt đặt
-                      </Text>
-                    </View>
-                  </View>
-                  <View
-                    className={`w-10 h-6 rounded-full p-0.5 ${
-                      wizard.isInstantBooking ? 'bg-emerald-500' : 'bg-gray-300'
-                    }`}
-                  >
-                    <View
-                      className={`w-5 h-5 rounded-full bg-white transition-all ${
-                        wizard.isInstantBooking ? 'ml-auto' : ''
-                      }`}
-                    />
-                  </View>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            <TouchableOpacity
-              onPress={() => wizard.setCurrentStep(2)}
-              disabled={!wizard.selectedVehicle}
-              className={`py-4 rounded-xl items-center justify-center mt-6 flex-row ${
-                wizard.selectedVehicle
-                  ? 'bg-emerald-500 shadow-md shadow-emerald-200'
-                  : 'bg-gray-300'
-              }`}
-            >
-              <Text className="text-white font-bold text-sm">Tiếp tục: Chọn lộ trình</Text>
-              <ArrowRight size={16} color="#ffffff" className="ml-2" />
-            </TouchableOpacity>
-          </View>
+          <VehicleStep wizard={wizard} onAddVehicle={() => router.push('/add-vehicle')} />
         )}
 
         {/* ── STEP 2: ROUTE SELECTION ── */}

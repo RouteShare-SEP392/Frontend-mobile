@@ -7,6 +7,7 @@ import { colors } from '@/theme/colors';
 
 interface Props {
   onNavigate: (href: Href) => void;
+  isDriverApproved: boolean;
 }
 
 interface Service {
@@ -54,11 +55,19 @@ const SERVICES: Service[] = [
   },
 ];
 
-export const HomeServiceGrid = React.memo(function HomeServiceGrid({ onNavigate }: Props) {
+export const HomeServiceGrid = React.memo(function HomeServiceGrid({
+  onNavigate,
+  isDriverApproved,
+}: Props) {
   return (
     <View className="mx-5 mt-4 bg-white rounded-3xl py-4 px-2 border border-gray-100 flex-row">
       {SERVICES.map(({ key, ...service }) => (
-        <ServiceTile key={key} {...service} onNavigate={onNavigate} />
+        <ServiceTile
+          key={key}
+          {...service}
+          href={key === 'publish' && isDriverApproved ? '/(tabs)/publish' : service.href}
+          onNavigate={onNavigate}
+        />
       ))}
     </View>
   );

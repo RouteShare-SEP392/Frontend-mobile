@@ -38,6 +38,8 @@ export function useDriverKyc() {
 
   return {
     profile,
+    vehicles: vehicles ?? [],
+    loadingVehicles: vehiclesQuery.loading && !vehiclesQuery.data,
     summary,
     // Only block the UI on the very first load — later refreshes keep showing data.
     initialLoading:
