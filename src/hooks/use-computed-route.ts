@@ -32,7 +32,7 @@ function routePointsFromResponse(route: {
   return [];
 }
 
-export function useComputedRoute(origin?: MapLocation, destination?: MapLocation) {
+export function useComputedRoute(origin?: MapLocation, destination?: MapLocation, enabled = true) {
   const originLat = origin?.latitude;
   const originLng = origin?.longitude;
   const destLat = destination?.latitude;
@@ -55,21 +55,19 @@ export function useComputedRoute(origin?: MapLocation, destination?: MapLocation
 
   const { data, loading, error } = useQuery<any>(COMPUTE_ROUTE, {
     variables,
-    skip: !hasValidCoords,
+    skip: !hasValidCoords || !enabled,
     fetchPolicy: 'cache-first',
   });
 
-  const routeQueryKey = hasValidCoords ? `${originLat},${originLng}->${destLat},${destLng}` : null;
+  const routeQueryKey =
+    enabled && hasValidCoords ? `${originLat},${originLng}->${destLat},${destLng}` : null;
 
   useEffect(() => {
     if (!routeQueryKey || queryKeyRef.current === routeQueryKey) return;
     queryKeyRef.current = routeQueryKey;
     mapPerfStart(ROUTE_QUERY_LABEL);
-    mapPerfMark(`${ROUTE_QUERY_LABEL}:request`, {
-      origin: `${originLat?.toFixed(4)},${originLng?.toFixed(4)}`,
-      destination: `${destLat?.toFixed(4)},${destLng?.toFixed(4)}`,
-    });
-  }, [routeQueryKey, originLat, originLng, destLat, destLng]);
+    mapPerfMark(`${ROUTE_QUERY_LABEL}:request`, { enabled: true });
+  }, [routeQueryKey]);
 
   useEffect(() => {
     if (loading || !routeQueryKey || queryKeyRef.current !== routeQueryKey) return;
@@ -90,7 +88,7 @@ export function useComputedRoute(origin?: MapLocation, destination?: MapLocation
     if (error) {
       mapPerfEnd(ROUTE_QUERY_LABEL, {
         source: 'error',
-        message: error.message,
+        errorType: error.name,
       });
       mapPerfMark(`${ROUTE_QUERY_LABEL}:fallback`, {
         reason: 'GraphQL error — drawing straight line estimate',

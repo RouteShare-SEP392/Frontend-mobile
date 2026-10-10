@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -17,7 +17,6 @@ import {
   ChevronRight,
   ShieldCheck,
   Sparkles,
-  ArrowRight,
   CheckCircle2,
   Calendar,
   Clock,
@@ -29,8 +28,8 @@ import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { usePublishTrip } from '@/hooks/use-publish-trip';
 import { VehicleStep } from '@/components/publish/vehicle-step';
-import { RouteAddressPicker } from '@/components/home/route-address-picker';
-import { RouteMap } from '@/components/map/route-map';
+import { PublishLocationStep } from '@/components/publish/publish-location-step';
+import { PublishRoutePreview } from '@/components/publish/publish-route-preview';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
 
@@ -41,49 +40,40 @@ export default function PublishScreen() {
     loading,
     refetch: refetchMe,
   } = useQuery<MeQueryResult>(ME_QUERY, {
-    fetchPolicy: 'cache-and-network',
+    fetchPolicy: 'cache-first',
   });
   const {
     profile,
     summary,
-    refetch: refetchKyc,
-    refreshing,
     vehicles,
     loadingVehicles,
+    refetch: refetchKyc,
+    refreshing,
   } = useDriverKyc();
+  const latestRefetch = useRef(refetchKyc);
+  useEffect(() => {
+    latestRefetch.current = refetchKyc;
+  }, [refetchKyc]);
+  const hasFocused = useRef(false);
 
   // Auto-refresh when user focuses on the Publish tab
   useFocusEffect(
     useCallback(() => {
-      refetchMe?.();
-      refetchKyc?.();
-    }, [refetchMe, refetchKyc]),
+      // Initial mount is already loaded by useDriverKyc. Refresh once per later focus.
+      if (!hasFocused.current) {
+        hasFocused.current = true;
+        return;
+      }
+      void latestRefetch.current().catch(() => {
+        console.warn('[Đăng chuyến] Không thể làm mới hồ sơ và phương tiện.');
+      });
+    }, []),
   );
 
   const user = data?.me;
   const isDriverApproved = user?.isDriverApproved === true;
 
   const wizard = usePublishTrip(vehicles, loadingVehicles);
-
-  const wizardOrigin = wizard.origin;
-  const mapOrigin = useMemo(() => {
-    if (!wizardOrigin) return undefined;
-    return {
-      latitude: wizardOrigin.latitude,
-      longitude: wizardOrigin.longitude,
-      label: wizardOrigin.label,
-    };
-  }, [wizardOrigin]);
-
-  const wizardDestination = wizard.destination;
-  const mapDestination = useMemo(() => {
-    if (!wizardDestination) return undefined;
-    return {
-      latitude: wizardDestination.latitude,
-      longitude: wizardDestination.longitude,
-      label: wizardDestination.label,
-    };
-  }, [wizardDestination]);
 
   // Modals for Step 4
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -384,23 +374,24 @@ export default function PublishScreen() {
     );
   }
 
+  if (wizard.currentStep === 2) return <PublishLocationStep wizard={wizard} />;
+  if (wizard.currentStep === 3) return <PublishRoutePreview wizard={wizard} />;
+
   // ── Approved Driver Flow: 4-Step Publish Wizard ──
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
-      <ScrollView className="flex-1 px-5 pt-5" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1 px-5 pt-5"
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Header */}
         <View className="mb-4 flex-row items-center justify-between">
           <View>
             <Text className="text-2xl font-bold text-gray-900">Đăng chuyến đi</Text>
             <Text className="text-xs text-gray-500 mt-0.5">
               Bước {wizard.currentStep}/4:{' '}
-              {wizard.currentStep === 1
-                ? 'Chọn Xe & Ghế trống'
-                : wizard.currentStep === 2
-                  ? 'Lộ trình di chuyển'
-                  : wizard.currentStep === 3
-                    ? 'Chi phí san sẻ'
-                    : 'Thời gian & Xác nhận'}
+              {wizard.currentStep === 1 ? 'Chọn Xe & Ghế trống' : 'Thời gian & Xác nhận'}
             </Text>
           </View>
           <View className="bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 flex-row items-center">
@@ -429,151 +420,8 @@ export default function PublishScreen() {
           </View>
         )}
 
-        {/* ── STEP 1: VEHICLE & SEATS ── */}
         {wizard.currentStep === 1 && (
           <VehicleStep wizard={wizard} onAddVehicle={() => router.push('/add-vehicle')} />
-        )}
-
-        {/* ── STEP 2: ROUTE SELECTION ── */}
-        {wizard.currentStep === 2 && (
-          <View className="space-y-4">
-            <Text className="text-sm font-bold text-gray-800">
-              2. Thiết lập lộ trình xuất phát và điểm đến
-            </Text>
-
-            <View className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-              <RouteAddressPicker
-                origin={wizard.origin}
-                destination={wizard.destination}
-                onChangeOrigin={wizard.setOrigin}
-                onChangeDestination={wizard.setDestination}
-                onSwap={() => {
-                  const temp = wizard.origin;
-                  wizard.setOrigin(wizard.destination);
-                  wizard.setDestination(temp);
-                }}
-              />
-            </View>
-
-            <View className="flex-row space-x-3 mt-6">
-              <TouchableOpacity
-                onPress={() => wizard.setCurrentStep(1)}
-                className="flex-1 bg-gray-100 py-3.5 rounded-xl items-center"
-              >
-                <Text className="text-gray-700 font-semibold text-xs">Quay lại</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={wizard.computeAndGoToStep3}
-                disabled={!wizard.origin || !wizard.destination || wizard.previewLoading}
-                className={`flex-2 py-3.5 rounded-xl items-center justify-center flex-row px-6 ${
-                  wizard.origin && wizard.destination && !wizard.previewLoading
-                    ? 'bg-emerald-500 shadow-md shadow-emerald-200'
-                    : 'bg-gray-300'
-                }`}
-              >
-                {wizard.previewLoading ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
-                ) : (
-                  <>
-                    <Text className="text-white font-bold text-xs">Xem lộ trình & giá</Text>
-                    <ArrowRight size={14} color="#ffffff" className="ml-1.5" />
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-
-        {/* ── STEP 3: ROUTE PREVIEW & FARE ── */}
-        {wizard.currentStep === 3 && (
-          <View className="space-y-4">
-            <Text className="text-sm font-bold text-gray-800">
-              3. Xem lộ trình & Thiết lập chi phí san sẻ
-            </Text>
-
-            {/* Real Interactive Mapbox Map */}
-            <View className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm mb-2">
-              <RouteMap
-                height={240}
-                origin={mapOrigin}
-                destination={mapDestination}
-                showDetailTags={true}
-                interactive={true}
-              />
-            </View>
-
-            {/* Fare Breakdown Card */}
-            <View className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm mt-3">
-              <View className="flex-row items-center justify-between pb-3 border-b border-gray-100">
-                <Text className="text-xs text-gray-500">Khoảng cách di chuyển</Text>
-                <Text className="text-sm font-bold text-gray-900">
-                  {wizard.routeData?.distanceKm} km (~{wizard.routeData?.durationMinutes} phút)
-                </Text>
-              </View>
-
-              <View className="py-3 border-b border-gray-100">
-                <View className="flex-row items-center justify-between mb-2">
-                  <Text className="text-xs font-bold text-gray-800">
-                    Đơn giá xăng xe san sẻ / km
-                  </Text>
-                  <Text className="text-sm font-bold text-emerald-600">
-                    {wizard.costPerKm.toLocaleString('vi-VN')} đ/km
-                  </Text>
-                </View>
-
-                {/* Slider / Steppers for Cost Per Km */}
-                <View className="flex-row items-center space-x-2">
-                  {[800, 1000, 1200, 1500, 2000].map((rate) => (
-                    <TouchableOpacity
-                      key={rate}
-                      onPress={() => wizard.setCostPerKm(rate)}
-                      className={`flex-1 py-1.5 rounded-lg items-center border ${
-                        wizard.costPerKm === rate
-                          ? 'bg-emerald-500 border-emerald-500'
-                          : 'bg-gray-50 border-gray-200'
-                      }`}
-                    >
-                      <Text
-                        className={`text-[11px] font-semibold ${
-                          wizard.costPerKm === rate ? 'text-white' : 'text-gray-600'
-                        }`}
-                      >
-                        {rate / 1000}k
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-                <Text className="text-[10px] text-gray-400 mt-1.5">
-                  Mức giá trần phi thương mại: 800đ - 2.500đ / km / ghế
-                </Text>
-              </View>
-
-              <View className="pt-3 flex-row items-center justify-between">
-                <Text className="text-xs font-bold text-gray-900">Giá vé dự kiến mỗi ghế:</Text>
-                <Text className="text-base font-extrabold text-emerald-600">
-                  ~{wizard.estimatedFareTotal.toLocaleString('vi-VN')} đ
-                </Text>
-              </View>
-            </View>
-
-            <View className="flex-row space-x-3 mt-6">
-              <TouchableOpacity
-                onPress={() => wizard.setCurrentStep(2)}
-                className="flex-1 bg-gray-100 py-3.5 rounded-xl items-center"
-              >
-                <Text className="text-gray-700 font-semibold text-xs">Quay lại</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => wizard.setCurrentStep(4)}
-                className="flex-2 bg-emerald-500 py-3.5 rounded-xl items-center justify-center flex-row px-6 shadow-md shadow-emerald-200"
-              >
-                <Text className="text-white font-bold text-xs">Tiếp: Chọn giờ xuất phát</Text>
-                <ArrowRight size={14} color="#ffffff" className="ml-1.5" />
-              </TouchableOpacity>
-            </View>
-          </View>
         )}
 
         {/* ── STEP 4: SCHEDULE & CONFIRM ── */}

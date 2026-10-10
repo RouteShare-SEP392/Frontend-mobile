@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { useMutation, useLazyQuery } from '@apollo/client/react';
 import { useRouter } from 'expo-router';
 import { type VehicleItem } from '@/graphql/queries/driver.queries';
 import { PREVIEW_ROUTE_QUERY } from '@/graphql/queries/maps.queries';
 import { CREATE_TRIP_MUTATION } from '@/graphql/mutations/trip.mutations';
 import type { GeoAddress } from '@/types/trip';
+import { decodePolyline } from '@/utils/decode-polyline';
 
 export type PublishWizardStep = 1 | 2 | 3 | 4;
 
@@ -15,6 +16,7 @@ interface PreviewRouteData {
     durationSeconds: number;
     durationMinutes: number;
     polyline: string;
+    points?: { latitude: number; longitude: number }[];
   };
 }
 
@@ -31,8 +33,9 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
   const [isInstantBooking, setIsInstantBooking] = useState<boolean>(false);
 
   // Step 2: Route Points
-  const [origin, setOrigin] = useState<GeoAddress | null>(null);
-  const [destination, setDestination] = useState<GeoAddress | null>(null);
+  const [origin, setOriginState] = useState<GeoAddress | null>(null);
+  const [destination, setDestinationState] = useState<GeoAddress | null>(null);
+  const routeVersion = useRef(0);
 
   // Step 3: Pricing & Route Computation
   const [costPerKm, setCostPerKm] = useState<number>(1200); // 1.200đ / km mặc định
@@ -40,7 +43,27 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
     distanceKm: number;
     durationMinutes: number;
     polyline: string;
+    points: { latitude: number; longitude: number }[];
   } | null>(null);
+  const invalidateRoute = useCallback(() => {
+    routeVersion.current += 1;
+    setRouteData(null);
+    setCurrentStep((step) => (step >= 3 ? 2 : step));
+  }, []);
+  const setOrigin = useCallback(
+    (value: GeoAddress | null) => {
+      invalidateRoute();
+      setOriginState(value);
+    },
+    [invalidateRoute],
+  );
+  const setDestination = useCallback(
+    (value: GeoAddress | null) => {
+      invalidateRoute();
+      setDestinationState(value);
+    },
+    [invalidateRoute],
+  );
 
   // Step 4: Schedule & Notes
   const [departureDate, setDepartureDate] = useState<Date>(() => {
@@ -91,6 +114,7 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
     }
 
     setSubmissionError(null);
+    const version = ++routeVersion.current;
     try {
       const res = await previewRoute({
         variables: {
@@ -99,15 +123,20 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
         },
       });
 
+      if (version !== routeVersion.current) return;
       if (res.data?.computeRoute) {
         setRouteData({
           distanceKm: res.data.computeRoute.distanceKm,
           durationMinutes: res.data.computeRoute.durationMinutes,
           polyline: res.data.computeRoute.polyline,
+          points: res.data.computeRoute.points ?? decodePolyline(res.data.computeRoute.polyline),
         });
         setCurrentStep(3);
+      } else {
+        setSubmissionError('Không thể tính lộ trình. Vui lòng thử lại.');
       }
     } catch {
+      if (version !== routeVersion.current) return;
       setSubmissionError(
         'Không thể tính toán lộ trình từ bản đồ. Vui lòng kiểm tra lại kết nối mạng hoặc thử lại.',
       );
