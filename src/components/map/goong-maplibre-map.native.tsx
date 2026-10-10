@@ -1,6 +1,7 @@
 import {
   Camera,
   CameraRef,
+  MapRef,
   GeoJSONSource,
   Layer,
   Map,
@@ -15,33 +16,20 @@ import {
   StyleSheet,
   Text,
   View,
-  ViewStyle,
+  Pressable,
 } from 'react-native';
 
-import { GoongMapMarker } from '@/components/map/goong-map.types';
+import { getVisibleMapAnchor } from '@/lib/map-viewport';
+import type { GoongMapProps } from './goong-map.types';
 import { getRoutePreviewMapStyle } from '@/constants/goong-preview-style.native';
 import { getGoongMaptilesKey, getGoongStyleUrl } from '@/constants/map-tiles';
 import { getCachedGoongStyle, preloadGoongMapStyle } from '@/utils/goong-style-cache';
 import { mapPerfEnd, mapPerfMark, mapPerfStart } from '@/utils/map-perf-log';
 import { simplifyPolyline } from '@/utils/simplify-polyline';
 
-interface Props {
-  height?: number;
-  center: { latitude: number; longitude: number };
-  zoom?: number;
-  markers?: GoongMapMarker[];
-  polyline?: { latitude: number; longitude: number }[];
-  interactive?: boolean;
-  fitPadding?: { top?: number; right?: number; bottom?: number; left?: number };
-  /** Caps tile fetches during pinch-zoom on route preview screens. */
-  maxZoom?: number;
-  /** Straight-line estimate while routing API failed — drawn dashed. */
-  isEstimatedRoute?: boolean;
-  /** `preview` = lightweight raster basemap for search results (faster). */
-  mapVariant?: 'preview' | 'full';
-  onMapPress?: (latitude: number, longitude: number) => void;
-  style?: ViewStyle;
-}
+type Props = GoongMapProps;
+const EMPTY_POINTS: NonNullable<Props['polyline']> = [];
+const EMPTY_MARKERS: NonNullable<Props['markers']> = [];
 
 const ROUTE_PREVIEW_MAX_ZOOM = 15;
 const ROUTE_FULL_MAX_ZOOM = 17;
@@ -61,19 +49,28 @@ function GoongMapLibreMapInner({
   height,
   center,
   zoom = 12,
-  markers = [],
-  polyline = [],
+  markers = EMPTY_MARKERS,
+  polyline = EMPTY_POINTS,
   interactive = true,
   fitPadding,
   maxZoom,
   isEstimatedRoute = false,
   mapVariant = 'full',
   onMapPress,
+  onCameraIdle,
+  onCameraMove,
+  cameraRequest,
+  cameraMode = 'route',
   style,
 }: Props) {
   const isPreview = mapVariant === 'preview';
   const effectiveMaxZoom = maxZoom ?? (isPreview ? ROUTE_PREVIEW_MAX_ZOOM : ROUTE_FULL_MAX_ZOOM);
   const cameraRef = useRef<CameraRef>(null);
+  const mapRef = useRef<MapRef>(null);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const cameraVersion = useRef(0);
+  const cameraRequestId = useRef<number | undefined>(undefined);
+  const [retryVersion, setRetryVersion] = useState(0);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [stylePayload, setStylePayload] = useState(() => {
@@ -83,7 +80,6 @@ function GoongMapLibreMapInner({
     return getCachedGoongStyle('full') ?? getGoongStyleUrl();
   });
   const apiKey = getGoongMaptilesKey();
-  const styleUrl = getGoongStyleUrl();
   const mapHeightStyle = height != null ? { height } : { flex: 1 as const };
 
   useEffect(() => {
@@ -144,7 +140,11 @@ function GoongMapLibreMapInner({
 
     if (points.length > 1) {
       cameraRef.current?.fitBounds(computeBounds(points), {
-        padding: cameraPadding,
+        padding: {
+          ...cameraPadding,
+          top: cameraPadding.top + 12,
+          bottom: cameraPadding.bottom + 12,
+        },
         duration: 0,
       });
       return;
@@ -158,8 +158,41 @@ function GoongMapLibreMapInner({
 
   useEffect(() => {
     if (!mapReady) return;
-    fitCamera();
-  }, [mapReady, fitCamera]);
+    if (cameraMode !== 'picker') fitCamera();
+  }, [mapReady, fitCamera, cameraMode]);
+
+  useEffect(() => {
+    if (!mapReady || !cameraRequest) return;
+    if (cameraRequestId.current === cameraRequest.id) return;
+    cameraRequestId.current = cameraRequest.id;
+    cameraRef.current?.jumpTo({
+      center: [cameraRequest.center.longitude, cameraRequest.center.latitude],
+      zoom: cameraRequest.zoom,
+      padding: cameraPadding,
+    });
+  }, [mapReady, cameraRequest, cameraPadding]);
+
+  useEffect(() => {
+    if (
+      !mapReady ||
+      cameraMode !== 'picker' ||
+      !onCameraIdle ||
+      !mapRef.current ||
+      viewport.width <= 0
+    )
+      return;
+    const version = ++cameraVersion.current;
+    const map = mapRef.current;
+    const anchor = getVisibleMapAnchor(viewport.width, viewport.height, cameraPadding);
+    void Promise.all([map.unproject([anchor.x, anchor.y]), map.getZoom()])
+      .then(([point, currentZoom]) => {
+        if (version === cameraVersion.current)
+          onCameraIdle({ center: { latitude: point[1], longitude: point[0] }, zoom: currentZoom });
+      })
+      .catch(() => {
+        /* Preserve the previous pin if the native map is not ready. */
+      });
+  }, [mapReady, cameraMode, viewport.width, viewport.height, cameraPadding, onCameraIdle]);
 
   useEffect(() => {
     if (!mapReady || polyline.length < 2) return;
@@ -178,7 +211,9 @@ function GoongMapLibreMapInner({
   if (!apiKey) {
     return (
       <View style={[styles.wrapper, mapHeightStyle, styles.centered, style]}>
-        <Text style={styles.errorText}>Thiếu EXPO_PUBLIC_GOONG_MAPTILES_KEY</Text>
+        <Text style={styles.errorText}>
+          Bản đồ chưa được cấu hình. Bạn vẫn có thể nhập địa chỉ để chọn địa điểm.
+        </Text>
       </View>
     );
   }
@@ -186,6 +221,30 @@ function GoongMapLibreMapInner({
   return (
     <View style={[styles.wrapper, mapHeightStyle, style]} collapsable={false}>
       <Map
+        ref={mapRef}
+        key={retryVersion}
+        onLayout={(event) => {
+          const { width, height: nextHeight } = event.nativeEvent.layout;
+          setViewport((previous) =>
+            previous.width === width && previous.height === nextHeight
+              ? previous
+              : { width, height: nextHeight },
+          );
+        }}
+        onRegionWillChange={onCameraMove}
+        onRegionDidChange={async (event) => {
+          if (!onCameraIdle || !mapRef.current || viewport.width <= 0) return;
+          const currentZoom = event.nativeEvent.zoom;
+          const version = ++cameraVersion.current;
+          const anchor = getVisibleMapAnchor(viewport.width, viewport.height, cameraPadding);
+          try {
+            const [longitude, latitude] = await mapRef.current.unproject([anchor.x, anchor.y]);
+            if (version === cameraVersion.current)
+              onCameraIdle({ center: { latitude, longitude }, zoom: currentZoom });
+          } catch {
+            /* Keep the last valid picker position. */
+          }
+        }}
         mapStyle={stylePayload}
         style={[styles.map, mapHeightStyle]}
         androidView={Platform.OS === 'android' ? 'surface' : undefined}
@@ -200,7 +259,7 @@ function GoongMapLibreMapInner({
         }}
         onDidFailLoadingMap={() => {
           setMapError('Không tải được style bản đồ Goong');
-          console.warn('[GoongMapLibreMap] onDidFailLoadingMap', styleUrl);
+          console.warn('[GoongMapLibreMap] Không tải được bản đồ.');
         }}
         dragPan={interactive}
         touchZoom={interactive}
@@ -213,6 +272,7 @@ function GoongMapLibreMapInner({
           initialViewState={{
             center: [center.longitude, center.latitude],
             zoom: Math.min(zoom, effectiveMaxZoom),
+            padding: cameraMode === 'picker' ? cameraPadding : undefined,
           }}
         />
 
@@ -263,6 +323,16 @@ function GoongMapLibreMapInner({
       {mapError && (
         <View style={[styles.overlay, styles.centered]}>
           <Text style={styles.errorText}>{mapError}</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setMapReady(false);
+              setMapError(null);
+              setRetryVersion((n) => n + 1);
+            }}
+          >
+            <Text style={styles.errorText}>Thử lại</Text>
+          </Pressable>
         </View>
       )}
     </View>

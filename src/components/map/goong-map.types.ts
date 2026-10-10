@@ -4,3 +4,39 @@ export interface GoongMapMarker {
   color: string;
   label?: string;
 }
+
+export interface GoongCoordinate {
+  latitude: number;
+  longitude: number;
+}
+export interface GoongCameraState {
+  center: GoongCoordinate;
+  zoom: number;
+}
+export interface GoongCameraRequest extends GoongCameraState {
+  id: number;
+}
+export interface GoongRoutePreview {
+  polyline: GoongCoordinate[];
+  distanceMeters: number;
+  durationSeconds: number;
+}
+export interface GoongMapProps {
+  height?: number;
+  center: GoongCoordinate;
+  zoom?: number;
+  markers?: GoongMapMarker[];
+  polyline?: GoongCoordinate[];
+  interactive?: boolean;
+  fitPadding?: { top?: number; right?: number; bottom?: number; left?: number };
+  maxZoom?: number;
+  isEstimatedRoute?: boolean;
+  mapVariant?: 'preview' | 'full';
+  onMapPress?: (latitude: number, longitude: number) => void;
+  onCameraIdle?: (state: GoongCameraState) => void;
+  onCameraMove?: () => void;
+  cameraRequest?: GoongCameraRequest;
+  /** Picker manages the camera; preview auto-fits route bounds. */
+  cameraMode?: 'route' | 'picker';
+  style?: import('react-native').ViewStyle;
+}

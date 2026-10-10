@@ -11,14 +11,14 @@ import { ActivityIndicator, View, Text, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import * as WebBrowser from 'expo-web-browser';
-import { preloadGoongPreviewStyle } from '@/utils/goong-style-cache';
+import { preloadGoongMapStyle } from '@/utils/goong-style-cache';
 import { setupGoongMapLibre } from '@/utils/setup-goong-maplibre';
 
 // Complete any pending auth session from WebBrowser redirect
 WebBrowser.maybeCompleteAuthSession();
 setupGoongMapLibre();
 if (Platform.OS === 'android') {
-  preloadGoongPreviewStyle();
+  void preloadGoongMapStyle();
 }
 
 /**
