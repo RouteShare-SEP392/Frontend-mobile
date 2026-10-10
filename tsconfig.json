@@ -10,5 +10,6 @@
       "@app/*": ["./app/*"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", "nativewind-env.d.ts"]
+  "include": ["**/*.ts", "**/*.tsx", "nativewind-env.d.ts"],
+  "exclude": ["node_modules", ".codex/**", ".review-fixes/**"]
 }
