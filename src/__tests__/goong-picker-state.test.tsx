@@ -1,0 +1,59 @@
+import { renderHook, act } from '@testing-library/react-native';
+import { useGoongMapPicker } from '../hooks/use-goong-map-picker';
+const mockReverse = jest.fn();
+const mockPermission = jest.fn();
+const mockPosition = jest.fn();
+jest.mock('@apollo/client/react', () => ({ useLazyQuery: () => [mockReverse] }));
+jest.mock('expo-location', () => ({
+  requestForegroundPermissionsAsync: (...args: unknown[]) => mockPermission(...args),
+  getCurrentPositionAsync: (...args: unknown[]) => mockPosition(...args),
+  Accuracy: { Balanced: 3 },
+}));
+const a = { label: 'Điểm A', latitude: 10.8, longitude: 106.7 };
+const b = { label: 'Điểm B', latitude: 10.9, longitude: 106.8 };
+beforeEach(() => {
+  jest.useFakeTimers();
+  jest.clearAllMocks();
+});
+afterEach(() => jest.useRealTimers());
+it('ignores old reverse-geocode responses and only exposes the newest pin', async () => {
+  let resolveA!: (value: unknown) => void;
+  mockReverse
+    .mockReturnValueOnce(
+      new Promise((r) => {
+        resolveA = r;
+      }),
+    )
+    .mockResolvedValueOnce({ data: { reverseGeocode: b } });
+  const { result } = await renderHook(() => useGoongMapPicker());
+  await act(async () => result.current.onCameraIdle({ center: a, zoom: 14 }));
+  await act(async () => jest.advanceTimersByTime(350));
+  await act(async () => result.current.onCameraIdle({ center: b, zoom: 14 }));
+  await act(async () => jest.advanceTimersByTime(350));
+  await act(async () => resolveA({ data: { reverseGeocode: a } }));
+  expect(result.current.pin).toEqual(b);
+  expect(result.current.resolving).toBe(false);
+});
+it('asks for GPS only when requested and keeps manual picking available after denial', async () => {
+  mockPermission.mockResolvedValue({ status: 'denied' });
+  const { result } = await renderHook(() => useGoongMapPicker(a));
+  expect(mockPermission).not.toHaveBeenCalled();
+  await act(async () => result.current.locateMe());
+  expect(mockPosition).not.toHaveBeenCalled();
+  expect(result.current.pin).toEqual(a);
+  expect(result.current.locationError).toMatch(/quyền|vị trí/);
+});
+it('moves the camera and resolves the granted GPS position only after the user asks', async () => {
+  mockPermission.mockResolvedValue({ status: 'granted' });
+  mockPosition.mockResolvedValue({ coords: { latitude: b.latitude, longitude: b.longitude } });
+  mockReverse.mockResolvedValue({ data: { reverseGeocode: b } });
+  const { result } = await renderHook(() => useGoongMapPicker(a));
+  expect(mockPosition).not.toHaveBeenCalled();
+  await act(async () => result.current.locateMe());
+  expect(result.current.cameraRequest?.center).toEqual({
+    latitude: b.latitude,
+    longitude: b.longitude,
+  });
+  await act(async () => jest.advanceTimersByTime(350));
+  expect(result.current.pin).toEqual(b);
+});
