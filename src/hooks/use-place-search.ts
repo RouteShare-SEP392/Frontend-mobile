@@ -14,13 +14,23 @@ export interface PlaceSuggestion extends MapLocation {
 export const MIN_PLACE_QUERY_LENGTH = 3;
 
 export function usePlaceSearch(debounceMs = 400) {
-  const [query, setQuery] = useState('');
+  const [query, setQueryState] = useState('');
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestIdRef = useRef(0);
+  const detailIdRef = useRef(0);
+  const setQuery = useCallback((value: string) => {
+    requestIdRef.current += 1;
+    detailIdRef.current += 1;
+    setQueryState(value);
+    setSuggestions([]);
+    setResolvingId(null);
+    setErrorMessage(null);
+    setLoading(false);
+  }, []);
 
   const [searchPlaces] = useLazyQuery<any>(SEARCH_PLACES, {
     fetchPolicy: 'network-only',
@@ -59,14 +69,10 @@ export function usePlaceSearch(debounceMs = 400) {
             district: p.district,
           })) ?? [];
         setSuggestions(results);
-      } catch (err: any) {
+      } catch {
         if (requestId !== requestIdRef.current) return;
         setSuggestions([]);
-        setErrorMessage(
-          err?.networkError?.message ||
-            err?.message ||
-            'Không thể tìm địa chỉ. Kiểm tra kết nối mạng hoặc thử lại.',
-        );
+        setErrorMessage('Không thể tìm địa chỉ. Kiểm tra kết nối mạng hoặc thử lại.');
       } finally {
         if (requestId === requestIdRef.current) {
           setLoading(false);
@@ -86,6 +92,7 @@ export function usePlaceSearch(debounceMs = 400) {
 
   const resolvePlace = useCallback(
     async (place: PlaceSuggestion): Promise<MapLocation | null> => {
+      const detailId = ++detailIdRef.current;
       if (typeof place.latitude === 'number' && typeof place.longitude === 'number') {
         return {
           label: place.label,
@@ -98,6 +105,7 @@ export function usePlaceSearch(debounceMs = 400) {
       setErrorMessage(null);
       try {
         const { data } = await fetchPlaceDetail({ variables: { placeId: place.placeId } });
+        if (detailId !== detailIdRef.current) return null;
         const detail = data?.placeDetail;
         if (detail && typeof detail.latitude === 'number' && typeof detail.longitude === 'number') {
           return {
@@ -109,10 +117,11 @@ export function usePlaceSearch(debounceMs = 400) {
         setErrorMessage('Không thể lấy tọa độ của địa chỉ này.');
         return null;
       } catch {
+        if (detailId !== detailIdRef.current) return null;
         setErrorMessage('Không thể lấy tọa độ của địa chỉ này.');
         return null;
       } finally {
-        setResolvingId(null);
+        if (detailId === detailIdRef.current) setResolvingId(null);
       }
     },
     [fetchPlaceDetail],
@@ -120,11 +129,12 @@ export function usePlaceSearch(debounceMs = 400) {
 
   const clearSuggestions = useCallback(() => {
     requestIdRef.current += 1;
+    detailIdRef.current += 1;
     setSuggestions([]);
     setQuery('');
     setErrorMessage(null);
     setLoading(false);
-  }, []);
+  }, [setQuery]);
 
   return {
     query,

@@ -97,7 +97,7 @@ export const LocationSuggestionList = React.memo(function LocationSuggestionList
       ListFooterComponent={
         <Text className="px-5 py-6 text-xs text-muted text-center leading-relaxed">
           Bấm chọn một gợi ý hoặc &quot;Chọn trên bản đồ&quot;. Chỉ gõ text không lưu địa chỉ. Chọn
-          xong điểm đến sẽ quay lại form để bấm Tìm chuyến.
+          xong điểm đến sẽ quay lại biểu mẫu.
         </Text>
       }
     />
