@@ -1,11 +1,10 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  TextInput,
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,7 +17,6 @@ import {
   ShieldCheck,
   Sparkles,
   CheckCircle2,
-  Calendar,
   Clock,
   AlertCircle,
   XCircle,
@@ -30,8 +28,7 @@ import { usePublishTrip } from '@/hooks/use-publish-trip';
 import { VehicleStep } from '@/components/publish/vehicle-step';
 import { PublishLocationStep } from '@/components/publish/publish-location-step';
 import { PublishRoutePreview } from '@/components/publish/publish-route-preview';
-import { DatePickerModal } from '@/components/home/date-picker-modal';
-import { TimePickerModal } from '@/components/home/time-picker-modal';
+import { PublishScheduleStep } from '@/components/publish/publish-schedule-step';
 
 export default function PublishScreen() {
   const router = useRouter();
@@ -74,11 +71,6 @@ export default function PublishScreen() {
   const isDriverApproved = user?.isDriverApproved === true;
 
   const wizard = usePublishTrip(vehicles, loadingVehicles);
-
-  // Modals for Step 4
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [showTimePicker, setShowTimePicker] = useState(false);
-  const [calendarViewDate, setCalendarViewDate] = useState(() => new Date());
 
   if (loading && !user) {
     return (
@@ -424,133 +416,7 @@ export default function PublishScreen() {
           <VehicleStep wizard={wizard} onAddVehicle={() => router.push('/add-vehicle')} />
         )}
 
-        {/* ── STEP 4: SCHEDULE & CONFIRM ── */}
-        {wizard.currentStep === 4 && (
-          <View className="space-y-4">
-            <Text className="text-sm font-bold text-gray-800">
-              4. Chọn thời gian xuất phát & Xác nhận
-            </Text>
-
-            <View className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
-              {/* Date button */}
-              <TouchableOpacity
-                onPress={() => setShowDatePicker(true)}
-                className="flex-row items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200"
-              >
-                <View className="flex-row items-center">
-                  <Calendar size={18} color="#059669" />
-                  <Text className="text-xs font-semibold text-gray-800 ml-2.5">
-                    Ngày đi: {wizard.departureDate.toLocaleDateString('vi-VN')}
-                  </Text>
-                </View>
-                <Text className="text-xs text-emerald-600 font-bold">Thay đổi</Text>
-              </TouchableOpacity>
-
-              {/* Time button */}
-              <TouchableOpacity
-                onPress={() => setShowTimePicker(true)}
-                className="flex-row items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200"
-              >
-                <View className="flex-row items-center">
-                  <Clock size={18} color="#3b82f6" />
-                  <Text className="text-xs font-semibold text-gray-800 ml-2.5">
-                    Giờ khởi hành: {wizard.departureTimeStr}
-                  </Text>
-                </View>
-                <Text className="text-xs text-blue-600 font-bold">Thay đổi</Text>
-              </TouchableOpacity>
-
-              {/* Driver Notes */}
-              <View className="mt-2">
-                <Text className="text-xs font-bold text-gray-800 mb-1">
-                  Ghi chú cho hành khách (tùy chọn)
-                </Text>
-                <TextInput
-                  value={wizard.driverNotes}
-                  onChangeText={wizard.setDriverNotes}
-                  placeholder="Ví dụ: Đón tại sảnh chính, xe có điều hòa mát mẻ..."
-                  placeholderTextColor="#9ca3af"
-                  className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-800"
-                  multiline
-                  numberOfLines={2}
-                />
-              </View>
-            </View>
-
-            {/* Summary Box */}
-            <View className="bg-emerald-50 rounded-2xl p-4 border border-emerald-200 space-y-2">
-              <Text className="text-xs font-bold text-emerald-900">Tóm tắt chuyến đi</Text>
-              <Text className="text-[11px] text-emerald-800">
-                • Tuyến: {wizard.origin?.label.split(',')[0]} ➔{' '}
-                {wizard.destination?.label.split(',')[0]}
-              </Text>
-              <Text className="text-[11px] text-emerald-800">
-                • Phương tiện: {wizard.selectedVehicle?.make} {wizard.selectedVehicle?.model} (
-                {wizard.selectedVehicle?.plateNumber})
-              </Text>
-              <Text className="text-[11px] text-emerald-800">
-                • Số ghế mở bán: {wizard.seatsOffered} ghế trống
-              </Text>
-              <Text className="text-[11px] text-emerald-800 font-bold">
-                • Giá san sẻ: ~{wizard.estimatedFareTotal.toLocaleString('vi-VN')} đ / ghế
-              </Text>
-            </View>
-
-            <View className="flex-row space-x-3 mt-6 mb-8">
-              <TouchableOpacity
-                onPress={() => wizard.setCurrentStep(3)}
-                className="flex-1 bg-gray-100 py-3.5 rounded-xl items-center"
-              >
-                <Text className="text-gray-700 font-semibold text-xs">Quay lại</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={wizard.handleSubmitTrip}
-                disabled={wizard.isSubmitting}
-                className="flex-2 bg-emerald-500 py-3.5 rounded-xl items-center justify-center flex-row px-6 shadow-md shadow-emerald-200"
-              >
-                {wizard.isSubmitting ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
-                ) : (
-                  <Text className="text-white font-bold text-xs">Đăng chuyến đi ngay</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-
-        {/* Date Picker Modal */}
-        <DatePickerModal
-          visible={showDatePicker}
-          selectedDate={wizard.departureDate}
-          calendarViewDate={calendarViewDate}
-          onPrevMonth={() =>
-            setCalendarViewDate(
-              new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1),
-            )
-          }
-          onNextMonth={() =>
-            setCalendarViewDate(
-              new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1, 1),
-            )
-          }
-          onSelectDay={(day) => {
-            wizard.setDepartureDate(day);
-            setShowDatePicker(false);
-          }}
-          onClose={() => setShowDatePicker(false)}
-        />
-
-        {/* Time Picker Modal */}
-        <TimePickerModal
-          visible={showTimePicker}
-          value={wizard.departureTimeStr}
-          onConfirm={(time) => {
-            wizard.setDepartureTimeStr(time);
-            setShowTimePicker(false);
-          }}
-          onClose={() => setShowTimePicker(false)}
-        />
+        {wizard.currentStep === 4 && <PublishScheduleStep wizard={wizard} />}
       </ScrollView>
     </SafeAreaView>
   );
