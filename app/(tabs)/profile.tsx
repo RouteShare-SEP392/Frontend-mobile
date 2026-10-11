@@ -28,10 +28,12 @@ import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const [imageError, setImageError] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const { fullName, phone, avatarUrl, initials, roleLabel, handleSignOut } = useProfile();
   const { sendTestNotification, isSendingTest } = usePushNotifications();
   const isDriverApproved = useIsDriverApproved();
+
+  const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
 
   const handleTestNotification = async () => {
     if (isSendingTest) return;
@@ -76,10 +78,11 @@ export default function ProfileScreen() {
             onPress={() => router.push('/profile-detail')}
             className="flex-row items-center"
           >
-            {avatarUrl && !imageError ? (
+            {avatarUrl && !isImageFailed ? (
               <Image
+                key={avatarUrl}
                 source={{ uri: avatarUrl }}
-                onError={() => setImageError(true)}
+                onError={() => setFailedAvatarUrl(avatarUrl)}
                 className="w-16 h-16 rounded-full bg-gray-100"
               />
             ) : (

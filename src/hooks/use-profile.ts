@@ -36,16 +36,23 @@ export function useProfile() {
   const rating = user?.ratingAsDriver || user?.ratingAsPassenger || 5.0;
   const totalRides = (user?.totalRidesAsDriver || 0) + (user?.totalRidesAsPassenger || 0);
 
-  const refetch = async () => {
-    try {
-      const { data } = await fetchMe();
-      if (data?.me) {
-        updateUserData(data.me);
+  const refetch = useMemo(
+    () => async () => {
+      try {
+        const { data } = await fetchMe();
+        if (data?.me) {
+          updateUserData(data.me);
+        }
+      } catch (e: any) {
+        if (e?.name === 'AbortError' || e?.message?.includes('aborted')) {
+          // Yêu cầu bị hủy bình thường do chuyển màn hình/unmount hoặc DevTools reload
+          return;
+        }
+        console.warn('Lỗi khi tải lại thông tin profile:', e);
       }
-    } catch (e) {
-      console.warn('Lỗi khi tải lại thông tin profile:', e);
-    }
-  };
+    },
+    [fetchMe, updateUserData],
+  );
 
   const handleSignOut = async () => {
     await signOut();
