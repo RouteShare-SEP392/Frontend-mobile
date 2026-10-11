@@ -15,9 +15,15 @@ import {
 } from 'lucide-react-native';
 import { useProfile } from '@/hooks/use-profile';
 
+const GENDER_LABELS: Record<string, string> = {
+  MALE: 'Nam',
+  FEMALE: 'Nữ',
+  OTHER: 'Khác',
+};
+
 export default function ProfileDetailScreen() {
   const router = useRouter();
-  const [imageError, setImageError] = React.useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = React.useState<string | null>(null);
   const {
     dbUser,
     profile,
@@ -31,6 +37,8 @@ export default function ProfileDetailScreen() {
     loading,
     refetch,
   } = useProfile();
+
+  const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
 
   const formattedCreatedAt = dbUser?.createdAt
     ? new Date(dbUser.createdAt).toLocaleDateString('vi-VN', {
@@ -46,6 +54,10 @@ export default function ProfileDetailScreen() {
         month: '2-digit',
         year: 'numeric',
       })
+    : 'Chưa cập nhật';
+
+  const formattedGender = profile?.gender
+    ? GENDER_LABELS[profile.gender] || profile.gender
     : 'Chưa cập nhật';
 
   return (
@@ -67,7 +79,7 @@ export default function ProfileDetailScreen() {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            setImageError(false);
+            setFailedAvatarUrl(null);
             refetch();
           }}
           className="w-10 h-10 rounded-full bg-canvas items-center justify-center active:bg-gray-100"
@@ -88,10 +100,11 @@ export default function ProfileDetailScreen() {
             onPress={() => router.push('/edit-profile')}
             className="items-center"
           >
-            {avatarUrl && !imageError ? (
+            {avatarUrl && !isImageFailed ? (
               <Image
+                key={avatarUrl}
                 source={{ uri: avatarUrl }}
-                onError={() => setImageError(true)}
+                onError={() => setFailedAvatarUrl(avatarUrl)}
                 className="w-24 h-24 rounded-full border-4 border-brand-50 mb-3 bg-gray-100"
               />
             ) : (
@@ -158,9 +171,7 @@ export default function ProfileDetailScreen() {
         </View>
 
         {/* Section 2: Hồ sơ chi tiết từ PostgreSQL */}
-        <Text className="text-xs font-bold uppercase text-muted mb-2 ml-1">
-          Hồ sơ cá nhân (PostgreSQL)
-        </Text>
+        <Text className="text-xs font-bold uppercase text-muted mb-2 ml-1">Hồ sơ cá nhân</Text>
         <View className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm mb-4">
           <View className="flex-row items-center p-4 border-b border-gray-100">
             <View className="w-9 h-9 rounded-xl bg-canvas items-center justify-center mr-3">
@@ -178,9 +189,7 @@ export default function ProfileDetailScreen() {
             </View>
             <View className="flex-1">
               <Text className="text-xs text-muted">Giới tính</Text>
-              <Text className="text-sm font-semibold text-ink mt-0.5">
-                {profile?.gender || 'Chưa cập nhật'}
-              </Text>
+              <Text className="text-sm font-semibold text-ink mt-0.5">{formattedGender}</Text>
             </View>
           </View>
 

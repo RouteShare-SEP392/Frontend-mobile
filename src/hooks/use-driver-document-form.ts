@@ -54,7 +54,7 @@ export function useDriverDocumentForm(
     if (!num) return { isValid: false, error: null };
     if (type === 'IDENTITY_CARD') {
       if (num.length < 12) {
-        return { isValid: false, error: `Cần đủ 12 chữ số (hiện có ${num.length}/12)` };
+        return { isValid: false, error: `Cần đủ 12 số (${num.length}/12)` };
       }
       if (num.length > 12 || /^(\d)\1{11}$/.test(num)) {
         return { isValid: false, error: 'Số CCCD không hợp lệ' };
@@ -63,7 +63,7 @@ export function useDriverDocumentForm(
     }
     if (type === 'DRIVER_LICENSE') {
       if (num.length < 9) {
-        return { isValid: false, error: `Cần từ 9 đến 12 chữ số (hiện có ${num.length} số)` };
+        return { isValid: false, error: `Cần 9-12 số` };
       }
       if (num.length > 12 || /^(\d)\1{8,}$/.test(num)) {
         return { isValid: false, error: 'Số GPLX không hợp lệ' };

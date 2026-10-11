@@ -46,7 +46,8 @@ export default function EditProfileScreen() {
     goBack,
   } = useEditProfile();
 
-  const [imageError, setImageError] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
@@ -88,10 +89,11 @@ export default function EditProfileScreen() {
           {/* Avatar Section with Upload Overlay */}
           <View className="items-center mb-6">
             <View className="relative">
-              {avatarUrl && !imageError ? (
+              {avatarUrl && !isImageFailed ? (
                 <Image
+                  key={avatarUrl}
                   source={{ uri: avatarUrl }}
-                  onError={() => setImageError(true)}
+                  onError={() => setFailedAvatarUrl(avatarUrl)}
                   className="w-28 h-28 rounded-full border-4 border-white shadow-sm bg-gray-100"
                 />
               ) : (
@@ -103,7 +105,7 @@ export default function EditProfileScreen() {
               {/* Camera Action Overlay Button */}
               <TouchableOpacity
                 onPress={() => {
-                  setImageError(false);
+                  setFailedAvatarUrl(null);
                   handlePickAvatar();
                 }}
                 disabled={isUploading || isSubmitting}
@@ -123,7 +125,7 @@ export default function EditProfileScreen() {
             ) : (
               <TouchableOpacity
                 onPress={() => {
-                  setImageError(false);
+                  setFailedAvatarUrl(null);
                   handlePickAvatar();
                 }}
                 disabled={isUploading || isSubmitting}

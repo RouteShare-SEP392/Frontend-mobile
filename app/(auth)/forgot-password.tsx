@@ -11,16 +11,9 @@ import {
 } from 'react-native';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
-import {
-  Mail,
-  Lock,
-  ShieldCheck,
-  AlertCircle,
-  ArrowLeft,
-  X,
-  CheckCircle2,
-} from 'lucide-react-native';
+import { Mail, ShieldCheck, AlertCircle, ArrowLeft, X, CheckCircle2 } from 'lucide-react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
+import { PasswordInput } from '@/components/ui/password-input';
 import { useForgotPassword } from '@/hooks/use-forgot-password';
 
 export default function ForgotPasswordScreen() {
@@ -246,24 +239,18 @@ export default function ForgotPasswordScreen() {
               <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">
                 Mật khẩu mới (tối thiểu 8 ký tự)
               </Text>
-              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
-                <Lock size={18} color="#9ca3af" />
-                <Controller
-                  control={newPasswordControl}
-                  name="newPassword"
-                  render={({ field: { value, onChange } }) => (
-                    <TextInput
-                      value={value}
-                      onChangeText={onChange}
-                      placeholder="Nhập mật khẩu mới"
-                      placeholderTextColor="#9ca3af"
-                      secureTextEntry
-                      autoCapitalize="none"
-                      className="ml-2.5 flex-1 text-sm text-ink"
-                    />
-                  )}
-                />
-              </View>
+              <Controller
+                control={newPasswordControl}
+                name="newPassword"
+                render={({ field: { value, onChange } }) => (
+                  <PasswordInput
+                    value={value}
+                    onChangeText={onChange}
+                    placeholder="Nhập mật khẩu mới"
+                    hasError={!!newPasswordErrors.newPassword}
+                  />
+                )}
+              />
               {newPasswordErrors.newPassword && (
                 <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
                   {newPasswordErrors.newPassword.message}
@@ -276,24 +263,18 @@ export default function ForgotPasswordScreen() {
               <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">
                 Xác nhận lại mật khẩu mới
               </Text>
-              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
-                <Lock size={18} color="#9ca3af" />
-                <Controller
-                  control={newPasswordControl}
-                  name="confirmPassword"
-                  render={({ field: { value, onChange } }) => (
-                    <TextInput
-                      value={value}
-                      onChangeText={onChange}
-                      placeholder="Nhập lại mật khẩu mới"
-                      placeholderTextColor="#9ca3af"
-                      secureTextEntry
-                      autoCapitalize="none"
-                      className="ml-2.5 flex-1 text-sm text-ink"
-                    />
-                  )}
-                />
-              </View>
+              <Controller
+                control={newPasswordControl}
+                name="confirmPassword"
+                render={({ field: { value, onChange } }) => (
+                  <PasswordInput
+                    value={value}
+                    onChangeText={onChange}
+                    placeholder="Nhập lại mật khẩu mới"
+                    hasError={!!newPasswordErrors.confirmPassword}
+                  />
+                )}
+              />
               {newPasswordErrors.confirmPassword && (
                 <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
                   {newPasswordErrors.confirmPassword.message}
