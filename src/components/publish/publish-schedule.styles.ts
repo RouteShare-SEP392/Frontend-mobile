@@ -1,0 +1,45 @@
+import { StyleSheet } from 'react-native';
+import { colors } from '@/theme/colors';
+export const publishScheduleStyles = StyleSheet.create({
+  root: { gap: 12, paddingBottom: 24 },
+  title: { fontSize: 18, fontWeight: '700', color: colors.text },
+  label: { fontSize: 13, fontWeight: '600', color: colors.text },
+  hint: { fontSize: 12, color: colors.textSecondary },
+  card: { gap: 8, backgroundColor: colors.white, padding: 16, borderRadius: 16 },
+  control: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 8,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: 12,
+  },
+  input: {
+    minHeight: 80,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: colors.white,
+    color: colors.text,
+  },
+  error: { fontSize: 12, color: colors.danger },
+  actions: { flexDirection: 'row', gap: 8 },
+  back: {
+    minHeight: 44,
+    padding: 12,
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: 12,
+  },
+  submit: {
+    flex: 1,
+    minHeight: 44,
+    padding: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+  },
+  disabled: { opacity: 0.4 },
+  buttonText: { color: colors.white, fontWeight: '700' },
+});

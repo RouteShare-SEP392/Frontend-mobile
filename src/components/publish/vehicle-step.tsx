@@ -124,8 +124,8 @@ export function VehicleStep({ wizard: w, onAddVehicle }: Props) {
                 Duyệt tự động
               </Text>
               <Text cssInterop={false} style={styles.detail}>
-                Booking đủ điều kiện được duyệt ngay. Bạn chịu trách nhiệm có thể dừng đón/trả tại
-                vị trí khách chọn trên tuyến.
+                Yêu cầu đặt chỗ đủ điều kiện được duyệt ngay. Bạn chịu trách nhiệm có thể dừng
+                đón/trả tại vị trí khách chọn trên tuyến.
               </Text>
             </View>
             <Switch

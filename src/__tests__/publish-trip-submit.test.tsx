@@ -1,4 +1,6 @@
-import { renderHook, act } from '@testing-library/react-native';
+import React from 'react';
+import { PublishScheduleStep } from '../components/publish/publish-schedule-step';
+import { renderHook, act, render } from '@testing-library/react-native';
 import { usePublishTrip } from '../hooks/use-publish-trip';
 const mockMutation = jest.fn(),
   mockPreview = jest.fn(),
@@ -123,4 +125,21 @@ it('masks server errors and retains waypoints for retry', async () => {
   expect(result.current.submissionError).not.toContain('SQL');
   expect(result.current.waypoints).toHaveLength(1);
   expect(result.current.routeData).toBeNull();
+});
+
+it('disables the screen submit button when a selected departure is invalid', async () => {
+  const { result } = await ready();
+  const id = result.current.waypoints[0].id;
+  await act(async () => result.current.setWaypointDeparture(id, result.current.departureIso!));
+  const screen = await render(<PublishScheduleStep wizard={result.current} />);
+  expect(screen.getByLabelText('Đăng chuyến đi')).toBeDisabled();
+  expect(screen.getByRole('alert')).toBeTruthy();
+});
+
+it('disables stop time selection when effective policy cannot be loaded', async () => {
+  const hook = await ready();
+  mockConfig.error = new Error('network');
+  await hook.rerender(undefined);
+  const screen = await render(<PublishScheduleStep wizard={hook.result.current} />);
+  expect(screen.getByLabelText('Chọn giờ rời điểm dừng 1')).toBeDisabled();
 });
