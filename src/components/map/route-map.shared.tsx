@@ -12,11 +12,12 @@ import {
 import { GoongInteractiveMap } from './goong-interactive-map';
 import { useComputedRoute } from '@/hooks/use-computed-route';
 import { DEFAULT_ROUTE, type MapLocation } from '@/constants/map-locations';
-import type { GoongRoutePreview } from './goong-map.types';
+import type { GoongRoutePreview, GoongMapMarker } from './goong-map.types';
 import type { MapPadding } from '@/lib/map-viewport';
 import { colors } from '@/theme/colors';
 
 export interface RouteMapProps {
+  waypointMarkers?: GoongMapMarker[];
   height?: number;
   style?: StyleProp<ViewStyle>;
   origin?: MapLocation;
@@ -29,8 +30,10 @@ export interface RouteMapProps {
   mapVariant?: 'preview' | 'full';
   originRoleLabel?: 'Điểm đón' | 'Xuất phát';
 }
+const EMPTY_WAYPOINT_MARKERS: GoongMapMarker[] = [];
 export const RouteMap = React.memo(function RouteMap({
   height,
+  waypointMarkers = EMPTY_WAYPOINT_MARKERS,
   style,
   origin = DEFAULT_ROUTE.origin,
   destination = DEFAULT_ROUTE.destination,
@@ -61,13 +64,14 @@ export const RouteMap = React.memo(function RouteMap({
         color: colors.primary,
         ...(Platform.OS === 'android' ? { role: 'origin' as const, title: originRoleLabel } : {}),
       },
+      ...waypointMarkers,
       {
         ...destination,
         color: Platform.OS === 'android' ? colors.danger : colors.warning,
         ...(Platform.OS === 'android' ? { role: 'destination' as const, title: 'Điểm đến' } : {}),
       },
     ],
-    [origin, destination, originRoleLabel],
+    [origin, destination, originRoleLabel, waypointMarkers],
   );
   const map = (expanded: boolean) => (
     <GoongInteractiveMap
