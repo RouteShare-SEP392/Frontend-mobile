@@ -72,7 +72,7 @@ export default function HomeScreen() {
         <HomeSearchEntry onPressSearch={home.openSearch} onSelectPlace={home.openSearchToPlace} />
 
         {/* ── 3. Service grid ── */}
-        <HomeServiceGrid onNavigate={home.navigate} />
+        <HomeServiceGrid onNavigate={home.navigate} isDriverApproved={home.isDriverApproved} />
 
         {/* ── 4. Upcoming trip ── */}
         {upcomingTrip && <UpcomingTripCard trip={upcomingTrip} onPress={home.openUpcomingTrip} />}

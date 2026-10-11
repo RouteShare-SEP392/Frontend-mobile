@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
-import { useQuery, useMutation, useLazyQuery } from '@apollo/client/react';
+import { useMutation, useLazyQuery } from '@apollo/client/react';
 import { useRouter } from 'expo-router';
-import { GET_MY_VEHICLES, type VehicleItem } from '@/graphql/queries/driver.queries';
+import { type VehicleItem } from '@/graphql/queries/driver.queries';
 import { PREVIEW_ROUTE_QUERY } from '@/graphql/queries/maps.queries';
 import { CREATE_TRIP_MUTATION } from '@/graphql/mutations/trip.mutations';
 import type { GeoAddress } from '@/types/trip';
@@ -18,7 +18,7 @@ interface PreviewRouteData {
   };
 }
 
-export function usePublishTrip() {
+export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean) {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState<PublishWizardStep>(1);
 
@@ -53,19 +53,9 @@ export function usePublishTrip() {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [submissionSuccess, setSubmissionSuccess] = useState<boolean>(false);
 
-  // Query vehicles
-  const { data: vehiclesData, loading: loadingVehicles } = useQuery<{ myVehicles: VehicleItem[] }>(
-    GET_MY_VEHICLES,
-    { fetchPolicy: 'cache-and-network' },
-  );
-
   const approvedVehicles = useMemo(() => {
-    return (vehiclesData?.myVehicles ?? []).filter(
-      (v) => v.verificationStatus === 'APPROVED' && v.isActive,
-    );
-  }, [vehiclesData]);
-
-  const isLoadingVehicles = loadingVehicles && !vehiclesData;
+    return vehicles.filter((v) => v.verificationStatus === 'APPROVED' && v.isActive);
+  }, [vehicles]);
 
   const selectedVehicle = useMemo(() => {
     return approvedVehicles.find((v) => v.id === selectedVehicleId) ?? approvedVehicles[0];
@@ -196,7 +186,7 @@ export function usePublishTrip() {
     setSelectedVehicleId,
     selectedVehicle,
     approvedVehicles,
-    loadingVehicles: isLoadingVehicles,
+    loadingVehicles,
     seatsOffered: seatsOffered,
     setSeatsOffered,
     luggageAllowed: luggageAllowed,

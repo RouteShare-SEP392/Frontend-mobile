@@ -2,6 +2,8 @@ import { useCallback, useMemo } from 'react';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useAuth } from '@/context/auth.context';
+import { useQuery } from '@apollo/client/react';
+import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
 import { SavedPlace } from '@/constants/saved-places';
 import { useTripSearchStore, RecentSearch } from '@/stores/use-search-store';
 import { FixedSchedule, useFixedSchedulesStore } from '@/stores/use-fixed-schedules-store';
@@ -30,6 +32,8 @@ function getInitials(name: string): string {
 
 export function useHomeScreen() {
   const { user } = useAuth();
+  // Reuse the Me data already loaded by authentication/tab navigation.
+  const { data: meData } = useQuery<MeQueryResult>(ME_QUERY, { fetchPolicy: 'cache-only' });
   const router = useRouter();
   const setDestination = useTripSearchStore((state) => state.setDestination);
   const applyRecentSearch = useTripSearchStore((state) => state.applyRecentSearch);
@@ -103,6 +107,7 @@ export function useHomeScreen() {
     initials: getInitials(displayName),
     greeting: getGreeting(),
     isPhoneUnverified: !!user && !user.isPhoneVerified,
+    isDriverApproved: (meData?.me?.isDriverApproved ?? user?.isDriverApproved) === true,
     recentSearches: homeRecentSearches,
     frequentRoutes,
     openFrequentRoute,
