@@ -82,13 +82,24 @@
     "test": "jest",
     "test:watch": "jest --watchAll",
     "prepare": "husky",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "test:web": "jest --config jest.browser.config.cjs"
   },
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
       "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js"
-    }
+    },
+    "modulePathIgnorePatterns": [
+      "<rootDir>/.review-fixes/",
+      "<rootDir>/.codex/"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/.review-fixes/",
+      "\\.browser\\.tsx$",
+      "<rootDir>/.codex/"
+    ]
   },
   "lint-staged": {
     "*.{ts,tsx}": [

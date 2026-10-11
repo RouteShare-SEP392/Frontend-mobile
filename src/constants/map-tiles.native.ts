@@ -16,6 +16,9 @@ export function getGoongMaptilesKey(): string {
  * Set EXPO_PUBLIC_GOONG_USE_METRO_PROXY=false to try direct CDN (e.g. physical device).
  */
 export function shouldUseGoongMetroProxy(): boolean {
+  const development =
+    typeof __DEV__ === 'boolean' ? __DEV__ : process.env.NODE_ENV !== 'production';
+  if (!development) return false;
   const flag = process.env.EXPO_PUBLIC_GOONG_USE_METRO_PROXY;
   if (flag === '0' || flag === 'false') return false;
   if (flag === '1' || flag === 'true') return true;

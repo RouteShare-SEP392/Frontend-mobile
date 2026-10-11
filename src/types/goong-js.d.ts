@@ -11,6 +11,18 @@ declare module '@goongmaps/goong-js' {
       options?: Record<string, unknown>,
     ): void;
     loaded(): boolean;
+    getCanvas(): HTMLCanvasElement;
+    getZoom(): number;
+    getCenter(): { lat: number; lng: number };
+    unproject(point: [number, number]): { lat: number; lng: number };
+    getLayer(id: string): unknown;
+    removeLayer(id: string): void;
+    removeSource(id: string): void;
+    jumpTo(options: Record<string, unknown>): void;
+    easeTo(options: Record<string, unknown>): void;
+    resize(): void;
+    dragPan: { enable(): void; disable(): void };
+    scrollZoom: { enable(): void; disable(): void };
     remove(): void;
   }
 

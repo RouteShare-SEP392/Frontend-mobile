@@ -25,20 +25,6 @@ const authLink = setContext(async (_, { headers }) => {
   }
 });
 
-// Helper to mask passwords in variables while preserving OTP and other debug values
-function sanitizeVariables(vars: any): any {
-  if (!vars || typeof vars !== 'object') return vars;
-  const sanitized: Record<string, any> = Array.isArray(vars) ? [...vars] : { ...vars };
-  for (const key of Object.keys(sanitized)) {
-    if (/password/i.test(key)) {
-      sanitized[key] = '***MASKED***';
-    } else if (typeof sanitized[key] === 'object' && sanitized[key] !== null) {
-      sanitized[key] = sanitizeVariables(sanitized[key]);
-    }
-  }
-  return sanitized;
-}
-
 // Development request & response logging link
 const loggingLink = new ApolloLink((operation, forward) => {
   const isDev = typeof __DEV__ !== 'undefined' ? __DEV__ : process.env.NODE_ENV !== 'production';
@@ -51,7 +37,7 @@ const loggingLink = new ApolloLink((operation, forward) => {
 
   if (typeof console.groupCollapsed === 'function') {
     console.groupCollapsed(`%c🚀 [GQL Req] ${opName}`, 'color: #2563eb; font-weight: bold;');
-    console.log('Variables:', sanitizeVariables(operation.variables));
+    console.log('Thông tin:', { operation: opName });
     console.groupEnd();
   } else {
     console.log(`🚀 [GQL Req] ${opName}`);
@@ -66,9 +52,12 @@ const loggingLink = new ApolloLink((operation, forward) => {
             `%c✅ [GQL Res] ${opName} (+${duration}ms)`,
             'color: #16a34a; font-weight: bold;',
           );
-          console.log('Data:', response.data);
+          console.log('Kết quả:', {
+            hasData: Boolean(response.data),
+            errorCount: response.errors?.length ?? 0,
+          });
           if (response.errors) {
-            console.log('Errors:', response.errors);
+            console.log('Số lỗi:', response.errors.length);
           }
           console.groupEnd();
         } else {

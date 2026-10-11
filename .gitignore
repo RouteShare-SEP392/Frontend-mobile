@@ -43,3 +43,7 @@ coverage/
 # generated native folders
 /ios
 /android
+
+# Local Codex artifacts, verification archives and existing review worktree
+.codex/
+/.review-fixes/

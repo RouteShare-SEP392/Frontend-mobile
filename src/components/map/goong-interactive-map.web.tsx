@@ -1,147 +1,283 @@
-import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
-import goongjs, { GeoJSONSource, Map, MapMouseEvent, Marker } from '@goongmaps/goong-js';
-
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import goongjs, {
+  type Map,
+  type GeoJSONSource,
+  type Marker,
+  type MapMouseEvent,
+} from '@goongmaps/goong-js';
 import '@goongmaps/goong-js/dist/goong-js.css';
-
-import { GoongMapMarker } from '@/components/map/goong-map.types';
+import type { GoongMapProps } from './goong-map.types';
 import { getGoongMaptilesKey, getGoongStyleUrl } from '@/constants/map-tiles';
+import { getVisibleMapAnchor } from '@/lib/map-viewport';
+import { colors } from '@/theme/colors';
 
-interface Props {
-  height?: number;
-  center: { latitude: number; longitude: number };
-  zoom?: number;
-  markers?: GoongMapMarker[];
-  polyline?: { latitude: number; longitude: number }[];
-  interactive?: boolean;
-  fitPadding?: { top?: number; right?: number; bottom?: number; left?: number };
-  maxZoom?: number;
-  isEstimatedRoute?: boolean;
-  mapVariant?: 'preview' | 'full';
-  onMapPress?: (latitude: number, longitude: number) => void;
-  style?: ViewStyle;
-}
-
-export function GoongInteractiveMap({
-  height,
-  center,
-  zoom = 12,
-  markers = [],
-  polyline = [],
-  interactive = true,
-  onMapPress,
-  style,
-}: Props) {
-  const containerRef = useRef<View>(null);
+const EMPTY_POINTS: NonNullable<GoongMapProps['polyline']> = [];
+const EMPTY_MARKERS: NonNullable<GoongMapProps['markers']> = [];
+export function GoongInteractiveMap(props: GoongMapProps) {
+  const {
+    height,
+    center,
+    zoom = 12,
+    markers = EMPTY_MARKERS,
+    polyline = EMPTY_POINTS,
+    fitPadding,
+    maxZoom = 17,
+    cameraRequest,
+    cameraMode = 'route',
+    style,
+  } = props;
+  const nodeRef = useRef<View>(null);
   const mapRef = useRef<Map | null>(null);
+  const latest = useRef(props);
   const markerRefs = useRef<Marker[]>([]);
-
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [revision, retry] = useState(0);
+  const apiKey = getGoongMaptilesKey();
   useEffect(() => {
-    const apiKey = getGoongMaptilesKey();
-    const node = containerRef.current as unknown as HTMLDivElement | null;
+    latest.current = props;
+  }, [props]);
+
+  // Construct once per key/retry. Data, gestures and camera have separate effects.
+  useEffect(() => {
+    const node = nodeRef.current as unknown as HTMLDivElement | null;
     if (!apiKey || !node) return;
-
     goongjs.accessToken = apiKey;
-    const map = new goongjs.Map({
-      container: node,
-      style: getGoongStyleUrl(),
-      center: [center.longitude, center.latitude],
-      zoom,
-      interactive,
-    });
+    const initial = latest.current;
+    let map: Map;
+    try {
+      map = new goongjs.Map({
+        container: node,
+        style: getGoongStyleUrl(),
+        center: [initial.center.longitude, initial.center.latitude],
+        zoom: initial.zoom ?? 12,
+        interactive: initial.interactive !== false,
+      });
+    } catch {
+      let active = true;
+      queueMicrotask(() => {
+        if (active)
+          setError('Không khởi tạo được bản đồ. Vui lòng kiểm tra trình duyệt và thử lại.');
+      });
+      return () => {
+        active = false;
+      };
+    }
     mapRef.current = map;
-
-    const renderLayers = () => {
-      if (polyline.length > 1) {
-        if (map.getSource('route')) {
-          (map.getSource('route') as GeoJSONSource).setData({
-            type: 'Feature',
-            properties: {},
-            geometry: {
-              type: 'LineString',
-              coordinates: polyline.map((p) => [p.longitude, p.latitude]),
-            },
-          });
-        } else {
-          map.addSource('route', {
-            type: 'geojson',
-            data: {
-              type: 'Feature',
-              properties: {},
-              geometry: {
-                type: 'LineString',
-                coordinates: polyline.map((p) => [p.longitude, p.latitude]),
-              },
-            },
-          });
-          map.addLayer({
-            id: 'route-line',
-            type: 'line',
-            source: 'route',
-            paint: { 'line-color': '#059669', 'line-width': 5, 'line-opacity': 0.9 },
-            layout: { 'line-cap': 'round', 'line-join': 'round' },
-          });
-        }
-
-        const lngs = polyline.map((p) => p.longitude);
-        const lats = polyline.map((p) => p.latitude);
-        map.fitBounds(
-          [
-            [Math.min(...lngs), Math.min(...lats)],
-            [Math.max(...lngs), Math.max(...lats)],
-          ],
-          { padding: 48, duration: 400, maxZoom: 15 },
-        );
+    const onLoad = () => {
+      setReady(true);
+      setError(null);
+      if (initial.cameraMode === 'picker') {
+        const h = node.clientHeight || initial.height || 400;
+        const anchor = getVisibleMapAnchor(node.clientWidth || 400, h, initial.fitPadding ?? {});
+        map.easeTo({
+          center: [initial.center.longitude, initial.center.latitude],
+          zoom: initial.zoom ?? 12,
+          offset: [0, anchor.y - h / 2],
+          duration: 0,
+        });
       }
-
-      markerRefs.current.forEach((m) => m.remove());
-      markerRefs.current = markers.map((m) => {
-        const el = document.createElement('div');
-        el.style.width = '16px';
-        el.style.height = '16px';
-        el.style.borderRadius = '8px';
-        el.style.background = m.color;
-        el.style.border = '2px solid #fff';
-        el.style.boxShadow = '0 1px 4px rgba(0,0,0,0.3)';
-        return new Marker({ element: el, anchor: 'center' })
-          .setLngLat([m.longitude, m.latitude])
-          .addTo(map);
+    };
+    const onError = () => setError('Không tải được bản đồ. Vui lòng kiểm tra kết nối và thử lại.');
+    const onPress = (event: MapMouseEvent) =>
+      latest.current.onMapPress?.(event.lngLat.lat, event.lngLat.lng);
+    const onMove = () => latest.current.onCameraMove?.();
+    const onIdle = () => {
+      const current = latest.current;
+      const canvas = map.getCanvas?.();
+      const width = canvas?.clientWidth || node.clientWidth || 400;
+      const mapHeight = canvas?.clientHeight || node.clientHeight || current.height || 400;
+      const anchor = getVisibleMapAnchor(width, mapHeight, current.fitPadding ?? {});
+      const point = map.unproject([anchor.x, anchor.y]);
+      current.onCameraIdle?.({
+        center: { latitude: point.lat, longitude: point.lng },
+        zoom: map.getZoom(),
       });
     };
-
-    if (map.loaded()) {
-      renderLayers();
-    } else {
-      map.on('load', renderLayers);
-    }
-
-    const clickHandler = onMapPress
-      ? (e: MapMouseEvent) => onMapPress(e.lngLat.lat, e.lngLat.lng)
-      : undefined;
-    if (clickHandler) map.on('click', clickHandler);
-
+    map.on('load', onLoad);
+    map.on('error', onError);
+    map.on('click', onPress);
+    map.on('movestart', onMove);
+    map.on('moveend', onIdle);
+    if (map.loaded()) onLoad();
     return () => {
-      if (clickHandler) map.off('click', clickHandler);
-      markerRefs.current.forEach((m) => m.remove());
+      map.off('load', onLoad);
+      map.off('error', onError);
+      map.off('click', onPress);
+      map.off('movestart', onMove);
+      map.off('moveend', onIdle);
+      markerRefs.current.forEach((marker) => marker.remove());
       markerRefs.current = [];
       map.remove();
       mapRef.current = null;
     };
-  }, [center.latitude, center.longitude, zoom, interactive, markers, polyline, onMapPress]);
+  }, [apiKey, revision]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    if (polyline.length > 1) {
+      const data = {
+        type: 'Feature' as const,
+        properties: {},
+        geometry: {
+          type: 'LineString' as const,
+          coordinates: polyline.map((p) => [p.longitude, p.latitude]),
+        },
+      };
+      const existing = map.getSource('route') as GeoJSONSource | undefined;
+      if (existing) existing.setData(data);
+      else {
+        map.addSource('route', { type: 'geojson', data });
+        map.addLayer({
+          id: 'route-line',
+          type: 'line',
+          source: 'route',
+          paint: { 'line-color': colors.primary, 'line-width': 5 },
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+        });
+      }
+    } else {
+      if (map.getLayer('route-line')) map.removeLayer('route-line');
+      if (map.getSource('route')) map.removeSource('route');
+    }
+    markerRefs.current.forEach((marker) => marker.remove());
+    markerRefs.current = markers.map((marker) => {
+      const element = document.createElement('div');
+      Object.assign(element.style, {
+        width: '16px',
+        height: '16px',
+        borderRadius: '8px',
+        backgroundColor: marker.color,
+        border: '2px solid white',
+      });
+      return new goongjs.Marker({ element, anchor: 'center' })
+        .setLngLat([marker.longitude, marker.latitude])
+        .addTo(map);
+    });
+  }, [ready, polyline, markers]);
+
+  const top = fitPadding?.top ?? 48,
+    bottom = fitPadding?.bottom ?? 48;
+  const left = fitPadding?.left ?? 48,
+    right = fitPadding?.right ?? 48;
+  useEffect(() => {
+    const map = mapRef.current;
+    const node = nodeRef.current as unknown as HTMLDivElement | null;
+    if (!ready || !map || !node || cameraMode !== 'picker') return;
+    const anchor = getVisibleMapAnchor(
+      node.clientWidth || 400,
+      node.clientHeight || height || 400,
+      fitPadding ?? {},
+    );
+    const point = map.unproject([anchor.x, anchor.y]);
+    latest.current.onCameraIdle?.({
+      center: { latitude: point.lat, longitude: point.lng },
+      zoom: map.getZoom(),
+    });
+  }, [ready, cameraMode, height, top, bottom, left, right, fitPadding]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || cameraMode === 'picker') return;
+    const points = [...polyline, ...markers];
+    if (points.length > 1) {
+      const lng = points.map((p) => p.longitude),
+        lat = points.map((p) => p.latitude);
+      map.fitBounds(
+        [
+          [Math.min(...lng), Math.min(...lat)],
+          [Math.max(...lng), Math.max(...lat)],
+        ],
+        { padding: { top: top + 12, bottom: bottom + 12, left, right }, duration: 0, maxZoom },
+      );
+    } else map.jumpTo({ center: [center.longitude, center.latitude], zoom });
+  }, [
+    ready,
+    cameraMode,
+    polyline,
+    markers,
+    center.latitude,
+    center.longitude,
+    zoom,
+    top,
+    bottom,
+    left,
+    right,
+    maxZoom,
+  ]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !cameraRequest) return;
+    const node = nodeRef.current as unknown as HTMLDivElement | null;
+    const mapHeight = node?.clientHeight || height || 400;
+    const anchor = getVisibleMapAnchor(
+      node?.clientWidth || 400,
+      mapHeight,
+      latest.current.fitPadding ?? {},
+    );
+    map.easeTo({
+      center: [cameraRequest.center.longitude, cameraRequest.center.latitude],
+      zoom: cameraRequest.zoom,
+      offset: [0, anchor.y - mapHeight / 2],
+      duration: 300,
+    });
+  }, [ready, cameraRequest, height]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    for (const control of [map.dragPan, map.scrollZoom]) {
+      if (props.interactive === false) control.disable();
+      else control.enable();
+    }
+    map.resize();
+  }, [props.interactive, height, ready]);
 
   return (
     <View
-      ref={containerRef}
-      style={[styles.wrapper, height != null ? { height } : { flex: 1 }, style]}
+      cssInterop={false}
+      ref={nodeRef}
       collapsable={false}
-    />
+      style={[styles.wrapper, height != null ? { height } : styles.fill, style]}
+    >
+      {(!apiKey || error) && (
+        <View cssInterop={false} style={styles.error}>
+          <Text cssInterop={false} style={styles.message}>
+            {!apiKey
+              ? 'Bản đồ chưa được cấu hình. Bạn vẫn có thể nhập địa chỉ để chọn địa điểm.'
+              : error}
+          </Text>
+          {apiKey && (
+            <Pressable
+              cssInterop={false}
+              accessibilityRole="button"
+              onPress={() => {
+                setReady(false);
+                setError(null);
+                retry((n) => n + 1);
+              }}
+            >
+              <Text cssInterop={false} style={styles.message}>
+                Thử lại
+              </Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+    </View>
   );
 }
-
 const styles = StyleSheet.create({
-  wrapper: {
-    width: '100%',
-    overflow: 'hidden',
-    backgroundColor: '#e5e7eb',
+  wrapper: { width: '100%', overflow: 'hidden', backgroundColor: colors.surfaceMuted },
+  fill: { flex: 1 },
+  error: {
+    ...(StyleSheet.absoluteFill as object),
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceMuted,
+    padding: 24,
   },
+  message: { color: colors.textSecondary, textAlign: 'center', marginVertical: 8 },
 });
