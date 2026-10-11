@@ -1,1 +1,1 @@
-export { MapPickerModal } from './map-picker-modal.native';
+export { MapPickerModal } from './map-picker-modal.shared';

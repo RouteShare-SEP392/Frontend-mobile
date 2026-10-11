@@ -1,0 +1,107 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import * as Location from 'expo-location';
+import { useLazyQuery } from '@apollo/client/react';
+import { REVERSE_GEOCODE } from '@/graphql/queries/geocoding.queries';
+import type { MapLocation } from '@/constants/map-locations';
+import { HCMC_REGION } from '@/constants/map-locations';
+import type { GoongCameraRequest, GoongCameraState } from '@/components/map/goong-map.types';
+
+export function useGoongMapPicker(initial?: MapLocation) {
+  const [center] = useState(
+    () => initial ?? { latitude: HCMC_REGION.latitude, longitude: HCMC_REGION.longitude },
+  );
+  const [pin, setPin] = useState<MapLocation | null>(initial ?? null);
+  const [resolving, setResolving] = useState(!initial);
+  const [moving, setMoving] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [cameraRequest, setCameraRequest] = useState<GoongCameraRequest | undefined>();
+  const version = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mounted = useRef(true);
+  const [reverse] = useLazyQuery<{ reverseGeocode: { label: string; shortLabel?: string } | null }>(
+    REVERSE_GEOCODE,
+    { fetchPolicy: 'network-only' },
+  );
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      version.current += 1;
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
+  const onCameraMove = useCallback(() => {
+    version.current += 1;
+    if (timer.current) clearTimeout(timer.current);
+    setMoving(true);
+    setResolving(true);
+  }, []);
+  const onCameraIdle = useCallback(
+    ({ center: point }: GoongCameraState) => {
+      if (!Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) return;
+      const request = ++version.current;
+      if (timer.current) clearTimeout(timer.current);
+      setMoving(false);
+      setResolving(true);
+      setLocationError(null);
+      timer.current = setTimeout(async () => {
+        try {
+          const { data } = await reverse({ variables: point });
+          if (!mounted.current || request !== version.current) return;
+          const label = data?.reverseGeocode?.shortLabel || data?.reverseGeocode?.label;
+          setPin({
+            ...point,
+            label: label || `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}`,
+          });
+          if (!label)
+            setLocationError(
+              'Chưa xác định được tên địa chỉ. Bạn có thể xác nhận tọa độ này hoặc chọn điểm khác.',
+            );
+        } catch {
+          if (!mounted.current || request !== version.current) return;
+          setPin({
+            ...point,
+            label: `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}`,
+          });
+          setLocationError('Không lấy được tên địa chỉ. Bạn có thể chọn tọa độ này hoặc thử lại.');
+        } finally {
+          if (mounted.current && request === version.current) setResolving(false);
+        }
+      }, 350);
+    },
+    [reverse],
+  );
+  const locateMe = useCallback(async () => {
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (!mounted.current) return;
+      if (permission.status !== 'granted') {
+        setLocationError('Chưa cấp quyền vị trí. Bạn vẫn có thể kéo bản đồ để chọn điểm.');
+        return;
+      }
+      const location = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      if (!mounted.current) return;
+      const point = { latitude: location.coords.latitude, longitude: location.coords.longitude };
+      setCameraRequest((previous) => ({ center: point, zoom: 16, id: (previous?.id ?? 0) + 1 }));
+      onCameraIdle({ center: point, zoom: 16 });
+    } catch {
+      if (mounted.current)
+        setLocationError(
+          'Không lấy được vị trí hiện tại. Hãy bật định vị hoặc chọn điểm thủ công.',
+        );
+    }
+  }, [onCameraIdle]);
+  return {
+    center,
+    pin,
+    resolving,
+    moving,
+    locationError,
+    cameraRequest,
+    onCameraIdle,
+    onCameraMove,
+    locateMe,
+  };
+}

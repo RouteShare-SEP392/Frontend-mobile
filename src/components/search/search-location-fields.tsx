@@ -1,13 +1,12 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { ArrowUpDown } from 'lucide-react-native';
-import { MapLocation } from '@/constants/map-locations';
-import { LocationTarget } from '@/hooks/use-location-search';
+import type { MapLocation } from '@/constants/map-locations';
+import type { LocationTarget } from '@/hooks/use-location-search';
 import { colors } from '@/theme/colors';
-
 interface Props {
-  origin: MapLocation;
-  destination: MapLocation;
+  origin: MapLocation | null;
+  destination: MapLocation | null;
   editingTarget: LocationTarget | null;
   query: string;
   onChangeQuery: (text: string) => void;
@@ -15,114 +14,121 @@ interface Props {
   onPressDestination: () => void;
   onSwap: () => void;
 }
-
 interface FieldProps {
   label: string;
   value: string;
-  dotClassName: string;
-  isEditing: boolean;
+  destination?: boolean;
+  editing: boolean;
   query: string;
   onChangeQuery: (text: string) => void;
   onPress: () => void;
 }
-
-/** Shows the chosen place; while editing it becomes the search input. */
 function LocationField({
   label,
   value,
-  dotClassName,
-  isEditing,
+  destination,
+  editing,
   query,
   onChangeQuery,
   onPress,
 }: FieldProps) {
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      disabled={isEditing}
-      activeOpacity={0.7}
-      className="flex-row items-center py-3"
-      accessibilityRole="button"
-      accessibilityLabel={`${label}: ${value}`}
-    >
-      <View className={`w-3 h-3 mr-3 ${dotClassName}`} />
-      <View className="flex-1">
-        <Text
-          className={`text-xs uppercase font-bold tracking-wider ${
-            isEditing ? 'text-brand-700' : 'text-muted'
-          }`}
-        >
+    <Pressable cssInterop={false} style={styles.field} onPress={onPress} accessibilityLabel={label}>
+      <View cssInterop={false} style={[styles.dot, destination && styles.destination]} />
+      <View cssInterop={false} style={styles.flex}>
+        <Text cssInterop={false} style={[styles.label, editing && styles.activeLabel]}>
           {label}
         </Text>
-        {isEditing ? (
+        {editing ? (
           <TextInput
+            cssInterop={false}
             value={query}
             onChangeText={onChangeQuery}
             placeholder={value}
             placeholderTextColor={colors.textSubtle}
             autoFocus
             returnKeyType="search"
-            className="text-[15px] font-bold text-ink mt-0.5 py-0"
+            style={styles.input}
             accessibilityLabel={label}
           />
         ) : (
-          <Text className="text-[15px] font-bold text-ink mt-0.5" numberOfLines={1}>
+          <Text cssInterop={false} style={styles.value} numberOfLines={1}>
             {value}
           </Text>
         )}
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
-
-export const SearchLocationFields = React.memo(function SearchLocationFields({
-  origin,
-  destination,
-  editingTarget,
-  query,
-  onChangeQuery,
-  onPressOrigin,
-  onPressDestination,
-  onSwap,
-}: Props) {
+export const SearchLocationFields = React.memo(function SearchLocationFields(p: Props) {
   return (
-    <View
-      className={`rounded-2xl px-4 flex-row items-center ${
-        editingTarget ? 'bg-white border border-brand-200' : 'bg-canvas'
-      }`}
-    >
-      <View className="flex-1">
+    <View cssInterop={false} style={[styles.root, p.editingTarget && styles.editing]}>
+      <View cssInterop={false} style={styles.flex}>
         <LocationField
           label="Điểm đón"
-          value={origin.label}
-          dotClassName="rounded-full bg-brand-700"
-          isEditing={editingTarget === 'origin'}
-          query={query}
-          onChangeQuery={onChangeQuery}
-          onPress={onPressOrigin}
+          value={p.origin?.label ?? 'Chọn điểm đón'}
+          editing={p.editingTarget === 'origin'}
+          query={p.query}
+          onChangeQuery={p.onChangeQuery}
+          onPress={p.onPressOrigin}
         />
-        <View className="h-px bg-gray-200 ml-6" />
+        <View cssInterop={false} style={styles.divider} />
         <LocationField
           label="Điểm đến"
-          value={destination.label}
-          dotClassName="rounded-sm bg-accent border border-brand-900"
-          isEditing={editingTarget === 'destination'}
-          query={query}
-          onChangeQuery={onChangeQuery}
-          onPress={onPressDestination}
+          value={p.destination?.label ?? 'Chọn điểm đến'}
+          destination
+          editing={p.editingTarget === 'destination'}
+          query={p.query}
+          onChangeQuery={p.onChangeQuery}
+          onPress={p.onPressDestination}
         />
       </View>
-
-      {!editingTarget && (
-        <TouchableOpacity
-          onPress={onSwap}
-          className="w-11 h-11 rounded-full bg-white border border-gray-200 items-center justify-center ml-2 active:bg-gray-100"
+      {!p.editingTarget && (
+        <Pressable
+          cssInterop={false}
+          onPress={p.onSwap}
+          style={styles.swap}
           accessibilityRole="button"
           accessibilityLabel="Đổi điểm đón và điểm đến"
         >
           <ArrowUpDown size={16} color={colors.textBody} />
-        </TouchableOpacity>
+        </Pressable>
       )}
     </View>
   );
+});
+const styles = StyleSheet.create({
+  root: {
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.canvas,
+  },
+  editing: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.primaryBorder },
+  field: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
+  flex: { flex: 1 },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary, marginRight: 12 },
+  destination: {
+    borderRadius: 2,
+    backgroundColor: colors.accent,
+    borderWidth: 1,
+    borderColor: colors.primaryDark,
+  },
+  label: { color: colors.textSecondary, fontSize: 10, fontWeight: '700' },
+  activeLabel: { color: colors.primary },
+  input: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 2, paddingVertical: 0 },
+  value: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 2 },
+  divider: { height: 1, backgroundColor: colors.border, marginLeft: 24 },
+  swap: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
 });
