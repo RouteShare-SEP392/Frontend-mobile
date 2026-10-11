@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useApolloClient } from '@apollo/client/react';
+import * as FileSystem from 'expo-file-system/legacy';
 import { GET_PRESIGNED_UPLOAD_URL, PresignedUrlData } from '@/graphql/queries/driver.queries';
 
 export type UploadPurpose =
@@ -110,17 +111,8 @@ export function useAzureUpload() {
     try {
       const fileName = asset.fileName || `doc_${Date.now()}.jpg`;
 
-      // 1. Read local file as blob
-      let blob: Blob;
-      if (Platform.OS === 'web' && (asset as any).file instanceof Blob) {
-        blob = (asset as any).file;
-      } else {
-        const fileResponse = await fetch(asset.uri);
-        blob = await fileResponse.blob();
-      }
-
       // Determine valid mimeType (fallback to image/jpeg)
-      const rawMime = asset.mimeType || blob.type || '';
+      const rawMime = asset.mimeType || '';
       let mimeType = 'image/jpeg';
       if (rawMime.includes('png') || fileName.toLowerCase().endsWith('.png')) {
         mimeType = 'image/png';
@@ -128,7 +120,7 @@ export function useAzureUpload() {
         mimeType = 'image/webp';
       }
 
-      // 2. Get Presigned SAS URL from Backend
+      // 1. Get Presigned SAS URL from Backend
       setUploadProgress('Đang lấy liên kết tải lên an toàn...');
       const { data } = await apolloClient.query<{ getPresignedUploadUrl: PresignedUrlData }>({
         query: GET_PRESIGNED_UPLOAD_URL,
@@ -148,19 +140,48 @@ export function useAzureUpload() {
 
       const { uploadUrl, fileUrl } = data.getPresignedUploadUrl;
 
-      // 3. Direct HTTP PUT upload to Azure Blob Storage
+      // 2. Direct HTTP PUT upload to Azure Blob Storage
       setUploadProgress('Đang tải ảnh lên máy chủ Azure...');
-      const azureResponse = await fetch(uploadUrl, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': mimeType,
-          'x-ms-blob-type': 'BlockBlob',
-        },
-        body: blob,
-      });
 
-      if (!azureResponse.ok && !uploadUrl.includes('mock-storage')) {
-        throw new Error(`Lỗi tải ảnh lên máy chủ (${azureResponse.status})`);
+      if (Platform.OS === 'web') {
+        let blob: Blob;
+        if ((asset as any).file instanceof Blob) {
+          blob = (asset as any).file;
+        } else {
+          const fileResponse = await fetch(asset.uri);
+          blob = await fileResponse.blob();
+        }
+
+        const azureResponse = await fetch(uploadUrl, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': mimeType,
+            'x-ms-blob-type': 'BlockBlob',
+          },
+          body: blob,
+        });
+
+        if (!azureResponse.ok && !uploadUrl.includes('mock-storage')) {
+          throw new Error(`Lỗi tải ảnh lên máy chủ (${azureResponse.status})`);
+        }
+      } else {
+        // Native (Android Emulator / Device / iOS):
+        // Stream directly from local asset URI via native FileSystem to ensure
+        // correct binary transfer and mandatory Content-Length header for Azure BlockBlob.
+        const uploadResponse = await FileSystem.uploadAsync(uploadUrl, asset.uri, {
+          httpMethod: 'PUT',
+          uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+          headers: {
+            'Content-Type': mimeType,
+            'x-ms-blob-type': 'BlockBlob',
+          },
+        });
+
+        if (uploadResponse.status < 200 || uploadResponse.status >= 300) {
+          if (!uploadUrl.includes('mock-storage')) {
+            throw new Error(`Lỗi tải ảnh lên máy chủ (${uploadResponse.status})`);
+          }
+        }
       }
 
       setUploadProgress(null);
