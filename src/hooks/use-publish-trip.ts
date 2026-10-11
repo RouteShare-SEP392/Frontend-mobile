@@ -1,23 +1,19 @@
-import { useState, useMemo, useCallback, useRef } from 'react';
-import { useMutation, useLazyQuery } from '@apollo/client/react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useMutation, useLazyQuery, useQuery } from '@apollo/client/react';
 import { useRouter } from 'expo-router';
 import { type VehicleItem } from '@/graphql/queries/driver.queries';
-import { PREVIEW_ROUTE_QUERY } from '@/graphql/queries/maps.queries';
+import { PREVIEW_TRIP_ROUTE_QUERY } from '@/graphql/queries/routing.queries';
+import { APP_SETTINGS_QUERY, type AppSettingsResult } from '@/graphql/queries/settings.queries';
+import { usePublishWaypoints } from './use-publish-waypoints';
+import { combineVietnamDateTime, computePublishSchedule } from '@/lib/publish-trip-schedule';
+import type { PublishRouteData } from '@/types/publish-trip';
 import { CREATE_TRIP_MUTATION } from '@/graphql/mutations/trip.mutations';
 import type { GeoAddress } from '@/types/trip';
-import { decodePolyline } from '@/utils/decode-polyline';
 
 export type PublishWizardStep = 1 | 2 | 3 | 4;
 
 interface PreviewRouteData {
-  computeRoute: {
-    distanceMeters: number;
-    distanceKm: number;
-    durationSeconds: number;
-    durationMinutes: number;
-    polyline: string;
-    points?: { latitude: number; longitude: number }[];
-  };
+  previewTripRoute: PublishRouteData;
 }
 
 export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean) {
@@ -39,17 +35,20 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
 
   // Step 3: Pricing & Route Computation
   const [costPerKm, setCostPerKm] = useState<number>(1200); // 1.200đ / km mặc định
-  const [routeData, setRouteData] = useState<{
-    distanceKm: number;
-    durationMinutes: number;
-    polyline: string;
-    points: { latitude: number; longitude: number }[];
-  } | null>(null);
+  const [routeData, setRouteData] = useState<PublishRouteData | null>(null);
   const invalidateRoute = useCallback(() => {
     routeVersion.current += 1;
     setRouteData(null);
     setCurrentStep((step) => (step >= 3 ? 2 : step));
   }, []);
+  const waypointDraft = usePublishWaypoints(invalidateRoute);
+  const { waypoints } = waypointDraft;
+  useEffect(
+    () => () => {
+      routeVersion.current += 1;
+    },
+    [],
+  );
   const setOrigin = useCallback(
     (value: GeoAddress | null) => {
       invalidateRoute();
@@ -95,9 +94,30 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
     Math.max(1, (selectedVehicle?.seatCapacity ?? 4) - 1),
   );
 
+  const settingsQuery = useQuery<AppSettingsResult>(APP_SETTINGS_QUERY, {
+    fetchPolicy: 'cache-and-network',
+  });
+  const settings = settingsQuery.data?.appSettings;
+  const settingsReady = Boolean(settings && !settingsQuery.error);
+  const departureIso = combineVietnamDateTime(departureDate, departureTimeStr);
+  const maxStopWaitMinutes = settings?.maxStopWaitMinutes ?? 30;
+  const schedule = useMemo(
+    () =>
+      computePublishSchedule(
+        departureIso ?? '',
+        routeData?.legs.map((leg) => leg.durationSeconds) ?? [],
+        waypoints.map((p) => p.departureIso),
+        maxStopWaitMinutes,
+      ),
+    [departureIso, routeData, waypoints, maxStopWaitMinutes],
+  );
+  const settingsError = settingsQuery.error
+    ? 'Không thể tải cấu hình hệ thống. Vui lòng thử lại.'
+    : null;
+
   // Route preview query
   const [previewRoute, { loading: previewLoading }] = useLazyQuery<PreviewRouteData>(
-    PREVIEW_ROUTE_QUERY,
+    PREVIEW_TRIP_ROUTE_QUERY,
     {
       fetchPolicy: 'network-only',
     },
@@ -113,24 +133,30 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       return;
     }
 
+    if (!settingsReady || !departureIso) {
+      setSubmissionError('Vui lòng tải cấu hình và chọn giờ khởi hành hợp lệ.');
+      return;
+    }
     setSubmissionError(null);
     const version = ++routeVersion.current;
     try {
       const res = await previewRoute({
         variables: {
-          origin: { latitude: origin.latitude, longitude: origin.longitude },
-          destination: { latitude: destination.latitude, longitude: destination.longitude },
+          input: {
+            origin: { latitude: origin.latitude, longitude: origin.longitude },
+            destination: { latitude: destination.latitude, longitude: destination.longitude },
+            waypoints: waypoints.map((p) => ({
+              latitude: p.location.latitude,
+              longitude: p.location.longitude,
+            })),
+            departureTime: departureIso,
+          },
         },
       });
 
       if (version !== routeVersion.current) return;
-      if (res.data?.computeRoute) {
-        setRouteData({
-          distanceKm: res.data.computeRoute.distanceKm,
-          durationMinutes: res.data.computeRoute.durationMinutes,
-          polyline: res.data.computeRoute.polyline,
-          points: res.data.computeRoute.points ?? decodePolyline(res.data.computeRoute.polyline),
-        });
+      if (res.data?.previewTripRoute?.legs.length === waypoints.length + 1) {
+        setRouteData(res.data.previewTripRoute);
         setCurrentStep(3);
       } else {
         setSubmissionError('Không thể tính lộ trình. Vui lòng thử lại.');
@@ -148,8 +174,10 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
     return Math.round(km * costPerKm);
   }, [routeData, costPerKm]);
 
+  const submitInFlight = useRef(false);
   // Submit trip
   const handleSubmitTrip = async () => {
+    if (submitInFlight.current) return;
     setSubmissionError(null);
 
     const vehicleToUse = selectedVehicle ?? approvedVehicles[0];
@@ -163,23 +191,37 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       return;
     }
 
-    // Combine date + time
-    const [h, m] = departureTimeStr.split(':').map(Number);
-    const combinedDate = new Date(departureDate);
-    combinedDate.setHours(h, m, 0, 0);
-
-    const now = new Date();
-    if (combinedDate.getTime() < now.getTime() + 15 * 60000) {
-      setSubmissionError('Thời gian khởi hành phải sau thời điểm hiện tại ít nhất 15 phút.');
+    if (!settingsReady || !settings) {
+      setSubmissionError('Không thể tải cấu hình hệ thống. Vui lòng thử lại.');
+      return;
+    }
+    if (
+      !departureIso ||
+      Date.parse(departureIso) < Date.now() + settings.minDepartureLeadMinutes * 60000
+    ) {
+      setSubmissionError(
+        `Thời gian khởi hành phải sau thời điểm hiện tại ít nhất ${settings.minDepartureLeadMinutes} phút.`,
+      );
+      return;
+    }
+    if (!routeData || !schedule.isValid) {
+      setSubmissionError('Vui lòng kiểm tra lại lộ trình và giờ rời các điểm dừng.');
+      return;
+    }
+    if (costPerKm < settings.minCostPerKm || costPerKm > settings.maxCostPerKm) {
+      setSubmissionError(
+        `Đơn giá phải nằm trong khoảng ${settings.minCostPerKm} đến ${settings.maxCostPerKm} đồng/km.`,
+      );
       return;
     }
 
+    submitInFlight.current = true;
     try {
       await createTripMutation({
         variables: {
           input: {
             vehicleId: vehicleToUse.id,
-            departureTime: combinedDate.toISOString(),
+            departureTime: departureIso,
             totalSeatsOffered: seatsOffered,
             luggageAllowed: luggageAllowed,
             isInstantBooking,
@@ -196,14 +238,27 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
               latitude: destination.latitude,
               longitude: destination.longitude,
             },
+            waypoints: waypoints.map((p) => ({
+              stopName: p.location.label.split(',')[0],
+              stopAddress: p.location.label,
+              latitude: p.location.latitude,
+              longitude: p.location.longitude,
+              ...(p.departureIso !== undefined ? { plannedDepartureTime: p.departureIso } : {}),
+            })),
             costPerKm,
           },
         },
       });
 
       setSubmissionSuccess(true);
-    } catch (err: any) {
-      setSubmissionError(err?.message || 'Có lỗi xảy ra khi tạo chuyến đi. Vui lòng thử lại.');
+    } catch {
+      setSubmissionError(
+        'Không thể đăng chuyến. Vui lòng kiểm tra lại lịch trình hoặc kết nối rồi thử lại.',
+      );
+      invalidateRoute();
+      void settingsQuery.refetch().catch(() => {});
+    } finally {
+      submitInFlight.current = false;
     }
   };
 
@@ -223,6 +278,14 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
     isInstantBooking,
     setIsInstantBooking,
     // Step 2
+    ...waypointDraft,
+    settings,
+    settingsReady,
+    settingsError,
+    refreshSettings: settingsQuery.refetch,
+    maxStopWaitMinutes,
+    schedule,
+    departureIso,
     origin,
     setOrigin,
     destination,
@@ -251,6 +314,7 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       setSubmissionError(null);
       setOrigin(null);
       setDestination(null);
+      waypointDraft.resetWaypoints();
       router.push('/(tabs)/');
     },
   };

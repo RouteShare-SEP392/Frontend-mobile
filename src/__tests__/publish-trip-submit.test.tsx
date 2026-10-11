@@ -1,0 +1,126 @@
+import { renderHook, act } from '@testing-library/react-native';
+import { usePublishTrip } from '../hooks/use-publish-trip';
+const mockMutation = jest.fn(),
+  mockPreview = jest.fn(),
+  mockRefetch = jest.fn().mockResolvedValue({});
+let mockConfig = {
+  data: {
+    appSettings: {
+      minCostPerKm: 800,
+      maxCostPerKm: 2500,
+      maxStopWaitMinutes: 30,
+      minDepartureLeadMinutes: 15,
+    },
+  },
+  error: undefined as Error | undefined,
+  refetch: mockRefetch,
+};
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+jest.mock('@apollo/client/react', () => ({
+  useMutation: () => [mockMutation, { loading: false }],
+  useLazyQuery: () => [mockPreview, { loading: false }],
+  useQuery: () => mockConfig,
+}));
+const a = { label: 'A', latitude: 10, longitude: 106 },
+  b = { label: 'B', latitude: 11, longitude: 107 },
+  stop = { label: 'Nghỉ', latitude: 10.5, longitude: 106.5 };
+const route = {
+  distanceMeters: 10000,
+  distanceKm: 10,
+  durationSeconds: 2400,
+  durationMinutes: 40,
+  polyline: '',
+  points: [a, stop, b],
+  maxStopWaitMinutes: 30,
+  legs: [
+    {
+      sequenceOrder: 0,
+      distanceMeters: 5000,
+      durationSeconds: 1200,
+      polyline: '',
+      points: [a, stop],
+    },
+    {
+      sequenceOrder: 1,
+      distanceMeters: 5000,
+      durationSeconds: 1200,
+      polyline: '',
+      points: [stop, b],
+    },
+  ],
+};
+const vehicle = {
+  id: 'v',
+  isActive: true,
+  verificationStatus: 'APPROVED',
+  seatCapacity: 4,
+  vehicleType: 'CAR_4_SEATS',
+};
+beforeEach(() => {
+  mockMutation.mockReset().mockResolvedValue({ data: { createTrip: { id: 'trip' } } });
+  mockPreview.mockReset().mockResolvedValue({ data: { previewTripRoute: route } });
+  mockConfig.error = undefined;
+});
+async function ready() {
+  const hook = await renderHook(() => usePublishTrip([vehicle] as never, false));
+  await act(async () => {
+    hook.result.current.setOrigin(a);
+    hook.result.current.setDestination(b);
+    hook.result.current.addWaypoint(stop);
+  });
+  await act(async () => hook.result.current.computeAndGoToStep3());
+  return hook;
+}
+it('submits selected waypoint departures, omits derived arrival and preserves auto booking choice', async () => {
+  const { result } = await ready();
+  const id = result.current.waypoints[0].id;
+  const chosen = new Date(Date.parse(result.current.departureIso!) + 30 * 60000).toISOString();
+  await act(async () => {
+    result.current.setWaypointDeparture(id, chosen);
+    result.current.setIsInstantBooking(true);
+  });
+  await act(async () => result.current.handleSubmitTrip());
+  expect(mockMutation).toHaveBeenCalledTimes(1);
+  const input = mockMutation.mock.calls[0][0].variables.input;
+  expect(input.isInstantBooking).toBe(true);
+  expect(input.waypoints[0]).toMatchObject({ plannedDepartureTime: chosen });
+  expect(input.waypoints[0].plannedArrivalTime).toBeUndefined();
+  expect(result.current.submissionSuccess).toBe(true);
+});
+it('blocks invalid selected time and keeps it in the draft', async () => {
+  const { result } = await ready();
+  const id = result.current.waypoints[0].id;
+  const chosen = result.current.departureIso!;
+  await act(async () => result.current.setWaypointDeparture(id, chosen));
+  await act(async () => result.current.handleSubmitTrip());
+  expect(mockMutation).not.toHaveBeenCalled();
+  expect(result.current.waypoints[0].departureIso).toBe(chosen);
+});
+it('does not send a duplicate submit while the first one is pending', async () => {
+  let resolve!: (value: unknown) => void;
+  mockMutation.mockReturnValueOnce(
+    new Promise((r) => {
+      resolve = r;
+    }),
+  );
+  const { result } = await ready();
+  let first!: Promise<void>, second!: Promise<void>;
+  await act(async () => {
+    first = result.current.handleSubmitTrip();
+    second = result.current.handleSubmitTrip();
+  });
+  expect(mockMutation).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    resolve({ data: { createTrip: { id: 'trip' } } });
+    await Promise.all([first, second]);
+  });
+});
+it('masks server errors and retains waypoints for retry', async () => {
+  mockMutation.mockRejectedValue(new Error('secret raw SQL'));
+  const { result } = await ready();
+  await act(async () => result.current.handleSubmitTrip());
+  expect(result.current.submissionSuccess).toBe(false);
+  expect(result.current.submissionError).not.toContain('SQL');
+  expect(result.current.waypoints).toHaveLength(1);
+  expect(result.current.routeData).toBeNull();
+});
