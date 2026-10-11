@@ -122,7 +122,7 @@ export function PublishRoutePreview({ wizard: w }: Props) {
           {w.settings?.maxCostPerKm.toLocaleString('vi-VN')}đ / km.
         </Text>
         <Text cssInterop={false} style={styles.title}>
-          Giá vé dự kiến mỗi ghế: ~{w.estimatedFareTotal.toLocaleString('vi-VN')} đ
+          Chi phí san sẻ dự kiến: ~{w.estimatedFareTotal.toLocaleString('vi-VN')} đ
         </Text>
         <Pressable cssInterop={false} style={styles.button} onPress={() => w.setCurrentStep(4)}>
           <Text cssInterop={false} style={styles.buttonText}>
