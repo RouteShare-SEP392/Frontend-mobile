@@ -27,6 +27,8 @@ afterEach(() => {
 });
 const mockUnproject = jest.fn();
 const mockJumpTo = jest.fn();
+const mockZoomTo = jest.fn();
+const mockGetZoom = jest.fn().mockResolvedValue(14);
 const mockFitBounds = jest.fn();
 let mockProps: {
   onLayout: (e: unknown) => void;
@@ -43,13 +45,17 @@ jest.mock('@maplibre/maplibre-react-native', () => {
         mockProps = p;
         R.useImperativeHandle(ref, () => ({
           unproject: mockUnproject,
-          getZoom: () => Promise.resolve(14),
+          getZoom: mockGetZoom,
         }));
         return <View>{p.children}</View>;
       },
     ),
     Camera: R.forwardRef((_p: unknown, ref: React.Ref<unknown>) => {
-      R.useImperativeHandle(ref, () => ({ jumpTo: mockJumpTo, fitBounds: mockFitBounds }));
+      R.useImperativeHandle(ref, () => ({
+        jumpTo: mockJumpTo,
+        zoomTo: mockZoomTo,
+        fitBounds: mockFitBounds,
+      }));
       return null;
     }),
     GeoJSONSource: View,
@@ -153,4 +159,106 @@ it('does not resolve picker address on automatic follow camera updates', async (
   onIdle.mockClear();
   await act(async () => mockProps.onRegionDidChange({ nativeEvent: { zoom: 14 } }));
   expect(onIdle).not.toHaveBeenCalled();
+});
+
+it('zooms using the current viewport without changing its center and clamps at the map limit', async () => {
+  mockGetZoom.mockResolvedValue(14);
+  mockZoomTo.mockClear();
+  const view = await render(
+    <GoongMapLibreMap center={{ latitude: 10.8, longitude: 106.7 }} mapVariant="preview" />,
+  );
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  await fireEvent.press(view.getByLabelText('Phóng to bản đồ'));
+  expect(mockZoomTo).toHaveBeenLastCalledWith(15, expect.anything());
+  await fireEvent.press(view.getByLabelText('Phóng to bản đồ'));
+  expect(mockZoomTo).toHaveBeenLastCalledWith(15, expect.anything());
+  await fireEvent.press(view.getByLabelText('Thu nhỏ bản đồ'));
+  expect(mockZoomTo).toHaveBeenLastCalledWith(14, expect.anything());
+});
+it('restores the route after panning or GPS following and still displays user location', async () => {
+  const position = { latitude: 11, longitude: 107, accuracy: 5, timestamp: 100 };
+  mockGps = { ...mockGps, position, requestLocation: jest.fn().mockResolvedValue(position) };
+  const changed = jest.fn();
+  const view = await render(
+    <GoongMapLibreMap
+      center={position}
+      markers={[
+        { latitude: 10.8, longitude: 106.7, color: '#1f5c45' },
+        { latitude: 10.9, longitude: 106.8, color: '#ef4444' },
+      ]}
+      onFollowingUserChange={changed}
+      fitPadding={{ top: 80, bottom: 500, left: 24, right: 24 }}
+    />,
+  );
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  await fireEvent.press(view.getByLabelText('Về vị trí hiện tại của bạn'));
+  mockFitBounds.mockClear();
+  await fireEvent.press(view.getByLabelText('Xem toàn bộ lộ trình'));
+  expect(changed).toHaveBeenLastCalledWith(false);
+  expect(mockFitBounds).toHaveBeenLastCalledWith(
+    [106.7, 10.8, 106.8, 10.9],
+    expect.objectContaining({ padding: expect.objectContaining({ top: 92, bottom: 512 }) }),
+  );
+  expect(view.getByLabelText('Vị trí hiện tại của bạn')).toBeTruthy();
+});
+it('does not offer route reset while selecting an address in the picker', async () => {
+  const view = await render(
+    <GoongMapLibreMap center={{ latitude: 10.8, longitude: 106.7 }} cameraMode="picker" />,
+  );
+  expect(view.queryByLabelText('Xem toàn bộ lộ trình')).toBeNull();
+});
+
+it('clamps zoom out at zero and ignores controls before map is ready', async () => {
+  mockGetZoom.mockResolvedValue(0);
+  mockZoomTo.mockClear();
+  const view = await render(<GoongMapLibreMap center={{ latitude: 10.8, longitude: 106.7 }} />);
+  await fireEvent.press(view.getByLabelText('Thu nhỏ bản đồ'));
+  expect(mockZoomTo).not.toHaveBeenCalled();
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  await fireEvent.press(view.getByLabelText('Thu nhỏ bản đồ'));
+  expect(mockZoomTo).toHaveBeenLastCalledWith(0, expect.anything());
+});
+it('keeps chosen zoom on the next live GPS update while following user', async () => {
+  const position = { latitude: 11, longitude: 107, accuracy: 5, timestamp: 100 };
+  mockGps = { ...mockGps, position, requestLocation: jest.fn().mockResolvedValue(position) };
+  mockGetZoom.mockResolvedValue(16);
+  mockZoomTo.mockClear();
+  const view = await render(<GoongMapLibreMap center={position} />);
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  await fireEvent.press(view.getByLabelText('Về vị trí hiện tại của bạn'));
+  await fireEvent.press(view.getByLabelText('Thu nhỏ bản đồ'));
+  expect(mockZoomTo).toHaveBeenLastCalledWith(15, expect.anything());
+  mockGps = { ...mockGps, position: { ...position, longitude: 107.1 } };
+  await view.rerender(<GoongMapLibreMap center={{ ...position }} />);
+  expect(mockJumpTo).toHaveBeenLastCalledWith(
+    expect.objectContaining({ zoom: 15, center: [107.1, 11] }),
+  );
+});
+
+it('does not apply an old queued zoom after the user restores the route', async () => {
+  let resolveZoom!: (zoom: number) => void;
+  mockGetZoom.mockImplementationOnce(
+    () =>
+      new Promise<number>((resolve) => {
+        resolveZoom = resolve;
+      }),
+  );
+  mockZoomTo.mockClear();
+  const view = await render(
+    <GoongMapLibreMap
+      center={{ latitude: 10.8, longitude: 106.7 }}
+      markers={[
+        { latitude: 10.8, longitude: 106.7, color: '#1f5c45' },
+        { latitude: 10.9, longitude: 106.8, color: '#ef4444' },
+      ]}
+    />,
+  );
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  await fireEvent.press(view.getByLabelText('Phóng to bản đồ'));
+  await fireEvent.press(view.getByLabelText('Xem toàn bộ lộ trình'));
+  await act(async () => {
+    resolveZoom(14);
+    await Promise.resolve();
+  });
+  expect(mockZoomTo).not.toHaveBeenCalled();
 });

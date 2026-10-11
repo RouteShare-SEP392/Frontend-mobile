@@ -75,10 +75,15 @@ function GoongMapLibreMapInner({
   const gps = useForegroundLocation({ enabled: focused && locationEnabled });
   const [followingUser, setFollowingUser] = useState(false);
   const followingRef = useRef(false);
+  const cameraActionVersion = useRef(0);
+  const zoomTarget = useRef<number | null>(null);
+  const zoomQueue = useRef<Promise<void> | null>(null);
+  const followZoom = useRef<number | null>(null);
   useFocusEffect(
     useCallback(
       () => () => {
         followingRef.current = false;
+        cameraActionVersion.current++;
         setFollowingUser(false);
       },
       [],
@@ -96,13 +101,22 @@ function GoongMapLibreMapInner({
     };
   }, []);
   const handleLocate = async () => {
+    const action = ++cameraActionVersion.current;
     if (!gps.canAskAgain) {
       await Linking.openSettings();
       return;
     }
     const position = await gps.requestLocation();
-    if (!mounted.current || !focusedRef.current || !position) return;
+    if (
+      !mounted.current ||
+      !focusedRef.current ||
+      !position ||
+      action !== cameraActionVersion.current
+    )
+      return;
     followingRef.current = true;
+    followZoom.current = null;
+    zoomTarget.current = null;
     setFollowingUser(true);
     onFollowingUserChange?.(true);
     onLocateUser?.(position);
@@ -177,6 +191,8 @@ function GoongMapLibreMapInner({
   );
 
   const fitCamera = useCallback(() => {
+    cameraActionVersion.current++;
+    zoomTarget.current = null;
     const points = [
       ...simplifiedRoute,
       ...markers.map((m) => ({ latitude: m.latitude, longitude: m.longitude })),
@@ -209,7 +225,7 @@ function GoongMapLibreMapInner({
     if (!focused || !mapReady || !followingUser || !gps.position) return;
     cameraRef.current?.jumpTo({
       center: [gps.position.longitude, gps.position.latitude],
-      zoom: Math.min(16, effectiveMaxZoom),
+      zoom: followZoom.current ?? Math.min(16, effectiveMaxZoom),
       padding: cameraPadding,
     });
   }, [focused, mapReady, followingUser, gps.position, effectiveMaxZoom, cameraPadding]);
@@ -255,6 +271,46 @@ function GoongMapLibreMapInner({
     });
   }, [mapReady, polyline.length, isEstimatedRoute]);
 
+  const handleZoom = (delta: number) => {
+    const map = mapRef.current;
+    const action = cameraActionVersion.current;
+    if (!mapReady || !map || !focusedRef.current) return;
+    zoomQueue.current = (zoomQueue.current ?? Promise.resolve())
+      .then(async () => {
+        if (
+          !mounted.current ||
+          !focusedRef.current ||
+          mapRef.current !== map ||
+          action !== cameraActionVersion.current
+        )
+          return;
+        const currentZoom = zoomTarget.current ?? (await map.getZoom());
+        if (
+          !Number.isFinite(currentZoom) ||
+          !mounted.current ||
+          !focusedRef.current ||
+          mapRef.current !== map ||
+          action !== cameraActionVersion.current
+        )
+          return;
+        const nextZoom = Math.max(0, Math.min(effectiveMaxZoom, currentZoom + delta));
+        zoomTarget.current = nextZoom;
+        if (followingRef.current) followZoom.current = nextZoom;
+        cameraRef.current?.zoomTo(nextZoom, { duration: 0 });
+      })
+      .catch(() => {
+        // Native map may be closing; keep its last valid viewport.
+      });
+  };
+  const handleShowRoute = () => {
+    if (!mapReady) return;
+    followingRef.current = false;
+    followZoom.current = null;
+    setFollowingUser(false);
+    onFollowingUserChange?.(false);
+    fitCamera();
+  };
+
   const handlePress = (event: NativeSyntheticEvent<{ lngLat: [number, number] }>) => {
     if (!interactive || !onMapPress) return;
     const [longitude, latitude] = event.nativeEvent.lngLat;
@@ -287,6 +343,8 @@ function GoongMapLibreMapInner({
         onRegionWillChange={(event) => {
           if (event.nativeEvent.userInteraction) {
             followingRef.current = false;
+            cameraActionVersion.current++;
+            zoomTarget.current = null;
             setFollowingUser(false);
             onFollowingUserChange?.(false);
           }
@@ -380,6 +438,53 @@ function GoongMapLibreMapInner({
           </Marker>
         )}
       </Map>
+      {Platform.OS === 'android' && interactive && locationEnabled && (
+        <View
+          cssInterop={false}
+          style={[styles.navigationControls, { top: cameraPadding.top + 8 }]}
+        >
+          <View cssInterop={false} style={styles.zoomControls}>
+            <Pressable
+              cssInterop={false}
+              accessibilityRole="button"
+              accessibilityLabel="Phóng to bản đồ"
+              disabled={!mapReady}
+              onPress={() => handleZoom(1)}
+              style={styles.zoomButton}
+            >
+              <Text cssInterop={false} style={styles.zoomText}>
+                ＋
+              </Text>
+            </Pressable>
+            <Pressable
+              cssInterop={false}
+              accessibilityRole="button"
+              accessibilityLabel="Thu nhỏ bản đồ"
+              disabled={!mapReady}
+              onPress={() => handleZoom(-1)}
+              style={styles.zoomButton}
+            >
+              <Text cssInterop={false} style={styles.zoomText}>
+                −
+              </Text>
+            </Pressable>
+            {cameraMode === 'route' && (markers.length > 0 || simplifiedRoute.length > 0) && (
+              <Pressable
+                cssInterop={false}
+                accessibilityRole="button"
+                accessibilityLabel="Xem toàn bộ lộ trình"
+                disabled={!mapReady}
+                onPress={handleShowRoute}
+                style={styles.zoomButton}
+              >
+                <Text cssInterop={false} style={styles.locationText}>
+                  ⤢ Xem lộ trình
+                </Text>
+              </Pressable>
+            )}
+          </View>
+        </View>
+      )}
       {Platform.OS === 'android' && locationEnabled && (
         <View cssInterop={false} style={[styles.locationControls, { top: cameraPadding.top + 8 }]}>
           <Pressable
@@ -458,6 +563,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 16,
   },
+  navigationControls: { position: 'absolute', left: 12 },
+  zoomControls: { flexDirection: 'row', gap: 6 },
+  zoomButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  zoomText: { fontSize: 22, color: colors.primary, fontWeight: '700' },
   locationControls: {
     position: 'absolute',
     right: 12,
