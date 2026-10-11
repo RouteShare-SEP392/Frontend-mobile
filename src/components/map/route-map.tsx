@@ -1,1 +1,1 @@
-export { RouteMap } from './route-map.native';
+export { RouteMap } from './route-map.shared';

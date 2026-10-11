@@ -907,9 +907,9 @@ Ref: system_settings.updated_by > users.id
 
 ### 5.7 Publish Trip & 100% Goong Maps Architecture
 - **100% Goong Maps Subsystem**:
-- **Hybrid Mapbox Tiles + Goong Routing Architecture**:
-  - **Hiển thị bản đồ (Map Display)**: Sử dụng Mapbox Streets v12 vector tiles (`react-map-gl/mapbox` trên Web và `react-native-maps` trên Mobile) qua component `RouteMap` tương tác đầy đủ (zoom, pan, fitBounds).
-  - **Tính toán lộ trình (Routing Engine)**: Goong Direction API (`https://rsapi.goong.io/Direction`) tính toán chính xác cự ly (km), thời gian di chuyển (phút) và Polyline lộ trình lái xe thực tế tại Việt Nam; tự động giải mã polyline sang mảng tọa độ `points: [{ latitude, longitude }]`; có cơ chế tự động chuyển hướng sang Mapbox Directions nếu Goong gián đoạn.
+- **Goong chung cho Android dev client và web (10/10/2026)**:
+  - **Hiển thị bản đồ**: `GoongInteractiveMap` dùng MapLibre + Goong trên Android và Goong JS trên web; picker và preview không âm thầm chuyển nhà cung cấp. Giữ instance khi đổi tuyến hoặc kéo panel; iOS giữ triển khai hiện có trong đợt này.
+  - **Tính lộ trình**: BE gọi Goong Direction với `GOONG_API_KEY`; lỗi trả thông báo tiếng Việt để thử lại, không thay bằng Mapbox hoặc ước lượng đường thẳng. Cache `route:goong:v2` tách dữ liệu fallback cũ. FE chỉ dùng `EXPO_PUBLIC_GOONG_MAPTILES_KEY`, không nhận key BE.
   - **Chủ quyền biển đảo**: Tích hợp các điểm đánh dấu quần đảo Hoàng Sa, Trường Sa, vùng biển Việt Nam (`vietnam-territories.ts`).
 - **PostGIS Concrete Trip Entities**:
   - `trips`: Lưu `route_geometry` (LineString SRID 4326), `route_polyline`, cự ly, thời gian, số ghế chia sẻ và trạng thái.
@@ -1069,3 +1069,17 @@ separate from the passenger /trip-detail.
 - Profile updates whitelist fullName/avatarUrl/bio/dateOfBirth/gender. fullName cannot be null or blank; dateOfBirth is a real YYYY-MM-DD date no later than today in Vietnam. Omitted values are unchanged; null clears only nullable fields. Verified phone and Google avatar synchronization use dedicated internal methods.
 - GraphQL does not default trip luggage globally: service defaults MOTORBIKE to SMALL and cars to MEDIUM; explicit MEDIUM/LARGE is rejected for MOTORBIKE.
 - Driver reset is a dev/test-only, explicit-target maintenance operation: preview by default, one transaction for apply, rollback on any error, refuse accounts with trip/violation history rather than erase accountability.
+
+## Điều hướng Đăng chuyến từ Trang chủ — 10/10/2026
+- Nút Đăng chuyến ở Trang chủ mở /(tabs)/publish khi isDriverApproved là true; khi chưa được duyệt mở /driver-profile. Tái sử dụng trạng thái Me trong Apollo cache/phiên đăng nhập; BE vẫn kiểm tra quyền tạo chuyến.
+
+## Shared Goong maps and location UX — 10/10/2026
+- Android dev client and web use Goong for trip search and publishing, including route preview and map picker; no silent Mapbox/Google provider fallback in these flows.
+- Publishing step 2 shares search's address editing/suggestions and confirmed map picking; publishing draft and search filters remain separate.
+- Full-screen Goong preview/picker use draggable information panels at 14%/50%/90% (default 50%); camera padding follows settled panel height without remounting the map.
+- GPS permission is requested only on the current-location button; denial permits manual picking. No background tracking.
+- Client map tiles key is EXPO_PUBLIC_GOONG_MAPTILES_KEY, server Places/Direction key is GOONG_API_KEY; never expose the server key. Missing map configuration/network failures show Vietnamese messages and retry.
+- Reuse computed publishing route; panel/price changes do not request routing. Changing an endpoint invalidates preview and stale responses. Existing fares, authorization, trip creation and DB schema remain unchanged.
+- Android Goong picker: use a hardware-accelerated native Modal without competing entry animations; mount the shared bottom sheet at its initial snap point without animation. At 90% expansion hide the floating header and reduce top camera padding to keep the remaining map strip clear. Verify repeated picker opening/cancellation and step 4/back on the emulator.
+## Feature branch rollout — 11/10/2026
+- Implement planned features on feat/* branches, split commits by verifiable changes, and document dependencies/merge order. Keep unrelated dirty-workspace edits separate; prepare Goong stages for incremental merging into main rather than automatically merging them.
