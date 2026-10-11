@@ -1,8 +1,9 @@
 import Constants from 'expo-constants';
 
-/** True when running inside the Expo Go app (quick dev — Google map fallback). */
+/** Detect Expo Go before loading SDKs requiring a custom native binary. */
 export function isExpoGo(): boolean {
-  return Constants.appOwnership === 'expo';
+  const environment = Constants.executionEnvironment;
+  return environment ? environment === 'storeClient' : Constants.appOwnership === 'expo';
 }
 
 /** Map attribution line for native route preview. */
