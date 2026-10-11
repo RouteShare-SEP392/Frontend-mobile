@@ -4,6 +4,7 @@ import {
   Text,
   Pressable,
   Modal,
+  Platform,
   StyleSheet,
   type StyleProp,
   type ViewStyle,
@@ -26,6 +27,7 @@ export interface RouteMapProps {
   fitPadding?: MapPadding;
   allowFullscreen?: boolean;
   mapVariant?: 'preview' | 'full';
+  originRoleLabel?: 'Điểm đón' | 'Xuất phát';
 }
 export const RouteMap = React.memo(function RouteMap({
   height,
@@ -38,6 +40,7 @@ export const RouteMap = React.memo(function RouteMap({
   fitPadding,
   allowFullscreen = true,
   mapVariant = 'full',
+  originRoleLabel = 'Điểm đón',
 }: RouteMapProps) {
   const computed = useComputedRoute(origin, destination, !route);
   const [fullscreen, setFullscreen] = useState(false);
@@ -53,14 +56,23 @@ export const RouteMap = React.memo(function RouteMap({
   );
   const markers = useMemo(
     () => [
-      { ...origin, color: colors.primary },
-      { ...destination, color: colors.warning },
+      {
+        ...origin,
+        color: colors.primary,
+        ...(Platform.OS === 'android' ? { role: 'origin' as const, title: originRoleLabel } : {}),
+      },
+      {
+        ...destination,
+        color: Platform.OS === 'android' ? colors.danger : colors.warning,
+        ...(Platform.OS === 'android' ? { role: 'destination' as const, title: 'Điểm đến' } : {}),
+      },
     ],
-    [origin, destination],
+    [origin, destination, originRoleLabel],
   );
   const map = (expanded: boolean) => (
     <GoongInteractiveMap
       center={center}
+      locationEnabled={!fullscreen || expanded}
       markers={markers}
       polyline={polyline}
       height={expanded ? undefined : height}

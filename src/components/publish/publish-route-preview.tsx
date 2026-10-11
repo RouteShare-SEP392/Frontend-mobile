@@ -31,6 +31,7 @@ export function PublishRoutePreview({ wizard: w }: Props) {
       renderMap={(frame) => (
         <RouteMap
           height={frame.height}
+          originRoleLabel="Xuất phát"
           origin={w.origin ?? undefined}
           destination={w.destination ?? undefined}
           route={route}

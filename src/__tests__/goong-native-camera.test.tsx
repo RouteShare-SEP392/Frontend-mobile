@@ -1,11 +1,36 @@
-/* eslint-disable @typescript-eslint/no-require-imports -- Native SDK mocks load primitives inside the mock factory. */
+/* eslint-disable @typescript-eslint/no-require-imports -- Native module mocks require primitives inside the factory. */
 import React from 'react';
-import { render, act } from '@testing-library/react-native';
+import { Platform } from 'react-native';
+import { render, act, fireEvent } from '@testing-library/react-native';
 import { GoongMapLibreMap } from '../components/map/goong-maplibre-map.native';
+jest.mock('expo-router', () => ({ useIsFocused: () => true, useFocusEffect: () => {} }));
+let mockGps = {
+  position: null as null | {
+    latitude: number;
+    longitude: number;
+    accuracy: number;
+    timestamp: number;
+  },
+  status: 'idle',
+  errorMessage: null,
+  canAskAgain: true,
+  requestLocation: jest.fn(),
+};
+jest.mock('@/hooks/use-foreground-location.android', () => ({
+  useForegroundLocation: () => mockGps,
+}));
+beforeEach(() => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 const mockUnproject = jest.fn();
+const mockJumpTo = jest.fn();
 const mockFitBounds = jest.fn();
 let mockProps: {
   onLayout: (e: unknown) => void;
+  onRegionWillChange: (e: { nativeEvent: { userInteraction: boolean } }) => void;
   onRegionDidChange: (e: unknown) => Promise<void>;
   onDidFinishLoadingStyle: () => void;
 };
@@ -24,7 +49,7 @@ jest.mock('@maplibre/maplibre-react-native', () => {
       },
     ),
     Camera: R.forwardRef((_p: unknown, ref: React.Ref<unknown>) => {
-      R.useImperativeHandle(ref, () => ({ jumpTo: jest.fn(), fitBounds: mockFitBounds }));
+      R.useImperativeHandle(ref, () => ({ jumpTo: mockJumpTo, fitBounds: mockFitBounds }));
       return null;
     }),
     GeoJSONSource: View,
@@ -90,4 +115,42 @@ it('captures the camera event before await so pooled events cannot break pin upd
     await pending;
   });
   expect(onIdle).toHaveBeenCalledWith({ center: { latitude: 10.8, longitude: 106.7 }, zoom: 14 });
+});
+
+it('shows live position without moving camera until locate is pressed and stops following on user gesture', async () => {
+  const position = { latitude: 11, longitude: 107, accuracy: 5, timestamp: 100 };
+  mockGps = { ...mockGps, position, requestLocation: jest.fn().mockResolvedValue(position) };
+  mockJumpTo.mockClear();
+  const view = await render(<GoongMapLibreMap center={{ latitude: 10.8, longitude: 106.7 }} />);
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  expect(view.getByLabelText('Vị trí hiện tại của bạn')).toBeTruthy();
+  expect(mockJumpTo.mock.calls.some(([value]) => value.center[0] === 107)).toBe(false);
+  await act(async () => fireEvent.press(view.getByLabelText('Về vị trí hiện tại của bạn')));
+  expect(mockJumpTo).toHaveBeenLastCalledWith(expect.objectContaining({ center: [107, 11] }));
+  await act(async () => mockProps.onRegionWillChange({ nativeEvent: { userInteraction: false } }));
+  mockGps = { ...mockGps, position: { ...position, longitude: 107.1 } };
+  await view.rerender(<GoongMapLibreMap center={{ latitude: 10.8, longitude: 106.7 }} />);
+  expect(mockJumpTo).toHaveBeenLastCalledWith(expect.objectContaining({ center: [107.1, 11] }));
+  await act(async () => mockProps.onRegionWillChange({ nativeEvent: { userInteraction: true } }));
+  mockJumpTo.mockClear();
+  mockGps = { ...mockGps, position: { ...position, longitude: 107.2 } };
+  await view.rerender(<GoongMapLibreMap center={{ latitude: 10.8, longitude: 106.7 }} />);
+  expect(mockJumpTo.mock.calls.some(([value]) => value.center[0] === 107.2)).toBe(false);
+  expect(view.getByLabelText('Vị trí hiện tại của bạn')).toBeTruthy();
+});
+it('does not resolve picker address on automatic follow camera updates', async () => {
+  const position = { latitude: 11, longitude: 107, accuracy: 5, timestamp: 100 };
+  mockGps = { ...mockGps, position, requestLocation: jest.fn().mockResolvedValue(position) };
+  const onIdle = jest.fn();
+  const view = await render(
+    <GoongMapLibreMap center={position} cameraMode="picker" onCameraIdle={onIdle} />,
+  );
+  await act(async () =>
+    mockProps.onLayout({ nativeEvent: { layout: { width: 400, height: 1000 } } }),
+  );
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  await act(async () => fireEvent.press(view.getByLabelText('Về vị trí hiện tại của bạn')));
+  onIdle.mockClear();
+  await act(async () => mockProps.onRegionDidChange({ nativeEvent: { zoom: 14 } }));
+  expect(onIdle).not.toHaveBeenCalled();
 });
