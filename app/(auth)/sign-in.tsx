@@ -11,9 +11,10 @@ import {
 } from 'react-native';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
-import { Mail, Lock, AlertCircle, X } from 'lucide-react-native';
+import { Mail, AlertCircle, X } from 'lucide-react-native';
 import { GoogleIcon } from '@/components/icons/google-icon';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
+import { PasswordInput } from '@/components/ui/password-input';
 import { useWarmUpBrowser } from '@/hooks/use-warm-up-browser';
 import { useSignIn } from '@/hooks/use-sign-in';
 
@@ -116,24 +117,18 @@ export default function SignInScreen() {
         {/* Input: Password */}
         <View className="mb-2">
           <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">Mật khẩu</Text>
-          <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
-            <Lock size={18} color="#9ca3af" />
-            <Controller
-              control={control}
-              name="password"
-              render={({ field: { value, onChange } }) => (
-                <TextInput
-                  value={value}
-                  onChangeText={onChange}
-                  placeholder="Nhập mật khẩu"
-                  placeholderTextColor="#9ca3af"
-                  secureTextEntry
-                  autoCapitalize="none"
-                  className="ml-2.5 flex-1 text-sm text-ink"
-                />
-              )}
-            />
-          </View>
+          <Controller
+            control={control}
+            name="password"
+            render={({ field: { value, onChange } }) => (
+              <PasswordInput
+                value={value}
+                onChangeText={onChange}
+                placeholder="Nhập mật khẩu"
+                hasError={!!formErrors.password}
+              />
+            )}
+          />
           {formErrors.password && (
             <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
               {formErrors.password.message}

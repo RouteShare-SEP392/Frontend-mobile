@@ -11,8 +11,9 @@ import {
 } from 'react-native';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
-import { Mail, Lock, AlertCircle, X, User, ShieldCheck, CheckCircle2 } from 'lucide-react-native';
+import { Mail, AlertCircle, X, User, ShieldCheck, CheckCircle2 } from 'lucide-react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
+import { PasswordInput } from '@/components/ui/password-input';
 import { useSignUp } from '@/hooks/use-sign-up';
 
 export default function SignUpScreen() {
@@ -143,24 +144,18 @@ export default function SignUpScreen() {
               <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">
                 Mật khẩu (tối thiểu 8 ký tự)
               </Text>
-              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
-                <Lock size={18} color="#9ca3af" />
-                <Controller
-                  control={control}
-                  name="password"
-                  render={({ field: { value, onChange } }) => (
-                    <TextInput
-                      value={value}
-                      onChangeText={onChange}
-                      placeholder="Tạo mật khẩu an toàn"
-                      placeholderTextColor="#9ca3af"
-                      secureTextEntry
-                      autoCapitalize="none"
-                      className="ml-2.5 flex-1 text-sm text-ink"
-                    />
-                  )}
-                />
-              </View>
+              <Controller
+                control={control}
+                name="password"
+                render={({ field: { value, onChange } }) => (
+                  <PasswordInput
+                    value={value}
+                    onChangeText={onChange}
+                    placeholder="Tạo mật khẩu an toàn"
+                    hasError={!!formErrors.password}
+                  />
+                )}
+              />
               {formErrors.password && (
                 <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
                   {formErrors.password.message}
@@ -171,24 +166,18 @@ export default function SignUpScreen() {
             {/* Input: Confirm Password */}
             <View className="mb-6">
               <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">Nhập lại mật khẩu</Text>
-              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
-                <Lock size={18} color="#9ca3af" />
-                <Controller
-                  control={control}
-                  name="confirmPassword"
-                  render={({ field: { value, onChange } }) => (
-                    <TextInput
-                      value={value}
-                      onChangeText={onChange}
-                      placeholder="Xác nhận lại mật khẩu"
-                      placeholderTextColor="#9ca3af"
-                      secureTextEntry
-                      autoCapitalize="none"
-                      className="ml-2.5 flex-1 text-sm text-ink"
-                    />
-                  )}
-                />
-              </View>
+              <Controller
+                control={control}
+                name="confirmPassword"
+                render={({ field: { value, onChange } }) => (
+                  <PasswordInput
+                    value={value}
+                    onChangeText={onChange}
+                    placeholder="Xác nhận lại mật khẩu"
+                    hasError={!!formErrors.confirmPassword}
+                  />
+                )}
+              />
               {formErrors.confirmPassword && (
                 <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
                   {formErrors.confirmPassword.message}
