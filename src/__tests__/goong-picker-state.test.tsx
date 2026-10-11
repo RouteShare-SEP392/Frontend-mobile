@@ -57,3 +57,27 @@ it('moves the camera and resolves the granted GPS position only after the user a
   await act(async () => jest.advanceTimersByTime(350));
   expect(result.current.pin).toEqual(b);
 });
+
+it('resolves GPS draft only on explicit location selection, without another GPS lookup', async () => {
+  mockReverse.mockResolvedValue({ data: { reverseGeocode: b } });
+  const { result } = await renderHook(() => useGoongMapPicker(a));
+  await act(async () => result.current.locateAt(b));
+  await act(async () => jest.advanceTimersByTime(350));
+  expect(result.current.pin).toEqual(b);
+  expect(mockPermission).not.toHaveBeenCalled();
+  expect(mockPosition).not.toHaveBeenCalled();
+});
+
+it('resolves only the explicitly confirmed live coordinate and keeps the existing draft unchanged', async () => {
+  mockReverse.mockResolvedValue({
+    data: { reverseGeocode: { label: 'Vị trí mới', shortLabel: 'Vị trí mới' } },
+  });
+  const { result } = await renderHook(() => useGoongMapPicker(a));
+  let selected: unknown;
+  await act(async () => {
+    selected = await result.current.resolveForConfirmation(b);
+  });
+  expect(selected).toEqual({ latitude: b.latitude, longitude: b.longitude, label: 'Vị trí mới' });
+  expect(result.current.pin).toEqual(a);
+  expect(mockReverse).toHaveBeenCalledTimes(1);
+});

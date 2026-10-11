@@ -71,6 +71,38 @@ export function useGoongMapPicker(initial?: MapLocation) {
     },
     [reverse],
   );
+  const resolveForConfirmation = useCallback(
+    async (point: { latitude: number; longitude: number }): Promise<MapLocation | null> => {
+      const request = ++version.current;
+      if (timer.current) clearTimeout(timer.current);
+      setResolving(true);
+      try {
+        const { data } = await reverse({ variables: point });
+        if (!mounted.current || request !== version.current) return null;
+        return {
+          latitude: point.latitude,
+          longitude: point.longitude,
+          label:
+            data?.reverseGeocode?.shortLabel || data?.reverseGeocode?.label || 'Vị trí hiện tại',
+        };
+      } catch {
+        if (mounted.current && request === version.current)
+          setLocationError('Không lấy được địa chỉ vị trí hiện tại. Vui lòng thử lại.');
+        return null;
+      } finally {
+        if (mounted.current && request === version.current) setResolving(false);
+      }
+    },
+    [reverse],
+  );
+  const locateAt = useCallback(
+    (point: { latitude: number; longitude: number }) => {
+      if (!mounted.current) return;
+      setCameraRequest((previous) => ({ center: point, zoom: 16, id: (previous?.id ?? 0) + 1 }));
+      onCameraIdle({ center: point, zoom: 16 });
+    },
+    [onCameraIdle],
+  );
   const locateMe = useCallback(async () => {
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
@@ -103,5 +135,7 @@ export function useGoongMapPicker(initial?: MapLocation) {
     onCameraIdle,
     onCameraMove,
     locateMe,
+    locateAt,
+    resolveForConfirmation,
   };
 }

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Modal, Pressable, Text, View, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { Modal, Pressable, Text, View, StyleSheet, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { MapSheetLayout } from './map-sheet-layout';
 import { useGoongMapPicker } from '@/hooks/use-goong-map-picker';
 import type { MapLocation } from '@/constants/map-locations';
 import { colors } from '@/theme/colors';
+import { foregroundLocation } from '@/lib/foreground-location.android';
 import { getGoongMaptilesKey } from '@/constants/map-tiles';
 
 export interface MapPickerProps {
@@ -25,6 +26,7 @@ function PickerContent({
 }: Omit<MapPickerProps, 'visible'>) {
   const inset = useSafeAreaInsets();
   const picker = useGoongMapPicker(initialLocation);
+  const [followingUser, setFollowingUser] = useState(false);
   const disabled = picker.resolving || picker.moving || !picker.pin || !getGoongMaptilesKey();
   return (
     <MapSheetLayout
@@ -37,20 +39,44 @@ function PickerContent({
           cameraMode="picker"
           fitPadding={frame.padding}
           cameraRequest={picker.cameraRequest}
+          onFollowingUserChange={Platform.OS === 'android' ? setFollowingUser : undefined}
+          onLocateUser={Platform.OS === 'android' ? picker.locateAt : undefined}
           onCameraMove={picker.onCameraMove}
           onCameraIdle={picker.onCameraIdle}
         />
       )}
-      renderMapOverlay={(frame) => (
-        <View
-          cssInterop={false}
-          pointerEvents="none"
-          style={[styles.pin, { left: frame.anchor.x - 16, top: frame.anchor.y - 40 }]}
-        >
-          <View cssInterop={false} style={styles.pinCircle} />
-          <View cssInterop={false} style={styles.pinTip} />
-        </View>
-      )}
+      renderMapOverlay={(frame) =>
+        followingUser ? null : (
+          <View
+            cssInterop={false}
+            pointerEvents="none"
+            style={[styles.pin, { left: frame.anchor.x - 16, top: frame.anchor.y - 40 }]}
+          >
+            <View
+              cssInterop={false}
+              style={[
+                styles.pinCircle,
+                Platform.OS === 'android' &&
+                  title.includes('đến') && { backgroundColor: colors.danger },
+              ]}
+            >
+              {Platform.OS === 'android' && (
+                <Text cssInterop={false} style={styles.pinLetter}>
+                  {title.includes('đến') ? 'B' : 'A'}
+                </Text>
+              )}
+            </View>
+            <View
+              cssInterop={false}
+              style={[
+                styles.pinTip,
+                Platform.OS === 'android' &&
+                  title.includes('đến') && { borderTopColor: colors.danger },
+              ]}
+            />
+          </View>
+        )
+      }
       overlay={
         <View cssInterop={false} style={[styles.header, { top: inset.top + 8 }]}>
           <Pressable
@@ -64,14 +90,16 @@ function PickerContent({
           <Text cssInterop={false} style={styles.title}>
             {title}
           </Text>
-          <Pressable
-            cssInterop={false}
-            accessibilityLabel="Vị trí hiện tại"
-            onPress={picker.locateMe}
-            style={styles.smallButton}
-          >
-            <Text cssInterop={false}>◎ Vị trí của tôi</Text>
-          </Pressable>
+          {Platform.OS !== 'android' && (
+            <Pressable
+              cssInterop={false}
+              accessibilityLabel="Vị trí hiện tại"
+              onPress={picker.locateMe}
+              style={styles.smallButton}
+            >
+              <Text cssInterop={false}>◎ Vị trí của tôi</Text>
+            </Pressable>
+          )}
         </View>
       }
     >
@@ -80,7 +108,9 @@ function PickerContent({
         keyboardShouldPersistTaps="handled"
       >
         <Text cssInterop={false} style={styles.title}>
-          {picker.pin?.label || 'Kéo bản đồ để chọn địa điểm'}
+          {followingUser
+            ? 'Vị trí hiện tại của bạn'
+            : picker.pin?.label || 'Kéo bản đồ để chọn địa điểm'}
         </Text>
         <Text cssInterop={false} style={styles.hint}>
           {picker.moving
@@ -100,13 +130,23 @@ function PickerContent({
           accessibilityRole="button"
           style={[styles.confirm, disabled && styles.disabled]}
           onPress={() => {
-            if (picker.pin && !disabled) onConfirm(picker.pin);
+            if (disabled) return;
+            if (followingUser) {
+              const position = foregroundLocation.getSnapshot().position;
+              if (position)
+                void picker.resolveForConfirmation(position).then((selected) => {
+                  if (selected) onConfirm(selected);
+                });
+              else void foregroundLocation.request();
+            } else if (picker.pin) onConfirm(picker.pin);
           }}
         >
           <Text cssInterop={false} style={styles.confirmText}>
-            {title.includes('đến') || title.includes('trả')
-              ? 'Xác nhận điểm đến'
-              : 'Xác nhận điểm đón'}
+            {followingUser
+              ? 'Xác nhận vị trí hiện tại'
+              : title.includes('đến') || title.includes('trả')
+                ? 'Xác nhận điểm đến'
+                : 'Xác nhận điểm đón'}
           </Text>
         </Pressable>
         <Pressable cssInterop={false} onPress={onClose} style={styles.smallButton}>
@@ -149,7 +189,10 @@ const styles = StyleSheet.create({
   disabled: { backgroundColor: colors.borderStrong },
   confirmText: { color: colors.white, fontWeight: '700' },
   pin: { position: 'absolute', width: 32, height: 40, alignItems: 'center' },
+  pinLetter: { color: colors.white, fontSize: 14, fontWeight: '700' },
   pinCircle: {
+    alignItems: 'center',
+    justifyContent: 'center',
     width: 32,
     height: 32,
     borderRadius: 16,
