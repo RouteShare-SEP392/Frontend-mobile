@@ -159,6 +159,6 @@ src/    — Shared logic, NOT screens. Imported via @/ alias.
 - Implement planned features on feat/* branches, split commits by verifiable changes, and document dependencies/merge order. Keep unrelated dirty-workspace edits separate; prepare Goong stages for incremental merging into main rather than automatically merging them.
 
 ## Android map location UX — 11/10/2026
-- Android: A xanh lá là điểm đón/xuất phát, B đỏ là điểm đến, kèm nhãn tiếng Việt; vị trí user là chấm xanh dương riêng. Không đổi luồng web/iOS.
+- Android: A xanh lá là điểm đón/xuất phát, B đỏ là điểm đến; dùng ghim nhỏ chỉ có A/B, mũi ghim neo đúng tọa độ, không kèm chú thích hiển thị; vị trí user là chấm xanh dương riêng. Không đổi luồng web/iOS.
 - Mở tìm chuyến xin quyền GPS; từ chối vẫn chọn điểm thủ công. Vị trí cập nhật foreground khi màn hình bản đồ mở, dừng khi rời màn hình/app xuống nền; không theo dõi nền.
 - Bấm định vị để camera bám user; kéo bản đồ ngừng bám nhưng vị trí vẫn cập nhật. GPS không tự thay điểm đón/đến hoặc gọi lại routing/reverse geocode liên tục.

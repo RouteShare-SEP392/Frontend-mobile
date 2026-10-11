@@ -8,6 +8,7 @@ import {
   Marker,
 } from '@maplibre/maplibre-react-native';
 import type { Feature, LineString } from 'geojson';
+import { Plus, Minus, Maximize2, LocateFixed, Settings } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -419,6 +420,12 @@ function GoongMapLibreMapInner({
               key={marker.role ?? `marker-${index}`}
               id={marker.role ?? `marker-${index}`}
               lngLat={[marker.longitude, marker.latitude]}
+              anchor={
+                Platform.OS === 'android' &&
+                (marker.role === 'origin' || marker.role === 'destination')
+                  ? 'bottom'
+                  : 'center'
+              }
             >
               {Platform.OS === 'android' && marker.role ? (
                 <AndroidRouteMarker role={marker.role} title={marker.title} />
@@ -452,9 +459,7 @@ function GoongMapLibreMapInner({
               onPress={() => handleZoom(1)}
               style={styles.zoomButton}
             >
-              <Text cssInterop={false} style={styles.zoomText}>
-                ＋
-              </Text>
+              <Plus size={22} color={colors.primary} />
             </Pressable>
             <Pressable
               cssInterop={false}
@@ -464,9 +469,7 @@ function GoongMapLibreMapInner({
               onPress={() => handleZoom(-1)}
               style={styles.zoomButton}
             >
-              <Text cssInterop={false} style={styles.zoomText}>
-                −
-              </Text>
+              <Minus size={22} color={colors.primary} />
             </Pressable>
             {cameraMode === 'route' && (markers.length > 0 || simplifiedRoute.length > 0) && (
               <Pressable
@@ -477,9 +480,7 @@ function GoongMapLibreMapInner({
                 onPress={handleShowRoute}
                 style={styles.zoomButton}
               >
-                <Text cssInterop={false} style={styles.locationText}>
-                  ⤢ Xem lộ trình
-                </Text>
+                <Maximize2 size={20} color={colors.primary} />
               </Pressable>
             )}
           </View>
@@ -490,21 +491,25 @@ function GoongMapLibreMapInner({
           <Pressable
             cssInterop={false}
             accessibilityRole="button"
-            accessibilityLabel="Về vị trí hiện tại của bạn"
+            accessibilityLabel={
+              !gps.canAskAgain ? 'Mở cài đặt định vị' : 'Về vị trí hiện tại của bạn'
+            }
+            accessibilityState={{ busy: gps.status === 'locating', selected: followingUser }}
             onPress={() => {
               void handleLocate().catch(() => {});
             }}
-            style={styles.locationButton}
+            style={[styles.zoomButton, followingUser && styles.followingButton]}
           >
-            <Text cssInterop={false} style={styles.locationText}>
-              {!gps.canAskAgain
-                ? 'Mở cài đặt'
-                : gps.status === 'locating'
-                  ? 'Đang lấy vị trí…'
-                  : followingUser
-                    ? '◎ Đang theo bạn'
-                    : '◎ Vị trí của tôi'}
-            </Text>
+            {!gps.canAskAgain ? (
+              <Settings size={22} color={followingUser ? colors.white : colors.primary} />
+            ) : gps.status === 'locating' ? (
+              <ActivityIndicator
+                size="small"
+                color={followingUser ? colors.white : colors.primary}
+              />
+            ) : (
+              <LocateFixed size={22} color={followingUser ? colors.white : colors.primary} />
+            )}
           </Pressable>
           {gps.errorMessage && (
             <Text cssInterop={false} accessibilityRole="alert" style={styles.locationError}>
@@ -568,12 +573,12 @@ const styles = StyleSheet.create({
   zoomButton: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 12,
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  zoomText: { fontSize: 22, color: colors.primary, fontWeight: '700' },
+  followingButton: { backgroundColor: colors.primary },
   locationControls: {
     position: 'absolute',
     right: 12,
@@ -581,8 +586,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: 6,
   },
-  locationButton: { minHeight: 44, backgroundColor: colors.white, padding: 12, borderRadius: 16 },
-  locationText: { color: colors.primary, fontWeight: '700', fontSize: 12 },
   locationError: {
     padding: 8,
     borderRadius: 8,

@@ -60,7 +60,18 @@ jest.mock('@maplibre/maplibre-react-native', () => {
     }),
     GeoJSONSource: View,
     Layer: () => null,
-    Marker: View,
+    Marker: ({
+      children,
+      ...props
+    }: {
+      children: React.ReactNode;
+      id: string;
+      anchor?: string;
+    }) => (
+      <View testID={`marker-${props.id}`} {...props}>
+        {children}
+      </View>
+    ),
   };
 });
 it('leaves space around endpoint markers so the panel cannot clip them', async () => {
@@ -261,4 +272,21 @@ it('does not apply an old queued zoom after the user restores the route', async 
     await Promise.resolve();
   });
   expect(mockZoomTo).not.toHaveBeenCalled();
+});
+
+it('anchors endpoint pin tips to coordinates while keeping generic markers centered', async () => {
+  const view = await render(
+    <GoongMapLibreMap
+      center={{ latitude: 10.8, longitude: 106.7 }}
+      markers={[
+        { role: 'origin', latitude: 10.8, longitude: 106.7, color: '#1f5c45' },
+        { role: 'destination', latitude: 10.9, longitude: 106.8, color: '#d97706' },
+        { latitude: 10.85, longitude: 106.75, color: '#0000ff' },
+      ]}
+    />,
+  );
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  expect(view.getByTestId('marker-origin').props.anchor).toBe('bottom');
+  expect(view.getByTestId('marker-destination').props.anchor).toBe('bottom');
+  expect(view.getByTestId('marker-marker-2').props.anchor).toBe('center');
 });

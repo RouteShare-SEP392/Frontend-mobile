@@ -22,45 +22,50 @@ export function AndroidRouteMarker({ role, title }: Props) {
       cssInterop={false}
       accessible
       accessibilityLabel={`${letter}: ${label}`}
-      style={styles.badge}
+      style={styles.pin}
     >
       <View
         cssInterop={false}
-        style={[
-          styles.letter,
-          { backgroundColor: role === 'origin' ? colors.primary : colors.danger },
-        ]}
+        style={[styles.letter, role === 'origin' ? styles.originHead : styles.destinationHead]}
       >
         <Text cssInterop={false} style={styles.letterText}>
           {letter}
         </Text>
       </View>
-      <Text cssInterop={false} style={styles.label}>
-        {label}
-      </Text>
+      <View
+        cssInterop={false}
+        style={[styles.tip, role === 'origin' ? styles.originTip : styles.destinationTip]}
+      />
     </View>
   );
 }
 const styles = StyleSheet.create({
-  badge: {
-    backgroundColor: colors.white,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    padding: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
+  pin: { width: 28, height: 36, alignItems: 'center' },
   letter: {
     width: 28,
     height: 28,
     borderRadius: 14,
+    borderWidth: 2,
+    borderColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 1,
   },
-  letterText: { color: colors.white, fontWeight: '700', fontSize: 15 },
-  label: { color: colors.text, fontWeight: '700', fontSize: 12, paddingRight: 6 },
+  originHead: { backgroundColor: colors.primary },
+  destinationHead: { backgroundColor: colors.danger },
+  letterText: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  tip: {
+    width: 0,
+    height: 0,
+    marginTop: -2,
+    borderLeftWidth: 8,
+    borderRightWidth: 8,
+    borderTopWidth: 10,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+  },
+  originTip: { borderTopColor: colors.primary },
+  destinationTip: { borderTopColor: colors.danger },
   user: {
     width: 20,
     height: 20,
