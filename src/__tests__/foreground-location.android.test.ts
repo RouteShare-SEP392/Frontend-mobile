@@ -168,3 +168,15 @@ it('search entry checks current app state and requests permission without starti
   expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalledTimes(1);
   expect(Location.watchPositionAsync).not.toHaveBeenCalled();
 });
+
+it('does not carry a cancelled search permission request into a later publishing map', async () => {
+  (Location.getForegroundPermissionsAsync as jest.Mock).mockResolvedValue({
+    status: 'undetermined',
+    canAskAgain: true,
+  });
+  const store = createForegroundLocationStore();
+  await store.requestPermission(() => false);
+  release.push(store.acquire(false));
+  await settle();
+  expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+});

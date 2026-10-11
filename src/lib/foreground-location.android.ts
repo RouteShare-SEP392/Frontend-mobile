@@ -53,10 +53,16 @@ export function createForegroundLocationStore() {
     permissionPending = work;
     void work.then(
       () => {
-        if (permissionPending === work) permissionPending = null;
+        if (permissionPending === work) {
+          permissionPending = null;
+          wantsPermission = false;
+        }
       },
       () => {
-        if (permissionPending === work) permissionPending = null;
+        if (permissionPending === work) {
+          permissionPending = null;
+          wantsPermission = false;
+        }
       },
     );
     return work;
