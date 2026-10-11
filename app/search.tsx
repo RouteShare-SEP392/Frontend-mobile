@@ -12,6 +12,8 @@ import { SearchQuickPicks } from '@/components/search/search-quick-picks';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
 import { MapPickerModal } from '@/components/map/map-picker-modal';
+import { useIsFocused } from 'expo-router';
+import { useForegroundLocation } from '@/hooks/use-foreground-location.android';
 import { colors } from '@/theme/colors';
 
 /**
@@ -22,6 +24,8 @@ import { colors } from '@/theme/colors';
 export default function SearchScreen() {
   const s = useTripSearch();
   const loc = useLocationSearch();
+  const focused = useIsFocused();
+  useForegroundLocation({ enabled: focused && loc.isMapOpen, requestOnEntry: focused });
 
   const locationFields = (
     <SearchLocationFields

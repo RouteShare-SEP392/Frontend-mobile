@@ -3,6 +3,8 @@ export interface GoongMapMarker {
   longitude: number;
   color: string;
   label?: string;
+  role?: 'origin' | 'destination';
+  title?: string;
 }
 
 export interface GoongCoordinate {
@@ -32,6 +34,9 @@ export interface GoongMapProps {
   maxZoom?: number;
   isEstimatedRoute?: boolean;
   mapVariant?: 'preview' | 'full';
+  onFollowingUserChange?: (following: boolean) => void;
+  onLocateUser?: (position: GoongCoordinate) => void;
+  locationEnabled?: boolean;
   onMapPress?: (latitude: number, longitude: number) => void;
   onCameraIdle?: (state: GoongCameraState) => void;
   onCameraMove?: () => void;

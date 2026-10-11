@@ -50,7 +50,8 @@ jest.mock('expo-location', () => ({
 }));
 const a = { label: 'Điểm A', latitude: 10.8, longitude: 106.7 };
 it('keeps map edits local until the user confirms the new pin', async () => {
-  jest.useFakeTimers();
+  // Async native rendering must keep progressing while debounce uses the fake clock.
+  jest.useFakeTimers({ advanceTimers: true });
   mockReverse.mockResolvedValue({ data: { reverseGeocode: { label: 'Điểm B' } } });
   const onConfirm = jest.fn(),
     onClose = jest.fn();

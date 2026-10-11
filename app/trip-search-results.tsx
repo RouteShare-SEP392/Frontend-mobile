@@ -78,7 +78,6 @@ export default function TripSearchResultsScreen() {
         </SafeAreaView>
       }
     >
-      {' '}
       <ResultsFilterPills value={r.filter} onChange={r.setFilter} />
       <View className="flex-row justify-between items-center px-5 pb-2">
         <Text className="text-xs text-muted">

@@ -151,9 +151,14 @@ src/    — Shared logic, NOT screens. Imported via @/ alias.
 - Android dev client and web use Goong for trip search and publishing, including route preview and map picker; no silent Mapbox/Google provider fallback in these flows.
 - Publishing step 2 shares search's address editing/suggestions and confirmed map picking; publishing draft and search filters remain separate.
 - Full-screen Goong preview/picker use draggable information panels at 14%/50%/90% (default 50%); camera padding follows settled panel height without remounting the map.
-- GPS permission is requested only on the current-location button; denial permits manual picking. No background tracking.
+- Android search requests foreground GPS on entry; other flows request on the current-location button. Denial permits manual picking; no background tracking.
 - Client map tiles key is EXPO_PUBLIC_GOONG_MAPTILES_KEY, server Places/Direction key is GOONG_API_KEY; never expose the server key. Missing map configuration/network failures show Vietnamese messages and retry.
 - Reuse computed publishing route; panel/price changes do not request routing. Changing an endpoint invalidates preview and stale responses. Existing fares, authorization, trip creation and DB schema remain unchanged.
 - Android Goong picker: use a hardware-accelerated native Modal without competing entry animations; mount the shared bottom sheet at its initial snap point without animation. At 90% expansion hide the floating header and reduce top camera padding to keep the remaining map strip clear. Verify repeated picker opening/cancellation and step 4/back on the emulator.
 ## Feature branch rollout — 11/10/2026
 - Implement planned features on feat/* branches, split commits by verifiable changes, and document dependencies/merge order. Keep unrelated dirty-workspace edits separate; prepare Goong stages for incremental merging into main rather than automatically merging them.
+
+## Android map location UX — 11/10/2026
+- Android: A xanh lá là điểm đón/xuất phát, B đỏ là điểm đến; dùng ghim nhỏ chỉ có A/B, mũi ghim neo đúng tọa độ, không kèm chú thích hiển thị; vị trí user là chấm xanh dương riêng. Không đổi luồng web/iOS.
+- Mở tìm chuyến xin quyền GPS; từ chối vẫn chọn điểm thủ công. Vị trí cập nhật foreground khi màn hình bản đồ mở, dừng khi rời màn hình/app xuống nền; không theo dõi nền.
+- Bấm định vị để camera bám user; kéo bản đồ ngừng bám nhưng vị trí vẫn cập nhật. GPS không tự thay điểm đón/đến hoặc gọi lại routing/reverse geocode liên tục.
