@@ -171,3 +171,16 @@ src/    — Shared logic, NOT screens. Imported via @/ alias.
 - Hệ thống tính giờ đến dự kiến từng điểm dừng. Tài xế chọn giờ rời điểm dừng, không nhập số phút dừng; giờ rời không trước giờ đến và không sau giờ đến quá giới hạn system config, mặc định 30 phút mỗi điểm. Giá trị 30 phút này không phải buffer chống trùng lịch.
 - Đã duyệt thiết kế đợt A: tối đa 5 điểm nghỉ; maxStopWaitMinutes là số nguyên 1..1440, mặc định 30. Giữ giờ rời đã chọn khi còn hợp lệ; nếu tuyến/ETA thay đổi làm giờ rời sai thì chặn đăng và yêu cầu chọn lại, không tự đổi giờ hẹn. Admin đổi giới hạn không tự sửa chuyến đã đăng. Đợt B matching/booking dọc tuyến cần thiết kế kỹ thuật riêng; đợt A đã triển khai trên nhánh feat/trip-waypoints-schedule, chưa merge; đợt B chưa triển khai.
 - Làm rõ đã thống nhất: hệ thống kiểm tra sự phù hợp tuyến/chiều đi và tính thời gian, ghế, giá; không tự xác nhận tính hợp pháp của nơi dừng. Tài xế chịu trách nhiệm xác nhận nơi đón/trả an toàn, hợp lệ và trao đổi vị trí thay thế khi cần. Giới hạn giờ rời áp dụng mốc dừng tài xế lên lịch, không tự áp dụng mọi lần đón/trả khách. trip_route_legs lưu metadata di chuyển để tính tuyến/lịch; không thay booking_segments hoặc trạng thái giữ ghế.
+
+
+## Chọn điểm nghỉ theo tuyến — 12/10/2026
+- Xác nhận tuyến gốc A–B và giờ xuất phát trước khi thêm tối đa 5 điểm nghỉ. Tất cả điểm đo tới tuyến gốc, mặc định 1000 m, cấu hình BE 100–5000 m. Map vẽ corridor BE cấp và phản hồi màu/khoảng cách ngay; BE kiểm tra lại.
+- Tuyến thực đi qua điểm nghỉ dùng tính ETA; chọn giờ rời ở bước điểm nghỉ, giới hạn nghỉ mặc định 30 phút. Giữ giờ đã chọn và báo lỗi khi không còn hợp lệ. Sau tạo thành công không bổ sung lịch trình. Gợi ý tự động/AI và booking để sau.
+- Baseline JWT-owner, một draft active/user, TTL24h. Đổi A/B/hết hạn phải xác nhận lại; giữ draft. Không gọi routing/SQL theo pan, giá hoặc giờ. Cập nhật policy khi mở picker và mỗi30s khi foreground.
+- Đợt này chưa commit; chỉ commit sau người dùng review và cho phép rõ ràng. Không tự push/merge/migrate Azure; tắt server/Metro agent tạo khi xong, giữ tiến trình user.
+
+
+## UI đăng chuyến 5 bước — đã duyệt 12/10/2026
+- Luồng FE: 1 xe/ghế/hành lý; 2 A/B và ngày/giờ; 3 xem và xác nhận tuyến gốc trước khi thêm điểm nghỉ, chọn vị trí và giờ rời; 4 xem tuyến thực qua điểm nghỉ, lịch đầy đủ và nhập đơn giá trong range system config; 5 chế độ duyệt booking, ghi chú, tóm tắt và đăng. Điểm nghỉ tùy chọn, không tự đăng ở bước 4.
+- Thanh tiến độ 5 bước có trên mọi bước. A xanh/B đỏ thống nhất ô địa chỉ và map; điều khiển map bằng icon sát phía trên dưới header. Mỗi bước một CTA chính, quay lại bằng mũi tên. Picker phải thấy thông tin, tọa độ ghim nhỏ mờ cập nhật và xác nhận; ngoài vùng báo rõ, chặn xác nhận.
+- Chỉ commit/push sau người dùng review và yêu cầu rõ ràng.

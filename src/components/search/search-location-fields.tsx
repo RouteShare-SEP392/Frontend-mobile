@@ -34,7 +34,14 @@ function LocationField({
 }: FieldProps) {
   return (
     <Pressable cssInterop={false} style={styles.field} onPress={onPress} accessibilityLabel={label}>
-      <View cssInterop={false} style={[styles.dot, destination && styles.destination]} />
+      <View
+        cssInterop={false}
+        style={[styles.endpoint, { backgroundColor: destination ? colors.danger : colors.primary }]}
+      >
+        <Text cssInterop={false} style={styles.endpointText}>
+          {destination ? 'B' : 'A'}
+        </Text>
+      </View>
       <View cssInterop={false} style={styles.flex}>
         <Text cssInterop={false} style={[styles.label, editing && styles.activeLabel]}>
           {label}
@@ -98,6 +105,15 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
   );
 });
 const styles = StyleSheet.create({
+  endpoint: {
+    width: 24,
+    marginRight: 12,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  endpointText: { color: colors.white, fontSize: 12, fontWeight: '700' },
   root: {
     borderRadius: 16,
     paddingHorizontal: 16,

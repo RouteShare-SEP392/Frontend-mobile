@@ -1,3 +1,4 @@
+import { PublishStepHeader } from '@/components/publish/publish-step-header';
 import React, { useCallback, useRef, useEffect } from 'react';
 import {
   View,
@@ -367,7 +368,8 @@ export default function PublishScreen() {
   }
 
   if (wizard.currentStep === 2) return <PublishLocationStep wizard={wizard} />;
-  if (wizard.currentStep === 3) return <PublishRoutePreview wizard={wizard} />;
+  if (wizard.currentStep === 3 || wizard.currentStep === 4)
+    return <PublishRoutePreview wizard={wizard} />;
 
   // ── Approved Driver Flow: 4-Step Publish Wizard ──
   return (
@@ -377,32 +379,10 @@ export default function PublishScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Header */}
-        <View className="mb-4 flex-row items-center justify-between">
-          <View>
-            <Text className="text-2xl font-bold text-gray-900">Đăng chuyến đi</Text>
-            <Text className="text-xs text-gray-500 mt-0.5">
-              Bước {wizard.currentStep}/4:{' '}
-              {wizard.currentStep === 1 ? 'Chọn Xe & Ghế trống' : 'Thời gian & Xác nhận'}
-            </Text>
-          </View>
-          <View className="bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 flex-row items-center">
-            <ShieldCheck size={14} color="#059669" />
-            <Text className="text-[11px] font-bold text-emerald-700 ml-1">Tài xế đã duyệt</Text>
-          </View>
-        </View>
-
-        {/* Step Progress Bar */}
-        <View className="flex-row items-center mb-6 space-x-1.5">
-          {[1, 2, 3, 4].map((step) => (
-            <View
-              key={step}
-              className={`flex-1 h-1.5 rounded-full ${
-                step <= wizard.currentStep ? 'bg-emerald-500' : 'bg-gray-200'
-              }`}
-            />
-          ))}
-        </View>
+        <PublishStepHeader
+          step={wizard.currentStep}
+          onBack={wizard.currentStep === 5 ? () => wizard.setCurrentStep(4) : undefined}
+        />
 
         {/* Error Alert */}
         {wizard.submissionError && (
@@ -416,7 +396,7 @@ export default function PublishScreen() {
           <VehicleStep wizard={wizard} onAddVehicle={() => router.push('/add-vehicle')} />
         )}
 
-        {wizard.currentStep === 4 && <PublishScheduleStep wizard={wizard} />}
+        {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} />}
       </ScrollView>
     </SafeAreaView>
   );

@@ -17,6 +17,7 @@ import type { MapPadding } from '@/lib/map-viewport';
 import { colors } from '@/theme/colors';
 
 export interface RouteMapProps {
+  controlsTopInset?: number;
   waypointMarkers?: GoongMapMarker[];
   height?: number;
   style?: StyleProp<ViewStyle>;
@@ -33,6 +34,7 @@ export interface RouteMapProps {
 const EMPTY_WAYPOINT_MARKERS: GoongMapMarker[] = [];
 export const RouteMap = React.memo(function RouteMap({
   height,
+  controlsTopInset,
   waypointMarkers = EMPTY_WAYPOINT_MARKERS,
   style,
   origin = DEFAULT_ROUTE.origin,
@@ -76,6 +78,7 @@ export const RouteMap = React.memo(function RouteMap({
   const map = (expanded: boolean) => (
     <GoongInteractiveMap
       center={center}
+      controlsTopInset={controlsTopInset}
       locationEnabled={!fullscreen || expanded}
       markers={markers}
       polyline={polyline}

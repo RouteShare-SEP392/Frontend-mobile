@@ -1,6 +1,6 @@
 import React from 'react';
 import { PublishScheduleStep } from '../components/publish/publish-schedule-step';
-import { renderHook, act, render } from '@testing-library/react-native';
+import { renderHook, act, render, waitFor } from '@testing-library/react-native';
 import { usePublishTrip } from '../hooks/use-publish-trip';
 const mockMutation = jest.fn(),
   mockPreview = jest.fn(),
@@ -19,6 +19,7 @@ let mockConfig = {
 };
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('@apollo/client/react', () => ({
+  useApolloClient: () => mockClient,
   useMutation: () => [mockMutation, { loading: false }],
   useLazyQuery: () => [mockPreview, { loading: false }],
   useQuery: () => mockConfig,
@@ -51,6 +52,33 @@ const route = {
     },
   ],
 };
+const mockClient = {
+  query: jest.fn(async () => ({
+    data: { prepareTripBaseline: mockBaseline, tripBaseline: mockBaseline },
+  })),
+};
+const mockBaseline = {
+  baselineRouteId: 'id',
+  expiresAt: new Date(Date.now() + 86400000).toISOString(),
+  maxWaypointDistanceMeters: 1000,
+  allowedAreaGeoJson: JSON.stringify({
+    type: 'Feature',
+    properties: {},
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [105, 9],
+          [108, 9],
+          [108, 12],
+          [105, 12],
+          [105, 9],
+        ],
+      ],
+    },
+  }),
+  route,
+};
 const vehicle = {
   id: 'v',
   isActive: true,
@@ -68,9 +96,17 @@ async function ready() {
   await act(async () => {
     hook.result.current.setOrigin(a);
     hook.result.current.setDestination(b);
+  });
+  await act(async () => {
+    await hook.result.current.computeAndGoToStep3();
+  });
+  await act(async () => {
+    await hook.result.current.confirmBaselineAndGoToStep3();
+  });
+  await act(async () => {
     hook.result.current.addWaypoint(stop);
   });
-  await act(async () => hook.result.current.computeAndGoToStep3());
+  await waitFor(() => expect(hook.result.current.isRouteCurrent).toBe(true));
   return hook;
 }
 it('submits selected waypoint departures, omits derived arrival and preserves auto booking choice', async () => {
@@ -136,10 +172,10 @@ it('disables the screen submit button when a selected departure is invalid', asy
   expect(screen.getByRole('alert')).toBeTruthy();
 });
 
-it('disables stop time selection when effective policy cannot be loaded', async () => {
+it('blocks final submission when effective policy cannot be loaded', async () => {
   const hook = await ready();
   mockConfig.error = new Error('network');
   await hook.rerender(undefined);
   const screen = await render(<PublishScheduleStep wizard={hook.result.current} />);
-  expect(screen.getByLabelText('Chọn giờ rời điểm dừng 1')).toBeDisabled();
+  expect(screen.getByLabelText('Đăng chuyến đi')).toBeDisabled();
 });

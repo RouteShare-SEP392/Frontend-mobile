@@ -25,6 +25,12 @@ export interface GoongRoutePreview {
   durationSeconds: number;
 }
 export interface GoongMapProps {
+  controlsTopInset?: number;
+  allowedArea?: import('geojson').Feature<
+    import('geojson').Polygon | import('geojson').MultiPolygon
+  >;
+  proximityLine?: GoongCoordinate[];
+  onPickerPositionChange?: (point: GoongCoordinate) => void;
   height?: number;
   center: GoongCoordinate;
   zoom?: number;
@@ -45,4 +51,13 @@ export interface GoongMapProps {
   /** Picker manages the camera; preview auto-fits route bounds. */
   cameraMode?: 'route' | 'picker';
   style?: import('react-native').ViewStyle;
+}
+
+export interface WaypointRouteContext {
+  pinLabel?: string;
+  baselineRouteId: string;
+  points: GoongCoordinate[];
+  allowedAreaGeoJson: string;
+  maxWaypointDistanceMeters: number;
+  markers: GoongMapMarker[];
 }

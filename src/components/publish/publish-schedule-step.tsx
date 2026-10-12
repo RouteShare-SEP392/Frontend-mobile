@@ -1,95 +1,55 @@
-import { PublishScheduleWaypointRow } from './publish-schedule-waypoint-row';
-import { publishScheduleStyles as styles } from './publish-schedule.styles';
-import React, { useCallback, useState } from 'react';
-import { View, Text, TextInput, Pressable, ActivityIndicator } from 'react-native';
-import { Calendar, Clock } from 'lucide-react-native';
-import { DatePickerModal } from '@/components/home/date-picker-modal';
-import { TimePickerModal } from '@/components/home/time-picker-modal';
-import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
-import { StopDeparturePicker } from './stop-departure-picker';
+import React from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  Switch,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
+import { PublishItinerarySummary } from './publish-itinerary-summary';
 import { colors } from '@/theme/colors';
-interface Props {
-  wizard: ReturnType<typeof usePublishTrip>;
-}
-export function PublishScheduleStep({ wizard: w }: Props) {
-  const [dateOpen, setDateOpen] = useState(false),
-    [timeOpen, setTimeOpen] = useState(false),
-    [calendar, setCalendar] = useState(w.departureDate),
-    [selectedId, setSelectedId] = useState<string | null>(null);
-  const selectedIndex = w.waypoints.findIndex((p) => p.id === selectedId),
-    selectedWaypoint = w.waypoints[selectedIndex],
-    selectedStop = w.schedule.stops[selectedIndex + 1];
-  const confirmDeparture = useCallback(
-    (valueIso?: string) => {
-      if (selectedId) w.setWaypointDeparture(selectedId, valueIso);
-      setSelectedId(null);
-    },
-    [selectedId, w],
-  );
-  const busy = w.isSubmitting;
+export function PublishScheduleStep({ wizard: w }: { wizard: ReturnType<typeof usePublishTrip> }) {
+  const valid =
+    w.settingsReady &&
+    w.baseline.isConfirmed &&
+    !w.baseline.busy &&
+    w.isRouteCurrent &&
+    w.schedule.isValid &&
+    Number.isFinite(w.costPerKm) &&
+    w.settings &&
+    w.costPerKm >= w.settings.minCostPerKm &&
+    w.costPerKm <= w.settings.maxCostPerKm;
   return (
     <View cssInterop={false} style={styles.root}>
-      <Text cssInterop={false} style={styles.title}>
-        4. Lịch trình & xác nhận
-      </Text>
-      <Text cssInterop={false} style={styles.hint}>
-        Giờ hiển thị theo Việt Nam. Giờ đến là dự kiến; giờ rời điểm nghỉ do bạn chọn.
-      </Text>
       <View cssInterop={false} style={styles.card}>
-        <Pressable
-          cssInterop={false}
-          disabled={busy}
-          accessibilityLabel="Chọn ngày khởi hành"
-          onPress={() => {
-            setCalendar(w.departureDate);
-            setDateOpen(true);
-          }}
-          style={styles.control}
-        >
-          <Calendar size={18} color={colors.primary} />
-          <Text cssInterop={false} style={styles.label}>
-            Ngày đi: {w.departureDate.toLocaleDateString('vi-VN')}
-          </Text>
-        </Pressable>
-        <Pressable
-          cssInterop={false}
-          disabled={busy}
-          accessibilityLabel="Chọn giờ khởi hành"
-          onPress={() => setTimeOpen(true)}
-          style={styles.control}
-        >
-          <Clock size={18} color={colors.primary} />
-          <Text cssInterop={false} style={styles.label}>
-            Giờ xuất phát: {w.departureTimeStr}
-          </Text>
-        </Pressable>
-      </View>
-      {w.waypoints.map((point, index) => {
-        const stop = w.schedule.stops[index + 1];
-        return stop ? (
-          <PublishScheduleWaypointRow
-            key={point.id}
-            id={point.id}
-            label={point.location.label}
-            index={index}
-            arrivalIso={stop.arrivalIso}
-            departureIso={stop.departureIso}
-            error={w.schedule.waypointErrors[index]}
-            disabled={busy || !w.settingsReady}
-            onEdit={setSelectedId}
+        <View cssInterop={false} style={styles.row}>
+          <View cssInterop={false} style={styles.flex}>
+            <Text cssInterop={false} style={styles.title}>
+              Tự động duyệt đặt chỗ
+            </Text>
+            <Text cssInterop={false} style={styles.hint}>
+              Tắt để xem trước và duyệt từng yêu cầu.
+            </Text>
+          </View>
+          <Switch
+            disabled={w.isSubmitting}
+            value={w.isInstantBooking}
+            onValueChange={w.setIsInstantBooking}
+            accessibilityLabel="Duyệt tự động"
           />
-        ) : null;
-      })}
-      {w.schedule.estimatedArrivalIso && (
-        <Text cssInterop={false} style={styles.label}>
-          Đến điểm cuối dự kiến: {formatVietnamTimestamp(w.schedule.estimatedArrivalIso)}
+        </View>
+        <Text cssInterop={false} style={styles.hint}>
+          Khi bật, mọi yêu cầu đủ điều kiện được duyệt ngay. Bạn chịu trách nhiệm có thể dừng
+          đón/trả an toàn tại vị trí khách chọn trên tuyến.
         </Text>
-      )}
+      </View>
       <TextInput
         cssInterop={false}
-        editable={!busy}
         accessibilityLabel="Ghi chú cho hành khách"
+        editable={!w.isSubmitting}
         multiline
         value={w.driverNotes}
         onChangeText={w.setDriverNotes}
@@ -97,87 +57,81 @@ export function PublishScheduleStep({ wizard: w }: Props) {
         placeholderTextColor={colors.textSubtle}
         style={styles.input}
       />
-      <View cssInterop={false} style={styles.card}>
-        <Text cssInterop={false} style={styles.label}>
-          {w.origin?.label} → {w.destination?.label}
+      <PublishItinerarySummary wizard={w} />
+      <Text cssInterop={false} style={styles.title}>
+        {Number.isFinite(w.costPerKm) ? w.costPerKm.toLocaleString('vi-VN') : '—'} đ/km · Tổng san
+        sẻ dự kiến{' '}
+        {Number.isFinite(w.estimatedFareTotal) ? w.estimatedFareTotal.toLocaleString('vi-VN') : '—'}{' '}
+        đ
+      </Text>
+      <Pressable
+        cssInterop={false}
+        accessibilityRole="button"
+        accessibilityLabel="Sửa lộ trình và đơn giá"
+        disabled={w.isSubmitting}
+        onPress={() => w.setCurrentStep(4)}
+        style={styles.edit}
+      >
+        <Text cssInterop={false} style={styles.link}>
+          Sửa lộ trình & đơn giá
         </Text>
-        <Text cssInterop={false} style={styles.hint}>
-          {w.seatsOffered} ghế trống · {w.waypoints.length} điểm nghỉ
-        </Text>
-        <Text cssInterop={false} style={styles.label}>
-          Chi phí san sẻ dự kiến: {w.estimatedFareTotal.toLocaleString('vi-VN')} đ
-        </Text>
-      </View>
+      </Pressable>
       {w.settingsError && (
         <Text cssInterop={false} style={styles.error}>
           {w.settingsError}
         </Text>
       )}
-      <View cssInterop={false} style={styles.actions}>
-        <Pressable
-          cssInterop={false}
-          disabled={busy}
-          onPress={() => w.setCurrentStep(3)}
-          style={styles.back}
-        >
-          <Text cssInterop={false} style={styles.label}>
-            Quay lại
+      <Pressable
+        cssInterop={false}
+        accessibilityRole="button"
+        accessibilityLabel="Đăng chuyến đi"
+        disabled={w.isSubmitting || !valid}
+        onPress={w.handleSubmitTrip}
+        style={[styles.button, (w.isSubmitting || !valid) && styles.disabled]}
+      >
+        {w.isSubmitting ? (
+          <ActivityIndicator color={colors.white} />
+        ) : (
+          <Text cssInterop={false} style={styles.buttonText}>
+            Đăng chuyến đi
           </Text>
-        </Pressable>
-        <Pressable
-          cssInterop={false}
-          accessibilityLabel="Đăng chuyến đi"
-          disabled={busy || !w.settingsReady || !w.schedule.isValid}
-          onPress={w.handleSubmitTrip}
-          style={[
-            styles.submit,
-            (busy || !w.settingsReady || !w.schedule.isValid) && styles.disabled,
-          ]}
-        >
-          {busy ? (
-            <ActivityIndicator color={colors.white} />
-          ) : (
-            <Text cssInterop={false} style={styles.buttonText}>
-              Đăng chuyến đi
-            </Text>
-          )}
-        </Pressable>
-      </View>
-      <DatePickerModal
-        visible={dateOpen}
-        selectedDate={w.departureDate}
-        calendarViewDate={calendar}
-        onPrevMonth={() =>
-          setCalendar((date) => new Date(date.getFullYear(), date.getMonth() - 1, 1))
-        }
-        onNextMonth={() =>
-          setCalendar((date) => new Date(date.getFullYear(), date.getMonth() + 1, 1))
-        }
-        onSelectDay={(date) => {
-          w.setDepartureDate(date);
-          setDateOpen(false);
-        }}
-        onClose={() => setDateOpen(false)}
-      />
-      <TimePickerModal
-        visible={timeOpen}
-        value={w.departureTimeStr}
-        onConfirm={(time) => {
-          w.setDepartureTimeStr(time);
-          setTimeOpen(false);
-        }}
-        onClose={() => setTimeOpen(false)}
-      />
-      {selectedWaypoint && selectedStop && w.settingsReady && (
-        <StopDeparturePicker
-          visible
-          arrivalIso={selectedStop.arrivalIso}
-          maxStopWaitMinutes={w.maxStopWaitMinutes}
-          valueIso={selectedWaypoint.departureIso}
-          onConfirm={confirmDeparture}
-          onClose={() => setSelectedId(null)}
-        />
-      )}
+        )}
+      </Pressable>
     </View>
   );
 }
+const styles = StyleSheet.create({
+  root: { gap: 16, paddingVertical: 16 },
+  card: {
+    padding: 16,
+    gap: 12,
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  flex: { flex: 1, gap: 4 },
+  title: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  hint: { color: colors.textSecondary, fontSize: 12 },
+  input: {
+    minHeight: 90,
+    padding: 16,
+    borderRadius: 12,
+    color: colors.text,
+    backgroundColor: colors.white,
+    textAlignVertical: 'top',
+  },
+  edit: { minHeight: 44, justifyContent: 'center' },
+  link: { color: colors.primary, fontWeight: '600' },
+  error: { color: colors.danger },
+  button: {
+    minHeight: 48,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+  },
+  disabled: { backgroundColor: colors.borderStrong },
+  buttonText: { color: colors.white, fontWeight: '700' },
+});

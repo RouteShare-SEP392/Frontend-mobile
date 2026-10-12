@@ -32,3 +32,11 @@ export interface PublishSchedulePreview {
   estimatedArrivalIso: string | null;
   isValid: boolean;
 }
+
+export interface PublishBaseline {
+  baselineRouteId: string;
+  expiresAt: string;
+  maxWaypointDistanceMeters: number;
+  allowedAreaGeoJson: string;
+  route: Omit<PublishRouteData, 'legs' | 'maxStopWaitMinutes'>;
+}

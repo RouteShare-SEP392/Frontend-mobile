@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { colors } from '@/theme/colors';
 
@@ -117,22 +117,6 @@ export function VehicleStep({ wizard: w, onAddVehicle }: Props) {
                   </Text>
                 </Pressable>
               ))}
-          </View>
-          <View cssInterop={false} style={[styles.row, styles.section]}>
-            <View cssInterop={false} style={styles.flex}>
-              <Text cssInterop={false} style={styles.title}>
-                Duyệt tự động
-              </Text>
-              <Text cssInterop={false} style={styles.detail}>
-                Yêu cầu đặt chỗ đủ điều kiện được duyệt ngay. Bạn chịu trách nhiệm có thể dừng
-                đón/trả tại vị trí khách chọn trên tuyến.
-              </Text>
-            </View>
-            <Switch
-              value={w.isInstantBooking}
-              onValueChange={w.setIsInstantBooking}
-              accessibilityLabel="Duyệt tự động"
-            />
           </View>
         </View>
       )}

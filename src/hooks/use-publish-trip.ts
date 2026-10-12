@@ -1,4 +1,7 @@
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { tripRouteError } from '@/lib/publish-trip-errors';
+import { usePublishBaseline } from './use-publish-baseline';
+import { nearestRoutePoint, parseAllowedArea, isPointInAllowedArea } from '@/lib/route-proximity';
+import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import { useMutation, useLazyQuery, useQuery } from '@apollo/client/react';
 import { useRouter } from 'expo-router';
 import { type VehicleItem } from '@/graphql/queries/driver.queries';
@@ -10,7 +13,7 @@ import type { PublishRouteData } from '@/types/publish-trip';
 import { CREATE_TRIP_MUTATION } from '@/graphql/mutations/trip.mutations';
 import type { GeoAddress } from '@/types/trip';
 
-export type PublishWizardStep = 1 | 2 | 3 | 4;
+export type PublishWizardStep = 1 | 2 | 3 | 4 | 5;
 
 interface PreviewRouteData {
   previewTripRoute: PublishRouteData;
@@ -18,6 +21,8 @@ interface PreviewRouteData {
 
 export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean) {
   const router = useRouter();
+  const baseline = usePublishBaseline();
+  const invalidateBaseline = baseline.invalidate;
   const [currentStep, setCurrentStep] = useState<PublishWizardStep>(1);
 
   // Step 1: Vehicle & Seats
@@ -35,11 +40,12 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
 
   // Step 3: Pricing & Route Computation
   const [costPerKm, setCostPerKm] = useState<number>(1200); // 1.200đ / km mặc định
+  const [isRouteCurrent, setRouteCurrent] = useState(false);
+  const [routeBusy, setRouteBusy] = useState(false);
   const [routeData, setRouteData] = useState<PublishRouteData | null>(null);
   const invalidateRoute = useCallback(() => {
     routeVersion.current += 1;
-    setRouteData(null);
-    setCurrentStep((step) => (step >= 3 ? 2 : step));
+    setRouteCurrent(false);
   }, []);
   const waypointDraft = usePublishWaypoints(invalidateRoute);
   const { waypoints } = waypointDraft;
@@ -52,16 +58,22 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
   const setOrigin = useCallback(
     (value: GeoAddress | null) => {
       invalidateRoute();
+      invalidateBaseline();
+      setRouteData(null);
+      setCurrentStep(2);
       setOriginState(value);
     },
-    [invalidateRoute],
+    [invalidateRoute, invalidateBaseline],
   );
   const setDestination = useCallback(
     (value: GeoAddress | null) => {
       invalidateRoute();
+      invalidateBaseline();
+      setRouteData(null);
+      setCurrentStep(2);
       setDestinationState(value);
     },
-    [invalidateRoute],
+    [invalidateRoute, invalidateBaseline],
   );
 
   // Step 4: Schedule & Notes
@@ -126,52 +138,158 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
   // Create trip mutation
   const [createTripMutation, { loading: isSubmitting }] = useMutation(CREATE_TRIP_MUTATION);
 
-  // Fetch route when moving to step 3
+  const departureRef = useRef(departureIso);
+  useLayoutEffect(() => {
+    departureRef.current = departureIso;
+  }, [departureIso]);
+  const waypointKey = waypoints
+    .map((p) => `${p.id}:${p.location.latitude},${p.location.longitude}`)
+    .join('|');
+  const baselineId = baseline.baseline?.baselineRouteId;
+  const canAddWaypoints = Boolean(
+    baseline.isConfirmed && !baseline.busy && settingsReady && !submissionSuccess && !isSubmitting,
+  );
+  const validateWaypoint = (location: GeoAddress): boolean => {
+    if (submitInFlight.current || !canAddWaypoints || !baseline.baseline) {
+      setSubmissionError('Vui lòng xác nhận tuyến trước khi thêm điểm nghỉ.');
+      return false;
+    }
+    try {
+      const { distanceMeters } = nearestRoutePoint(location, baseline.baseline.route.points);
+      if (!isPointInAllowedArea(location, parseAllowedArea(baseline.baseline.allowedAreaGeoJson))) {
+        setSubmissionError(
+          `Điểm nghỉ cách tuyến khoảng ${Math.ceil(distanceMeters)} m, tối đa ${baseline.baseline.maxWaypointDistanceMeters} m. Vui lòng chọn lại.`,
+        );
+        return false;
+      }
+      setSubmissionError(null);
+      return true;
+    } catch {
+      setSubmissionError('Không thể kiểm tra vị trí điểm nghỉ. Vui lòng xác nhận lại tuyến.');
+      return false;
+    }
+  };
+  const addWaypoint = (location: GeoAddress) => {
+    if (!validateWaypoint(location)) return false;
+    waypointDraft.addWaypoint(location);
+    return true;
+  };
+  const updateWaypoint = (id: string, location: GeoAddress) => {
+    if (!validateWaypoint(location)) return false;
+    waypointDraft.updateWaypoint(id, location);
+    return true;
+  };
+
+  // Bước 2 chỉ chuẩn bị tuyến gốc; tài xế phải nhìn thấy và xác nhận trước khi thêm điểm.
   const computeAndGoToStep3 = async () => {
-    if (!origin || !destination) {
-      setSubmissionError('Vui lòng chọn đầy đủ điểm xuất phát và điểm đến.');
+    if (!origin || !destination || !settingsReady || !departureIso) {
+      setSubmissionError('Vui lòng chọn A/B, giờ khởi hành và tải cấu hình.');
       return;
     }
-
-    if (!settingsReady || !departureIso) {
-      setSubmissionError('Vui lòng tải cấu hình và chọn giờ khởi hành hợp lệ.');
+    if (Date.parse(departureIso) < Date.now() + (settings?.minDepartureLeadMinutes ?? 15) * 60000) {
+      setSubmissionError(
+        `Thời gian khởi hành phải sau thời điểm hiện tại ít nhất ${settings?.minDepartureLeadMinutes ?? 15} phút.`,
+      );
       return;
     }
     setSubmissionError(null);
-    // Endpoint hoặc thứ tự điểm nghỉ đổi sẽ tăng version. Kết quả cũ
-    // về muộn không được ghi đè tuyến mới hoặc tự chuyển bước giao diện.
+    const value = await baseline.prepare(
+      { latitude: origin.latitude, longitude: origin.longitude },
+      { latitude: destination.latitude, longitude: destination.longitude },
+    );
+    if (value) {
+      setRouteData({
+        ...value.route,
+        maxStopWaitMinutes,
+        legs: [{ ...value.route, sequenceOrder: 0 }],
+      });
+      setRouteCurrent(waypoints.length === 0);
+      setCurrentStep(3);
+    }
+  };
+  const confirmBaselineAndGoToStep3 = async () => {
+    if (
+      !settingsReady ||
+      !departureIso ||
+      Date.parse(departureIso) < Date.now() + (settings?.minDepartureLeadMinutes ?? 15) * 60000
+    ) {
+      setSubmissionError(
+        'Vui lòng chọn giờ khởi hành sau thời điểm hiện tại ít nhất theo cấu hình hệ thống.',
+      );
+      return;
+    }
+    const value = await baseline.confirm();
+    if (value) {
+      setSubmissionError(null);
+      setCurrentStep(3);
+    }
+  };
+  const recomputeRoute = useCallback(async () => {
+    if (!baseline.isConfirmed || !baselineId || !origin || !destination || !departureRef.current)
+      return;
     const version = ++routeVersion.current;
+    setRouteCurrent(false);
+    setRouteBusy(true);
     try {
+      if (!waypoints.length && baseline.baseline) {
+        const r = baseline.baseline.route;
+        setRouteData({ ...r, maxStopWaitMinutes, legs: [{ ...r, sequenceOrder: 0 }] });
+        setRouteCurrent(true);
+        return;
+      }
       const res = await previewRoute({
         variables: {
           input: {
+            baselineRouteId: baselineId,
             origin: { latitude: origin.latitude, longitude: origin.longitude },
             destination: { latitude: destination.latitude, longitude: destination.longitude },
             waypoints: waypoints.map((p) => ({
               latitude: p.location.latitude,
               longitude: p.location.longitude,
             })),
-            // Chỉ lấy dữ liệu di chuyển. Giờ rời đã chọn được kiểm tra cục bộ
-            // theo ETA mới, không gửi giờ cũ khiến preview tuyến bị từ chối.
-            departureTime: departureIso,
+            departureTime: departureRef.current,
           },
         },
       });
-
       if (version !== routeVersion.current) return;
-      if (res.data?.previewTripRoute?.legs.length === waypoints.length + 1) {
-        setRouteData(res.data.previewTripRoute);
-        setCurrentStep(3);
-      } else {
-        setSubmissionError('Không thể tính lộ trình. Vui lòng thử lại.');
+      if (res.data?.previewTripRoute?.legs.length !== waypoints.length + 1) throw new Error();
+      setRouteData(res.data.previewTripRoute);
+      setRouteCurrent(true);
+      setSubmissionError(null);
+    } catch (error) {
+      if (version === routeVersion.current) {
+        const result = tripRouteError(error);
+        setSubmissionError(result.message);
+        if (result.baselineInvalid) {
+          invalidateBaseline();
+          setRouteCurrent(false);
+          setCurrentStep(2);
+        }
       }
-    } catch {
-      if (version !== routeVersion.current) return;
-      setSubmissionError(
-        'Không thể tính toán lộ trình từ bản đồ. Vui lòng kiểm tra lại kết nối mạng hoặc thử lại.',
-      );
+    } finally {
+      if (version === routeVersion.current) setRouteBusy(false);
     }
-  };
+    // Giờ rời/giá/panel không làm đổi geometry. Signature chỉ chứa thứ tự và tọa độ.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    baseline.isConfirmed,
+    baselineId,
+    origin,
+    destination,
+    waypointKey,
+    previewRoute,
+    invalidateBaseline,
+  ]);
+  useEffect(() => {
+    let active = true;
+    if (baseline.isConfirmed)
+      void Promise.resolve().then(() => {
+        if (active) void recomputeRoute();
+      });
+    return () => {
+      active = false;
+    };
+  }, [baseline.isConfirmed, recomputeRoute]);
 
   const estimatedFareTotal = useMemo(() => {
     const km = routeData?.distanceKm ?? 20;
@@ -208,11 +326,21 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       );
       return;
     }
-    if (!routeData || !schedule.isValid) {
+    if (
+      !baseline.isConfirmed ||
+      baseline.busy ||
+      !isRouteCurrent ||
+      !routeData ||
+      !schedule.isValid
+    ) {
       setSubmissionError('Vui lòng kiểm tra lại lộ trình và giờ rời các điểm dừng.');
       return;
     }
-    if (costPerKm < settings.minCostPerKm || costPerKm > settings.maxCostPerKm) {
+    if (
+      !Number.isFinite(costPerKm) ||
+      costPerKm < settings.minCostPerKm ||
+      costPerKm > settings.maxCostPerKm
+    ) {
       setSubmissionError(
         `Đơn giá phải nằm trong khoảng ${settings.minCostPerKm} đến ${settings.maxCostPerKm} đồng/km.`,
       );
@@ -224,6 +352,7 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       await createTripMutation({
         variables: {
           input: {
+            baselineRouteId: baselineId,
             vehicleId: vehicleToUse.id,
             departureTime: departureIso,
             totalSeatsOffered: seatsOffered,
@@ -260,6 +389,9 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
         'Không thể đăng chuyến. Vui lòng kiểm tra lại lịch trình hoặc kết nối rồi thử lại.',
       );
       invalidateRoute();
+      invalidateBaseline();
+      setRouteData(null);
+      setCurrentStep(2);
       void settingsQuery.refetch().catch(() => {});
     } finally {
       submitInFlight.current = false;
@@ -283,6 +415,23 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
     setIsInstantBooking,
     // Step 2
     ...waypointDraft,
+    removeWaypoint: (id: string) => {
+      if (!submitInFlight.current && !submissionSuccess) waypointDraft.removeWaypoint(id);
+    },
+    moveWaypoint: (id: string, delta: -1 | 1) => {
+      if (!submitInFlight.current && !submissionSuccess) waypointDraft.moveWaypoint(id, delta);
+    },
+    setWaypointDeparture: (id: string, iso: string | undefined) => {
+      if (!submitInFlight.current && !submissionSuccess)
+        waypointDraft.setWaypointDeparture(id, iso);
+    },
+    addWaypoint,
+    updateWaypoint,
+    baseline,
+    canAddWaypoints,
+    isRouteCurrent,
+    recomputeRoute,
+    confirmBaselineAndGoToStep3,
     settings,
     settingsReady,
     settingsError,
@@ -295,7 +444,7 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
     destination,
     setDestination,
     computeAndGoToStep3,
-    previewLoading,
+    previewLoading: previewLoading || routeBusy || baseline.busy,
     // Step 3
     costPerKm,
     setCostPerKm,
@@ -310,7 +459,7 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
     setDriverNotes,
     handleSubmitTrip,
     isSubmitting,
-    submissionError,
+    submissionError: submissionError || baseline.error,
     submissionSuccess,
     resetWizard: () => {
       setCurrentStep(1);
@@ -319,6 +468,7 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       setOrigin(null);
       setDestination(null);
       waypointDraft.resetWaypoints();
+      setCurrentStep(1);
       router.push('/(tabs)/');
     },
   };
