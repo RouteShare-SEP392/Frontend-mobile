@@ -37,6 +37,7 @@ export interface TripSearchResult {
 
 /** A stop on the driver's route where passengers may be picked up / dropped off. */
 export interface TripStop {
+  sequenceOrder?: number;
   id: string;
   label: string;
   latitude: number;

@@ -1,3 +1,4 @@
+import { restStopsOnSegment } from '@/lib/stored-trip-itinerary';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
@@ -118,6 +119,7 @@ export function useTripResults() {
         },
         departureTime: departureTimeStr,
         departureAt: trip.departureTime,
+        scheduledRestStops: restStopsOnSegment(trip.stops ?? []),
         timeFlexibility: trip.isInstantBooking ? 'Đặt ngay' : 'Xác nhận nhanh',
         routeDeviation: 'Theo lộ trình',
         pickupPoint: match.nearestPickupLabel || origin.label,

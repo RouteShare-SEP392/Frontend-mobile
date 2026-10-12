@@ -1,3 +1,4 @@
+import { TripItinerary } from '@/components/trip-detail/trip-itinerary';
 import React from 'react';
 import {
   View,
@@ -94,8 +95,10 @@ export default function TripDetailScreen() {
       {/* ── Background Route Map ── */}
       <RouteMap
         height={Dimensions.get('window').height}
-        origin={fare.pickup}
-        destination={fare.dropoff}
+        origin={fare.map?.origin ?? fare.pickup}
+        route={fare.map?.route}
+        waypointMarkers={fare.map?.waypointMarkers}
+        destination={fare.map?.destination ?? fare.dropoff}
         showDetailTags={false}
         interactive
         fitPadding={fitPadding}
@@ -250,6 +253,11 @@ export default function TripDetailScreen() {
             dropoffOptions={fare.dropoffOptions}
             onSelectPickup={fare.selectPickup}
             onSelectDropoff={fare.selectDropoff}
+          />
+          <TripItinerary
+            stops={fare.scheduledRestStops}
+            title="Điểm nghỉ trên chặng bạn chọn"
+            restOnly
           />
 
           {/* ── Card 3: Seats & Pricing ── */}

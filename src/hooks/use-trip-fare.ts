@@ -1,3 +1,4 @@
+import { storedTripMap, restStopsOnSegment } from '@/lib/stored-trip-itinerary';
 /**
  * useTripFare — Loads real trip data from the BE `tripDetail` query and
  * exposes the stop-selection + per-seat pricing logic for the trip detail
@@ -69,7 +70,7 @@ export function useTripFare(tripId: string | undefined) {
   const { data, loading, error } = useQuery<{ tripDetail: TripDetail }>(TRIP_DETAIL_QUERY, {
     variables: { id: tripId },
     skip: !isUuid,
-    fetchPolicy: 'cache-first',
+    fetchPolicy: 'cache-and-network',
   });
 
   const rawTrip = data?.tripDetail ?? null;
@@ -195,7 +196,21 @@ export function useTripFare(tripId: string | undefined) {
     [rawTrip, mockTrip, driver],
   );
 
+  const map = useMemo(() => (rawTrip ? storedTripMap(rawTrip) : undefined), [rawTrip]);
+  const scheduledRestStops = useMemo(
+    () =>
+      rawTrip
+        ? restStopsOnSegment(
+            rawTrip.stops,
+            pickup?.sequenceOrder ?? pickupIndex,
+            dropoff?.sequenceOrder ?? dropoffIndex,
+          )
+        : [],
+    [rawTrip, pickup, dropoff, pickupIndex, dropoffIndex],
+  );
   return {
+    map,
+    scheduledRestStops,
     loading: isUuid ? loading : false,
     error: isUuid ? error : undefined,
     trip,

@@ -15,6 +15,7 @@ export type TripResult = TripSearchResult & {
   /** ISO datetime of this departure (date + time — never time alone). */
   departureAt: string;
   nearestPickup: NearestPickup;
+  scheduledRestStops?: import('@/lib/stored-trip-itinerary').ScheduledTripStop[];
 };
 
 /** Departures earlier than the requested time by at most this much still count. */

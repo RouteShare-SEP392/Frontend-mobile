@@ -126,6 +126,16 @@ export function PublishedTripCard({ trip, onOpen }: Props) {
         </View>
       </View>
 
+      {trip.stops.some((s) => s.stopType === 'INTERMEDIATE_STOP') && (
+        <Text className="text-xs text-gray-600 mb-2">
+          {trip.stops.filter((s) => s.stopType === 'INTERMEDIATE_STOP').length} điểm nghỉ ·{' '}
+          {trip.stops
+            .filter((s) => s.stopType === 'INTERMEDIATE_STOP')
+            .sort((a, b) => a.sequenceOrder - b.sequenceOrder)
+            .map((s) => s.stopName || s.stopAddress)
+            .join(' → ')}
+        </Text>
+      )}
       {/* Vehicle & Seats & Pricing Info */}
       <View className="flex-row items-center justify-between pt-2">
         <View className="flex-row items-center flex-1">

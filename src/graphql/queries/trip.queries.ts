@@ -27,6 +27,8 @@ export const MY_PUBLISHED_TRIPS_QUERY = gql`
         stopType
         latitude
         longitude
+        plannedArrivalTime
+        plannedDepartureTime
       }
       pricing {
         id
@@ -50,6 +52,7 @@ export const TRIP_DETAIL_QUERY = gql`
       isInstantBooking
       totalDistanceKm
       totalDurationMinutes
+      routePolyline
       status
       driverNotes
       driver {

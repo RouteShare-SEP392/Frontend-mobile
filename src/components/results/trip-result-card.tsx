@@ -1,3 +1,4 @@
+import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import React, { useCallback } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { BadgeCheck, Car, ChevronRight, Clock, MapPin, Star } from 'lucide-react-native';
@@ -95,6 +96,30 @@ export const TripResultCard = React.memo(function TripResultCard({
         </View>
       </View>
 
+      {Boolean(trip.scheduledRestStops?.length) && (
+        <View className="mt-3">
+          <Text className="text-xs font-bold text-ink">
+            Lịch nghỉ tài xế · {trip.scheduledRestStops?.length} điểm
+          </Text>
+          {trip.scheduledRestStops?.map((stop, i) => (
+            <View key={stop.id} className="mt-1">
+              <Text className="text-xs text-ink">
+                {i + 1}. {stop.stopName || stop.stopAddress}
+              </Text>
+              <Text className="text-xs text-muted">
+                Đến{' '}
+                {stop.plannedArrivalTime
+                  ? formatVietnamTimestamp(stop.plannedArrivalTime)
+                  : 'chưa có giờ'}{' '}
+                · Rời{' '}
+                {stop.plannedDepartureTime
+                  ? formatVietnamTimestamp(stop.plannedDepartureTime)
+                  : 'chưa có giờ'}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
       <View className="flex-row items-center justify-end mt-3">
         <Text className="text-sm font-bold text-brand-700 mr-0.5">Xem giá & chi tiết</Text>
         <ChevronRight size={16} color={colors.primaryDark} />
