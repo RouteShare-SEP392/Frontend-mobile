@@ -138,6 +138,8 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       return;
     }
     setSubmissionError(null);
+    // Endpoint hoặc thứ tự điểm nghỉ đổi sẽ tăng version. Kết quả cũ
+    // về muộn không được ghi đè tuyến mới hoặc tự chuyển bước giao diện.
     const version = ++routeVersion.current;
     try {
       const res = await previewRoute({
@@ -149,6 +151,8 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
               latitude: p.location.latitude,
               longitude: p.location.longitude,
             })),
+            // Chỉ lấy dữ liệu di chuyển. Giờ rời đã chọn được kiểm tra cục bộ
+            // theo ETA mới, không gửi giờ cũ khiến preview tuyến bị từ chối.
             departureTime: departureIso,
           },
         },

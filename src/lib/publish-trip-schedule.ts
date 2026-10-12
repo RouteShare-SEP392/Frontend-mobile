@@ -19,6 +19,10 @@ export function formatVietnamTimestamp(iso: string): string {
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
   return `${part('hour')}:${part('minute')} ${part('day')}/${part('month')}/${part('year')}`;
 }
+/** ETA có thể có giây; lựa chọn theo phút phải nằm hoàn toàn trong giới hạn.
+ * Làm tròn giờ sớm nhất lên, giờ muộn nhất xuống. Đi tiếp ngay vẫn dùng ETA
+ * chính xác qua lựa chọn mặc định, không bị mất giây do bộ chọn HH:mm.
+ */
 export function getStopDepartureBounds(arrivalIso: string, limit: number) {
   const ms = Date.parse(arrivalIso);
   return {
@@ -26,6 +30,11 @@ export function getStopDepartureBounds(arrivalIso: string, limit: number) {
     maxMinuteMs: Math.floor((ms + limit * 60000) / 60000) * 60000,
   };
 }
+/**
+ * Preview cục bộ khi sửa giờ, không gọi lại Directions nếu tuyến không đổi.
+ * Tính từ giờ rời mốc trước để cộng đủ thời gian nghỉ vào ETA tiếp theo.
+ * BE tính lại khi đăng; preview FE không phải nguồn dữ liệu tin cậy để lưu.
+ */
 export function computePublishSchedule(
   departureIso: string,
   legDurationsSeconds: readonly number[],
@@ -67,6 +76,9 @@ export function computePublishSchedule(
       arrivalIso: new Date(arrival).toISOString(),
       departureIso: chosen ?? new Date(arrival).toISOString(),
     });
+    // Giữ nguyên giờ người dùng nhập để họ thấy lỗi và tự chọn lại.
+    // Với giờ sai, dùng ETA để dựng preview phía sau; isValid=false chặn đăng,
+    // nên giá trị tạm này tuyệt đối không trở thành lịch đã xác nhận.
     previous = valid ? departure : arrival;
   }
   return {
