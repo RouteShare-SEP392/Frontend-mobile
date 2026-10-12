@@ -1,7 +1,16 @@
 import React, { useCallback } from 'react';
-import { View, Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  ActivityIndicator,
+  TextInput,
+  ScrollView,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouteLocationPicker } from '@/hooks/use-route-location-picker';
+import { usePublishLocationPicker } from '@/hooks/use-publish-location-picker';
+import { PublishWaypointList } from './publish-waypoint-list';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { SearchLocationFields } from '@/components/search/search-location-fields';
 import { LocationSuggestionList } from '@/components/search/location-suggestion-list';
@@ -12,10 +21,7 @@ interface Props {
   wizard: ReturnType<typeof usePublishTrip>;
 }
 export function PublishLocationStep({ wizard: w }: Props) {
-  const loc = useRouteLocationPicker({
-    onChangeOrigin: w.setOrigin,
-    onChangeDestination: w.setDestination,
-  });
+  const loc = usePublishLocationPicker(w);
   const swap = useCallback(() => {
     w.setOrigin(w.destination);
     w.setDestination(w.origin);
@@ -40,7 +46,7 @@ export function PublishLocationStep({ wizard: w }: Props) {
         <SearchLocationFields
           origin={w.origin}
           destination={w.destination}
-          editingTarget={loc.editingTarget}
+          editingTarget={loc.endpointTarget}
           query={loc.query}
           onChangeQuery={loc.setQuery}
           onPressOrigin={loc.editOrigin}
@@ -48,6 +54,17 @@ export function PublishLocationStep({ wizard: w }: Props) {
           onSwap={swap}
         />
       </View>
+      {loc.isWaypointEditing && (
+        <TextInput
+          cssInterop={false}
+          autoFocus
+          accessibilityLabel="Tìm địa chỉ điểm dừng nghỉ"
+          value={loc.query}
+          onChangeText={loc.setQuery}
+          placeholder="Nhập địa chỉ điểm dừng nghỉ"
+          style={styles.waypointInput}
+        />
+      )}
       {loc.isEditing ? (
         <LocationSuggestionList
           rows={loc.rows}
@@ -59,36 +76,60 @@ export function PublishLocationStep({ wizard: w }: Props) {
           onOpenMap={loc.openMap}
         />
       ) : (
-        <View cssInterop={false} style={styles.actions}>
-          {w.submissionError && (
-            <Text cssInterop={false} style={styles.error}>
-              {w.submissionError}
-            </Text>
-          )}
-          <Pressable
-            cssInterop={false}
-            disabled={!w.origin || !w.destination || w.previewLoading}
-            onPress={w.computeAndGoToStep3}
-            style={[
-              styles.button,
-              (!w.origin || !w.destination || w.previewLoading) && styles.disabled,
-            ]}
-          >
-            {w.previewLoading ? (
-              <ActivityIndicator color={colors.white} />
-            ) : (
-              <Text cssInterop={false} style={styles.buttonText}>
-                Xem lộ trình & giá →
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+          <PublishWaypointList
+            waypoints={w.waypoints}
+            onAdd={loc.addWaypointLocation}
+            onEdit={loc.editWaypoint}
+            onRemove={w.removeWaypoint}
+            onMove={w.moveWaypoint}
+          />
+          <View cssInterop={false} style={styles.actions}>
+            {w.settingsError && (
+              <View cssInterop={false}>
+                <Text cssInterop={false} style={styles.error}>
+                  {w.settingsError}
+                </Text>
+                <Pressable
+                  cssInterop={false}
+                  onPress={() => {
+                    void w.refreshSettings().catch(() => {});
+                  }}
+                >
+                  <Text cssInterop={false}>Thử lại cấu hình</Text>
+                </Pressable>
+              </View>
+            )}
+            {w.submissionError && (
+              <Text cssInterop={false} style={styles.error}>
+                {w.submissionError}
               </Text>
             )}
-          </Pressable>
-        </View>
+            <Pressable
+              cssInterop={false}
+              disabled={!w.origin || !w.destination || w.previewLoading || !w.settingsReady}
+              onPress={w.computeAndGoToStep3}
+              style={[
+                styles.button,
+                (!w.origin || !w.destination || w.previewLoading) && styles.disabled,
+              ]}
+            >
+              {w.previewLoading ? (
+                <ActivityIndicator color={colors.white} />
+              ) : (
+                <Text cssInterop={false} style={styles.buttonText}>
+                  Xem lộ trình & giá →
+                </Text>
+              )}
+            </Pressable>
+          </View>
+        </ScrollView>
       )}
       {loc.isMapOpen && (
         <MapPickerModal
           visible
           title={loc.editingTitle}
-          initialLocation={(loc.editingTarget === 'origin' ? w.origin : w.destination) ?? undefined}
+          initialLocation={loc.initialLocation ?? undefined}
           onClose={loc.closeMap}
           onConfirm={loc.confirmMapLocation}
         />
@@ -97,6 +138,15 @@ export function PublishLocationStep({ wizard: w }: Props) {
   );
 }
 const styles = StyleSheet.create({
+  content: { paddingBottom: 24 },
+  waypointInput: {
+    margin: 20,
+    minHeight: 44,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: colors.white,
+    color: colors.text,
+  },
   root: { flex: 1, backgroundColor: colors.canvas },
   header: { padding: 20, gap: 8 },
   title: { fontSize: 20, fontWeight: '700', color: colors.text },

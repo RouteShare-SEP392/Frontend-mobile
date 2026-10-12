@@ -1,9 +1,10 @@
 export interface GoongMapMarker {
+  id?: string;
   latitude: number;
   longitude: number;
   color: string;
   label?: string;
-  role?: 'origin' | 'destination';
+  role?: 'origin' | 'destination' | 'waypoint';
   title?: string;
 }
 

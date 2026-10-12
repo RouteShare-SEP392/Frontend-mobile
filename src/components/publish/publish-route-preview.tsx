@@ -13,13 +13,25 @@ interface Props {
 const RATES = [800, 1000, 1200, 1500, 2000];
 export function PublishRoutePreview({ wizard: w }: Props) {
   const inset = useSafeAreaInsets();
+  const waypointMarkers = useMemo(
+    () =>
+      w.waypoints.map((p, index) => ({
+        id: p.id,
+        ...p.location,
+        color: colors.warning,
+        role: 'waypoint' as const,
+        label: String(index + 1),
+        title: `Điểm dừng nghỉ ${index + 1}`,
+      })),
+    [w.waypoints],
+  );
   const route = useMemo(
     () =>
       w.routeData
         ? {
             polyline: w.routeData.points,
-            distanceMeters: w.routeData.distanceKm * 1000,
-            durationSeconds: w.routeData.durationMinutes * 60,
+            distanceMeters: w.routeData.distanceMeters,
+            durationSeconds: w.routeData.durationSeconds,
           }
         : undefined,
     [w.routeData],
@@ -32,6 +44,7 @@ export function PublishRoutePreview({ wizard: w }: Props) {
         <RouteMap
           height={frame.height}
           originRoleLabel="Xuất phát"
+          waypointMarkers={waypointMarkers}
           origin={w.origin ?? undefined}
           destination={w.destination ?? undefined}
           route={route}
@@ -70,29 +83,46 @@ export function PublishRoutePreview({ wizard: w }: Props) {
         <Text cssInterop={false} style={styles.title}>
           {w.routeData?.distanceKm.toFixed(1)} km · khoảng {w.routeData?.durationMinutes} phút
         </Text>
+        {w.waypoints.map((p, index) => (
+          <Text cssInterop={false} key={p.id} style={styles.hint}>
+            {index + 1}. {p.location.label}
+          </Text>
+        ))}
         <Text cssInterop={false} style={styles.title}>
           Đơn giá xăng xe san sẻ / km
         </Text>
         <View cssInterop={false} style={styles.rates}>
-          {RATES.map((rate) => (
-            <Pressable
-              cssInterop={false}
-              key={rate}
-              accessibilityLabel={`Đơn giá ${rate} đồng mỗi km`}
-              onPress={() => w.setCostPerKm(rate)}
-              style={[styles.rate, rate === w.costPerKm && styles.selected]}
-            >
-              <Text cssInterop={false} style={styles.hint}>
-                {rate.toLocaleString('vi-VN')} đ
-              </Text>
-            </Pressable>
-          ))}
+          {Array.from(
+            new Set([
+              ...(w.settings ? [w.settings.minCostPerKm, w.settings.maxCostPerKm] : []),
+              ...RATES.filter(
+                (rate) =>
+                  !w.settings ||
+                  (rate >= w.settings.minCostPerKm && rate <= w.settings.maxCostPerKm),
+              ),
+            ]),
+          )
+            .sort((a, b) => a - b)
+            .map((rate) => (
+              <Pressable
+                cssInterop={false}
+                key={rate}
+                accessibilityLabel={`Đơn giá ${rate} đồng mỗi km`}
+                onPress={() => w.setCostPerKm(rate)}
+                style={[styles.rate, rate === w.costPerKm && styles.selected]}
+              >
+                <Text cssInterop={false} style={styles.hint}>
+                  {rate.toLocaleString('vi-VN')} đ
+                </Text>
+              </Pressable>
+            ))}
         </View>
         <Text cssInterop={false} style={styles.hint}>
-          Mức giá phi thương mại: 800đ – 2.500đ / km / ghế.
+          Mức giá cho phép: {w.settings?.minCostPerKm.toLocaleString('vi-VN')}đ –{' '}
+          {w.settings?.maxCostPerKm.toLocaleString('vi-VN')}đ / km.
         </Text>
         <Text cssInterop={false} style={styles.title}>
-          Giá vé dự kiến mỗi ghế: ~{w.estimatedFareTotal.toLocaleString('vi-VN')} đ
+          Chi phí san sẻ dự kiến: ~{w.estimatedFareTotal.toLocaleString('vi-VN')} đ
         </Text>
         <Pressable cssInterop={false} style={styles.button} onPress={() => w.setCurrentStep(4)}>
           <Text cssInterop={false} style={styles.buttonText}>

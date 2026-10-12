@@ -417,18 +417,13 @@ function GoongMapLibreMapInner({
         {mapReady &&
           markers.map((marker, index) => (
             <Marker
-              key={marker.role ?? `marker-${index}`}
-              id={marker.role ?? `marker-${index}`}
+              key={marker.id ?? marker.role ?? `marker-${index}`}
+              id={marker.id ?? marker.role ?? `marker-${index}`}
               lngLat={[marker.longitude, marker.latitude]}
-              anchor={
-                Platform.OS === 'android' &&
-                (marker.role === 'origin' || marker.role === 'destination')
-                  ? 'bottom'
-                  : 'center'
-              }
+              anchor={Platform.OS === 'android' && Boolean(marker.role) ? 'bottom' : 'center'}
             >
               {Platform.OS === 'android' && marker.role ? (
-                <AndroidRouteMarker role={marker.role} title={marker.title} />
+                <AndroidRouteMarker role={marker.role} title={marker.title} label={marker.label} />
               ) : (
                 <View
                   style={[

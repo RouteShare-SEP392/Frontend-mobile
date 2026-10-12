@@ -2,10 +2,11 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/theme/colors';
 interface Props {
-  role: 'origin' | 'destination' | 'user';
+  role: 'origin' | 'destination' | 'waypoint' | 'user';
+  label?: string;
   title?: string;
 }
-export function AndroidRouteMarker({ role, title }: Props) {
+export function AndroidRouteMarker({ role, title, label: markerLabel }: Props) {
   if (role === 'user')
     return (
       <View
@@ -15,7 +16,7 @@ export function AndroidRouteMarker({ role, title }: Props) {
         style={styles.user}
       />
     );
-  const letter = role === 'origin' ? 'A' : 'B';
+  const letter = role === 'origin' ? 'A' : role === 'destination' ? 'B' : (markerLabel ?? '');
   const label = title ?? (role === 'origin' ? 'Điểm đón' : 'Điểm đến');
   return (
     <View
@@ -26,7 +27,14 @@ export function AndroidRouteMarker({ role, title }: Props) {
     >
       <View
         cssInterop={false}
-        style={[styles.letter, role === 'origin' ? styles.originHead : styles.destinationHead]}
+        style={[
+          styles.letter,
+          role === 'origin'
+            ? styles.originHead
+            : role === 'destination'
+              ? styles.destinationHead
+              : styles.waypointHead,
+        ]}
       >
         <Text cssInterop={false} style={styles.letterText}>
           {letter}
@@ -34,7 +42,14 @@ export function AndroidRouteMarker({ role, title }: Props) {
       </View>
       <View
         cssInterop={false}
-        style={[styles.tip, role === 'origin' ? styles.originTip : styles.destinationTip]}
+        style={[
+          styles.tip,
+          role === 'origin'
+            ? styles.originTip
+            : role === 'destination'
+              ? styles.destinationTip
+              : styles.waypointTip,
+        ]}
       />
     </View>
   );
@@ -51,6 +66,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 1,
   },
+  waypointHead: { backgroundColor: colors.warning },
+  waypointTip: { borderTopColor: colors.warning },
   originHead: { backgroundColor: colors.primary },
   destinationHead: { backgroundColor: colors.danger },
   letterText: { color: colors.white, fontWeight: '700', fontSize: 14 },

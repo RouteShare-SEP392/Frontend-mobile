@@ -124,7 +124,8 @@ export function VehicleStep({ wizard: w, onAddVehicle }: Props) {
                 Duyệt tự động
               </Text>
               <Text cssInterop={false} style={styles.detail}>
-                Hành khách không cần chờ bạn phê duyệt từng lượt đặt.
+                Yêu cầu đặt chỗ đủ điều kiện được duyệt ngay. Bạn chịu trách nhiệm có thể dừng
+                đón/trả tại vị trí khách chọn trên tuyến.
               </Text>
             </View>
             <Switch
