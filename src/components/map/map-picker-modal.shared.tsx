@@ -1,3 +1,5 @@
+import { useWaypointMapPicker } from '@/hooks/use-waypoint-map-picker';
+import type { WaypointRouteContext } from './goong-map.types';
 import React, { useState } from 'react';
 import { Modal, Pressable, Text, View, StyleSheet, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -5,7 +7,6 @@ import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GoongInteractiveMap } from './goong-interactive-map';
 import { MapSheetLayout } from './map-sheet-layout';
-import { useGoongMapPicker } from '@/hooks/use-goong-map-picker';
 import type { MapLocation } from '@/constants/map-locations';
 import { colors } from '@/theme/colors';
 import { foregroundLocation } from '@/lib/foreground-location.android';
@@ -13,27 +14,59 @@ import { getGoongMaptilesKey } from '@/constants/map-tiles';
 
 export interface MapPickerProps {
   visible: boolean;
+  routeContext?: WaypointRouteContext;
+  routeBusy?: boolean;
+  routeError?: string;
   title: string;
   initialLocation?: MapLocation;
   onClose: () => void;
   onConfirm: (location: MapLocation) => void;
 }
-function PickerContent({
+export function PickerContent({
   title,
+  routeContext,
+  routeBusy,
+  routeError,
   initialLocation,
   onClose,
   onConfirm,
 }: Omit<MapPickerProps, 'visible'>) {
   const inset = useSafeAreaInsets();
-  const picker = useGoongMapPicker(initialLocation);
+  const {
+    picker,
+    livePoint,
+    area,
+    nearest,
+    inRange,
+    onCameraIdle,
+    onPickerPositionChange,
+    validateConfirmation,
+  } = useWaypointMapPicker(routeContext, initialLocation);
+  const coordinatePoint = livePoint ?? picker.center;
+  const pinColor = routeContext ? (inRange ? colors.primary : colors.danger) : undefined;
+  const confirm = (location: MapLocation) => {
+    if (validateConfirmation(location)) onConfirm(location);
+  };
   const [followingUser, setFollowingUser] = useState(false);
-  const disabled = picker.resolving || picker.moving || !picker.pin || !getGoongMaptilesKey();
+  const disabled =
+    picker.resolving ||
+    picker.moving ||
+    !picker.pin ||
+    !getGoongMaptilesKey() ||
+    !inRange ||
+    routeBusy;
   return (
     <MapSheetLayout
       topInset={inset.top + 72}
       renderMap={(frame) => (
         <GoongInteractiveMap
           center={picker.center}
+          controlsTopInset={inset.top + 76}
+          polyline={routeContext?.points}
+          markers={routeContext?.markers}
+          allowedArea={area}
+          proximityLine={livePoint && nearest ? [livePoint, nearest.point] : undefined}
+          onPickerPositionChange={routeContext ? onPickerPositionChange : undefined}
           zoom={15}
           height={frame.height}
           cameraMode="picker"
@@ -42,7 +75,7 @@ function PickerContent({
           onFollowingUserChange={Platform.OS === 'android' ? setFollowingUser : undefined}
           onLocateUser={Platform.OS === 'android' ? picker.locateAt : undefined}
           onCameraMove={picker.onCameraMove}
-          onCameraIdle={picker.onCameraIdle}
+          onCameraIdle={onCameraIdle}
         />
       )}
       renderMapOverlay={(frame) =>
@@ -56,13 +89,19 @@ function PickerContent({
               cssInterop={false}
               style={[
                 styles.pinCircle,
+                pinColor && { backgroundColor: pinColor },
                 Platform.OS === 'android' &&
+                  !routeContext &&
                   title.includes('đến') && { backgroundColor: colors.danger },
               ]}
             >
               {Platform.OS === 'android' && (
                 <Text cssInterop={false} style={styles.pinLetter}>
-                  {title.includes('đến') ? 'B' : 'A'}
+                  {routeContext
+                    ? (routeContext.pinLabel ?? '+')
+                    : title.includes('đến')
+                      ? 'B'
+                      : 'A'}
                 </Text>
               )}
             </View>
@@ -70,7 +109,9 @@ function PickerContent({
               cssInterop={false}
               style={[
                 styles.pinTip,
+                pinColor && { borderTopColor: pinColor },
                 Platform.OS === 'android' &&
+                  !routeContext &&
                   title.includes('đến') && { borderTopColor: colors.danger },
               ]}
             />
@@ -119,6 +160,40 @@ function PickerContent({
               ? 'Đang xác định địa chỉ...'
               : 'Kéo bảng thông tin xuống để xem thêm bản đồ.'}
         </Text>
+        {coordinatePoint && (
+          <Text
+            cssInterop={false}
+            style={styles.coordinates}
+            accessibilityLabel="Tọa độ vị trí đang chọn"
+          >
+            {coordinatePoint.latitude.toFixed(6)}, {coordinatePoint.longitude.toFixed(6)}
+          </Text>
+        )}
+        {routeContext && (
+          <View cssInterop={false}>
+            <Text cssInterop={false} style={[styles.title, { color: pinColor }]}>
+              {inRange ? 'Trong vùng cho phép' : 'Ngoài vùng cho phép'}
+            </Text>
+            <Text cssInterop={false} style={styles.hint}>
+              {nearest
+                ? `Cách tuyến khoảng ${Math.ceil(nearest.distanceMeters)} m · Tối đa ${routeContext.maxWaypointDistanceMeters / 1000} km`
+                : 'Di chuyển ghim để kiểm tra vị trí.'}
+            </Text>
+            <Text cssInterop={false} style={styles.hint}>
+              Vùng tô màu là giới hạn chọn điểm nghỉ. Bạn tự kiểm tra nơi dừng đỗ an toàn.
+            </Text>
+          </View>
+        )}
+        {routeContext && !area && (
+          <Text cssInterop={false} style={styles.error}>
+            Không tải được vùng chọn điểm nghỉ. Vui lòng xác nhận lại tuyến.
+          </Text>
+        )}
+        {routeError && (
+          <Text cssInterop={false} style={styles.error}>
+            {routeError}
+          </Text>
+        )}
         {picker.locationError && (
           <Text cssInterop={false} style={styles.error}>
             {picker.locationError}
@@ -128,6 +203,7 @@ function PickerContent({
           cssInterop={false}
           disabled={Boolean(disabled)}
           accessibilityRole="button"
+          accessibilityLabel={routeContext ? 'Xác nhận điểm nghỉ' : undefined}
           style={[styles.confirm, disabled && styles.disabled]}
           onPress={() => {
             if (disabled) return;
@@ -135,18 +211,20 @@ function PickerContent({
               const position = foregroundLocation.getSnapshot().position;
               if (position)
                 void picker.resolveForConfirmation(position).then((selected) => {
-                  if (selected) onConfirm(selected);
+                  if (selected) confirm(selected);
                 });
               else void foregroundLocation.request();
-            } else if (picker.pin) onConfirm(picker.pin);
+            } else if (picker.pin) confirm(picker.pin);
           }}
         >
           <Text cssInterop={false} style={styles.confirmText}>
-            {followingUser
-              ? 'Xác nhận vị trí hiện tại'
-              : title.includes('đến') || title.includes('trả')
-                ? 'Xác nhận điểm đến'
-                : 'Xác nhận điểm đón'}
+            {routeContext
+              ? 'Xác nhận điểm nghỉ'
+              : followingUser
+                ? 'Xác nhận vị trí hiện tại'
+                : title.includes('đến') || title.includes('trả')
+                  ? 'Xác nhận điểm đến'
+                  : 'Xác nhận điểm đón'}
           </Text>
         </Pressable>
         <Pressable cssInterop={false} onPress={onClose} style={styles.smallButton}>
@@ -171,6 +249,7 @@ const styles = StyleSheet.create({
   panel: { padding: 24, gap: 16 },
   title: { fontSize: 16, fontWeight: '700', color: colors.text },
   hint: { fontSize: 13, color: colors.textSecondary },
+  coordinates: { color: colors.textSubtle, fontSize: 11 },
   error: { color: colors.danger, fontSize: 13 },
   header: {
     position: 'absolute',

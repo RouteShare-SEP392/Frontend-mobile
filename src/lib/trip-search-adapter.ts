@@ -1,3 +1,4 @@
+import { restStopsOnSegment } from '@/lib/stored-trip-itinerary';
 import { TripResult } from '@/mocks/search-trips-mock';
 import { TripSearchMatchGql } from '@/types/trip-search';
 import { formatTime } from '@/lib/format-date';
@@ -44,6 +45,7 @@ export function adaptSearchMatches(matches: TripSearchMatchGql[]): TripResult[] 
       },
       departureTime: formatHHmm(trip.departureTime),
       departureAt: trip.departureTime,
+      scheduledRestStops: restStopsOnSegment(trip.stops ?? []),
       timeFlexibility: 'đúng giờ',
       routeDeviation: `~ ${match.nearestPickupDistanceKm.toFixed(1)} km`,
       pickupPoint: match.nearestPickupLabel || firstStop?.stopName || 'Điểm đón',

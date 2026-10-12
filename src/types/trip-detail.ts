@@ -37,6 +37,7 @@ export interface TripDetailPricing {
 }
 
 export interface TripDetail {
+  routePolyline?: string | null;
   id: string;
   departureTime: string;
   estimatedArrivalTime: string;

@@ -7,6 +7,7 @@ export interface AppSettingsResult {
     maxSearchRadiusMeters: number;
     minDepartureLeadMinutes: number;
     maxStopWaitMinutes: number;
+    maxWaypointDistanceMeters: number;
   };
 }
 export const APP_SETTINGS_QUERY = gql`
@@ -18,6 +19,7 @@ export const APP_SETTINGS_QUERY = gql`
       maxSearchRadiusMeters
       minDepartureLeadMinutes
       maxStopWaitMinutes
+      maxWaypointDistanceMeters
     }
   }
 `;

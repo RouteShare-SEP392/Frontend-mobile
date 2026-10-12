@@ -54,3 +54,30 @@ it('drops resolved place details after cancellation', async () => {
   });
   expect(w.addWaypoint).not.toHaveBeenCalled();
 });
+
+it('does not apply a pending place result after route confirmation was revoked', async () => {
+  let resolve: any;
+  mockResolve.mockImplementationOnce(
+    () =>
+      new Promise((r) => {
+        resolve = r;
+      }),
+  );
+  const w = { ...bindings(), canAddWaypoints: true };
+  const hook = await renderHook(({ binding }: any) => usePublishLocationPicker(binding), {
+    initialProps: { binding: w },
+  });
+  await act(async () => {
+    hook.result.current.addWaypointLocation();
+  });
+  let pending: any;
+  await act(async () => {
+    pending = hook.result.current.selectLocation(place, 'place');
+  });
+  await hook.rerender({ binding: { ...w, canAddWaypoints: false } });
+  await act(async () => {
+    resolve(place);
+    await pending;
+  });
+  expect(w.addWaypoint).not.toHaveBeenCalled();
+});

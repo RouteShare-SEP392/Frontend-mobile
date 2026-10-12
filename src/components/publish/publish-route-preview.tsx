@@ -1,159 +1,161 @@
-import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useMemo, useEffect, useRef } from 'react';
+import type BottomSheet from '@gorhom/bottom-sheet';
+import { Pressable, StyleSheet, Text, ActivityIndicator } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { RouteMap } from '@/components/map/route-map';
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
+import { PublishStepHeader } from './publish-step-header';
+import { PublishWaypointEditor } from './publish-waypoint-editor';
+import { PublishCostFields } from './publish-cost-fields';
+import { PublishItinerarySummary } from './publish-itinerary-summary';
 import { colors } from '@/theme/colors';
-
-interface Props {
-  wizard: ReturnType<typeof usePublishTrip>;
-}
-const RATES = [800, 1000, 1200, 1500, 2000];
-export function PublishRoutePreview({ wizard: w }: Props) {
+export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof usePublishTrip> }) {
   const inset = useSafeAreaInsets();
-  const waypointMarkers = useMemo(
+  const sheetRef = useRef<BottomSheet>(null);
+  const lastStep = useRef(w.currentStep);
+  useEffect(() => {
+    if (lastStep.current !== w.currentStep) {
+      sheetRef.current?.snapToIndex(1);
+      lastStep.current = w.currentStep;
+    }
+  }, [w.currentStep]);
+  const pricing = w.currentStep === 4;
+  const data = w.routeData ?? w.baseline.baseline?.route;
+  const markers = useMemo(
     () =>
-      w.waypoints.map((p, index) => ({
+      w.waypoints.map((p, i) => ({
         id: p.id,
         ...p.location,
         color: colors.warning,
         role: 'waypoint' as const,
-        label: String(index + 1),
-        title: `Điểm dừng nghỉ ${index + 1}`,
+        label: String(i + 1),
       })),
     [w.waypoints],
   );
   const route = useMemo(
     () =>
-      w.routeData
+      data
         ? {
-            polyline: w.routeData.points,
-            distanceMeters: w.routeData.distanceMeters,
-            durationSeconds: w.routeData.durationSeconds,
+            polyline: data.points,
+            distanceMeters: data.distanceMeters,
+            durationSeconds: data.durationSeconds,
           }
         : undefined,
-    [w.routeData],
+    [data],
   );
   if (!w.origin || !w.destination || !route) return null;
+  const costValid =
+    Number.isFinite(w.costPerKm) &&
+    w.settings &&
+    w.costPerKm >= w.settings.minCostPerKm &&
+    w.costPerKm <= w.settings.maxCostPerKm;
+  const valid =
+    w.settingsReady &&
+    w.isRouteCurrent &&
+    w.schedule.isValid &&
+    w.baseline.isConfirmed &&
+    !w.previewLoading;
+  const disabled =
+    w.baseline.busy ||
+    !w.settingsReady ||
+    (w.baseline.isConfirmed && !valid) ||
+    (pricing && !costValid);
   return (
-    <MapSheetLayout
-      topInset={inset.top + 88}
-      renderMap={(frame) => (
-        <RouteMap
-          height={frame.height}
-          originRoleLabel="Xuất phát"
-          waypointMarkers={waypointMarkers}
-          origin={w.origin ?? undefined}
-          destination={w.destination ?? undefined}
-          route={route}
-          fitPadding={frame.padding}
-          showDetailTags={false}
-          allowFullscreen={false}
-          mapVariant="preview"
-        />
-      )}
-      overlay={
-        <View cssInterop={false} style={[styles.header, { top: inset.top + 8 }]}>
+    <SafeAreaView style={styles.root} edges={['top']}>
+      <PublishStepHeader step={w.currentStep} onBack={() => w.setCurrentStep(pricing ? 3 : 2)} />
+      <MapSheetLayout
+        sheetRef={sheetRef}
+        topInset={76}
+        renderMap={(frame) => (
+          <RouteMap
+            height={frame.height}
+            controlsTopInset={8}
+            origin={w.origin ?? undefined}
+            destination={w.destination ?? undefined}
+            waypointMarkers={markers}
+            route={route}
+            fitPadding={frame.padding}
+            allowFullscreen={false}
+            mapVariant="preview"
+          />
+        )}
+      >
+        <BottomSheetScrollView
+          contentContainerStyle={[styles.panel, { paddingBottom: inset.bottom + 24 }]}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text cssInterop={false} style={styles.title}>
+            {pricing ? 'Kiểm tra lộ trình & chốt đơn giá' : 'Lộ trình & điểm nghỉ'}
+          </Text>
+          <Text cssInterop={false} style={styles.hint}>
+            {data?.distanceKm.toFixed(1)} km · {data?.durationMinutes} phút di chuyển
+          </Text>
+          {!w.baseline.isConfirmed && (
+            <Text cssInterop={false} style={styles.hint}>
+              Xác nhận tuyến A → B này trước khi thêm điểm nghỉ. Điểm nghỉ cách tuyến tối đa{' '}
+              {(w.baseline.baseline?.maxWaypointDistanceMeters ?? 1000) / 1000} km.
+            </Text>
+          )}
+          {w.baseline.isConfirmed &&
+            (pricing ? (
+              <>
+                <PublishItinerarySummary wizard={w} />
+                <PublishCostFields wizard={w} />
+              </>
+            ) : (
+              <PublishWaypointEditor wizard={w} />
+            ))}
+          {w.submissionError && (
+            <Text cssInterop={false} style={styles.error}>
+              {w.submissionError}
+            </Text>
+          )}
           <Pressable
             cssInterop={false}
-            onPress={() => w.setCurrentStep(2)}
-            accessibilityLabel="Sửa lộ trình"
+            accessibilityRole="button"
+            accessibilityLabel={
+              !w.baseline.isConfirmed
+                ? 'Xác nhận tuyến'
+                : pricing
+                  ? 'Tiếp tục đến xác nhận đăng'
+                  : 'Tiếp tục đến lộ trình và chi phí'
+            }
+            disabled={Boolean(disabled)}
+            style={[styles.button, disabled && styles.disabled]}
+            onPress={() => {
+              if (!w.baseline.isConfirmed) void w.confirmBaselineAndGoToStep3();
+              else w.setCurrentStep(pricing ? 5 : 4);
+            }}
           >
-            <Text cssInterop={false} style={styles.title}>
-              ‹ Đăng chuyến đi
-            </Text>
+            {w.baseline.busy ? (
+              <ActivityIndicator color={colors.white} />
+            ) : (
+              <Text cssInterop={false} style={styles.buttonText}>
+                {!w.baseline.isConfirmed ? 'Xác nhận tuyến' : 'Tiếp tục'}
+              </Text>
+            )}
           </Pressable>
-          <Text cssInterop={false} style={styles.hint}>
-            Bước 3/4: Chi phí san sẻ
-          </Text>
-        </View>
-      }
-    >
-      <BottomSheetScrollView
-        contentContainerStyle={[styles.panel, { paddingBottom: inset.bottom + 24 }]}
-      >
-        <Text cssInterop={false} style={styles.title}>
-          Lộ trình & chi phí san sẻ
-        </Text>
-        <Text cssInterop={false} style={styles.hint}>
-          {w.origin.label} → {w.destination.label}
-        </Text>
-        <Text cssInterop={false} style={styles.title}>
-          {w.routeData?.distanceKm.toFixed(1)} km · khoảng {w.routeData?.durationMinutes} phút
-        </Text>
-        {w.waypoints.map((p, index) => (
-          <Text cssInterop={false} key={p.id} style={styles.hint}>
-            {index + 1}. {p.location.label}
-          </Text>
-        ))}
-        <Text cssInterop={false} style={styles.title}>
-          Đơn giá xăng xe san sẻ / km
-        </Text>
-        <View cssInterop={false} style={styles.rates}>
-          {Array.from(
-            new Set([
-              ...(w.settings ? [w.settings.minCostPerKm, w.settings.maxCostPerKm] : []),
-              ...RATES.filter(
-                (rate) =>
-                  !w.settings ||
-                  (rate >= w.settings.minCostPerKm && rate <= w.settings.maxCostPerKm),
-              ),
-            ]),
-          )
-            .sort((a, b) => a - b)
-            .map((rate) => (
-              <Pressable
-                cssInterop={false}
-                key={rate}
-                accessibilityLabel={`Đơn giá ${rate} đồng mỗi km`}
-                onPress={() => w.setCostPerKm(rate)}
-                style={[styles.rate, rate === w.costPerKm && styles.selected]}
-              >
-                <Text cssInterop={false} style={styles.hint}>
-                  {rate.toLocaleString('vi-VN')} đ
-                </Text>
-              </Pressable>
-            ))}
-        </View>
-        <Text cssInterop={false} style={styles.hint}>
-          Mức giá cho phép: {w.settings?.minCostPerKm.toLocaleString('vi-VN')}đ –{' '}
-          {w.settings?.maxCostPerKm.toLocaleString('vi-VN')}đ / km.
-        </Text>
-        <Text cssInterop={false} style={styles.title}>
-          Chi phí san sẻ dự kiến: ~{w.estimatedFareTotal.toLocaleString('vi-VN')} đ
-        </Text>
-        <Pressable cssInterop={false} style={styles.button} onPress={() => w.setCurrentStep(4)}>
-          <Text cssInterop={false} style={styles.buttonText}>
-            Tiếp: Chọn giờ xuất phát →
-          </Text>
-        </Pressable>
-        <Pressable cssInterop={false} style={styles.rate} onPress={() => w.setCurrentStep(2)}>
-          <Text cssInterop={false} style={styles.hint}>
-            Quay lại chọn địa điểm
-          </Text>
-        </Pressable>
-      </BottomSheetScrollView>
-    </MapSheetLayout>
+        </BottomSheetScrollView>
+      </MapSheetLayout>
+    </SafeAreaView>
   );
 }
 const styles = StyleSheet.create({
-  header: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    padding: 12,
-    gap: 4,
-  },
-  panel: { padding: 20, gap: 16 },
-  title: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  root: { flex: 1, backgroundColor: colors.canvas },
+  panel: { padding: 16, gap: 14 },
+  title: { color: colors.text, fontSize: 17, fontWeight: '700' },
   hint: { color: colors.textSecondary, fontSize: 12 },
-  rates: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  rate: { padding: 12, borderRadius: 12, backgroundColor: colors.surfaceMuted },
-  selected: { backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primary },
-  button: { padding: 16, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center' },
+  error: { color: colors.danger },
+  button: {
+    minHeight: 48,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  disabled: { backgroundColor: colors.borderStrong },
   buttonText: { color: colors.white, fontWeight: '700' },
 });

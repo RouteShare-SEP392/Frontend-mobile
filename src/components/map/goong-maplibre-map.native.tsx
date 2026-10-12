@@ -1,3 +1,4 @@
+import { RouteCorridorLayer } from './route-corridor-layer.native';
 import {
   Camera,
   CameraRef,
@@ -53,6 +54,7 @@ const DEFAULT_FIT_PADDING = { top: 48, right: 48, bottom: 48, left: 48 };
 /** Goong map via MapLibre native SDK (official Goong RN integration). */
 function GoongMapLibreMapInner({
   height,
+  controlsTopInset,
   center,
   zoom = 12,
   markers = EMPTY_MARKERS,
@@ -69,6 +71,9 @@ function GoongMapLibreMapInner({
   onCameraIdle,
   onCameraMove,
   cameraRequest,
+  allowedArea,
+  proximityLine,
+  onPickerPositionChange,
   cameraMode = 'route',
   style,
 }: Props) {
@@ -76,6 +81,9 @@ function GoongMapLibreMapInner({
   const gps = useForegroundLocation({ enabled: focused && locationEnabled });
   const [followingUser, setFollowingUser] = useState(false);
   const followingRef = useRef(false);
+  const initialPickerFit = useRef(false);
+  const motionAt = useRef(0);
+  const motionVersion = useRef(0);
   const cameraActionVersion = useRef(0);
   const zoomTarget = useRef<number | null>(null);
   const zoomQueue = useRef<Promise<void> | null>(null);
@@ -220,7 +228,11 @@ function GoongMapLibreMapInner({
   useEffect(() => {
     if (!mapReady) return;
     if (cameraMode !== 'picker' && !followingRef.current) fitCamera();
-  }, [mapReady, fitCamera, cameraMode]);
+    if (cameraMode === 'picker' && allowedArea && !initialPickerFit.current) {
+      initialPickerFit.current = true;
+      fitCamera();
+    }
+  }, [mapReady, fitCamera, cameraMode, allowedArea]);
 
   useEffect(() => {
     if (!focused || !mapReady || !followingUser || !gps.position) return;
@@ -351,7 +363,26 @@ function GoongMapLibreMapInner({
           }
           if (!followingRef.current) onCameraMove?.();
         }}
+        onRegionIsChanging={async () => {
+          if (
+            !onPickerPositionChange ||
+            !mapRef.current ||
+            viewport.width <= 0 ||
+            Date.now() - motionAt.current < 120
+          )
+            return;
+          motionAt.current = Date.now();
+          const version = ++motionVersion.current;
+          const anchor = getVisibleMapAnchor(viewport.width, viewport.height, cameraPadding);
+          try {
+            const [longitude, latitude] = await mapRef.current.unproject([anchor.x, anchor.y]);
+            if (version === motionVersion.current) onPickerPositionChange({ latitude, longitude });
+          } catch {
+            /* Chờ tọa độ ổn định, không gọi mạng. */
+          }
+        }}
         onRegionDidChange={async (event) => {
+          motionVersion.current++;
           if (followingRef.current || !onCameraIdle || !mapRef.current || viewport.width <= 0)
             return;
           const currentZoom = event.nativeEvent.zoom;
@@ -396,6 +427,7 @@ function GoongMapLibreMapInner({
           }}
         />
 
+        {mapReady && allowedArea && <RouteCorridorLayer area={allowedArea} line={proximityLine} />}
         {mapReady && routeFeature && (
           <GeoJSONSource id="route" data={routeFeature}>
             <Layer
@@ -443,7 +475,7 @@ function GoongMapLibreMapInner({
       {Platform.OS === 'android' && interactive && locationEnabled && (
         <View
           cssInterop={false}
-          style={[styles.navigationControls, { top: cameraPadding.top + 8 }]}
+          style={[styles.navigationControls, { top: (controlsTopInset ?? cameraPadding.top) + 8 }]}
         >
           <View cssInterop={false} style={styles.zoomControls}>
             <Pressable
@@ -466,23 +498,27 @@ function GoongMapLibreMapInner({
             >
               <Minus size={22} color={colors.primary} />
             </Pressable>
-            {cameraMode === 'route' && (markers.length > 0 || simplifiedRoute.length > 0) && (
-              <Pressable
-                cssInterop={false}
-                accessibilityRole="button"
-                accessibilityLabel="Xem toàn bộ lộ trình"
-                disabled={!mapReady}
-                onPress={handleShowRoute}
-                style={styles.zoomButton}
-              >
-                <Maximize2 size={20} color={colors.primary} />
-              </Pressable>
-            )}
+            {(cameraMode === 'route' || allowedArea) &&
+              (markers.length > 0 || simplifiedRoute.length > 0) && (
+                <Pressable
+                  cssInterop={false}
+                  accessibilityRole="button"
+                  accessibilityLabel="Xem toàn bộ lộ trình"
+                  disabled={!mapReady}
+                  onPress={handleShowRoute}
+                  style={styles.zoomButton}
+                >
+                  <Maximize2 size={20} color={colors.primary} />
+                </Pressable>
+              )}
           </View>
         </View>
       )}
       {Platform.OS === 'android' && locationEnabled && (
-        <View cssInterop={false} style={[styles.locationControls, { top: cameraPadding.top + 8 }]}>
+        <View
+          cssInterop={false}
+          style={[styles.locationControls, { top: (controlsTopInset ?? cameraPadding.top) + 8 }]}
+        >
           <Pressable
             cssInterop={false}
             accessibilityRole="button"

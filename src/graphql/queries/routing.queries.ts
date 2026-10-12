@@ -52,3 +52,7 @@ export const PREVIEW_TRIP_ROUTE_QUERY = gql`
     }
   }
 `;
+
+const baselineFields = `baselineRouteId expiresAt maxWaypointDistanceMeters allowedAreaGeoJson route { distanceMeters distanceKm durationSeconds durationMinutes polyline points { latitude longitude } }`;
+export const PREPARE_TRIP_BASELINE_QUERY = gql`query PrepareTripBaseline($input: PrepareTripBaselineInput!) { prepareTripBaseline(input: $input) { ${baselineFields} } }`;
+export const TRIP_BASELINE_QUERY = gql`query TripBaseline($baselineRouteId: ID!) { tripBaseline(baselineRouteId: $baselineRouteId) { ${baselineFields} } }`;

@@ -5,6 +5,8 @@ import type { PublishWaypointDraft } from '@/types/publish-trip';
 import { colors } from '@/theme/colors';
 interface Props {
   waypoints: PublishWaypointDraft[];
+  renderDetails?: (point: PublishWaypointDraft, index: number) => React.ReactNode;
+  disabled?: boolean;
   onAdd: () => void;
   onEdit: (id: string) => void;
   onRemove: (id: string) => void;
@@ -15,7 +17,7 @@ interface RowProps extends Omit<Props, 'waypoints' | 'onAdd'> {
   index: number;
   count: number;
 }
-function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove }: RowProps) {
+function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove, disabled }: RowProps) {
   const edit = useCallback(() => onEdit(waypoint.id), [onEdit, waypoint.id]);
   const remove = useCallback(() => onRemove(waypoint.id), [onRemove, waypoint.id]);
   const up = useCallback(() => onMove(waypoint.id, -1), [onMove, waypoint.id]);
@@ -25,6 +27,7 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove }: RowPr
       <Pressable
         cssInterop={false}
         accessibilityLabel={`Sửa điểm dừng nghỉ ${index + 1}`}
+        disabled={disabled}
         onPress={edit}
         style={styles.address}
       >
@@ -35,7 +38,7 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove }: RowPr
       <Pressable
         cssInterop={false}
         accessibilityLabel={`Đưa điểm dừng ${index + 1} lên trước`}
-        disabled={index === 0}
+        disabled={disabled || index === 0}
         onPress={up}
         style={[styles.icon, index === 0 && styles.disabled]}
       >
@@ -44,7 +47,7 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove }: RowPr
       <Pressable
         cssInterop={false}
         accessibilityLabel={`Đưa điểm dừng ${index + 1} xuống sau`}
-        disabled={index === count - 1}
+        disabled={disabled || index === count - 1}
         onPress={down}
         style={[styles.icon, index === count - 1 && styles.disabled]}
       >
@@ -53,6 +56,7 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove }: RowPr
       <Pressable
         cssInterop={false}
         accessibilityLabel={`Xóa điểm dừng nghỉ ${index + 1}`}
+        disabled={disabled}
         onPress={remove}
         style={styles.icon}
       >
@@ -61,7 +65,15 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove }: RowPr
     </View>
   );
 }
-export function PublishWaypointList({ waypoints, onAdd, onEdit, onRemove, onMove }: Props) {
+export function PublishWaypointList({
+  waypoints,
+  onAdd,
+  onEdit,
+  onRemove,
+  onMove,
+  disabled,
+  renderDetails,
+}: Props) {
   return (
     <View cssInterop={false} style={styles.root}>
       <Text cssInterop={false} style={styles.title}>
@@ -71,22 +83,25 @@ export function PublishWaypointList({ waypoints, onAdd, onEdit, onRemove, onMove
         Nơi bạn dự định ghé/nghỉ; không giới hạn điểm đón, trả khách.
       </Text>
       {waypoints.map((waypoint, index) => (
-        <WaypointRow
-          key={waypoint.id}
-          waypoint={waypoint}
-          index={index}
-          count={waypoints.length}
-          onEdit={onEdit}
-          onRemove={onRemove}
-          onMove={onMove}
-        />
+        <View cssInterop={false} key={waypoint.id} style={styles.stopCard}>
+          <WaypointRow
+            waypoint={waypoint}
+            index={index}
+            count={waypoints.length}
+            disabled={disabled}
+            onEdit={onEdit}
+            onRemove={onRemove}
+            onMove={onMove}
+          />
+          {renderDetails?.(waypoint, index)}
+        </View>
       ))}
       <Pressable
         cssInterop={false}
-        disabled={waypoints.length >= 5}
+        disabled={disabled || waypoints.length >= 5}
         accessibilityLabel="Thêm điểm dừng nghỉ"
         onPress={onAdd}
-        style={[styles.add, waypoints.length >= 5 && styles.disabled]}
+        style={[styles.add, (disabled || waypoints.length >= 5) && styles.disabled]}
       >
         <Plus size={18} color={colors.primary} />
         <Text cssInterop={false} style={styles.label}>
@@ -97,7 +112,8 @@ export function PublishWaypointList({ waypoints, onAdd, onEdit, onRemove, onMove
   );
 }
 const styles = StyleSheet.create({
-  root: { marginHorizontal: 20, marginTop: 16, gap: 8 },
+  root: { gap: 12 },
+  stopCard: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
   title: { fontWeight: '700', color: colors.text },
   hint: { fontSize: 12, color: colors.textSecondary },
   row: {

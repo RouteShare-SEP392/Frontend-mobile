@@ -3,6 +3,7 @@ import { usePublishTrip } from '../hooks/use-publish-trip';
 const mockPreview = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('@apollo/client/react', () => ({
+  useApolloClient: () => mockClient,
   useMutation: () => [jest.fn(), { loading: false }],
   useQuery: () => ({
     data: {
@@ -38,62 +39,116 @@ const route = {
   ],
   maxStopWaitMinutes: 30,
 };
-it('invalidates the preview on endpoint change but not price changes', async () => {
-  mockPreview.mockResolvedValue({ data: { previewTripRoute: route } });
-  const { result } = await renderHook(() => usePublishTrip([], false));
+const mockBaseline = {
+  baselineRouteId: 'id',
+  expiresAt: new Date(Date.now() + 86400000).toISOString(),
+  maxWaypointDistanceMeters: 1000,
+  allowedAreaGeoJson: JSON.stringify({
+    type: 'Feature',
+    properties: {},
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [105, 9],
+          [108, 9],
+          [108, 12],
+          [105, 12],
+          [105, 9],
+        ],
+      ],
+    },
+  }),
+  route,
+};
+const mockClient = {
+  query: jest.fn(async () => ({
+    data: { prepareTripBaseline: mockBaseline, tripBaseline: mockBaseline },
+  })),
+};
+async function ready() {
+  const hook = await renderHook(() => usePublishTrip([], false));
   await act(async () => {
-    result.current.setOrigin(origin);
-    result.current.setDestination(destination);
+    hook.result.current.setOrigin(origin);
+    hook.result.current.setDestination(destination);
   });
-  await act(async () => result.current.computeAndGoToStep3());
-  expect(result.current.routeData).not.toBeNull();
-  await act(async () => result.current.setCostPerKm(1500));
-  expect(result.current.routeData).not.toBeNull();
-  expect(mockPreview).toHaveBeenCalledTimes(1);
-  await act(async () => result.current.setDestination({ ...destination, latitude: 11 }));
-  expect(result.current.routeData).toBeNull();
+  await act(async () => {
+    await hook.result.current.computeAndGoToStep3();
+  });
+  await act(async () => {
+    await hook.result.current.confirmBaselineAndGoToStep3();
+  });
+  return hook;
+}
+beforeEach(() => {
+  mockPreview.mockReset();
+  mockClient.query.mockClear();
 });
-
-it('invalidates on adding a waypoint but not on a chosen departure time', async () => {
-  mockPreview.mockClear();
-  mockPreview.mockResolvedValue({ data: { previewTripRoute: route } });
-  const { result } = await renderHook(() => usePublishTrip([], false));
+it('uses baseline geometry without a provider call and clears it when endpoints change', async () => {
+  const { result } = await ready();
   await act(async () => {
-    result.current.setOrigin(origin);
-    result.current.setDestination(destination);
+    result.current.setCostPerKm(1500);
   });
-  await act(async () => result.current.computeAndGoToStep3());
-  await act(async () =>
-    result.current.addWaypoint({ label: 'Nghỉ', latitude: 10.85, longitude: 106.75 }),
-  );
+  expect(result.current.routeData).not.toBeNull();
+  expect(mockPreview).not.toHaveBeenCalled();
+  await act(async () => {
+    result.current.setDestination({ ...destination, latitude: 11 });
+  });
   expect(result.current.routeData).toBeNull();
-  const id = result.current.waypoints[0].id;
-  await act(async () => result.current.setWaypointDeparture(id, '2026-10-12T02:00:00Z'));
-  expect(mockPreview).toHaveBeenCalledTimes(1);
+  expect(result.current.baseline.isConfirmed).toBe(false);
 });
-it('discards stale route response after the route draft changes', async () => {
-  let resolve!: (value: unknown) => void;
-  mockPreview.mockReturnValueOnce(
-    new Promise((r) => {
-      resolve = r;
-    }),
+it('keeps the visible route while recomputing waypoints, blocking stale route submission', async () => {
+  let resolve: any;
+  mockPreview.mockImplementation(
+    () =>
+      new Promise((r) => {
+        resolve = r;
+      }),
+  );
+  const { result } = await ready();
+  await act(async () => {
+    result.current.addWaypoint({ label: 'Nghỉ', latitude: 10.85, longitude: 106.75 });
+  });
+  expect(result.current.routeData).not.toBeNull();
+  expect(result.current.isRouteCurrent).toBe(false);
+  const count = mockPreview.mock.calls.length;
+  await act(async () => {
+    result.current.setWaypointDeparture(result.current.waypoints[0].id, '2026-10-20T01:30:00Z');
+  });
+  expect(mockPreview).toHaveBeenCalledTimes(count);
+  await act(async () => {
+    result.current.setOrigin({ ...origin, latitude: 10.7 });
+  });
+  await act(async () => {
+    resolve({ data: { previewTripRoute: route } });
+  });
+  expect(result.current.routeData).toBeNull();
+  expect(result.current.currentStep).toBe(2);
+});
+it('drops an old baseline response after endpoints are changed', async () => {
+  let resolve: any;
+  mockClient.query.mockImplementationOnce(
+    () =>
+      new Promise((r) => {
+        resolve = r;
+      }),
   );
   const { result } = await renderHook(() => usePublishTrip([], false));
   await act(async () => {
     result.current.setOrigin(origin);
     result.current.setDestination(destination);
   });
-  let pending!: Promise<void>;
+  let pending: any;
   await act(async () => {
     pending = result.current.computeAndGoToStep3();
   });
-  await act(async () =>
-    result.current.addWaypoint({ label: 'Nghỉ', latitude: 10.85, longitude: 106.75 }),
-  );
   await act(async () => {
-    resolve({ data: { previewTripRoute: route } });
+    result.current.setOrigin({ ...origin, latitude: 10.7 });
+  });
+  await act(async () => {
+    resolve({ data: { prepareTripBaseline: mockBaseline } });
     await pending;
   });
   expect(result.current.routeData).toBeNull();
-  expect(result.current.currentStep).toBe(1);
+  expect(result.current.currentStep).toBe(2);
 });

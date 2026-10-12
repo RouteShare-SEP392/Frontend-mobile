@@ -1,3 +1,5 @@
+import { TripItinerary } from '@/components/trip-detail/trip-itinerary';
+import { storedTripMap } from '@/lib/stored-trip-itinerary';
 import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
@@ -52,6 +54,7 @@ interface TripDetailData {
   tripDetail: {
     id: string;
     driverId: string;
+    routePolyline?: string | null;
     departureTime: string;
     estimatedArrivalTime: string;
     totalSeatsOffered: number;
@@ -110,6 +113,7 @@ export default function TripDetailScreen() {
   });
 
   const trip = data?.tripDetail;
+  const map = useMemo(() => (trip ? storedTripMap(trip) : undefined), [trip]);
   const isDriver = !!(trip && user && trip.driverId === user.id);
 
   // Sorted stops
@@ -219,6 +223,8 @@ export default function TripDetailScreen() {
       <RouteMap
         height={SCREEN_HEIGHT}
         origin={mapOrigin}
+        route={map?.route}
+        waypointMarkers={map?.waypointMarkers}
         destination={mapDestination}
         showDetailTags={false}
         interactive
@@ -417,46 +423,7 @@ export default function TripDetailScreen() {
             </View>
           </View>
 
-          {/* ── Card 2: Route Stops ── */}
-          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
-            <Text className="text-[11px] uppercase font-bold text-gray-400 tracking-wider mb-3">
-              Lộ trình di chuyển
-            </Text>
-
-            <View className="bg-gray-50/80 rounded-2xl p-4 border border-gray-100">
-              <View className="flex-row items-start">
-                <View className="items-center mr-3 pt-1">
-                  <View className="w-3.5 h-3.5 rounded-full bg-emerald-600" />
-                  <View className="w-0.5 h-10 bg-gray-200 my-1" />
-                  <View className="w-3.5 h-3.5 rounded-sm bg-orange-500" />
-                </View>
-
-                <View className="flex-1">
-                  <View className="pb-3">
-                    <Text className="text-[11px] font-bold text-gray-500 uppercase">
-                      ĐIỂM ĐÓN ({trip ? formatDateTime(trip.departureTime).split('·')[0] : '07:00'})
-                    </Text>
-                    <Text className="text-sm font-bold text-gray-900 mt-0.5" numberOfLines={2}>
-                      {mapOrigin.label}
-                    </Text>
-                  </View>
-
-                  <View className="pt-2">
-                    <Text className="text-[11px] font-bold text-gray-500 uppercase">
-                      ĐIỂM TRẢ (
-                      {trip?.estimatedArrivalTime
-                        ? formatDateTime(trip.estimatedArrivalTime).split('·')[0]
-                        : '08:00'}
-                      )
-                    </Text>
-                    <Text className="text-sm font-bold text-gray-900 mt-0.5" numberOfLines={2}>
-                      {mapDestination.label}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </View>
+          <TripItinerary stops={sortedStops} />
 
           {/* ── Card 3: Seats & Fare Info ── */}
           <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">

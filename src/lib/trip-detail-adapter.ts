@@ -53,6 +53,7 @@ export function adaptStops(raw: TripDetailStop[]): TripStop[] {
   const cumKm = computeCumulativeKm(sorted);
   return sorted.map((s, i) => ({
     id: s.id,
+    sequenceOrder: s.sequenceOrder,
     label: s.stopName,
     latitude: s.latitude,
     longitude: s.longitude,

@@ -5,6 +5,7 @@ import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { colors } from '@/theme/colors';
 import { publishScheduleStyles as styles } from './publish-schedule.styles';
 interface Props {
+  hideLabel?: boolean;
   id: string;
   label: string;
   index: number;
@@ -16,6 +17,7 @@ interface Props {
 }
 export function PublishScheduleWaypointRow({
   id,
+  hideLabel,
   label,
   index,
   arrivalIso,
@@ -27,9 +29,11 @@ export function PublishScheduleWaypointRow({
   const edit = useCallback(() => onEdit(id), [onEdit, id]);
   return (
     <View cssInterop={false} style={styles.card}>
-      <Text cssInterop={false} style={styles.label}>
-        {index + 1}. {label}
-      </Text>
+      {!hideLabel && (
+        <Text cssInterop={false} style={styles.label}>
+          {index + 1}. {label}
+        </Text>
+      )}
       <Text cssInterop={false} style={styles.hint}>
         Đến dự kiến: {formatVietnamTimestamp(arrivalIso)}
       </Text>
@@ -42,7 +46,7 @@ export function PublishScheduleWaypointRow({
       >
         <Clock size={18} color={colors.primary} />
         <Text cssInterop={false} style={styles.label}>
-          Rời lúc: {formatVietnamTimestamp(departureIso)}
+          Chọn giờ rời · {formatVietnamTimestamp(departureIso)}
         </Text>
       </Pressable>
       {error && (

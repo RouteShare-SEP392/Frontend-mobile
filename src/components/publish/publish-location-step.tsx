@@ -1,16 +1,9 @@
+import { PublishDepartureFields } from './publish-departure-fields';
+import { PublishStepHeader } from './publish-step-header';
 import React, { useCallback } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  ActivityIndicator,
-  TextInput,
-  ScrollView,
-} from 'react-native';
+import { View, Text, Pressable, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePublishLocationPicker } from '@/hooks/use-publish-location-picker';
-import { PublishWaypointList } from './publish-waypoint-list';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { SearchLocationFields } from '@/components/search/search-location-fields';
 import { LocationSuggestionList } from '@/components/search/location-suggestion-list';
@@ -28,20 +21,10 @@ export function PublishLocationStep({ wizard: w }: Props) {
   }, [w]);
   return (
     <SafeAreaView style={styles.root}>
-      <View cssInterop={false} style={styles.header}>
-        <Pressable
-          cssInterop={false}
-          onPress={loc.isEditing ? loc.stopEditing : () => w.setCurrentStep(1)}
-          accessibilityLabel="Quay lại"
-        >
-          <Text cssInterop={false} style={styles.title}>
-            ‹ {loc.isEditing ? loc.editingTitle : 'Đăng chuyến đi'}
-          </Text>
-        </Pressable>
-        <Text cssInterop={false} style={styles.hint}>
-          Bước 2/4: Lộ trình di chuyển
-        </Text>
-      </View>
+      <PublishStepHeader
+        step={2}
+        onBack={loc.isEditing ? loc.stopEditing : () => w.setCurrentStep(1)}
+      />
       <View cssInterop={false} style={styles.fields}>
         <SearchLocationFields
           origin={w.origin}
@@ -54,17 +37,6 @@ export function PublishLocationStep({ wizard: w }: Props) {
           onSwap={swap}
         />
       </View>
-      {loc.isWaypointEditing && (
-        <TextInput
-          cssInterop={false}
-          autoFocus
-          accessibilityLabel="Tìm địa chỉ điểm dừng nghỉ"
-          value={loc.query}
-          onChangeText={loc.setQuery}
-          placeholder="Nhập địa chỉ điểm dừng nghỉ"
-          style={styles.waypointInput}
-        />
-      )}
       {loc.isEditing ? (
         <LocationSuggestionList
           rows={loc.rows}
@@ -77,12 +49,12 @@ export function PublishLocationStep({ wizard: w }: Props) {
         />
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-          <PublishWaypointList
-            waypoints={w.waypoints}
-            onAdd={loc.addWaypointLocation}
-            onEdit={loc.editWaypoint}
-            onRemove={w.removeWaypoint}
-            onMove={w.moveWaypoint}
+          <PublishDepartureFields
+            date={w.departureDate}
+            time={w.departureTimeStr}
+            onDate={w.setDepartureDate}
+            onTime={w.setDepartureTimeStr}
+            disabled={w.previewLoading}
           />
           <View cssInterop={false} style={styles.actions}>
             {w.settingsError && (
@@ -111,14 +83,15 @@ export function PublishLocationStep({ wizard: w }: Props) {
               onPress={w.computeAndGoToStep3}
               style={[
                 styles.button,
-                (!w.origin || !w.destination || w.previewLoading) && styles.disabled,
+                (!w.origin || !w.destination || w.previewLoading || !w.settingsReady) &&
+                  styles.disabled,
               ]}
             >
               {w.previewLoading ? (
                 <ActivityIndicator color={colors.white} />
               ) : (
                 <Text cssInterop={false} style={styles.buttonText}>
-                  Xem lộ trình & giá →
+                  Tiếp tục
                 </Text>
               )}
             </Pressable>
@@ -138,7 +111,7 @@ export function PublishLocationStep({ wizard: w }: Props) {
   );
 }
 const styles = StyleSheet.create({
-  content: { paddingBottom: 24 },
+  content: { padding: 20, paddingBottom: 24, gap: 16 },
   waypointInput: {
     margin: 20,
     minHeight: 44,
@@ -152,7 +125,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '700', color: colors.text },
   hint: { color: colors.textSecondary, fontSize: 12 },
   fields: { marginHorizontal: 20 },
-  actions: { margin: 20, gap: 16 },
+  actions: { gap: 16 },
   button: { padding: 16, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center' },
   disabled: { backgroundColor: colors.borderStrong },
   buttonText: { color: colors.white, fontWeight: '700' },
