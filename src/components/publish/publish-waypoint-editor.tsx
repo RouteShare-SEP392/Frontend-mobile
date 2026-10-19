@@ -1,5 +1,5 @@
 import { useWaypointPolicyRefresh } from '@/hooks/use-waypoint-map-picker';
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, TextInput, Modal, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePublishLocationPicker } from '@/hooks/use-publish-location-picker';
@@ -9,25 +9,13 @@ import { PickerContent } from '@/components/map/map-picker-modal.shared';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PublishWaypointList } from './publish-waypoint-list';
 import { PublishScheduleWaypointRow } from './publish-schedule-waypoint-row';
-import { StopDeparturePicker } from './stop-departure-picker';
 import { colors } from '@/theme/colors';
 export function PublishWaypointEditor({
   wizard: w,
 }: {
   wizard: ReturnType<typeof usePublishTrip>;
 }) {
-  const loc = usePublishLocationPicker(w),
-    [selectedId, setSelectedId] = useState<string | null>(null);
-  const selectedIndex = w.waypoints.findIndex((p) => p.id === selectedId),
-    selected = w.waypoints[selectedIndex],
-    stop = w.schedule.stops[selectedIndex + 1];
-  const confirm = useCallback(
-    (iso?: string) => {
-      if (selectedId) w.setWaypointDeparture(selectedId, iso);
-      setSelectedId(null);
-    },
-    [selectedId, w],
-  );
+  const loc = usePublishLocationPicker(w);
   const refreshPolicy = w.baseline.refreshPolicy,
     confirmed = w.baseline.isConfirmed;
   useWaypointPolicyRefresh(loc.isMapOpen, confirmed, refreshPolicy);
@@ -94,9 +82,11 @@ export function PublishWaypointEditor({
               index={i}
               arrivalIso={s.arrivalIso}
               departureIso={s.departureIso}
+              valueIso={p.departureIso}
+              maxStopWaitMinutes={w.maxStopWaitMinutes}
               error={w.schedule.waypointErrors[i]}
               disabled={!w.settingsReady || !w.canAddWaypoints}
-              onEdit={setSelectedId}
+              onDepartureChange={w.setWaypointDeparture}
             />
           ) : null;
         }}
@@ -170,16 +160,6 @@ export function PublishWaypointEditor({
           </SafeAreaView>
         )}
       </Modal>
-      {selected && stop && w.isRouteCurrent && w.settingsReady && (
-        <StopDeparturePicker
-          visible
-          arrivalIso={stop.arrivalIso}
-          maxStopWaitMinutes={w.maxStopWaitMinutes}
-          valueIso={selected.departureIso}
-          onConfirm={confirm}
-          onClose={() => setSelectedId(null)}
-        />
-      )}
     </View>
   );
 }
