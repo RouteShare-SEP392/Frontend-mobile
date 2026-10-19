@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Car, MessageSquare, Star } from 'lucide-react-native';
 import { BookingStatus } from '@/types';
 import { MyBooking } from '@/types/booking';
-import { formatTripDateTime } from '@/lib/format-date';
+import { tripDepartureLabel } from '@/lib/trip-calendar';
 import { formatVnd } from '@/lib/cost-estimate';
 import { BookingStatusBadge } from './booking-status-badge';
 import { colors } from '@/theme/colors';
@@ -43,14 +43,16 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
         onPress={handleOpen}
         activeOpacity={0.85}
         accessibilityRole="button"
-        accessibilityLabel={`Chuyến ${formatTripDateTime(booking.departureAt)}, ${booking.originLabel} đến ${booking.destinationLabel}`}
+        accessibilityLabel={`Chuyến ${tripDepartureLabel(booking.departureAt)}, ${booking.originLabel} đến ${booking.destinationLabel}`}
       >
         <View className="flex-row items-center justify-between">
-          <Text className="text-base font-bold text-ink">
-            {formatTripDateTime(booking.departureAt)}
+          <Text className="text-xl font-bold text-ink flex-1 mr-2">
+            {tripDepartureLabel(booking.departureAt)}
           </Text>
           <BookingStatusBadge status={status} />
         </View>
+
+        <Text className="text-xs font-medium text-gray-600 mt-1">Bạn là hành khách</Text>
 
         {/* Route */}
         <View className="flex-row mt-3">
@@ -119,12 +121,12 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
           {isActive && conversationId && (
             <TouchableOpacity
               onPress={handleChat}
-              className="flex-row items-center bg-brand-50 px-3 h-9 rounded-xl active:bg-brand-50"
+              className="flex-row items-center bg-gray-100 px-3 h-11 rounded-xl active:bg-gray-200"
               accessibilityRole="button"
               accessibilityLabel={`Nhắn tin với ${booking.driver.name}`}
             >
-              <MessageSquare size={14} color={colors.primary} />
-              <Text className="text-xs font-bold text-brand-700 ml-1.5">Nhắn tin</Text>
+              <MessageSquare size={14} color={colors.textSecondary} />
+              <Text className="text-xs font-semibold text-gray-700 ml-1.5">Nhắn tin</Text>
             </TouchableOpacity>
           )}
         </View>

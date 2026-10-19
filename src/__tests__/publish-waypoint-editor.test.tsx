@@ -1,8 +1,11 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { PublishWaypointEditor } from '@/components/publish/publish-waypoint-editor';
+jest.mock('@gorhom/bottom-sheet', () => ({
+  BottomSheetTextInput: jest.requireActual('react-native').TextInput,
+}));
 jest.mock('react-native-gesture-handler', () => ({
-  GestureHandlerRootView: require('react-native').View,
+  GestureHandlerRootView: jest.requireActual('react-native').View,
 }));
 jest.mock('@/hooks/use-publish-location-picker', () => ({
   usePublishLocationPicker: () => ({
@@ -16,14 +19,8 @@ jest.mock('@/components/map/map-picker-modal.shared', () => ({ PickerContent: ()
 jest.mock('@/components/search/location-suggestion-list', () => ({
   LocationSuggestionList: () => null,
 }));
-jest.mock('@/components/publish/stop-departure-picker', () => ({
-  StopDeparturePicker: (p: any) =>
-    p.visible
-      ? require('react').createElement(require('react-native').Text, null, 'Bộ chọn giờ rời')
-      : null,
-}));
 jest.setTimeout(20000);
-it('exposes the stop departure picker directly in the waypoint editing step', async () => {
+it('edits the departure inline in the waypoint editing step', async () => {
   const wizard = {
     waypoints: [{ id: 'one', location: { label: 'Điểm nghỉ B' } }],
     schedule: {
@@ -41,6 +38,6 @@ it('exposes the stop departure picker directly in the waypoint editing step', as
   };
   const screen = await render(<PublishWaypointEditor wizard={wizard as never} />);
   expect(screen.getByText(/Đến dự kiến/)).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Chọn giờ rời điểm dừng 1'));
-  expect(screen.getByText('Bộ chọn giờ rời')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Giờ xuất phát từ điểm dừng 1'), '0845');
+  expect(wizard.setWaypointDeparture).toHaveBeenCalledWith('one', '2026-10-20T01:45:00.000Z');
 });

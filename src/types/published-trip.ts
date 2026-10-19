@@ -6,7 +6,8 @@ export interface PublishedTripStop {
   stopType: string;
 }
 
-export type PublishedTripStatus = 'DRAFT' | 'PUBLISHED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+export type PublishedTripStatus =
+  'DRAFT' | 'PUBLISHED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED';
 
 export interface PublishedTrip {
   id: string;

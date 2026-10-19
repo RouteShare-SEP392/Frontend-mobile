@@ -43,6 +43,7 @@
 
 ## Configuration and itinerary display
 
+- Publishing/search allow today plus the next seven Vietnam calendar days (through today + 7); future recurring generation covers tomorrow through today + 7 on selected weekdays. See the master context.
 - Use typed GraphQL settings, never database keys in FE. BE owns defaults/validation; do not silently replace configuration errors with defaults.
 - Confirm the original route before adding rest stops. Show BE's allowed corridor, live pin feedback, and a visible confirmation action; BE remains authoritative. Consult the master context for the five-step wizard and configured limits.
 - Preserve chosen stop departures. Route/ETA changes that invalidate them must block publishing and request correction; do not silently change appointments or add itinerary content after publication.

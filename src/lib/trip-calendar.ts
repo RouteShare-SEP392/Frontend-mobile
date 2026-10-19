@@ -1,0 +1,68 @@
+const DAY_MS = 86400000;
+const VIETNAM_OFFSET_MS = 7 * 3600000;
+
+export function vietnamDayKey(input: string | number | Date = Date.now()): string {
+  const ms =
+    input instanceof Date ? input.getTime() : typeof input === 'number' ? input : Date.parse(input);
+  return Number.isFinite(ms) ? new Date(ms + VIETNAM_OFFSET_MS).toISOString().slice(0, 10) : '';
+}
+
+/** End is exclusive: midnight after today + 7, in Vietnam. */
+export function tripHorizon(now = Date.now()) {
+  const start = Math.floor((now + VIETNAM_OFFSET_MS) / DAY_MS) * DAY_MS - VIETNAM_OFFSET_MS;
+  return { start, end: start + 8 * DAY_MS };
+}
+
+export function isWithinTripHorizon(input: string | number, now = Date.now()): boolean {
+  const ms = typeof input === 'number' ? input : Date.parse(input);
+  const { start, end } = tripHorizon(now);
+  return ms >= start && ms < end;
+}
+
+/** Date pickers return nominal calendar dates in the device timezone. */
+export function calendarDayKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+export function calendarDayInHorizon(date: Date, now = Date.now()): boolean {
+  return isWithinTripHorizon(`${calendarDayKey(date)}T00:00:00+07:00`, now);
+}
+
+export function tripDayOptions(now = Date.now()) {
+  const { start } = tripHorizon(now);
+  return Array.from({ length: 8 }, (_, offset) => {
+    const date = new Date(start + offset * DAY_MS);
+    const key = vietnamDayKey(date);
+    const label = new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+    }).format(date);
+    return { key, label, shortLabel: offset === 0 ? 'Hôm nay' : offset === 1 ? 'Ngày mai' : label };
+  });
+}
+
+export function tripDepartureLabel(iso: string, now = Date.now()) {
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return 'Chưa có giờ khởi hành';
+  const time = new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date);
+  const key = vietnamDayKey(date);
+  const label =
+    key === vietnamDayKey(now)
+      ? 'Hôm nay'
+      : key === vietnamDayKey(tripHorizon(now).start + DAY_MS)
+        ? 'Ngày mai'
+        : new Intl.DateTimeFormat('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          }).format(date);
+  return `${time} · ${label}`;
+}

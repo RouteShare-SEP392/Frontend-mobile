@@ -6,6 +6,8 @@ import { useTripSearchStore } from '@/stores/use-search-store';
 import { useFareEstimate } from '@/hooks/use-fare-estimate';
 import { TripResult } from '@/mocks/search-trips-mock';
 import { formatShortDay, toLocalDateTime } from '@/lib/format-date';
+import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
+import { isWithinTripHorizon } from '@/lib/trip-calendar';
 import { SEARCH_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
 
 export type ResultsFilter = 'best' | 'closest' | 'soonest';
@@ -52,11 +54,13 @@ export function useTripResults() {
     return () => clearTimeout(timer);
   }, []);
 
-  const requestedAt = useMemo(
-    () => toLocalDateTime(departureDate, fixedTime),
+  const requestedIso = useMemo(
+    () => combineVietnamDateTime(toLocalDateTime(departureDate, fixedTime), fixedTime),
     [departureDate, fixedTime],
   );
-  const requestedLabel = `${fixedTime} · ${formatShortDay(requestedAt)}`;
+  const requestedAt = useMemo(() => new Date(requestedIso ?? NaN), [requestedIso]);
+  const validDate = !!requestedIso && isWithinTripHorizon(requestedIso);
+  const requestedLabel = `${fixedTime} · ${formatShortDay(toLocalDateTime(departureDate, fixedTime))}`;
 
   const searchInput = useMemo(
     () => ({
@@ -68,7 +72,7 @@ export function useTripResults() {
         latitude: destination.latitude,
         longitude: destination.longitude,
       },
-      departureTime: requestedAt.toISOString(),
+      departureTime: requestedIso ?? new Date(0).toISOString(),
       seatsNeeded: Number(seatsNeeded) || 1,
       timeWindowMinutes: 60,
       maxPickupRadiusKm: 10,
@@ -79,19 +83,19 @@ export function useTripResults() {
       origin.longitude,
       destination.latitude,
       destination.longitude,
-      requestedAt,
+      requestedIso,
       seatsNeeded,
     ],
   );
 
   const { data, loading, error, refetch } = useQuery<{ searchTrips: any[] }>(SEARCH_TRIPS_QUERY, {
     variables: { input: searchInput },
-    skip: !networkReady,
+    skip: !networkReady || !validDate,
     fetchPolicy: 'cache-first',
   });
 
   const results: TripResult[] = useMemo(() => {
-    if (!data?.searchTrips) return [];
+    if (!validDate || !data?.searchTrips) return [];
     return data.searchTrips.map((match: any) => {
       const trip = match.trip;
       const departureDateObj = new Date(trip.departureTime);
@@ -134,7 +138,7 @@ export function useTripResults() {
         },
       };
     });
-  }, [data, destination.label, origin.label]);
+  }, [data, destination.label, origin.label, validDate]);
 
   const sortedResults = useMemo(() => [...results].sort(SORTERS[filter]), [results, filter]);
 
@@ -160,7 +164,9 @@ export function useTripResults() {
 
   return {
     loading,
-    error,
+    error: validDate
+      ? error
+      : new Error('Chỉ được tìm chuyến từ hôm nay đến hết 7 ngày tiếp theo.'),
     origin,
     destination,
     routeLabel: `${origin.label} → ${destination.label}`,

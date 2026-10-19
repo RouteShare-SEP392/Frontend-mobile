@@ -1,6 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import { ChevronLeft, ChevronRight, X, Calendar as CalendarIcon } from 'lucide-react-native';
+import {
+  calendarDayInHorizon,
+  calendarDayKey,
+  tripDayOptions,
+  vietnamDayKey,
+} from '@/lib/trip-calendar';
 
 interface DatePickerModalProps {
   visible: boolean;
@@ -10,6 +16,7 @@ interface DatePickerModalProps {
   onNextMonth: () => void;
   onSelectDay: (date: Date) => void;
   onClose: () => void;
+  limitToTripHorizon?: boolean;
 }
 
 /**
@@ -25,6 +32,7 @@ export const DatePickerModal = React.memo(function DatePickerModal({
   onNextMonth,
   onSelectDay,
   onClose,
+  limitToTripHorizon = false,
 }: DatePickerModalProps) {
   // A RN <Modal visible={false}> still mounts and re-renders its subtree —
   // bail out before rebuilding the day grid so closed modals don't do work
@@ -44,6 +52,10 @@ export const DatePickerModal = React.memo(function DatePickerModal({
   for (let d = 1; d <= daysInMonth; d++) daysCells.push(new Date(year, month, d));
 
   const todayMs = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
+  const allowedDays = tripDayOptions();
+  const currentMonth = `${year}-${String(month + 1).padStart(2, '0')}`;
+  const prevDisabled = limitToTripHorizon && currentMonth <= vietnamDayKey().slice(0, 7);
+  const nextDisabled = limitToTripHorizon && currentMonth >= allowedDays[7].key.slice(0, 7);
   const selectedMs = new Date(
     selectedDate.getFullYear(),
     selectedDate.getMonth(),
@@ -71,10 +83,17 @@ export const DatePickerModal = React.memo(function DatePickerModal({
             </TouchableOpacity>
           </View>
 
+          {limitToTripHorizon && (
+            <Text className="text-xs text-muted mb-3">
+              Chọn từ hôm nay đến {allowedDays[7].key.split('-').reverse().join('/')}
+            </Text>
+          )}
           <ScrollView showsVerticalScrollIndicator={false}>
             <View className="flex-row items-center justify-between mb-3 px-2">
               <TouchableOpacity
                 onPress={onPrevMonth}
+                disabled={prevDisabled}
+                accessibilityState={{ disabled: prevDisabled }}
                 className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center active:bg-gray-200"
                 accessibilityRole="button"
                 accessibilityLabel="Tháng trước"
@@ -84,6 +103,8 @@ export const DatePickerModal = React.memo(function DatePickerModal({
               <Text className="text-sm font-bold text-ink">{monthLabel}</Text>
               <TouchableOpacity
                 onPress={onNextMonth}
+                disabled={nextDisabled}
+                accessibilityState={{ disabled: nextDisabled }}
                 className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center active:bg-gray-200"
                 accessibilityRole="button"
                 accessibilityLabel="Tháng sau"
@@ -106,12 +127,14 @@ export const DatePickerModal = React.memo(function DatePickerModal({
                   return <View key={`empty-${idx}`} className="w-[14.28%] h-10" />;
                 }
                 const cellMs = dateObj.getTime();
-                const isPast = cellMs < todayMs;
+                const isPast = limitToTripHorizon
+                  ? !calendarDayInHorizon(dateObj)
+                  : cellMs < todayMs;
                 const isSelected = cellMs === selectedMs;
 
                 let cellStyle = 'w-[14.28%] h-10 items-center justify-center my-0.5';
                 let textStyle = 'text-xs font-medium text-ink';
-                if (isSelected) {
+                if (isSelected && !isPast) {
                   cellStyle += ' bg-brand-700 rounded-full';
                   textStyle = 'text-xs font-bold text-white';
                 } else if (isPast) {
@@ -126,6 +149,8 @@ export const DatePickerModal = React.memo(function DatePickerModal({
                     className={cellStyle}
                     accessibilityRole="button"
                     accessibilityLabel={`Ngày ${dateObj.getDate()}`}
+                    accessibilityHint={limitToTripHorizon ? calendarDayKey(dateObj) : undefined}
+                    accessibilityState={{ disabled: isPast, selected: isSelected && !isPast }}
                   >
                     <Text className={textStyle}>{dateObj.getDate()}</Text>
                   </TouchableOpacity>

@@ -5,8 +5,8 @@ import { BookingStatus } from '@/types';
 const STATUS: Record<BookingStatus, { label: string; className: string }> = {
   [BookingStatus.PENDING]: { label: 'Chờ tài xế duyệt', className: 'bg-amber-50 text-amber-700' },
   [BookingStatus.CONFIRMED]: { label: 'Đã xác nhận', className: 'bg-brand-50 text-brand-700' },
-  [BookingStatus.COMPLETED]: { label: 'Hoàn thành', className: 'bg-blue-50 text-blue-700' },
-  [BookingStatus.CANCELLED]: { label: 'Đã hủy', className: 'bg-gray-100 text-muted' },
+  [BookingStatus.COMPLETED]: { label: 'Hoàn thành', className: 'bg-gray-100 text-gray-700' },
+  [BookingStatus.CANCELLED]: { label: 'Đã hủy', className: 'bg-red-50 text-red-700' },
   [BookingStatus.REJECTED]: { label: 'Bị từ chối', className: 'bg-red-50 text-red-600' },
   [BookingStatus.EXPIRED]: { label: 'Hết hạn', className: 'bg-gray-100 text-muted' },
 };

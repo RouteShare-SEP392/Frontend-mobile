@@ -37,6 +37,14 @@ import { useTripSearchStore } from '@/stores/use-search-store';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const SHEET_DEFAULT_RATIO = 0.52;
+const TRIP_STATUS_LABELS = {
+  DRAFT: 'Bản nháp',
+  PUBLISHED: 'Đã đăng',
+  IN_PROGRESS: 'Đang di chuyển',
+  COMPLETED: 'Hoàn thành',
+  CANCELLED: 'Đã hủy',
+  EXPIRED: 'Hết hạn',
+};
 
 interface TripStopDetail {
   id: string;
@@ -63,7 +71,7 @@ interface TripDetailData {
     isInstantBooking: boolean;
     totalDistanceKm: number;
     totalDurationMinutes: number;
-    status: 'DRAFT' | 'PUBLISHED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+    status: keyof typeof TRIP_STATUS_LABELS;
     driverNotes?: string;
     driver?: {
       id: string;
@@ -565,8 +573,8 @@ export default function TripDetailScreen() {
                   <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                     Trạng thái chuyến đi
                   </Text>
-                  <Text className="text-sm font-bold text-emerald-700 mt-0.5">
-                    {trip?.status === 'PUBLISHED' ? 'Sẵn sàng đón khách' : trip?.status}
+                  <Text className="text-sm font-bold text-gray-700 mt-0.5">
+                    {trip ? TRIP_STATUS_LABELS[trip.status] : ''}
                   </Text>
                 </View>
 

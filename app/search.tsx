@@ -139,6 +139,7 @@ export default function SearchScreen() {
       {/* Pickers mount only while open. */}
       {s.isDatePickerOpen && (
         <DatePickerModal
+          limitToTripHorizon={s.limitDatePickerToTripHorizon}
           visible
           selectedDate={s.datePickerSelectedDate}
           calendarViewDate={s.datePickerViewDate}

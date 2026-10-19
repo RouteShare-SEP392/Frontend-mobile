@@ -43,3 +43,40 @@ export const publishScheduleStyles = StyleSheet.create({
   disabled: { opacity: 0.4 },
   buttonText: { color: colors.white, fontWeight: '700' },
 });
+
+export const stopDepartureStyles = StyleSheet.create({
+  fields: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
+  timeBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+    borderRadius: 12,
+    backgroundColor: colors.canvas,
+  },
+  time: {
+    minHeight: 52,
+    width: 94,
+    paddingVertical: 8,
+    fontSize: 24,
+    fontWeight: '600',
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  invalid: { borderColor: colors.danger },
+  date: { fontSize: 14, color: colors.textSecondary },
+  dates: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  day: {
+    minHeight: 44,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+  },
+  selectedDay: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  dayText: { color: colors.primary, fontSize: 13, fontWeight: '600' },
+  immediate: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+});
