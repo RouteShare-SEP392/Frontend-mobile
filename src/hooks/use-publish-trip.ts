@@ -9,6 +9,7 @@ import { PREVIEW_TRIP_ROUTE_QUERY } from '@/graphql/queries/routing.queries';
 import { APP_SETTINGS_QUERY, type AppSettingsResult } from '@/graphql/queries/settings.queries';
 import { usePublishWaypoints } from './use-publish-waypoints';
 import { combineVietnamDateTime, computePublishSchedule } from '@/lib/publish-trip-schedule';
+import { isWithinTripHorizon } from '@/lib/trip-calendar';
 import type { PublishRouteData } from '@/types/publish-trip';
 import { CREATE_TRIP_MUTATION } from '@/graphql/mutations/trip.mutations';
 import type { GeoAddress } from '@/types/trip';
@@ -192,6 +193,10 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       );
       return;
     }
+    if (!isWithinTripHorizon(departureIso)) {
+      setSubmissionError('Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.');
+      return;
+    }
     setSubmissionError(null);
     const value = await baseline.prepare(
       { latitude: origin.latitude, longitude: origin.longitude },
@@ -208,6 +213,10 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
     }
   };
   const confirmBaselineAndGoToStep3 = async () => {
+    if (departureIso && !isWithinTripHorizon(departureIso)) {
+      setSubmissionError('Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.');
+      return;
+    }
     if (
       !settingsReady ||
       !departureIso ||
@@ -324,6 +333,10 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       setSubmissionError(
         `Thời gian khởi hành phải sau thời điểm hiện tại ít nhất ${settings.minDepartureLeadMinutes} phút.`,
       );
+      return;
+    }
+    if (!isWithinTripHorizon(departureIso)) {
+      setSubmissionError('Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.');
       return;
     }
     if (

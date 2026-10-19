@@ -1,34 +1,17 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Car, Clock, ChevronRight, ShieldCheck, Users } from 'lucide-react-native';
+import { Car, ChevronRight, Coffee, ShieldCheck, Users } from 'lucide-react-native';
 import { PublishedTrip } from '@/types/published-trip';
-
-function formatTripDateTime(isoString: string) {
-  try {
-    const date = new Date(isoString);
-    const timeStr = date.toLocaleTimeString('vi-VN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-    const dateStr = date.toLocaleDateString('vi-VN', {
-      weekday: 'short',
-      day: '2-digit',
-      month: '2-digit',
-    });
-    return `${timeStr} · ${dateStr}`;
-  } catch {
-    return isoString;
-  }
-}
+import { tripDepartureLabel } from '@/lib/trip-calendar';
+import { colors } from '@/theme/colors';
 
 function getStatusBadge(status: string) {
   switch (status) {
     case 'PUBLISHED':
       return {
-        label: 'Sắp khởi hành',
+        label: 'Đã đăng',
         bg: 'bg-emerald-50',
-        text: 'text-emerald-700',
+        text: 'text-emerald-800',
         border: 'border-emerald-200',
       };
     case 'IN_PROGRESS':
@@ -37,6 +20,20 @@ function getStatusBadge(status: string) {
         bg: 'bg-blue-50',
         text: 'text-blue-700',
         border: 'border-blue-200',
+      };
+    case 'EXPIRED':
+      return {
+        label: 'Hết hạn',
+        bg: 'bg-gray-100',
+        text: 'text-gray-600',
+        border: 'border-gray-200',
+      };
+    case 'DRAFT':
+      return {
+        label: 'Bản nháp',
+        bg: 'bg-amber-50',
+        text: 'text-amber-700',
+        border: 'border-amber-200',
       };
     case 'COMPLETED':
       return {
@@ -71,20 +68,24 @@ interface Props {
 export function PublishedTripCard({ trip, onOpen }: Props) {
   const statusBadge = getStatusBadge(trip.status);
   const sortedStops = [...(trip.stops ?? [])].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
-  const originStop = sortedStops[0];
-  const destStop = sortedStops[sortedStops.length - 1];
+  const originStop = sortedStops.find((s) => s.stopType === 'ORIGIN') || sortedStops[0];
+  const destStop =
+    sortedStops.find((s) => s.stopType === 'DESTINATION') || sortedStops[sortedStops.length - 1];
+  const intermediateStops = sortedStops.filter((s) => s.stopType === 'INTERMEDIATE_STOP');
 
   return (
     <TouchableOpacity
       onPress={() => onOpen(trip.id)}
       activeOpacity={0.85}
-      className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm mb-3"
+      accessibilityRole="button"
+      accessibilityLabel={`Chuyến bạn lái, ${tripDepartureLabel(trip.departureTime)}`}
+      className="bg-white rounded-3xl p-4 border border-gray-100 shadow-sm mb-3.5"
     >
-      {/* Top Bar: Driver Badge & Status */}
+      {/* Top Bar: Driver Role Chip & Status */}
       <View className="flex-row items-center justify-between pb-3 border-b border-gray-100">
-        <View className="bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex-row items-center">
-          <ShieldCheck size={12} color="#059669" />
-          <Text className="text-[10px] font-bold text-emerald-800 ml-1">Tài xế · Xe của bạn</Text>
+        <View className="flex-row items-center bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200/60">
+          <ShieldCheck size={13} color={colors.primary} />
+          <Text className="text-[11px] font-semibold text-brand-900 ml-1">Bạn là tài xế</Text>
         </View>
 
         <View
@@ -94,72 +95,82 @@ export function PublishedTripCard({ trip, onOpen }: Props) {
         </View>
       </View>
 
-      {/* Departure Time */}
-      <View className="flex-row items-center mt-3 mb-2.5">
-        <Clock size={14} color="#059669" />
-        <Text className="text-sm font-bold text-gray-900 ml-1.5">
-          {formatTripDateTime(trip.departureTime)}
-        </Text>
+      {/* Departure Time & Distance */}
+      <View className="mt-3 mb-2">
+        <Text className="text-xl font-bold text-ink">{tripDepartureLabel(trip.departureTime)}</Text>
         {trip.totalDistanceKm > 0 && (
-          <Text className="text-xs text-gray-400 ml-2">
-            · {trip.totalDistanceKm} km (~{trip.totalDurationMinutes} phút)
+          <Text className="text-xs font-medium text-muted mt-0.5">
+            {trip.totalDistanceKm} km (~{trip.totalDurationMinutes} phút)
           </Text>
         )}
       </View>
 
-      {/* Route points */}
-      <View className="my-2 bg-gray-50/80 rounded-xl p-3 border border-gray-100">
-        <View className="flex-row items-center">
-          <View className="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2.5" />
-          <Text className="text-xs font-semibold text-gray-800 flex-1" numberOfLines={1}>
-            {originStop?.stopName || originStop?.stopAddress || 'Điểm đón'}
-          </Text>
-        </View>
+      {/* Route & Timeline */}
+      <View className="my-2 bg-canvas rounded-2xl p-3.5 border border-gray-200/60">
+        <View className="flex-row">
+          {/* Vertical axis */}
+          <View className="items-center mr-2.5 pt-1 pb-1">
+            <View className="w-2.5 h-2.5 rounded-full bg-brand-700" />
+            <View className="w-0.5 flex-1 bg-gray-200 my-0.5 items-center justify-center min-h-[14px]">
+              {intermediateStops.length > 0 && (
+                <View className="w-2 h-2 rounded-full bg-amber-500 border border-white" />
+              )}
+            </View>
+            <View className="w-2.5 h-2.5 rounded-sm bg-accent border border-brand-900" />
+          </View>
 
-        <View className="w-0.5 h-3.5 bg-gray-200 ml-1 my-0.5" />
+          {/* Stop details */}
+          <View className="flex-1 justify-between gap-1.5">
+            <Text className="text-xs font-semibold text-ink" numberOfLines={1}>
+              {originStop?.stopName || originStop?.stopAddress || 'Điểm đón'}
+            </Text>
 
-        <View className="flex-row items-center">
-          <View className="w-2.5 h-2.5 rounded-sm bg-orange-500 mr-2.5" />
-          <Text className="text-xs font-semibold text-gray-800 flex-1" numberOfLines={1}>
-            {destStop?.stopName || destStop?.stopAddress || 'Điểm đến'}
-          </Text>
+            {intermediateStops.length > 0 && (
+              <View className="flex-row items-center bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/70 my-0.5">
+                <Coffee size={11} color="#b45309" />
+                <Text
+                  className="text-[11px] font-medium text-amber-900 ml-1.5 flex-1"
+                  numberOfLines={1}
+                >
+                  {intermediateStops.length} điểm nghỉ ·{' '}
+                  {intermediateStops.map((s) => s.stopName || s.stopAddress).join(' → ')}
+                </Text>
+              </View>
+            )}
+
+            <Text className="text-xs font-semibold text-ink" numberOfLines={1}>
+              {destStop?.stopName || destStop?.stopAddress || 'Điểm đến'}
+            </Text>
+          </View>
         </View>
       </View>
 
-      {trip.stops.some((s) => s.stopType === 'INTERMEDIATE_STOP') && (
-        <Text className="text-xs text-gray-600 mb-2">
-          {trip.stops.filter((s) => s.stopType === 'INTERMEDIATE_STOP').length} điểm nghỉ ·{' '}
-          {trip.stops
-            .filter((s) => s.stopType === 'INTERMEDIATE_STOP')
-            .sort((a, b) => a.sequenceOrder - b.sequenceOrder)
-            .map((s) => s.stopName || s.stopAddress)
-            .join(' → ')}
-        </Text>
-      )}
       {/* Vehicle & Seats & Pricing Info */}
-      <View className="flex-row items-center justify-between pt-2">
-        <View className="flex-row items-center flex-1">
-          <Car size={13} color="#6b7280" />
-          <Text className="text-[11px] text-gray-600 font-medium ml-1.5" numberOfLines={1}>
+      <View className="flex-row items-center justify-between pt-3 mt-1 border-t border-gray-100">
+        <View className="flex-row items-center flex-1 mr-2">
+          <Car size={13} color={colors.textSecondary} />
+          <Text className="text-xs text-muted font-medium ml-1.5" numberOfLines={1}>
             {trip.vehicle
               ? `${trip.vehicle.make} ${trip.vehicle.model} (${trip.vehicle.plateNumber})`
               : 'Xe cá nhân'}
           </Text>
         </View>
 
-        <View className="flex-row items-center ml-2">
-          <Users size={12} color="#059669" />
-          <Text className="text-[11px] font-bold text-emerald-700 ml-1">
-            Còn {trip.availableSeats}/{trip.totalSeatsOffered} ghế
-          </Text>
+        <View className="flex-row items-center">
+          <View className="bg-brand-50 px-2 py-0.5 rounded-lg border border-brand-200/60 flex-row items-center mr-2">
+            <Users size={11} color={colors.primary} />
+            <Text className="text-[11px] font-semibold text-brand-900 ml-1">
+              Còn {trip.availableSeats}/{trip.totalSeatsOffered} ghế
+            </Text>
+          </View>
 
           {trip.pricing && (
-            <Text className="text-xs font-bold text-gray-900 ml-2">
+            <Text className="text-xs font-bold text-brand-700 mr-1.5">
               {trip.pricing.baseCostPerKm.toLocaleString('vi-VN')} đ/km
             </Text>
           )}
 
-          <ChevronRight size={16} color="#9ca3af" />
+          <ChevronRight size={16} color={colors.textSubtle} />
         </View>
       </View>
     </TouchableOpacity>

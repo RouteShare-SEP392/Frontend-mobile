@@ -46,6 +46,7 @@ export function PublishDepartureFields({ date, time, onDate, onTime, disabled }:
         </Pressable>
       </View>
       <DatePickerModal
+        limitToTripHorizon
         visible={dateOpen}
         selectedDate={date}
         calendarViewDate={calendar}

@@ -8,11 +8,11 @@ import { useTripSearchStore, RecentSearch } from '@/stores/use-search-store';
 import { useFixedSchedulesStore, FixedSchedule } from '@/stores/use-fixed-schedules-store';
 import { WEEKDAYS, WEEK_DAYS } from '@/lib/format-days';
 import { MapLocation } from '@/constants/map-locations';
+import { calendarDayInHorizon, isWithinTripHorizon, tripDayOptions } from '@/lib/trip-calendar';
+import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
 
 /** Seat cap for a passenger search — no vehicle filter on the form, results screen filters by free seats. */
 export const MAX_SEATS = 4;
-/** Default length of a recurring search ("Định kỳ") when first switched on. */
-const DEFAULT_RECURRING_DAYS = 28;
 const DAY_MS = 1000 * 60 * 60 * 24;
 
 type DatePickerTarget = 'departure' | 'end';
@@ -28,10 +28,6 @@ function toLocalDateString(date: Date): string {
   const mm = String(date.getMonth() + 1).padStart(2, '0');
   const dd = String(date.getDate()).padStart(2, '0');
   return `${yyyy}-${mm}-${dd}`;
-}
-
-function addDays(date: Date, days: number): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
 /** "T6, 25/09" — WEEK_DAYS index 0 is Sunday ("CN"). */
@@ -85,7 +81,7 @@ export function useTripSearch() {
     () => initialSchedule?.days ?? WEEKDAYS,
   );
   const [recurringEndDate, setRecurringEndDate] = useState<Date>(() =>
-    addDays(departureDateValue, DEFAULT_RECURRING_DAYS),
+    parseLocalDate(tripDayOptions()[7].key),
   );
 
   // ── Pickers ──
@@ -111,7 +107,7 @@ export function useTripSearch() {
       setRecurring(value);
       // Keep the end date after the start date when the user moved "Ngày đi" forward.
       if (value && recurringEndDate.getTime() <= departureDateValue.getTime()) {
-        setRecurringEndDate(addDays(departureDateValue, DEFAULT_RECURRING_DAYS));
+        setRecurringEndDate(parseLocalDate(tripDayOptions()[7].key));
       }
     },
     [recurringEndDate, departureDateValue],
@@ -151,6 +147,13 @@ export function useTripSearch() {
 
   const confirmDate = useCallback(
     (selected: Date) => {
+      if (!calendarDayInHorizon(selected)) {
+        Alert.alert(
+          'Ngày không hợp lệ',
+          'Chỉ được tìm chuyến từ hôm nay đến hết 7 ngày tiếp theo.',
+        );
+        return;
+      }
       if (datePickerTarget === 'end') {
         if (selected.getTime() <= departureDateValue.getTime()) {
           Alert.alert('Ngày không hợp lệ', 'Ngày kết thúc phải sau ngày bắt đầu.');
@@ -160,7 +163,7 @@ export function useTripSearch() {
       } else {
         setDepartureDate(toLocalDateString(selected));
         if (recurringEndDate.getTime() <= selected.getTime()) {
-          setRecurringEndDate(addDays(selected, DEFAULT_RECURRING_DAYS));
+          setRecurringEndDate(parseLocalDate(tripDayOptions()[7].key));
         }
       }
       setDatePickerTarget(null);
@@ -266,6 +269,14 @@ export function useTripSearch() {
         Alert.alert('Thiếu ngày lặp lại', 'Vui lòng chọn ít nhất 1 ngày trong tuần.');
         return;
       }
+      const departure = combineVietnamDateTime(departureDateValue, fixedTime);
+      if (!departure || !isWithinTripHorizon(departure)) {
+        Alert.alert(
+          'Ngày không hợp lệ',
+          'Chỉ được tìm chuyến từ hôm nay đến hết 7 ngày tiếp theo.',
+        );
+        return;
+      }
       addRecentSearch();
       preloadGoongPreviewStyle();
       void apolloClient.query({
@@ -287,6 +298,8 @@ export function useTripSearch() {
       apolloClient,
       origin,
       destination,
+      departureDateValue,
+      fixedTime,
     ],
   );
 
@@ -308,6 +321,7 @@ export function useTripSearch() {
     openEndDatePicker,
     isDatePickerOpen: datePickerTarget !== null,
     datePickerSelectedDate,
+    limitDatePickerToTripHorizon: true,
     datePickerViewDate,
     datePickerPrevMonth,
     datePickerNextMonth,

@@ -134,6 +134,13 @@ it('blocks invalid selected time and keeps it in the draft', async () => {
   expect(mockMutation).not.toHaveBeenCalled();
   expect(result.current.waypoints[0].departureIso).toBe(chosen);
 });
+it('blocks publication outside the next seven calendar dates', async () => {
+  const { result } = await ready();
+  await act(async () => result.current.setDepartureDate(new Date(Date.now() + 9 * 86400000)));
+  await act(async () => result.current.handleSubmitTrip());
+  expect(mockMutation).not.toHaveBeenCalled();
+  expect(result.current.submissionError).toContain('7 ngày');
+});
 it('does not send a duplicate submit while the first one is pending', async () => {
   let resolve!: (value: unknown) => void;
   mockMutation.mockReturnValueOnce(
