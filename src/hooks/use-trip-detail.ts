@@ -11,13 +11,16 @@
  */
 
 import { useState, useMemo, useRef } from 'react';
-import { Dimensions } from 'react-native';
+import { Dimensions, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet from '@gorhom/bottom-sheet';
+import { useMutation } from '@apollo/client/react';
 import { useTripFare } from '@/hooks/use-trip-fare';
 import { useTripSearchStore } from '@/stores/use-search-store';
 import { formatVnd } from '@/lib/cost-estimate';
+import { REQUEST_BOOKING_MUTATION } from '@/graphql/mutations/booking.mutations';
+import { MY_BOOKINGS_QUERY } from '@/graphql/queries/booking.queries';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const SHEET_DEFAULT_RATIO = 0.52;
@@ -68,28 +71,66 @@ export function useTripDetail() {
     [fare.pricePerSeat, seats],
   );
 
+  // ── Request Booking Mutation ───────────────────────────────────────────
+  const [requestBooking] = useMutation<{
+    requestBooking: { id: string; bookingCode: string; status: string };
+  }>(REQUEST_BOOKING_MUTATION, {
+    refetchQueries: [{ query: MY_BOOKINGS_QUERY }],
+  });
+
   // ── Submit booking ───────────────────────────────────────────────────────
-  const handleSubmitBooking = () => {
-    router.push({
-      pathname: '/booking-status',
-      params: {
-        tripId: effectiveTripId ?? '',
-        tripCode: trip.tripCode,
-        driverName: trip.driver.name,
-        driverInitials: trip.driver.initials,
-        driverRating: String(trip.driver.rating),
-        driverPhone: trip.driver.phone,
-        vehicleName: trip.driver.vehicleName,
-        vehiclePlate: trip.driver.vehiclePlate,
-        vehicleColor: trip.driver.vehicleColor,
-        pickupLabel: fare.pickup?.label ?? 'Điểm đón',
-        dropoffLabel: fare.dropoff?.label ?? 'Điểm trả',
-        departureLabel: fare.departureLabel,
-        seats: String(seats),
-        totalPrice: totalLabel,
-        message,
-      },
-    });
+  const handleSubmitBooking = async () => {
+    if (!effectiveTripId) {
+      Alert.alert('Lỗi', 'Không tìm thấy thông tin chuyến đi.');
+      return;
+    }
+
+    if (!fare.pickup || !fare.dropoff) {
+      Alert.alert('Chưa chọn điểm', 'Vui lòng chọn điểm đón và điểm trả.');
+      return;
+    }
+
+    try {
+      const res = await requestBooking({
+        variables: {
+          input: {
+            tripId: effectiveTripId,
+            pickupStopId: fare.pickup.id,
+            dropoffStopId: fare.dropoff.id,
+            seatsBooked: seats,
+          },
+        },
+      });
+
+      const booking = res.data?.requestBooking;
+
+      router.push({
+        pathname: '/booking-status',
+        params: {
+          bookingId: booking?.id ?? '',
+          tripId: effectiveTripId ?? '',
+          tripCode: booking?.bookingCode ?? trip.tripCode,
+          driverName: trip.driver.name,
+          driverInitials: trip.driver.initials,
+          driverRating: String(trip.driver.rating),
+          driverPhone: trip.driver.phone,
+          vehicleName: trip.driver.vehicleName,
+          vehiclePlate: trip.driver.vehiclePlate,
+          vehicleColor: trip.driver.vehicleColor,
+          pickupLabel: fare.pickup?.label ?? 'Điểm đón',
+          dropoffLabel: fare.dropoff?.label ?? 'Điểm trả',
+          departureLabel: fare.departureLabel,
+          seats: String(seats),
+          totalPrice: totalLabel,
+          message,
+          isInstant: String(booking?.status === 'CONFIRMED'),
+        },
+      });
+    } catch (err: unknown) {
+      const messageText =
+        err instanceof Error ? err.message : 'Không thể gửi yêu cầu đặt chỗ. Vui lòng thử lại sau.';
+      Alert.alert('Đặt chỗ thất bại', messageText);
+    }
   };
 
   return {

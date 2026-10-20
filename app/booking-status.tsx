@@ -7,7 +7,6 @@ import {
   Check,
   ShieldCheck,
   MessageSquare,
-  Zap,
   MoreHorizontal,
   Clock,
   User,
@@ -37,6 +36,7 @@ export default function BookingStatusScreen() {
   }>();
 
   const [isApproved, setIsApproved] = useState(false);
+  const currentTime = useMemo(() => formatTime(new Date()), []);
 
   // Dynamic values with sensible defaults
   const driverName = params.driverName || 'Lê Hoàng Nam';
@@ -53,13 +53,6 @@ export default function BookingStatusScreen() {
   const totalPrice = params.totalPrice || '72.000 đ';
   const message = params.message || '';
   const tripCode = params.tripCode || '#RS-33B0';
-
-  const currentTime = useMemo(() => formatTime(new Date()), []);
-
-  const handleSimulateApproval = () => {
-    setIsApproved(true);
-    Alert.alert('Thành công', `Tài xế ${driverName} đã đồng ý yêu cầu đi chung xe của bạn!`);
-  };
 
   const handleCancelBooking = () => {
     Alert.alert('Xác nhận', 'Bạn có chắc chắn muốn hủy yêu cầu đặt chỗ này không?', [
@@ -322,35 +315,6 @@ export default function BookingStatusScreen() {
           <TouchableOpacity className="bg-brand-50 px-3.5 py-2 rounded-xl flex-row items-center border border-brand-200 active:bg-brand-100">
             <MessageSquare size={14} color={colors.primary} />
             <Text className="text-xs font-bold text-brand-900 ml-1.5">Nhắn tin</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* ── Demo Simulation Card ── */}
-        <View className="bg-brand-50/80 border border-brand-200 rounded-2xl p-4 flex-row items-center justify-between shadow-sm mb-4">
-          <View className="flex-row items-center flex-1 mr-2">
-            <View className="w-8 h-8 rounded-full bg-brand-100 items-center justify-center mr-2.5">
-              <Zap size={16} color={colors.primary} />
-            </View>
-            <View className="flex-1">
-              <Text className="text-xs font-bold text-brand-900">
-                Demo: Giả lập tài xế phê duyệt ngay
-              </Text>
-              <Text className="text-[10px] text-brand-700 mt-0.5">
-                Xem phản hồi giao diện khi được duyệt
-              </Text>
-            </View>
-          </View>
-
-          <TouchableOpacity
-            onPress={handleSimulateApproval}
-            disabled={isApproved}
-            className={`px-3 py-2 rounded-xl ${
-              isApproved ? 'bg-gray-300' : 'bg-brand-700 active:bg-brand-900'
-            }`}
-          >
-            <Text className="text-white text-xs font-bold">
-              {isApproved ? 'Đã duyệt' : 'Duyệt ngay'}
-            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
