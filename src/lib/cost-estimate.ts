@@ -46,7 +46,8 @@ export function estimateFare(origin: MapLocation, destination: MapLocation): Far
   };
 }
 
-export function formatVnd(amount: number): string {
+export function formatVnd(amount?: number | null): string {
+  if (amount === undefined || amount === null || Number.isNaN(amount)) return '0 đ';
   return `${amount.toLocaleString('vi-VN')} đ`;
 }
 

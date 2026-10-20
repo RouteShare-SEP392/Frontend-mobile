@@ -160,7 +160,7 @@ export function PublishedTripCard({ trip, onOpen }: Props) {
           <View className="bg-brand-50 px-2 py-0.5 rounded-lg border border-brand-200/60 flex-row items-center mr-2">
             <Users size={11} color={colors.primary} />
             <Text className="text-[11px] font-semibold text-brand-900 ml-1">
-              Còn {trip.availableSeats}/{trip.totalSeatsOffered} ghế
+              Trống {trip.availableSeats}/{trip.totalSeatsOffered} ghế
             </Text>
           </View>
 
