@@ -10,10 +10,11 @@ import {
   Share,
   Dimensions,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { useQuery } from '@apollo/client/react';
+import { useQuery, useMutation } from '@apollo/client/react';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import {
   ChevronLeft,
@@ -33,6 +34,15 @@ import {
 import { RouteMap } from '@/components/map/route-map';
 import { useAuth } from '@/context/auth.context';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
+import { TRIP_BOOKINGS_QUERY } from '@/graphql/queries/booking.queries';
+import {
+  RESPOND_BOOKING_MUTATION,
+  START_TRIP_MUTATION,
+  COMPLETE_TRIP_MUTATION,
+  CONFIRM_PICKUP_MUTATION,
+  CONFIRM_DROPOFF_MUTATION,
+} from '@/graphql/mutations/booking.mutations';
+import { CREATE_REVIEW_MUTATION } from '@/graphql/mutations/review.mutations';
 import { useTripSearchStore } from '@/stores/use-search-store';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -114,15 +124,169 @@ export default function TripDetailScreen() {
   const [sheetIndex, setSheetIndex] = useState(1);
 
   // Fetch real trip details if id exists
-  const { data, loading, error } = useQuery<TripDetailData>(TRIP_DETAIL_QUERY, {
+  const { data, loading, error, refetch } = useQuery<TripDetailData>(TRIP_DETAIL_QUERY, {
     variables: { id },
     skip: !id,
     fetchPolicy: 'cache-and-network',
   });
 
   const trip = data?.tripDetail;
-  const map = useMemo(() => (trip ? storedTripMap(trip) : undefined), [trip]);
   const isDriver = !!(trip && user && trip.driverId === user.id);
+
+  const { data: bookingsData, refetch: refetchBookings } = useQuery<{
+    tripBookings: {
+      id: string;
+      bookingCode: string;
+      seatsBooked: number;
+      totalAmount: number;
+      status: string;
+      passenger?: { fullName: string; phone?: string; avatarUrl?: string };
+      pickupStop?: { stopName: string; stopAddress: string };
+      dropoffStop?: { stopName: string; stopAddress: string };
+    }[];
+  }>(TRIP_BOOKINGS_QUERY, {
+    variables: { tripId: id },
+    skip: !id || !isDriver,
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const [respondBooking] = useMutation(RESPOND_BOOKING_MUTATION);
+  const [startTrip, { loading: isStarting }] = useMutation(START_TRIP_MUTATION);
+  const [completeTrip, { loading: isCompleting }] = useMutation(COMPLETE_TRIP_MUTATION);
+  const [confirmPickupMutation] = useMutation(CONFIRM_PICKUP_MUTATION);
+  const [confirmDropoffMutation] = useMutation(CONFIRM_DROPOFF_MUTATION);
+  const [createReviewMutation] = useMutation(CREATE_REVIEW_MUTATION);
+
+  const [ratingBookingId, setRatingBookingId] = useState<string | null>(null);
+  const [processingBookingId, setProcessingBookingId] = useState<string | null>(null);
+  const [ratedBookings, setRatedBookings] = useState<Record<string, number>>({});
+
+  const bookings = (bookingsData?.tripBookings ?? []) as {
+    id: string;
+    bookingCode: string;
+    seatsBooked: number;
+    totalAmount: number;
+    status: string;
+    passenger?: { fullName: string; phoneNumber?: string; avatarUrl?: string };
+    pickupStop?: { stopName: string; stopAddress: string };
+    dropoffStop?: { stopName: string; stopAddress: string };
+  }[];
+
+  const handleRespondBooking = async (bookingId: string, decision: 'ACCEPT' | 'REJECT') => {
+    if (processingBookingId === bookingId) return;
+    setProcessingBookingId(bookingId);
+    try {
+      await respondBooking({
+        variables: {
+          input: {
+            bookingId,
+            decision,
+          },
+        },
+      });
+      Alert.alert(
+        'Thành công',
+        decision === 'ACCEPT'
+          ? 'Đã chấp nhận yêu cầu đặt chỗ của hành khách.'
+          : 'Đã từ chối yêu cầu đặt chỗ.',
+      );
+      void refetchBookings();
+      void refetch();
+    } catch (err: unknown) {
+      Alert.alert('Lỗi', err instanceof Error ? err.message : 'Không thể xử lý yêu cầu đặt chỗ.');
+    } finally {
+      setProcessingBookingId(null);
+    }
+  };
+
+  const handleConfirmPickup = async (bookingId: string) => {
+    if (processingBookingId === bookingId) return;
+    setProcessingBookingId(bookingId);
+    try {
+      await confirmPickupMutation({ variables: { bookingId } });
+      Alert.alert('Thành công', 'Đã xác nhận đón khách lên xe.');
+      void refetchBookings();
+    } catch (err: unknown) {
+      Alert.alert('Lỗi', err instanceof Error ? err.message : 'Không thể xác nhận đón khách.');
+    } finally {
+      setProcessingBookingId(null);
+    }
+  };
+
+  const handleConfirmDropoff = async (bookingId: string) => {
+    if (processingBookingId === bookingId) return;
+    setProcessingBookingId(bookingId);
+    try {
+      await confirmDropoffMutation({ variables: { bookingId } });
+      Alert.alert('Thành công', 'Đã xác nhận trả khách xuống xe an toàn.');
+      void refetchBookings();
+    } catch (err: unknown) {
+      Alert.alert('Lỗi', err instanceof Error ? err.message : 'Không thể xác nhận trả khách.');
+    } finally {
+      setProcessingBookingId(null);
+    }
+  };
+
+  const handleRatePassenger = (bookingId: string, stars: number) => {
+    if (ratedBookings[bookingId]) {
+      Alert.alert('Thông báo', 'Bạn đã hoàn tất đánh giá cho hành khách này rồi.');
+      return;
+    }
+    Alert.alert(
+      'Đánh giá hành khách',
+      `Bạn có chắc chắn muốn đánh giá ${stars} sao cho hành khách này?`,
+      [
+        { text: 'Hủy', style: 'cancel' },
+        {
+          text: 'Gửi đánh giá',
+          onPress: async () => {
+            try {
+              await createReviewMutation({
+                variables: {
+                  input: {
+                    bookingId,
+                    rating: stars,
+                  },
+                },
+              });
+              setRatedBookings((prev) => ({ ...prev, [bookingId]: stars }));
+              Alert.alert('Thành công', `Đã gửi đánh giá ${stars} sao cho hành khách.`);
+              void refetchBookings();
+            } catch (err: unknown) {
+              const msg = err instanceof Error ? err.message : 'Không thể gửi đánh giá lúc này.';
+              if (msg.includes('đã gửi đánh giá')) {
+                setRatedBookings((prev) => ({ ...prev, [bookingId]: stars }));
+              }
+              Alert.alert('Thông báo', msg);
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const handleStartTrip = async () => {
+    try {
+      await startTrip({ variables: { tripId: id } });
+      Alert.alert('Thành công', 'Chuyến đi đã chuyển sang trạng thái Đang di chuyển.');
+      void refetch();
+    } catch (err: unknown) {
+      Alert.alert('Lỗi', err instanceof Error ? err.message : 'Không thể bắt đầu chuyến đi.');
+    }
+  };
+
+  const handleCompleteTrip = async () => {
+    try {
+      await completeTrip({ variables: { tripId: id } });
+      Alert.alert('Thành công', 'Chuyến đi đã hoàn thành xuất sắc!');
+      void refetch();
+      void refetchBookings();
+    } catch (err: unknown) {
+      Alert.alert('Lỗi', err instanceof Error ? err.message : 'Không thể kết thúc chuyến đi.');
+    }
+  };
+
+  const map = useMemo(() => (trip ? storedTripMap(trip) : undefined), [trip]);
 
   // Sorted stops
   const stops = trip?.stops;
@@ -565,6 +729,146 @@ export default function TripDetailScreen() {
             </View>
           )}
 
+          {/* ── Card 4.5: Driver Booking Requests ── */}
+          {isDriver && (
+            <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
+              <View className="flex-row items-center justify-between mb-3">
+                <View className="flex-row items-center">
+                  <Users size={16} color="#059669" />
+                  <Text className="text-xs font-bold text-gray-800 ml-2">
+                    Yêu cầu đặt chỗ ({bookings.length})
+                  </Text>
+                </View>
+                <Text className="text-[11px] text-gray-400">{trip?.availableSeats} chỗ trống</Text>
+              </View>
+
+              {bookings.length === 0 ? (
+                <Text className="text-xs text-gray-400 italic py-2 text-center">
+                  Chưa có hành khách nào đặt chỗ
+                </Text>
+              ) : (
+                bookings.map((b) => (
+                  <View key={b.id} className="py-2.5 border-b border-gray-100 last:border-b-0">
+                    <View className="flex-row justify-between items-center mb-1">
+                      <Text className="text-xs font-bold text-gray-800">
+                        {b.passenger?.fullName || 'Hành khách'} ({b.seatsBooked} ghế)
+                      </Text>
+                      <View className="flex-row items-center">
+                        <Text
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full mr-2 ${
+                            b.status === 'COMPLETED'
+                              ? 'bg-blue-100 text-blue-800'
+                              : b.status === 'IN_PROGRESS'
+                                ? 'bg-purple-100 text-purple-800'
+                                : b.status === 'CONFIRMED'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : b.status === 'PENDING'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : 'bg-gray-100 text-gray-600'
+                          }`}
+                        >
+                          {b.status === 'COMPLETED'
+                            ? 'Đã trả khách'
+                            : b.status === 'IN_PROGRESS'
+                              ? 'Đang trên xe'
+                              : b.status === 'CONFIRMED'
+                                ? 'Đã duyệt'
+                                : b.status === 'PENDING'
+                                  ? 'Chờ duyệt'
+                                  : b.status}
+                        </Text>
+                        <Text className="text-xs font-bold text-emerald-700">
+                          {b.totalAmount.toLocaleString('vi-VN')} đ
+                        </Text>
+                      </View>
+                    </View>
+
+                    <Text className="text-[11px] text-gray-500" numberOfLines={1}>
+                      Đón: {b.pickupStop?.stopName || b.pickupStop?.stopAddress}
+                    </Text>
+                    <Text className="text-[11px] text-gray-500" numberOfLines={1}>
+                      Trả: {b.dropoffStop?.stopName || b.dropoffStop?.stopAddress}
+                    </Text>
+
+                    {/* Booking Action Buttons */}
+                    <View className="flex-row justify-end items-center gap-2 mt-2">
+                      {b.status === 'PENDING' && (
+                        <>
+                          <TouchableOpacity
+                            onPress={() => handleRespondBooking(b.id, 'REJECT')}
+                            className="px-3 py-1.5 rounded-xl bg-gray-100"
+                          >
+                            <Text className="text-[11px] font-semibold text-red-600">Từ chối</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => handleRespondBooking(b.id, 'ACCEPT')}
+                            className="px-3 py-1.5 rounded-xl bg-emerald-600"
+                          >
+                            <Text className="text-[11px] font-semibold text-white">Chấp nhận</Text>
+                          </TouchableOpacity>
+                        </>
+                      )}
+
+                      {trip?.status === 'IN_PROGRESS' && b.status === 'CONFIRMED' && (
+                        <TouchableOpacity
+                          onPress={() => handleConfirmPickup(b.id)}
+                          disabled={processingBookingId === b.id}
+                          className={`px-3 py-1.5 rounded-xl bg-purple-600 flex-row items-center ${
+                            processingBookingId === b.id ? 'opacity-50' : 'active:bg-purple-700'
+                          }`}
+                        >
+                          <Text className="text-[11px] font-semibold text-white">
+                            ✓ Đã đón lên xe
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+
+                      {trip?.status === 'IN_PROGRESS' && b.status === 'IN_PROGRESS' && (
+                        <TouchableOpacity
+                          onPress={() => handleConfirmDropoff(b.id)}
+                          disabled={processingBookingId === b.id}
+                          className={`px-3 py-1.5 rounded-xl bg-blue-600 flex-row items-center ${
+                            processingBookingId === b.id ? 'opacity-50' : 'active:bg-blue-700'
+                          }`}
+                        >
+                          <Text className="text-[11px] font-semibold text-white">
+                            ✓ Đã trả khách
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+
+                      {b.status === 'COMPLETED' &&
+                        (ratedBookings[b.id] ? (
+                          <View className="flex-row items-center bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200">
+                            <Text className="text-[11px] text-amber-800 font-semibold mr-1">
+                              Đã chấm:
+                            </Text>
+                            <Star size={13} color="#f59e0b" fill="#f59e0b" />
+                            <Text className="text-xs font-bold text-amber-900 ml-1">
+                              {ratedBookings[b.id]} ★
+                            </Text>
+                          </View>
+                        ) : (
+                          <View className="flex-row items-center gap-1">
+                            <Text className="text-[11px] text-gray-500 mr-1">Chấm sao:</Text>
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <TouchableOpacity
+                                key={s}
+                                onPress={() => handleRatePassenger(b.id, s)}
+                                className="p-1"
+                              >
+                                <Star size={16} color="#f59e0b" fill="#f59e0b" />
+                              </TouchableOpacity>
+                            ))}
+                          </View>
+                        ))}
+                    </View>
+                  </View>
+                ))
+              )}
+            </View>
+          )}
+
           {/* ── Card 5: Action Button ── */}
           <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-6">
             {isDriver ? (
@@ -578,14 +882,39 @@ export default function TripDetailScreen() {
                   </Text>
                 </View>
 
-                <TouchableOpacity
-                  onPress={() => router.push('/(tabs)/my-trips')}
-                  activeOpacity={0.8}
-                  className="bg-emerald-600 py-3 px-5 rounded-2xl flex-row items-center shadow-md shadow-emerald-600/20"
-                >
-                  <Text className="text-white font-bold text-xs mr-1.5">Về danh sách chuyến</Text>
-                  <ArrowRight size={14} color="#ffffff" />
-                </TouchableOpacity>
+                {trip?.status === 'PUBLISHED' && (
+                  <TouchableOpacity
+                    onPress={handleStartTrip}
+                    disabled={isStarting}
+                    activeOpacity={0.8}
+                    className="bg-emerald-600 py-3 px-5 rounded-2xl flex-row items-center shadow-md shadow-emerald-600/20"
+                  >
+                    <Text className="text-white font-bold text-xs mr-1.5">Bắt đầu chuyến</Text>
+                    <ArrowRight size={14} color="#ffffff" />
+                  </TouchableOpacity>
+                )}
+
+                {trip?.status === 'IN_PROGRESS' && (
+                  <TouchableOpacity
+                    onPress={handleCompleteTrip}
+                    disabled={isCompleting}
+                    activeOpacity={0.8}
+                    className="bg-blue-600 py-3 px-5 rounded-2xl flex-row items-center shadow-md shadow-blue-600/20"
+                  >
+                    <Text className="text-white font-bold text-xs mr-1.5">Kết thúc chuyến</Text>
+                    <ArrowRight size={14} color="#ffffff" />
+                  </TouchableOpacity>
+                )}
+
+                {trip?.status !== 'PUBLISHED' && trip?.status !== 'IN_PROGRESS' && (
+                  <TouchableOpacity
+                    onPress={() => router.push('/(tabs)/my-trips')}
+                    activeOpacity={0.8}
+                    className="bg-gray-700 py-3 px-5 rounded-2xl flex-row items-center"
+                  >
+                    <Text className="text-white font-bold text-xs mr-1.5">Về danh sách</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             ) : (
               <View className="flex-row items-center justify-between">
