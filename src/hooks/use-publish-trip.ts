@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { tripRouteError } from '@/lib/publish-trip-errors';
 import { usePublishBaseline } from './use-publish-baseline';
 import { nearestRoutePoint, parseAllowedArea, isPointInAllowedArea } from '@/lib/route-proximity';
@@ -12,6 +13,7 @@ import { combineVietnamDateTime, computePublishSchedule } from '@/lib/publish-tr
 import { isWithinTripHorizon } from '@/lib/trip-calendar';
 import type { PublishRouteData } from '@/types/publish-trip';
 import { CREATE_TRIP_MUTATION } from '@/graphql/mutations/trip.mutations';
+import { MY_PUBLISHED_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
 import type { GeoAddress } from '@/types/trip';
 
 export type PublishWizardStep = 1 | 2 | 3 | 4 | 5;
@@ -24,6 +26,8 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
   const router = useRouter();
   const baseline = usePublishBaseline();
   const invalidateBaseline = baseline.invalidate;
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [submissionSuccess, setSubmissionSuccess] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<PublishWizardStep>(1);
 
   // Step 1: Vehicle & Seats
@@ -64,7 +68,7 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       setCurrentStep(2);
       setOriginState(value);
     },
-    [invalidateRoute, invalidateBaseline],
+    [invalidateRoute, invalidateBaseline, setCurrentStep],
   );
   const setDestination = useCallback(
     (value: GeoAddress | null) => {
@@ -74,7 +78,7 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       setCurrentStep(2);
       setDestinationState(value);
     },
-    [invalidateRoute, invalidateBaseline],
+    [invalidateRoute, invalidateBaseline, setCurrentStep],
   );
 
   // Step 4: Schedule & Notes
@@ -85,8 +89,6 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
   });
   const [departureTimeStr, setDepartureTimeStr] = useState<string>('07:30');
   const [driverNotes, setDriverNotes] = useState<string>('');
-  const [submissionError, setSubmissionError] = useState<string | null>(null);
-  const [submissionSuccess, setSubmissionSuccess] = useState<boolean>(false);
 
   const approvedVehicles = useMemo(() => {
     return vehicles.filter((v) => v.verificationStatus === 'APPROVED' && v.isActive);
@@ -306,22 +308,33 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
   }, [routeData, costPerKm]);
 
   const submitInFlight = useRef(false);
-  // Submit trip
-  const handleSubmitTrip = async () => {
-    if (submitInFlight.current) return;
+  const resetWizard = useCallback(() => {
+    setCurrentStep(1);
+    setSubmissionSuccess(false);
     setSubmissionError(null);
+    setOrigin(null);
+    setDestination(null);
+    waypointDraft.resetWaypoints();
+  }, [
+    setCurrentStep,
+    setOrigin,
+    setDestination,
+    waypointDraft,
+    setSubmissionError,
+    setSubmissionSuccess,
+  ]);
 
+  const handleSubmitTrip = async () => {
+    if (submitInFlight.current || submissionSuccess) return;
     const vehicleToUse = selectedVehicle ?? approvedVehicles[0];
     if (!vehicleToUse) {
-      setSubmissionError('Vui lòng chọn một phương tiện đã được phê duyệt.');
+      setSubmissionError('Vui lòng chọn phương tiện đã được duyệt.');
       return;
     }
-
     if (!origin || !destination) {
-      setSubmissionError('Thiếu thông tin điểm đón hoặc điểm trả.');
+      setSubmissionError('Vui lòng chọn điểm xuất phát và điểm đến.');
       return;
     }
-
     if (!settingsReady || !settings) {
       setSubmissionError('Không thể tải cấu hình hệ thống. Vui lòng thử lại.');
       return;
@@ -362,7 +375,7 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
 
     submitInFlight.current = true;
     try {
-      await createTripMutation({
+      const res = await createTripMutation({
         variables: {
           input: {
             baselineRouteId: baselineId,
@@ -394,17 +407,49 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
             costPerKm,
           },
         },
+        refetchQueries: [{ query: MY_PUBLISHED_TRIPS_QUERY }],
       });
 
+      const newTripId = (res.data as any)?.createTrip?.id;
       setSubmissionSuccess(true);
-    } catch {
-      setSubmissionError(
-        'Không thể đăng chuyến. Vui lòng kiểm tra lại lịch trình hoặc kết nối rồi thử lại.',
+
+      Alert.alert(
+        'Đăng chuyến thành công! 🎉',
+        'Lộ trình của bạn đã được xuất bản lên RouteShare. Hành khách có thể tìm thấy và gửi yêu cầu ghép xe.',
+        [
+          {
+            text: 'Quản lý chuyến này',
+            onPress: () => {
+              resetWizard();
+              if (newTripId) {
+                router.push({
+                  pathname: '/published-trip-detail',
+                  params: { id: newTripId },
+                });
+              } else {
+                router.push('/(tabs)/my-trips');
+              }
+            },
+          },
+          {
+            text: 'Danh sách chuyến đi',
+            style: 'cancel',
+            onPress: () => {
+              resetWizard();
+              router.push('/(tabs)/my-trips');
+            },
+          },
+        ],
+        { cancelable: false },
       );
+    } catch {
       invalidateRoute();
       invalidateBaseline();
       setRouteData(null);
       setCurrentStep(2);
+      setSubmissionError(
+        'Không thể đăng chuyến. Vui lòng kiểm tra lại lịch trình hoặc kết nối rồi thử lại.',
+      );
       void settingsQuery.refetch().catch(() => {});
     } finally {
       submitInFlight.current = false;
@@ -474,15 +519,6 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
     isSubmitting,
     submissionError: submissionError || baseline.error,
     submissionSuccess,
-    resetWizard: () => {
-      setCurrentStep(1);
-      setSubmissionSuccess(false);
-      setSubmissionError(null);
-      setOrigin(null);
-      setDestination(null);
-      waypointDraft.resetWaypoints();
-      setCurrentStep(1);
-      router.push('/(tabs)/');
-    },
+    resetWizard,
   };
 }

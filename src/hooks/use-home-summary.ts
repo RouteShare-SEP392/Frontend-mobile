@@ -1,5 +1,7 @@
+import { useMemo, useState } from 'react';
+import { useQuery } from '@apollo/client/react';
 import { BookingStatus } from '@/types';
-import { useBookingsStore } from '@/stores/use-bookings-store';
+import { MY_BOOKINGS_QUERY } from '@/graphql/queries/booking.queries';
 import { formatTripDateTime } from '@/lib/format-date';
 
 export type UpcomingTripStatus = BookingStatus.CONFIRMED | BookingStatus.PENDING;
@@ -18,23 +20,33 @@ export interface HomeSummary {
   upcomingTrip: UpcomingTrip | null;
 }
 
-// Mock — to be replaced by a single Apollo query once the booking API is
-// wired up. Home reads everything it needs from this one hook so there is
-// only one loading state instead of one per section. Uses the same mock
-// bookings as "Chuyến đi" so both screens agree.
 export function useHomeSummary(): HomeSummary & { loading: boolean } {
-  const next = useBookingsStore((state) => state.upcoming[0]);
-  const upcomingTrip: UpcomingTrip | null =
-    next && (next.status === BookingStatus.CONFIRMED || next.status === BookingStatus.PENDING)
-      ? {
-          id: next.id,
-          departureLabel: formatTripDateTime(next.departureAt),
-          originLabel: next.originLabel,
-          destinationLabel: next.destinationLabel,
-          status: next.status,
-          driverName: next.driver.name,
-          driverRating: next.driver.rating,
-        }
-      : null;
-  return { upcomingTrip, loading: false };
+  const [now] = useState(Date.now);
+  const { data, loading } = useQuery<{ myBookings: any[] }>(MY_BOOKINGS_QUERY, {
+    fetchPolicy: 'cache-and-network',
+    variables: {},
+  });
+
+  const upcomingTrip: UpcomingTrip | null = useMemo(() => {
+    const list = data?.myBookings ?? [];
+    const valid = list.find(
+      (b: any) =>
+        (b.status === BookingStatus.CONFIRMED || b.status === BookingStatus.PENDING) &&
+        new Date(b.trip?.departureTime).getTime() > now,
+    );
+
+    if (!valid) return null;
+
+    return {
+      id: valid.id,
+      departureLabel: formatTripDateTime(valid.trip?.departureTime),
+      originLabel: valid.pickupStop?.stopName || valid.pickupStop?.stopAddress || 'Điểm đón',
+      destinationLabel: valid.dropoffStop?.stopName || valid.dropoffStop?.stopAddress || 'Điểm trả',
+      status: valid.status as UpcomingTripStatus,
+      driverName: valid.trip?.driver?.fullName || 'Tài xế',
+      driverRating: 5.0,
+    };
+  }, [data, now]);
+
+  return { upcomingTrip, loading };
 }

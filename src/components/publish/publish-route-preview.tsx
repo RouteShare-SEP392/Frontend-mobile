@@ -107,7 +107,7 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
             ) : (
               <PublishWaypointEditor wizard={w} />
             ))}
-          {w.submissionError && (
+          {w.submissionError && (!pricing || !w.submissionError.includes('Điểm nghỉ')) && (
             <Text cssInterop={false} style={styles.error}>
               {w.submissionError}
             </Text>

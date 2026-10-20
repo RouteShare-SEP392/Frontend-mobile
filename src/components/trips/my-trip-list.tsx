@@ -28,7 +28,7 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
       sections={trips.sections}
       renderItem={renderItem}
       keyExtractor={(item) => item.id}
-      refreshing={trips.loading}
+      refreshing={trips.isPullRefreshing}
       onRefresh={() => {
         void trips.refresh().catch(() => {});
       }}
@@ -52,9 +52,9 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
         ) : null
       }
       ListEmptyComponent={
-        trips.loading ? (
+        trips.loading && !trips.isPullRefreshing ? (
           <ActivityIndicator color={colors.primary} style={styles.empty} />
-        ) : (
+        ) : !trips.loading ? (
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>
               {history ? 'Chưa có lịch sử chuyến đi' : 'Chưa có chuyến đi'}
@@ -70,7 +70,7 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
               </Pressable>
             )}
           </View>
-        )
+        ) : null
       }
     />
   );
