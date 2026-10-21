@@ -1,12 +1,8 @@
-import { useCallback, useMemo, useState, useEffect } from 'react';
+import { useCallback, useMemo, useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useGoongMapPicker } from './use-goong-map-picker';
 import { nearestRoutePoint, parseAllowedArea, isPointInAllowedArea } from '@/lib/route-proximity';
-import type {
-  WaypointRouteContext,
-  GoongCoordinate,
-  GoongCameraState,
-} from '@/components/map/goong-map.types';
+import type { WaypointRouteContext, GoongCoordinate } from '@/components/map/goong-map.types';
 import type { MapLocation } from '@/constants/map-locations';
 export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: MapLocation) {
   const picker = useGoongMapPicker(
@@ -18,10 +14,9 @@ export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: M
           }
         : undefined),
   );
-  const [livePoint, setLivePoint] = useState<GoongCoordinate | null>(initial ?? null);
+  const livePoint = picker.pin;
   const raw = context?.allowedAreaGeoJson,
-    points = context?.points,
-    resolveIdle = picker.onCameraIdle;
+    points = context?.points;
   const area = useMemo(() => {
     try {
       return raw ? parseAllowedArea(raw) : undefined;
@@ -37,17 +32,9 @@ export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: M
     }
   }, [points, livePoint]);
   const inRange = !context || Boolean(area && livePoint && isPointInAllowedArea(livePoint, area));
-  const onCameraIdle = useCallback(
-    (state: GoongCameraState) => {
-      setLivePoint(state.center);
-      resolveIdle(state);
-    },
-    [resolveIdle],
-  );
   const validateConfirmation = useCallback(
     (point: GoongCoordinate) => {
       if (context && (!area || !isPointInAllowedArea(point, area))) {
-        setLivePoint(point);
         return false;
       }
       return true;
@@ -60,8 +47,7 @@ export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: M
     area,
     nearest,
     inRange,
-    onCameraIdle,
-    onPickerPositionChange: setLivePoint,
+    onCameraIdle: picker.onCameraIdle,
     validateConfirmation,
   };
 }

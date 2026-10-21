@@ -6,6 +6,8 @@ export interface GoongMapMarker {
   label?: string;
   role?: 'origin' | 'destination' | 'waypoint';
   title?: string;
+  icon?: 'pickup' | 'dropoff' | 'rest';
+  detail?: string;
 }
 
 export interface GoongCoordinate {
@@ -36,6 +38,11 @@ export interface GoongMapProps {
   zoom?: number;
   markers?: GoongMapMarker[];
   polyline?: GoongCoordinate[];
+  /** Optional saved whole-trip geometry, drawn in grey behind the passenger segment. */
+  contextPolyline?: GoongCoordinate[];
+  /** Bounds only; does not change the visible route geometry. */
+  fitPoints?: GoongCoordinate[];
+  onMarkerPress?: (marker: GoongMapMarker) => void;
   interactive?: boolean;
   fitPadding?: { top?: number; right?: number; bottom?: number; left?: number };
   maxZoom?: number;

@@ -21,6 +21,8 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     zoom = 12,
     markers = EMPTY_MARKERS,
     polyline = EMPTY_POINTS,
+    contextPolyline = EMPTY_POINTS,
+    fitPoints,
     fitPadding,
     maxZoom = 17,
     cameraRequest,
@@ -117,6 +119,33 @@ export function GoongInteractiveMap(props: GoongMapProps) {
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
+    if (contextPolyline.length > 1) {
+      const data = {
+        type: 'Feature' as const,
+        properties: {},
+        geometry: {
+          type: 'LineString' as const,
+          coordinates: contextPolyline.map((p) => [p.longitude, p.latitude]),
+        },
+      };
+      const source = map.getSource('route-context') as GeoJSONSource | undefined;
+      if (source) source.setData(data);
+      else {
+        map.addSource('route-context', { type: 'geojson', data });
+        map.addLayer(
+          {
+            id: 'route-context-line',
+            type: 'line',
+            source: 'route-context',
+            paint: { 'line-color': '#94a3b8', 'line-width': 4 },
+          },
+          map.getLayer('route-line') ? 'route-line' : undefined,
+        );
+      }
+    } else {
+      if (map.getLayer('route-context-line')) map.removeLayer('route-context-line');
+      if (map.getSource('route-context')) map.removeSource('route-context');
+    }
     if (polyline.length > 1) {
       const data = {
         type: 'Feature' as const,
@@ -145,10 +174,35 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     markerRefs.current.forEach((marker) => marker.remove());
     markerRefs.current = markers.map((marker) => {
       const element = document.createElement('div');
+      element.title = marker.title ?? '';
+      element.textContent = marker.label && marker.label.length <= 3 ? marker.label : '';
+      if (marker.icon) {
+        const paths = {
+          pickup: '<circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
+          dropoff: '<path d="M5 22V3m0 0c5-4 9 4 14 0v11c-5 4-9-4-14 0"/>',
+          rest: '<path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zm14 0h2a3 3 0 0 1 0 6h-2M6 2v3m4-3v3m4-3v3"/>',
+        };
+        element.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[marker.icon]}</svg>`;
+      }
+      element.setAttribute('role', 'button');
+      element.setAttribute('aria-label', marker.title ?? 'Điểm trên tuyến');
+      element.tabIndex = 0;
+      element.onclick = () => latest.current.onMarkerPress?.(marker);
+      element.onkeydown = (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          latest.current.onMarkerPress?.(marker);
+        }
+      };
       Object.assign(element.style, {
-        width: '16px',
-        height: '16px',
-        borderRadius: '8px',
+        width: '28px',
+        height: '28px',
+        borderRadius: '14px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: 'white',
+        fontWeight: 'bold',
         backgroundColor: marker.color,
         border: '2px solid white',
       });
@@ -156,7 +210,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
         .setLngLat([marker.longitude, marker.latitude])
         .addTo(map);
     });
-  }, [ready, polyline, markers]);
+  }, [ready, polyline, contextPolyline, markers]);
 
   const top = fitPadding?.top ?? 48,
     bottom = fitPadding?.bottom ?? 48;
@@ -180,7 +234,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || cameraMode === 'picker') return;
-    const points = [...polyline, ...markers];
+    const points = fitPoints ?? [...contextPolyline, ...polyline, ...markers];
     if (points.length > 1) {
       const lng = points.map((p) => p.longitude),
         lat = points.map((p) => p.latitude);
@@ -196,6 +250,8 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     ready,
     cameraMode,
     polyline,
+    contextPolyline,
+    fitPoints,
     markers,
     center.latitude,
     center.longitude,

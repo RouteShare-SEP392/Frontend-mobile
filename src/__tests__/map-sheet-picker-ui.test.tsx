@@ -37,11 +37,12 @@ jest.mock('@gorhom/bottom-sheet', () => {
 jest.mock('@/components/map/goong-interactive-map', () => {
   const { Pressable, Text } = require('react-native');
   return {
-    GoongInteractiveMap: (p: { onCameraIdle: (s: unknown) => void }) => (
-      <Pressable
-        onPress={() => p.onCameraIdle({ center: { latitude: 10.9, longitude: 106.8 }, zoom: 15 })}
-      >
-        <Text>Di chuyển bản đồ</Text>
+    GoongInteractiveMap: (p: {
+      onCameraIdle?: (s: unknown) => void;
+      onMapPress: (lat: number, lng: number) => void;
+    }) => (
+      <Pressable onPress={() => p.onMapPress(10.9, 106.8)}>
+        <Text>Chạm bản đồ</Text>
       </Pressable>
     ),
   };
@@ -66,7 +67,8 @@ it('keeps map edits local until the user confirms the new pin', async () => {
       onConfirm={onConfirm}
     />,
   );
-  await fireEvent.press(screen.getByText('Di chuyển bản đồ'));
+  expect(screen.queryByText('Xác nhận điểm đón')).toBeNull();
+  await fireEvent.press(screen.getByText('Chạm bản đồ'));
   await act(async () => jest.advanceTimersByTime(350));
   expect(screen.getByText('Điểm B')).toBeTruthy();
   expect(onConfirm).not.toHaveBeenCalled();
@@ -126,8 +128,8 @@ it('shows the reference route and blocks a waypoint pin outside its corridor', a
       onConfirm={jest.fn()}
     />,
   );
-  expect(screen.getByText('Trong vùng cho phép')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Di chuyển bản đồ'));
+  expect(screen.queryByText('Trong vùng cho phép')).toBeNull();
+  await fireEvent.press(screen.getByText('Chạm bản đồ'));
   await act(async () => {
     await jest.advanceTimersByTimeAsync(500);
   });

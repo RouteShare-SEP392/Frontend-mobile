@@ -10,8 +10,8 @@ export function useGoongMapPicker(initial?: MapLocation) {
   const [center] = useState(
     () => initial ?? { latitude: HCMC_REGION.latitude, longitude: HCMC_REGION.longitude },
   );
-  const [pin, setPin] = useState<MapLocation | null>(initial ?? null);
-  const [resolving, setResolving] = useState(!initial);
+  const [pin, setPin] = useState<MapLocation | null>(null);
+  const [resolving, setResolving] = useState(false);
   const [moving, setMoving] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [cameraRequest, setCameraRequest] = useState<GoongCameraRequest | undefined>();
@@ -30,17 +30,14 @@ export function useGoongMapPicker(initial?: MapLocation) {
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);
-  const onCameraMove = useCallback(() => {
-    version.current += 1;
-    if (timer.current) clearTimeout(timer.current);
-    setMoving(true);
-    setResolving(true);
-  }, []);
-  const onCameraIdle = useCallback(
-    ({ center: point }: GoongCameraState) => {
+  const onCameraMove = useCallback(() => {}, []);
+  const onCameraIdle = useCallback((_state: GoongCameraState) => {}, []);
+  const selectPoint = useCallback(
+    (point: GoongCameraState['center']) => {
       if (!Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) return;
       const request = ++version.current;
       if (timer.current) clearTimeout(timer.current);
+      setPin({ ...point, label: '' });
       setMoving(false);
       setResolving(true);
       setLocationError(null);
@@ -95,20 +92,16 @@ export function useGoongMapPicker(initial?: MapLocation) {
     },
     [reverse],
   );
-  const locateAt = useCallback(
-    (point: { latitude: number; longitude: number }) => {
-      if (!mounted.current) return;
-      setCameraRequest((previous) => ({ center: point, zoom: 16, id: (previous?.id ?? 0) + 1 }));
-      onCameraIdle({ center: point, zoom: 16 });
-    },
-    [onCameraIdle],
-  );
+  const locateAt = useCallback((point: { latitude: number; longitude: number }) => {
+    if (!mounted.current) return;
+    setCameraRequest((previous) => ({ center: point, zoom: 16, id: (previous?.id ?? 0) + 1 }));
+  }, []);
   const locateMe = useCallback(async () => {
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (!mounted.current) return;
       if (permission.status !== 'granted') {
-        setLocationError('Chưa cấp quyền vị trí. Bạn vẫn có thể kéo bản đồ để chọn điểm.');
+        setLocationError('Chưa cấp quyền vị trí. Bạn vẫn có thể chạm bản đồ để chọn điểm.');
         return;
       }
       const location = await Location.getCurrentPositionAsync({
@@ -117,14 +110,13 @@ export function useGoongMapPicker(initial?: MapLocation) {
       if (!mounted.current) return;
       const point = { latitude: location.coords.latitude, longitude: location.coords.longitude };
       setCameraRequest((previous) => ({ center: point, zoom: 16, id: (previous?.id ?? 0) + 1 }));
-      onCameraIdle({ center: point, zoom: 16 });
     } catch {
       if (mounted.current)
         setLocationError(
           'Không lấy được vị trí hiện tại. Hãy bật định vị hoặc chọn điểm thủ công.',
         );
     }
-  }, [onCameraIdle]);
+  }, []);
   return {
     center,
     pin,
@@ -133,6 +125,7 @@ export function useGoongMapPicker(initial?: MapLocation) {
     locationError,
     cameraRequest,
     onCameraIdle,
+    selectPoint,
     onCameraMove,
     locateMe,
     locateAt,

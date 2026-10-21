@@ -1,15 +1,14 @@
 import { useWaypointMapPicker } from '@/hooks/use-waypoint-map-picker';
 import type { WaypointRouteContext } from './goong-map.types';
-import React, { useState } from 'react';
+import React, { useRef } from 'react';
 import { Modal, Pressable, Text, View, StyleSheet, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GoongInteractiveMap } from './goong-interactive-map';
 import { MapSheetLayout } from './map-sheet-layout';
 import type { MapLocation } from '@/constants/map-locations';
 import { colors } from '@/theme/colors';
-import { foregroundLocation } from '@/lib/foreground-location.android';
 import { getGoongMaptilesKey } from '@/constants/map-tiles';
 
 export interface MapPickerProps {
@@ -32,22 +31,16 @@ export function PickerContent({
   onConfirm,
 }: Omit<MapPickerProps, 'visible'>) {
   const inset = useSafeAreaInsets();
-  const {
-    picker,
-    livePoint,
-    area,
-    nearest,
-    inRange,
-    onCameraIdle,
-    onPickerPositionChange,
-    validateConfirmation,
-  } = useWaypointMapPicker(routeContext, initialLocation);
-  const coordinatePoint = livePoint ?? picker.center;
+  const sheetRef = useRef<BottomSheet>(null);
+  const { picker, livePoint, area, nearest, inRange, validateConfirmation } = useWaypointMapPicker(
+    routeContext,
+    initialLocation,
+  );
+  const coordinatePoint = picker.pin;
   const pinColor = routeContext ? (inRange ? colors.primary : colors.danger) : undefined;
   const confirm = (location: MapLocation) => {
     if (validateConfirmation(location)) onConfirm(location);
   };
-  const [followingUser, setFollowingUser] = useState(false);
   const disabled =
     picker.resolving ||
     picker.moving ||
@@ -57,67 +50,47 @@ export function PickerContent({
     routeBusy;
   return (
     <MapSheetLayout
+      initialIndex={0}
+      sheetRef={sheetRef}
       topInset={inset.top + 72}
       renderMap={(frame) => (
         <GoongInteractiveMap
           center={picker.center}
           controlsTopInset={inset.top + 76}
           polyline={routeContext?.points}
-          markers={routeContext?.markers}
+          markers={[
+            ...(routeContext?.markers ?? []),
+            ...(picker.pin
+              ? [
+                  {
+                    ...picker.pin,
+                    id: 'selected-point',
+                    label: '',
+                    title: 'Điểm đang chọn',
+                    role: 'waypoint' as const,
+                    color:
+                      pinColor ??
+                      (title.includes('đến') || title.includes('trả')
+                        ? colors.danger
+                        : colors.primary),
+                  },
+                ]
+              : []),
+          ]}
           allowedArea={area}
           proximityLine={livePoint && nearest ? [livePoint, nearest.point] : undefined}
-          onPickerPositionChange={routeContext ? onPickerPositionChange : undefined}
+          onMapPress={(latitude, longitude) => {
+            picker.selectPoint({ latitude, longitude });
+            sheetRef.current?.snapToIndex(1);
+          }}
           zoom={15}
           height={frame.height}
           cameraMode="picker"
           fitPadding={frame.padding}
           cameraRequest={picker.cameraRequest}
-          onFollowingUserChange={Platform.OS === 'android' ? setFollowingUser : undefined}
           onLocateUser={Platform.OS === 'android' ? picker.locateAt : undefined}
-          onCameraMove={picker.onCameraMove}
-          onCameraIdle={onCameraIdle}
         />
       )}
-      renderMapOverlay={(frame) =>
-        followingUser ? null : (
-          <View
-            cssInterop={false}
-            pointerEvents="none"
-            style={[styles.pin, { left: frame.anchor.x - 16, top: frame.anchor.y - 40 }]}
-          >
-            <View
-              cssInterop={false}
-              style={[
-                styles.pinCircle,
-                pinColor && { backgroundColor: pinColor },
-                Platform.OS === 'android' &&
-                  !routeContext &&
-                  title.includes('đến') && { backgroundColor: colors.danger },
-              ]}
-            >
-              {Platform.OS === 'android' && (
-                <Text cssInterop={false} style={styles.pinLetter}>
-                  {routeContext
-                    ? (routeContext.pinLabel ?? '+')
-                    : title.includes('đến')
-                      ? 'B'
-                      : 'A'}
-                </Text>
-              )}
-            </View>
-            <View
-              cssInterop={false}
-              style={[
-                styles.pinTip,
-                pinColor && { borderTopColor: pinColor },
-                Platform.OS === 'android' &&
-                  !routeContext &&
-                  title.includes('đến') && { borderTopColor: colors.danger },
-              ]}
-            />
-          </View>
-        )
-      }
       overlay={
         <View cssInterop={false} style={[styles.header, { top: inset.top + 8 }]}>
           <Pressable
@@ -149,16 +122,12 @@ export function PickerContent({
         keyboardShouldPersistTaps="handled"
       >
         <Text cssInterop={false} style={styles.title}>
-          {followingUser
-            ? 'Vị trí hiện tại của bạn'
-            : picker.pin?.label || 'Kéo bản đồ để chọn địa điểm'}
+          {picker.pin?.label || 'Chạm bản đồ để chọn địa điểm'}
         </Text>
         <Text cssInterop={false} style={styles.hint}>
-          {picker.moving
-            ? 'Đang di chuyển ghim...'
-            : picker.resolving
-              ? 'Đang xác định địa chỉ...'
-              : 'Kéo bảng thông tin xuống để xem thêm bản đồ.'}
+          {picker.resolving
+            ? 'Đang xác định địa chỉ...'
+            : 'Kéo bảng thông tin xuống để xem thêm bản đồ.'}
         </Text>
         {coordinatePoint && (
           <Text
@@ -169,7 +138,7 @@ export function PickerContent({
             {coordinatePoint.latitude.toFixed(6)}, {coordinatePoint.longitude.toFixed(6)}
           </Text>
         )}
-        {routeContext && (
+        {routeContext && picker.pin && (
           <View cssInterop={false}>
             <Text cssInterop={false} style={[styles.title, { color: pinColor }]}>
               {inRange ? 'Trong vùng cho phép' : 'Ngoài vùng cho phép'}
@@ -177,7 +146,7 @@ export function PickerContent({
             <Text cssInterop={false} style={styles.hint}>
               {nearest
                 ? `Cách tuyến khoảng ${Math.ceil(nearest.distanceMeters)} m · Tối đa ${routeContext.maxWaypointDistanceMeters / 1000} km`
-                : 'Di chuyển ghim để kiểm tra vị trí.'}
+                : 'Chạm bản đồ để kiểm tra vị trí.'}
             </Text>
             <Text cssInterop={false} style={styles.hint}>
               Vùng tô màu là giới hạn chọn điểm nghỉ. Bạn tự kiểm tra nơi dừng đỗ an toàn.
@@ -199,34 +168,29 @@ export function PickerContent({
             {picker.locationError}
           </Text>
         )}
-        <Pressable
-          cssInterop={false}
-          disabled={Boolean(disabled)}
-          accessibilityRole="button"
-          accessibilityLabel={routeContext ? 'Xác nhận điểm nghỉ' : undefined}
-          style={[styles.confirm, disabled && styles.disabled]}
-          onPress={() => {
-            if (disabled) return;
-            if (followingUser) {
-              const position = foregroundLocation.getSnapshot().position;
-              if (position)
-                void picker.resolveForConfirmation(position).then((selected) => {
-                  if (selected) confirm(selected);
-                });
-              else void foregroundLocation.request();
-            } else if (picker.pin) confirm(picker.pin);
-          }}
-        >
-          <Text cssInterop={false} style={styles.confirmText}>
-            {routeContext
-              ? 'Xác nhận điểm nghỉ'
-              : followingUser
-                ? 'Xác nhận vị trí hiện tại'
-                : title.includes('đến') || title.includes('trả')
-                  ? 'Xác nhận điểm đến'
-                  : 'Xác nhận điểm đón'}
-          </Text>
-        </Pressable>
+        {picker.pin && (
+          <>
+            <Pressable
+              cssInterop={false}
+              disabled={Boolean(disabled)}
+              accessibilityRole="button"
+              accessibilityLabel={routeContext ? 'Xác nhận điểm nghỉ' : undefined}
+              style={[styles.confirm, disabled && styles.disabled]}
+              onPress={() => {
+                if (disabled) return;
+                if (picker.pin) confirm(picker.pin);
+              }}
+            >
+              <Text cssInterop={false} style={styles.confirmText}>
+                {routeContext
+                  ? 'Xác nhận điểm nghỉ'
+                  : title.includes('đến') || title.includes('trả')
+                    ? 'Xác nhận điểm đến'
+                    : 'Xác nhận điểm đón'}
+              </Text>
+            </Pressable>
+          </>
+        )}
         <Pressable cssInterop={false} onPress={onClose} style={styles.smallButton}>
           <Text cssInterop={false}>Nhập địa chỉ thay vì chọn trên bản đồ</Text>
         </Pressable>
@@ -267,25 +231,4 @@ const styles = StyleSheet.create({
   confirm: { padding: 16, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center' },
   disabled: { backgroundColor: colors.borderStrong },
   confirmText: { color: colors.white, fontWeight: '700' },
-  pin: { position: 'absolute', width: 32, height: 40, alignItems: 'center' },
-  pinLetter: { color: colors.white, fontSize: 14, fontWeight: '700' },
-  pinCircle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.primary,
-    borderWidth: 4,
-    borderColor: colors.white,
-  },
-  pinTip: {
-    borderLeftWidth: 8,
-    borderRightWidth: 8,
-    borderTopWidth: 10,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: colors.primary,
-    marginTop: -2,
-  },
 });
