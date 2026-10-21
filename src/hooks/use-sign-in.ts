@@ -4,6 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '@/context/auth.context';
 import { useGoogleOAuth } from '@/hooks/use-google-oauth';
 import { signInSchema, type SignInFormValues } from '@/lib/validation/auth.schemas';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
+import { getSignInRejectionMessage } from '@/lib/sign-in-errors';
 
 export function useSignIn() {
   const { signIn } = useAuth();
@@ -26,12 +28,13 @@ export function useSignIn() {
       // once isAuthenticated flips true — an explicit replace() here would
       // race it and can corrupt the navigator state.
       await signIn(identifier.trim(), password);
-    } catch (err: any) {
-      console.error('Sign In Error:', err);
+    } catch (err: unknown) {
+      // Apollo logs unexpected failures centrally; the form owns user feedback.
       const msg =
-        err.graphQLErrors?.[0]?.message ||
-        err.message ||
-        'Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.';
+        getSignInRejectionMessage(err) ??
+        (CombinedGraphQLErrors.is(err)
+          ? 'Đăng nhập không thành công. Vui lòng thử lại.'
+          : 'Không kết nối được máy chủ. Vui lòng thử lại.');
       setErrorMessage(msg);
     } finally {
       setLoading(false);

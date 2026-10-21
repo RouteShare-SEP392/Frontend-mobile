@@ -5,6 +5,7 @@ import { CombinedGraphQLErrors, CombinedProtocolErrors } from '@apollo/client/er
 import { tap } from 'rxjs';
 import { authStorage } from '@/lib/storage';
 import { ENV } from '@/config/env';
+import { getSignInRejectionMessage } from '@/lib/sign-in-errors';
 
 const httpLink = createHttpLink({
   uri: ENV.GRAPHQL_ENDPOINT,
@@ -70,6 +71,8 @@ const loggingLink = new ApolloLink((operation, forward) => {
 
 const errorLink = new ErrorLink(({ error, operation }) => {
   const opName = operation?.operationName || 'UnnamedOperation';
+
+  if (opName === 'SignIn' && getSignInRejectionMessage(error)) return;
 
   if (CombinedGraphQLErrors.is(error)) {
     error.errors.forEach(({ message, path, extensions }) => {
