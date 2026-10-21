@@ -5,11 +5,11 @@ import {
   View,
   Text,
   TouchableOpacity,
-  TextInput,
   ActivityIndicator,
   Share,
   Dimensions,
   StyleSheet,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -22,18 +22,19 @@ import {
   Car,
   Heart,
   ShieldCheck,
-  Minus,
-  Plus,
-  MessageSquare,
   ArrowRight,
   Share2,
-  Users,
   AlertCircle,
 } from 'lucide-react-native';
 import { RouteMap } from '@/components/map/route-map';
 import { useAuth } from '@/context/auth.context';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import { useTripSearchStore } from '@/stores/use-search-store';
+import { DriverTripPanel } from '@/components/trip-detail/driver-trip-panel';
+
+import { DRIVER_TRIP_SUMMARY_QUERY } from '@/graphql/queries/booking.queries';
+import type { DriverTripSummary } from '@/types/driver-trip-summary';
+import { driverPassengerMarkers } from '@/lib/driver-passenger-markers';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const SHEET_DEFAULT_RATIO = 0.52;
@@ -105,9 +106,7 @@ export default function TripDetailScreen() {
   const searchStore = useTripSearchStore();
   const insets = useSafeAreaInsets();
 
-  const [seats, setSeats] = useState(1);
   const [isSaved, setIsSaved] = useState(false);
-  const [message, setMessage] = useState('');
 
   const sheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ['16%', '52%', '90%'], []);
@@ -123,6 +122,28 @@ export default function TripDetailScreen() {
   const trip = data?.tripDetail;
   const map = useMemo(() => (trip ? storedTripMap(trip) : undefined), [trip]);
   const isDriver = !!(trip && user && trip.driverId === user.id);
+
+  const [selectedMarkerId, setSelectedMarkerId] = useState<string>();
+  const passengerSummary = useQuery<{ driverTripSummary: DriverTripSummary }>(
+    DRIVER_TRIP_SUMMARY_QUERY,
+    {
+      variables: { tripId: id },
+      skip: !id || !isDriver,
+      fetchPolicy: 'cache-and-network',
+    },
+  );
+  const passengerMap = useMemo(
+    () =>
+      driverPassengerMarkers(
+        isDriver ? (passengerSummary.data?.driverTripSummary.mapBookings ?? []) : [],
+      ),
+    [isDriver, passengerSummary.data],
+  );
+  const waypointMarkers = useMemo(
+    () => [...(map?.waypointMarkers ?? []), ...passengerMap.markers],
+    [map, passengerMap],
+  );
+  const selectedMarker = passengerMap.markers.find((marker) => marker.id === selectedMarkerId);
 
   // Sorted stops
   const stops = trip?.stops;
@@ -164,25 +185,11 @@ export default function TripDetailScreen() {
     [insets.top],
   );
 
-  const maxSeats = trip ? trip.availableSeats : 3;
-  const pricePerSeat = trip?.pricing?.baseCostPerKm
-    ? Math.round((trip.totalDistanceKm * trip.pricing.baseCostPerKm) / 1000) * 1000
-    : 45000;
-  const totalPrice = seats * pricePerSeat;
-
-  const handleIncrement = () => {
-    if (seats < maxSeats) setSeats(seats + 1);
-  };
-
-  const handleDecrement = () => {
-    if (seats > 1) setSeats(seats - 1);
-  };
-
   const handleShareTrip = async () => {
     if (!trip) return;
     try {
       await Share.share({
-        message: `Ghép xe RouteShare: Tuyến ${mapOrigin.label} đi ${mapDestination.label}. Khởi hành lúc ${new Date(trip.departureTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}. Còn ${trip.availableSeats} chỗ trống!`,
+        message: `Ghép xe RouteShare: Tuyến ${mapOrigin.label} đi ${mapDestination.label}. Khởi hành lúc ${new Date(trip.departureTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}. Chọn điểm đón/trả để kiểm tra chỗ trống.`,
       });
     } catch {
       // Ignored
@@ -232,7 +239,10 @@ export default function TripDetailScreen() {
         height={SCREEN_HEIGHT}
         origin={mapOrigin}
         route={map?.route}
-        waypointMarkers={map?.waypointMarkers}
+        waypointMarkers={waypointMarkers}
+        onMarkerPress={(marker) => {
+          if (marker.id?.startsWith('passenger:')) setSelectedMarkerId(marker.id);
+        }}
         destination={mapDestination}
         showDetailTags={false}
         interactive
@@ -287,11 +297,50 @@ export default function TripDetailScreen() {
         </View>
       </SafeAreaView>
 
+      {isDriver &&
+        sheetIndex !== 2 &&
+        (selectedMarker || passengerSummary.error || passengerMap.missingPoints > 0) && (
+          <View
+            style={{ position: 'absolute', top: insets.top + 88, left: 16, right: 16, zIndex: 20 }}
+            className="bg-white rounded-2xl p-3 shadow-md"
+          >
+            {selectedMarker ? (
+              <>
+                <View className="flex-row items-center justify-between">
+                  <Text className="font-bold text-ink flex-1">{selectedMarker.title}</Text>
+                  <TouchableOpacity
+                    accessibilityLabel="Đóng thông tin điểm khách"
+                    onPress={() => setSelectedMarkerId(undefined)}
+                    className="min-h-11 min-w-11 items-center justify-center"
+                  >
+                    <Text className="text-muted text-lg">×</Text>
+                  </TouchableOpacity>
+                </View>
+                <ScrollView style={{ maxHeight: 160 }}>
+                  <Text className="text-sm text-ink leading-5">{selectedMarker.detail}</Text>
+                </ScrollView>
+              </>
+            ) : passengerSummary.error ? (
+              <TouchableOpacity onPress={() => void passengerSummary.refetch().catch(() => {})}>
+                <Text className="text-sm text-red-600">
+                  Chưa tải được điểm đón/trả của khách. Nhấn để thử lại.
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <Text className="text-sm text-muted">
+                Một số điểm khách chưa có tọa độ trên bản đồ.
+              </Text>
+            )}
+          </View>
+        )}
+
       {/* ── Draggable BottomSheet with Trip Details ── */}
       <BottomSheet
         ref={sheetRef}
         index={1}
         snapPoints={snapPoints}
+        enableDynamicSizing={false}
+        enablePanDownToClose={false}
         onChange={setSheetIndex}
         handleIndicatorStyle={styles.sheetHandle}
         backgroundStyle={styles.sheetBackground}
@@ -350,260 +399,140 @@ export default function TripDetailScreen() {
             )}
           </View>
 
-          {/* ── Card 1: Driver & Vehicle ── */}
-          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center flex-1 mr-2">
-                <View className="w-13 h-13 rounded-full bg-emerald-100 items-center justify-center mr-3.5">
-                  <Text className="text-emerald-800 font-bold text-lg">
-                    {trip?.driver?.fullName ? trip.driver.fullName.charAt(0).toUpperCase() : 'TX'}
-                  </Text>
-                </View>
-
-                <View className="flex-1">
-                  <View className="flex-row items-center">
-                    <Text className="text-base font-bold text-gray-900 mr-1.5" numberOfLines={1}>
-                      {trip?.driver?.fullName || 'Quốc Huy'}
-                    </Text>
-                    <ShieldCheck size={16} color="#059669" />
-                  </View>
-
-                  <View className="flex-row items-center mt-0.5">
-                    <Star size={12} color="#f59e0b" fill="#f59e0b" />
-                    <Text className="text-xs font-bold text-gray-800 ml-1">
-                      {trip?.driver?.ratingAsDriver?.toFixed(1) ?? '5.0'}
-                    </Text>
-                    <Text className="text-xs text-gray-400 ml-1">
-                      · {trip?.driver?.totalRidesAsDriver ?? 0} chuyến
-                    </Text>
-                  </View>
-
-                  {trip?.driver?.phone && (
-                    <View className="flex-row items-center mt-1">
-                      <Phone size={12} color="#059669" />
-                      <Text className="text-xs font-semibold text-emerald-800 ml-1.5">
-                        {trip.driver.phone}
+          {isDriver && trip ? (
+            <DriverTripPanel trip={trip} statusLabel={TRIP_STATUS_LABELS[trip.status]} />
+          ) : (
+            <>
+              {/* ── Card 1: Driver & Vehicle ── */}
+              <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center flex-1 mr-2">
+                    <View className="w-13 h-13 rounded-full bg-emerald-100 items-center justify-center mr-3.5">
+                      <Text className="text-emerald-800 font-bold text-lg">
+                        {trip?.driver?.fullName
+                          ? trip.driver.fullName.charAt(0).toUpperCase()
+                          : 'TX'}
                       </Text>
                     </View>
+
+                    <View className="flex-1">
+                      <View className="flex-row items-center">
+                        <Text
+                          className="text-base font-bold text-gray-900 mr-1.5"
+                          numberOfLines={1}
+                        >
+                          {trip?.driver?.fullName || 'Quốc Huy'}
+                        </Text>
+                        <ShieldCheck size={16} color="#059669" />
+                      </View>
+
+                      <View className="flex-row items-center mt-0.5">
+                        <Star size={12} color="#f59e0b" fill="#f59e0b" />
+                        <Text className="text-xs font-bold text-gray-800 ml-1">
+                          {trip?.driver?.ratingAsDriver?.toFixed(1) ?? '5.0'}
+                        </Text>
+                        <Text className="text-xs text-gray-400 ml-1">
+                          · {trip?.driver?.totalRidesAsDriver ?? 0} chuyến
+                        </Text>
+                      </View>
+
+                      {trip?.driver?.phone && (
+                        <View className="flex-row items-center mt-1">
+                          <Phone size={12} color="#059669" />
+                          <Text className="text-xs font-semibold text-emerald-800 ml-1.5">
+                            {trip.driver.phone}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+
+                  {!isDriver && (
+                    <TouchableOpacity
+                      onPress={() => setIsSaved(!isSaved)}
+                      className={`flex-row items-center px-3 py-1.5 rounded-full border ${
+                        isSaved ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'
+                      }`}
+                    >
+                      <Heart
+                        size={14}
+                        color={isSaved ? '#ef4444' : '#6b7280'}
+                        fill={isSaved ? '#ef4444' : 'none'}
+                      />
+                      <Text
+                        className={`text-xs font-semibold ml-1 ${
+                          isSaved ? 'text-red-600' : 'text-gray-600'
+                        }`}
+                      >
+                        {isSaved ? 'Đã lưu' : 'Lưu'}
+                      </Text>
+                    </TouchableOpacity>
                   )}
                 </View>
-              </View>
 
-              {!isDriver && (
-                <TouchableOpacity
-                  onPress={() => setIsSaved(!isSaved)}
-                  className={`flex-row items-center px-3 py-1.5 rounded-full border ${
-                    isSaved ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'
-                  }`}
-                >
-                  <Heart
-                    size={14}
-                    color={isSaved ? '#ef4444' : '#6b7280'}
-                    fill={isSaved ? '#ef4444' : 'none'}
-                  />
-                  <Text
-                    className={`text-xs font-semibold ml-1 ${
-                      isSaved ? 'text-red-600' : 'text-gray-600'
-                    }`}
-                  >
-                    {isSaved ? 'Đã lưu' : 'Lưu'}
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </View>
-
-            {/* Vehicle row */}
-            <View className="flex-row items-center justify-between mt-4 pt-3 border-t border-gray-100">
-              <View className="flex-row items-center">
-                <Car size={15} color="#4b5563" />
-                <Text className="text-xs font-semibold text-gray-800 ml-2">
-                  {trip?.vehicle
-                    ? `${trip.vehicle.make} ${trip.vehicle.model}`
-                    : 'Honda City · Trắng'}
-                </Text>
-              </View>
-
-              <View className="bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                <Text className="text-xs font-mono font-bold text-emerald-800">
-                  {trip?.vehicle?.plateNumber || '51G-119.02'}
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          <TripItinerary stops={sortedStops} />
-
-          {/* ── Card 3: Seats & Fare Info ── */}
-          <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
-            {isDriver ? (
-              /* Driver View: Trip summary & capacity */
-              <View>
-                <Text className="text-sm font-bold text-gray-900 mb-3">
-                  Tình trạng ghế & Chi phí
-                </Text>
-
-                <View className="bg-emerald-50/60 rounded-2xl p-3.5 border border-emerald-100 mb-3 flex-row items-center justify-between">
+                {/* Vehicle row */}
+                <View className="flex-row items-center justify-between mt-4 pt-3 border-t border-gray-100">
                   <View className="flex-row items-center">
-                    <Users size={16} color="#059669" />
-                    <Text className="text-xs font-bold text-emerald-900 ml-2">Ghế chia sẻ:</Text>
-                  </View>
-                  <Text className="text-sm font-bold text-emerald-800">
-                    Còn {trip?.availableSeats}/{trip?.totalSeatsOffered} ghế trống
-                  </Text>
-                </View>
-
-                <View className="flex-row justify-between py-1.5 border-b border-gray-100">
-                  <Text className="text-xs text-gray-500">Tổng quãng đường:</Text>
-                  <Text className="text-xs font-bold text-gray-800">
-                    {trip?.totalDistanceKm} km (~{trip?.totalDurationMinutes} phút)
-                  </Text>
-                </View>
-
-                <View className="flex-row justify-between py-1.5 border-b border-gray-100">
-                  <Text className="text-xs text-gray-500">Đơn giá san sẻ / km:</Text>
-                  <Text className="text-xs font-bold text-emerald-700">
-                    {trip?.pricing?.baseCostPerKm?.toLocaleString('vi-VN')} đ/km
-                  </Text>
-                </View>
-
-                <View className="flex-row justify-between items-center py-2">
-                  <Text className="text-sm font-bold text-gray-900">Chi phí dự kiến thu:</Text>
-                  <Text className="text-base font-bold text-emerald-700">
-                    {trip?.pricing?.totalEstimatedFare?.toLocaleString('vi-VN')} đ
-                  </Text>
-                </View>
-              </View>
-            ) : (
-              /* Passenger View: Seat selection & booking fare */
-              <View>
-                <View className="flex-row items-center justify-between mb-3">
-                  <Text className="text-sm font-bold text-gray-900">Số chỗ bạn cần</Text>
-                  <Text className="text-xs text-gray-400">
-                    Còn {trip?.availableSeats ?? 3} chỗ trống
-                  </Text>
-                </View>
-
-                {/* Counter */}
-                <View className="flex-row items-center justify-center space-x-3 my-2">
-                  <TouchableOpacity
-                    onPress={handleDecrement}
-                    disabled={seats <= 1}
-                    className="w-11 h-11 rounded-2xl bg-gray-100 items-center justify-center active:bg-gray-200 mr-3"
-                  >
-                    <Minus size={18} color={seats <= 1 ? '#d1d5db' : '#374151'} />
-                  </TouchableOpacity>
-
-                  <View className="bg-emerald-50 px-8 py-2.5 rounded-2xl border border-emerald-200">
-                    <Text className="text-base font-bold text-emerald-800">{seats} chỗ</Text>
-                  </View>
-
-                  <TouchableOpacity
-                    onPress={handleIncrement}
-                    disabled={seats >= maxSeats}
-                    className="w-11 h-11 rounded-2xl bg-gray-100 items-center justify-center active:bg-gray-200 ml-3"
-                  >
-                    <Plus size={18} color={seats >= maxSeats ? '#d1d5db' : '#374151'} />
-                  </TouchableOpacity>
-                </View>
-
-                {/* Cost breakdown */}
-                <View className="mt-4 pt-3 border-t border-gray-100">
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-xs text-gray-500">Cự ly chặng di chuyển:</Text>
-                    <Text className="text-xs font-bold text-gray-800">
-                      {trip?.totalDistanceKm ?? 9.0} km
+                    <Car size={15} color="#4b5563" />
+                    <Text className="text-xs font-semibold text-gray-800 ml-2">
+                      {trip?.vehicle
+                        ? `${trip.vehicle.make} ${trip.vehicle.model}`
+                        : 'Honda City · Trắng'}
                     </Text>
                   </View>
 
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-xs text-gray-500">Đơn giá xăng xe:</Text>
-                    <Text className="text-xs font-bold text-emerald-700">
-                      {trip?.pricing?.baseCostPerKm?.toLocaleString('vi-VN')} đ/km
-                    </Text>
-                  </View>
-
-                  <View className="h-[1px] bg-gray-100 my-2" />
-
-                  <View className="flex-row justify-between items-center py-1">
-                    <Text className="text-sm font-bold text-gray-900">
-                      Tổng cộng ({seats} ghế):
-                    </Text>
-                    <Text className="text-base font-bold text-emerald-700">
-                      {totalPrice.toLocaleString('vi-VN')} đ
+                  <View className="bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                    <Text className="text-xs font-mono font-bold text-emerald-800">
+                      {trip?.vehicle?.plateNumber || '51G-119.02'}
                     </Text>
                   </View>
                 </View>
               </View>
-            )}
-          </View>
 
-          {/* ── Card 4: Note / Luggage ── */}
-          {isDriver ? (
-            trip?.driverNotes ? (
+              <TripItinerary stops={sortedStops} />
+
+              {/* ── Card 3: Seats & Fare Info ── */}
               <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
-                <Text className="text-xs font-bold text-gray-800 mb-1">Ghi chú của bạn:</Text>
-                <Text className="text-xs text-gray-600 leading-5">{trip.driverNotes}</Text>
+                <View>
+                  <Text className="text-sm font-bold text-gray-900">Giá và ghế theo chặng</Text>
+                  <Text className="text-xs text-gray-600 mt-2 leading-5">
+                    Chọn điểm đón, điểm trả và số chỗ ở bước tiếp theo để xem giá dự kiến và kiểm
+                    tra ghế trống trên từng chặng.
+                  </Text>
+                </View>
               </View>
-            ) : null
-          ) : (
-            <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
-              <View className="flex-row items-center mb-2">
-                <MessageSquare size={16} color="#059669" />
-                <Text className="text-xs font-bold text-gray-800 ml-2">
-                  Lời nhắn gửi tài xế (tùy chọn)
-                </Text>
-              </View>
-              <TextInput
-                value={message}
-                onChangeText={setMessage}
-                placeholder="Ví dụ: Em đón ở cổng chính, mặc áo khoác đỏ..."
-                placeholderTextColor="#9ca3af"
-                multiline
-                numberOfLines={2}
-                className="bg-gray-50 rounded-2xl p-3.5 text-xs text-gray-800 border border-gray-200 mt-1"
-              />
-            </View>
+            </>
           )}
-
           {/* ── Card 5: Action Button ── */}
           <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-6">
             {isDriver ? (
-              <View className="flex-row items-center justify-between">
-                <View>
-                  <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                    Trạng thái chuyến đi
-                  </Text>
-                  <Text className="text-sm font-bold text-gray-700 mt-0.5">
-                    {trip ? TRIP_STATUS_LABELS[trip.status] : ''}
-                  </Text>
-                </View>
-
-                <TouchableOpacity
-                  onPress={() => router.push('/(tabs)/my-trips')}
-                  activeOpacity={0.8}
-                  className="bg-emerald-600 py-3 px-5 rounded-2xl flex-row items-center shadow-md shadow-emerald-600/20"
-                >
-                  <Text className="text-white font-bold text-xs mr-1.5">Về danh sách chuyến</Text>
-                  <ArrowRight size={14} color="#ffffff" />
-                </TouchableOpacity>
-              </View>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Về danh sách chuyến"
+                onPress={() => router.push('/(tabs)/my-trips')}
+                className="min-h-11 justify-center items-center"
+              >
+                <Text className="text-brand-700 font-semibold">Về danh sách chuyến</Text>
+              </TouchableOpacity>
             ) : (
               <View className="flex-row items-center justify-between">
                 <View>
                   <Text className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                    Tổng cộng ({seats} chỗ)
+                    Giá theo điểm đón/trả
                   </Text>
                   <Text className="text-lg font-bold text-gray-900 mt-0.5">
-                    {totalPrice.toLocaleString('vi-VN')} đ
+                    Xem ở bước tiếp theo
                   </Text>
                 </View>
 
                 <TouchableOpacity
-                  onPress={() => router.push('/booking-status')}
+                  onPress={() =>
+                    router.push({ pathname: '/booking/review', params: { tripId: id ?? '' } })
+                  }
                   activeOpacity={0.8}
                   className="bg-emerald-600 py-3 px-5 rounded-2xl flex-row items-center shadow-md shadow-emerald-600/20"
                 >
-                  <Text className="text-white font-bold text-xs mr-1.5">Gửi yêu cầu đặt chỗ</Text>
+                  <Text className="text-white font-bold text-xs mr-1.5">Chọn điểm và xem giá</Text>
                   <ArrowRight size={14} color="#ffffff" />
                 </TouchableOpacity>
               </View>

@@ -21,7 +21,7 @@ export interface MyBooking {
   pickupNote?: string;
   driver: BookingDriver;
   seats: number;
-  /** Exact fare fixed at booking time (all seats). */
+  /** Estimate only; final amount is settled after the trip. */
   totalPrice: number;
   conversationId?: string;
   /** Stars the passenger gave the driver — only for COMPLETED. */

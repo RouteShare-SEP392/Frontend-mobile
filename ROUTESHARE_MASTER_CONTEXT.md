@@ -875,8 +875,12 @@ Ref: system_settings.updated_by > users.id
   SELECT * FROM trips WHERE id = $tripId FOR UPDATE;
   \`\`\`
 - Enforce seat capacity on every overlapping leg between pickup and dropoff:
-  $$\\sum_{\\text{active bookings}} \\text{seats\\_booked} + \\text{requested\\_seats} \\le \\text{trips.total\\_seats\\_offered}$$
-  *(Active booking statuses: \`PENDING\`, \`CONFIRMED\`)*.
+  $$\\sum_{\\text{CONFIRMED bookings}} \\text{seats\\_booked} + \\text{requested\\_seats} \\le \\text{trips.total\\_seats\\_offered}$$
+  Manual \`PENDING\` requests do not reserve seats. Recheck capacity when the driver confirms.
+- A manual \`PENDING\` request expires at its planned passenger pickup time if it has not been confirmed. The backend checks this deadline under the trip lock before confirmation and periodically transitions overdue requests to \`EXPIRED\`; frontend timers only display the deadline and must refresh the server status.
+- After a booking becomes \`CONFIRMED\`, the backend atomically rejects any remaining \`PENDING\` request that cannot fit across its entire traveled interval, with reason \`SEATS_UNAVAILABLE\`. Requests on unaffected intervals stay pending. Both passenger and driver receive notifications after commit. A later cancellation does not restore rejected requests; the passenger may submit a new request.
+
+- The driver reviews requests inside the detail of each PUBLISHED trip; the trip list shows a pending count. Rejecting a request opens one bottom sheet with exactly three short FE text suggestions, with the generic text selected by default. The driver may keep or edit the text. Backend stores DRIVER_DECLINED plus that explanation; SEATS_UNAVAILABLE and EXPIRED need no driver input. Booking or approval during IN_PROGRESS and live navigation belong to a later design.
 
 ### 5.3 Dynamic Cost Sharing & Operational Event Log
 1. **Estimated Booking Fare**:
@@ -1023,6 +1027,9 @@ navigation walks the flow one screen at a time and no tab bar is shown.
 The results screen shows a read-only search summary; editing goes back to
 /search. Each result carries only the driver's stop nearest to the passenger
 (label, time, distance) — no full stop list and no price.
+- Search returns one result per trip: the first seat-qualified pickup/dropoff pair in backend distance/time ranking, even across candidate pages. Keep alternative pairs eligible until capacity is checked.
+- Expected sign-in rejections are shown in Vietnamese on the form without console.error. Network and system failures remain centrally logged; raw technical errors are masked on the form.
+- Native maps load the cached Goong style only after removing invalid constant line-dasharray values with fewer than two entries. Preserve valid dash arrays and zoom functions; invalid values use the default solid line. Preview and full maps share the normalized style, and loading failures expose retry.
 Every result shows its full departure (time + day, e.g. "07:30 · T7, 26/09"),
 never time alone; a day different from the searched day is highlighted. If no
 departure is within 60 minutes of the requested time, the list says so
@@ -1127,3 +1134,29 @@ separate from the passenger /trip-detail.
 
 ## Agent instruction maintenance
 - Keep AGENTS.md and ROUTESHARE_MASTER_CONTEXT.md prose in English; keep agent instructions concise. Preserve exact Vietnamese UI strings and user-facing messages as quoted examples. Preserve durable security, architecture, workflow, and business constraints; keep detailed feature flows, examples, and implementation history in the master context or existing design documents.
+
+## Passenger booking presentation
+- Preserve the seat count chosen during search; booking review displays it without another seat selector. Changes return to search, and preview/creation still validate capacity server-side.
+- Passenger booking detail uses a status badge and approval deadline, a chronological pickup/rest/dropoff timeline, a compact driver card, and a separate estimated-total card. Display Vietnam times without seconds, retain dates across midnight, and round currency for display only. Keep cancellation as a secondary action at the end of the content.
+- My Trips driver and passenger cards share compact content-driven spacing, a role/status header, a balanced departure/summary row, a full-width route with up to two address lines, and an uncluttered vehicle/driver footer. Surface driver pending requests in the summary; keep passenger estimated fare and seat count together. Do not stretch a lone card to fill the screen.
+- Emphasize the passenger's matched pickup-to-dropoff segment, with snapped endpoints and all scheduled rests within that interval. Show arrival, departure, wait duration, and estimated pickup/dropoff times from the saved schedule; never add waits twice. Exclude a rest ending exactly at pickup or beginning exactly at dropoff.
+- Show the full published planned route and the passenger segment together on one map: a thin grey context route behind the thicker green passenger segment. Omit driver origin/destination markers, letter labels, legends, and route-mode switching. Use plain colored location pins without glyphs or letters: green pickup, red dropoff, orange rests within the passenger segment and grey rests outside. Tapping a pin reveals its location and saved times. Initially fit the full saved driver route and all rests; an optional focus control may zoom to the passenger segment. Booking review is read-only: no point-editing block or picker; changes return to search. This supersedes a passenger-only route-access restriction. There is no live vehicle GPS in this release.
+- Reuse saved geometry. Booking preview returns optional segmentPolyline cut by fixed leg IDs and fractions, preserving route-loop order; do not request Goong Directions for map mode switches. Missing segment geometry must not be replaced with a newly computed route.
+
+
+## Driver capacity and upcoming-trip presentation
+
+- Driver seat views split each fixed route leg at confirmed passenger pickup/dropoff fractions. Show reserved/free seats on each subinterval; alighting releases a seat before boarding at the same boundary. Planned rests do not change occupancy by themselves. Keep published trip stops unchanged and use no new Directions calls.
+- Driver summaries show offered seats with access to segment detail, never a fixed remaining-seat count for the entire trip. The owner-only summary query returns interval occupancy and full pending/confirmed totals independently of paginated passenger lists. Only CONFIRMED bookings reserve capacity.
+- Mobile driver detail prioritizes pending requests, confirmed passengers, seat intervals, itinerary, then costs/vehicle. Empty pending groups show a non-expandable summary only. Confirmed passenger rows separate pickup/dropoff with individual times and a seat badge; interval rows emphasize free capacity beside route endpoints, omit row numbers and redundant zero-reservation labels, and mark full intervals in red. Sections show summaries while collapsed and allow multiple sections open. Initially expand pending requests only when present; preserve manual expansion on refresh and never auto-open on a new request. Confirmed summaries distinguish booking count from passenger journeys, not simultaneous occupancy.
+- Home combines future PUBLISHED driver trips with the passenger's future eligible PENDING/CONFIRMED bookings, ordered by scheduled departure/pickup. Include later today, show at most two role-labelled cards, and link to all trips when more exist. Fetch nearest passenger bookings server-side across history rather than filtering the most recently created page. Refresh on Home focus/foreground, without driver-mode switching.
+
+
+- Booking approval mode is selected when publishing. Do not expose a post-publication automatic-approval switch or mutation. Existing bookings are unchanged; a control for closing new requests is deferred.
+- Pending-request counts use a red circular badge counting requests, not seats; confirmed passengers use blue accents and capacity retains green/red semantic colors. Passenger estimated party totals remain visible before review and after confirmation, labelled as estimates rather than driver net settlement.
+
+- Driver trip maps include all CONFIRMED passenger pickup/dropoff points independently of paginated booking lists. The owner-only summary supplies names, seats, saved coordinates and planned times. Group coincident coordinates without displacement; use compact plain blue pickup and purple dropoff pins (indigo for mixed points), with passenger/time details on tap. Keep published route and rest markers; reuse saved geometry without Directions calls. Invalid coordinates show a visible notice rather than substituted locations. The compact driver summary separates departure time/date, two endpoint rows, status and an offered-seats/distance/duration footer.
+
+- Mobile map picking uses tap-to-select for passenger endpoints, driver endpoints and rest stops. Initial coordinates only position the camera. Until a tap, show a selection prompt without point details or confirmation. A tap places an anchored pin and resolves its address; newer taps invalidate older responses. Panning/zooming and GPS camera following preserve the selection and make no reverse-geocoding requests. The location button positions the camera only. Keep corridor validation and explicit final confirmation before updating the form.
+
+- Successful passenger booking creation clears the search/review stack and opens booking detail above Home; booking detail also exposes a direct Home action. Booking review/detail display driver avatar and vehicle photo from existing signed trip media URLs, with compact fallbacks for missing/failed media. Refresh trip data when entering these screens to renew signed URLs; never expose private KYC documents. Phone push uses the same recipient-specific title/body persisted in the inbox, retaining the booking/trip routing IDs; system lock-screen privacy settings still apply.

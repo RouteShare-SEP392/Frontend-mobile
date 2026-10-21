@@ -94,6 +94,17 @@ export const TRIP_DETAIL_QUERY = gql`
 export const SEARCH_TRIPS_QUERY = gql`
   query SearchTrips($input: SearchTripsInput!) {
     searchTrips(input: $input) {
+      pickupTripLegId
+      pickupFraction
+      pickupLatitude
+      pickupLongitude
+      plannedPickupTime
+      dropoffTripLegId
+      dropoffFraction
+      dropoffLatitude
+      dropoffLongitude
+      plannedDropoffTime
+      availableSeatsOnSegment
       isBestMatch
       nearestPickupDistanceKm
       nearestDropoffDistanceKm

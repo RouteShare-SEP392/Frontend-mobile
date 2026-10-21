@@ -1,0 +1,61 @@
+import React from 'react';
+import { render, fireEvent } from '@testing-library/react-native';
+import BookingDetailScreen from '../../app/booking/[id]';
+const mockRouter = { back: jest.fn(), dismissTo: jest.fn(), canGoBack: jest.fn(() => true) };
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useLocalSearchParams: () => ({ id: 'booking' }),
+  useFocusEffect: jest.fn(),
+}));
+jest.mock('@apollo/client/react', () => ({
+  useMutation: () => [jest.fn(), { loading: false }],
+  useQuery: (query: { definitions: { name?: { value: string } }[] }) => ({
+    data: query.definitions.some((def) => def.name?.value === 'TripDetail')
+      ? {
+          tripDetail: {
+            stops: [],
+            driver: { avatarUrl: 'https://example.test/avatar' },
+            vehicle: { photoUrl: 'https://example.test/car' },
+          },
+        }
+      : {
+          booking: {
+            id: 'booking',
+            tripId: 'trip',
+            bookingCode: 'RS123',
+            status: 'COMPLETED',
+            seatsBooked: 1,
+            driverDisplayName: 'Phạm Phúc',
+            vehicleLabel: 'Toyota Vios',
+            pickupLabel: 'A',
+            dropoffLabel: 'B',
+            plannedPickupTime: '2030-01-01T01:00:00Z',
+            plannedDropoffTime: '2030-01-01T02:00:00Z',
+            estimatedTotalAmount: '10000',
+          },
+        },
+    loading: false,
+    refetch: jest.fn(async () => {}),
+  }),
+}));
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockRouter.canGoBack.mockReturnValue(true);
+});
+it('shows signed trip media on the booking screen and provides one-tap Home', async () => {
+  const screen = await render(<BookingDetailScreen />);
+  expect(screen.getByLabelText('Ảnh đại diện tài xế Phạm Phúc').props.source.uri).toBe(
+    'https://example.test/avatar',
+  );
+  expect(screen.getByLabelText('Ảnh xe Toyota Vios').props.source.uri).toBe(
+    'https://example.test/car',
+  );
+  await fireEvent.press(screen.getByLabelText('Về trang chủ'));
+  expect(mockRouter.dismissTo).toHaveBeenCalledWith('/(tabs)');
+});
+it('falls back to Home when booking detail has no previous screen', async () => {
+  mockRouter.canGoBack.mockReturnValue(false);
+  const screen = await render(<BookingDetailScreen />);
+  await fireEvent.press(screen.getByLabelText('Quay lại'));
+  expect(mockRouter.dismissTo).toHaveBeenCalledWith('/(tabs)');
+});

@@ -2,12 +2,20 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import TripSearchResultsScreen from '../../app/trip-search-results';
+let mockAnimateOnMount: boolean | undefined;
 
 jest.mock('@/components/map/map-sheet-layout', () => {
   const React = require('react');
   const { View } = require('react-native');
   return {
-    MapSheetLayout: ({ children }: { children: React.ReactNode }) => {
+    MapSheetLayout: ({
+      children,
+      animateOnMount,
+    }: {
+      children: React.ReactNode;
+      animateOnMount?: boolean;
+    }) => {
+      mockAnimateOnMount = animateOnMount;
       for (const child of React.Children.toArray(children)) {
         if (typeof child === 'string' || typeof child === 'number') {
           throw new Error('Raw text must not be a direct BottomSheet child');
@@ -48,4 +56,8 @@ jest.mock('@/hooks/use-trip-results', () => ({
 it('renders results without raw text as a direct bottom-sheet child', async () => {
   const screen = await render(<TripSearchResultsScreen />);
   expect(screen.getByText('0 chuyến')).toBeTruthy();
+});
+it('opens results after the sheet has measured its container and custom handle', async () => {
+  await render(<TripSearchResultsScreen />);
+  expect(mockAnimateOnMount).toBe(true);
 });

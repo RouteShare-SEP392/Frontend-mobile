@@ -1,4 +1,4 @@
-import { restStopsOnSegment } from '@/lib/stored-trip-itinerary';
+import { bookingRests } from '@/lib/booking-rests';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
@@ -9,6 +9,7 @@ import { formatShortDay, toLocalDateTime } from '@/lib/format-date';
 import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
 import { isWithinTripHorizon } from '@/lib/trip-calendar';
 import { SEARCH_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
+import { adaptBookingMatch, bookingSearchInput, BookingMatch } from '@/lib/booking-api-adapter';
 
 export type ResultsFilter = 'best' | 'closest' | 'soonest';
 
@@ -63,21 +64,13 @@ export function useTripResults() {
   const requestedLabel = `${fixedTime} · ${formatShortDay(toLocalDateTime(departureDate, fixedTime))}`;
 
   const searchInput = useMemo(
-    () => ({
-      origin: {
-        latitude: origin.latitude,
-        longitude: origin.longitude,
-      },
-      destination: {
-        latitude: destination.latitude,
-        longitude: destination.longitude,
-      },
-      departureTime: requestedIso ?? new Date(0).toISOString(),
-      seatsNeeded: Number(seatsNeeded) || 1,
-      timeWindowMinutes: 60,
-      maxPickupRadiusKm: 10,
-      maxDropoffRadiusKm: 10,
-    }),
+    () =>
+      bookingSearchInput(
+        { latitude: origin.latitude, longitude: origin.longitude },
+        { latitude: destination.latitude, longitude: destination.longitude },
+        requestedIso ?? new Date(0).toISOString(),
+        Number(seatsNeeded) || 1,
+      ),
     [
       origin.latitude,
       origin.longitude,
@@ -88,7 +81,9 @@ export function useTripResults() {
     ],
   );
 
-  const { data, loading, error, refetch } = useQuery<{ searchTrips: any[] }>(SEARCH_TRIPS_QUERY, {
+  const { data, loading, error, refetch } = useQuery<{
+    searchTrips: ({ trip: any } & BookingMatch & Record<string, any>)[];
+  }>(SEARCH_TRIPS_QUERY, {
     variables: { input: searchInput },
     skip: !networkReady || !validDate,
     fetchPolicy: 'cache-first',
@@ -98,7 +93,7 @@ export function useTripResults() {
     if (!validDate || !data?.searchTrips) return [];
     return data.searchTrips.map((match: any) => {
       const trip = match.trip;
-      const departureDateObj = new Date(trip.departureTime);
+      const departureDateObj = new Date(match.plannedPickupTime);
       const departureTimeStr = formatHHMM(departureDateObj);
       const driverName = trip.driver?.fullName || 'Tài xế RouteShare';
       const vehicleMake = trip.vehicle?.make || '';
@@ -122,18 +117,23 @@ export function useTripResults() {
           isVerified: true,
         },
         departureTime: departureTimeStr,
-        departureAt: trip.departureTime,
-        scheduledRestStops: restStopsOnSegment(trip.stops ?? []),
+        departureAt: match.plannedPickupTime,
+        scheduledRestStops: bookingRests(
+          trip.stops ?? [],
+          match.plannedPickupTime,
+          match.plannedDropoffTime,
+        ),
         timeFlexibility: trip.isInstantBooking ? 'Đặt ngay' : 'Xác nhận nhanh',
         routeDeviation: 'Theo lộ trình',
         pickupPoint: match.nearestPickupLabel || origin.label,
         dropoffPoint: destination.label,
-        availableSeats: trip.availableSeats,
+        availableSeats: match.availableSeatsOnSegment,
+        match: adaptBookingMatch(match),
         totalDistanceKm: trip.totalDistanceKm,
         isBestMatch: match.isBestMatch,
         nearestPickup: {
           label: match.nearestPickupLabel || origin.label,
-          time: departureTimeStr,
+          time: formatHHMM(new Date(match.plannedPickupTime)),
           distanceKm: match.nearestPickupDistanceKm,
         },
       };
@@ -155,7 +155,7 @@ export function useTripResults() {
   );
 
   const openTrip = useCallback(
-    (tripId: string) => router.push({ pathname: '/trip-detail', params: { tripId } }),
+    (tripId: string) => router.push({ pathname: '/booking/review', params: { tripId } }),
     [router],
   );
 

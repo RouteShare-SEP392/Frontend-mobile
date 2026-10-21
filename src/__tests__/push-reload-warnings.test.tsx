@@ -1,0 +1,90 @@
+import { ApolloClient, ApolloLink, InMemoryCache, gql } from '@apollo/client';
+import { act, renderHook } from '@testing-library/react-native';
+import * as Notifications from 'expo-notifications';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { MY_NOTIFICATIONS_QUERY } from '@/graphql/queries/notification.queries';
+
+const mockClient = new ApolloClient({ cache: new InMemoryCache(), link: ApolloLink.empty() });
+const mockMutation = jest.fn();
+const mockRouter = { push: jest.fn() };
+let mockReceived: () => void;
+jest.mock('@apollo/client/react', () => ({
+  useApolloClient: () => mockClient,
+  useMutation: () => [mockMutation, { loading: false }],
+}));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('@/context/auth.context', () => ({
+  useAuth: () => ({ user: { id: 'user' }, isAuthenticated: true }),
+}));
+jest.mock('expo-constants', () => ({
+  __esModule: true,
+  default: { executionEnvironment: 'bare' },
+  ExecutionEnvironment: { StoreClient: 'store' },
+}));
+jest.mock('expo-device', () => ({ isDevice: true }));
+jest.mock('expo-notifications', () => ({
+  setNotificationHandler: jest.fn(),
+  getPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  setNotificationChannelAsync: jest.fn(),
+  getDevicePushTokenAsync: jest.fn(async () => ({ data: null })),
+  AndroidImportance: { MAX: 5 },
+  addNotificationReceivedListener: jest.fn((callback) => {
+    mockReceived = callback;
+    return { remove: jest.fn() };
+  }),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  getLastNotificationResponseAsync: jest.fn(async () => null),
+}));
+
+it('handles foreground push before the inbox has ever mounted without an unknown-query warning', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    await renderHook(() => usePushNotifications());
+    await act(async () => {
+      mockReceived();
+    });
+    expect(warn).not.toHaveBeenCalled();
+  } finally {
+    warn.mockRestore();
+  }
+});
+it('uses banner and list presentation without the deprecated alert option', async () => {
+  const handler = (Notifications.setNotificationHandler as jest.Mock).mock.calls[0][0];
+  const behavior = await handler.handleNotification();
+  expect(behavior.shouldShowBanner).toBe(true);
+  expect(behavior.shouldShowList).toBe(true);
+  expect(behavior).not.toHaveProperty('shouldShowAlert');
+});
+
+it('still refreshes an active inbox without refetching unrelated screens', async () => {
+  const variables = { first: 20 };
+  const inboxData = { myNotifications: { items: [], hasNextPage: false, endCursor: null } };
+  const otherQuery = gql`
+    query OtherScreen {
+      value
+    }
+  `;
+  mockClient.writeQuery({ query: MY_NOTIFICATIONS_QUERY, variables, data: inboxData });
+  mockClient.writeQuery({ query: otherQuery, data: { value: 1 } });
+  const inbox = mockClient.watchQuery({ query: MY_NOTIFICATIONS_QUERY, variables });
+  const other = mockClient.watchQuery({ query: otherQuery });
+  const inboxSubscription = inbox.subscribe({ next: () => {} });
+  const otherSubscription = other.subscribe({ next: () => {} });
+  const refreshed = Promise.resolve({ data: inboxData }) as ReturnType<typeof inbox.refetch>;
+  refreshed.retain = () => refreshed;
+  const refetchInbox = jest.spyOn(inbox, 'refetch').mockReturnValue(refreshed);
+  const refetchOther = jest.spyOn(other, 'refetch');
+  try {
+    await renderHook(() => usePushNotifications());
+    await act(async () => {
+      mockReceived();
+    });
+    expect(refetchInbox).toHaveBeenCalledTimes(1);
+    expect(refetchOther).not.toHaveBeenCalled();
+  } finally {
+    inboxSubscription.unsubscribe();
+    otherSubscription.unsubscribe();
+    refetchInbox.mockRestore();
+    refetchOther.mockRestore();
+  }
+});

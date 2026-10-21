@@ -1,0 +1,92 @@
+import React from 'react';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import BookingReviewScreen from '../../app/booking/review';
+import { useTripSearchStore as mockSearchStore } from '@/stores/use-search-store';
+
+const mockCreate = jest.fn();
+const mockRouter = {
+  back: jest.fn(),
+  replace: jest.fn(),
+  navigate: jest.fn(),
+  dismissTo: jest.fn(),
+  push: jest.fn(),
+};
+const mockTripId = '11111111-1111-4111-8111-111111111111';
+jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => ({ tripId: mockTripId }),
+  useRouter: () => mockRouter,
+}));
+jest.mock('@/components/booking/booking-journey-map', () => ({ BookingJourneyMap: () => null }));
+jest.mock('@/components/map/map-picker-modal', () => ({ MapPickerModal: () => null }));
+jest.mock('@apollo/client/react', () => ({
+  useMutation: () => [mockCreate],
+  useQuery: (query: { definitions: { name: { value: string } }[] }) => ({
+    data:
+      query.definitions[0].name.value === 'TripDetail'
+        ? {
+            tripDetail: {
+              id: mockTripId,
+              stops: [],
+              driver: { fullName: 'Tài xế' },
+              vehicle: {},
+              isInstantBooking: false,
+            },
+          }
+        : {
+            bookingPreview: {
+              tripId: mockTripId,
+              pickupLabel: mockSearchStore.getState().origin.label,
+              dropoffLabel: mockSearchStore.getState().destination.label,
+              requestedPickupLatitude: mockSearchStore.getState().origin.latitude,
+              requestedPickupLongitude: mockSearchStore.getState().origin.longitude,
+              requestedDropoffLatitude: mockSearchStore.getState().destination.latitude,
+              requestedDropoffLongitude: mockSearchStore.getState().destination.longitude,
+              seatsBooked: 2,
+              availableSeatsOnSegment: 3,
+              estimatedTotalAmount: '12000.00',
+              plannedPickupTime: '2030-01-01T01:00:00Z',
+              plannedDropoffTime: '2030-01-01T02:00:00Z',
+            },
+          },
+    refetch: jest.fn(),
+    loading: false,
+  }),
+}));
+
+it('keeps the searched seat count and presents passenger ETA without a second seat selector', async () => {
+  mockSearchStore.setState({ seatsNeeded: 2 });
+  try {
+    const view = await render(<BookingReviewScreen />);
+    expect(view.getByText('Bạn đang đặt: 2 chỗ')).toBeTruthy();
+    expect(view.queryByLabelText('Tăng số chỗ')).toBeNull();
+    expect(view.queryByText('Điểm gặp trên tuyến')).toBeNull();
+    expect(view.queryByLabelText('Chỉnh điểm đón')).toBeNull();
+    expect(view.queryByLabelText('Chỉnh điểm trả')).toBeNull();
+    expect(view.getByText('Không có điểm nghỉ trong chặng')).toBeTruthy();
+    expect(view.getByText(/Đón bạn ·/)).toBeTruthy();
+    expect(view.getByText('Chi phí dự kiến cho 2 chỗ')).toBeTruthy();
+  } finally {
+    mockSearchStore.setState({ seatsNeeded: 1 });
+  }
+});
+
+it('clears the search flow before opening the created booking above Home', async () => {
+  mockSearchStore.setState({ seatsNeeded: 2 });
+  mockCreate.mockResolvedValue({ data: { createBooking: { id: 'booking-id' } } });
+  try {
+    const screen = await render(<BookingReviewScreen />);
+    await fireEvent.press(screen.getByLabelText('Gửi yêu cầu đặt chỗ'));
+    await waitFor(() =>
+      expect(mockRouter.push).toHaveBeenCalledWith({
+        pathname: '/booking/[id]',
+        params: { id: 'booking-id' },
+      }),
+    );
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith('/(tabs)');
+    expect(mockRouter.dismissTo.mock.invocationCallOrder[0]).toBeLessThan(
+      mockRouter.push.mock.invocationCallOrder[0],
+    );
+  } finally {
+    mockSearchStore.setState({ seatsNeeded: 1 });
+  }
+});

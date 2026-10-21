@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useMutation } from '@apollo/client/react';
+import { useApolloClient, useMutation } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import {
   getDevicePushToken,
@@ -13,6 +13,8 @@ import {
   UNREGISTER_PUSH_TOKEN,
   SEND_TEST_NOTIFICATION,
 } from '@/graphql/mutations/notification.mutations';
+import { BOOKING_QUERY } from '@/graphql/queries/booking.queries';
+import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 
 let Notifications: typeof import('expo-notifications') | null = null;
 if (!isExpoGoAndroid) {
@@ -28,8 +30,11 @@ interface SubscriptionLike {
   remove: () => void;
 }
 
-export function usePushNotifications() {
+let lastHandledResponseId: string | null = null;
+
+export function usePushNotifications({ listen = true }: { listen?: boolean } = {}) {
   const router = useRouter();
+  const client = useApolloClient();
   const { user, isAuthenticated } = useAuth();
   const [pushToken, setPushToken] = useState<string | null>(null);
 
@@ -47,7 +52,7 @@ export function usePushNotifications() {
     let isMounted = true;
 
     async function registerDeviceToken() {
-      if (!isAuthenticated || !user?.id) {
+      if (!listen || !isAuthenticated || !user?.id) {
         return;
       }
 
@@ -65,7 +70,6 @@ export function usePushNotifications() {
             deviceType: Platform.OS,
           },
         });
-        console.log('✅ Đã đăng ký Device Push Token với RouteShare Backend.');
       } catch (err: any) {
         console.warn('⚠️ Lỗi khi gửi Push Token lên Backend:', err?.message);
       }
@@ -76,28 +80,62 @@ export function usePushNotifications() {
     return () => {
       isMounted = false;
     };
-  }, [isAuthenticated, user?.id, registerTokenMutation]);
+  }, [isAuthenticated, user?.id, registerTokenMutation, listen]);
 
   // 2. Lắng nghe thông báo khi đang mở app và khi người dùng bấm vào thông báo
   useEffect(() => {
-    if (!Notifications) return;
+    if (!Notifications || !listen || !isAuthenticated) return;
+
+    const handleResponse = async (response: import('expo-notifications').NotificationResponse) => {
+      const responseId = response.notification.request.identifier;
+      if (responseId === lastHandledResponseId) return;
+      lastHandledResponseId = responseId;
+      const data = response.notification.request.content.data;
+      try {
+        if (typeof data?.bookingId === 'string') {
+          await client.query({
+            query: BOOKING_QUERY,
+            variables: { id: data.bookingId },
+            fetchPolicy: 'network-only',
+          });
+          router.push({ pathname: '/booking/[id]', params: { id: data.bookingId } });
+        } else if (typeof data?.tripId === 'string') {
+          await client.query({
+            query: TRIP_DETAIL_QUERY,
+            variables: { id: data.tripId },
+            fetchPolicy: 'network-only',
+          });
+          router.push({ pathname: '/published-trip-detail', params: { id: data.tripId } });
+        } else router.push('/notifications');
+      } catch {
+        Alert.alert(
+          'Không mở được thông báo',
+          'Nội dung này không còn truy cập được từ tài khoản hiện tại.',
+        );
+        router.push('/notifications');
+      }
+    };
 
     // Nhận thông báo khi đang ở trong app (Foreground)
-    notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
-      console.log('🔔 Nhận thông báo mới:', notification.request.content.title);
+    notificationListener.current = Notifications.addNotificationReceivedListener(() => {
+      void client
+        .refetchQueries({
+          include: 'active',
+          onQueryUpdated: (query) =>
+            query.queryName === 'MyNotifications' ? query.refetch() : false,
+        })
+        .catch(() => {});
     });
 
     // Người dùng bấm vào banner thông báo (Notification Response / Deep-link)
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
-      const data = response.notification.request.content.data;
-      console.log('👉 Người dùng bấm vào thông báo với data:', data);
-
-      if (data?.tripId) {
-        router.push(`/trips/${data.tripId}` as any);
-      } else if (data?.url) {
-        router.push(data.url as any);
-      }
+      void handleResponse(response);
     });
+    void Notifications.getLastNotificationResponseAsync()
+      .then((response) => {
+        if (response) void handleResponse(response);
+      })
+      .catch(() => {});
 
     return () => {
       if (notificationListener.current) {
@@ -107,7 +145,7 @@ export function usePushNotifications() {
         responseListener.current.remove();
       }
     };
-  }, [router]);
+  }, [router, client, isAuthenticated, listen]);
 
   // 3. Hàm hủy đăng ký token khi đăng xuất
   const unregisterToken = async () => {

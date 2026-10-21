@@ -93,6 +93,8 @@ function NavigationGuard() {
       <Stack.Screen name="booking-status" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="booking/[id]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="booking/review" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="published-trip-detail" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="trip-history" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="driver-profile" />

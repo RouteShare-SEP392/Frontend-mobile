@@ -60,7 +60,7 @@ it('preserves scheduled rests in search adaptation and shows them before opening
   const ui = await render(
     <TripResultCard trip={trip} requestedAt={new Date(a.plannedDepartureTime)} onOpen={() => {}} />,
   );
-  expect(ui.getByText('Lịch nghỉ tài xế · 1 điểm')).toBeTruthy();
+  expect(ui.getByText('Điểm nghỉ trong chặng · 1 điểm')).toBeTruthy();
   expect(ui.getByText('1. Nghỉ B')).toBeTruthy();
   expect(ui.getByText('Đến 08:30 13/10/2026 · Rời 08:45 13/10/2026')).toBeTruthy();
 });

@@ -12,17 +12,21 @@ export function TripItinerary({
   stops,
   title = 'Lộ trình đã đăng',
   restOnly = false,
+  embedded = false,
 }: {
   stops: ScheduledTripStop[];
   title?: string;
   restOnly?: boolean;
+  embedded?: boolean;
 }) {
   const ordered = orderedTripStops(stops);
   return (
-    <View cssInterop={false} style={styles.card}>
-      <Text cssInterop={false} style={styles.title}>
-        {title}
-      </Text>
+    <View cssInterop={false} style={embedded ? { gap: 12 } : styles.card}>
+      {!embedded && (
+        <Text cssInterop={false} style={styles.title}>
+          {title}
+        </Text>
+      )}
       {ordered.length === 0 && (
         <Text cssInterop={false} style={styles.hint}>
           Không có điểm nghỉ đã lên lịch trên chặng này.

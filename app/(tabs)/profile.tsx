@@ -30,7 +30,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const { fullName, phone, avatarUrl, initials, roleLabel, handleSignOut } = useProfile();
-  const { sendTestNotification, isSendingTest } = usePushNotifications();
+  const { sendTestNotification, isSendingTest } = usePushNotifications({ listen: false });
   const isDriverApproved = useIsDriverApproved();
 
   const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);

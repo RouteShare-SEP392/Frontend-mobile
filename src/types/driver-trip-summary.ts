@@ -1,0 +1,31 @@
+export interface DriverTripSummary {
+  mapBookings: DriverMapBooking[];
+  totalSeats: number;
+  pendingCount: number;
+  nextPendingPickup: string | null;
+  confirmedCount: number;
+  passengerJourneys: number;
+  intervals: {
+    tripLegId: string;
+    startFraction: string;
+    endFraction: string;
+    fromLabel: string;
+    toLabel: string;
+    reservedSeats: number;
+    availableSeats: number;
+  }[];
+}
+
+export interface DriverMapBooking {
+  id: string;
+  passengerName: string;
+  seatsBooked: number;
+  pickupLabel: string;
+  dropoffLabel: string;
+  plannedPickupTime: string;
+  plannedDropoffTime: string;
+  pickupLatitude: number | null;
+  pickupLongitude: number | null;
+  dropoffLatitude: number | null;
+  dropoffLongitude: number | null;
+}

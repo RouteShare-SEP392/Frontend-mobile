@@ -69,28 +69,11 @@ export function useTripDetail() {
   );
 
   // ── Submit booking ───────────────────────────────────────────────────────
-  const handleSubmitBooking = () => {
+  const handleSubmitBooking = () =>
     router.push({
-      pathname: '/booking-status',
-      params: {
-        tripId: effectiveTripId ?? '',
-        tripCode: trip.tripCode,
-        driverName: trip.driver.name,
-        driverInitials: trip.driver.initials,
-        driverRating: String(trip.driver.rating),
-        driverPhone: trip.driver.phone,
-        vehicleName: trip.driver.vehicleName,
-        vehiclePlate: trip.driver.vehiclePlate,
-        vehicleColor: trip.driver.vehicleColor,
-        pickupLabel: fare.pickup?.label ?? 'Điểm đón',
-        dropoffLabel: fare.dropoff?.label ?? 'Điểm trả',
-        departureLabel: fare.departureLabel,
-        seats: String(seats),
-        totalPrice: totalLabel,
-        message,
-      },
+      pathname: '/booking/review',
+      params: { tripId: effectiveTripId ?? '' },
     });
-  };
 
   return {
     // data
