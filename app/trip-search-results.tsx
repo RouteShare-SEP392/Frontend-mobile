@@ -62,6 +62,7 @@ export default function TripSearchResultsScreen() {
 
   return (
     <MapSheetLayout
+      animateOnMount
       sheetRef={sheetRef}
       topInset={insets.top + OVERLAY_HEIGHT + 24}
       renderMap={(frame) => (

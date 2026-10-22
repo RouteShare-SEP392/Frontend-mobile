@@ -4,6 +4,7 @@ import { Car, ChevronRight, Coffee, ShieldCheck, Users } from 'lucide-react-nati
 import { PublishedTrip } from '@/types/published-trip';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
 import { colors } from '@/theme/colors';
+import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
 
 function getStatusBadge(status: string) {
   switch (status) {
@@ -62,10 +63,11 @@ function getStatusBadge(status: string) {
 interface Props {
   trip: PublishedTrip;
   onOpen: (tripId: string) => void;
+  pendingCount?: number;
 }
 
 /** A trip the current user published as a driver. */
-export function PublishedTripCard({ trip, onOpen }: Props) {
+export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
   const statusBadge = getStatusBadge(trip.status);
   const sortedStops = [...(trip.stops ?? [])].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
   const originStop = sortedStops.find((s) => s.stopType === 'ORIGIN') || sortedStops[0];
@@ -79,10 +81,10 @@ export function PublishedTripCard({ trip, onOpen }: Props) {
       activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityLabel={`Chuyến bạn lái, ${tripDepartureLabel(trip.departureTime)}`}
-      className="bg-white rounded-3xl p-4 border border-gray-100 shadow-sm mb-3.5"
+      className="bg-white rounded-[20px] p-4 border border-gray-100 mb-3.5"
     >
       {/* Top Bar: Driver Role Chip & Status */}
-      <View className="flex-row items-center justify-between pb-3 border-b border-gray-100">
+      <View className="flex-row items-center justify-between gap-2">
         <View className="flex-row items-center bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200/60">
           <ShieldCheck size={13} color={colors.primary} />
           <Text className="text-[11px] font-semibold text-brand-900 ml-1">Bạn là tài xế</Text>
@@ -96,13 +98,26 @@ export function PublishedTripCard({ trip, onOpen }: Props) {
       </View>
 
       {/* Departure Time & Distance */}
-      <View className="mt-3 mb-2">
-        <Text className="text-xl font-bold text-ink">{tripDepartureLabel(trip.departureTime)}</Text>
-        {trip.totalDistanceKm > 0 && (
-          <Text className="text-xs font-medium text-muted mt-0.5">
-            {trip.totalDistanceKm} km (~{trip.totalDurationMinutes} phút)
+      <View className="flex-row items-start justify-between gap-3 mt-3 mb-1">
+        <View className="flex-1">
+          <Text className="text-lg font-bold text-ink">
+            {tripDepartureLabel(trip.departureTime)}
           </Text>
-        )}
+          {trip.totalDistanceKm > 0 && (
+            <Text className="text-xs text-muted mt-1">
+              {trip.totalDistanceKm.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} km ·{' '}
+              {trip.totalDurationMinutes} phút
+            </Text>
+          )}
+        </View>
+        <View className="items-end shrink">
+          {pendingCount > 0 && trip.status === 'PUBLISHED' && (
+            <View className="flex-row items-center gap-1.5">
+              <PendingRequestBadge count={pendingCount} />
+              <Text className="text-muted font-semibold text-xs">chờ duyệt</Text>
+            </View>
+          )}
+        </View>
       </View>
 
       {/* Route & Timeline */}
@@ -120,25 +135,24 @@ export function PublishedTripCard({ trip, onOpen }: Props) {
           </View>
 
           {/* Stop details */}
-          <View className="flex-1 justify-between gap-1.5">
-            <Text className="text-xs font-semibold text-ink" numberOfLines={1}>
+          <View className="flex-1 justify-between gap-2">
+            <Text className="text-sm font-semibold text-ink leading-5" numberOfLines={2}>
               {originStop?.stopName || originStop?.stopAddress || 'Điểm đón'}
             </Text>
 
             {intermediateStops.length > 0 && (
-              <View className="flex-row items-center bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/70 my-0.5">
+              <View className="flex-row items-center bg-amber-50 px-2 py-1 rounded-md border border-amber-200/70">
                 <Coffee size={11} color="#b45309" />
                 <Text
-                  className="text-[11px] font-medium text-amber-900 ml-1.5 flex-1"
-                  numberOfLines={1}
+                  className="text-[11px] font-medium text-amber-900 ml-1.5 flex-1 leading-4"
+                  numberOfLines={2}
                 >
-                  {intermediateStops.length} điểm nghỉ ·{' '}
                   {intermediateStops.map((s) => s.stopName || s.stopAddress).join(' → ')}
                 </Text>
               </View>
             )}
 
-            <Text className="text-xs font-semibold text-ink" numberOfLines={1}>
+            <Text className="text-sm font-semibold text-ink leading-5" numberOfLines={2}>
               {destStop?.stopName || destStop?.stopAddress || 'Điểm đến'}
             </Text>
           </View>
@@ -146,29 +160,31 @@ export function PublishedTripCard({ trip, onOpen }: Props) {
       </View>
 
       {/* Vehicle & Seats & Pricing Info */}
-      <View className="flex-row items-center justify-between pt-3 mt-1 border-t border-gray-100">
+      <View className="flex-row items-center justify-between gap-3 pt-3 mt-1 border-t border-gray-100">
         <View className="flex-row items-center flex-1 mr-2">
           <Car size={13} color={colors.textSecondary} />
-          <Text className="text-xs text-muted font-medium ml-1.5" numberOfLines={1}>
+          <Text
+            className="text-xs text-muted font-medium ml-1.5 flex-1 leading-5"
+            numberOfLines={2}
+          >
             {trip.vehicle
-              ? `${trip.vehicle.make} ${trip.vehicle.model} (${trip.vehicle.plateNumber})`
+              ? `${trip.vehicle.make} ${trip.vehicle.model}\n${trip.vehicle.plateNumber}`
               : 'Xe cá nhân'}
           </Text>
         </View>
 
         <View className="flex-row items-center">
-          <View className="bg-brand-50 px-2 py-0.5 rounded-lg border border-brand-200/60 flex-row items-center mr-2">
-            <Users size={11} color={colors.primary} />
-            <Text className="text-[11px] font-semibold text-brand-900 ml-1">
-              Còn {trip.availableSeats}/{trip.totalSeatsOffered} ghế
-            </Text>
+          <View className="items-end mr-2 gap-1">
+            {trip.pricing && (
+              <Text className="text-sm font-bold text-brand-700">
+                {trip.pricing.baseCostPerKm.toLocaleString('vi-VN')} đ/km
+              </Text>
+            )}
+            <View className="flex-row items-center gap-1">
+              <Users size={12} color={colors.textSecondary} />
+              <Text className="text-xs text-muted">Chia sẻ {trip.totalSeatsOffered} ghế</Text>
+            </View>
           </View>
-
-          {trip.pricing && (
-            <Text className="text-xs font-bold text-brand-700 mr-1.5">
-              {trip.pricing.baseCostPerKm.toLocaleString('vi-VN')} đ/km
-            </Text>
-          )}
 
           <ChevronRight size={16} color={colors.textSubtle} />
         </View>

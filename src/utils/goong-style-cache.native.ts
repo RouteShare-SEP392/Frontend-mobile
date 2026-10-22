@@ -22,11 +22,24 @@ async function fetchFullStyle(): Promise<StyleSpecification | null> {
   if (!response.ok) {
     throw new Error(`Goong full style preload failed (${response.status})`);
   }
-  cachedFullStyle = (await response.json()) as StyleSpecification;
+  const style = (await response.json()) as StyleSpecification;
+  cachedFullStyle = {
+    ...style,
+    layers: style.layers.map((layer) => {
+      if (layer.type !== 'line') return layer;
+      const dash = layer.paint?.['line-dasharray'];
+      if (!Array.isArray(dash) || dash.length >= 2) return layer;
+      // Goong major-road layers contain [1], which Native rejects. Use its
+      // default solid line rather than inventing a different dash pattern.
+      const paint = { ...layer.paint };
+      delete paint['line-dasharray'];
+      return { ...layer, paint };
+    }),
+  };
   return cachedFullStyle;
 }
 
-/** Warm lightweight preview style (inline raster — no network on Android). */
+/** Fetch once and share a Native-compatible Goong style across maps. */
 export function preloadGoongMapStyle(): Promise<StyleSpecification | null> {
   const preview = resolvePreviewStyle();
   if (preview) return Promise.resolve(preview);

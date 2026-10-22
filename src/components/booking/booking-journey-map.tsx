@@ -1,0 +1,148 @@
+import React, { useMemo, useState } from 'react';
+import { View, Text, Pressable } from 'react-native';
+import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
+import type { GoongMapMarker } from '@/components/map/goong-map.types';
+import type { BookingPreviewApi } from '@/types/booking-api';
+import type { TripDetail } from '@/types/trip-detail';
+import { storedTripMap } from '@/lib/stored-trip-itinerary';
+import { bookingRests } from '@/lib/booking-rests';
+import { decodePolyline } from '@/utils/decode-polyline';
+import { colors } from '@/theme/colors';
+import { Maximize2, Minimize2, X } from 'lucide-react-native';
+import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
+
+export function BookingJourneyMap({
+  trip,
+  preview,
+}: {
+  trip: TripDetail;
+  preview: BookingPreviewApi;
+}) {
+  const [overview, setOverview] = useState(true);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const saved = useMemo(() => storedTripMap(trip), [trip]);
+  const segment = useMemo(() => {
+    try {
+      const points = decodePolyline(preview.segmentPolyline ?? '');
+      return points.some(
+        (point) =>
+          !Number.isFinite(point.latitude) ||
+          !Number.isFinite(point.longitude) ||
+          Math.abs(point.latitude) > 90 ||
+          Math.abs(point.longitude) > 180,
+      )
+        ? []
+        : points;
+    } catch {
+      return [];
+    }
+  }, [preview.segmentPolyline]);
+  const markers = useMemo(() => {
+    const rests = bookingRests(trip.stops, preview.plannedPickupTime, preview.plannedDropoffTime);
+    const displayed = [...trip.stops]
+      .sort((a, b) => a.sequenceOrder - b.sequenceOrder)
+      .filter((s) => s.stopType === 'INTERMEDIATE_STOP');
+    const points: GoongMapMarker[] = [
+      {
+        id: 'pickup',
+        latitude: preview.pickupLatitude,
+        longitude: preview.pickupLongitude,
+        color: colors.primary,
+        role: 'origin',
+        label: '',
+        title: 'Đón bạn',
+        detail: preview.pickupLabel + '\n' + formatVietnamTimestamp(preview.plannedPickupTime),
+      },
+      ...displayed.map((s) => ({
+        id: s.id,
+        latitude: Number(s.latitude),
+        longitude: Number(s.longitude),
+        color: rests.some((rest) => rest.id === s.id) ? colors.warning : '#64748b',
+        role: 'waypoint' as const,
+        label: '',
+        title: 'Nghỉ: ' + (s.stopName || s.stopAddress),
+        detail:
+          'Đến ' +
+          formatVietnamTimestamp(s.plannedArrivalTime) +
+          ' · Rời ' +
+          formatVietnamTimestamp(s.plannedDepartureTime),
+      })),
+      {
+        id: 'dropoff',
+        latitude: preview.dropoffLatitude,
+        longitude: preview.dropoffLongitude,
+        color: colors.danger,
+        role: 'destination',
+        label: '',
+        title: 'Trả bạn',
+        detail: preview.dropoffLabel + '\n' + formatVietnamTimestamp(preview.plannedDropoffTime),
+      },
+    ];
+    return points;
+  }, [trip.stops, preview]);
+  const bounds = useMemo(
+    () =>
+      overview
+        ? [...saved.route.polyline, ...markers]
+        : segment.length > 1
+          ? segment
+          : markers.filter((m) => m.id === 'pickup' || m.id === 'dropoff'),
+    [overview, saved.route.polyline, markers, segment],
+  );
+  const selected = markers.find((marker) => marker.id === selectedId);
+  return (
+    <View className="bg-white rounded-3xl overflow-hidden mb-4 border border-gray-100">
+      <View className="px-4 flex-row items-center justify-between">
+        <Text className="font-bold text-ink">Lộ trình dự kiến</Text>
+        <Pressable
+          onPress={() => setOverview((value) => !value)}
+          accessibilityRole="button"
+          accessibilityLabel={overview ? 'Tập trung chặng của bạn' : 'Xem toàn bộ lộ trình'}
+          className="min-w-11 min-h-11 items-center justify-center"
+        >
+          {overview ? (
+            <Minimize2 size={20} color={colors.primary} />
+          ) : (
+            <Maximize2 size={20} color={colors.primary} />
+          )}
+        </Pressable>
+      </View>
+      <GoongInteractiveMap
+        height={280}
+        center={{ latitude: preview.pickupLatitude, longitude: preview.pickupLongitude }}
+        polyline={segment}
+        contextPolyline={saved.route.polyline}
+        fitPoints={bounds}
+        markers={markers}
+        onMarkerPress={(marker) => setSelectedId(marker.id ?? null)}
+        fitPadding={{ top: 40, bottom: 40, left: 50, right: 50 }}
+      />
+      {selected && (
+        <View className="px-4 py-3 flex-row items-start">
+          <View className="flex-1">
+            <Text className="font-bold text-ink">{selected.title}</Text>
+            <Text className="text-sm text-muted mt-1">{selected.detail}</Text>
+          </View>
+          <Pressable
+            onPress={() => setSelectedId(null)}
+            accessibilityRole="button"
+            accessibilityLabel="Đóng thông tin điểm"
+            className="min-w-11 min-h-11 items-center justify-center"
+          >
+            <X size={18} color={colors.textMuted} />
+          </Pressable>
+        </View>
+      )}
+      {segment.length < 2 && (
+        <Text className="text-xs text-muted px-4 py-3">
+          Chưa có đường vẽ cho chặng này. Điểm đón/trả và lịch dự kiến vẫn hiển thị bên dưới.
+        </Text>
+      )}
+      {saved.route.polyline.length < 2 && (
+        <Text className="text-xs text-muted px-4 py-3">
+          Chưa có đường vẽ toàn tuyến tài xế. Các điểm đón, trả và nghỉ vẫn hiển thị trên bản đồ.
+        </Text>
+      )}
+    </View>
+  );
+}

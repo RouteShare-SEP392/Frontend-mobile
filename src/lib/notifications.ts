@@ -19,7 +19,6 @@ if (!isExpoGoAndroid) {
     // Cấu hình cách hiển thị thông báo khi ứng dụng đang mở (Foreground)
     Notifications?.setNotificationHandler({
       handleNotification: async () => ({
-        shouldShowAlert: true,
         shouldShowBanner: true,
         shouldShowList: true,
         shouldPlaySound: true,

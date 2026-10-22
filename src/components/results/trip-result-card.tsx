@@ -63,7 +63,9 @@ export const TripResultCard = React.memo(function TripResultCard({
             <Car size={13} color={colors.textMuted} />
             <Text className="text-xs text-muted ml-1.5">
               {trip.driver.vehicleName} ·{' '}
-              <Text className="text-brand-700 font-semibold">Còn {trip.availableSeats} chỗ</Text>
+              <Text className="text-brand-700 font-semibold">
+                Còn {trip.availableSeats} chỗ trên chặng này
+              </Text>
             </Text>
           </View>
         </View>
@@ -74,7 +76,7 @@ export const TripResultCard = React.memo(function TripResultCard({
         <View className="mr-4">
           <View className="flex-row items-center">
             <Clock size={12} color={colors.primary} />
-            <Text className="text-xs text-muted font-semibold ml-1">Khởi hành</Text>
+            <Text className="text-xs text-muted font-semibold ml-1">Đón bạn dự kiến</Text>
           </View>
           <Text className="text-sm font-bold text-ink mt-0.5">
             {trip.departureTime}
@@ -96,10 +98,17 @@ export const TripResultCard = React.memo(function TripResultCard({
         </View>
       </View>
 
+      {trip.match && (
+        <Text className="text-sm text-ink mt-3">
+          Trả bạn dự kiến: {formatVietnamTimestamp(trip.match.plannedDropoffTime)} ·{' '}
+          {trip.dropoffPoint}
+        </Text>
+      )}
+
       {Boolean(trip.scheduledRestStops?.length) && (
         <View className="mt-3">
           <Text className="text-xs font-bold text-ink">
-            Lịch nghỉ tài xế · {trip.scheduledRestStops?.length} điểm
+            Điểm nghỉ trong chặng · {trip.scheduledRestStops?.length} điểm
           </Text>
           {trip.scheduledRestStops?.map((stop, i) => (
             <View key={stop.id} className="mt-1">

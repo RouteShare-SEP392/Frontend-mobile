@@ -16,6 +16,7 @@ export type TripResult = TripSearchResult & {
   departureAt: string;
   nearestPickup: NearestPickup;
   scheduledRestStops?: import('@/lib/stored-trip-itinerary').ScheduledTripStop[];
+  match?: import('@/lib/booking-api-adapter').BookingMatch;
 };
 
 /** Departures earlier than the requested time by at most this much still count. */

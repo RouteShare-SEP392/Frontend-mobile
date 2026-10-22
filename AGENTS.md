@@ -29,6 +29,7 @@
 - Prefer StyleSheet/NativeWind and existing theme tokens. Use stable IDs, virtualized lists for long collections, stable list callbacks, and cached/resized network images. Memoize for measurable benefit rather than everywhere.
 - Use react-hook-form/zod for forms where applicable and preserve validated existing drafts. Keep root/stack error boundaries and crash reporting; never log PII, GPS coordinates, or tokens.
 - All product text/errors are Vietnamese; mask raw backend/third-party errors. Passwords require at least 8 characters without arbitrary complexity. Follow the master context's Profile and KYC media security rules.
+- Expected sign-in rejections belong on the form without console.error; search shows one seat-qualified result per trip.
 - Provide accessibility roles/labels, at least 44x44 touch targets, safe-area handling, and keyboard avoidance.
 - Preserve Husky/lint-staged checks. Run lint, typecheck, and focused Jest/React Native Testing Library tests; validate important native interactions on Android and report when device testing was not performed.
 
@@ -41,6 +42,10 @@
 - Use compact anchored green A/red B pins, numbered rest stops, and a separate blue user dot. Keep map controls clear of content.
 - Shared map panels use 14%/50%/90%, initially 50%; update camera padding after settling without remounting the map. Android picker uses a hardware-accelerated Modal without competing entry animations; test repeated open/cancel and back navigation.
 
+- Driver capacity is displayed by partial route intervals from CONFIRMED bookings; published-trip summaries show offered seats rather than a fixed remaining-seat counter.
+
+- Booking approval mode is selected when publishing; do not expose post-publication mode changes or a booking-closure control.
+
 ## Configuration and itinerary display
 
 - Publishing/search allow today plus the next seven Vietnam calendar days (through today + 7); future recurring generation covers tomorrow through today + 7 on selected weekdays. See the master context.
@@ -48,4 +53,15 @@
 - Confirm the original route before adding rest stops. Show BE's allowed corridor, live pin feedback, and a visible confirmation action; BE remains authoritative. Consult the master context for the five-step wizard and configured limits.
 - Preserve chosen stop departures. Route/ETA changes that invalidate them must block publishing and request correction; do not silently change appointments or add itinerary content after publication.
 - Display the saved route and ordered rest schedule in trip details/search. Passenger segment ETA must include the applicable rests exactly once. Do not claim booking/settlement is implemented just because itinerary display works.
+- Booking review preserves searched seats and overlays the green passenger segment on the grey full planned route; no driver endpoint markers or legends. Use plain colored pins, initially fit the full route, and keep review read-only (no endpoint picker); no new Directions calls or live vehicle tracking.
+- Manual PENDING requests expire at planned pickup and do not reserve seats. After one booking is confirmed, the backend rejects other pending requests whose full route intervals no longer fit; show `SEATS_UNAVAILABLE` distinctly from driver rejection.
+- Put request review inside each PUBLISHED trip's detail. Driver rejection uses three editable FE text suggestions; live navigation and IN_PROGRESS booking are later scope.
 - Rest stops do not limit pickup/dropoff or automatic approval; drivers remain responsible for safe/legal stopping. Home's Publish action uses cached Me/driver approval to open publishing or driver profile; BE still enforces eligibility.
+
+- Driver maps show all CONFIRMED passenger pickup/dropoff points through owner-authorized data, independently of list pagination; reuse saved route geometry.
+
+- Map pickers select only on explicit map taps; panning, zooming and GPS camera following must not change the selected point or reverse-geocode it.
+
+- After booking creation, clear search/review history and keep Home directly below booking detail. Reuse signed avatar/vehicle-photo URLs; push the persisted notification title/body.
+
+- Keep mobile tests focused on business invariants and reported regressions; avoid callback-only, copy-only, and obsolete interaction smoke tests.

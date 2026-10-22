@@ -3,6 +3,7 @@ import React from 'react';
 import { Platform } from 'react-native';
 import { render, act, fireEvent } from '@testing-library/react-native';
 import { GoongMapLibreMap } from '../components/map/goong-maplibre-map.native';
+import { getCachedGoongStyle, preloadGoongMapStyle } from '@/utils/goong-style-cache';
 jest.mock('expo-router', () => ({ useIsFocused: () => true, useFocusEffect: () => {} }));
 let mockGps = {
   position: null as null | {
@@ -31,6 +32,8 @@ const mockZoomTo = jest.fn();
 const mockGetZoom = jest.fn().mockResolvedValue(14);
 const mockFitBounds = jest.fn();
 let mockProps: {
+  androidView?: 'surface' | 'texture';
+  mapStyle: unknown;
   onLayout: (e: unknown) => void;
   onRegionWillChange: (e: { nativeEvent: { userInteraction: boolean } }) => void;
   onRegionDidChange: (e: unknown) => Promise<void>;
@@ -94,14 +97,46 @@ it('leaves space around endpoint markers so the panel cannot clip them', async (
     }),
   );
 });
+it('fits the optional whole route context and shrinks back to the passenger segment without remounting', async () => {
+  mockFitBounds.mockClear();
+  const segment = [
+    { latitude: 10, longitude: 106 },
+    { latitude: 11, longitude: 107 },
+  ];
+  const context = [
+    { latitude: 9, longitude: 105 },
+    { latitude: 12, longitude: 108 },
+  ];
+  const view = await render(
+    <GoongMapLibreMap center={segment[0]} polyline={segment} contextPolyline={context} />,
+  );
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  expect(mockFitBounds).toHaveBeenLastCalledWith([105, 9, 108, 12], expect.anything());
+  await view.rerender(<GoongMapLibreMap center={segment[0]} polyline={segment} />);
+  expect(mockFitBounds).toHaveBeenLastCalledWith([106, 10, 107, 11], expect.anything());
+});
 jest.mock('@/constants/map-tiles', () => ({
   getGoongMaptilesKey: () => 'key',
   getGoongStyleUrl: () => 'style',
 }));
 jest.mock('@/utils/goong-style-cache', () => ({
-  getCachedGoongStyle: () => ({ version: 8, layers: [], sources: {} }),
+  getCachedGoongStyle: jest.fn(() => ({ version: 8, layers: [], sources: {} })),
   preloadGoongMapStyle: jest.fn(),
 }));
+it('waits for the normalized style on a cold preview map instead of passing a raw URL', async () => {
+  const style = { version: 8 as const, layers: [], sources: {} };
+  const cache = jest.mocked(getCachedGoongStyle);
+  cache.mockReturnValue(null);
+  jest.mocked(preloadGoongMapStyle).mockResolvedValueOnce(style);
+  try {
+    await render(
+      <GoongMapLibreMap center={{ latitude: 10.8, longitude: 106.7 }} mapVariant="preview" />,
+    );
+    expect(mockProps.mapStyle).toEqual(style);
+  } finally {
+    cache.mockImplementation(() => style);
+  }
+});
 jest.mock('@/utils/map-perf-log', () => ({
   mapPerfStart: jest.fn(),
   mapPerfMark: jest.fn(),

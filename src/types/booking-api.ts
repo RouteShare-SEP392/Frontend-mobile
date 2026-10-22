@@ -1,0 +1,58 @@
+export type BookingApiStatus =
+  'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'COMPLETED';
+export type BookingRejectionReason = 'DRIVER_DECLINED' | 'SEATS_UNAVAILABLE' | null;
+
+export interface BookingApi {
+  id: string;
+  bookingCode: string;
+  tripId: string;
+  status: BookingApiStatus;
+  seatsBooked: number;
+  estimatedTotalAmount: string | null;
+  plannedPickupTime: string;
+  plannedDropoffTime: string;
+  pickupLabel: string;
+  dropoffLabel: string;
+  pickupLatitude: number | null;
+  pickupLongitude: number | null;
+  dropoffLatitude: number | null;
+  dropoffLongitude: number | null;
+  expiresAt: string | null;
+  requestedAt: string;
+  rejectionReasonCode: BookingRejectionReason;
+  driverRejectionExplanation: string | null;
+  passengerDisplayName: string | null;
+  driverDisplayName: string | null;
+  vehicleLabel: string | null;
+  vehiclePlate: string | null;
+}
+
+export interface BookingPreviewApi {
+  segmentPolyline?: string | null;
+  tripId: string;
+  pickupLabel: string;
+  dropoffLabel: string;
+  requestedPickupLatitude: number;
+  requestedPickupLongitude: number;
+  requestedDropoffLatitude: number;
+  requestedDropoffLongitude: number;
+  pickupTripLegId: string;
+  pickupFraction: string;
+  pickupLatitude: number;
+  pickupLongitude: number;
+  plannedPickupTime: string;
+  dropoffTripLegId: string;
+  dropoffFraction: string;
+  dropoffLatitude: number;
+  dropoffLongitude: number;
+  plannedDropoffTime: string;
+  availableSeatsOnSegment: number;
+  seatsBooked: number;
+  estimatedTotalAmount: string;
+}
+
+export interface CursorPage<T> {
+  items: T[];
+  hasNextPage: boolean;
+  endCursor: string | null;
+}

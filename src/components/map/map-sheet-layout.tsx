@@ -23,6 +23,8 @@ interface Props {
   children: React.ReactNode;
   topInset?: number;
   sheetRef?: React.RefObject<BottomSheet | null>;
+  animateOnMount?: boolean;
+  initialIndex?: number;
 }
 const HandleContext = createContext<MapPanelHandleProps | null>(null);
 function SharedHandle() {
@@ -37,10 +39,12 @@ export function MapSheetLayout({
   children,
   topInset = 80,
   sheetRef,
+  animateOnMount = false,
+  initialIndex = 1,
 }: Props) {
   const window = useWindowDimensions();
   const [size, setSize] = useState({ width: window.width, height: window.height });
-  const [sheetIndex, setSheetIndex] = useState(1);
+  const [sheetIndex, setSheetIndex] = useState(initialIndex);
   const [position, setPosition] = useState<number | null>(null);
   const ownSheet = useRef<BottomSheet>(null);
   const snapPoints = useMemo(
@@ -88,9 +92,9 @@ export function MapSheetLayout({
       <HandleContext.Provider value={handleProps}>
         <BottomSheet
           ref={sheetRef ?? ownSheet}
-          index={1}
+          index={initialIndex}
           snapPoints={snapPoints}
-          animateOnMount={false}
+          animateOnMount={animateOnMount}
           accessibilityLabel="Bảng thông tin bản đồ"
           handleComponent={SharedHandle}
           enableHandlePanningGesture={Platform.OS !== 'web'}

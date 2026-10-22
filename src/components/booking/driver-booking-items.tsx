@@ -1,0 +1,180 @@
+import React from 'react';
+import { Text, View, StyleSheet } from 'react-native';
+import type { BookingApi } from '@/types/booking-api';
+import type { DriverTripSummary } from '@/types/driver-trip-summary';
+import { colors } from '@/theme/colors';
+import { formatVnd } from '@/lib/cost-estimate';
+
+export function BookingEstimatedFare({ amount, seats }: { amount: string | null; seats: number }) {
+  const value = amount == null ? NaN : Number(amount);
+  return (
+    <View style={styles.fareRow} accessibilityLabel={`Tổng chi phí dự kiến cho ${seats} chỗ`}>
+      <Text style={styles.fareLabel}>Khách dự kiến trả</Text>
+      <Text style={styles.fareAmount}>
+        {Number.isFinite(value) ? formatVnd(Math.round(value)) : 'Chưa có ước tính'}
+      </Text>
+    </View>
+  );
+}
+
+const time = (value: string) =>
+  new Date(value).toLocaleString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+  });
+function Point({
+  label,
+  address,
+  at,
+  last = false,
+  accent = colors.primary,
+}: {
+  label: string;
+  address: string;
+  at?: string;
+  last?: boolean;
+  accent?: string;
+}) {
+  return (
+    <View style={styles.point}>
+      <View style={styles.track}>
+        <View style={[styles.dot, { backgroundColor: accent }, last && styles.endDot]} />
+        {!last && <View style={styles.line} />}
+      </View>
+      <View style={[styles.pointText, !last && styles.pointSpace]}>
+        <Text style={styles.caption}>
+          {label}
+          {at ? ` · ${time(at)}` : ''}
+        </Text>
+        <Text style={styles.address}>{address}</Text>
+      </View>
+    </View>
+  );
+}
+export function ConfirmedPassengerItem({ booking }: { booking: BookingApi }) {
+  return (
+    <View style={styles.item}>
+      <View style={styles.heading}>
+        <Text style={styles.name}>{booking.passengerDisplayName || 'Hành khách'}</Text>
+        <Text style={styles.seats}>{booking.seatsBooked} chỗ</Text>
+      </View>
+      <BookingEstimatedFare amount={booking.estimatedTotalAmount} seats={booking.seatsBooked} />
+      <View style={styles.journey}>
+        <Point
+          label="Đón"
+          address={booking.pickupLabel}
+          at={booking.plannedPickupTime}
+          accent="#2563eb"
+        />
+        <Point
+          label="Trả"
+          address={booking.dropoffLabel}
+          at={booking.plannedDropoffTime}
+          accent="#2563eb"
+          last
+        />
+      </View>
+      <Text selectable style={styles.code}>
+        Mã đặt chỗ · {booking.bookingCode}
+      </Text>
+    </View>
+  );
+}
+export function SeatIntervalItem({
+  interval,
+  total,
+}: {
+  interval: DriverTripSummary['intervals'][number];
+  total: number;
+}) {
+  const full = interval.availableSeats <= 0;
+  return (
+    <View style={[styles.item, styles.interval]}>
+      <View style={styles.route}>
+        <Point label="Từ" address={interval.fromLabel} />
+        <Point label="Đến" address={interval.toLabel} last />
+      </View>
+      <View
+        accessible
+        accessibilityLabel={full ? 'Hết ghế' : `Còn ${interval.availableSeats}/${total} ghế trống`}
+        style={[styles.capacity, full && styles.full]}
+      >
+        <Text style={[styles.capacityNumber, full && styles.fullText]}>
+          {full ? 'Hết ghế' : `${interval.availableSeats}/${total}`}
+        </Text>
+        {!full && <Text style={styles.capacityCaption}>ghế trống</Text>}
+      </View>
+    </View>
+  );
+}
+const styles = StyleSheet.create({
+  item: {
+    borderTopWidth: 1,
+    borderTopColor: '#edf0ed',
+    paddingTop: 16,
+    marginTop: 12,
+    paddingBottom: 4,
+  },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 12, justifyContent: 'space-between' },
+  name: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text, lineHeight: 21 },
+  seats: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#1d4ed8',
+    backgroundColor: '#eff6ff',
+    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+  },
+  fareRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: 10,
+    rowGap: 4,
+    marginTop: 10,
+  },
+  fareLabel: { fontSize: 12, lineHeight: 18, color: colors.textSecondary },
+  fareAmount: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.text },
+  journey: { marginTop: 14 },
+  point: { flexDirection: 'row', gap: 9 },
+  track: { width: 10, alignItems: 'center', paddingTop: 5 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
+  endDot: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.textSecondary },
+  line: { width: 1, flex: 1, backgroundColor: colors.border, marginTop: 4, marginBottom: 2 },
+  pointText: { flex: 1 },
+  pointSpace: { paddingBottom: 12 },
+  caption: { fontSize: 11, lineHeight: 17, color: colors.textSecondary },
+  address: { fontSize: 13, lineHeight: 20, color: colors.text, marginTop: 2 },
+  code: {
+    fontSize: 10,
+    lineHeight: 16,
+    color: colors.textSecondary,
+    marginTop: 12,
+    marginLeft: 19,
+  },
+  interval: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  route: { flex: 1 },
+  capacity: {
+    minWidth: 66,
+    maxWidth: 90,
+    paddingHorizontal: 9,
+    paddingVertical: 12,
+    backgroundColor: colors.primarySoft,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  capacityNumber: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: colors.primary,
+    fontVariant: ['tabular-nums'],
+  },
+  capacityCaption: { fontSize: 10, color: colors.primary, marginTop: 3 },
+  full: { backgroundColor: '#fef2f2' },
+  fullText: { fontSize: 13, color: '#b91c1c' },
+});

@@ -19,9 +19,13 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
       item.kind === 'booking' ? (
         <BookingCard booking={item.booking} onOpen={openBooking} onOpenChat={openChat} />
       ) : (
-        <PublishedTripCard trip={item.trip} onOpen={openPublishedTrip} />
+        <PublishedTripCard
+          trip={item.trip}
+          onOpen={openPublishedTrip}
+          pendingCount={trips.pendingCountByTrip[item.trip.id] ?? 0}
+        />
       ),
-    [openBooking, openChat, openPublishedTrip],
+    [openBooking, openChat, openPublishedTrip, trips.pendingCountByTrip],
   );
   return (
     <SectionList<MyTripEntry, MyTripSection>
@@ -32,6 +36,10 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
       onRefresh={() => {
         void trips.refresh().catch(() => {});
       }}
+      onEndReached={() => {
+        void trips.loadMoreBookings().catch(() => {});
+      }}
+      onEndReachedThreshold={0.3}
       stickySectionHeadersEnabled={false}
       contentContainerStyle={styles.content}
       renderSectionHeader={({ section }) => <Text style={styles.section}>{section.title}</Text>}

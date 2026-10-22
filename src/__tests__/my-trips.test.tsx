@@ -4,6 +4,11 @@ import { MockedProvider } from '@apollo/client/testing/react';
 import MyTripsScreen from '@app/(tabs)/my-trips';
 import TripHistoryScreen from '@app/trip-history';
 import { MY_PUBLISHED_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
+import {
+  MY_BOOKINGS_QUERY,
+  MY_TRIP_PENDING_BOOKING_COUNTS_QUERY,
+} from '@/graphql/queries/booking.queries';
+import { tripDayOptions } from '@/lib/trip-calendar';
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -11,10 +16,54 @@ jest.mock('expo-router', () => ({
     jest.requireActual('react').useEffect(effect, [effect]),
 }));
 jest.mock('@/hooks/use-is-driver-approved', () => ({ useIsDriverApproved: () => false }));
+const tomorrow = `${tripDayOptions()[1].key}T09:00:00+07:00`;
+const booking = (id: string, status: 'CONFIRMED' | 'CANCELLED') => ({
+  __typename: 'BookingDto',
+  id,
+  bookingCode: `RS-${id}`,
+  tripId: 'trip-1',
+  status,
+  seatsBooked: 1,
+  estimatedTotalAmount: '45000',
+  plannedPickupTime: tomorrow,
+  plannedDropoffTime: tomorrow,
+  pickupLabel: 'A',
+  dropoffLabel: 'B',
+  pickupLatitude: 10,
+  pickupLongitude: 106,
+  dropoffLatitude: 10.1,
+  dropoffLongitude: 106.1,
+  expiresAt: null,
+  requestedAt: tomorrow,
+  rejectionReasonCode: null,
+  driverRejectionExplanation: null,
+  passengerDisplayName: 'Khách',
+  driverDisplayName: 'Quốc Huy',
+  vehicleLabel: 'Honda City',
+  vehiclePlate: '51A-12345',
+});
 const mocks = [
   {
     request: { query: MY_PUBLISHED_TRIPS_QUERY },
     result: { data: { myPublishedTrips: [] } },
+    maxUsageCount: 10,
+  },
+  {
+    request: { query: MY_BOOKINGS_QUERY, variables: { scope: 'PASSENGER', first: 100 } },
+    result: {
+      data: {
+        myBookings: {
+          items: [booking('active', 'CONFIRMED'), booking('ended', 'CANCELLED')],
+          hasNextPage: false,
+          endCursor: null,
+        },
+      },
+    },
+    maxUsageCount: 10,
+  },
+  {
+    request: { query: MY_TRIP_PENDING_BOOKING_COUNTS_QUERY },
+    result: { data: { myTripPendingBookingCounts: [] } },
     maxUsageCount: 10,
   },
 ];
@@ -40,6 +89,6 @@ test('keeps ended bookings accessible on the separate history screen', async () 
       <TripHistoryScreen />
     </MockedProvider>,
   );
-  await waitFor(() => expect(view.getByText('Bạn đã hủy chuyến')).toBeTruthy());
+  await waitFor(() => expect(view.getByText('Yêu cầu đã được hủy.')).toBeTruthy());
   expect(view.getByText('Lịch sử chuyến đi')).toBeTruthy();
 }, 15000);

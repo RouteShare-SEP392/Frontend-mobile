@@ -1,0 +1,110 @@
+import React from 'react';
+import { render, act, fireEvent } from '@testing-library/react-native';
+import { BookingJourneyMap } from '@/components/booking/booking-journey-map';
+import type { GoongMapProps } from '@/components/map/goong-map.types';
+import type { BookingPreviewApi } from '@/types/booking-api';
+import type { TripDetail } from '@/types/trip-detail';
+
+let mockMapProps: GoongMapProps;
+jest.mock('@/components/map/goong-interactive-map', () => ({
+  GoongInteractiveMap: (props: GoongMapProps) => {
+    mockMapProps = props;
+    return null;
+  },
+}));
+const preview = {
+  pickupLatitude: 10,
+  pickupLongitude: 106,
+  dropoffLatitude: 11,
+  dropoffLongitude: 107,
+  pickupLabel: 'Đón',
+  dropoffLabel: 'Trả',
+  plannedPickupTime: '2030-01-01T01:00:00Z',
+  plannedDropoffTime: '2030-01-01T02:00:00Z',
+  segmentPolyline: '_c`|@_c~eS_t`B_t`B_t`B_t`B',
+} as BookingPreviewApi;
+const trip = {
+  routePolyline: '_y|u@_yz_S_ibE_ibE_t`B_t`B_t`B_t`B_ibE_ibE',
+  totalDistanceKm: 10,
+  totalDurationMinutes: 60,
+  stops: [
+    {
+      id: 'before',
+      sequenceOrder: 0,
+      stopType: 'ORIGIN',
+      latitude: 9,
+      longitude: 105,
+      stopName: 'Xuất phát',
+    },
+    {
+      id: 'rest',
+      sequenceOrder: 1,
+      stopType: 'INTERMEDIATE_STOP',
+      latitude: 10.5,
+      longitude: 106.5,
+      stopName: 'Nghỉ',
+      plannedArrivalTime: '2030-01-01T01:10:00Z',
+      plannedDepartureTime: '2030-01-01T01:20:00Z',
+    },
+    {
+      id: 'after',
+      sequenceOrder: 2,
+      stopType: 'DESTINATION',
+      latitude: 12,
+      longitude: 108,
+      stopName: 'Kết thúc',
+    },
+  ],
+} as TripDetail;
+
+it('shows both saved routes together with plain passenger pins, rest stops and no driver endpoints or legend', async () => {
+  const view = await render(<BookingJourneyMap trip={trip} preview={preview} />);
+  expect(mockMapProps.contextPolyline).toHaveLength(5);
+  expect(mockMapProps.contextPolyline![0]).toEqual({ latitude: 9, longitude: 105 });
+  expect(mockMapProps.contextPolyline![4]).toEqual({ latitude: 12, longitude: 108 });
+  expect(mockMapProps.markers?.map((marker) => marker.id)).toEqual(['pickup', 'rest', 'dropoff']);
+  expect(mockMapProps.markers?.every((marker) => !marker.icon && marker.label === '')).toBe(true);
+  expect(mockMapProps.markers?.every((marker) => !marker.label)).toBe(true);
+  expect(view.queryByText('Xem toàn tuyến')).toBeNull();
+  expect(view.queryByText(/Xanh: chặng/)).toBeNull();
+  expect(mockMapProps.fitPoints!.length).toBeGreaterThan(mockMapProps.polyline!.length);
+  const segment = mockMapProps.polyline;
+  await fireEvent.press(view.getByLabelText('Tập trung chặng của bạn'));
+  expect(mockMapProps.polyline).toBe(segment);
+  expect(mockMapProps.fitPoints).toBe(segment);
+  await act(async () => {
+    mockMapProps.onMarkerPress?.(mockMapProps.markers![1]);
+  });
+  expect(view.getByText('Nghỉ: Nghỉ')).toBeTruthy();
+  expect(view.getByText(/Đến .*08:10.*Rời .*08:20/)).toBeTruthy();
+});
+
+it('keeps outside-segment rests visible in grey without adding driver endpoint markers', async () => {
+  const outside = {
+    ...trip.stops[1],
+    id: 'outside',
+    sequenceOrder: 3,
+    plannedArrivalTime: '2030-01-01T03:00:00Z',
+    plannedDepartureTime: '2030-01-01T03:10:00Z',
+  };
+  await render(
+    <BookingJourneyMap trip={{ ...trip, stops: [...trip.stops, outside] }} preview={preview} />,
+  );
+  const marker = mockMapProps.markers!.find((item) => item.id === 'outside');
+  expect(marker).toMatchObject({ label: '', color: '#64748b' });
+  expect(mockMapProps.markers!.some((item) => item.id === 'before' || item.id === 'after')).toBe(
+    false,
+  );
+});
+
+it('does not invent a route when saved segment geometry is unavailable', async () => {
+  const view = await render(
+    <BookingJourneyMap trip={trip} preview={{ ...preview, segmentPolyline: null }} />,
+  );
+  expect(mockMapProps.polyline).toEqual([]);
+  expect(
+    view.getByText(
+      'Chưa có đường vẽ cho chặng này. Điểm đón/trả và lịch dự kiến vẫn hiển thị bên dưới.',
+    ),
+  ).toBeTruthy();
+});

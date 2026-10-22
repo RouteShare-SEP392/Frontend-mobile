@@ -1,40 +1,75 @@
-import { BookingStatus } from '@/types';
-import { useBookingsStore } from '@/stores/use-bookings-store';
-import { formatTripDateTime } from '@/lib/format-date';
+import { useCallback, useState } from 'react';
+import { AppState } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useQuery } from '@apollo/client/react';
+import {
+  MY_UPCOMING_BOOKINGS_QUERY,
+  MY_TRIP_PENDING_BOOKING_COUNTS_QUERY,
+} from '@/graphql/queries/booking.queries';
+import { MY_PUBLISHED_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
+import type { BookingApi } from '@/types/booking-api';
+import type { PublishedTrip } from '@/types/published-trip';
+import { selectUpcomingTrips } from '@/lib/home-upcoming';
 
-export type UpcomingTripStatus = BookingStatus.CONFIRMED | BookingStatus.PENDING;
-
-export interface UpcomingTrip {
-  id: string;
-  departureLabel: string;
-  originLabel: string;
-  destinationLabel: string;
-  status: UpcomingTripStatus;
-  driverName: string;
-  driverRating: number;
-}
-
-export interface HomeSummary {
-  upcomingTrip: UpcomingTrip | null;
-}
-
-// Mock — to be replaced by a single Apollo query once the booking API is
-// wired up. Home reads everything it needs from this one hook so there is
-// only one loading state instead of one per section. Uses the same mock
-// bookings as "Chuyến đi" so both screens agree.
-export function useHomeSummary(): HomeSummary & { loading: boolean } {
-  const next = useBookingsStore((state) => state.upcoming[0]);
-  const upcomingTrip: UpcomingTrip | null =
-    next && (next.status === BookingStatus.CONFIRMED || next.status === BookingStatus.PENDING)
-      ? {
-          id: next.id,
-          departureLabel: formatTripDateTime(next.departureAt),
-          originLabel: next.originLabel,
-          destinationLabel: next.destinationLabel,
-          status: next.status,
-          driverName: next.driver.name,
-          driverRating: next.driver.rating,
-        }
-      : null;
-  return { upcomingTrip, loading: false };
+export function useHomeSummary() {
+  const [now, setNow] = useState(Date.now);
+  const bookings = useQuery<{ myUpcomingBookings: BookingApi[] }>(MY_UPCOMING_BOOKINGS_QUERY, {
+    fetchPolicy: 'cache-and-network',
+  });
+  const trips = useQuery<{ myPublishedTrips: PublishedTrip[] }>(MY_PUBLISHED_TRIPS_QUERY, {
+    variables: { status: 'PUBLISHED' },
+    fetchPolicy: 'cache-and-network',
+  });
+  const hasDriverTrips = !!trips.data?.myPublishedTrips.length;
+  const counts = useQuery<{ myTripPendingBookingCounts: { tripId: string; count: number }[] }>(
+    MY_TRIP_PENDING_BOOKING_COUNTS_QUERY,
+    { skip: !hasDriverTrips, fetchPolicy: 'cache-and-network' },
+  );
+  const refetchBookings = bookings.refetch;
+  const refetchTrips = trips.refetch;
+  const refetchCounts = counts.refetch;
+  const refresh = useCallback(
+    () =>
+      Promise.all([
+        refetchBookings(),
+        refetchTrips(),
+        ...(hasDriverTrips ? [refetchCounts()] : []),
+      ]),
+    [refetchBookings, refetchTrips, refetchCounts, hasDriverTrips],
+  );
+  useFocusEffect(
+    useCallback(() => {
+      const update = () => {
+        setNow(Date.now());
+        void refresh().catch(() => {});
+      };
+      update();
+      const timer = setInterval(() => setNow(Date.now()), 30000);
+      const listener = AppState.addEventListener('change', (state) => {
+        if (state === 'active') update();
+      });
+      return () => {
+        clearInterval(timer);
+        listener.remove();
+      };
+    }, [refresh]),
+  );
+  const byTrip = counts.data
+    ? Object.fromEntries(
+        counts.data.myTripPendingBookingCounts.map((row) => [row.tripId, row.count]),
+      )
+    : undefined;
+  const upcoming = selectUpcomingTrips(
+    bookings.data?.myUpcomingBookings ?? [],
+    trips.data?.myPublishedTrips ?? [],
+    byTrip,
+    now,
+  );
+  return {
+    upcomingTrips: upcoming.slice(0, 2),
+    hasMore: upcoming.length > 2,
+    loading: bookings.loading || trips.loading,
+    error: bookings.error || trips.error || counts.error,
+    refresh,
+  };
 }
