@@ -96,4 +96,5 @@ const errorLink = new ErrorLink(({ error, operation }) => {
 export const apolloClient = new ApolloClient({
   link: from([errorLink, loggingLink, authLink, httpLink]),
   cache: new InMemoryCache(),
+  devtools: { enabled: typeof window !== 'undefined' && typeof window.navigator !== 'undefined' },
 });

@@ -4,7 +4,11 @@ import * as Notifications from 'expo-notifications';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { MY_NOTIFICATIONS_QUERY } from '@/graphql/queries/notification.queries';
 
-const mockClient = new ApolloClient({ cache: new InMemoryCache(), link: ApolloLink.empty() });
+const mockClient = new ApolloClient({
+  cache: new InMemoryCache(),
+  link: ApolloLink.empty(),
+  devtools: { enabled: false },
+});
 const mockMutation = jest.fn();
 const mockRouter = { push: jest.fn() };
 let mockReceived: () => void;
