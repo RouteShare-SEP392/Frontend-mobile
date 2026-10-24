@@ -1,3 +1,4 @@
+import { ActiveTripsHome } from '@/components/active-trip/active-trips-home';
 import React from 'react';
 import { View, ScrollView, Text, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,6 +43,7 @@ export default function HomeScreen() {
         {/* ── 3. Service grid ── */}
         <HomeServiceGrid onNavigate={home.navigate} isDriverApproved={home.isDriverApproved} />
 
+        <ActiveTripsHome />
         {/* ── 4. Upcoming trip ── */}
         {summary.upcomingTrips.length > 0 && (
           <>

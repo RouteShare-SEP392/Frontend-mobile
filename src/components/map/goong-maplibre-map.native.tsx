@@ -276,6 +276,7 @@ function GoongMapLibreMapInner({
     cameraRef.current?.jumpTo({
       center: [cameraRequest.center.longitude, cameraRequest.center.latitude],
       zoom: cameraRequest.zoom,
+      bearing: cameraRequest.bearing,
       padding: cameraPadding,
     });
   }, [mapReady, cameraRequest, cameraPadding]);

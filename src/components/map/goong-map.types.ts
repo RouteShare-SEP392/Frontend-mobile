@@ -19,6 +19,7 @@ export interface GoongCameraState {
   zoom: number;
 }
 export interface GoongCameraRequest extends GoongCameraState {
+  bearing?: number;
   id: number;
 }
 export interface GoongRoutePreview {

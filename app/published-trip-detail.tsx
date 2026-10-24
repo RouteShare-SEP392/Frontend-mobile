@@ -1,3 +1,4 @@
+import { StartTripButton } from '@/components/active-trip/start-trip-button';
 import { TripItinerary } from '@/components/trip-detail/trip-itinerary';
 import { storedTripMap } from '@/lib/stored-trip-itinerary';
 import React, { useState, useMemo, useRef } from 'react';
@@ -400,7 +401,14 @@ export default function TripDetailScreen() {
           </View>
 
           {isDriver && trip ? (
-            <DriverTripPanel trip={trip} statusLabel={TRIP_STATUS_LABELS[trip.status]} />
+            <>
+              <StartTripButton
+                tripId={trip.id}
+                status={trip.status}
+                departureTime={trip.departureTime}
+              />
+              <DriverTripPanel trip={trip} statusLabel={TRIP_STATUS_LABELS[trip.status]} />
+            </>
           ) : (
             <>
               {/* ── Card 1: Driver & Vehicle ── */}
