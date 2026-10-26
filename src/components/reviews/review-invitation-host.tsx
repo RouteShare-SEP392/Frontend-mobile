@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AppState, Modal, Pressable, Text, View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
-import { useApolloClient } from '@apollo/client/react';
+import { useApolloClient, useQuery } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import { ACK_REVIEW_INVITATION, MY_REVIEW_INVITATIONS } from '@/graphql/queries/review.queries';
 import type { ReviewOpportunity } from '@/types/review';
@@ -13,34 +13,26 @@ export function markReviewShown(userId: string, invitationId: string) {
 function Content({ userId, bookingId }: { userId: string; bookingId?: string }) {
   const client = useApolloClient(),
     router = useRouter();
-  const [items, setItems] = useState<ReviewOpportunity[]>([]);
-  useEffect(() => {
-    let stopped = false;
-    void client
-      .query<{ myReviewInvitations: ReviewOpportunity[] }>({
-        query: MY_REVIEW_INVITATIONS,
-        fetchPolicy: 'no-cache',
-      })
-      .then(({ data }) => {
-        if (!stopped)
-          setItems(
-            (data?.myReviewInvitations ?? []).filter(
-              (i) =>
-                (!bookingId || i.bookingId === bookingId) &&
-                !shown.has(`${userId}:${i.invitationId}`) &&
-                !shown.has(`${userId}:trip:${i.tripId}`),
-            ),
-          );
-      })
-      .catch(() => {});
-    return () => {
-      stopped = true;
-    };
-  }, [client, userId, bookingId]);
-  const next = items[0];
+  const [open, setOpen] = useState<ReviewOpportunity | null>(null);
+  const [closedSignature, setClosedSignature] = useState<string | null>(null);
+  const query = useQuery<{ myReviewInvitations: ReviewOpportunity[] }>(MY_REVIEW_INVITATIONS, {
+    fetchPolicy: 'no-cache',
+  });
+  const items = (query.data?.myReviewInvitations ?? []).filter(
+    (i) =>
+      (!bookingId || i.bookingId === bookingId) &&
+      !shown.has(`${userId}:${i.invitationId}`) &&
+      !shown.has(`${userId}:trip:${i.tripId}`),
+  );
+  const signature = items.map((i) => i.invitationId).join('|');
+  const next = open ?? (signature !== closedSignature ? items[0] : undefined);
   if (!next) return null;
-  const close = () => setItems([]);
+  const close = () => {
+    setOpen(null);
+    setClosedSignature(signature);
+  };
   const markShown = () => {
+    setOpen(next);
     const displayed =
       next.role === 'DRIVER' ? items.filter((i) => i.tripId === next.tripId) : [next];
     if (next.role === 'DRIVER') shown.add(`${userId}:trip:${next.tripId}`);

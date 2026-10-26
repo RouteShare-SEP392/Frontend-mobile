@@ -87,3 +87,4 @@
 - Do not poll empty active-trip lists. Refresh on focus/foreground and related push; stop terminal/revoked tracking. See master context.
 
 - Distinguish transient active-query failures from revoked access; use bounded foreground recovery and screen-owned completion.
+- Review invitations refresh by event without polling or discarding open drafts.
