@@ -1,3 +1,5 @@
+export type JourneyAction =
+  'ARRIVE_PICKUP' | 'BOARD' | 'ABSENCE' | 'ALIGHT' | 'ARRIVE_REST' | 'DEPART_REST' | 'COMPLETE';
 export interface ActivePosition {
   latitude: number;
   longitude: number;
@@ -16,16 +18,26 @@ export interface ActiveMilestone {
   eta?: string | null;
   seats?: number | null;
   passengerName?: string | null;
+  passengerPhone?: string | null;
+  passengerAvatarUrl?: string | null;
+  arrivedAt?: string | null;
+  restArrivedAt?: string | null;
+  restDepartureAt?: string | null;
   bookingId?: string | null;
 }
 export interface ActiveTripView {
+  nextMilestoneId?: string | null;
+  allowedActions?: JourneyAction[] | null;
+  actionBlockedReason?: string | null;
   tripId: string;
   viewerId: string;
   role: 'DRIVER' | 'PASSENGER';
   bookingId?: string | null;
+  boardedAt?: string | null;
   status: string;
   actualStartedAt?: string;
   routePolyline?: string | null;
+  fullRoutePolyline?: string | null;
   position?: ActivePosition | null;
   positionQuality: string;
   milestones: ActiveMilestone[];
@@ -34,5 +46,6 @@ export interface ActiveTripView {
   uploadSeconds: number;
   stationarySeconds: number;
   gpsMaxAgeSeconds: number;
+  proximityMeters?: number | null;
   distanceToNextMeters?: number | null;
 }

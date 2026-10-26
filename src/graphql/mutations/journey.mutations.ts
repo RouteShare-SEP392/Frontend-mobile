@@ -1,0 +1,43 @@
+import { gql } from '@apollo/client';
+export const BOARDING_CODE_QUERY = gql`
+  query BoardingCode($bookingId: ID!) {
+    boardingCode(bookingId: $bookingId)
+  }
+`;
+export const JOURNEY_MUTATIONS = {
+  ARRIVE_PICKUP: gql`
+    mutation ArriveAtPickup($bookingId: ID!) {
+      arriveAtPickup(bookingId: $bookingId)
+    }
+  `,
+  BOARD: gql`
+    mutation BoardBooking($bookingId: ID!, $code: String!) {
+      boardBooking(bookingId: $bookingId, code: $code)
+    }
+  `,
+  ALIGHT: gql`
+    mutation AlightBooking($bookingId: ID!) {
+      alightBooking(bookingId: $bookingId)
+    }
+  `,
+  ABSENCE: gql`
+    mutation ReportPassengerAbsence($bookingId: ID!, $explanation: String) {
+      reportPassengerAbsence(bookingId: $bookingId, explanation: $explanation)
+    }
+  `,
+  ARRIVE_REST: gql`
+    mutation ArriveAtRest($tripId: ID!, $stopId: ID!) {
+      arriveAtRest(tripId: $tripId, stopId: $stopId)
+    }
+  `,
+  DEPART_REST: gql`
+    mutation DepartRest($tripId: ID!, $stopId: ID!) {
+      departRest(tripId: $tripId, stopId: $stopId)
+    }
+  `,
+  COMPLETE: gql`
+    mutation CompleteTrip($tripId: ID!) {
+      completeTrip(tripId: $tripId)
+    }
+  `,
+};

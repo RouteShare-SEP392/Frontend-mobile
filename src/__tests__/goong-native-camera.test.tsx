@@ -31,6 +31,7 @@ const mockJumpTo = jest.fn();
 const mockZoomTo = jest.fn();
 const mockGetZoom = jest.fn().mockResolvedValue(14);
 const mockFitBounds = jest.fn();
+let mockRouteCoordinates: number[][];
 let mockProps: {
   androidView?: 'surface' | 'texture';
   mapStyle: unknown;
@@ -61,7 +62,18 @@ jest.mock('@maplibre/maplibre-react-native', () => {
       }));
       return null;
     }),
-    GeoJSONSource: View,
+    GeoJSONSource: ({
+      id,
+      data,
+      children,
+    }: {
+      id: string;
+      data: { geometry: { coordinates: number[][] } };
+      children: React.ReactNode;
+    }) => {
+      if (id === 'route') mockRouteCoordinates = data.geometry.coordinates;
+      return <View>{children}</View>;
+    },
     Layer: () => null,
     Marker: ({
       children,
@@ -139,6 +151,7 @@ it('waits for the normalized style on a cold preview map instead of passing a ra
 });
 jest.mock('@/utils/map-perf-log', () => ({
   mapPerfStart: jest.fn(),
+  mapPerfCancel: jest.fn(),
   mapPerfMark: jest.fn(),
   mapPerfEnd: jest.fn(),
 }));
@@ -324,4 +337,32 @@ it('anchors endpoint pin tips to coordinates while keeping generic markers cente
   expect(view.getByTestId('marker-origin').props.anchor).toBe('bottom');
   expect(view.getByTestId('marker-destination').props.anchor).toBe('bottom');
   expect(view.getByTestId('marker-marker-2').props.anchor).toBe('center');
+});
+
+it('preserves every saved route vertex instead of cutting corners between sampled points', async () => {
+  const points = Array.from({ length: 321 }, (_, i) => ({
+    latitude: 10 + i * 0.0001,
+    longitude: 106 + (i % 2) * 0.001,
+  }));
+  await render(<GoongMapLibreMap center={points[0]} polyline={points} locationEnabled={false} />);
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  expect(mockRouteCoordinates).toEqual(points.map((p) => [p.longitude, p.latitude]));
+});
+
+it('offers zoom controls with external GPS and pauses external camera following on zoom', async () => {
+  const changed = jest.fn();
+  const center = { latitude: 10.8, longitude: 106.7 };
+  const screen = await render(
+    <GoongMapLibreMap
+      center={center}
+      locationEnabled={false}
+      cameraMode="picker"
+      cameraRequest={{ id: 1, center, zoom: 16 }}
+      onFollowingUserChange={changed}
+    />,
+  );
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  expect(screen.getByLabelText('Thu nhỏ bản đồ')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Phóng to bản đồ'));
+  expect(changed).toHaveBeenCalledWith(false);
 });

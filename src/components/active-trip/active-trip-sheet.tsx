@@ -1,5 +1,8 @@
+import { ActiveTripNextStop } from './active-trip-next-stop';
+import { DriverJourneyActions } from './driver-journey-actions';
+import { PassengerBoardingCode } from './passenger-boarding-code';
 import React from 'react';
-import { Text, View, Pressable } from 'react-native';
+import { Text, View, Pressable, ScrollView } from 'react-native';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import type { ActiveTripView } from '@/types/active-trip';
 import {
@@ -12,24 +15,37 @@ export function ActiveTripSheet({
   view,
   now,
   onRefresh,
+  onOpenRequests,
+  nativeScroll = false,
 }: {
   view: ActiveTripView;
   now: number;
   onRefresh: () => Promise<unknown>;
+  onOpenRequests?: () => void;
+  nativeScroll?: boolean;
 }) {
+  const ScrollContainer = nativeScroll ? ScrollView : BottomSheetScrollView;
   const [showRequests, setShowRequests] = React.useState(false);
   const fresh =
     !!currentVehiclePosition(view.position, view.gpsMaxAgeSeconds, now) &&
     view.positionQuality === 'USABLE';
   const next = view.milestones[0];
+  const atThisPoint = groupMilestones(view.milestones)[0]?.items.filter((m) => m.bookingId) ?? [];
   return (
-    <BottomSheetScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
-      <Text className="text-xl font-bold text-ink">
-        {view.role === 'DRIVER' ? 'Chuyến đang diễn ra' : 'Xe đang tới đón bạn'}
-      </Text>
-      <Text className="text-xs text-amber-800 mt-2">
-        Bản kiểm thử: xác nhận đón/trả và kết thúc sẽ có trong bước tiếp theo.
-      </Text>
+    <ScrollContainer
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 4, paddingBottom: 40 }}
+    >
+      {view.role === 'PASSENGER' && (
+        <Text className="text-xl font-bold text-ink">
+          {view.boardedAt
+            ? 'Bạn đang trên xe'
+            : view.milestones.find((m) => m.type === 'PICKUP')?.arrivedAt
+              ? 'Xe đã đến điểm đón'
+              : 'Xe đang tới đón bạn'}
+        </Text>
+      )}
+
       {!fresh && (
         <Text className="text-amber-800 mt-3">
           {view.positionQuality === 'OFF_ROUTE'
@@ -38,12 +54,13 @@ export function ActiveTripSheet({
           Giờ xe tới đang cập nhật.
         </Text>
       )}
-      {view.position && (
+      {view.position && view.role === 'PASSENGER' && (
         <Text className="text-xs text-muted mt-1">
           Cập nhật lúc {activeTime(view.position.sampledAt)}
         </Text>
       )}
-      {next && (
+      {view.role === 'DRIVER' && <ActiveTripNextStop view={view} fresh={fresh} />}
+      {next && view.role === 'PASSENGER' && (
         <View className="bg-brand-50 rounded-2xl p-4 mt-4">
           <Text className="font-bold text-brand-700">
             Điểm tiếp theo ·{' '}
@@ -55,6 +72,11 @@ export function ActiveTripSheet({
                   ? 'Nghỉ'
                   : 'Điểm đến'}
           </Text>
+          {!!next.passengerName && (
+            <Text className="font-bold text-ink mt-2">
+              {next.passengerName} · {next.seats} chỗ
+            </Text>
+          )}
           <Text className="text-ink mt-1">{next.label}</Text>
           {!!next.appointment && (
             <Text className="mt-1">Giờ hẹn: {activeTime(next.appointment)}</Text>
@@ -65,17 +87,32 @@ export function ActiveTripSheet({
           )}
         </View>
       )}
-      {view.role === 'DRIVER' && (
+      {view.role === 'DRIVER' && atThisPoint.length > 1 && (
+        <Text className="text-xs text-muted mt-2">
+          Cùng điểm này · {atThisPoint.length} đặt chỗ · Trả khách trước, đón khách sau
+        </Text>
+      )}
+      {view.role === 'DRIVER' && view.pendingCount > 0 && (
         <Pressable
           accessibilityRole="button"
-          onPress={() => setShowRequests((v) => !v)}
-          className="min-h-11 flex-row items-center gap-2 mt-4"
+          accessibilityLabel={`Yêu cầu chờ duyệt: ${view.pendingCount}. Xem yêu cầu`}
+          onPress={() => {
+            setShowRequests(true);
+            onOpenRequests?.();
+          }}
+          className="min-h-11 flex-row items-center gap-2 mt-1"
         >
-          <Text className="font-bold text-ink">Yêu cầu chờ duyệt</Text>
-          <View className="rounded-full bg-red-600 px-2 py-1">
-            <Text className="text-white font-bold">{view.pendingCount}</Text>
-          </View>
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#ef4444' }} />
+          <Text className="text-sm text-muted">Yêu cầu chờ duyệt</Text>
+          <Text className="text-sm font-semibold text-brand-700">{view.pendingCount}</Text>
+          <Text className="text-sm font-semibold text-brand-700 ml-auto">Xem ›</Text>
         </Pressable>
+      )}
+      {view.role === 'DRIVER' && (
+        <DriverJourneyActions key={next?.id} view={view} now={now} onRefresh={onRefresh} />
+      )}
+      {view.role === 'PASSENGER' && !view.boardedAt && view.bookingId && (
+        <PassengerBoardingCode bookingId={view.bookingId} />
       )}
       {showRequests &&
         view.role === 'DRIVER' &&
@@ -89,35 +126,61 @@ export function ActiveTripSheet({
           <Text className="text-amber-800">Cần cập nhật vị trí xe trước khi duyệt.</Text>
         ))}
       <Text className="font-bold text-ink mt-5 mb-2">Các điểm tiếp theo</Text>
-      {groupMilestones(view.milestones).map((g) => (
+      {groupMilestones(
+        view.milestones.filter((m) => view.role !== 'DRIVER' || m.id !== next?.id),
+      ).map((g) => (
         <View key={g.id} className="border-b border-gray-100 py-3">
           {g.items.map((m) => (
-            <View key={m.id} className="mb-2">
-              <Text className="font-semibold text-ink">
-                {m.type === 'PICKUP'
-                  ? 'Đón'
-                  : m.type === 'DROPOFF'
-                    ? 'Trả'
-                    : m.type === 'REST'
-                      ? 'Nghỉ'
-                      : 'Đến'}{' '}
-                · {m.label}
-              </Text>
-              {m.passengerName && (
-                <Text>
-                  {m.passengerName} · {m.seats} chỗ
+            <View key={m.id} className="mb-2 flex-row gap-3">
+              <View
+                style={{
+                  width: 20,
+                  height: 20,
+                  borderRadius: 10,
+                  borderWidth: 1,
+                  borderColor: '#d1d5db',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: 2,
+                }}
+              >
+                <Text style={{ fontSize: 10, color: '#5B6660' }}>
+                  {m.type === 'REST'
+                    ? 'Ⅱ'
+                    : m.type === 'PICKUP'
+                      ? '↑'
+                      : m.type === 'DROPOFF'
+                        ? '↓'
+                        : '⚑'}
                 </Text>
-              )}
-              {m.appointment && (
-                <Text className="text-muted">
-                  Hẹn {activeTime(m.appointment)} · Xe tới{' '}
-                  {fresh ? activeTime(m.eta) : 'Đang cập nhật'}
+              </View>
+              <View className="flex-1">
+                <Text className="font-semibold text-ink">
+                  {m.type === 'PICKUP'
+                    ? 'Đón'
+                    : m.type === 'DROPOFF'
+                      ? 'Trả'
+                      : m.type === 'REST'
+                        ? 'Nghỉ'
+                        : 'Đến'}{' '}
+                  · {m.label}
                 </Text>
-              )}
+                {m.passengerName && (
+                  <Text>
+                    {m.passengerName} · {m.seats} chỗ
+                  </Text>
+                )}
+                {m.appointment && (
+                  <Text className="text-muted">
+                    Hẹn {activeTime(m.appointment)} · Xe tới{' '}
+                    {fresh ? activeTime(m.eta) : 'Đang cập nhật'}
+                  </Text>
+                )}
+              </View>
             </View>
           ))}
         </View>
       ))}
-    </BottomSheetScrollView>
+    </ScrollContainer>
   );
 }

@@ -3,10 +3,16 @@ export const ACTIVE_TRIP_FIELDS = gql`
   fragment ActiveTripFields on ActiveTripView {
     tripId
     viewerId
+    nextMilestoneId
+    allowedActions
+    actionBlockedReason
     role
     bookingId
+    boardedAt
+    proximityMeters
     status
     actualStartedAt
+    fullRoutePolyline
     routePolyline
     positionQuality
     pendingCount
@@ -33,7 +39,12 @@ export const ACTIVE_TRIP_FIELDS = gql`
       eta
       seats
       passengerName
+      passengerPhone
+      passengerAvatarUrl
       bookingId
+      arrivedAt
+      restArrivedAt
+      restDepartureAt
     }
   }
 `;

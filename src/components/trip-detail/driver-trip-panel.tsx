@@ -78,7 +78,11 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
           {Math.round(trip.totalDurationMinutes)} phút
         </Text>
       </View>
-      <DriverTripOperations tripId={trip.id} accepting={trip.status === 'PUBLISHED'} />
+      <DriverTripOperations
+        tripId={trip.id}
+        accepting={trip.status === 'PUBLISHED'}
+        completed={trip.status === 'COMPLETED'}
+      />
       <TripSection
         title="Lộ trình đã đăng"
         tone="route"

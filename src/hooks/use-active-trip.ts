@@ -30,6 +30,7 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
   const uploadSeconds = view?.uploadSeconds ?? 5;
   const stationarySeconds = view?.stationarySeconds ?? 15;
   const hasView = !!view;
+  const boarded = !!view?.boardedAt;
   useEffect(() => {
     const listener = AppState.addEventListener('change', (s) => {
       setForeground(s === 'active');
@@ -50,7 +51,7 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
     return () => clearInterval(timer);
   }, [enabled, refetch, view?.viewerPollSeconds]);
   useEffect(() => {
-    if (!enabled || !hasView || Platform.OS === 'web') return;
+    if (!enabled || !hasView || Platform.OS === 'web' || (role === 'PASSENGER' && boarded)) return;
     let stopped = false,
       watcher: Location.LocationSubscription | undefined,
       lastSent = 0;
@@ -109,15 +110,25 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
       stopped = true;
       watcher?.remove();
     };
-  }, [enabled, user?.id, role, uploadSeconds, stationarySeconds, publish, tripId, hasView]);
+  }, [
+    enabled,
+    user?.id,
+    role,
+    uploadSeconds,
+    stationarySeconds,
+    publish,
+    tripId,
+    hasView,
+    boarded,
+  ]);
   const refresh = useCallback(() => refetch(), [refetch]);
   return {
     view,
     loading: query.loading,
     error: query.error,
     refresh,
-    localPosition: enabled ? localPosition : null,
-    locationError,
+    localPosition: enabled && !(role === 'PASSENGER' && boarded) ? localPosition : null,
+    locationError: role === 'PASSENGER' && boarded ? null : locationError,
     now,
   };
 }

@@ -114,7 +114,7 @@ export default function TripDetailScreen() {
   const [sheetIndex, setSheetIndex] = useState(1);
 
   // Fetch real trip details if id exists
-  const { data, loading, error } = useQuery<TripDetailData>(TRIP_DETAIL_QUERY, {
+  const { data, loading, error, refetch } = useQuery<TripDetailData>(TRIP_DETAIL_QUERY, {
     variables: { id },
     skip: !id,
     fetchPolicy: 'cache-and-network',
@@ -406,8 +406,20 @@ export default function TripDetailScreen() {
                 tripId={trip.id}
                 status={trip.status}
                 departureTime={trip.departureTime}
+                onRefresh={refetch}
               />
               <DriverTripPanel trip={trip} statusLabel={TRIP_STATUS_LABELS[trip.status]} />
+              {trip.status === 'COMPLETED' && (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  className="min-h-11 rounded-xl bg-brand-50 p-3 items-center justify-center mb-3"
+                  onPress={() =>
+                    router.push({ pathname: '/trip-reviews', params: { tripId: trip.id } })
+                  }
+                >
+                  <Text className="text-brand-700 font-bold">Đánh giá khách</Text>
+                </TouchableOpacity>
+              )}
             </>
           ) : (
             <>

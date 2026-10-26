@@ -1,0 +1,66 @@
+import React, { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+export function BookingCancelModal({
+  busy,
+  onClose,
+  onConfirm,
+}: {
+  busy: boolean;
+  onClose: () => void;
+  onConfirm: (reason: string) => Promise<void>;
+}) {
+  const [reason, setReason] = useState('');
+  return (
+    <Modal
+      visible
+      transparent
+      animationType="fade"
+      onRequestClose={() => {
+        if (!busy) onClose();
+      }}
+    >
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        className="flex-1 justify-center bg-black/40 px-5"
+      >
+        <View className="bg-white rounded-3xl p-5">
+          <Text className="text-xl font-bold text-ink">Hủy đặt chỗ?</Text>
+          <Text className="text-muted mt-2">Bạn có thể bổ sung lý do để tài xế hiểu rõ hơn.</Text>
+          <TextInput
+            accessibilityLabel="Lý do hủy không bắt buộc"
+            value={reason}
+            onChangeText={setReason}
+            maxLength={200}
+            multiline
+            placeholder="Lý do (không bắt buộc)"
+            className="border border-gray-200 rounded-xl p-3 mt-4"
+          />
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={() => void onConfirm(reason)}
+            className="bg-red-600 min-h-11 justify-center items-center rounded-xl p-3 mt-4"
+          >
+            <Text className="text-white font-bold">{busy ? 'Đang hủy…' : 'Hủy đặt chỗ'}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={onClose}
+            className="min-h-11 items-center justify-center mt-2"
+          >
+            <Text className="text-brand-700 font-semibold">Giữ lại</Text>
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}

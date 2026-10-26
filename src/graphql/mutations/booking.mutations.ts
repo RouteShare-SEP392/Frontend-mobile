@@ -29,8 +29,8 @@ export const REJECT_BOOKING_MUTATION = gql`
 `;
 
 export const CANCEL_BOOKING_MUTATION = gql`
-  mutation CancelBooking($id: ID!) {
-    cancelBooking(id: $id) {
+  mutation CancelBooking($id: ID!, $explanation: String) {
+    cancelBooking(id: $id, explanation: $explanation) {
       ...BookingFields
     }
   }

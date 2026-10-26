@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
-import type { GoongMapMarker } from '@/components/map/goong-map.types';
 import type { MapPadding } from '@/lib/map-viewport';
 import { decodePolyline } from '@/utils/decode-polyline';
-import { currentVehiclePosition, groupMilestones } from '@/lib/active-trip-presentation';
+import { activeTripCamera, buildActiveTripMarkers } from '@/lib/active-trip-markers';
 import type { ActiveTripView, ActivePosition } from '@/types/active-trip';
+import { LocateFixed } from 'lucide-react-native';
+import { useActiveMapRoute } from '@/hooks/use-active-map-route';
+import { colors } from '@/theme/colors';
 export function ActiveTripMap({
   view,
   localPosition,
@@ -19,41 +21,26 @@ export function ActiveTripMap({
 }) {
   const [follow, setFollow] = useState(true);
   const [recenter, setRecenter] = useState(0);
-  const vehicle = currentVehiclePosition(view.position, view.gpsMaxAgeSeconds, now);
-  const own = currentVehiclePosition(localPosition, view.gpsMaxAgeSeconds, now);
+  const frame = useActiveMapRoute(view, localPosition, now);
   const points = useMemo(() => {
     try {
-      return decodePolyline(view.routePolyline ?? '');
+      return decodePolyline(frame.route);
     } catch {
       return [];
     }
-  }, [view.routePolyline]);
-  const center = (view.role === 'DRIVER' ? own : vehicle) ?? own ?? points[0];
-  const markers: GoongMapMarker[] = groupMilestones(view.milestones).map((g) => ({
-    ...g.items[0],
-    label: '',
-    color:
-      g.items[0].type === 'PICKUP'
-        ? '#047857'
-        : g.items[0].type === 'DROPOFF'
-          ? '#dc2626'
-          : '#d97706',
-    title: g.items
-      .map(
-        (m) =>
-          `${m.type === 'PICKUP' ? 'Đón' : m.type === 'DROPOFF' ? 'Trả' : 'Dừng'} ${m.passengerName ?? m.label}`,
-      )
-      .join(' · '),
-  }));
-  if (vehicle)
-    markers.push({
-      ...vehicle,
-      id: 'vehicle',
-      label: '',
-      color: '#2563eb',
-      title: 'Vị trí xe cập nhật gần nhất',
-    });
-  if (own) markers.push({ ...own, id: 'me', label: '', color: '#7c3aed', title: 'Vị trí của bạn' });
+  }, [frame.route]);
+  const context = useMemo(() => {
+    try {
+      return decodePolyline(view.fullRoutePolyline ?? '');
+    } catch {
+      return [];
+    }
+  }, [view.fullRoutePolyline]);
+  const camera = activeTripCamera(view, localPosition, now);
+  const center = camera?.center ?? points[0] ?? context[0];
+  const markers = buildActiveTripMarkers(view, localPosition, now).map((m) =>
+    m.variant === 'navigation' ? { ...m, bearing: frame.heading } : m,
+  );
   if (!center)
     return (
       <View className="flex-1 items-center justify-center bg-gray-100">
@@ -66,16 +53,20 @@ export function ActiveTripMap({
         center={center}
         markers={markers}
         polyline={points}
+        contextPolyline={context}
+        routeColor={colors.info}
         fitPadding={padding}
+        controlsTopInset={8}
         locationEnabled={false}
         cameraMode="picker"
         cameraRequest={
           follow
             ? {
-                id: now + recenter,
+                ...camera,
                 center,
-                zoom: 16,
-                bearing: (view.role === 'DRIVER' ? own?.bearing : vehicle?.bearing) ?? 0,
+                zoom: camera?.zoom ?? 16,
+                bearing: camera?.bounds ? 0 : frame.heading,
+                id: now + recenter,
               }
             : undefined
         }
@@ -92,14 +83,17 @@ export function ActiveTripMap({
         }}
         style={{
           position: 'absolute',
-          right: 16,
-          top: 100,
-          backgroundColor: 'white',
-          padding: 14,
-          borderRadius: 16,
+          right: 12,
+          top: 16,
+          backgroundColor: colors.white,
+          width: 44,
+          height: 44,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 12,
         }}
       >
-        <Text style={{ color: '#065f46', fontWeight: '700' }}>Theo xe</Text>
+        <LocateFixed size={20} color={colors.primary} />
       </Pressable>
     </View>
   );

@@ -5,6 +5,11 @@ import { MapPickerModal } from '../components/map/map-picker-modal.shared';
 jest.setTimeout(20000);
 afterEach(() => jest.useRealTimers());
 const mockReverse = jest.fn();
+
+jest.mock('react-native-reanimated', () => ({
+  useSharedValue: (initial: unknown) =>
+    jest.requireActual('react').useRef({ value: initial }).current,
+}));
 jest.mock('react-native-gesture-handler', () => ({
   GestureHandlerRootView: require('react-native').View,
 }));
@@ -67,6 +72,9 @@ it('keeps map edits local until the user confirms the new pin', async () => {
       onConfirm={onConfirm}
     />,
   );
+  await fireEvent(screen.getByTestId('map-sheet-layout'), 'layout', {
+    nativeEvent: { layout: { width: 390, height: 720 } },
+  });
   expect(screen.queryByText('Xác nhận điểm đón')).toBeNull();
   await fireEvent.press(screen.getByText('Chạm bản đồ'));
   await act(async () => jest.advanceTimersByTime(350));
@@ -128,6 +136,9 @@ it('shows the reference route and blocks a waypoint pin outside its corridor', a
       onConfirm={jest.fn()}
     />,
   );
+  await fireEvent(screen.getByTestId('map-sheet-layout'), 'layout', {
+    nativeEvent: { layout: { width: 390, height: 720 } },
+  });
   expect(screen.queryByText('Trong vùng cho phép')).toBeNull();
   await fireEvent.press(screen.getByText('Chạm bản đồ'));
   await act(async () => {

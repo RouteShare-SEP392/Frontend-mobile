@@ -32,3 +32,13 @@ export const colors = {
   surfaceMuted: '#f3f4f6',
   canvas: '#F6F8F6', // page background
 } as const;
+
+/** Shared semantic map roles; do not reuse service-category colors for GPS. */
+export const mapColors = {
+  user: colors.info,
+  pickup: colors.primary,
+  dropoff: colors.danger,
+  rest: colors.warning,
+  vehicle: colors.white,
+  vehicleOutline: colors.textStrong,
+} as const;

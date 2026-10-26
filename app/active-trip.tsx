@@ -1,7 +1,10 @@
-import React from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import BottomSheet from '@gorhom/bottom-sheet';
+import { clearBoardingCodes } from '@/lib/boarding-code-cache';
+import { PassengerJourneyExit } from '@/components/active-trip/passenger-journey-exit';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import { ActiveTripMap } from '@/components/active-trip/active-trip-map';
 import { ActiveTripSheet } from '@/components/active-trip/active-trip-sheet';
@@ -11,6 +14,28 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) {
   const r = useActiveTrip(tripId, bookingId);
   const router = useRouter();
+  const sheet = useRef<BottomSheet>(null);
+  const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const driverRatios = useMemo(
+    () => [
+      Math.min(
+        0.6,
+        Math.max(
+          0.34,
+          (300 * window.fontScale + insets.bottom) / Math.max(1, window.height - insets.top - 44),
+        ),
+      ),
+      0.65,
+      0.9,
+    ],
+    [window.height, window.fontScale, insets.top, insets.bottom],
+  );
+  const { user } = useAuth();
+  const boarded = r.view?.boardedAt;
+  useEffect(() => {
+    if (user?.id && bookingId && boarded) void clearBoardingCodes(user.id, bookingId);
+  }, [user?.id, bookingId, boarded]);
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
       <View className="bg-white px-4 flex-row items-center justify-between">
@@ -30,6 +55,7 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
           ) : (
             <>
               <Text>Không tải được chuyến hoặc bạn không còn quyền theo dõi.</Text>
+              {bookingId && <PassengerJourneyExit bookingId={bookingId} />}
               <Pressable
                 accessibilityRole="button"
                 className="min-h-11 justify-center"
@@ -51,7 +77,10 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
             </Text>
           )}
           <MapSheetLayout
+            nativePanel={r.view.role === 'DRIVER'}
             initialIndex={0}
+            sheetRef={sheet}
+            ratios={r.view.role === 'DRIVER' ? driverRatios : undefined}
             topInset={20}
             renderMap={(frame) => (
               <ActiveTripMap
@@ -62,7 +91,13 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
               />
             )}
           >
-            <ActiveTripSheet view={r.view} now={r.now} onRefresh={r.refresh} />
+            <ActiveTripSheet
+              nativeScroll={r.view.role === 'DRIVER'}
+              view={r.view}
+              now={r.now}
+              onRefresh={r.refresh}
+              onOpenRequests={() => sheet.current?.snapToIndex(2)}
+            />
           </MapSheetLayout>
         </>
       )}

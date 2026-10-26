@@ -16,6 +16,11 @@ const booking = {
   bookingCode: 'RS123',
   tripId: 'trip',
   status: 'CONFIRMED',
+  fareStatus: 'ESTIMATED',
+  totalAmount: null,
+  boardedAt: null,
+  alightedAt: null,
+  cancellationReasonCode: null,
   seatsBooked: 1,
   estimatedTotalAmount: '15000',
   plannedPickupTime: '2099-10-21T10:00:00Z',
@@ -67,6 +72,9 @@ it('approves a request and refreshes confirmed passengers and interval seats', a
       result: () => ({
         data: {
           driverTripSummary: {
+            finalizedTotalAmount: null,
+            platformFee: null,
+            driverEarnings: null,
             mapBookings: [],
             totalSeats: 3,
             pendingCount: approved ? 0 : 1,

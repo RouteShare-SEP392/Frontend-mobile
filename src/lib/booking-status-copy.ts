@@ -1,7 +1,10 @@
 import type { BookingApi } from '@/types/booking-api';
 
 export function bookingStatusCopy(
-  booking: Pick<BookingApi, 'status' | 'rejectionReasonCode' | 'driverRejectionExplanation'>,
+  booking: Pick<
+    BookingApi,
+    'status' | 'rejectionReasonCode' | 'driverRejectionExplanation' | 'cancellationReasonCode'
+  >,
 ): string {
   switch (booking.status) {
     case 'PENDING':
@@ -9,13 +12,19 @@ export function bookingStatusCopy(
     case 'CONFIRMED':
       return 'Tài xế đã xác nhận chỗ của bạn.';
     case 'REJECTED':
+      if (booking.rejectionReasonCode === 'PICKUP_PASSED')
+        return 'Xe đã qua điểm đón trước khi yêu cầu được duyệt.';
       return booking.rejectionReasonCode === 'SEATS_UNAVAILABLE'
         ? 'Chặng này đã hết ghế sau khi tài xế duyệt yêu cầu khác.'
         : booking.driverRejectionExplanation || 'Tài xế không thể nhận yêu cầu này.';
     case 'EXPIRED':
       return 'Yêu cầu đã hết hạn vào giờ đón dự kiến.';
     case 'CANCELLED':
-      return 'Yêu cầu đã được hủy.';
+      return booking.cancellationReasonCode === 'PASSENGER_ABSENCE_REPORTED'
+        ? 'Tài xế báo chưa gặp khách. Đây chưa phải kết luận lỗi của bạn.'
+        : booking.cancellationReasonCode === 'PICKUP_DELAYED'
+          ? 'Đặt chỗ đã hủy sau khi quá giờ hẹn mà chưa được đón.'
+          : 'Yêu cầu đã được hủy.';
     case 'COMPLETED':
       return 'Chuyến đi đã hoàn thành.';
   }
