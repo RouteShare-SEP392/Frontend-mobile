@@ -7,6 +7,7 @@ const mockRemove = jest.fn();
 const mockRefetch = jest.fn(async () => ({}));
 const mockPublish = jest.fn(async () => ({}));
 const mockWatch = jest.fn(async (..._args: unknown[]) => ({ remove: mockRemove }));
+let mockError: Error | undefined;
 const mockData = {
   activeTrip: {
     viewerId: 'u',
@@ -26,12 +27,14 @@ jest.mock('expo-location', () => ({
   watchPositionAsync: (...args: unknown[]) => mockWatch(...args),
 }));
 jest.mock('@apollo/client/react', () => ({
-  useQuery: () => ({ data: mockData, refetch: mockRefetch }),
+  useQuery: () => ({ data: mockData, error: mockError, refetch: mockRefetch }),
   useMutation: () => [mockPublish],
 }));
 beforeEach(() => {
   jest.clearAllMocks();
   mockFocused = true;
+  mockError = undefined;
+  mockData.activeTrip.role = 'DRIVER';
   Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
     mockListener = listener as (s: string) => void;
@@ -56,4 +59,25 @@ it('does not retain active server data from a different signed-in viewer', async
   expect(mockWatch).not.toHaveBeenCalled();
   await r.unmount();
   mockData.activeTrip.viewerId = 'u';
+});
+
+it('stops polling and GPS when the passenger view loses authorization after alighting', async () => {
+  mockData.activeTrip.role = 'PASSENGER';
+  jest.useFakeTimers();
+  try {
+    const r = await renderHook(() => useActiveTrip('t'));
+    await act(async () => {});
+    mockRefetch.mockClear();
+    await act(async () => jest.advanceTimersByTime(5_000));
+    expect(mockRefetch).toHaveBeenCalledTimes(1);
+    mockError = new Error('Không tìm thấy chuyến đang diễn ra.');
+    await r.rerender({});
+    expect(r.result.current.view).toBeUndefined();
+    expect(mockRemove).toHaveBeenCalled();
+    await act(async () => jest.advanceTimersByTime(30_000));
+    expect(mockRefetch).toHaveBeenCalledTimes(1);
+    await r.unmount();
+  } finally {
+    jest.useRealTimers();
+  }
 });

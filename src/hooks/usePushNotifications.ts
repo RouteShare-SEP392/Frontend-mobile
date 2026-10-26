@@ -145,12 +145,17 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
     };
 
     // Nhận thông báo khi đang ở trong app (Foreground)
-    notificationListener.current = Notifications.addNotificationReceivedListener(() => {
+    notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
+      const data = notification?.request.content.data;
+      const tripChanged = typeof data?.tripId === 'string' || typeof data?.bookingId === 'string';
       void client
         .refetchQueries({
           include: 'active',
           onQueryUpdated: (query) =>
-            query.queryName === 'MyNotifications' ? query.refetch() : false,
+            query.queryName === 'MyNotifications' ||
+            (tripChanged && ['MyActiveTrips', 'ActiveTrip'].includes(query.queryName ?? ''))
+              ? query.refetch()
+              : false,
         })
         .catch(() => {});
     });

@@ -14,7 +14,7 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
   const [locationError, setLocationError] = useState<string | null>(null);
   const query = useQuery<{ activeTrip: ActiveTripView }>(ACTIVE_TRIP_QUERY, {
     variables: { tripId, bookingId },
-    skip: !tripId || !user,
+    skip: !tripId || !user || !focused || !foreground,
     fetchPolicy: 'no-cache',
   });
   const [publish] = useMutation(UPDATE_TRIP_POSITION);
@@ -39,8 +39,7 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
     return () => listener.remove();
   }, []);
   useEffect(() => {
-    if (!enabled) return;
-    void refetch().catch(() => {});
+    if (!enabled || !hasView || query.loading) return;
     const timer = setInterval(
       () => {
         setNow(Date.now());
@@ -49,7 +48,7 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
       (view?.viewerPollSeconds ?? 5) * 1000,
     );
     return () => clearInterval(timer);
-  }, [enabled, refetch, view?.viewerPollSeconds]);
+  }, [enabled, hasView, query.loading, refetch, view?.viewerPollSeconds]);
   useEffect(() => {
     if (!enabled || !hasView || Platform.OS === 'web' || (role === 'PASSENGER' && boarded)) return;
     let stopped = false,
@@ -127,7 +126,7 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
     loading: query.loading,
     error: query.error,
     refresh,
-    localPosition: enabled && !(role === 'PASSENGER' && boarded) ? localPosition : null,
+    localPosition: enabled && hasView && !(role === 'PASSENGER' && boarded) ? localPosition : null,
     locationError: role === 'PASSENGER' && boarded ? null : locationError,
     now,
   };

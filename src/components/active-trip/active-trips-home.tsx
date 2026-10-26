@@ -1,38 +1,12 @@
-import React, { useCallback } from 'react';
-import { Pressable, Text, View, AppState } from 'react-native';
-import { useQuery } from '@apollo/client/react';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { MY_ACTIVE_TRIPS_QUERY } from '@/graphql/queries/active-trip.queries';
-import type { ActiveTripView } from '@/types/active-trip';
-import { useAuth } from '@/context/auth.context';
+import React from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useActiveTripsHome } from '@/hooks/use-active-trips-home';
 import { activeTime, currentVehiclePosition } from '@/lib/active-trip-presentation';
 export function ActiveTripsHome() {
-  const { user } = useAuth();
   const router = useRouter();
-  const userId = user?.id;
-  const query = useQuery<{ myActiveTrips: ActiveTripView[] }>(MY_ACTIVE_TRIPS_QUERY, {
-    skip: !user,
-    fetchPolicy: 'no-cache',
-  });
-  const refetch = query.refetch;
-  useFocusEffect(
-    useCallback(() => {
-      if (!userId) return;
-      const refresh = () => {
-        if (AppState.currentState === 'active') void refetch().catch(() => {});
-      };
-      refresh();
-      const timer = setInterval(refresh, 15000);
-      const listener = AppState.addEventListener('change', (s) => {
-        if (s === 'active') refresh();
-      });
-      return () => {
-        clearInterval(timer);
-        listener.remove();
-      };
-    }, [refetch, userId]),
-  );
-  const trips = query.data?.myActiveTrips?.filter((t) => t.viewerId === user?.id) ?? [];
+  const query = useActiveTripsHome();
+  const { trips, refetch } = query;
   if (!trips.length && !query.error) return null;
   return (
     <View className="mx-5 mt-5">
