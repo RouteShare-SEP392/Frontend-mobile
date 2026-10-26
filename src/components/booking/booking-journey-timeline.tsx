@@ -61,8 +61,8 @@ export function BookingJourneyTimeline({
         <Text className="text-ink mt-1">{preview.dropoffLabel}</Text>
       </View>
       <Text className="text-xs text-muted mt-4">
-        Giờ đón đã tính các điểm nghỉ trước đó của tài xế. Thời gian có thể thay đổi theo điều kiện
-        thực tế.
+        Giờ đón trên là giờ hẹn khi bạn xác nhận đặt chỗ, đã tính các điểm nghỉ trước đó. Giờ xe tới
+        thực tế được cập nhật riêng khi chuyến bắt đầu.
       </Text>
     </View>
   );

@@ -125,11 +125,11 @@ export function BookingDetailSummary({
             <Text style={styles.seatsText}>{booking.seatsBooked} chỗ</Text>
           </View>
         </View>
-        <Text style={styles.journeyDate}>{pickupDay} · Giờ dự kiến</Text>
+        <Text style={styles.journeyDate}>{pickupDay}</Text>
         <JourneyRow
           at={booking.plannedPickupTime}
           startDay={pickupDay}
-          title="Đón bạn"
+          title="Giờ hẹn đón"
           address={booking.pickupLabel}
           color={colors.primary}
         />
@@ -147,7 +147,7 @@ export function BookingDetailSummary({
         <JourneyRow
           at={booking.plannedDropoffTime}
           startDay={pickupDay}
-          title="Trả bạn"
+          title="Dự kiến trả bạn"
           address={booking.dropoffLabel}
           color="#b91c1c"
           last

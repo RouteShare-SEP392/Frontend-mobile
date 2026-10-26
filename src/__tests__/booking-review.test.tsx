@@ -71,7 +71,9 @@ it('keeps the searched seat count and presents passenger ETA without a second se
 });
 
 it('clears the search flow before opening the created booking above Home', async () => {
-  mockSearchStore.setState({ seatsNeeded: 2 });
+  const previousSearch = mockSearchStore.getState();
+  mockSearchStore.setState({ seatsNeeded: 2, departureDate: '2030-01-01', fixedTime: '07:30' });
+  mockCreate.mockClear();
   mockCreate.mockResolvedValue({ data: { createBooking: { id: 'booking-id' } } });
   try {
     const screen = await render(<BookingReviewScreen />);
@@ -82,11 +84,17 @@ it('clears the search flow before opening the created booking above Home', async
         params: { id: 'booking-id' },
       }),
     );
+    expect(mockCreate).toHaveBeenCalledWith({
+      variables: {
+        input: expect.objectContaining({ acceptedPickupTime: '2030-01-01T01:00:00Z' }),
+      },
+    });
+    expect(mockSearchStore.getState().fixedTime).toBe('07:30');
     expect(mockRouter.dismissTo).toHaveBeenCalledWith('/(tabs)');
     expect(mockRouter.dismissTo.mock.invocationCallOrder[0]).toBeLessThan(
       mockRouter.push.mock.invocationCallOrder[0],
     );
   } finally {
-    mockSearchStore.setState({ seatsNeeded: 1 });
+    mockSearchStore.setState(previousSearch);
   }
 });
