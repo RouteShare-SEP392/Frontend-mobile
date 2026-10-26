@@ -5,6 +5,7 @@ import * as Location from 'expo-location';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import { ACTIVE_TRIP_QUERY, UPDATE_TRIP_POSITION } from '@/graphql/queries/active-trip.queries';
+import { useActiveTripRetry } from '@/hooks/use-active-trip-retry';
 import type { ActivePosition, ActiveTripView } from '@/types/active-trip';
 export function useActiveTrip(tripId: string, bookingId?: string) {
   const { user } = useAuth();
@@ -26,11 +27,39 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
   const enabled = focused && foreground && !!user;
   const [now, setNow] = useState(Date.now);
   const inFlight = useRef(false);
-  const role = view?.role;
-  const uploadSeconds = view?.uploadSeconds ?? 5;
-  const stationarySeconds = view?.stationarySeconds ?? 15;
+  const refresh = useCallback(() => refetch().finally(() => setNow(Date.now())), [refetch]);
+  const retryable = useActiveTripRetry(enabled, query.loading, query.error, refresh);
+  // Keep only own tracking settings, never a cached vehicle position.
+  const [lastTracking, setLastTracking] = useState<Pick<
+    ActiveTripView,
+    'viewerId' | 'role' | 'uploadSeconds' | 'stationarySeconds' | 'boardedAt' | 'bookingId'
+  > | null>(null);
+  if (
+    view &&
+    (lastTracking?.viewerId !== view.viewerId ||
+      lastTracking?.role !== view.role ||
+      lastTracking?.uploadSeconds !== view.uploadSeconds ||
+      lastTracking?.stationarySeconds !== view.stationarySeconds ||
+      lastTracking?.boardedAt !== view.boardedAt ||
+      lastTracking?.bookingId !== view.bookingId)
+  ) {
+    const { viewerId, role, uploadSeconds, stationarySeconds, boardedAt, bookingId } = view;
+    setLastTracking({ viewerId, role, uploadSeconds, stationarySeconds, boardedAt, bookingId });
+  } else if (
+    lastTracking &&
+    (lastTracking.viewerId !== user?.id || (!view && !retryable && !query.loading))
+  ) {
+    setLastTracking(null);
+  }
+  const tracking =
+    view ??
+    ((retryable || query.loading) && lastTracking?.viewerId === user?.id ? lastTracking : null);
+  const role = tracking?.role;
+  const uploadSeconds = tracking?.uploadSeconds ?? 5;
+  const stationarySeconds = tracking?.stationarySeconds ?? 15;
   const hasView = !!view;
-  const boarded = !!view?.boardedAt;
+  const hasTracking = !!tracking;
+  const boarded = !!tracking?.boardedAt;
   useEffect(() => {
     const listener = AppState.addEventListener('change', (s) => {
       setForeground(s === 'active');
@@ -50,7 +79,8 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
     return () => clearInterval(timer);
   }, [enabled, hasView, query.loading, refetch, view?.viewerPollSeconds]);
   useEffect(() => {
-    if (!enabled || !hasView || Platform.OS === 'web' || (role === 'PASSENGER' && boarded)) return;
+    if (!enabled || !hasTracking || Platform.OS === 'web' || (role === 'PASSENGER' && boarded))
+      return;
     let stopped = false,
       watcher: Location.LocationSubscription | undefined,
       lastSent = 0;
@@ -117,14 +147,18 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
     stationarySeconds,
     publish,
     tripId,
-    hasView,
+    hasTracking,
     boarded,
   ]);
-  const refresh = useCallback(() => refetch(), [refetch]);
   return {
     view,
     loading: query.loading,
     error: query.error,
+    recoverableError: retryable,
+    offlineBoardingBookingId:
+      enabled && retryable && role === 'PASSENGER' && !boarded
+        ? (bookingId ?? tracking?.bookingId)
+        : undefined,
     refresh,
     localPosition: enabled && hasView && !(role === 'PASSENGER' && boarded) ? localPosition : null,
     locationError: role === 'PASSENGER' && boarded ? null : locationError,

@@ -10,7 +10,6 @@ import {
   View,
 } from 'react-native';
 import { useApolloClient } from '@apollo/client/react';
-import { useRouter } from 'expo-router';
 import type { ActiveTripView } from '@/types/active-trip';
 import { driverActions, JOURNEY_LABELS, type JourneyAction } from '@/lib/journey-actions';
 import { journeyError } from '@/lib/journey-errors';
@@ -19,13 +18,14 @@ export function DriverJourneyActions({
   view,
   now,
   onRefresh,
+  onComplete,
 }: {
   view: ActiveTripView;
   now: number;
   onRefresh: () => Promise<unknown>;
+  onComplete: () => Promise<unknown>;
 }) {
-  const client = useApolloClient(),
-    router = useRouter();
+  const client = useApolloClient();
   const [dialog, setDialog] = useState<JourneyAction | null>(null),
     [input, setInput] = useState(''),
     [busy, setBusy] = useState(false),
@@ -46,22 +46,22 @@ export function DriverJourneyActions({
     setBusy(true);
     setError(null);
     try {
-      await client.mutate({
-        mutation: JOURNEY_MUTATIONS[action],
-        variables: {
-          bookingId: next.bookingId,
-          tripId: view.tripId,
-          stopId: next.id,
-          code: input,
-          explanation: input.trim() || undefined,
-        },
-      });
+      if (action === 'COMPLETE') await onComplete();
+      else
+        await client.mutate({
+          mutation: JOURNEY_MUTATIONS[action],
+          variables: {
+            bookingId: next.bookingId,
+            tripId: view.tripId,
+            stopId: next.id,
+            code: input,
+            explanation: input.trim() || undefined,
+          },
+        });
       if (!mounted.current) return;
       setDialog(null);
       setInput('');
-      if (action === 'COMPLETE')
-        router.replace({ pathname: '/trip-reviews', params: { tripId: view.tripId } });
-      else await onRefresh();
+      if (action !== 'COMPLETE') await onRefresh();
     } catch (e) {
       if (mounted.current) {
         setError(journeyError(e));

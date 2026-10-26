@@ -15,12 +15,14 @@ export function ActiveTripSheet({
   view,
   now,
   onRefresh,
+  onComplete,
   onOpenRequests,
   nativeScroll = false,
 }: {
   view: ActiveTripView;
   now: number;
   onRefresh: () => Promise<unknown>;
+  onComplete: () => Promise<unknown>;
   onOpenRequests?: () => void;
   nativeScroll?: boolean;
 }) {
@@ -109,7 +111,13 @@ export function ActiveTripSheet({
         </Pressable>
       )}
       {view.role === 'DRIVER' && (
-        <DriverJourneyActions key={next?.id} view={view} now={now} onRefresh={onRefresh} />
+        <DriverJourneyActions
+          key={next?.id}
+          view={view}
+          now={now}
+          onRefresh={onRefresh}
+          onComplete={onComplete}
+        />
       )}
       {view.role === 'PASSENGER' && !view.boardedAt && view.bookingId && (
         <PassengerBoardingCode bookingId={view.bookingId} />

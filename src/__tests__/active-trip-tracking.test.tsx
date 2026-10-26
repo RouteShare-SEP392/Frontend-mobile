@@ -1,5 +1,6 @@
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { AppState } from 'react-native';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { useActiveTrip } from '@/hooks/use-active-trip';
 let mockFocused = true;
 let mockListener: (s: string) => void;
@@ -32,6 +33,7 @@ jest.mock('@apollo/client/react', () => ({
 }));
 beforeEach(() => {
   jest.clearAllMocks();
+  mockRefetch.mockResolvedValue({});
   mockFocused = true;
   mockError = undefined;
   mockData.activeTrip.role = 'DRIVER';
@@ -70,7 +72,11 @@ it('stops polling and GPS when the passenger view loses authorization after alig
     mockRefetch.mockClear();
     await act(async () => jest.advanceTimersByTime(5_000));
     expect(mockRefetch).toHaveBeenCalledTimes(1);
-    mockError = new Error('Không tìm thấy chuyến đang diễn ra.');
+    mockError = new CombinedGraphQLErrors({
+      errors: [
+        { message: 'Không tìm thấy chuyến đang diễn ra.', extensions: { code: 'NOT_FOUND' } },
+      ],
+    });
     await r.rerender({});
     expect(r.result.current.view).toBeUndefined();
     expect(mockRemove).toHaveBeenCalled();
@@ -80,4 +86,45 @@ it('stops polling and GPS when the passenger view loses authorization after alig
   } finally {
     jest.useRealTimers();
   }
+});
+
+it('retries temporary network loss with a bounded budget while retaining only driver GPS', async () => {
+  jest.useFakeTimers();
+  try {
+    const r = await renderHook(() => useActiveTrip('t'));
+    await act(async () => {});
+    mockRefetch.mockClear();
+    mockError = new Error('Network request failed');
+    mockRefetch.mockRejectedValue(mockError);
+    await r.rerender({});
+    expect(r.result.current.view).toBeUndefined();
+    expect(mockRemove).not.toHaveBeenCalled();
+    for (const delay of [2000, 5000, 10000]) await act(async () => jest.advanceTimersByTime(delay));
+    expect(mockRefetch).toHaveBeenCalledTimes(3);
+    await act(async () => jest.advanceTimersByTime(60_000));
+    expect(mockRefetch).toHaveBeenCalledTimes(3);
+    mockError = undefined;
+    mockRefetch.mockResolvedValue({});
+    await r.rerender({});
+    await act(async () => jest.advanceTimersByTime(5_000));
+    expect(mockRefetch).toHaveBeenCalledTimes(4);
+    await r.unmount();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('allows the owner cached pickup code during transport loss but never after access revocation', async () => {
+  mockData.activeTrip.role = 'PASSENGER';
+  const r = await renderHook(() => useActiveTrip('t', 'b'));
+  mockError = new Error('Network request failed');
+  await r.rerender({});
+  expect(r.result.current.view).toBeUndefined();
+  expect(r.result.current.offlineBoardingBookingId).toBe('b');
+  mockError = new CombinedGraphQLErrors({
+    errors: [{ message: 'Không tìm thấy chuyến', extensions: { code: 'NOT_FOUND' } }],
+  });
+  await r.rerender({});
+  expect(r.result.current.offlineBoardingBookingId).toBeUndefined();
+  await r.unmount();
 });

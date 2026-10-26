@@ -1,5 +1,6 @@
 import BottomSheet from '@gorhom/bottom-sheet';
 import { clearBoardingCodes } from '@/lib/boarding-code-cache';
+import { PassengerBoardingCode } from '@/components/active-trip/passenger-boarding-code';
 import { PassengerJourneyExit } from '@/components/active-trip/passenger-journey-exit';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from 'react-native';
@@ -8,11 +9,13 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import { ActiveTripMap } from '@/components/active-trip/active-trip-map';
 import { ActiveTripSheet } from '@/components/active-trip/active-trip-sheet';
+import { useTripCompletion } from '@/hooks/use-trip-completion';
 import { useActiveTrip } from '@/hooks/use-active-trip';
 import { useAuth } from '@/context/auth.context';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) {
   const r = useActiveTrip(tripId, bookingId);
+  const completion = useTripCompletion(tripId);
   const router = useRouter();
   const sheet = useRef<BottomSheet>(null);
   const window = useWindowDimensions();
@@ -48,13 +51,33 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
         </Pressable>
         <Text className="font-bold">Chuyến đang diễn ra</Text>
       </View>
+      {completion.error && (
+        <View className="px-5 py-3 bg-red-50">
+          <Text accessibilityRole="alert">{completion.error}</Text>
+          <Pressable
+            accessibilityRole="button"
+            disabled={completion.pending}
+            onPress={() => void completion.complete().catch(() => {})}
+            className="min-h-11 justify-center"
+          >
+            <Text>Kiểm tra kết thúc chuyến</Text>
+          </Pressable>
+        </View>
+      )}
       {!r.view ? (
         <View className="flex-1 items-center justify-center px-5">
-          {r.loading ? (
+          {r.loading || completion.pending ? (
             <ActivityIndicator />
           ) : (
             <>
-              <Text>Không tải được chuyến hoặc bạn không còn quyền theo dõi.</Text>
+              <Text>
+                {r.recoverableError
+                  ? 'Kết nối bị gián đoạn. Bản đồ và ETA sẽ cập nhật lại khi đồng bộ thành công.'
+                  : 'Không tải được chuyến hoặc bạn không còn quyền theo dõi.'}
+              </Text>
+              {r.offlineBoardingBookingId && (
+                <PassengerBoardingCode bookingId={r.offlineBoardingBookingId} />
+              )}
               {bookingId && <PassengerJourneyExit bookingId={bookingId} />}
               <Pressable
                 accessibilityRole="button"
@@ -96,6 +119,7 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
               view={r.view}
               now={r.now}
               onRefresh={r.refresh}
+              onComplete={completion.complete}
               onOpenRequests={() => sheet.current?.snapToIndex(2)}
             />
           </MapSheetLayout>

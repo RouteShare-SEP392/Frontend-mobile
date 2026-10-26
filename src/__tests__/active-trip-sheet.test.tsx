@@ -40,7 +40,13 @@ const view = {
 it('keeps request arrival visible without expanding and expands only after a tap', async () => {
   const expand = jest.fn();
   const ui = await render(
-    <ActiveTripSheet view={view} now={0} onRefresh={jest.fn()} onOpenRequests={expand} />,
+    <ActiveTripSheet
+      view={view}
+      now={0}
+      onRefresh={jest.fn()}
+      onComplete={jest.fn()}
+      onOpenRequests={expand}
+    />,
   );
   expect(ui.queryByText('Yêu cầu chờ duyệt')).toBeNull();
   await ui.rerender(
@@ -48,6 +54,7 @@ it('keeps request arrival visible without expanding and expands only after a tap
       view={{ ...view, pendingCount: 2 }}
       now={0}
       onRefresh={jest.fn()}
+      onComplete={jest.fn()}
       onOpenRequests={expand}
     />,
   );
