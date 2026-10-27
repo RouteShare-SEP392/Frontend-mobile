@@ -79,11 +79,16 @@ export function BookingDetailSummary({
   driverAvatarUrl?: string | null;
   vehiclePhotoUrl?: string | null;
 }) {
-  const state = status[booking.status];
+  const finalized = booking.fareStatus === 'FINALIZED';
+  const state =
+    booking.alightedAt && booking.status === 'CONFIRMED'
+      ? { ...status.CONFIRMED, label: 'Đã trả khách' }
+      : status[booking.status];
   const rests = bookingRests(stops, booking.plannedPickupTime, booking.plannedDropoffTime);
   const pickupDay = day(booking.plannedPickupTime);
   const name = booking.driverDisplayName || 'Tài xế RouteShare';
-  const amount = booking.estimatedTotalAmount == null ? null : Number(booking.estimatedTotalAmount);
+  const rawAmount = finalized ? booking.totalAmount : booking.estimatedTotalAmount;
+  const amount = rawAmount == null ? null : Number(rawAmount);
   const deadline = booking.expiresAt;
   return (
     <>
@@ -93,7 +98,11 @@ export function BookingDetailSummary({
           <Text style={[styles.badgeText, { color: state.color }]}>{state.label}</Text>
         </View>
         <Text style={styles.statusCopy}>
-          {booking.status === 'PENDING' ? 'Yêu cầu chưa giữ chỗ.' : bookingStatusCopy(booking)}
+          {booking.alightedAt && booking.status === 'CONFIRMED'
+            ? 'Bạn đã đến điểm trả. Chi phí sẽ được chốt khi tài xế kết thúc chuyến.'
+            : booking.status === 'PENDING'
+              ? 'Yêu cầu chưa giữ chỗ.'
+              : bookingStatusCopy(booking)}
         </Text>
         {booking.status === 'PENDING' && deadline && (
           <View style={styles.deadline}>
@@ -116,11 +125,11 @@ export function BookingDetailSummary({
             <Text style={styles.seatsText}>{booking.seatsBooked} chỗ</Text>
           </View>
         </View>
-        <Text style={styles.journeyDate}>{pickupDay} · Giờ dự kiến</Text>
+        <Text style={styles.journeyDate}>{pickupDay}</Text>
         <JourneyRow
           at={booking.plannedPickupTime}
           startDay={pickupDay}
-          title="Đón bạn"
+          title="Giờ hẹn đón"
           address={booking.pickupLabel}
           color={colors.primary}
         />
@@ -138,7 +147,7 @@ export function BookingDetailSummary({
         <JourneyRow
           at={booking.plannedDropoffTime}
           startDay={pickupDay}
-          title="Trả bạn"
+          title="Dự kiến trả bạn"
           address={booking.dropoffLabel}
           color="#b91c1c"
           last
@@ -155,13 +164,19 @@ export function BookingDetailSummary({
       />
 
       <View style={[styles.card, styles.fareCard]}>
-        <Text style={styles.fareLabel}>Tổng chi phí dự kiến · {booking.seatsBooked} chỗ</Text>
+        <Text style={styles.fareLabel}>
+          {finalized ? 'Chi phí đã chốt' : 'Tổng chi phí dự kiến'} · {booking.seatsBooked} chỗ
+        </Text>
         <Text style={styles.fare}>
           {amount != null && Number.isFinite(amount)
             ? formatVnd(Math.round(amount))
             : 'Chưa có ước tính'}
         </Text>
-        <Text style={styles.note}>Số tiền thực tế được chốt sau chuyến đi.</Text>
+        <Text style={styles.note}>
+          {finalized
+            ? 'Đây là chi phí hành trình, chưa xác nhận thanh toán.'
+            : 'Số tiền thực tế được chốt sau chuyến đi.'}
+        </Text>
       </View>
     </>
   );

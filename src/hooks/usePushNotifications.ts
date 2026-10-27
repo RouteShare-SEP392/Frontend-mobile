@@ -1,3 +1,4 @@
+import { ACTIVE_TRIP_QUERY } from '@/graphql/queries/active-trip.queries';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -93,19 +94,46 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       const data = response.notification.request.content.data;
       try {
         if (typeof data?.bookingId === 'string') {
-          await client.query({
-            query: BOOKING_QUERY,
-            variables: { id: data.bookingId },
-            fetchPolicy: 'network-only',
-          });
+          const bookingResult = await client.query<{ booking: { tripId: string; status: string } }>(
+            {
+              query: BOOKING_QUERY,
+              variables: { id: data.bookingId },
+              fetchPolicy: 'network-only',
+            },
+          );
+          if (bookingResult.data?.booking.status === 'CONFIRMED') {
+            try {
+              const active = await client.query({
+                query: ACTIVE_TRIP_QUERY,
+                variables: { tripId: bookingResult.data.booking.tripId, bookingId: data.bookingId },
+                fetchPolicy: 'no-cache',
+              });
+              if (active.data) {
+                router.push({
+                  pathname: '/active-trip',
+                  params: { tripId: bookingResult.data.booking.tripId, bookingId: data.bookingId },
+                });
+                return;
+              }
+            } catch {
+              /* Booking detail remains available when trip is not active. */
+            }
+          }
           router.push({ pathname: '/booking/[id]', params: { id: data.bookingId } });
         } else if (typeof data?.tripId === 'string') {
-          await client.query({
+          const tripResult = await client.query<{ tripDetail: { status: string } }>({
             query: TRIP_DETAIL_QUERY,
             variables: { id: data.tripId },
             fetchPolicy: 'network-only',
           });
-          router.push({ pathname: '/published-trip-detail', params: { id: data.tripId } });
+          if (tripResult.data?.tripDetail.status === 'IN_PROGRESS') {
+            await client.query({
+              query: ACTIVE_TRIP_QUERY,
+              variables: { tripId: data.tripId },
+              fetchPolicy: 'no-cache',
+            });
+            router.push({ pathname: '/active-trip', params: { tripId: data.tripId } });
+          } else router.push({ pathname: '/published-trip-detail', params: { id: data.tripId } });
         } else router.push('/notifications');
       } catch {
         Alert.alert(
@@ -117,12 +145,20 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
     };
 
     // Nhận thông báo khi đang ở trong app (Foreground)
-    notificationListener.current = Notifications.addNotificationReceivedListener(() => {
+    notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
+      const data = notification?.request.content.data;
+      const tripChanged = typeof data?.tripId === 'string' || typeof data?.bookingId === 'string';
       void client
         .refetchQueries({
           include: 'active',
           onQueryUpdated: (query) =>
-            query.queryName === 'MyNotifications' ? query.refetch() : false,
+            query.queryName === 'MyNotifications' ||
+            (tripChanged &&
+              ['MyActiveTrips', 'ActiveTrip', 'MyReviewInvitations'].includes(
+                query.queryName ?? '',
+              ))
+              ? query.refetch()
+              : false,
         })
         .catch(() => {});
     });

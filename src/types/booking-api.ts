@@ -1,12 +1,18 @@
 export type BookingApiStatus =
   'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'COMPLETED';
-export type BookingRejectionReason = 'DRIVER_DECLINED' | 'SEATS_UNAVAILABLE' | null;
+export type BookingRejectionReason =
+  'DRIVER_DECLINED' | 'SEATS_UNAVAILABLE' | 'PICKUP_PASSED' | null;
 
 export interface BookingApi {
   id: string;
   bookingCode: string;
   tripId: string;
   status: BookingApiStatus;
+  fareStatus?: string | null;
+  totalAmount?: string | null;
+  boardedAt?: string | null;
+  alightedAt?: string | null;
+  cancellationReasonCode?: string | null;
   seatsBooked: number;
   estimatedTotalAmount: string | null;
   plannedPickupTime: string;

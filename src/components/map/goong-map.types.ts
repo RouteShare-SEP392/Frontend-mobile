@@ -1,4 +1,7 @@
 export interface GoongMapMarker {
+  variant?: 'pin' | 'user' | 'vehicle' | 'navigation';
+  bearing?: number;
+  accuracyMeters?: number;
   id?: string;
   latitude: number;
   longitude: number;
@@ -19,6 +22,8 @@ export interface GoongCameraState {
   zoom: number;
 }
 export interface GoongCameraRequest extends GoongCameraState {
+  bounds?: [number, number, number, number];
+  bearing?: number;
   id: number;
 }
 export interface GoongRoutePreview {
@@ -38,6 +43,7 @@ export interface GoongMapProps {
   zoom?: number;
   markers?: GoongMapMarker[];
   polyline?: GoongCoordinate[];
+  routeColor?: string;
   /** Optional saved whole-trip geometry, drawn in grey behind the passenger segment. */
   contextPolyline?: GoongCoordinate[];
   /** Bounds only; does not change the visible route geometry. */

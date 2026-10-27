@@ -108,6 +108,7 @@ export function PublishWaypointEditor({
         </Pressable>
       )}
       <Modal
+        hardwareAccelerated
         visible={loc.isEditing && w.baseline.isConfirmed}
         animationType="none"
         onRequestClose={loc.stopEditing}

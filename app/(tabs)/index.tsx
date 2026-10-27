@@ -1,3 +1,5 @@
+import { ReviewInvitationHost } from '@/components/reviews/review-invitation-host';
+import { ActiveTripsHome } from '@/components/active-trip/active-trips-home';
 import React from 'react';
 import { View, ScrollView, Text, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,6 +25,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-brand-700" edges={['top']}>
+      <ReviewInvitationHost />
       <ScrollView className="flex-1 bg-canvas" showsVerticalScrollIndicator={false}>
         {/* ── 1. Header ── */}
         <View className="bg-brand-700 px-5 pt-2 pb-11">
@@ -42,6 +45,7 @@ export default function HomeScreen() {
         {/* ── 3. Service grid ── */}
         <HomeServiceGrid onNavigate={home.navigate} isDriverApproved={home.isDriverApproved} />
 
+        <ActiveTripsHome />
         {/* ── 4. Upcoming trip ── */}
         {summary.upcomingTrips.length > 0 && (
           <>

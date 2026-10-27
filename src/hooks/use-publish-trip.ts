@@ -1,4 +1,4 @@
-import { tripRouteError } from '@/lib/publish-trip-errors';
+import { publishTripError, tripRouteError } from '@/lib/publish-trip-errors';
 import { usePublishBaseline } from './use-publish-baseline';
 import { nearestRoutePoint, parseAllowedArea, isPointInAllowedArea } from '@/lib/route-proximity';
 import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
@@ -20,7 +20,11 @@ interface PreviewRouteData {
   previewTripRoute: PublishRouteData;
 }
 
-export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean) {
+export function usePublishTrip(
+  vehicles: VehicleItem[],
+  loadingVehicles: boolean,
+  refreshEligibility?: () => Promise<unknown>,
+) {
   const router = useRouter();
   const baseline = usePublishBaseline();
   const invalidateBaseline = baseline.invalidate;
@@ -397,14 +401,16 @@ export function usePublishTrip(vehicles: VehicleItem[], loadingVehicles: boolean
       });
 
       setSubmissionSuccess(true);
-    } catch {
-      setSubmissionError(
-        'Không thể đăng chuyến. Vui lòng kiểm tra lại lịch trình hoặc kết nối rồi thử lại.',
-      );
-      invalidateRoute();
-      invalidateBaseline();
-      setRouteData(null);
-      setCurrentStep(2);
+    } catch (error) {
+      const result = publishTripError(error);
+      setSubmissionError(result.message);
+      if (result.baselineInvalid) {
+        invalidateRoute();
+        invalidateBaseline();
+        setRouteData(null);
+        setCurrentStep(2);
+      }
+      void refreshEligibility?.().catch(() => {});
       void settingsQuery.refetch().catch(() => {});
     } finally {
       submitInFlight.current = false;

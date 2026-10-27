@@ -22,6 +22,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     markers = EMPTY_MARKERS,
     polyline = EMPTY_POINTS,
     contextPolyline = EMPTY_POINTS,
+    routeColor = colors.primary,
     fitPoints,
     fitPadding,
     maxZoom = 17,
@@ -156,14 +157,16 @@ export function GoongInteractiveMap(props: GoongMapProps) {
         },
       };
       const existing = map.getSource('route') as GeoJSONSource | undefined;
-      if (existing) existing.setData(data);
-      else {
+      if (existing) {
+        existing.setData(data);
+        map.setPaintProperty('route-line', 'line-color', routeColor);
+      } else {
         map.addSource('route', { type: 'geojson', data });
         map.addLayer({
           id: 'route-line',
           type: 'line',
           source: 'route',
-          paint: { 'line-color': colors.primary, 'line-width': 5 },
+          paint: { 'line-color': routeColor, 'line-width': 5 },
           layout: { 'line-cap': 'round', 'line-join': 'round' },
         });
       }
@@ -206,11 +209,40 @@ export function GoongInteractiveMap(props: GoongMapProps) {
         backgroundColor: marker.color,
         border: '2px solid white',
       });
-      return new goongjs.Marker({ element, anchor: 'center' })
+      if (marker.variant === 'navigation') {
+        element.textContent = '';
+        element.innerHTML =
+          '<svg width="38" height="38" viewBox="0 0 24 24"><path d="M12 2L21 21L12 17L3 21Z" fill="#2563eb" stroke="white" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+        Object.assign(element.style, {
+          backgroundColor: 'transparent',
+          border: '0',
+          width: '40px',
+          height: '40px',
+        });
+      } else if (marker.variant === 'pin') {
+        element.textContent = '';
+        const pin = document.createElement('div');
+        Object.assign(pin.style, {
+          width: '22px',
+          height: '22px',
+          borderRadius: '50% 50% 50% 0',
+          transform: 'rotate(-45deg)',
+          backgroundColor: marker.color,
+          border: '2px solid white',
+        });
+        element.appendChild(pin);
+        Object.assign(element.style, { backgroundColor: 'transparent', border: '0' });
+      }
+      return new goongjs.Marker({
+        element,
+        anchor: marker.variant === 'pin' ? 'bottom' : 'center',
+        rotation: marker.variant === 'navigation' ? (marker.bearing ?? 0) : 0,
+        rotationAlignment: 'map',
+      })
         .setLngLat([marker.longitude, marker.latitude])
         .addTo(map);
     });
-  }, [ready, polyline, contextPolyline, markers]);
+  }, [ready, polyline, contextPolyline, markers, routeColor]);
 
   const top = fitPadding?.top ?? 48,
     bottom = fitPadding?.bottom ?? 48;

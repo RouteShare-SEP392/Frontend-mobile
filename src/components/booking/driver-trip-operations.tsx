@@ -1,3 +1,4 @@
+import { formatVnd } from '@/lib/cost-estimate';
 import React, { useCallback } from 'react';
 import { Pressable, Text } from 'react-native';
 import { useQuery } from '@apollo/client/react';
@@ -23,9 +24,11 @@ const time = (value: string) =>
 export function DriverTripOperations({
   tripId,
   accepting,
+  completed = false,
 }: {
   tripId: string;
   accepting: boolean;
+  completed?: boolean;
 }) {
   const overview = useQuery<{ driverTripSummary: DriverTripSummary }>(DRIVER_TRIP_SUMMARY_QUERY, {
     variables: { tripId },
@@ -33,7 +36,10 @@ export function DriverTripOperations({
   });
   const confirmed = useQuery<{ driverTripBookings: CursorPage<BookingApi> }>(
     DRIVER_TRIP_BOOKINGS_QUERY,
-    { variables: { tripId, status: 'CONFIRMED', first: 20 }, fetchPolicy: 'cache-and-network' },
+    {
+      variables: { tripId, status: completed ? 'COMPLETED' : 'CONFIRMED', first: 20 },
+      fetchPolicy: 'cache-and-network',
+    },
   );
   const refetchOverview = overview.refetch;
   const refetchConfirmed = confirmed.refetch;
@@ -71,7 +77,7 @@ export function DriverTripOperations({
         />
       )}
       <TripSection
-        title="Khách đã xác nhận"
+        title={completed ? 'Khách đã đi' : 'Khách đã xác nhận'}
         tone="confirmed"
         summary={
           summary
@@ -121,8 +127,28 @@ export function DriverTripOperations({
           </Pressable>
         )}
       </TripSection>
+      {completed && summary?.finalizedTotalAmount != null && (
+        <TripSection
+          title="Chi phí đã chốt"
+          tone="cost"
+          summary={`Phần tài xế: ${formatVnd(Number(summary.driverEarnings ?? 0))}`}
+        >
+          <Text className="text-ink">
+            Tổng chi phí các chặng: {formatVnd(Number(summary.finalizedTotalAmount))}
+          </Text>
+          <Text className="text-muted mt-2">
+            Phí nền tảng: {formatVnd(Number(summary.platformFee ?? 0))}
+          </Text>
+          <Text className="text-brand-700 font-bold mt-2">
+            Phần tài xế: {formatVnd(Number(summary.driverEarnings ?? 0))}
+          </Text>
+          <Text className="text-xs text-muted mt-2">
+            Đã chốt chi phí hành trình, chưa xác nhận thanh toán.
+          </Text>
+        </TripSection>
+      )}
       <TripSection
-        title="Ghế theo chặng"
+        title={completed ? 'Lịch sử ghế theo chặng' : 'Ghế theo chặng'}
         tone="seats"
         summary={
           summary
@@ -131,7 +157,9 @@ export function DriverTripOperations({
         }
       >
         <Text className="text-muted text-xs mb-3">
-          Chỉ đặt chỗ đã xác nhận giữ ghế. Ghế được dùng lại sau điểm trả khách.
+          {completed
+            ? 'Phân bổ chỗ đã đặt trên từng chặng của chuyến đi.'
+            : 'Chỉ đặt chỗ đã xác nhận giữ ghế. Ghế được dùng lại sau điểm trả khách.'}
         </Text>
         {summary?.intervals.map((row) => (
           <SeatIntervalItem

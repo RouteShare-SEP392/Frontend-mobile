@@ -6,6 +6,11 @@ export const BOOKING_FIELDS = gql`
     bookingCode
     tripId
     status
+    fareStatus
+    totalAmount
+    boardedAt
+    alightedAt
+    cancellationReasonCode
     seatsBooked
     estimatedTotalAmount
     plannedPickupTime
@@ -102,6 +107,9 @@ export const MY_TRIP_PENDING_BOOKING_COUNTS_QUERY = gql`
 export const DRIVER_TRIP_SUMMARY_QUERY = gql`
   query DriverTripSummary($tripId: ID!) {
     driverTripSummary(tripId: $tripId) {
+      finalizedTotalAmount
+      platformFee
+      driverEarnings
       mapBookings {
         id
         passengerName

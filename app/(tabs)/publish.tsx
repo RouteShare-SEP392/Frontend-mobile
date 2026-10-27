@@ -1,15 +1,10 @@
-import { PublishStepHeader } from '@/components/publish/publish-step-header';
-import React, { useCallback, useRef, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  RefreshControl,
-} from 'react-native';
+import { PublishWizardPage } from '@/components/publish/publish-wizard-page';
+import { PublishSuspensionModal } from '@/components/publish/publish-suspension-modal';
+
+import React from 'react';
+import { View, Text, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useIsFocused } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import {
   ShieldAlert,
@@ -19,20 +14,19 @@ import {
   Sparkles,
   CheckCircle2,
   Clock,
-  AlertCircle,
   XCircle,
   RefreshCw,
 } from 'lucide-react-native';
 import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { usePublishTrip } from '@/hooks/use-publish-trip';
-import { VehicleStep } from '@/components/publish/vehicle-step';
-import { PublishLocationStep } from '@/components/publish/publish-location-step';
-import { PublishRoutePreview } from '@/components/publish/publish-route-preview';
-import { PublishScheduleStep } from '@/components/publish/publish-schedule-step';
+
+import { PublishEligibilityGate } from '@/components/publish/publish-eligibility-gate';
+import { usePublishEligibility } from '@/hooks/use-publish-eligibility';
 
 export default function PublishScreen() {
   const router = useRouter();
+  const focused = useIsFocused();
   const {
     data,
     loading,
@@ -48,38 +42,45 @@ export default function PublishScreen() {
     refetch: refetchKyc,
     refreshing,
   } = useDriverKyc();
-  const latestRefetch = useRef(refetchKyc);
-  useEffect(() => {
-    latestRefetch.current = refetchKyc;
-  }, [refetchKyc]);
-  const hasFocused = useRef(false);
-
-  // Auto-refresh when user focuses on the Publish tab
-  useFocusEffect(
-    useCallback(() => {
-      // Initial mount is already loaded by useDriverKyc. Refresh once per later focus.
-      if (!hasFocused.current) {
-        hasFocused.current = true;
-        return;
-      }
-      void latestRefetch.current().catch(() => {
-        console.warn('[Đăng chuyến] Không thể làm mới hồ sơ và phương tiện.');
-      });
-    }, []),
-  );
+  const eligibility = usePublishEligibility(refetchKyc, profile?.suspendedUntil);
 
   const user = data?.me;
   const isDriverApproved = user?.isDriverApproved === true;
 
-  const wizard = usePublishTrip(vehicles, loadingVehicles);
+  const wizard = usePublishTrip(vehicles, loadingVehicles, eligibility.revalidate);
+
+  if (eligibility.status === 'ready' && eligibility.suspended && profile?.suspendedUntil) {
+    return (
+      <View className="flex-1 bg-canvas">
+        <View
+          testID="publish-suspended-background"
+          style={{ flex: 1 }}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <PublishWizardPage wizard={wizard} onAddVehicle={() => router.push('/add-vehicle')} />
+        </View>
+        <PublishSuspensionModal
+          visible={focused}
+          suspendedUntil={profile.suspendedUntil}
+          onAcknowledge={() => router.replace('/(tabs)/')}
+        />
+      </View>
+    );
+  }
+  if (eligibility.status !== 'ready') {
+    return (
+      <PublishEligibilityGate
+        checking={eligibility.status === 'checking'}
+        retrySeconds={eligibility.retrySeconds}
+        onRetry={() => void eligibility.refresh()}
+      />
+    );
+  }
 
   if (loading && !user) {
-    return (
-      <SafeAreaView className="flex-1 bg-gray-50 items-center justify-center">
-        <ActivityIndicator size="large" color="#10b981" />
-        <Text className="text-xs text-gray-500 mt-2">Đang kiểm tra quyền tài xế...</Text>
-      </SafeAreaView>
-    );
+    return <PublishEligibilityGate checking onRetry={() => void eligibility.refresh()} />;
   }
 
   // ── Gating: Hồ sơ đang chờ Admin phê duyệt ──
@@ -367,37 +368,5 @@ export default function PublishScreen() {
     );
   }
 
-  if (wizard.currentStep === 2) return <PublishLocationStep wizard={wizard} />;
-  if (wizard.currentStep === 3 || wizard.currentStep === 4)
-    return <PublishRoutePreview wizard={wizard} />;
-
-  // ── Approved Driver Flow: 4-Step Publish Wizard ──
-  return (
-    <SafeAreaView className="flex-1 bg-gray-50">
-      <ScrollView
-        className="flex-1 px-5 pt-5"
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        <PublishStepHeader
-          step={wizard.currentStep}
-          onBack={wizard.currentStep === 5 ? () => wizard.setCurrentStep(4) : undefined}
-        />
-
-        {/* Error Alert */}
-        {wizard.submissionError && (
-          <View className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 flex-row items-center">
-            <AlertCircle size={18} color="#ef4444" />
-            <Text className="text-xs text-red-700 ml-2 flex-1">{wizard.submissionError}</Text>
-          </View>
-        )}
-
-        {wizard.currentStep === 1 && (
-          <VehicleStep wizard={wizard} onAddVehicle={() => router.push('/add-vehicle')} />
-        )}
-
-        {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} />}
-      </ScrollView>
-    </SafeAreaView>
-  );
+  return <PublishWizardPage wizard={wizard} onAddVehicle={() => router.push('/add-vehicle')} />;
 }

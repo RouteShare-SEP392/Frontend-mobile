@@ -21,3 +21,8 @@ export function mapPerfMark(label: string, extra?: Record<string, unknown>): voi
   const suffix = extra ? ` ${JSON.stringify(extra)}` : '';
   console.log(`[MapPerf] • ${label}${suffix}`);
 }
+
+/** Drop abandoned development timing samples on unmount/retry. */
+export function mapPerfCancel(label: string): void {
+  timers.delete(label);
+}

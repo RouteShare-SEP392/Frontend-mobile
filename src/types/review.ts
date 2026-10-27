@@ -1,0 +1,31 @@
+export interface ReviewOpportunity {
+  invitationId?: string | null;
+  bookingId: string;
+  tripId: string;
+  role: 'PASSENGER' | 'DRIVER';
+  revieweeName: string;
+  seats: number;
+  pickupLabel: string;
+  dropoffLabel: string;
+  canReview: boolean;
+  alreadyReviewed: boolean;
+}
+export interface ReviewDraft {
+  rating: number;
+  feedbackCodes: string[];
+  comment: string;
+}
+export const EMPTY_REVIEW: ReviewDraft = { rating: 0, feedbackCodes: [], comment: '' };
+export const REVIEW_TAGS = {
+  PASSENGER: [
+    ['HELPFUL_DRIVER', 'Tài xế nhiệt tình'],
+    ['CLEAN_CAR', 'Xe sạch sẽ'],
+    ['COMFORTABLE_RIDE', 'Ngồi thoải mái'],
+    ['SAFE_DRIVING', 'Lái xe an toàn'],
+  ],
+  DRIVER: [
+    ['ON_TIME', 'Đúng giờ'],
+    ['POLITE', 'Lịch sự'],
+    ['CLEAN_PASSENGER', 'Giữ vệ sinh'],
+  ],
+} as const;

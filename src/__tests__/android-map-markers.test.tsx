@@ -30,3 +30,15 @@ it('shows numbered rest stop pins without address captions', async () => {
   expect(view.queryByText('Điểm dừng nghỉ 1')).toBeNull();
   expect(view.getByLabelText('1: Điểm dừng nghỉ 1')).toBeTruthy();
 });
+
+it('renders semantic vehicle and user identities without endpoint letters', async () => {
+  const car = await render(
+    <AndroidRouteMarker role="waypoint" variant="vehicle" bearing={90} mapBearing={45} />,
+  );
+  expect(car.getByLabelText('Vị trí xe cập nhật gần nhất')).toBeTruthy();
+  expect(car.queryByText('A')).toBeNull();
+  await car.unmount();
+  const user = await render(<AndroidRouteMarker role="waypoint" variant="user" />);
+  expect(user.getByLabelText('Vị trí hiện tại của bạn')).toBeTruthy();
+  await user.unmount();
+});

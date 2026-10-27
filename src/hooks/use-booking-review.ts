@@ -34,10 +34,6 @@ export function useBookingReview() {
     skip: !validTrip,
     fetchPolicy: 'cache-and-network',
   });
-  const signature = useMemo(
-    () => JSON.stringify([tripId, pickup, dropoff, seats]),
-    [tripId, pickup, dropoff, seats],
-  );
   const previewInput = useMemo(
     () => ({
       tripId,
@@ -70,6 +66,11 @@ export function useBookingReview() {
       ? result
       : null;
   const trip = tripData?.tripDetail;
+  const acceptedPickupTime = preview?.plannedPickupTime;
+  const signature = useMemo(
+    () => JSON.stringify([tripId, pickup, dropoff, seats, acceptedPickupTime]),
+    [tripId, pickup, dropoff, seats, acceptedPickupTime],
+  );
 
   const submit = async () => {
     if (!preview || submitting) return;
@@ -82,6 +83,7 @@ export function useBookingReview() {
           input: {
             clientRequestId: key.id,
             tripId: preview.tripId,
+            acceptedPickupTime: preview.plannedPickupTime,
             pickup: { latitude: preview.pickupLatitude, longitude: preview.pickupLongitude },
             pickupLabel: preview.pickupLabel,
             pickupTripLegId: preview.pickupTripLegId,
@@ -101,7 +103,7 @@ export function useBookingReview() {
     } catch {
       Alert.alert(
         'Chưa gửi được yêu cầu',
-        'Vui lòng kiểm tra kết nối hoặc tìm lại chuyến rồi thử lại.',
+        'Vui lòng kiểm tra kết nối, xem lại giờ đón và tình trạng ghế trước khi xác nhận lại.',
       );
       void refetch();
     } finally {

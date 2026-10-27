@@ -1,16 +1,64 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '@/theme/colors';
-import { Coffee, UserRound, Flag } from 'lucide-react-native';
+import { colors, mapColors } from '@/theme/colors';
+import { Coffee, UserRound, Flag, Car, Navigation } from 'lucide-react-native';
 interface Props {
+  variant?: 'pin' | 'user' | 'vehicle' | 'navigation';
+  bearing?: number;
+  mapBearing?: number;
   role: 'origin' | 'destination' | 'waypoint' | 'user';
   label?: string;
   title?: string;
   color?: string;
   icon?: 'pickup' | 'dropoff' | 'rest';
 }
-export function AndroidRouteMarker({ role, title, label: markerLabel, color, icon }: Props) {
-  if (role === 'user')
+export function AndroidRouteMarker({
+  role,
+  title,
+  label: markerLabel,
+  color,
+  icon,
+  variant,
+  bearing,
+  mapBearing = 0,
+}: Props) {
+  if (variant === 'navigation') {
+    return (
+      <View
+        cssInterop={false}
+        accessible
+        accessibilityLabel={title ?? 'Vị trí xe cập nhật gần nhất'}
+        style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Navigation
+          size={34}
+          fill={colors.info}
+          color={colors.white}
+          strokeWidth={2}
+          style={{ transform: [{ rotate: `${(bearing ?? 0) - mapBearing - 45}deg` }] }}
+        />
+      </View>
+    );
+  }
+  if (variant === 'vehicle') {
+    const rotation = bearing != null && Number.isFinite(bearing) ? bearing - mapBearing - 90 : 0;
+    return (
+      <View
+        cssInterop={false}
+        accessible
+        accessibilityLabel={title ?? 'Vị trí xe cập nhật gần nhất'}
+        style={styles.vehicle}
+      >
+        <Car
+          size={34}
+          color={mapColors.vehicleOutline}
+          strokeWidth={2.5}
+          style={{ transform: [{ rotate: `${rotation}deg` }] }}
+        />
+      </View>
+    );
+  }
+  if (role === 'user' || variant === 'user')
     return (
       <View
         cssInterop={false}
@@ -80,6 +128,16 @@ export function AndroidRouteMarker({ role, title, label: markerLabel, color, ico
   );
 }
 const styles = StyleSheet.create({
+  vehicle: {
+    width: 46,
+    height: 42,
+    borderRadius: 16,
+    backgroundColor: mapColors.vehicle,
+    borderWidth: 1.5,
+    borderColor: mapColors.vehicleOutline,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pin: { width: 28, height: 36, alignItems: 'center' },
   compactPin: { width: 22, height: 32 },
   compactHead: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5 },

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
+import { useSharedValue } from 'react-native-reanimated';
 import {
   getSheetFitPadding,
   getVisibleMapAnchor,
@@ -9,6 +10,7 @@ import {
 } from '@/lib/map-viewport';
 import { MapPanelHandle, type MapPanelHandleProps } from './map-panel-handle';
 import { colors } from '@/theme/colors';
+import { NativeMapPanel } from './native-map-panel';
 
 export interface MapSheetFrame {
   height: number;
@@ -25,6 +27,8 @@ interface Props {
   sheetRef?: React.RefObject<BottomSheet | null>;
   animateOnMount?: boolean;
   initialIndex?: number;
+  ratios?: readonly number[];
+  nativePanel?: boolean;
 }
 const HandleContext = createContext<MapPanelHandleProps | null>(null);
 function SharedHandle() {
@@ -41,16 +45,20 @@ export function MapSheetLayout({
   sheetRef,
   animateOnMount = false,
   initialIndex = 1,
+  ratios = MAP_SHEET_RATIOS,
+  nativePanel = false,
 }: Props) {
   const window = useWindowDimensions();
   const [size, setSize] = useState({ width: window.width, height: window.height });
+  const containerLayout = useSharedValue({
+    height: window.height,
+    offset: { top: 0, bottom: 0, left: 0, right: 0 },
+  });
+  const [hasLayout, setHasLayout] = useState(false);
   const [sheetIndex, setSheetIndex] = useState(initialIndex);
   const [position, setPosition] = useState<number | null>(null);
   const ownSheet = useRef<BottomSheet>(null);
-  const snapPoints = useMemo(
-    () => MAP_SHEET_RATIOS.map((ratio) => `${Math.round(ratio * 100)}%`),
-    [],
-  );
+  const snapPoints = useMemo(() => ratios.map((ratio) => `${Math.round(ratio * 100)}%`), [ratios]);
   const onSnap = useCallback(
     (index: number) => (sheetRef ?? ownSheet).current?.snapToIndex(index),
     [sheetRef],
@@ -60,25 +68,32 @@ export function MapSheetLayout({
     [sheetRef],
   );
   const handleProps = useMemo(
-    () => ({ index: sheetIndex, height: size.height, onSnap, onPosition }),
-    [sheetIndex, size.height, onSnap, onPosition],
+    () => ({ index: sheetIndex, height: size.height, onSnap, onPosition, ratios }),
+    [sheetIndex, size.height, onSnap, onPosition, ratios],
   );
   const frame = useMemo(() => {
     const panelHeight =
-      position == null ? size.height * MAP_SHEET_RATIOS[sheetIndex] : size.height - position;
+      position == null ? size.height * ratios[sheetIndex] : size.height - position;
     const padding = getSheetFitPadding(
       size.height,
       panelHeight,
       sheetIndex === 2 ? Math.min(topInset, 24) : topInset,
     );
     return { ...size, padding, anchor: getVisibleMapAnchor(size.width, size.height, padding) };
-  }, [size, position, sheetIndex, topInset]);
+  }, [size, position, sheetIndex, topInset, ratios]);
   return (
     <View
       cssInterop={false}
+      collapsable={false}
+      testID="map-sheet-layout"
       style={styles.root}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
+        if (width <= 0 || height <= 0) return;
+        // Native modals can briefly report an empty layout during opening/closing.
+        // Mount the sheet only after its real container is measured, not the full window.
+        containerLayout.value = { ...containerLayout.value, height };
+        setHasLayout(true);
         setSize((previous) =>
           previous.width === width && previous.height === height ? previous : { width, height },
         );
@@ -89,29 +104,47 @@ export function MapSheetLayout({
       </View>
       {renderMapOverlay?.(frame)}
       {sheetIndex !== 2 && overlay}
-      <HandleContext.Provider value={handleProps}>
-        <BottomSheet
+      {hasLayout && nativePanel && (
+        <NativeMapPanel
           ref={sheetRef ?? ownSheet}
-          index={initialIndex}
-          snapPoints={snapPoints}
-          animateOnMount={animateOnMount}
-          accessibilityLabel="Bảng thông tin bản đồ"
-          handleComponent={SharedHandle}
-          enableHandlePanningGesture={Platform.OS !== 'web'}
-          enableDynamicSizing={false}
-          enablePanDownToClose={false}
-          handleIndicatorStyle={styles.handle}
-          backgroundStyle={styles.background}
+          height={size.height}
+          top={position ?? size.height * (1 - ratios[sheetIndex])}
+          ratios={ratios}
+          index={sheetIndex}
           onChange={(index, nextPosition) => {
-            if (index >= 0 && index < MAP_SHEET_RATIOS.length) {
-              setSheetIndex(index);
-              setPosition(Number.isFinite(nextPosition) ? nextPosition : null);
-            }
+            setSheetIndex(index);
+            setPosition(nextPosition);
           }}
         >
           {children}
-        </BottomSheet>
-      </HandleContext.Provider>
+        </NativeMapPanel>
+      )}
+      {hasLayout && !nativePanel && (
+        <HandleContext.Provider value={handleProps}>
+          <BottomSheet
+            ref={sheetRef ?? ownSheet}
+            index={initialIndex}
+            containerLayoutState={containerLayout}
+            snapPoints={snapPoints}
+            animateOnMount={animateOnMount}
+            accessibilityLabel="Bảng thông tin bản đồ"
+            handleComponent={SharedHandle}
+            enableHandlePanningGesture={Platform.OS !== 'web'}
+            enableDynamicSizing={false}
+            enablePanDownToClose={false}
+            handleIndicatorStyle={styles.handle}
+            backgroundStyle={styles.background}
+            onChange={(index, nextPosition) => {
+              if (index >= 0 && index < ratios.length) {
+                setSheetIndex(index);
+                setPosition(Number.isFinite(nextPosition) ? nextPosition : null);
+              }
+            }}
+          >
+            {children}
+          </BottomSheet>
+        </HandleContext.Provider>
+      )}
     </View>
   );
 }

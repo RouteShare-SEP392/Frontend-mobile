@@ -91,8 +91,10 @@ beforeEach(() => {
   mockPreview.mockReset().mockResolvedValue({ data: { previewTripRoute: route } });
   mockConfig.error = undefined;
 });
-async function ready() {
-  const hook = await renderHook(() => usePublishTrip([vehicle] as never, false));
+async function ready(refreshEligibility?: () => Promise<unknown>) {
+  const hook = await renderHook(() =>
+    usePublishTrip([vehicle] as never, false, refreshEligibility),
+  );
   await act(async () => {
     hook.result.current.setOrigin(a);
     hook.result.current.setDestination(b);
@@ -167,6 +169,33 @@ it('masks server errors and retains waypoints for retry', async () => {
   expect(result.current.submissionSuccess).toBe(false);
   expect(result.current.submissionError).not.toContain('SQL');
   expect(result.current.waypoints).toHaveLength(1);
+  expect(result.current.routeData).not.toBeNull();
+  expect(result.current.isRouteCurrent).toBe(true);
+});
+
+it('shows suspension rejection without discarding the confirmed route or current step', async () => {
+  const message =
+    'Tài khoản tài xế của bạn đang bị tạm khóa quyền tạo chuyến đến 20:32:42 27/10/2026 do vi phạm quy chế hoạt động.';
+  mockMutation.mockRejectedValue({ errors: [{ message }] });
+  const refreshEligibility = jest.fn().mockResolvedValue(undefined);
+  const { result } = await ready(refreshEligibility);
+  await act(async () => result.current.setCurrentStep(5));
+  await act(async () => result.current.handleSubmitTrip());
+  expect(result.current.submissionError).toBe(message);
+  expect(result.current.currentStep).toBe(5);
+  expect(result.current.routeData).not.toBeNull();
+  expect(result.current.baseline.isConfirmed).toBe(true);
+  expect(refreshEligibility).toHaveBeenCalledTimes(1);
+});
+
+it('invalidates only an expired baseline and asks for route confirmation', async () => {
+  const message = 'Tuyến tham chiếu đã hết hiệu lực. Vui lòng xác nhận lại tuyến.';
+  mockMutation.mockRejectedValue({ errors: [{ message }] });
+  const { result } = await ready();
+  await act(async () => result.current.setCurrentStep(5));
+  await act(async () => result.current.handleSubmitTrip());
+  expect(result.current.submissionError).toBe(message);
+  expect(result.current.currentStep).toBe(2);
   expect(result.current.routeData).toBeNull();
 });
 

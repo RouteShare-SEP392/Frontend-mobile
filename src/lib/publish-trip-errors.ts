@@ -1,11 +1,15 @@
-export function tripRouteError(error: unknown): { message: string; baselineInvalid: boolean } {
+function errorMessages(error: unknown): string[] {
   const source = error as { errors?: unknown; graphQLErrors?: unknown; message?: unknown } | null;
   const candidates = source?.errors ?? source?.graphQLErrors ?? [{ message: source?.message }];
-  const messages = Array.isArray(candidates)
+  return Array.isArray(candidates)
     ? candidates
         .map((item) => (item as { message?: unknown })?.message)
         .filter((m): m is string => typeof m === 'string')
     : [];
+}
+
+export function tripRouteError(error: unknown): { message: string; baselineInvalid: boolean } {
+  const messages = errorMessages(error);
   for (const message of messages) {
     if (
       /^(Tuyến tham chiếu đã hết hiệu lực|Điểm xuất phát hoặc điểm đến đã thay đổi|Dữ liệu tuyến không hợp lệ)\. Vui lòng xác nhận lại tuyến\.$/.test(
@@ -23,6 +27,52 @@ export function tripRouteError(error: unknown): { message: string; baselineInval
   // Chỉ hiển thị lỗi nghiệp vụ có mẫu tiếng Việt cố định; không forward SQL/stack/English.
   return {
     message: 'Không thể cập nhật tuyến qua điểm nghỉ. Vui lòng kiểm tra vị trí hoặc thử lại.',
+    baselineInvalid: false,
+  };
+}
+
+const publishBusinessMessages = new Set([
+  'Hồ sơ tài xế chưa được phê duyệt.',
+  'Bạn chưa hoàn tất xác thực hồ sơ tài xế (CCCD & GPLX) để thực hiện hành động này.',
+  'Bạn cần có ít nhất một phương tiện đã được duyệt (APPROVED) và đang hoạt động để đăng chuyến.',
+  'Không tìm thấy thông tin phương tiện',
+  'Bạn không sở hữu phương tiện này',
+  'Phương tiện chưa được phê duyệt giấy tờ kiểm định',
+  'Phương tiện này hiện đang ở trạng thái ngừng hoạt động',
+  'Phương tiện không còn đủ điều kiện đăng chuyến.',
+  'Thông tin phương tiện đã thay đổi. Vui lòng kiểm tra lại.',
+  'Phương tiện xe máy chỉ cho phép mang theo tối đa balo nhỏ.',
+  'Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.',
+  'Chỉ được đăng hoặc tìm chuyến từ hôm nay đến hết 7 ngày tiếp theo.',
+  'Lịch trình chuyến đi không hợp lệ.',
+  'Không thể lưu chuyến đi. Vui lòng thử lại sau.',
+  'Tài xế hoặc phương tiện đã có chuyến đi khác trong khung giờ này (cần cách tối thiểu 30 phút giữa các chuyến để đảm bảo an toàn nghỉ ngơi)',
+]);
+
+/** Only recognized product errors may cross the UI boundary. */
+export function publishTripError(error: unknown): { message: string; baselineInvalid: boolean } {
+  const routeError = tripRouteError(error);
+  if (routeError.baselineInvalid || errorMessages(error).includes(routeError.message))
+    return routeError;
+  for (const message of errorMessages(error)) {
+    if (
+      publishBusinessMessages.has(message) ||
+      /^Tài khoản tài xế của bạn đang bị tạm khóa quyền tạo chuyến đến [\d\s/:,]+ do vi phạm quy chế hoạt động\.$/.test(
+        message,
+      ) ||
+      /^Thời gian khởi hành phải sau thời điểm hiện tại ít nhất \d+ phút\.( Vui lòng chọn lại giờ khởi hành\.)?$/.test(
+        message,
+      ) ||
+      /^Đơn giá phải nằm trong khoảng \d+ đến \d+ đồng\/km\.$/.test(message) ||
+      /^Số ghế chia sẻ tối đa cho xe này là \d+ ghế \(đã trừ 1 ghế tài xế\)$/.test(message) ||
+      /^Giờ rời điểm dừng \d+ phải nằm từ giờ đến dự kiến đến tối đa \d+ phút sau đó\. Vui lòng kiểm tra lại lịch trình\.$/.test(
+        message,
+      )
+    )
+      return { message, baselineInvalid: false };
+  }
+  return {
+    message: 'Không thể đăng chuyến. Vui lòng kiểm tra kết nối hoặc thử lại sau.',
     baselineInvalid: false,
   };
 }

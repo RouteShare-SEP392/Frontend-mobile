@@ -5,11 +5,12 @@ import { MAP_SHEET_RATIOS } from '@/lib/map-viewport';
 
 export interface MapPanelHandleProps {
   index: number;
+  ratios?: readonly number[];
   height: number;
   onSnap: (index: number) => void;
   onPosition: (height: number) => void;
 }
-export function MapPanelHandle({ index, onSnap }: MapPanelHandleProps) {
+export function MapPanelHandle({ index, onSnap, ratios = MAP_SHEET_RATIOS }: MapPanelHandleProps) {
   return (
     <View
       cssInterop={false}
@@ -17,13 +18,13 @@ export function MapPanelHandle({ index, onSnap }: MapPanelHandleProps) {
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel="Kéo bảng thông tin bản đồ"
-      accessibilityValue={{ text: `Thông tin ${Math.round(MAP_SHEET_RATIOS[index] * 100)}%` }}
+      accessibilityValue={{ text: `Thông tin ${Math.round(ratios[index] * 100)}%` }}
       accessibilityActions={[
         { name: 'increment', label: 'Mở rộng thông tin' },
         { name: 'decrement', label: 'Thu gọn thông tin' },
       ]}
       onAccessibilityAction={({ nativeEvent }) => {
-        if (nativeEvent.actionName === 'increment') onSnap(Math.min(2, index + 1));
+        if (nativeEvent.actionName === 'increment') onSnap(Math.min(ratios.length - 1, index + 1));
         if (nativeEvent.actionName === 'decrement') onSnap(Math.max(0, index - 1));
       }}
     >

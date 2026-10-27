@@ -5,6 +5,7 @@ declare module '@goongmaps/goong-js' {
     off(event: string, handler: (...args: any[]) => void): void;
     addSource(id: string, source: Record<string, unknown>): void;
     addLayer(layer: Record<string, unknown>, beforeId?: string): void;
+    setPaintProperty(layerId: string, name: string, value: unknown): this;
     getSource(id: string): unknown;
     fitBounds(
       bounds: [[number, number], [number, number]],

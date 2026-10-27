@@ -1,3 +1,7 @@
+import { BookingCancelModal } from '@/components/booking/booking-cancel-modal';
+import { BookingReviewAction } from '@/components/reviews/booking-review-action';
+import { clearBoardingCodes } from '@/lib/boarding-code-cache';
+import { useAuth } from '@/context/auth.context';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -9,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { BOOKING_QUERY } from '@/graphql/queries/booking.queries';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
@@ -21,6 +25,9 @@ import { BookingDetailSummary } from '@/components/booking/booking-detail-summar
 export default function BookingDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
+  const { user } = useAuth();
+  const focused = useIsFocused();
+  const [showCancel, setShowCancel] = useState(false);
   const { data, loading, error, refetch } = useQuery<{ booking: BookingApi }>(BOOKING_QUERY, {
     variables: { id },
     skip: !id,
@@ -43,10 +50,16 @@ export default function BookingDetailScreen() {
     }, [id, refetch]),
   );
   useEffect(() => {
-    if (booking?.status !== 'PENDING') return;
+    if (
+      !focused ||
+      !booking ||
+      !['PENDING', 'CONFIRMED'].includes(booking.status) ||
+      booking.alightedAt
+    )
+      return;
     const timer = setInterval(() => {
       setNow(Date.now());
-      void refetch().catch(() => {});
+      if (AppState.currentState === 'active') void refetch().catch(() => {});
     }, 15000);
     const deadlineMs = booking.expiresAt ? Date.parse(booking.expiresAt) - Date.now() : -1;
     const deadlineTimer =
@@ -64,29 +77,30 @@ export default function BookingDetailScreen() {
       if (deadlineTimer) clearTimeout(deadlineTimer);
       appState.remove();
     };
-  }, [booking?.status, booking?.expiresAt, refetch]);
+  }, [booking, focused, refetch]);
 
-  const confirmCancel = () => {
+  useEffect(() => {
+    if (
+      user &&
+      booking &&
+      (booking.boardedAt ||
+        ['CANCELLED', 'EXPIRED', 'REJECTED', 'COMPLETED'].includes(booking.status))
+    )
+      void clearBoardingCodes(user.id, booking.id);
+  }, [user, booking]);
+  const confirmCancel = async (explanation: string) => {
     if (!booking || cancelling) return;
-    Alert.alert('Hủy đặt chỗ?', 'Bạn có chắc muốn hủy yêu cầu này?', [
-      { text: 'Giữ lại', style: 'cancel' },
-      {
-        text: 'Hủy đặt chỗ',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await cancel({ variables: { id: booking.id } });
-            await refetch();
-          } catch {
-            Alert.alert(
-              'Chưa hủy được',
-              'Trạng thái đã thay đổi hoặc kết nối gặp lỗi. Vui lòng thử lại.',
-            );
-            void refetch();
-          }
-        },
-      },
-    ]);
+    try {
+      await cancel({ variables: { id: booking.id, explanation: explanation.trim() || undefined } });
+      setShowCancel(false);
+      await refetch();
+    } catch {
+      Alert.alert(
+        'Chưa hủy được',
+        'Trạng thái đã thay đổi hoặc kết nối gặp lỗi. Vui lòng thử lại.',
+      );
+      void refetch().catch(() => {});
+    }
   };
 
   return (
@@ -125,6 +139,13 @@ export default function BookingDetailScreen() {
           </TouchableOpacity>
         </View>
       ) : null}
+      {showCancel && booking && !booking.boardedAt && (
+        <BookingCancelModal
+          busy={cancelling}
+          onClose={() => setShowCancel(false)}
+          onConfirm={confirmCancel}
+        />
+      )}
       {booking && (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }}>
           <BookingDetailSummary
@@ -133,21 +154,25 @@ export default function BookingDetailScreen() {
             driverAvatarUrl={tripData?.tripDetail.driver?.avatarUrl}
             vehiclePhotoUrl={tripData?.tripDetail.vehicle?.photoUrl}
           />
-          {(booking.status === 'CONFIRMED' ||
-            (booking.status === 'PENDING' &&
-              now < Date.parse(booking.expiresAt || booking.plannedPickupTime))) && (
-            <TouchableOpacity
-              onPress={confirmCancel}
-              disabled={cancelling}
-              accessibilityRole="button"
-              accessibilityLabel="Hủy đặt chỗ"
-              className="min-h-12 rounded-2xl border border-red-200 items-center justify-center bg-white"
-            >
-              <Text className="text-red-700 font-bold">
-                {cancelling ? 'Đang hủy...' : 'Hủy đặt chỗ'}
-              </Text>
-            </TouchableOpacity>
+          {booking.alightedAt && (
+            <BookingReviewAction key={`${user?.id}:${booking.id}`} bookingId={booking.id} />
           )}
+          {!booking.boardedAt &&
+            (booking.status === 'CONFIRMED' ||
+              (booking.status === 'PENDING' &&
+                now < Date.parse(booking.expiresAt || booking.plannedPickupTime))) && (
+              <TouchableOpacity
+                onPress={() => setShowCancel(true)}
+                disabled={cancelling}
+                accessibilityRole="button"
+                accessibilityLabel="Hủy đặt chỗ"
+                className="min-h-12 rounded-2xl border border-red-200 items-center justify-center bg-white"
+              >
+                <Text className="text-red-700 font-bold">
+                  {cancelling ? 'Đang hủy...' : 'Hủy đặt chỗ'}
+                </Text>
+              </TouchableOpacity>
+            )}
         </ScrollView>
       )}
     </SafeAreaView>

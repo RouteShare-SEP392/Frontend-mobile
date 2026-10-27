@@ -1,3 +1,4 @@
+import { clearBoardingCodes } from '@/lib/boarding-code-cache';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authStorage } from '@/lib/storage';
 import { useMutation, useLazyQuery } from '@apollo/client/react';
@@ -173,6 +174,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    if (user?.id) await clearBoardingCodes(user.id);
     setToken(null);
     setUser(null);
     await authStorage.deleteItem(TOKEN_KEY);

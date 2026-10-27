@@ -1,11 +1,13 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import BookingDetailScreen from '../../app/booking/[id]';
+jest.mock('@/context/auth.context', () => ({ useAuth: () => ({ user: { id: 'passenger' } }) }));
 const mockRouter = { back: jest.fn(), dismissTo: jest.fn(), canGoBack: jest.fn(() => true) };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => ({ id: 'booking' }),
   useFocusEffect: jest.fn(),
+  useIsFocused: () => true,
 }));
 jest.mock('@apollo/client/react', () => ({
   useMutation: () => [jest.fn(), { loading: false }],

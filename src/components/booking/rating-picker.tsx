@@ -22,7 +22,7 @@ export function RatingPicker({ value, onChange, readOnly = false, size = 32 }: P
           onPress={() => onChange?.(n)}
           disabled={readOnly}
           hitSlop={4}
-          className="mx-1.5"
+          className={readOnly ? 'mx-1.5' : 'mx-0.5 min-h-11 min-w-11 items-center justify-center'}
           accessibilityRole="button"
           accessibilityLabel={`${n} sao`}
           accessibilityState={{ selected: n <= value }}

@@ -1,4 +1,7 @@
 export interface DriverTripSummary {
+  finalizedTotalAmount?: string | null;
+  platformFee?: string | null;
+  driverEarnings?: string | null;
   mapBookings: DriverMapBooking[];
   totalSeats: number;
   pendingCount: number;

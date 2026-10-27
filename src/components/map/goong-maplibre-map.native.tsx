@@ -1,3 +1,4 @@
+import { UserAccuracyLayer } from './user-accuracy-layer.native';
 import { RouteCorridorLayer } from './route-corridor-layer.native';
 import {
   Camera,
@@ -30,8 +31,7 @@ import { getVisibleMapAnchor } from '@/lib/map-viewport';
 import type { GoongMapProps } from './goong-map.types';
 import { getGoongMaptilesKey } from '@/constants/map-tiles';
 import { getCachedGoongStyle, preloadGoongMapStyle } from '@/utils/goong-style-cache';
-import { mapPerfEnd, mapPerfMark, mapPerfStart } from '@/utils/map-perf-log';
-import { simplifyPolyline } from '@/utils/simplify-polyline';
+import { mapPerfCancel, mapPerfEnd, mapPerfMark, mapPerfStart } from '@/utils/map-perf-log';
 
 type Props = GoongMapProps;
 const EMPTY_POINTS: NonNullable<Props['polyline']> = [];
@@ -59,6 +59,7 @@ function GoongMapLibreMapInner({
   markers = EMPTY_MARKERS,
   polyline = EMPTY_POINTS,
   contextPolyline = EMPTY_POINTS,
+  routeColor,
   fitPoints,
   onMarkerPress,
   interactive = true,
@@ -80,6 +81,9 @@ function GoongMapLibreMapInner({
   style,
 }: Props) {
   const focused = useIsFocused();
+  const perfId = React.useId();
+  const firstFrameLogged = useRef(false),
+    fullFrameLogged = useRef(false);
   const gps = useForegroundLocation({ enabled: focused && locationEnabled });
   const [followingUser, setFollowingUser] = useState(false);
   const followingRef = useRef(false);
@@ -138,9 +142,20 @@ function GoongMapLibreMapInner({
   const mapRef = useRef<MapRef>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const cameraVersion = useRef(0);
+  const [markerMapBearing, setMarkerMapBearing] = useState(0);
   const cameraRequestId = useRef<number | undefined>(undefined);
   const [retryVersion, setRetryVersion] = useState(0);
   const [mapReady, setMapReady] = useState(false);
+  useEffect(() => {
+    firstFrameLogged.current = false;
+    fullFrameLogged.current = false;
+    for (const phase of ['style-ready', 'first-frame', 'fully-rendered'])
+      mapPerfStart(`goongMap:${perfId}:${phase}`);
+    return () => {
+      for (const phase of ['style-ready', 'first-frame', 'fully-rendered'])
+        mapPerfCancel(`goongMap:${perfId}:${phase}`);
+    };
+  }, [perfId, retryVersion]);
   const [mapError, setMapError] = useState<string | null>(null);
   const [stylePayload, setStylePayload] = useState(() => getCachedGoongStyle(mapVariant));
   const apiKey = getGoongMaptilesKey();
@@ -173,22 +188,20 @@ function GoongMapLibreMapInner({
     };
   }, [apiKey, mapVariant, retryVersion, isEstimatedRoute, polyline.length, stylePayload]);
 
-  const simplifiedRoute = useMemo(
-    () => simplifyPolyline(polyline, isPreview ? 40 : 80),
-    [polyline, isPreview],
-  );
+  // Keep the saved road geometry: stride sampling cuts across bends at live zoom levels.
+  const routePoints = polyline;
 
   const routeFeature = useMemo((): Feature<LineString> | null => {
-    if (simplifiedRoute.length < 2) return null;
+    if (routePoints.length < 2) return null;
     return {
       type: 'Feature',
       properties: {},
       geometry: {
         type: 'LineString',
-        coordinates: simplifiedRoute.map((p) => [p.longitude, p.latitude]),
+        coordinates: routePoints.map((p) => [p.longitude, p.latitude]),
       },
     };
-  }, [simplifiedRoute]);
+  }, [routePoints]);
 
   const contextFeature = useMemo(
     (): Feature<LineString> | null =>
@@ -220,7 +233,7 @@ function GoongMapLibreMapInner({
     zoomTarget.current = null;
     const points = fitPoints ?? [
       ...contextPolyline,
-      ...simplifiedRoute,
+      ...routePoints,
       ...markers.map((m) => ({ latitude: m.latitude, longitude: m.longitude })),
     ];
 
@@ -243,7 +256,7 @@ function GoongMapLibreMapInner({
   }, [
     contextPolyline,
     fitPoints,
-    simplifiedRoute,
+    routePoints,
     markers,
     center.latitude,
     center.longitude,
@@ -273,9 +286,18 @@ function GoongMapLibreMapInner({
     if (!mapReady || !cameraRequest) return;
     if (cameraRequestId.current === cameraRequest.id) return;
     cameraRequestId.current = cameraRequest.id;
+    if (cameraRequest.bounds) {
+      cameraRef.current?.jumpTo({
+        center: [cameraRequest.center.longitude, cameraRequest.center.latitude],
+        bearing: cameraRequest.bearing ?? 0,
+      });
+      cameraRef.current?.fitBounds(cameraRequest.bounds, { padding: cameraPadding, duration: 0 });
+      return;
+    }
     cameraRef.current?.jumpTo({
       center: [cameraRequest.center.longitude, cameraRequest.center.latitude],
       zoom: cameraRequest.zoom,
+      bearing: cameraRequest.bearing,
       padding: cameraPadding,
     });
   }, [mapReady, cameraRequest, cameraPadding]);
@@ -314,6 +336,7 @@ function GoongMapLibreMapInner({
     const map = mapRef.current;
     const action = cameraActionVersion.current;
     if (!mapReady || !map || !focusedRef.current) return;
+    if (cameraRequest) onFollowingUserChange?.(false);
     zoomQueue.current = (zoomQueue.current ?? Promise.resolve())
       .then(async () => {
         if (
@@ -410,6 +433,7 @@ function GoongMapLibreMapInner({
             }
           }}
           onRegionDidChange={async (event) => {
+            setMarkerMapBearing(event.nativeEvent.bearing);
             motionVersion.current++;
             if (followingRef.current || !onCameraIdle || !mapRef.current || viewport.width <= 0)
               return;
@@ -435,6 +459,17 @@ function GoongMapLibreMapInner({
             setMapReady(true);
             setMapError(null);
             mapPerfEnd('goongMap:mount-to-ready', { variant: mapVariant });
+            mapPerfEnd(`goongMap:${perfId}:style-ready`);
+          }}
+          onDidFinishRenderingFrame={() => {
+            if (firstFrameLogged.current) return;
+            firstFrameLogged.current = true;
+            mapPerfEnd(`goongMap:${perfId}:first-frame`);
+          }}
+          onDidFinishRenderingMapFully={() => {
+            if (fullFrameLogged.current) return;
+            fullFrameLogged.current = true;
+            mapPerfEnd(`goongMap:${perfId}:fully-rendered`);
           }}
           onDidFailLoadingMap={() => {
             setMapError('Không tải được style bản đồ Goong');
@@ -475,7 +510,7 @@ function GoongMapLibreMapInner({
                 afterId={contextFeature ? 'route-context-line' : undefined}
                 type="line"
                 paint={{
-                  'line-color': isEstimatedRoute ? '#f97316' : '#059669',
+                  'line-color': isEstimatedRoute ? '#f97316' : (routeColor ?? '#059669'),
                   'line-width': isEstimatedRoute ? 4 : 5,
                   'line-opacity': isEstimatedRoute ? 0.75 : 0.9,
                 }}
@@ -487,18 +522,42 @@ function GoongMapLibreMapInner({
             </GeoJSONSource>
           )}
 
+          {mapReady && <UserAccuracyLayer markers={markers} />}
           {mapReady &&
             markers.map((marker, index) => (
               <Marker
                 key={marker.id ?? marker.role ?? `marker-${index}`}
                 id={marker.id ?? marker.role ?? `marker-${index}`}
                 lngLat={[marker.longitude, marker.latitude]}
+                style={
+                  marker.variant
+                    ? {
+                        zIndex:
+                          marker.variant === 'user'
+                            ? 40
+                            : marker.variant === 'vehicle' || marker.variant === 'navigation'
+                              ? 30
+                              : 20,
+                      }
+                    : undefined
+                }
                 onPress={() => onMarkerPress?.(marker)}
-                anchor={Platform.OS === 'android' && Boolean(marker.role) ? 'bottom' : 'center'}
+                anchor={
+                  marker.variant
+                    ? marker.variant === 'pin'
+                      ? 'bottom'
+                      : 'center'
+                    : Platform.OS === 'android' && Boolean(marker.role)
+                      ? 'bottom'
+                      : 'center'
+                }
               >
-                {Platform.OS === 'android' && marker.role ? (
+                {marker.variant || (Platform.OS === 'android' && marker.role) ? (
                   <AndroidRouteMarker
-                    role={marker.role}
+                    role={marker.role ?? 'waypoint'}
+                    variant={marker.variant}
+                    bearing={marker.bearing}
+                    mapBearing={markerMapBearing}
                     title={marker.title}
                     label={marker.label}
                     color={marker.color}
@@ -530,7 +589,7 @@ function GoongMapLibreMapInner({
           )}
         </Map>
       )}
-      {Platform.OS === 'android' && interactive && locationEnabled && (
+      {Platform.OS === 'android' && interactive && (
         <View
           cssInterop={false}
           style={[styles.navigationControls, { top: (controlsTopInset ?? cameraPadding.top) + 8 }]}
@@ -557,7 +616,7 @@ function GoongMapLibreMapInner({
               <Minus size={22} color={colors.primary} />
             </Pressable>
             {(cameraMode === 'route' || allowedArea) &&
-              (markers.length > 0 || simplifiedRoute.length > 0) && (
+              (markers.length > 0 || routePoints.length > 0) && (
                 <Pressable
                   cssInterop={false}
                   accessibilityRole="button"

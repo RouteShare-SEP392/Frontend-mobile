@@ -50,7 +50,7 @@ export function PickerContent({
     routeBusy;
   return (
     <MapSheetLayout
-      initialIndex={0}
+      initialIndex={1}
       sheetRef={sheetRef}
       topInset={inset.top + 72}
       renderMap={(frame) => (

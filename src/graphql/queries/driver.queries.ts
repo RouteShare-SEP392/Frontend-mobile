@@ -20,6 +20,7 @@ export const GET_MY_DRIVER_PROFILE = gql`
       verificationStatus
       verifiedAt
       rejectionReason
+      suspendedUntil
       verifications {
         id
         type
@@ -96,6 +97,7 @@ export interface DriverProfileData {
   verificationStatus: VerificationStatus;
   verifiedAt?: string | null;
   rejectionReason?: string | null;
+  suspendedUntil?: string | null;
   verifications?: DriverVerificationItem[];
 }
 

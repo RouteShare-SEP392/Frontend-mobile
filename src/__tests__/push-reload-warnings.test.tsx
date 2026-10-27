@@ -1,7 +1,9 @@
+import { MY_REVIEW_INVITATIONS } from '@/graphql/queries/review.queries';
 import { ApolloClient, ApolloLink, InMemoryCache, gql } from '@apollo/client';
 import { act, renderHook } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { MY_ACTIVE_TRIPS_QUERY } from '@/graphql/queries/active-trip.queries';
 import { MY_NOTIFICATIONS_QUERY } from '@/graphql/queries/notification.queries';
 
 const mockClient = new ApolloClient({
@@ -11,7 +13,7 @@ const mockClient = new ApolloClient({
 });
 const mockMutation = jest.fn();
 const mockRouter = { push: jest.fn() };
-let mockReceived: () => void;
+let mockReceived: (notification?: Notifications.Notification) => void;
 jest.mock('@apollo/client/react', () => ({
   useApolloClient: () => mockClient,
   useMutation: () => [mockMutation, { loading: false }],
@@ -90,5 +92,53 @@ it('still refreshes an active inbox without refetching unrelated screens', async
     otherSubscription.unsubscribe();
     refetchInbox.mockRestore();
     refetchOther.mockRestore();
+  }
+});
+
+it('refreshes visible active-trip discovery on trip push without reviving standby queries', async () => {
+  mockClient.writeQuery({ query: MY_ACTIVE_TRIPS_QUERY, data: { myActiveTrips: [] } });
+  const visible = mockClient.watchQuery({
+    query: MY_ACTIVE_TRIPS_QUERY,
+    fetchPolicy: 'cache-first',
+  });
+  const hidden = mockClient.watchQuery({ query: MY_ACTIVE_TRIPS_QUERY, fetchPolicy: 'standby' });
+  const visibleSub = visible.subscribe({ next: () => {} });
+  const hiddenSub = hidden.subscribe({ next: () => {} });
+  mockClient.writeQuery({ query: MY_REVIEW_INVITATIONS, data: { myReviewInvitations: [] } });
+  const invitations = mockClient.watchQuery({
+    query: MY_REVIEW_INVITATIONS,
+    fetchPolicy: 'cache-first',
+  });
+  const invitationSub = invitations.subscribe({ next: () => {} });
+  const invitationResult = Promise.resolve({ data: { myReviewInvitations: [] } }) as ReturnType<
+    typeof invitations.refetch
+  >;
+  invitationResult.retain = () => invitationResult;
+  const refreshInvitations = jest.spyOn(invitations, 'refetch').mockReturnValue(invitationResult);
+  const result = Promise.resolve({ data: { myActiveTrips: [] } }) as ReturnType<
+    typeof visible.refetch
+  >;
+  result.retain = () => result;
+  const refreshVisible = jest.spyOn(visible, 'refetch').mockReturnValue(result);
+  const refreshHidden = jest.spyOn(hidden, 'refetch').mockReturnValue(result);
+  try {
+    await renderHook(() => usePushNotifications());
+    await act(async () =>
+      mockReceived({
+        request: { content: { data: { tripId: 't' } } },
+      } as unknown as Notifications.Notification),
+    );
+    expect(refreshVisible).toHaveBeenCalledTimes(1);
+    expect(refreshHidden).not.toHaveBeenCalled();
+    expect(refreshInvitations).toHaveBeenCalledTimes(1);
+    await act(async () => mockReceived());
+    expect(refreshVisible).toHaveBeenCalledTimes(1);
+  } finally {
+    visibleSub.unsubscribe();
+    hiddenSub.unsubscribe();
+    invitationSub.unsubscribe();
+    refreshInvitations.mockRestore();
+    refreshVisible.mockRestore();
+    refreshHidden.mockRestore();
   }
 });
