@@ -1,4 +1,6 @@
+const fs = require('fs');
 const https = require('https');
+const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 const { withNativeWind } = require('nativewind/metro');
 
@@ -22,6 +24,8 @@ config.resolver.assetExts.push('bundle');
 // Android emulator reaches host Metro at 10.0.2.2 (must match getMetroEmbedBaseUrl()).
 const GOONG_PROXY_PUBLIC_BASE = 'http://10.0.2.2:8081/goong-proxy';
 const GOONG_ORIGIN = 'https://tiles.goong.io';
+const GOONG_PROXY_TIMEOUT_MS = 120_000;
+const goongHttpsAgent = new https.Agent({ keepAlive: true, maxSockets: 16 });
 
 function shouldRewriteGoongBody(targetPath, contentType) {
   return targetPath.endsWith('.json') || (contentType && contentType.includes('json'));
@@ -33,9 +37,43 @@ function rewriteGoongUrls(body) {
     .replaceAll('http://tiles.goong.io', GOONG_PROXY_PUBLIC_BASE);
 }
 
+// Dev-only sink for src/utils/map-perf-log.ts → .logs/map-perf.log (gitignored).
+const MAP_PERF_LOG_FILE = path.join(__dirname, '.logs', 'map-perf.log');
+const MAP_PERF_MAX_BODY = 256 * 1024;
+
+function handleMapPerfLog(req, res) {
+  if (req.method !== 'POST') {
+    res.statusCode = 405;
+    return res.end();
+  }
+  let size = 0;
+  const chunks = [];
+  req.on('data', (chunk) => {
+    size += chunk.length;
+    if (size > MAP_PERF_MAX_BODY) return req.destroy();
+    chunks.push(chunk);
+  });
+  req.on('end', () => {
+    try {
+      const entries = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      if (!Array.isArray(entries)) throw new Error('expected array');
+      const lines = entries.map((entry) => JSON.stringify(entry)).join('\n') + '\n';
+      fs.mkdirSync(path.dirname(MAP_PERF_LOG_FILE), { recursive: true });
+      fs.appendFileSync(MAP_PERF_LOG_FILE, lines);
+      res.statusCode = 204;
+    } catch {
+      res.statusCode = 400;
+    }
+    res.end();
+  });
+}
+
 config.server.enhanceMiddleware = (middleware) => {
   return (req, res, next) => {
     const url = req.url ?? '';
+    if (url === '/__map-perf-log') {
+      return handleMapPerfLog(req, res);
+    }
     if (!url.startsWith('/goong-proxy/')) {
       return middleware(req, res, next);
     }
@@ -43,8 +81,10 @@ config.server.enhanceMiddleware = (middleware) => {
     const targetPath = url.replace(/^\/goong-proxy/, '') || '/';
     const targetUrl = `${GOONG_ORIGIN}${targetPath}`;
 
-    https
-      .get(targetUrl, (proxyRes) => {
+    const proxyReq = https.get(
+      targetUrl,
+      { agent: goongHttpsAgent, timeout: GOONG_PROXY_TIMEOUT_MS },
+      (proxyRes) => {
         const contentType = proxyRes.headers['content-type'] ?? '';
         const rewrite = shouldRewriteGoongBody(targetPath, contentType);
 
@@ -69,11 +109,17 @@ config.server.enhanceMiddleware = (middleware) => {
           });
           res.end(body);
         });
-      })
-      .on('error', (err) => {
+      },
+    );
+    proxyReq.on('timeout', () => {
+      proxyReq.destroy(new Error('Goong upstream timeout'));
+    });
+    proxyReq.on('error', (err) => {
+      if (!res.headersSent) {
         res.statusCode = 502;
         res.end(`Goong proxy error: ${err.message}`);
-      });
+      }
+    });
   };
 };
 
