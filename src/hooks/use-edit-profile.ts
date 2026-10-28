@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useMutation } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import { useAzureUpload } from '@/hooks/use-azure-upload';
+import { toStorageSubmitKey } from '@/utils/storage-key';
 import { UPDATE_PROFILE, UpdateProfileInput } from '@/graphql/mutations/user.mutations';
 import { ME_QUERY } from '@/graphql/queries/user.queries';
 
@@ -68,7 +69,7 @@ export function useEditProfile() {
     try {
       const input: UpdateProfileInput = {
         fullName: trimmedName,
-        avatarUrl: avatarUrl || undefined,
+        avatarUrl: toStorageSubmitKey(avatarUrl),
         bio: bio.trim(),
         gender: gender || undefined,
         dateOfBirth: dateOfBirth.trim() || null,

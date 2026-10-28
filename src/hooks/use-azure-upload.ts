@@ -10,7 +10,10 @@ export type UploadPurpose =
 
 export interface UploadResult {
   localUri: string;
+  /** Read URL for Image preview (may include SAS). */
   fileUrl: string;
+  /** Blob key to send to GraphQL mutations. */
+  storageKey: string;
 }
 
 export function useAzureUpload() {
@@ -138,7 +141,7 @@ export function useAzureUpload() {
         throw new Error('Không nhận được liên kết tải lên an toàn từ máy chủ.');
       }
 
-      const { uploadUrl, fileUrl } = data.getPresignedUploadUrl;
+      const { uploadUrl, fileUrl, key: storageKey } = data.getPresignedUploadUrl;
 
       // 2. Direct HTTP PUT upload to Azure Blob Storage
       setUploadProgress('Đang tải ảnh lên máy chủ Azure...');
@@ -190,6 +193,7 @@ export function useAzureUpload() {
       return {
         localUri: asset.uri,
         fileUrl,
+        storageKey,
       };
     } catch (error: any) {
       setIsUploading(false);
