@@ -53,6 +53,11 @@ export const TripResultCard = React.memo(function TripResultCard({
                 <Text className="text-xs font-bold text-brand-900">Phù hợp nhất</Text>
               </View>
             )}
+            {trip.isBehaviorRecommended && !trip.isBestMatch && (
+              <View className="bg-brand-50 px-2 py-0.5 rounded-full ml-2 border border-brand-200">
+                <Text className="text-xs font-semibold text-brand-900">Theo thói quen</Text>
+              </View>
+            )}
           </View>
           <View className="flex-row items-center mt-0.5">
             <Star size={12} color={colors.star} fill={colors.star} />

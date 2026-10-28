@@ -1,5 +1,6 @@
 import { bookingRests } from '@/lib/booking-rests';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { InteractionManager } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import { useTripSearchStore } from '@/stores/use-search-store';
@@ -51,8 +52,14 @@ export function useTripResults() {
   // Let the map paint first before firing trip search (reduces jank on mount).
   const [networkReady, setNetworkReady] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setNetworkReady(true), 400);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const interaction = InteractionManager.runAfterInteractions(() => {
+      timer = setTimeout(() => setNetworkReady(true), 200);
+    });
+    return () => {
+      interaction.cancel();
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   const requestedIso = useMemo(
@@ -131,6 +138,8 @@ export function useTripResults() {
         match: adaptBookingMatch(match),
         totalDistanceKm: trip.totalDistanceKm,
         isBestMatch: match.isBestMatch,
+        isBehaviorRecommended: match.isBehaviorRecommended,
+        behaviorPersonalizationScore: match.behaviorPersonalizationScore,
         nearestPickup: {
           label: match.nearestPickupLabel || origin.label,
           time: formatHHMM(new Date(match.plannedPickupTime)),

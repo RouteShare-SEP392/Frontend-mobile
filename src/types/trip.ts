@@ -33,6 +33,8 @@ export interface TripSearchResult {
   availableSeats: number;
   totalDistanceKm: number;
   isBestMatch?: boolean;
+  isBehaviorRecommended?: boolean;
+  behaviorPersonalizationScore?: number | null;
 }
 
 /** A stop on the driver's route where passengers may be picked up / dropped off. */

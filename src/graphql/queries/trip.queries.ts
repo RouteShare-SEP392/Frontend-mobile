@@ -106,6 +106,8 @@ export const SEARCH_TRIPS_QUERY = gql`
       plannedDropoffTime
       availableSeatsOnSegment
       isBestMatch
+      isBehaviorRecommended
+      behaviorPersonalizationScore
       nearestPickupDistanceKm
       nearestDropoffDistanceKm
       nearestPickupLabel
