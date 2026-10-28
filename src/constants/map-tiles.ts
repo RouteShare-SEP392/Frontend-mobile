@@ -13,7 +13,7 @@ export function getMapboxTileUrlTemplate(): string {
   return `https://api.mapbox.com/styles/v1/${MAPBOX_STYLE_ID}/tiles/256/{z}/{x}/{y}@2x?access_token=${token}`;
 }
 
-/** Metro proxy is only used on native dev builds; web always hits Goong CDN directly. */
+/** Web builds always hit Goong CDN directly (see map-tiles.native.ts for emulator proxy). */
 export function shouldUseGoongMetroProxy(): boolean {
   return false;
 }
