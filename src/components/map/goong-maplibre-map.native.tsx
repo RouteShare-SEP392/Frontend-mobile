@@ -28,8 +28,13 @@ import { AndroidRouteMarker } from './android-route-marker';
 import { colors } from '@/theme/colors';
 import { getVisibleMapAnchor } from '@/lib/map-viewport';
 import type { GoongMapProps } from './goong-map.types';
-import { getGoongMaptilesKey } from '@/constants/map-tiles';
+import {
+  getGoongMaptilesKey,
+  getGoongStyleUrl,
+  shouldUseGoongMetroProxy,
+} from '@/constants/map-tiles';
 import { getCachedGoongStyle, preloadGoongMapStyle } from '@/utils/goong-style-cache';
+import type { StyleSpecification } from '@maplibre/maplibre-react-native';
 import { mapPerfEnd, mapPerfMark, mapPerfStart } from '@/utils/map-perf-log';
 import { simplifyPolyline } from '@/utils/simplify-polyline';
 
@@ -38,7 +43,19 @@ const EMPTY_POINTS: NonNullable<Props['polyline']> = [];
 const EMPTY_MARKERS: NonNullable<Props['markers']> = [];
 
 const ROUTE_PREVIEW_MAX_ZOOM = 15;
-const ROUTE_FULL_MAX_ZOOM = 17;
+const ROUTE_FULL_MAX_ZOOM = 16;
+
+function isMetroGoongProxyEnabled(): boolean {
+  return typeof shouldUseGoongMetroProxy === 'function' && shouldUseGoongMetroProxy();
+}
+
+function resolveInitialMapStyle(variant: 'preview' | 'full'): StyleSpecification | string | null {
+  const cached = getCachedGoongStyle(variant);
+  if (cached) return cached;
+  // On emulator, wait for pre-parsed style JSON (sprite/sources rewritten to Metro proxy).
+  if (isMetroGoongProxyEnabled()) return null;
+  return getGoongStyleUrl() || null;
+}
 
 function computeBounds(
   points: { latitude: number; longitude: number }[],
@@ -133,6 +150,9 @@ function GoongMapLibreMapInner({
     onLocateUser?.(position);
   };
   const isPreview = mapVariant === 'preview';
+  // Route-display maps use the lite style (no POI/shields). Pickers keep POI so
+  // users can recognise the place they want to select.
+  const styleVariant = cameraMode === 'picker' ? 'full' : 'preview';
   const effectiveMaxZoom = maxZoom ?? (isPreview ? ROUTE_PREVIEW_MAX_ZOOM : ROUTE_FULL_MAX_ZOOM);
   const cameraRef = useRef<CameraRef>(null);
   const mapRef = useRef<MapRef>(null);
@@ -142,41 +162,54 @@ function GoongMapLibreMapInner({
   const [retryVersion, setRetryVersion] = useState(0);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
-  const [stylePayload, setStylePayload] = useState(() => getCachedGoongStyle(mapVariant));
+  const [stylePayload, setStylePayload] = useState<StyleSpecification | string | null>(() =>
+    resolveInitialMapStyle(styleVariant),
+  );
   const apiKey = getGoongMaptilesKey();
   const mapHeightStyle = height != null ? { height } : { flex: 1 as const };
 
+  const gestureStartedAt = useRef(0);
+  const initialTilesLogged = useRef(false);
+  const tilesSettledLogged = useRef(true);
+
   useEffect(() => {
     mapPerfStart('goongMap:mount-to-ready');
+    mapPerfStart('goongMap:mount-to-tiles');
     mapPerfMark('goongMap:mount', {
       variant: mapVariant,
-      styleCached: Boolean(getCachedGoongStyle(mapVariant)),
+      styleCached: Boolean(getCachedGoongStyle(styleVariant)),
+      style: styleVariant === 'full' ? 'full' : 'lite',
       polylinePoints: polyline.length,
       estimatedRoute: isEstimatedRoute,
     });
 
-    if (!apiKey || stylePayload) return;
+    if (!apiKey) return;
     let active = true;
     mapPerfStart('goongMap:style-preload');
-    void preloadGoongMapStyle().then((loaded) => {
+    void Promise.resolve(preloadGoongMapStyle()).then((loaded) => {
       if (!active) return;
       if (loaded) {
-        setStylePayload(loaded);
-        mapPerfEnd('goongMap:style-preload', { cached: true });
+        setStylePayload(getCachedGoongStyle(styleVariant) ?? loaded);
+        mapPerfEnd('goongMap:style-preload', { cached: true, source: 'json' });
+      } else if (isMetroGoongProxyEnabled()) {
+        setMapError(
+          'Không tải được bản đồ qua Metro. Kiểm tra Expo đang chạy (8081) và thử reload app.',
+        );
+        mapPerfEnd('goongMap:style-preload', { cached: false, source: 'proxy-failed' });
       } else {
-        setMapError('Không tải được bản đồ Goong. Vui lòng thử lại.');
-        mapPerfEnd('goongMap:style-preload', { cached: false });
+        setStylePayload(getGoongStyleUrl() || null);
+        mapPerfEnd('goongMap:style-preload', { cached: false, source: 'url-only' });
       }
     });
     return () => {
       active = false;
     };
-  }, [apiKey, mapVariant, retryVersion, isEstimatedRoute, polyline.length, stylePayload]);
+  }, [apiKey, mapVariant, styleVariant, retryVersion]);
 
-  const simplifiedRoute = useMemo(
-    () => simplifyPolyline(polyline, isPreview ? 40 : 80),
-    [polyline, isPreview],
-  );
+  const simplifiedRoute = useMemo(() => {
+    if (!isPreview) return polyline;
+    return simplifyPolyline(polyline, 200);
+  }, [polyline, isPreview]);
 
   const routeFeature = useMemo((): Feature<LineString> | null => {
     if (simplifiedRoute.length < 2) return null;
@@ -214,8 +247,13 @@ function GoongMapLibreMapInner({
     }),
     [fitPadding?.top, fitPadding?.right, fitPadding?.bottom, fitPadding?.left],
   );
+  const cameraPaddingRef = useRef(cameraPadding);
+  useEffect(() => {
+    cameraPaddingRef.current = cameraPadding;
+  }, [cameraPadding]);
 
   const fitCamera = useCallback(() => {
+    const padding = cameraPaddingRef.current;
     cameraActionVersion.current++;
     zoomTarget.current = null;
     const points = fitPoints ?? [
@@ -227,9 +265,9 @@ function GoongMapLibreMapInner({
     if (points.length > 1) {
       cameraRef.current?.fitBounds(computeBounds(points), {
         padding: {
-          ...cameraPadding,
-          top: cameraPadding.top + 12,
-          bottom: cameraPadding.bottom + 12,
+          ...padding,
+          top: padding.top + 12,
+          bottom: padding.bottom + 12,
         },
         duration: 0,
       });
@@ -248,8 +286,21 @@ function GoongMapLibreMapInner({
     center.latitude,
     center.longitude,
     zoom,
-    cameraPadding,
   ]);
+
+  const memoizedMarkers = useMemo(() => markers, [markers]);
+
+  const routeFitKey = useMemo(() => {
+    if (simplifiedRoute.length > 1) {
+      const first = simplifiedRoute[0];
+      const last = simplifiedRoute[simplifiedRoute.length - 1];
+      return `route:${first.latitude},${first.longitude}:${last.latitude},${last.longitude}:${simplifiedRoute.length}`;
+    }
+    if (memoizedMarkers.length > 0) {
+      return `markers:${memoizedMarkers.map((m) => `${m.latitude},${m.longitude}`).join('|')}`;
+    }
+    return `center:${center.latitude},${center.longitude}`;
+  }, [simplifiedRoute, memoizedMarkers, center.latitude, center.longitude]);
 
   useEffect(() => {
     if (!mapReady) return;
@@ -258,7 +309,7 @@ function GoongMapLibreMapInner({
       initialPickerFit.current = true;
       fitCamera();
     }
-  }, [mapReady, fitCamera, cameraMode, allowedArea]);
+  }, [mapReady, routeFitKey, cameraMode, allowedArea, fitCamera]);
 
   useEffect(() => {
     if (!focused || !mapReady || !followingUser || !gps.position) return;
@@ -350,11 +401,21 @@ function GoongMapLibreMapInner({
     fitCamera();
   };
 
-  const handlePress = (event: NativeSyntheticEvent<{ lngLat: [number, number] }>) => {
-    if (!interactive || !onMapPress) return;
-    const [longitude, latitude] = event.nativeEvent.lngLat;
-    onMapPress(latitude, longitude);
-  };
+  const handlePress = useCallback(
+    (event: NativeSyntheticEvent<{ lngLat: [number, number] }>) => {
+      if (!interactive || !onMapPress) return;
+      const [longitude, latitude] = event.nativeEvent.lngLat;
+      onMapPress(latitude, longitude);
+    },
+    [interactive, onMapPress],
+  );
+
+  const handleMarkerPress = useCallback(
+    (marker: any) => {
+      onMarkerPress?.(marker);
+    },
+    [onMarkerPress],
+  );
 
   if (!apiKey) {
     return (
@@ -366,8 +427,15 @@ function GoongMapLibreMapInner({
     );
   }
 
+  const wrapperStyle = [
+    styles.wrapper,
+    Platform.OS === 'android' ? styles.wrapperAndroid : null,
+    mapHeightStyle,
+    style,
+  ];
+
   return (
-    <View style={[styles.wrapper, mapHeightStyle, style]} collapsable={false}>
+    <View style={wrapperStyle} collapsable={false} removeClippedSubviews={false}>
       {stylePayload && (
         <Map
           ref={mapRef}
@@ -381,21 +449,41 @@ function GoongMapLibreMapInner({
             );
           }}
           onRegionWillChange={(event) => {
-            if (event.nativeEvent.userInteraction) {
-              followingRef.current = false;
+            const userInteraction = event.nativeEvent.userInteraction;
+            if (!gestureStartedAt.current) {
+              gestureStartedAt.current = Date.now();
+              mapPerfMark('goongMap:gesture-start', {
+                variant: mapVariant,
+                source: 'will-change',
+                userInteraction,
+              });
+            }
+            if (userInteraction) {
               cameraActionVersion.current++;
               zoomTarget.current = null;
-              setFollowingUser(false);
-              onFollowingUserChange?.(false);
+              // Only re-render when following actually turns off.
+              if (followingRef.current) {
+                followingRef.current = false;
+                setFollowingUser(false);
+                onFollowingUserChange?.(false);
+              }
             }
             if (!followingRef.current) onCameraMove?.();
           }}
-          onRegionIsChanging={async () => {
+          onRegionIsChanging={async (event) => {
+            if (!gestureStartedAt.current) {
+              gestureStartedAt.current = Date.now();
+              mapPerfMark('goongMap:gesture-start', {
+                variant: mapVariant,
+                source: 'is-changing',
+                userInteraction: event.nativeEvent.userInteraction,
+              });
+            }
             if (
               !onPickerPositionChange ||
               !mapRef.current ||
               viewport.width <= 0 ||
-              Date.now() - motionAt.current < 120
+              Date.now() - motionAt.current < 250
             )
               return;
             motionAt.current = Date.now();
@@ -410,6 +498,16 @@ function GoongMapLibreMapInner({
             }
           }}
           onRegionDidChange={async (event) => {
+            if (gestureStartedAt.current) {
+              mapPerfMark('goongMap:gesture-end', {
+                variant: mapVariant,
+                ms: Date.now() - gestureStartedAt.current,
+                zoom: Math.round(event.nativeEvent.zoom * 10) / 10,
+              });
+              gestureStartedAt.current = 0;
+              tilesSettledLogged.current = false;
+              mapPerfStart('goongMap:tiles-after-gesture');
+            }
             motionVersion.current++;
             if (followingRef.current || !onCameraIdle || !mapRef.current || viewport.width <= 0)
               return;
@@ -425,9 +523,8 @@ function GoongMapLibreMapInner({
             }
           }}
           mapStyle={stylePayload}
-          style={[styles.map, mapHeightStyle]}
+          style={[styles.map, mapHeightStyle, height == null ? styles.mapFlex : null]}
           androidView={Platform.OS === 'android' ? 'surface' : undefined}
-          preferredFramesPerSecond={Platform.OS === 'android' ? 30 : undefined}
           logo={false}
           attribution
           onPress={handlePress}
@@ -435,8 +532,21 @@ function GoongMapLibreMapInner({
             setMapReady(true);
             setMapError(null);
             mapPerfEnd('goongMap:mount-to-ready', { variant: mapVariant });
+            requestAnimationFrame(() => {
+              if (!followingRef.current) fitCamera();
+            });
+          }}
+          onDidFinishRenderingMapFully={() => {
+            if (!initialTilesLogged.current) {
+              initialTilesLogged.current = true;
+              mapPerfEnd('goongMap:mount-to-tiles', { variant: mapVariant });
+            } else if (!tilesSettledLogged.current) {
+              tilesSettledLogged.current = true;
+              mapPerfEnd('goongMap:tiles-after-gesture', { variant: mapVariant });
+            }
           }}
           onDidFailLoadingMap={() => {
+            mapPerfMark('goongMap:load-failed', { variant: mapVariant });
             setMapError('Không tải được style bản đồ Goong');
             console.warn('[GoongMapLibreMap] Không tải được bản đồ.');
           }}
@@ -488,12 +598,12 @@ function GoongMapLibreMapInner({
           )}
 
           {mapReady &&
-            markers.map((marker, index) => (
+            memoizedMarkers.map((marker, index) => (
               <Marker
                 key={marker.id ?? marker.role ?? `marker-${index}`}
                 id={marker.id ?? marker.role ?? `marker-${index}`}
                 lngLat={[marker.longitude, marker.latitude]}
-                onPress={() => onMarkerPress?.(marker)}
+                onPress={() => handleMarkerPress(marker)}
                 anchor={Platform.OS === 'android' && Boolean(marker.role) ? 'bottom' : 'center'}
               >
                 {Platform.OS === 'android' && marker.role ? (
@@ -640,8 +750,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#e5e7eb',
     position: 'relative',
   },
+  wrapperAndroid: {
+    overflow: 'visible',
+  },
   map: {
     width: '100%',
+  },
+  mapFlex: {
+    flex: 1,
   },
   overlay: {
     ...(StyleSheet.absoluteFill as object),

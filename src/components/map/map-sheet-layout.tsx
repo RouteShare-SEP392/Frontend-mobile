@@ -15,6 +15,7 @@ export interface MapSheetFrame {
   width: number;
   padding: MapPadding;
   anchor: { x: number; y: number };
+  sheetIndex: number;
 }
 interface Props {
   renderMap: (frame: MapSheetFrame) => React.ReactNode;
@@ -71,7 +72,12 @@ export function MapSheetLayout({
       panelHeight,
       sheetIndex === 2 ? Math.min(topInset, 24) : topInset,
     );
-    return { ...size, padding, anchor: getVisibleMapAnchor(size.width, size.height, padding) };
+    return {
+      ...size,
+      padding,
+      anchor: getVisibleMapAnchor(size.width, size.height, padding),
+      sheetIndex,
+    };
   }, [size, position, sheetIndex, topInset]);
   return (
     <View

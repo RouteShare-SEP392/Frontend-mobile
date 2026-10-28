@@ -31,6 +31,8 @@ export interface RouteMapProps {
   allowFullscreen?: boolean;
   mapVariant?: 'preview' | 'full';
   originRoleLabel?: 'Điểm đón' | 'Xuất phát';
+  /** Turn off GPS on list/preview screens to reduce jank with MapLibre. */
+  mapLocationEnabled?: boolean;
 }
 const EMPTY_WAYPOINT_MARKERS: GoongMapMarker[] = [];
 export const RouteMap = React.memo(function RouteMap({
@@ -48,6 +50,7 @@ export const RouteMap = React.memo(function RouteMap({
   allowFullscreen = true,
   mapVariant = 'full',
   originRoleLabel = 'Điểm đón',
+  mapLocationEnabled,
 }: RouteMapProps) {
   const computed = useComputedRoute(origin, destination, !route);
   const [fullscreen, setFullscreen] = useState(false);
@@ -61,27 +64,32 @@ export const RouteMap = React.memo(function RouteMap({
     }),
     [origin, destination],
   );
-  const markers = useMemo(
-    () => [
+  const markers = useMemo(() => {
+    const routeStart = polyline.length > 0 ? polyline[0] : origin;
+    const routeEnd = polyline.length > 0 ? polyline[polyline.length - 1] : destination;
+    return [
       {
         ...origin,
+        latitude: routeStart.latitude,
+        longitude: routeStart.longitude,
         color: colors.primary,
         ...(Platform.OS === 'android' ? { role: 'origin' as const, title: originRoleLabel } : {}),
       },
       ...waypointMarkers,
       {
         ...destination,
+        latitude: routeEnd.latitude,
+        longitude: routeEnd.longitude,
         color: Platform.OS === 'android' ? colors.danger : colors.warning,
         ...(Platform.OS === 'android' ? { role: 'destination' as const, title: 'Điểm đến' } : {}),
       },
-    ],
-    [origin, destination, originRoleLabel, waypointMarkers],
-  );
+    ];
+  }, [origin, destination, originRoleLabel, waypointMarkers, polyline]);
   const map = (expanded: boolean) => (
     <GoongInteractiveMap
       center={center}
       controlsTopInset={controlsTopInset}
-      locationEnabled={!fullscreen || expanded}
+      locationEnabled={mapLocationEnabled ?? (!fullscreen || expanded)}
       markers={markers}
       onMarkerPress={onMarkerPress}
       polyline={polyline}
