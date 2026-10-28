@@ -32,7 +32,12 @@ function routePointsFromResponse(route: {
   return [];
 }
 
-export function useComputedRoute(origin?: MapLocation, destination?: MapLocation, enabled = true) {
+export function useComputedRoute(
+  origin?: MapLocation,
+  destination?: MapLocation,
+  enabled = true,
+  maxPolylinePoints = 400,
+) {
   const originLat = origin?.latitude;
   const originLng = origin?.longitude;
   const destLat = destination?.latitude;
@@ -118,7 +123,7 @@ export function useComputedRoute(origin?: MapLocation, destination?: MapLocation
 
   const polyline: RouteCoordinate[] = useMemo(() => {
     if (hasRoadRoute) {
-      return simplifyPolyline(roadPoints, 80);
+      return simplifyPolyline(roadPoints, maxPolylinePoints);
     }
     // Do not draw a misleading straight line while the routing API is still loading.
     if (loading) {
@@ -131,7 +136,17 @@ export function useComputedRoute(origin?: MapLocation, destination?: MapLocation
       ];
     }
     return [];
-  }, [hasRoadRoute, roadPoints, loading, hasValidCoords, originLat, originLng, destLat, destLng]);
+  }, [
+    hasRoadRoute,
+    roadPoints,
+    loading,
+    hasValidCoords,
+    originLat,
+    originLng,
+    destLat,
+    destLng,
+    maxPolylinePoints,
+  ]);
 
   if (hasRoadRoute) {
     return {
