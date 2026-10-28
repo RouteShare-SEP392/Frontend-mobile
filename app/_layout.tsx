@@ -70,7 +70,10 @@ function NavigationGuard() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-white items-center justify-center">
+      <View
+        className="flex-1 bg-white items-center justify-center"
+        style={{ flex: 1, backgroundColor: '#ffffff' }}
+      >
         <View className="items-center">
           <RouteShareLogo size={80} />
           <ActivityIndicator size="large" color="#1F5C45" className="mt-6" />

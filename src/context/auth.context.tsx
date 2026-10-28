@@ -11,6 +11,23 @@ import {
 
 const TOKEN_KEY = 'routeshare_jwt_token';
 const USER_KEY = 'routeshare_user_profile';
+const SESSION_VERIFY_TIMEOUT_MS = 12_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('SESSION_VERIFY_TIMEOUT')), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
 
 export interface User {
   id: string;
@@ -82,13 +99,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
           // Silently verify and refresh latest user data
           try {
-            const { data } = await fetchMe({
-              context: {
-                headers: {
-                  Authorization: `Bearer ${storedToken}`,
+            const { data } = await withTimeout(
+              fetchMe({
+                context: {
+                  headers: {
+                    Authorization: `Bearer ${storedToken}`,
+                  },
                 },
-              },
-            });
+              }),
+              SESSION_VERIFY_TIMEOUT_MS,
+            );
             if (data?.me) {
               setUser(data.me);
               await authStorage.setItem(USER_KEY, JSON.stringify(data.me));
