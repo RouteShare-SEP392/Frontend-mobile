@@ -99,7 +99,9 @@ export function BookingDetailSummary({
         </View>
         <Text style={styles.statusCopy}>
           {booking.alightedAt && booking.status === 'CONFIRMED'
-            ? 'Bạn đã đến điểm trả. Chi phí sẽ được chốt khi tài xế kết thúc chuyến.'
+            ? booking.supportsDropoffSettlement
+              ? 'Đã đến điểm trả.'
+              : 'Chi phí sẽ được chốt khi kết thúc chuyến.'
             : booking.status === 'PENDING'
               ? 'Yêu cầu chưa giữ chỗ.'
               : bookingStatusCopy(booking)}
@@ -163,21 +165,23 @@ export function BookingDetailSummary({
         vehiclePhotoUrl={vehiclePhotoUrl}
       />
 
-      <View style={[styles.card, styles.fareCard]}>
-        <Text style={styles.fareLabel}>
-          {finalized ? 'Chi phí đã chốt' : 'Tổng chi phí dự kiến'} · {booking.seatsBooked} chỗ
-        </Text>
-        <Text style={styles.fare}>
-          {amount != null && Number.isFinite(amount)
-            ? formatVnd(Math.round(amount))
-            : 'Chưa có ước tính'}
-        </Text>
-        <Text style={styles.note}>
-          {finalized
-            ? 'Đây là chi phí hành trình, chưa xác nhận thanh toán.'
-            : 'Số tiền thực tế được chốt sau chuyến đi.'}
-        </Text>
-      </View>
+      {!(finalized && booking.supportsDropoffSettlement) && (
+        <View style={[styles.card, styles.fareCard]}>
+          <Text style={styles.fareLabel}>
+            {finalized ? 'Chi phí đã chốt' : 'Tổng chi phí dự kiến'} · {booking.seatsBooked} chỗ
+          </Text>
+          <Text style={styles.fare}>
+            {amount != null && Number.isFinite(amount)
+              ? formatVnd(Math.round(amount))
+              : 'Chưa có ước tính'}
+          </Text>
+          <Text style={styles.note}>
+            {finalized
+              ? 'Đây là chi phí hành trình, chưa xác nhận thanh toán.'
+              : 'Số tiền thực tế được chốt sau chuyến đi.'}
+          </Text>
+        </View>
+      )}
     </>
   );
 }

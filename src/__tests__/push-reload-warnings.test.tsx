@@ -142,3 +142,37 @@ it('refreshes visible active-trip discovery on trip push without reviving standb
     refreshHidden.mockRestore();
   }
 });
+
+it('refreshes a visible booking amount on booking push while leaving a standby booking stopped', async () => {
+  const query = gql`
+    query Booking {
+      receiptVersion
+    }
+  `;
+  mockClient.writeQuery({ query, data: { receiptVersion: 1 } });
+  const visible = mockClient.watchQuery({ query, fetchPolicy: 'cache-first' });
+  const hidden = mockClient.watchQuery({ query, fetchPolicy: 'standby' });
+  const a = visible.subscribe({ next: () => {} }),
+    b = hidden.subscribe({ next: () => {} });
+  const result = Promise.resolve({ data: { receiptVersion: 2 } }) as ReturnType<
+    typeof visible.refetch
+  >;
+  result.retain = () => result;
+  const seen = jest.spyOn(visible, 'refetch').mockReturnValue(result),
+    unseen = jest.spyOn(hidden, 'refetch').mockReturnValue(result);
+  try {
+    await renderHook(() => usePushNotifications());
+    await act(async () =>
+      mockReceived({
+        request: { content: { data: { bookingId: 'b' } } },
+      } as unknown as Notifications.Notification),
+    );
+    expect(seen).toHaveBeenCalledTimes(1);
+    expect(unseen).not.toHaveBeenCalled();
+  } finally {
+    a.unsubscribe();
+    b.unsubscribe();
+    seen.mockRestore();
+    unseen.mockRestore();
+  }
+});

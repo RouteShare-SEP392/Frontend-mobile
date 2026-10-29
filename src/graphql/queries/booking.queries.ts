@@ -8,6 +8,10 @@ export const BOOKING_FIELDS = gql`
     status
     fareStatus
     totalAmount
+    collectionState
+    receiptConfirmedAt
+    exemptionReason
+    supportsDropoffSettlement
     boardedAt
     alightedAt
     cancellationReasonCode
@@ -110,6 +114,8 @@ export const DRIVER_TRIP_SUMMARY_QUERY = gql`
       finalizedTotalAmount
       platformFee
       driverEarnings
+      collectedAmount
+      uncollectedAmount
       mapBookings {
         id
         passengerName

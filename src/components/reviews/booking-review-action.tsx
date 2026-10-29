@@ -6,7 +6,13 @@ import { useApolloClient, useQuery } from '@apollo/client/react';
 import { ACK_REVIEW_INVITATION, BOOKING_REVIEW_STATE } from '@/graphql/queries/review.queries';
 import type { ReviewOpportunity } from '@/types/review';
 import { PassengerReviewModal } from './passenger-review-modal';
-export function BookingReviewAction({ bookingId }: { bookingId: string }) {
+export function BookingReviewAction({
+  bookingId,
+  autoInvite = true,
+}: {
+  bookingId: string;
+  autoInvite?: boolean;
+}) {
   const { user } = useAuth();
   const client = useApolloClient();
   const q = useQuery<{ bookingReviewState: ReviewOpportunity }>(BOOKING_REVIEW_STATE, {
@@ -18,7 +24,10 @@ export function BookingReviewAction({ bookingId }: { bookingId: string }) {
   if (!opportunity || opportunity.role !== 'PASSENGER') return null;
   return (
     <View className="mt-3">
-      <ReviewInvitationHost enabled={!open && opportunity.canReview} bookingId={bookingId} />
+      <ReviewInvitationHost
+        enabled={autoInvite && !open && opportunity.canReview}
+        bookingId={bookingId}
+      />
       {opportunity.alreadyReviewed ? (
         <Text className="text-muted text-center py-3">Bạn đã đánh giá chuyến đi này.</Text>
       ) : (

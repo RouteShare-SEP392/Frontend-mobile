@@ -11,6 +11,7 @@ import {
   currentVehiclePosition,
 } from '@/lib/active-trip-presentation';
 import { DriverRequestSection } from '@/components/booking/driver-request-section';
+import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
 export function ActiveTripSheet({
   view,
   now,
@@ -122,6 +123,22 @@ export function ActiveTripSheet({
       {view.role === 'PASSENGER' && !view.boardedAt && view.bookingId && (
         <PassengerBoardingCode bookingId={view.bookingId} />
       )}
+      {view.role === 'DRIVER' &&
+        view.uncollectedBookings?.map((b) => (
+          <View key={b.bookingId}>
+            <Text className="font-semibold text-ink mt-3">{b.passengerName}</Text>
+            <BookingPaymentPanel
+              booking={{
+                id: b.bookingId,
+                fareStatus: 'FINALIZED',
+                totalAmount: b.totalAmount,
+                collectionState: 'UNCONFIRMED',
+                supportsDropoffSettlement: true,
+              }}
+              isOwnerDriver
+            />
+          </View>
+        ))}
       {showRequests &&
         view.role === 'DRIVER' &&
         (fresh ? (

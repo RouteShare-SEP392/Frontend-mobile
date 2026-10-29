@@ -1,4 +1,28 @@
 import { gql } from '@apollo/client';
+export const CONFIRM_BOOKING_RECEIPT = gql`
+  mutation ConfirmBookingReceipt($bookingId: ID!) {
+    confirmBookingReceipt(bookingId: $bookingId) {
+      bookingId
+      fareStatus
+      totalAmount
+      collectionState
+      receiptConfirmedAt
+      exemptionReason
+    }
+  }
+`;
+export const REPORT_BOOKING_UNPAID = gql`
+  mutation ReportBookingUnpaid($bookingId: ID!, $note: String) {
+    reportBookingUnpaid(bookingId: $bookingId, note: $note) {
+      bookingId
+      fareStatus
+      totalAmount
+      collectionState
+      receiptConfirmedAt
+      exemptionReason
+    }
+  }
+`;
 export const BOARDING_CODE_QUERY = gql`
   query BoardingCode($bookingId: ID!) {
     boardingCode(bookingId: $bookingId)

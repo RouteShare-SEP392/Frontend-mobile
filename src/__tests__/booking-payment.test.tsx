@@ -1,0 +1,77 @@
+import React from 'react';
+import { act, render, renderHook } from '@testing-library/react-native';
+import { BookingPaymentCard } from '@/components/booking/booking-payment-card';
+import { useBookingReceipt } from '@/hooks/use-booking-receipt';
+import type { BookingApi } from '@/types/booking-api';
+const mockMutate = jest.fn();
+const mockQuery = jest.fn();
+const mockRefetch = jest.fn(async () => []);
+jest.mock('@apollo/client/react', () => ({
+  useApolloClient: () => ({ mutate: mockMutate, query: mockQuery, refetchQueries: mockRefetch }),
+}));
+const booking = {
+  id: 'b',
+  fareStatus: 'FINALIZED',
+  totalAmount: '120000.00',
+  collectionState: 'UNCONFIRMED',
+  supportsDropoffSettlement: true,
+} as BookingApi;
+beforeEach(() => jest.clearAllMocks());
+it('shows the finalized passenger payable without a passenger payment button', async () => {
+  const ui = await render(<BookingPaymentCard booking={booking} isOwnerDriver={false} />);
+  expect(ui.getByText(/120.000/)).toBeTruthy();
+  expect(ui.queryByRole('button', { name: 'Đã thanh toán' })).toBeNull();
+});
+it('keeps the owner-driver receipt action next to an uncollected fare', async () => {
+  const ui = await render(
+    <BookingPaymentCard booking={booking} isOwnerDriver onReceived={async () => {}} />,
+  );
+  expect(ui.getByText('Chưa thu')).toBeTruthy();
+  expect(ui.getByRole('button', { name: 'Đã thanh toán' })).toBeTruthy();
+});
+it('treats zero as no payment required instead of a missing amount or cash receipt', async () => {
+  const ui = await render(
+    <BookingPaymentCard
+      booking={{ ...booking, totalAmount: '0.00', collectionState: 'NOT_REQUIRED' }}
+      isOwnerDriver
+    />,
+  );
+  expect(ui.getByText('Không cần thanh toán')).toBeTruthy();
+  expect(ui.queryByRole('button', { name: 'Đã thanh toán' })).toBeNull();
+});
+it('shows the same exact finalized fractional amount as the server notice instead of silently rounding it', async () => {
+  const ui = await render(
+    <BookingPaymentCard booking={{ ...booking, totalAmount: '66666.67' }} isOwnerDriver={false} />,
+  );
+  expect(ui.getByText(/66.666,67/)).toBeTruthy();
+});
+it('recovers receipt success from authoritative state after a lost mutation response', async () => {
+  mockMutate.mockRejectedValue(new Error('Network request failed'));
+  mockQuery.mockResolvedValue({ data: { booking: { ...booking, collectionState: 'RECEIVED' } } });
+  const r = await renderHook(() => useBookingReceipt('b'));
+  await act(async () => {
+    await r.result.current.confirm();
+  });
+  expect(r.result.current.error).toBeNull();
+  expect(r.result.current.pending).toBe(false);
+});
+it('does not pretend receipt succeeded if the authoritative read is still unconfirmed', async () => {
+  mockMutate.mockRejectedValue(new Error('Network request failed'));
+  mockQuery.mockResolvedValue({ data: { booking } });
+  const r = await renderHook(() => useBookingReceipt('b'));
+  await act(async () => {
+    await expect(r.result.current.confirm()).rejects.toThrow();
+  });
+  expect(r.result.current.error).toBeTruthy();
+  expect(r.result.current.pending).toBe(false);
+});
+it('preserves confirmed receipt success when a secondary summary refresh fails', async () => {
+  mockMutate.mockResolvedValue({});
+  mockQuery.mockResolvedValue({ data: { booking: { ...booking, collectionState: 'RECEIVED' } } });
+  mockRefetch.mockRejectedValueOnce(new Error('summary offline'));
+  const r = await renderHook(() => useBookingReceipt('b'));
+  await act(async () => {
+    await r.result.current.confirm();
+  });
+  expect(r.result.current.error).toBeNull();
+});

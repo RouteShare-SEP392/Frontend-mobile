@@ -35,6 +35,7 @@ import { DriverTripPanel } from '@/components/trip-detail/driver-trip-panel';
 
 import { DRIVER_TRIP_SUMMARY_QUERY } from '@/graphql/queries/booking.queries';
 import type { DriverTripSummary } from '@/types/driver-trip-summary';
+import { useScreenVisible } from '@/hooks/use-screen-visible';
 import { driverPassengerMarkers } from '@/lib/driver-passenger-markers';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -101,6 +102,7 @@ interface TripDetailData {
 }
 
 export default function TripDetailScreen() {
+  const visible = useScreenVisible();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { user } = useAuth();
@@ -116,7 +118,7 @@ export default function TripDetailScreen() {
   // Fetch real trip details if id exists
   const { data, loading, error, refetch } = useQuery<TripDetailData>(TRIP_DETAIL_QUERY, {
     variables: { id },
-    skip: !id,
+    skip: !id || !visible,
     fetchPolicy: 'cache-and-network',
   });
 
@@ -129,7 +131,7 @@ export default function TripDetailScreen() {
     DRIVER_TRIP_SUMMARY_QUERY,
     {
       variables: { tripId: id },
-      skip: !id || !isDriver,
+      skip: !id || !isDriver || !visible,
       fetchPolicy: 'cache-and-network',
     },
   );
