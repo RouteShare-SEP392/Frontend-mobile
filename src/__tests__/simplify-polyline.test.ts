@@ -26,4 +26,21 @@ describe('simplifyPolyline', () => {
     expect(simplified[0]).toEqual(points[0]);
     expect(simplified[simplified.length - 1]).toEqual(points[points.length - 1]);
   });
+
+  it('keeps road turns so the line does not cut across blocks', () => {
+    // L-shaped road: 150 points east, then 150 points north.
+    const east = Array.from({ length: 150 }, (_, i) => ({
+      latitude: 10,
+      longitude: 106 + i * 0.0001,
+    }));
+    const corner = east[east.length - 1];
+    const north = Array.from({ length: 150 }, (_, i) => ({
+      latitude: 10 + (i + 1) * 0.0001,
+      longitude: corner.longitude,
+    }));
+
+    const simplified = simplifyPolyline([...east, ...north], 50);
+
+    expect(simplified).toContainEqual(corner);
+  });
 });
