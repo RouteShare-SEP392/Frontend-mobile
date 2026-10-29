@@ -1,7 +1,17 @@
-import { renderHook } from '@testing-library/react-native';
+import React from 'react';
+import { renderHook, render } from '@testing-library/react-native';
+import { RouteMap } from '@/components/map/route-map.shared';
 import { useQuery } from '@apollo/client/react';
 import { useComputedRoute } from '../hooks/use-computed-route';
 import { mapPerfMark, mapPerfStart } from '../utils/map-perf-log';
+import type { GoongMapProps } from '@/components/map/goong-map.types';
+const mockRenderedMap = jest.fn<void, [GoongMapProps]>();
+jest.mock('@/components/map/goong-interactive-map', () => ({
+  GoongInteractiveMap: (props: GoongMapProps) => {
+    mockRenderedMap(props);
+    return null;
+  },
+}));
 jest.mock('@apollo/client/react', () => ({
   useQuery: jest.fn(() => ({ data: undefined, loading: false, error: undefined })),
 }));
@@ -25,4 +35,29 @@ it('keeps diagnostic request metadata free of GPS coordinates', async () => {
   const log = JSON.stringify((mapPerfMark as jest.Mock).mock.calls);
   expect(log).not.toContain('10.7735');
   expect(log).not.toContain('106.8006');
+});
+it('preserves selected endpoint coordinates when a road route is snapped elsewhere', async () => {
+  await render(
+    React.createElement(RouteMap, {
+      origin,
+      destination,
+      allowFullscreen: false,
+      route: {
+        polyline: [
+          { latitude: 10.774, longitude: 106.695 },
+          { latitude: 10.875, longitude: 106.8 },
+        ],
+        distanceMeters: 15000,
+        durationSeconds: 1800,
+      },
+    }),
+  );
+  const markers = mockRenderedMap.mock.calls.at(-1)![0].markers!;
+  expect(markers[0]).toEqual(
+    expect.objectContaining({ latitude: origin.latitude, longitude: origin.longitude }),
+  );
+  expect(markers.at(-1)).toEqual(
+    expect.objectContaining({ latitude: destination.latitude, longitude: destination.longitude }),
+  );
+  expect(useQuery).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ skip: true }));
 });

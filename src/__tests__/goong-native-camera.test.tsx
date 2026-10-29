@@ -109,6 +109,32 @@ it('leaves space around endpoint markers so the panel cannot clip them', async (
     }),
   );
 });
+it('refits a stable route after the settled panel changes its padding', async () => {
+  const center = { latitude: 10, longitude: 106 };
+  const polyline = [center, { latitude: 11, longitude: 107 }];
+  const view = await render(
+    <GoongMapLibreMap
+      center={center}
+      polyline={polyline}
+      fitPadding={{ top: 24, bottom: 100, left: 24, right: 24 }}
+    />,
+  );
+  await act(async () => mockProps.onDidFinishLoadingStyle());
+  mockFitBounds.mockClear();
+  await view.rerender(
+    <GoongMapLibreMap
+      center={center}
+      polyline={polyline}
+      fitPadding={{ top: 24, bottom: 700, left: 24, right: 24 }}
+    />,
+  );
+  expect(mockFitBounds).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({
+      padding: expect.objectContaining({ bottom: 712 }),
+    }),
+  );
+});
 it('fits the optional whole route context and shrinks back to the passenger segment without remounting', async () => {
   mockFitBounds.mockClear();
   const segment = [

@@ -137,6 +137,7 @@ function GoongMapLibreMapInner({
     onLocateUser?.(position);
   };
   const isPreview = mapVariant === 'preview';
+  const styleVariant = cameraMode === 'picker' ? 'full' : 'preview';
   const effectiveMaxZoom = maxZoom ?? (isPreview ? ROUTE_PREVIEW_MAX_ZOOM : ROUTE_FULL_MAX_ZOOM);
   const cameraRef = useRef<CameraRef>(null);
   const mapRef = useRef<MapRef>(null);
@@ -157,36 +158,33 @@ function GoongMapLibreMapInner({
     };
   }, [perfId, retryVersion]);
   const [mapError, setMapError] = useState<string | null>(null);
-  const [stylePayload, setStylePayload] = useState(() => getCachedGoongStyle(mapVariant));
+  const [stylePayload, setStylePayload] = useState(() => getCachedGoongStyle(styleVariant));
+  const mapStyle = getCachedGoongStyle(styleVariant) ?? stylePayload;
   const apiKey = getGoongMaptilesKey();
   const mapHeightStyle = height != null ? { height } : { flex: 1 as const };
 
   useEffect(() => {
-    mapPerfStart('goongMap:mount-to-ready');
-    mapPerfMark('goongMap:mount', {
-      variant: mapVariant,
-      styleCached: Boolean(getCachedGoongStyle(mapVariant)),
-      polylinePoints: polyline.length,
-      estimatedRoute: isEstimatedRoute,
-    });
-
-    if (!apiKey || stylePayload) return;
+    if (!apiKey) return;
+    const cached = getCachedGoongStyle(styleVariant);
+    if (cached) return;
     let active = true;
-    mapPerfStart('goongMap:style-preload');
-    void preloadGoongMapStyle().then((loaded) => {
+    const phase = `goongMap:${perfId}:style-preload`;
+    mapPerfStart(phase);
+    void Promise.resolve(preloadGoongMapStyle()).then((loaded) => {
       if (!active) return;
       if (loaded) {
-        setStylePayload(loaded);
-        mapPerfEnd('goongMap:style-preload', { cached: true });
+        setStylePayload(getCachedGoongStyle(styleVariant) ?? loaded);
+        mapPerfEnd(phase, { cached: true });
       } else {
         setMapError('Không tải được bản đồ Goong. Vui lòng thử lại.');
-        mapPerfEnd('goongMap:style-preload', { cached: false });
+        mapPerfEnd(phase, { cached: false });
       }
     });
     return () => {
       active = false;
+      mapPerfCancel(phase);
     };
-  }, [apiKey, mapVariant, retryVersion, isEstimatedRoute, polyline.length, stylePayload]);
+  }, [apiKey, styleVariant, retryVersion, perfId]);
 
   // Keep the saved road geometry: stride sampling cuts across bends at live zoom levels.
   const routePoints = polyline;
@@ -391,7 +389,7 @@ function GoongMapLibreMapInner({
 
   return (
     <View style={[styles.wrapper, mapHeightStyle, style]} collapsable={false}>
-      {stylePayload && (
+      {mapStyle && (
         <Map
           ref={mapRef}
           key={retryVersion}
@@ -448,7 +446,7 @@ function GoongMapLibreMapInner({
               /* Keep the last valid picker position. */
             }
           }}
-          mapStyle={stylePayload}
+          mapStyle={mapStyle}
           style={[styles.map, mapHeightStyle]}
           androidView={Platform.OS === 'android' ? 'surface' : undefined}
           preferredFramesPerSecond={Platform.OS === 'android' ? 30 : undefined}
@@ -458,7 +456,6 @@ function GoongMapLibreMapInner({
           onDidFinishLoadingStyle={() => {
             setMapReady(true);
             setMapError(null);
-            mapPerfEnd('goongMap:mount-to-ready', { variant: mapVariant });
             mapPerfEnd(`goongMap:${perfId}:style-ready`);
           }}
           onDidFinishRenderingFrame={() => {

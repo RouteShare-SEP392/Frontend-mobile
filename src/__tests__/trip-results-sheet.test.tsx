@@ -56,8 +56,5 @@ jest.mock('@/hooks/use-trip-results', () => ({
 it('renders results without raw text as a direct bottom-sheet child', async () => {
   const screen = await render(<TripSearchResultsScreen />);
   expect(screen.getByText('0 chuyến')).toBeTruthy();
-});
-it('opens results after the sheet has measured its container and custom handle', async () => {
-  await render(<TripSearchResultsScreen />);
   expect(mockAnimateOnMount).toBe(true);
 });

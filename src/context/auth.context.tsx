@@ -1,5 +1,6 @@
 import { clearBoardingCodes } from '@/lib/boarding-code-cache';
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors';
 import { authStorage } from '@/lib/storage';
 import { useMutation, useLazyQuery } from '@apollo/client/react';
 import {
@@ -12,6 +13,33 @@ import {
 
 const TOKEN_KEY = 'routeshare_jwt_token';
 const USER_KEY = 'routeshare_user_profile';
+const SESSION_VERIFY_TIMEOUT_MS = 12_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number, controller: AbortController): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error('SESSION_VERIFY_TIMEOUT'));
+      controller.abort();
+    }, ms);
+    const cancelled = () => {
+      clearTimeout(timer);
+      reject(new Error('SESSION_VERIFY_CANCELLED'));
+    };
+    controller.signal.addEventListener('abort', cancelled, { once: true });
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        controller.signal.removeEventListener('abort', cancelled);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        controller.signal.removeEventListener('abort', cancelled);
+        reject(err);
+      },
+    );
+  });
+}
 
 export interface User {
   id: string;
@@ -63,6 +91,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const sessionVersion = useRef(0);
+  const bootstrapRequest = useRef<AbortController | null>(null);
+  const storageWrites = useRef(Promise.resolve());
+  const persist = (write: () => Promise<void>) => {
+    const next = storageWrites.current.catch(() => {}).then(write);
+    storageWrites.current = next;
+    return next;
+  };
 
   const [signInMutation] = useMutation<any>(SIGN_IN);
   const [signUpMutation] = useMutation<any>(SIGN_UP);
@@ -72,10 +108,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Bootstrap session from authStorage on startup
   useEffect(() => {
+    let active = true;
+    const version = sessionVersion.current;
+    const controller = new AbortController();
+    bootstrapRequest.current = controller;
+    const current = () => active && version === sessionVersion.current;
+    const clearInvalidSession = async () => {
+      if (!current()) return;
+      setToken(null);
+      setUser(null);
+      await persist(async () => {
+        if (!current()) return;
+        await authStorage.deleteItem(TOKEN_KEY);
+        await authStorage.deleteItem(USER_KEY);
+      });
+    };
     async function loadSession() {
       try {
         const storedToken = await authStorage.getItem(TOKEN_KEY);
         const storedUser = await authStorage.getItem(USER_KEY);
+        if (!current()) return;
 
         if (storedToken && storedUser) {
           setToken(storedToken);
@@ -83,50 +135,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
           // Silently verify and refresh latest user data
           try {
-            const { data } = await fetchMe({
-              context: {
-                headers: {
-                  Authorization: `Bearer ${storedToken}`,
+            const { data } = await withTimeout(
+              fetchMe({
+                context: {
+                  fetchOptions: { signal: controller.signal },
+                  headers: {
+                    Authorization: `Bearer ${storedToken}`,
+                  },
                 },
-              },
-            });
+              }),
+              SESSION_VERIFY_TIMEOUT_MS,
+              controller,
+            );
+            if (!current()) return;
             if (data?.me) {
               setUser(data.me);
-              await authStorage.setItem(USER_KEY, JSON.stringify(data.me));
-            } else {
-              // User no longer exists in DB
-              setToken(null);
-              setUser(null);
-              await authStorage.deleteItem(TOKEN_KEY);
-              await authStorage.deleteItem(USER_KEY);
+              await persist(async () => {
+                if (current()) await authStorage.setItem(USER_KEY, JSON.stringify(data.me));
+              });
+            } else if (data?.me === null) {
+              await clearInvalidSession();
             }
-          } catch {
-            // Token expired or user deleted from DB - clean up invalid session
-            console.warn(
-              '[RouteShare Auth] Session invalid or user not found in DB. Cleaning up...',
-            );
-            setToken(null);
-            setUser(null);
-            await authStorage.deleteItem(TOKEN_KEY);
-            await authStorage.deleteItem(USER_KEY);
+          } catch (error) {
+            const rejected = CombinedGraphQLErrors.is(error)
+              ? error.errors.some((e) => e.extensions?.code === 'UNAUTHENTICATED')
+              : ServerError.is(error) && error.statusCode === 401;
+            if (rejected) await clearInvalidSession();
+            // Network failures and timeouts do not invalidate a stored credential.
           }
         }
-      } catch (err) {
-        console.warn('Error loading auth session:', err);
+      } catch {
+        console.warn('Không thể khôi phục phiên đăng nhập.');
       } finally {
-        setIsLoading(false);
+        if (current()) setIsLoading(false);
       }
     }
 
     loadSession();
+    return () => {
+      active = false;
+      controller.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setSession = async (newToken: string, newUser: User) => {
+    const version = ++sessionVersion.current;
+    bootstrapRequest.current?.abort();
     setToken(newToken);
     setUser(newUser);
-    await authStorage.setItem(TOKEN_KEY, newToken);
-    await authStorage.setItem(USER_KEY, JSON.stringify(newUser));
+    setIsLoading(false);
+    await persist(async () => {
+      if (version !== sessionVersion.current) return;
+      await authStorage.setItem(TOKEN_KEY, newToken);
+      await authStorage.setItem(USER_KEY, JSON.stringify(newUser));
+    });
   };
 
   const signIn = async (identifier: string, password: string): Promise<User> => {
@@ -174,18 +237,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
-    if (user?.id) await clearBoardingCodes(user.id);
+    const version = ++sessionVersion.current;
+    bootstrapRequest.current?.abort();
     setToken(null);
     setUser(null);
-    await authStorage.deleteItem(TOKEN_KEY);
-    await authStorage.deleteItem(USER_KEY);
+    setIsLoading(false);
+    await persist(async () => {
+      if (version !== sessionVersion.current) return;
+      await authStorage.deleteItem(TOKEN_KEY);
+      await authStorage.deleteItem(USER_KEY);
+    });
+    if (user?.id) await clearBoardingCodes(user.id);
   };
 
   const updateUserData = (updated: Partial<User>) => {
     if (!user) return;
     const merged = { ...user, ...updated };
     setUser(merged);
-    authStorage.setItem(USER_KEY, JSON.stringify(merged));
+    const version = sessionVersion.current;
+    void persist(async () => {
+      if (version === sessionVersion.current)
+        await authStorage.setItem(USER_KEY, JSON.stringify(merged));
+    });
   };
 
   return (

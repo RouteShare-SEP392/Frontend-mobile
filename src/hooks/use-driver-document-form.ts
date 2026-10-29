@@ -5,6 +5,7 @@ import { SUBMIT_DRIVER_VERIFICATION } from '@/graphql/mutations/driver.mutations
 import type { DriverDocumentType, DriverVerificationItem } from '@/graphql/queries/driver.queries';
 import { useAzureUpload } from '@/hooks/use-azure-upload';
 import { DRIVER_KYC_REFETCH_QUERIES } from '@/hooks/use-driver-kyc';
+import { toStorageSubmitKey } from '@/utils/storage-key';
 
 const DOCUMENT_LABEL: Record<DriverDocumentType, string> = {
   IDENTITY_CARD: 'CCCD',
@@ -105,8 +106,8 @@ export function useDriverDocumentForm(
             type,
             documentNumber: number,
             licenseClass: type === 'DRIVER_LICENSE' ? licenseClass : undefined,
-            frontPhotoUrl: frontUrl,
-            backPhotoUrl: backUrl,
+            frontPhotoUrl: toStorageSubmitKey(frontUrl)!,
+            backPhotoUrl: toStorageSubmitKey(backUrl)!,
           },
         },
       });

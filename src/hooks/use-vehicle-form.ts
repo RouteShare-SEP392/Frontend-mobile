@@ -6,6 +6,7 @@ import type { VehicleType } from '@/graphql/queries/driver.queries';
 import { DEFAULT_COMFORT_FEATURES, VEHICLE_TYPES } from '@/constants/driver-kyc';
 import { normalizePlateNumber } from '@/lib/driver-kyc';
 import { useAzureUpload } from '@/hooks/use-azure-upload';
+import { toStorageSubmitKey } from '@/utils/storage-key';
 import { DRIVER_KYC_REFETCH_QUERIES } from '@/hooks/use-driver-kyc';
 
 interface Options {
@@ -126,7 +127,7 @@ export function useVehicleForm({ allowedTypes, existingVehicleId }: Options) {
               color: color.trim(),
               plateNumber: normalizePlateNumber(plateNumber),
               comfortFeatures: comforts,
-              photoUrl: photoUrl || undefined,
+              photoUrl: toStorageSubmitKey(photoUrl),
             },
           },
         });
@@ -141,8 +142,8 @@ export function useVehicleForm({ allowedTypes, existingVehicleId }: Options) {
             vehicleId,
             documentType: 'VEHICLE_REGISTRATION',
             documentNumber: registrationNumber.trim(),
-            frontPhotoUrl: registrationFrontUrl,
-            backPhotoUrl: registrationBackUrl || undefined,
+            frontPhotoUrl: toStorageSubmitKey(registrationFrontUrl)!,
+            backPhotoUrl: toStorageSubmitKey(registrationBackUrl),
           },
         },
       });
