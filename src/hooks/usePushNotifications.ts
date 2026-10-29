@@ -161,6 +161,7 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
                 'Booking',
                 'DriverTripBookings',
                 'DriverTripSummary',
+                'EarlyDropoffQuote',
               ].includes(query.queryName ?? ''))
               ? query.refetch()
               : false,

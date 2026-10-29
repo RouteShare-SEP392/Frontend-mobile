@@ -12,6 +12,7 @@ import {
 } from '@/lib/active-trip-presentation';
 import { DriverRequestSection } from '@/components/booking/driver-request-section';
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
+import { EarlyDropoffDialog } from './early-dropoff-dialog';
 export function ActiveTripSheet({
   view,
   now,
@@ -139,6 +140,39 @@ export function ActiveTripSheet({
             />
           </View>
         ))}
+      {view.supportsDropoffSettlement &&
+        view.role === 'PASSENGER' &&
+        view.boardedAt &&
+        view.bookingId && (
+          <EarlyDropoffDialog
+            bookingId={view.bookingId}
+            isDriver={false}
+            position={fresh ? view.position : null}
+            onChanged={onRefresh}
+          />
+        )}
+      {view.supportsDropoffSettlement && view.role === 'DRIVER' && (
+        <>
+          {view.milestones
+            .filter(
+              (m) =>
+                m.type === 'DROPOFF' &&
+                m.bookingId &&
+                !view.milestones.some((p) => p.type === 'PICKUP' && p.bookingId === m.bookingId),
+            )
+            .map((m) => (
+              <View key={`early:${m.bookingId}`}>
+                <Text className="text-sm text-muted mt-2">{m.passengerName}</Text>
+                <EarlyDropoffDialog
+                  bookingId={m.bookingId!}
+                  isDriver
+                  position={fresh ? view.position : null}
+                  onChanged={onRefresh}
+                />
+              </View>
+            ))}
+        </>
+      )}
       {showRequests &&
         view.role === 'DRIVER' &&
         (fresh ? (
