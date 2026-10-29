@@ -63,6 +63,11 @@ export const COMPLETE_EARLY_DROPOFF = gql`
     }
   }
 `;
+export const INTERRUPT_TRIP_BREAKDOWN = gql`
+  mutation InterruptTripForBreakdown($tripId: ID!, $explanation: String) {
+    interruptTripForBreakdown(tripId: $tripId, explanation: $explanation)
+  }
+`;
 export const BOARDING_CODE_QUERY = gql`
   query BoardingCode($bookingId: ID!) {
     boardingCode(bookingId: $bookingId)

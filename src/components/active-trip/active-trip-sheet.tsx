@@ -13,6 +13,7 @@ import {
 import { DriverRequestSection } from '@/components/booking/driver-request-section';
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
 import { EarlyDropoffDialog } from './early-dropoff-dialog';
+import { TripInterruptionDialog } from './trip-interruption-dialog';
 export function ActiveTripSheet({
   view,
   now,
@@ -171,6 +172,7 @@ export function ActiveTripSheet({
                 />
               </View>
             ))}
+          <TripInterruptionDialog tripId={view.tripId} onChanged={onRefresh} />
         </>
       )}
       {showRequests &&
