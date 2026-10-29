@@ -1,4 +1,6 @@
 export interface DriverTripSummary {
+  collectedAmount?: string | null;
+  uncollectedAmount?: string | null;
   finalizedTotalAmount?: string | null;
   platformFee?: string | null;
   driverEarnings?: string | null;

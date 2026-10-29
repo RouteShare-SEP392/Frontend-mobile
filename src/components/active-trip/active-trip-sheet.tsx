@@ -11,6 +11,9 @@ import {
   currentVehiclePosition,
 } from '@/lib/active-trip-presentation';
 import { DriverRequestSection } from '@/components/booking/driver-request-section';
+import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
+import { EarlyDropoffDialog } from './early-dropoff-dialog';
+import { TripInterruptionDialog } from './trip-interruption-dialog';
 export function ActiveTripSheet({
   view,
   now,
@@ -121,6 +124,56 @@ export function ActiveTripSheet({
       )}
       {view.role === 'PASSENGER' && !view.boardedAt && view.bookingId && (
         <PassengerBoardingCode bookingId={view.bookingId} />
+      )}
+      {view.role === 'DRIVER' &&
+        view.uncollectedBookings?.map((b) => (
+          <View key={b.bookingId}>
+            <Text className="font-semibold text-ink mt-3">{b.passengerName}</Text>
+            <BookingPaymentPanel
+              booking={{
+                id: b.bookingId,
+                fareStatus: 'FINALIZED',
+                totalAmount: b.totalAmount,
+                collectionState: 'UNCONFIRMED',
+                supportsDropoffSettlement: true,
+              }}
+              isOwnerDriver
+            />
+          </View>
+        ))}
+      {view.supportsDropoffSettlement &&
+        view.role === 'PASSENGER' &&
+        view.boardedAt &&
+        view.bookingId && (
+          <EarlyDropoffDialog
+            bookingId={view.bookingId}
+            isDriver={false}
+            position={fresh ? view.position : null}
+            onChanged={onRefresh}
+          />
+        )}
+      {view.supportsDropoffSettlement && view.role === 'DRIVER' && (
+        <>
+          {view.milestones
+            .filter(
+              (m) =>
+                m.type === 'DROPOFF' &&
+                m.bookingId &&
+                !view.milestones.some((p) => p.type === 'PICKUP' && p.bookingId === m.bookingId),
+            )
+            .map((m) => (
+              <View key={`early:${m.bookingId}`}>
+                <Text className="text-sm text-muted mt-2">{m.passengerName}</Text>
+                <EarlyDropoffDialog
+                  bookingId={m.bookingId!}
+                  isDriver
+                  position={fresh ? view.position : null}
+                  onChanged={onRefresh}
+                />
+              </View>
+            ))}
+          <TripInterruptionDialog tripId={view.tripId} onChanged={onRefresh} />
+        </>
       )}
       {showRequests &&
         view.role === 'DRIVER' &&

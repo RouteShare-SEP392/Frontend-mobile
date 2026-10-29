@@ -81,7 +81,7 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
       <DriverTripOperations
         tripId={trip.id}
         accepting={trip.status === 'PUBLISHED'}
-        completed={trip.status === 'COMPLETED'}
+        completed={trip.status === 'COMPLETED' || trip.status === 'CANCELLED'}
       />
       <TripSection
         title="Lộ trình đã đăng"
@@ -106,7 +106,7 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
           </Text>
         )}
         <Text className="text-muted text-xs leading-5 mt-2">
-          Chi phí thực tế được chốt theo chặng và số khách thực đi sau chuyến.
+          Chi phí chốt khi trả khách, theo chặng và số người cùng đi.
         </Text>
         {trip.driverNotes && (
           <Text className="text-ink text-sm leading-5 mt-3">Ghi chú: {trip.driverNotes}</Text>

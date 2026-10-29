@@ -4,6 +4,7 @@ import type { BookingApi } from '@/types/booking-api';
 import type { DriverTripSummary } from '@/types/driver-trip-summary';
 import { colors } from '@/theme/colors';
 import { formatVnd } from '@/lib/cost-estimate';
+import { BookingPaymentPanel } from './booking-payment-panel';
 
 export function BookingEstimatedFare({ amount, seats }: { amount: string | null; seats: number }) {
   const value = amount == null ? NaN : Number(amount);
@@ -61,7 +62,11 @@ export function ConfirmedPassengerItem({ booking }: { booking: BookingApi }) {
         <Text style={styles.name}>{booking.passengerDisplayName || 'Hành khách'}</Text>
         <Text style={styles.seats}>{booking.seatsBooked} chỗ</Text>
       </View>
-      <BookingEstimatedFare amount={booking.estimatedTotalAmount} seats={booking.seatsBooked} />
+      {booking.fareStatus === 'FINALIZED' && booking.supportsDropoffSettlement ? (
+        <BookingPaymentPanel booking={booking} isOwnerDriver />
+      ) : (
+        <BookingEstimatedFare amount={booking.estimatedTotalAmount} seats={booking.seatsBooked} />
+      )}
       <View style={styles.journey}>
         <Point
           label="Đón"

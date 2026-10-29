@@ -54,6 +54,7 @@ export const TRIP_DETAIL_QUERY = gql`
       totalDurationMinutes
       routePolyline
       status
+      cancellationReason
       driverNotes
       driver {
         id

@@ -154,9 +154,15 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
           onQueryUpdated: (query) =>
             query.queryName === 'MyNotifications' ||
             (tripChanged &&
-              ['MyActiveTrips', 'ActiveTrip', 'MyReviewInvitations'].includes(
-                query.queryName ?? '',
-              ))
+              [
+                'MyActiveTrips',
+                'ActiveTrip',
+                'MyReviewInvitations',
+                'Booking',
+                'DriverTripBookings',
+                'DriverTripSummary',
+                'EarlyDropoffQuote',
+              ].includes(query.queryName ?? ''))
               ? query.refetch()
               : false,
         })

@@ -20,6 +20,7 @@ import type { BookingApi, CursorPage } from '@/types/booking-api';
 import { BookingEstimatedFare } from './driver-booking-items';
 import { appendPage } from '@/lib/booking-pagination';
 import { TripSection } from '@/components/trip-detail/trip-section';
+import { useScreenVisible } from '@/hooks/use-screen-visible';
 
 const suggestions = [
   'Không thể nhận yêu cầu này',
@@ -40,10 +41,12 @@ export function DriverRequestSection({
   pendingCount?: number;
   summaryReady?: boolean;
 }) {
+  const visible = useScreenVisible();
   const { data, loading, error, refetch, fetchMore } = useQuery<{
     driverTripBookings: CursorPage<BookingApi>;
   }>(DRIVER_TRIP_BOOKINGS_QUERY, {
     variables: { tripId, status: 'PENDING', first: 20 },
+    skip: !visible,
     fetchPolicy: 'cache-and-network',
   });
   const [confirm, { loading: confirming }] = useMutation(CONFIRM_BOOKING_MUTATION);
@@ -61,11 +64,13 @@ export function DriverRequestSection({
 
   useFocusEffect(
     useCallback(() => {
-      void refreshAll().catch(() => {});
-    }, [refreshAll]),
+      if (visible) void refreshAll().catch(() => {});
+    }, [refreshAll, visible]),
   );
   useEffect(() => {
+    if (!visible) return;
     const refresh = () => {
+      if (AppState.currentState !== 'active') return;
       setNow(Date.now());
       void refreshAll().catch(() => {});
     };
@@ -78,7 +83,7 @@ export function DriverRequestSection({
       clearInterval(timer);
       appState.remove();
     };
-  }, [refreshAll]);
+  }, [refreshAll, visible]);
 
   const approve = async (booking: BookingApi) => {
     if (busyId) return;

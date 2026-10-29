@@ -21,16 +21,19 @@ import { CANCEL_BOOKING_MUTATION } from '@/graphql/mutations/booking.mutations';
 import type { BookingApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
 import { BookingDetailSummary } from '@/components/booking/booking-detail-summary';
+import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
+import { useScreenVisible } from '@/hooks/use-screen-visible';
 
 export default function BookingDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
   const { user } = useAuth();
   const focused = useIsFocused();
+  const visible = useScreenVisible();
   const [showCancel, setShowCancel] = useState(false);
   const { data, loading, error, refetch } = useQuery<{ booking: BookingApi }>(BOOKING_QUERY, {
     variables: { id },
-    skip: !id,
+    skip: !id || !visible,
     fetchPolicy: 'cache-and-network',
   });
   const [cancel, { loading: cancelling }] = useMutation<{ cancelBooking: BookingApi }>(
@@ -39,15 +42,15 @@ export default function BookingDetailScreen() {
   const booking = data?.booking;
   const { data: tripData } = useQuery<{ tripDetail: TripDetail }>(TRIP_DETAIL_QUERY, {
     variables: { id: booking?.tripId },
-    skip: !booking?.tripId,
+    skip: !booking?.tripId || !visible,
     fetchPolicy: 'cache-and-network',
   });
   const [now, setNow] = useState(Date.now);
 
   useFocusEffect(
     useCallback(() => {
-      if (id) void refetch().catch(() => {});
-    }, [id, refetch]),
+      if (id && visible) void refetch().catch(() => {});
+    }, [id, refetch, visible]),
   );
   useEffect(() => {
     if (
@@ -154,8 +157,18 @@ export default function BookingDetailScreen() {
             driverAvatarUrl={tripData?.tripDetail.driver?.avatarUrl}
             vehiclePhotoUrl={tripData?.tripDetail.vehicle?.photoUrl}
           />
+          {booking.fareStatus === 'FINALIZED' && booking.supportsDropoffSettlement && (
+            <BookingPaymentPanel
+              booking={booking}
+              isOwnerDriver={!!user?.id && tripData?.tripDetail.driver?.id === user.id}
+            />
+          )}
           {booking.alightedAt && (
-            <BookingReviewAction key={`${user?.id}:${booking.id}`} bookingId={booking.id} />
+            <BookingReviewAction
+              key={`${user?.id}:${booking.id}`}
+              bookingId={booking.id}
+              autoInvite={!booking.supportsDropoffSettlement}
+            />
           )}
           {!booking.boardedAt &&
             (booking.status === 'CONFIRMED' ||

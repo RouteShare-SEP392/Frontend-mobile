@@ -1,4 +1,5 @@
 import React from 'react';
+import { AppState } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { MockedProvider } from '@apollo/client/testing/react';
 import { DriverTripOperations } from '@/components/booking/driver-trip-operations';
@@ -7,7 +8,17 @@ import {
   DRIVER_TRIP_SUMMARY_QUERY,
 } from '@/graphql/queries/booking.queries';
 import { CONFIRM_BOOKING_MUTATION } from '@/graphql/mutations/booking.mutations';
-jest.mock('expo-router', () => ({ useFocusEffect: jest.fn() }));
+jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
+  useIsFocused: () => true,
+}));
+const originalAppState = Object.getOwnPropertyDescriptor(AppState, 'currentState');
+beforeEach(() => {
+  Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
+});
+afterEach(() => {
+  if (originalAppState) Object.defineProperty(AppState, 'currentState', originalAppState);
+});
 // This integration renders and refreshes multiple Apollo queries after approval.
 jest.setTimeout(20000);
 const booking = {
@@ -18,6 +29,10 @@ const booking = {
   status: 'CONFIRMED',
   fareStatus: 'ESTIMATED',
   totalAmount: null,
+  collectionState: 'UNFINALIZED',
+  receiptConfirmedAt: null,
+  exemptionReason: null,
+  supportsDropoffSettlement: true,
   boardedAt: null,
   alightedAt: null,
   cancellationReasonCode: null,
@@ -75,6 +90,8 @@ it('approves a request and refreshes confirmed passengers and interval seats', a
             finalizedTotalAmount: null,
             platformFee: null,
             driverEarnings: null,
+            collectedAmount: null,
+            uncollectedAmount: null,
             mapBookings: [],
             totalSeats: 3,
             pendingCount: approved ? 0 : 1,

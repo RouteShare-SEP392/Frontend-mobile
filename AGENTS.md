@@ -12,7 +12,7 @@
 
 - Work inline; do not spawn subagents for normal interactive tasks. Read only the files and context relevant to the request.
 - Use YAGNI, DRY, and KISS. Explain meaningful benefits, costs, alternatives, and delivery risks; consider the March 2027 deadline and the 4-5 person team.
-- Preserve unrelated work. Use feat/* branches for planned features and Conventional Commits; split changes by verifiable feature and explain dependencies/merge order.
+- Preserve unrelated work. Use feat/* branches for planned features and natural English Conventional Commit messages. Split commits by verifiable feature, including its focused tests; do not bundle fare finalization, receipt collection, early dropoff and breakdown into one feature commit. Explain dependencies/merge order.
 - Prepare and test changes for user review. Design/plan approval does not authorize commits. Commit, push, merge, amend, or squash only when explicitly authorized for that work.
 - The user runs FE/BE. Stop only servers/watchers started by the agent when no longer needed; verify ownership before stopping a process.
 - Run focused checks. Do not run suites against remote Azure PostgreSQL for small changes. Test matching, cost allocation, state transitions, and authorization before claiming completion; use broader checks for major workflows or production changes.
@@ -88,3 +88,12 @@
 
 - Distinguish transient active-query failures from revoked access; use bounded foreground recovery and screen-owned completion.
 - Review invitations refresh by event without polling or discarding open drafts.
+
+## Journey completion and collection
+
+- Policy-versioned dropoff records ALIGHT and finalizes fare immediately; notify the passenger of the amount and revoke GPS. Owner-driver receipt confirmation is separate and can occur after trip completion. No passenger demo-payment button.
+- Preserve finalized fares and historical BOARD occupancy. Allow operational completion with "Chưa thu"; never infer receipt or passenger fault from lifecycle status.
+- Voluntary early exit requires passenger consent to the point/amount/retained booked-route obligation plus driver exit confirmation. Remaining-interval base obligations cover later passengers even if unpaid; charge only uncovered costs, possibly zero. Distinguish financial obligations from physical occupancy and receipts; see master context.
+- Zero covered bookings require no receipt and add no duplicate platform fee. Breakdown waives onboard bookings only; preserve previously alighted finalized debts, including uncollected amounts, without automatic fault/refund.
+- Keep app labels short. Driver fee-remittance and provider integrations are deferred; no wallet/escrow or overdue publishing restriction is included.
+- Apply the additive settlement migration before upgraded writers; retain legacy behavior for existing versionless active trips. Native two-device acceptance remains required; do not imply the application/cloud DB was migrated.

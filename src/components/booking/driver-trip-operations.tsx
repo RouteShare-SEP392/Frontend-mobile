@@ -12,6 +12,7 @@ import { TripSection } from '@/components/trip-detail/trip-section';
 import { appendPage } from '@/lib/booking-pagination';
 import { DriverRequestSection } from './driver-request-section';
 import { ConfirmedPassengerItem, SeatIntervalItem } from './driver-booking-items';
+import { useScreenVisible } from '@/hooks/use-screen-visible';
 
 const time = (value: string) =>
   new Date(value).toLocaleString('vi-VN', {
@@ -30,14 +31,17 @@ export function DriverTripOperations({
   accepting: boolean;
   completed?: boolean;
 }) {
+  const visible = useScreenVisible();
   const overview = useQuery<{ driverTripSummary: DriverTripSummary }>(DRIVER_TRIP_SUMMARY_QUERY, {
     variables: { tripId },
+    skip: !visible,
     fetchPolicy: 'cache-and-network',
   });
   const confirmed = useQuery<{ driverTripBookings: CursorPage<BookingApi> }>(
     DRIVER_TRIP_BOOKINGS_QUERY,
     {
       variables: { tripId, status: completed ? 'COMPLETED' : 'CONFIRMED', first: 20 },
+      skip: !visible,
       fetchPolicy: 'cache-and-network',
     },
   );
@@ -131,19 +135,19 @@ export function DriverTripOperations({
         <TripSection
           title="Chi phí đã chốt"
           tone="cost"
-          summary={`Phần tài xế: ${formatVnd(Number(summary.driverEarnings ?? 0))}`}
+          summary={`Thu nhập: ${formatVnd(Number(summary.driverEarnings ?? 0))}`}
         >
           <Text className="text-ink">
-            Tổng chi phí các chặng: {formatVnd(Number(summary.finalizedTotalAmount))}
+            Đã thu: {formatVnd(Number(summary.collectedAmount ?? 0))}
           </Text>
           <Text className="text-muted mt-2">
             Phí nền tảng: {formatVnd(Number(summary.platformFee ?? 0))}
           </Text>
           <Text className="text-brand-700 font-bold mt-2">
-            Phần tài xế: {formatVnd(Number(summary.driverEarnings ?? 0))}
+            Thu nhập: {formatVnd(Number(summary.driverEarnings ?? 0))}
           </Text>
           <Text className="text-xs text-muted mt-2">
-            Đã chốt chi phí hành trình, chưa xác nhận thanh toán.
+            Chưa thu: {formatVnd(Number(summary.uncollectedAmount ?? 0))}
           </Text>
         </TripSection>
       )}

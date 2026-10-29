@@ -10,6 +10,10 @@ export interface BookingApi {
   status: BookingApiStatus;
   fareStatus?: string | null;
   totalAmount?: string | null;
+  collectionState?: 'UNFINALIZED' | 'UNCONFIRMED' | 'RECEIVED' | 'NOT_REQUIRED' | null;
+  receiptConfirmedAt?: string | null;
+  exemptionReason?: string | null;
+  supportsDropoffSettlement?: boolean | null;
   boardedAt?: string | null;
   alightedAt?: string | null;
   cancellationReasonCode?: string | null;
