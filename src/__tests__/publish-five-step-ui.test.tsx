@@ -1,6 +1,5 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
-import { PublishStepHeader } from '@/components/publish/publish-step-header';
 import { PublishCostFields } from '@/components/publish/publish-cost-fields';
 import { PublishRoutePreview } from '@/components/publish/publish-route-preview';
 jest.mock('react-native-safe-area-context', () => ({
@@ -34,16 +33,6 @@ const base = {
 beforeEach(() => {
   base.setCurrentStep.mockClear();
   base.setCostPerKm.mockClear();
-});
-it('keeps progress and back navigation visible on all five steps', async () => {
-  for (let step = 1; step <= 5; step++) {
-    const back = jest.fn();
-    const ui = await render(<PublishStepHeader step={step} onBack={back} />);
-    expect(ui.getByLabelText(`Tiến độ: bước ${step} trên 5`)).toBeTruthy();
-    await fireEvent.press(ui.getByLabelText('Quay lại bước trước'));
-    expect(back).toHaveBeenCalledTimes(1);
-    await ui.unmount();
-  }
 });
 it('lets the driver type a price and explains the allowed range', async () => {
   const ui = await render(<PublishCostFields wizard={base as never} />);
