@@ -1,4 +1,6 @@
 const { createGoongProxy } = require('./scripts/goong-proxy.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
 const { getDefaultConfig } = require('expo/metro-config');
 const { withNativeWind } = require('nativewind/metro');
 
@@ -25,6 +27,36 @@ const goongProxy = createGoongProxy({
   publicBase: GOONG_PROXY_PUBLIC_BASE,
   privateGlyphCache: true,
 });
-config.server.enhanceMiddleware = (middleware) => goongProxy.middleware(middleware);
+function handleMapPerfLog(req, res) {
+  if (req.method !== 'POST') {
+    res.statusCode = 405;
+    return res.end();
+  }
+  let size = 0;
+  const chunks = [];
+  req.on('data', (chunk) => {
+    size += chunk.length;
+    if (size > 256 * 1024) return req.destroy();
+    chunks.push(chunk);
+  });
+  req.on('end', () => {
+    try {
+      const entries = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      if (!Array.isArray(entries)) throw new Error('expected array');
+      const file = path.join(__dirname, '.logs', 'map-perf.log');
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.appendFileSync(file, entries.map((entry) => JSON.stringify(entry)).join('\n') + '\n');
+      res.statusCode = 204;
+    } catch {
+      res.statusCode = 400;
+    }
+    res.end();
+  });
+}
+config.server.enhanceMiddleware = (middleware) => {
+  const proxyMiddleware = goongProxy.middleware(middleware);
+  return (req, res, next) =>
+    req.url === '/__map-perf-log' ? handleMapPerfLog(req, res) : proxyMiddleware(req, res, next);
+};
 
 module.exports = withNativeWind(config, { input: './global.css' });
