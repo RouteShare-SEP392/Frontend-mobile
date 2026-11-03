@@ -6,9 +6,11 @@ import { BookingJourneyTimeline } from '@/components/booking/booking-journey-tim
 import { useBookingReview } from '@/hooks/use-booking-review';
 import { BookingDriverCard } from '@/components/booking/booking-driver-card';
 import { formatVnd } from '@/lib/cost-estimate';
+import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 
 export default function BookingReviewScreen() {
   const r = useBookingReview();
+  const hasEmergencyContact = useEmergencyContactsStore((s) => s.contacts.length > 0);
   if (!r.validTrip)
     return (
       <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
@@ -108,7 +110,10 @@ export default function BookingReviewScreen() {
         )}
         <TouchableOpacity
           disabled={!r.preview || !r.trip || !!r.tripError || r.submitting}
-          onPress={() => void r.submit()}
+          onPress={() => {
+            if (hasEmergencyContact) void r.submit();
+            else r.router.push({ pathname: '/emergency-contacts', params: { required: '1' } });
+          }}
           className={`min-h-12 rounded-2xl items-center justify-center ${r.preview && r.trip && !r.tripError && !r.submitting ? 'bg-brand-700' : 'bg-gray-300'}`}
           accessibilityRole="button"
           accessibilityLabel="Gửi yêu cầu đặt chỗ"

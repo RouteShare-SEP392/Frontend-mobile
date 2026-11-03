@@ -21,12 +21,16 @@ import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { usePublishTrip } from '@/hooks/use-publish-trip';
 
+import { EmergencyContactGate } from '@/components/emergency-contacts/emergency-contact-gate';
+import { RecurringSeriesSuccess } from '@/components/publish/recurring-series-success';
 import { PublishEligibilityGate } from '@/components/publish/publish-eligibility-gate';
+import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 import { usePublishEligibility } from '@/hooks/use-publish-eligibility';
 
 export default function PublishScreen() {
   const router = useRouter();
   const focused = useIsFocused();
+  const hasEmergencyContact = useEmergencyContactsStore((s) => s.contacts.length > 0);
   const {
     data,
     loading,
@@ -294,6 +298,14 @@ export default function PublishScreen() {
           </View>
         </ScrollView>
       </SafeAreaView>
+    );
+  }
+
+  if (!hasEmergencyContact && !wizard.submissionSuccess) return <EmergencyContactGate />;
+
+  if (wizard.submissionSuccess && wizard.recurrence.enabled) {
+    return (
+      <RecurringSeriesSuccess count={wizard.recurrence.createdCount} onReset={wizard.resetWizard} />
     );
   }
 

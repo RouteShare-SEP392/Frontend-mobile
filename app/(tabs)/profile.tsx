@@ -21,6 +21,8 @@ import {
   Star,
   Wallet,
   Car,
+  Phone,
+  Repeat,
 } from 'lucide-react-native';
 import { useProfile } from '@/hooks/use-profile';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
@@ -222,6 +224,23 @@ export default function ProfileScreen() {
             <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>
 
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => router.push('/emergency-contacts')}
+            accessibilityRole="button"
+            accessibilityLabel="Liên hệ khẩn cấp"
+            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
+          >
+            <View className="w-8 items-center mr-2">
+              <Phone size={20} color="#dc2626" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-sm font-semibold text-ink">Liên hệ khẩn cấp</Text>
+              <Text className="text-xs text-muted mt-0.5">Người được báo khi bạn bấm SOS</Text>
+            </View>
+            <ChevronRight size={18} color="#9ca3af" />
+          </TouchableOpacity>
+
           {/* Hồ sơ Tài xế & KYC */}
           <TouchableOpacity
             activeOpacity={0.7}
@@ -243,6 +262,25 @@ export default function ProfileScreen() {
             </View>
             <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>
+
+          {isDriverApproved && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => router.push('/recurring-trips')}
+              accessibilityRole="button"
+              accessibilityLabel="Chuỗi chuyến lặp lại"
+              className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
+            >
+              <View className="w-8 items-center mr-2">
+                <Repeat size={20} color="#1F5C45" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-sm font-semibold text-ink">Chuỗi chuyến lặp lại</Text>
+                <Text className="text-xs text-muted mt-0.5">Xem và dừng các chuỗi đã tạo</Text>
+              </View>
+              <ChevronRight size={18} color="#9ca3af" />
+            </TouchableOpacity>
+          )}
 
           {/* Phương tiện của tôi */}
           <TouchableOpacity

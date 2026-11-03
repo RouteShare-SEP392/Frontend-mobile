@@ -10,6 +10,7 @@ import {
   MY_NOTIFICATIONS_QUERY,
 } from '@/graphql/queries/notification.queries';
 import { appendPage } from '@/lib/booking-pagination';
+import { FARE_UPDATED_NOTIFICATION_TITLE } from '@/lib/fare-breakdown';
 
 interface InboxItem {
   id: string;
@@ -44,20 +45,29 @@ export default function NotificationsScreen() {
   const open = async (item: InboxItem) => {
     try {
       if (!item.readAt) await markRead({ variables: { id: item.id } });
+      const fareUpdated = item.title === FARE_UPDATED_NOTIFICATION_TITLE;
       if (item.bookingId) {
         await client.query({
           query: BOOKING_QUERY,
           variables: { id: item.bookingId },
           fetchPolicy: 'network-only',
         });
-        router.push({ pathname: '/booking/[id]', params: { id: item.bookingId } });
+        router.push(
+          fareUpdated
+            ? { pathname: '/fare-breakdown', params: { bookingId: item.bookingId } }
+            : { pathname: '/booking/[id]', params: { id: item.bookingId } },
+        );
       } else if (item.tripId) {
         await client.query({
           query: TRIP_DETAIL_QUERY,
           variables: { id: item.tripId },
           fetchPolicy: 'network-only',
         });
-        router.push({ pathname: '/published-trip-detail', params: { id: item.tripId } });
+        router.push(
+          fareUpdated
+            ? { pathname: '/fare-breakdown', params: { tripId: item.tripId } }
+            : { pathname: '/published-trip-detail', params: { id: item.tripId } },
+        );
       }
       void refetch();
     } catch {

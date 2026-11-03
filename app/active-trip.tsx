@@ -9,6 +9,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import { ActiveTripMap } from '@/components/active-trip/active-trip-map';
 import { ActiveTripSheet } from '@/components/active-trip/active-trip-sheet';
+import { SosButton } from '@/components/sos/sos-button';
 import { useTripCompletion } from '@/hooks/use-trip-completion';
 import { useActiveTrip } from '@/hooks/use-active-trip';
 import { useAuth } from '@/context/auth.context';
@@ -50,6 +51,7 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
           <Text className="text-brand-700">Quay lại</Text>
         </Pressable>
         <Text className="font-bold">Chuyến đang diễn ra</Text>
+        {r.view?.status === 'IN_PROGRESS' && <SosButton />}
       </View>
       {completion.error && (
         <View className="px-5 py-3 bg-red-50">

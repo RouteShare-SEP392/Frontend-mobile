@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { PublishItinerarySummary } from './publish-itinerary-summary';
+import { PublishRecurringCard } from './publish-recurring-card';
 import { colors } from '@/theme/colors';
 export function PublishScheduleStep({ wizard: w }: { wizard: ReturnType<typeof usePublishTrip> }) {
   const valid =
@@ -21,7 +22,11 @@ export function PublishScheduleStep({ wizard: w }: { wizard: ReturnType<typeof u
     Number.isFinite(w.costPerKm) &&
     w.settings &&
     w.costPerKm >= w.settings.minCostPerKm &&
-    w.costPerKm <= w.settings.maxCostPerKm;
+    w.costPerKm <= w.settings.maxCostPerKm &&
+    !w.recurrence.blockReason;
+  const submitLabel = w.recurrence.enabled
+    ? `Tạo chuỗi ${w.recurrence.planned.length} chuyến`
+    : 'Đăng chuyến đi';
   return (
     <View cssInterop={false} style={styles.root}>
       <View cssInterop={false} style={styles.card}>
@@ -46,6 +51,7 @@ export function PublishScheduleStep({ wizard: w }: { wizard: ReturnType<typeof u
           đón/trả an toàn tại vị trí khách chọn trên tuyến.
         </Text>
       </View>
+      <PublishRecurringCard wizard={w} />
       <TextInput
         cssInterop={false}
         accessibilityLabel="Ghi chú cho hành khách"
@@ -84,7 +90,7 @@ export function PublishScheduleStep({ wizard: w }: { wizard: ReturnType<typeof u
       <Pressable
         cssInterop={false}
         accessibilityRole="button"
-        accessibilityLabel="Đăng chuyến đi"
+        accessibilityLabel={submitLabel}
         disabled={w.isSubmitting || !valid}
         onPress={w.handleSubmitTrip}
         style={[styles.button, (w.isSubmitting || !valid) && styles.disabled]}
@@ -93,7 +99,7 @@ export function PublishScheduleStep({ wizard: w }: { wizard: ReturnType<typeof u
           <ActivityIndicator color={colors.white} />
         ) : (
           <Text cssInterop={false} style={styles.buttonText}>
-            Đăng chuyến đi
+            {submitLabel}
           </Text>
         )}
       </Pressable>

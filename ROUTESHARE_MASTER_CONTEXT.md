@@ -1367,3 +1367,15 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Migration `1793232000000-AddBookingFareReceiptsAndCoverage` must precede upgraded writers/mobile. New starts use fare policy version 2; existing already-active versionless journeys retain legacy finalization. Historical finalized records are never inferred as paid. GPS quote/interruption evidence uses the existing 30-day cleanup with dispute hold.
 - Branch implementation includes additive schema, interval allocation, direct receipt, consent/coverage, interruption, authorized projections and mobile surfaces. Focused checks and disposable local PostGIS acceptance have run; final verification is tracked in the plan ledger. Application/cloud DB migration and native two-emulator acceptance have not been performed. No commit/push or user-server restart was authorized.
 - Driver platform-fee remittance, provider integration (MoMo/VNPay are examples only), invoice/reminder/restriction workflows and wallets/escrow are deferred. Future remittance direction: weekly Monday-Sunday in Vietnam time, cutoff Monday 00:00, due by Wednesday end. No overdue publishing block or penalty was approved; this future cadence is not implemented here.
+
+### Emergency Contacts and SOS (confirmed 03/11/2026; mock UI only)
+
+- BR-07: a user with no Emergency Contact cannot enter the publish wizard or send a booking request; the flow opens "Liên hệ khẩn cấp" and returns after the first contact is added. Drafts are kept.
+- BR-50/BR-51: during an IN_PROGRESS trip, the driver or passenger holds SOS for 3 seconds on the active-trip screen; early release sends nothing. "Gọi 113" opens the real phone dialer.
+- Contacts live in an in-memory seeded store and reset on reload or sign-out. SMS, GPS link, audio recording, CRITICAL marking and log freezing are simulated, and the SOS dialog must keep saying "Bản mô phỏng" until they are real.
+
+### Recurring trip creation (confirmed 03/11/2026; mock UI only)
+
+- The last publishing step has a "Lặp lại hàng tuần" switch and weekday chips. It previews matching dates from tomorrow through today + 7 at the chosen time, per section 5.5.
+- BR-13: each date is checked against the driver's real PUBLISHED and IN_PROGRESS trips and other mock series. The driver must skip conflicting dates or change the time; saving is blocked if none remain or the check fails.
+- BR-14 is simulated: saving stores a series in memory without calling trip creation, so generated trips do not reach passengers or "Chuyến của tôi". Generation of later dates runs only when "Chuỗi chuyến lặp lại" is opened. Screens must keep saying "Bản mô phỏng" until this is real.

@@ -22,6 +22,8 @@ import type { BookingApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
 import { BookingDetailSummary } from '@/components/booking/booking-detail-summary';
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
+import { FareBreakdownLink } from '@/components/fare-breakdown/fare-breakdown-link';
+import { bookingHasFare } from '@/lib/fare-breakdown';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
 
 export default function BookingDetailScreen() {
@@ -162,6 +164,9 @@ export default function BookingDetailScreen() {
               booking={booking}
               isOwnerDriver={!!user?.id && tripData?.tripDetail.driver?.id === user.id}
             />
+          )}
+          {bookingHasFare(booking.status) && (
+            <FareBreakdownLink tripId={booking.tripId} bookingId={booking.id} />
           )}
           {booking.alightedAt && (
             <BookingReviewAction
