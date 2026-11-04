@@ -13,6 +13,7 @@ export const ACTIVE_TRIP_FIELDS = gql`
     allowedActions
     actionBlockedReason
     role
+    canCancelBeforeBoarding
     bookingId
     boardedAt
     proximityMeters

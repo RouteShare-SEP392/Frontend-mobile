@@ -1,5 +1,6 @@
+import { useRouter } from 'expo-router';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, Pressable } from 'react-native';
 import { DriverTripOperations } from '@/components/booking/driver-trip-operations';
 import type { ScheduledTripStop } from '@/lib/stored-trip-itinerary';
 import { formatVnd } from '@/lib/cost-estimate';
@@ -24,6 +25,7 @@ interface Props {
   statusLabel: string;
 }
 export function DriverTripPanel({ trip, statusLabel }: Props) {
+  const router = useRouter();
   const stops = [...trip.stops].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
   const label = (stop: ScheduledTripStop | undefined) =>
     stop?.stopName || stop?.stopAddress || 'Chưa có địa điểm';
@@ -86,6 +88,15 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
           {Math.round(trip.totalDurationMinutes)} phút
         </Text>
       </View>
+      {['PUBLISHED', 'IN_PROGRESS'].includes(trip.status) && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/trip-change', params: { tripId: trip.id } })}
+          className="bg-white border border-gray-100 rounded-2xl p-4 mb-3"
+        >
+          <Text className="text-brand-700 font-semibold">Quản lý chuyến đã đăng →</Text>
+        </Pressable>
+      )}
       <DriverTripOperations
         tripId={trip.id}
         accepting={trip.status === 'PUBLISHED'}

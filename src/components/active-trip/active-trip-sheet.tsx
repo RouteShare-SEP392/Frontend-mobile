@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { ActiveTripNextStop } from './active-trip-next-stop';
 import { DriverJourneyActions } from './driver-journey-actions';
 import { PassengerBoardingCode } from './passenger-boarding-code';
@@ -29,6 +30,7 @@ export function ActiveTripSheet({
   onOpenRequests?: () => void;
   nativeScroll?: boolean;
 }) {
+  const router = useRouter();
   const ScrollContainer = nativeScroll ? ScrollView : BottomSheetScrollView;
   const [showRequests, setShowRequests] = React.useState(false);
   const fresh =
@@ -65,6 +67,15 @@ export function ActiveTripSheet({
         </Text>
       )}
       {view.role === 'DRIVER' && <ActiveTripNextStop view={view} fresh={fresh} />}
+      {view.role === 'DRIVER' && view.canCancelBeforeBoarding && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/trip-change', params: { tripId: view.tripId } })}
+          className="py-3"
+        >
+          <Text className="text-red-700">Hủy chuyến trước khi đón khách</Text>
+        </Pressable>
+      )}
       {next && view.role === 'PASSENGER' && (
         <View className="bg-brand-50 rounded-2xl p-4 mt-4">
           <Text className="font-bold text-brand-700">
