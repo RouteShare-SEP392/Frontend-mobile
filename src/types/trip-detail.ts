@@ -38,6 +38,9 @@ export interface TripDetailPricing {
 }
 
 export interface TripDetail {
+  revision: number;
+  originalDepartureTime?: string | null;
+  replacementTripId?: string | null;
   routePolyline?: string | null;
   id: string;
   departureTime: string;

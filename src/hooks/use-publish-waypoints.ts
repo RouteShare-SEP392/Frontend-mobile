@@ -56,7 +56,16 @@ export function usePublishWaypoints(invalidateRoute: () => void) {
     setWaypoints([]);
     invalidateRoute();
   }, [invalidateRoute]);
+  const restoreWaypoints = useCallback(
+    (values: PublishWaypointDraft[]) => {
+      current.current = values;
+      setWaypoints(values);
+      invalidateRoute();
+    },
+    [invalidateRoute],
+  );
   return {
+    restoreWaypoints,
     resetWaypoints,
     waypoints,
     addWaypoint,

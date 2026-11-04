@@ -1,7 +1,10 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { usePublishTrip } from '../hooks/use-publish-trip';
 const mockPreview = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: jest.fn() }),
+  useLocalSearchParams: () => ({}),
+}));
 jest.mock('@apollo/client/react', () => ({
   useApolloClient: () => mockClient,
   useMutation: () => [jest.fn(), { loading: false }],

@@ -1,3 +1,4 @@
+import { useTripSearchStore } from '@/stores/use-search-store';
 import { BookingCancelModal } from '@/components/booking/booking-cancel-modal';
 import { BookingReviewAction } from '@/components/reviews/booking-review-action';
 import { clearBoardingCodes } from '@/lib/boarding-code-cache';
@@ -156,6 +157,42 @@ export default function BookingDetailScreen() {
       )}
       {booking && (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }}>
+          {booking.replacementTripId && (
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => {
+                if (
+                  booking.pickupLatitude != null &&
+                  booking.pickupLongitude != null &&
+                  booking.dropoffLatitude != null &&
+                  booking.dropoffLongitude != null
+                ) {
+                  const search = useTripSearchStore.getState();
+                  search.setOrigin({
+                    label: booking.pickupLabel,
+                    latitude: booking.pickupLatitude,
+                    longitude: booking.pickupLongitude,
+                  });
+                  search.setDestination({
+                    label: booking.dropoffLabel,
+                    latitude: booking.dropoffLatitude,
+                    longitude: booking.dropoffLongitude,
+                  });
+                  search.setSeatsNeeded(booking.seatsBooked);
+                }
+                router.push({
+                  pathname: '/published-trip-detail',
+                  params: { id: booking.replacementTripId! },
+                });
+              }}
+              className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4"
+            >
+              <Text className="font-bold text-amber-900">Tài xế đã cập nhật chuyến đi</Text>
+              <Text className="text-amber-800 mt-1">
+                Xem chuyến thay thế và chọn chặng để đặt lại →
+              </Text>
+            </TouchableOpacity>
+          )}
           {historical ? (
             <BookingHistorySummary booking={booking} trip={tripData?.tripDetail} />
           ) : (

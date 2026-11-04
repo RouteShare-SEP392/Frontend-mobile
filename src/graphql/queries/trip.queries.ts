@@ -44,6 +44,9 @@ export const TRIP_DETAIL_QUERY = gql`
     tripDetail(id: $id) {
       id
       driverId
+      revision
+      originalDepartureTime
+      replacementTripId
       departureTime
       estimatedArrivalTime
       totalSeatsOffered

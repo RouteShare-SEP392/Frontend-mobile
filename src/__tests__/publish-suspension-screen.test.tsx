@@ -31,6 +31,9 @@ jest.mock('@/hooks/use-driver-kyc', () => ({
 jest.mock('@/hooks/use-publish-trip', () => ({
   usePublishTrip: () => ({ currentStep: 1, approvedVehicles: [{}] }),
 }));
+jest.mock('@/components/trip-detail/trip-change-confirmation', () => ({
+  TripChangeConfirmation: () => null,
+}));
 jest.mock('@/components/publish/vehicle-step', () => ({
   VehicleStep: () => (
     <>

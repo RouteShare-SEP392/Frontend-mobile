@@ -20,6 +20,8 @@ export interface BookingApi {
   seatsBooked: number;
   estimatedTotalAmount: string | null;
   plannedPickupTime: string;
+  originalAcceptedPickupTime?: string | null;
+  replacementTripId?: string | null;
   plannedDropoffTime: string;
   pickupLabel: string;
   dropoffLabel: string;

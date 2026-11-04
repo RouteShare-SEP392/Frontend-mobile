@@ -26,6 +26,7 @@ export interface ActiveMilestone {
   bookingId?: string | null;
 }
 export interface ActiveTripView {
+  canCancelBeforeBoarding?: boolean;
   supportsDropoffSettlement?: boolean | null;
   uncollectedBookings?: { bookingId: string; passengerName: string; totalAmount: string }[] | null;
   nextMilestoneId?: string | null;

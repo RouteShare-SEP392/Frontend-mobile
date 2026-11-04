@@ -18,6 +18,8 @@ export const BOOKING_FIELDS = gql`
     seatsBooked
     estimatedTotalAmount
     plannedPickupTime
+    originalAcceptedPickupTime
+    replacementTripId
     plannedDropoffTime
     pickupLabel
     dropoffLabel
