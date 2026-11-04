@@ -20,6 +20,12 @@ export function bookingStatusCopy(
     case 'EXPIRED':
       return 'Yêu cầu đã hết hạn vào giờ đón dự kiến.';
     case 'CANCELLED':
+      if (booking.cancellationReasonCode === 'DRIVER_ROUTE_CHANGED')
+        return 'Tài xế cập nhật tuyến đường. Bạn cần xem chuyến thay thế và đặt lại.';
+      if (booking.cancellationReasonCode === 'DRIVER_SCHEDULE_CHANGED')
+        return 'Đặt chỗ đã hủy do tài xế thay đổi giờ. Bạn có thể xem lại lịch và đặt chuyến phù hợp.';
+      if (booking.cancellationReasonCode === 'DRIVER_CANCELLED')
+        return 'Tài xế đã hủy chuyến hoặc đặt chỗ của bạn.';
       if (booking.cancellationReasonCode === 'VEHICLE_BREAKDOWN')
         return 'Chuyến gián đoạn do xe gặp sự cố.';
       return booking.cancellationReasonCode === 'PASSENGER_ABSENCE_REPORTED'
