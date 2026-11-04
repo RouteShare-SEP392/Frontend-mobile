@@ -1377,6 +1377,11 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - BR-50/BR-51: during an IN_PROGRESS trip, the driver or passenger holds SOS for 3 seconds on the active-trip screen; early release sends nothing. "Gọi 113" opens the real phone dialer.
 - Contacts live in an in-memory seeded store and reset on reload or sign-out. SMS, GPS link, audio recording, CRITICAL marking and log freezing are simulated, and the SOS dialog must keep saying "Bản mô phỏng" until they are real.
 
+### Driver trip cancellation (confirmed 04/11/2026; mock UI only)
+- The owner driver sees "Hủy chuyến" in trip detail only while the trip is PUBLISHED. The dialog shows real confirmed and pending counts, Trust Score impact in words (no points, because the deduction is undefined), the BR-56 limit, and requires a reason. "Giữ chuyến" changes nothing.
+- Confirming re-reads the trip status and rejects a trip that has started or ended. The result is stored in memory per trip until sign-out or "Hoàn tác mô phỏng", and shows in trip detail and on the driver's trip card.
+- Nothing is cancelled: the real trip stays open and bookable, and no passenger is refunded, notified or offered replacements. Other screens and other users still see the real status.
+
 ### Recurring trip creation (confirmed 03/11/2026; mock UI only)
 
 - The last publishing step has a "Lặp lại hàng tuần" switch and weekday chips. It previews matching dates from tomorrow through today + 7 at the chosen time, per section 5.5.

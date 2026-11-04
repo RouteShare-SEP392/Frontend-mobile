@@ -5,6 +5,8 @@ import { PublishedTrip } from '@/types/published-trip';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
 import { colors } from '@/theme/colors';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
+import { canCancelTrip } from '@/lib/trip-cancellation';
+import { useMockTripCancellationsStore } from '@/stores/use-mock-trip-cancellations-store';
 
 function getStatusBadge(status: string) {
   switch (status) {
@@ -68,7 +70,11 @@ interface Props {
 
 /** A trip the current user published as a driver. */
 export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
-  const statusBadge = getStatusBadge(trip.status);
+  const mockCancelled = useMockTripCancellationsStore((s) => !!s.cancellations[trip.id]);
+  const statusBadge =
+    mockCancelled && canCancelTrip(trip.status)
+      ? { ...getStatusBadge('CANCELLED'), label: 'Đã hủy (mô phỏng)' }
+      : getStatusBadge(trip.status);
   const sortedStops = [...(trip.stops ?? [])].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
   const originStop = sortedStops.find((s) => s.stopType === 'ORIGIN') || sortedStops[0];
   const destStop =

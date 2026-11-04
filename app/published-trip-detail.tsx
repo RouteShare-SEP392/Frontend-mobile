@@ -32,7 +32,11 @@ import { RouteMap } from '@/components/map/route-map';
 import { useAuth } from '@/context/auth.context';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import { useTripSearchStore } from '@/stores/use-search-store';
+import { CancelledTripMockCard } from '@/components/trip-detail/cancelled-trip-mock-card';
+import { DriverCancelTrip } from '@/components/trip-detail/driver-cancel-trip';
 import { DriverTripPanel } from '@/components/trip-detail/driver-trip-panel';
+import { canCancelTrip } from '@/lib/trip-cancellation';
+import { useMockTripCancellationsStore } from '@/stores/use-mock-trip-cancellations-store';
 import { FareBreakdownLink } from '@/components/fare-breakdown/fare-breakdown-link';
 
 import { DRIVER_TRIP_SUMMARY_QUERY } from '@/graphql/queries/booking.queries';
@@ -131,6 +135,10 @@ export default function TripDetailScreen() {
   );
   const map = useMemo(() => (trip ? storedTripMap(trip) : undefined), [trip]);
   const isDriver = !!(trip && user && trip.driverId === user.id);
+  const mockCancellation = useMockTripCancellationsStore((s) =>
+    id ? s.cancellations[id] : undefined,
+  );
+  const undoMockCancel = useMockTripCancellationsStore((s) => s.undoCancel);
 
   const [selectedMarkerId, setSelectedMarkerId] = useState<string>();
   const passengerSummary = useQuery<{ driverTripSummary: DriverTripSummary }>(
@@ -408,7 +416,12 @@ export default function TripDetailScreen() {
             )}
           </View>
 
-          {isDriver && trip ? (
+          {isDriver && trip && mockCancellation && canCancelTrip(trip.status) ? (
+            <CancelledTripMockCard
+              cancellation={mockCancellation}
+              onUndo={() => undoMockCancel(trip.id)}
+            />
+          ) : isDriver && trip ? (
             <>
               <StartTripButton
                 tripId={trip.id}
@@ -420,6 +433,14 @@ export default function TripDetailScreen() {
               {trip.status !== 'CANCELLED' && trip.status !== 'EXPIRED' && (
                 <FareBreakdownLink tripId={trip.id} />
               )}
+              <DriverCancelTrip
+                tripId={trip.id}
+                status={trip.status}
+                departureTime={trip.departureTime}
+                counts={passengerSummary.data?.driverTripSummary}
+                refetchCounts={passengerSummary.refetch}
+                refetchStatus={async () => (await refetch()).data?.tripDetail.status}
+              />
               {trip.status === 'COMPLETED' && (
                 <TouchableOpacity
                   accessibilityRole="button"
