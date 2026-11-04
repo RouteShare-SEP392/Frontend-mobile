@@ -11,8 +11,6 @@ import { ActivityIndicator, View, Text, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
-import { useMockTripCancellationsStore } from '@/stores/use-mock-trip-cancellations-store';
-import { useRecurringTripsStore } from '@/stores/use-recurring-trips-store';
 import * as WebBrowser from 'expo-web-browser';
 import { preloadGoongMapStyle } from '@/utils/goong-style-cache';
 import { setupGoongMapLibre } from '@/utils/setup-goong-maplibre';
@@ -51,12 +49,10 @@ function NavigationGuard() {
     }
   }, []);
 
-  // These stores are in memory only; do not leave them for the next account on this device.
+  // This store is in memory only; do not leave it for the next account on this device.
   useEffect(() => {
     if (isLoading || isAuthenticated) return;
     useEmergencyContactsStore.getState().resetContacts();
-    useRecurringTripsStore.getState().resetSeries();
-    useMockTripCancellationsStore.getState().resetCancellations();
   }, [isLoading, isAuthenticated]);
 
   useEffect(() => {
@@ -113,7 +109,6 @@ function NavigationGuard() {
       <Stack.Screen name="driver-onboarding" />
       <Stack.Screen name="vehicles" />
       <Stack.Screen name="emergency-contacts" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="recurring-trips" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="add-vehicle" />
       <Stack.Screen name="profile-detail" />
       <Stack.Screen name="verify-phone" />

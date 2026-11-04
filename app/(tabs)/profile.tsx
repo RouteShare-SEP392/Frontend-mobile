@@ -21,7 +21,6 @@ import {
   Wallet,
   Car,
   Phone,
-  Repeat,
 } from 'lucide-react-native';
 import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
 import { useProfile } from '@/hooks/use-profile';
@@ -257,25 +256,6 @@ export default function ProfileScreen() {
             </View>
             <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>
-
-          {isDriverApproved && (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => router.push('/recurring-trips')}
-              accessibilityRole="button"
-              accessibilityLabel="Chuỗi chuyến lặp lại"
-              className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
-            >
-              <View className="w-8 items-center mr-2">
-                <Repeat size={20} color="#1F5C45" />
-              </View>
-              <View className="flex-1">
-                <Text className="text-sm font-semibold text-ink">Chuỗi chuyến lặp lại</Text>
-                <Text className="text-xs text-muted mt-0.5">Xem và dừng các chuỗi đã tạo</Text>
-              </View>
-              <ChevronRight size={18} color="#9ca3af" />
-            </TouchableOpacity>
-          )}
 
           {/* Phương tiện của tôi */}
           <TouchableOpacity

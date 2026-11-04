@@ -2,8 +2,6 @@ import React from 'react';
 import { PublishScheduleStep } from '../components/publish/publish-schedule-step';
 import { renderHook, act, render, waitFor } from '@testing-library/react-native';
 import { usePublishTrip } from '../hooks/use-publish-trip';
-import { ALL_DAYS } from '@/lib/format-days';
-import { useRecurringTripsStore } from '@/stores/use-recurring-trips-store';
 const mockMutation = jest.fn(),
   mockPreview = jest.fn(),
   mockRefetch = jest.fn().mockResolvedValue({});
@@ -216,81 +214,4 @@ it('blocks final submission when effective policy cannot be loaded', async () =>
   await hook.rerender(undefined);
   const screen = await render(<PublishScheduleStep wizard={hook.result.current} />);
   expect(screen.getByLabelText('Đăng chuyến đi')).toBeDisabled();
-});
-
-describe('recurring series (mock)', () => {
-  const dayKeyIn = (days: number) =>
-    new Date(Date.now() + 7 * 3600000 + days * 86400000).toISOString().slice(0, 10);
-  const enableEveryDay = async (result: { current: ReturnType<typeof usePublishTrip> }) => {
-    await act(async () => result.current.recurrence.setEnabled(true));
-    for (const day of ALL_DAYS)
-      if (!result.current.recurrence.days.includes(day))
-        await act(async () => result.current.recurrence.toggleDay(day));
-  };
-  const validDeparture = async (result: { current: ReturnType<typeof usePublishTrip> }) => {
-    for (const p of result.current.waypoints)
-      await act(async () => result.current.setWaypointDeparture(p.id, undefined));
-  };
-  const conflictOn = (dayKey: string) => ({
-    myPublishedTrips: [
-      {
-        status: 'PUBLISHED',
-        departureTime: `${dayKey}T00:00:00.000Z`,
-        estimatedArrivalTime: `${dayKey}T02:00:00.000Z`,
-      },
-    ],
-  });
-  const data = mockConfig.data;
-  beforeEach(() => useRecurringTripsStore.getState().resetSeries());
-  afterEach(() => {
-    mockConfig.data = data;
-  });
-
-  it('saves the series locally without creating any real trip', async () => {
-    const { result } = await ready();
-    await validDeparture(result);
-    await enableEveryDay(result);
-    expect(result.current.recurrence.planned).toHaveLength(7);
-    await act(async () => result.current.handleSubmitTrip());
-    expect(mockMutation).not.toHaveBeenCalled();
-    expect(result.current.submissionSuccess).toBe(true);
-    expect(result.current.recurrence.createdCount).toBe(7);
-    expect(useRecurringTripsStore.getState().series[0].trips).toHaveLength(7);
-  });
-
-  it('blocks saving until conflicting dates are skipped, then leaves them out', async () => {
-    mockConfig.data = { ...data, ...conflictOn(dayKeyIn(2)) };
-    const { result } = await ready();
-    await validDeparture(result);
-    await enableEveryDay(result);
-    await act(async () => result.current.handleSubmitTrip());
-    expect(result.current.submissionSuccess).toBe(false);
-    expect(result.current.submissionError).toContain('Có 1 ngày trùng');
-    await act(async () => result.current.recurrence.skipConflicts());
-    await act(async () => result.current.handleSubmitTrip());
-    const [series] = useRecurringTripsStore.getState().series;
-    expect(series.trips).toHaveLength(6);
-    expect(series.skippedDayKeys).toEqual([dayKeyIn(2)]);
-  });
-
-  it('refuses a series with no weekday selected', async () => {
-    const { result } = await ready();
-    await act(async () => result.current.recurrence.setEnabled(true));
-    await act(async () => result.current.recurrence.toggleDay(result.current.recurrence.days[0]));
-    expect(result.current.recurrence.blockReason).toContain('ít nhất 1 ngày');
-  });
-
-  it('shows the preview and blocks the button on screen until a weekday is chosen', async () => {
-    const { result } = await ready();
-    await validDeparture(result);
-    await enableEveryDay(result);
-    const screen = await render(<PublishScheduleStep wizard={result.current} />);
-    expect(screen.getByLabelText('Tạo chuỗi 7 chuyến')).toBeEnabled();
-    expect(screen.getAllByText('Sẽ tạo')).toHaveLength(7);
-    expect(screen.getByText(/Bản mô phỏng/)).toBeTruthy();
-    for (const day of ALL_DAYS) await act(async () => result.current.recurrence.toggleDay(day));
-    const empty = await render(<PublishScheduleStep wizard={result.current} />);
-    expect(empty.getByLabelText('Tạo chuỗi 0 chuyến')).toBeDisabled();
-    expect(empty.getByText('Vui lòng chọn ít nhất 1 ngày trong tuần.')).toBeTruthy();
-  });
 });

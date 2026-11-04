@@ -22,7 +22,6 @@ import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { usePublishTrip } from '@/hooks/use-publish-trip';
 
 import { EmergencyContactGate } from '@/components/emergency-contacts/emergency-contact-gate';
-import { RecurringSeriesSuccess } from '@/components/publish/recurring-series-success';
 import { PublishEligibilityGate } from '@/components/publish/publish-eligibility-gate';
 import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 import { usePublishEligibility } from '@/hooks/use-publish-eligibility';
@@ -302,12 +301,6 @@ export default function PublishScreen() {
   }
 
   if (!hasEmergencyContact && !wizard.submissionSuccess) return <EmergencyContactGate />;
-
-  if (wizard.submissionSuccess && wizard.recurrence.enabled) {
-    return (
-      <RecurringSeriesSuccess count={wizard.recurrence.createdCount} onReset={wizard.resetWizard} />
-    );
-  }
 
   // ── Success State ──
   if (wizard.submissionSuccess) {

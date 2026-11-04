@@ -8,7 +8,6 @@ import { type VehicleItem } from '@/graphql/queries/driver.queries';
 import { PREVIEW_TRIP_ROUTE_QUERY } from '@/graphql/queries/routing.queries';
 import { APP_SETTINGS_QUERY, type AppSettingsResult } from '@/graphql/queries/settings.queries';
 import { usePublishWaypoints } from './use-publish-waypoints';
-import { usePublishRecurrence } from './use-publish-recurrence';
 import { combineVietnamDateTime, computePublishSchedule } from '@/lib/publish-trip-schedule';
 import { isWithinTripHorizon } from '@/lib/trip-calendar';
 import type { PublishRouteData } from '@/types/publish-trip';
@@ -128,13 +127,6 @@ export function usePublishTrip(
         maxStopWaitMinutes,
       ),
     [departureIso, routeData, waypoints, maxStopWaitMinutes],
-  );
-  const recurrence = usePublishRecurrence(
-    departureDate,
-    departureTimeStr,
-    departureIso && schedule.estimatedArrivalIso
-      ? Date.parse(schedule.estimatedArrivalIso) - Date.parse(departureIso)
-      : null,
   );
   const settingsError = settingsQuery.error
     ? 'Không thể tải cấu hình hệ thống. Vui lòng thử lại.'
@@ -372,17 +364,6 @@ export function usePublishTrip(
       return;
     }
 
-    if (recurrence.enabled) {
-      if (recurrence.blockReason) {
-        setSubmissionError(recurrence.blockReason);
-        return;
-      }
-      // Mock: saved locally, no real trip is created.
-      recurrence.createSeries(origin.label, destination.label);
-      setSubmissionSuccess(true);
-      return;
-    }
-
     submitInFlight.current = true;
     try {
       await createTripMutation({
@@ -499,9 +480,7 @@ export function usePublishTrip(
     isSubmitting,
     submissionError: submissionError || baseline.error,
     submissionSuccess,
-    recurrence,
     resetWizard: () => {
-      recurrence.reset();
       setCurrentStep(1);
       setSubmissionSuccess(false);
       setSubmissionError(null);
