@@ -1,3 +1,4 @@
+import { RecurringWeekdays } from './recurring-weekdays';
 import React from 'react';
 import {
   View,
@@ -46,6 +47,21 @@ export function PublishScheduleStep({ wizard: w }: { wizard: ReturnType<typeof u
           đón/trả an toàn tại vị trí khách chọn trên tuyến.
         </Text>
       </View>
+      {w.recurring && (
+        <View cssInterop={false} style={styles.card}>
+          <Text cssInterop={false} style={styles.title}>
+            Lặp lại vào các ngày
+          </Text>
+          <RecurringWeekdays
+            value={w.recurringWeekdays}
+            onChange={w.setRecurringWeekdays}
+            disabled={w.isSubmitting}
+          />
+          <Text cssInterop={false} style={styles.hint}>
+            Giờ và lộ trình này là mẫu. Bạn sẽ xem lại từng ngày trong 7 ngày tới trước khi đăng.
+          </Text>
+        </View>
+      )}
       <TextInput
         cssInterop={false}
         accessibilityLabel="Ghi chú cho hành khách"
@@ -93,7 +109,7 @@ export function PublishScheduleStep({ wizard: w }: { wizard: ReturnType<typeof u
           <ActivityIndicator color={colors.white} />
         ) : (
           <Text cssInterop={false} style={styles.buttonText}>
-            Đăng chuyến đi
+            {w.recurring ? 'Lưu mẫu & xem lịch 7 ngày' : 'Đăng chuyến đi'}
           </Text>
         )}
       </Pressable>

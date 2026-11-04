@@ -1,9 +1,13 @@
+import {
+  SAVE_RECURRING_TEMPLATE,
+  type RecurringTemplate,
+} from '@/graphql/recurring/recurring-trips';
 import { publishTripError, tripRouteError } from '@/lib/publish-trip-errors';
 import { usePublishBaseline } from './use-publish-baseline';
 import { nearestRoutePoint, parseAllowedArea, isPointInAllowedArea } from '@/lib/route-proximity';
 import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import { useMutation, useLazyQuery, useQuery } from '@apollo/client/react';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { type VehicleItem } from '@/graphql/queries/driver.queries';
 import { PREVIEW_TRIP_ROUTE_QUERY } from '@/graphql/queries/routing.queries';
 import { APP_SETTINGS_QUERY, type AppSettingsResult } from '@/graphql/queries/settings.queries';
@@ -26,6 +30,12 @@ export function usePublishTrip(
   refreshEligibility?: () => Promise<unknown>,
 ) {
   const router = useRouter();
+  const params = useLocalSearchParams<{ recurring?: string }>();
+  const recurring = params.recurring === '1';
+  const [recurringWeekdays, setRecurringWeekdays] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [saveTemplate, { loading: savingTemplate }] = useMutation<{
+    saveRecurringTripTemplate: RecurringTemplate;
+  }>(SAVE_RECURRING_TEMPLATE);
   const baseline = usePublishBaseline();
   const invalidateBaseline = baseline.invalidate;
   const [currentStep, setCurrentStep] = useState<PublishWizardStep>(1);
@@ -141,8 +151,9 @@ export function usePublishTrip(
   );
 
   // Create trip mutation
-  const [createTripMutation, { loading: isSubmitting }] = useMutation(CREATE_TRIP_MUTATION);
+  const [createTripMutation, { loading: creatingTrip }] = useMutation(CREATE_TRIP_MUTATION);
 
+  const isSubmitting = creatingTrip || savingTemplate;
   const departureRef = useRef(departureIso);
   useLayoutEffect(() => {
     departureRef.current = departureIso;
@@ -366,39 +377,51 @@ export function usePublishTrip(
 
     submitInFlight.current = true;
     try {
-      await createTripMutation({
-        variables: {
-          input: {
-            baselineRouteId: baselineId,
-            vehicleId: vehicleToUse.id,
-            departureTime: departureIso,
-            totalSeatsOffered: seatsOffered,
-            luggageAllowed: luggageAllowed,
-            isInstantBooking,
-            driverNotes: driverNotes.trim() || undefined,
-            origin: {
-              stopName: origin.label.split(',')[0],
-              stopAddress: origin.label,
-              latitude: origin.latitude,
-              longitude: origin.longitude,
-            },
-            destination: {
-              stopName: destination.label.split(',')[0],
-              stopAddress: destination.label,
-              latitude: destination.latitude,
-              longitude: destination.longitude,
-            },
-            waypoints: waypoints.map((p) => ({
-              stopName: p.location.label.split(',')[0],
-              stopAddress: p.location.label,
-              latitude: p.location.latitude,
-              longitude: p.location.longitude,
-              ...(p.departureIso !== undefined ? { plannedDepartureTime: p.departureIso } : {}),
-            })),
-            costPerKm,
-          },
+      const input = {
+        baselineRouteId: baselineId,
+        vehicleId: vehicleToUse.id,
+        departureTime: departureIso,
+        totalSeatsOffered: seatsOffered,
+        luggageAllowed: luggageAllowed,
+        isInstantBooking,
+        driverNotes: driverNotes.trim() || undefined,
+        origin: {
+          stopName: origin.label.split(',')[0],
+          stopAddress: origin.label,
+          latitude: origin.latitude,
+          longitude: origin.longitude,
         },
-      });
+        destination: {
+          stopName: destination.label.split(',')[0],
+          stopAddress: destination.label,
+          latitude: destination.latitude,
+          longitude: destination.longitude,
+        },
+        waypoints: waypoints.map((p) => ({
+          stopName: p.location.label.split(',')[0],
+          stopAddress: p.location.label,
+          latitude: p.location.latitude,
+          longitude: p.location.longitude,
+          ...(p.departureIso !== undefined ? { plannedDepartureTime: p.departureIso } : {}),
+        })),
+        costPerKm,
+      };
+      if (recurring) {
+        if (!recurringWeekdays.length) {
+          setSubmissionError('Vui lòng chọn ít nhất một ngày lặp lại.');
+          return;
+        }
+        const response = await saveTemplate({
+          variables: { input: { weekdays: recurringWeekdays, trip: input } },
+        });
+        if (!response.data) throw new Error('Không lưu được lịch.');
+        router.push({
+          pathname: '/recurring-trips',
+          params: { templateId: response.data.saveRecurringTripTemplate.id },
+        });
+        return;
+      }
+      await createTripMutation({ variables: { input } });
 
       setSubmissionSuccess(true);
     } catch (error) {
@@ -418,6 +441,9 @@ export function usePublishTrip(
   };
 
   return {
+    recurring,
+    recurringWeekdays,
+    setRecurringWeekdays,
     currentStep,
     setCurrentStep,
     // Step 1

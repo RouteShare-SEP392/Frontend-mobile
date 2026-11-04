@@ -30,7 +30,10 @@ const mockPreview = jest.fn(async ({ variables }: any) => {
   };
 });
 const mockClient = { query: mockQuery };
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: jest.fn() }),
+  useLocalSearchParams: () => ({}),
+}));
 jest.mock('@apollo/client/react', () => ({
   useApolloClient: () => mockClient,
   useMutation: () => [mockMutation, { loading: false }],

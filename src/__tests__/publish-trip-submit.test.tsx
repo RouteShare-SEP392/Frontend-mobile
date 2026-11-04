@@ -17,7 +17,10 @@ let mockConfig = {
   error: undefined as Error | undefined,
   refetch: mockRefetch,
 };
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: jest.fn() }),
+  useLocalSearchParams: () => ({}),
+}));
 jest.mock('@apollo/client/react', () => ({
   useApolloClient: () => mockClient,
   useMutation: () => [mockMutation, { loading: false }],

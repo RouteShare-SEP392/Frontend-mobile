@@ -65,7 +65,13 @@ export const HomeServiceGrid = React.memo(function HomeServiceGrid({
         <ServiceTile
           key={key}
           {...service}
-          href={key === 'publish' && isDriverApproved ? '/(tabs)/publish' : service.href}
+          href={
+            key === 'publish' && isDriverApproved
+              ? '/(tabs)/publish'
+              : key === 'schedules' && isDriverApproved
+                ? '/recurring-trips'
+                : service.href
+          }
           onNavigate={onNavigate}
         />
       ))}
