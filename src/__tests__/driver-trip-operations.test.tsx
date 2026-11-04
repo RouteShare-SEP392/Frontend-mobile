@@ -40,6 +40,7 @@ const booking = {
   cancellationReasonCode: null,
   seatsBooked: 1,
   estimatedTotalAmount: '15000',
+  originalAcceptedPickupTime: '2099-10-21T10:00:00Z',
   plannedPickupTime: '2099-10-21T10:00:00Z',
   plannedDropoffTime: '2099-10-21T10:30:00Z',
   pickupLabel: 'Điểm B',

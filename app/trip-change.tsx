@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, Alert, ScrollView } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,22 +9,45 @@ import {
   CANCEL_DRIVER_TRIP,
   type TripChangeResult,
 } from '@/graphql/mutations/trip-change.mutations';
+import { useDriverTripChange } from '@/hooks/use-driver-trip-change';
+import { TripChangeConfirmation } from '@/components/trip-detail/trip-change-confirmation';
 import type { TripDetail } from '@/types/trip-detail';
 export default function TripChangeScreen() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
   const router = useRouter();
+  const flow = useDriverTripChange();
   const { data, error, loading, refetch } = useQuery<{ tripDetail: TripDetail }>(
     TRIP_DETAIL_QUERY,
     { variables: { id: tripId }, skip: !tripId, fetchPolicy: 'network-only' },
   );
   const trip = data?.tripDetail;
+  const [departure, setDeparture] = useState('');
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const seeded = useRef(false);
   const key = useRef<{ text: string; key: string } | null>(null);
   const cancelling = useRef(false);
   const [cancel, { loading: cancellingState }] = useMutation<{
     cancelDriverTrip: TripChangeResult;
   }>(CANCEL_DRIVER_TRIP);
+  useEffect(() => {
+    if (trip && !seeded.current) {
+      setDeparture(
+        new Date(Date.parse(trip.departureTime) + 7 * 3600000)
+          .toISOString()
+          .slice(0, 16)
+          .replace('T', ' '),
+      );
+      seeded.current = true;
+    }
+  }, [trip]);
+  useEffect(() => {
+    if (flow.result)
+      router.replace({
+        pathname: '/published-trip-detail',
+        params: { id: flow.result.replacementTripId ?? tripId },
+      });
+  }, [flow.result, router, tripId]);
   async function cancelTrip() {
     if (!trip || cancelling.current) return;
     if (!reason.trim()) {
@@ -68,6 +91,47 @@ export default function TripChangeScreen() {
             <Text className="text-red-600">Không tải được chuyến. Chạm để thử lại.</Text>
           </Pressable>
         )}
+        {trip?.status === 'PUBLISHED' && (
+          <View className="bg-white rounded-2xl p-4 gap-3 mb-4">
+            <Text className="font-bold">Đổi giờ xuất phát</Text>
+            <Text className="text-muted">Nhập ngày giờ Việt Nam: YYYY-MM-DD HH:mm</Text>
+            <TextInput
+              accessibilityLabel="Giờ xuất phát mới"
+              value={departure}
+              onChangeText={setDeparture}
+              editable={!flow.loading}
+              className="border border-gray-200 rounded-xl p-3"
+            />
+            <Pressable
+              disabled={flow.loading}
+              onPress={() => {
+                const value = new Date(departure.replace(' ', 'T') + ':00+07:00');
+                if (
+                  !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(departure) ||
+                  !Number.isFinite(value.getTime()) ||
+                  new Date(value.getTime() + 7 * 3600000)
+                    .toISOString()
+                    .slice(0, 16)
+                    .replace('T', ' ') !== departure
+                ) {
+                  setMessage('Ngày giờ không hợp lệ.');
+                  return;
+                }
+                void flow.requestPreview({
+                  tripId,
+                  expectedRevision: trip.revision,
+                  departureTime: value.toISOString(),
+                });
+              }}
+              className="bg-brand-700 p-4 rounded-xl items-center"
+            >
+              <Text className="text-white font-bold">Xem thay đổi</Text>
+            </Pressable>
+            <Text className="text-muted text-xs">
+              Xe, số ghế, đơn giá và chế độ duyệt giữ nguyên.
+            </Text>
+          </View>
+        )}
         {trip && ['PUBLISHED', 'IN_PROGRESS'].includes(trip.status) && (
           <View className="bg-white p-4 rounded-2xl gap-3">
             <Text className="font-bold text-red-700">Hủy chuyến</Text>
@@ -101,8 +165,11 @@ export default function TripChangeScreen() {
             </Pressable>
           </View>
         )}
-        {message && <Text className="text-red-600 mt-3">{message}</Text>}
+        {(message || flow.error) && (
+          <Text className="text-red-600 mt-3">{message ?? flow.error}</Text>
+        )}
       </ScrollView>
+      <TripChangeConfirmation flow={flow} />
     </SafeAreaView>
   );
 }

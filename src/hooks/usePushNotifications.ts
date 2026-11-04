@@ -168,6 +168,10 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
             (tripChanged &&
               [
                 'MyActiveTrips',
+                'TripDetail',
+                'MyPublishedTrips',
+                'MyUpcomingBookings',
+                'MyBookings',
                 'ActiveTrip',
                 'MyReviewInvitations',
                 'Booking',

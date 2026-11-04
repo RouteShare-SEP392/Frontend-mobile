@@ -1,3 +1,4 @@
+import { appointmentChangeLabel } from '@/lib/appointment-change';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { BookingApi } from '@/types/booking-api';
@@ -135,6 +136,11 @@ export function BookingDetailSummary({
           address={booking.pickupLabel}
           color={colors.primary}
         />
+        {appointmentChangeLabel(booking.plannedPickupTime, booking.originalAcceptedPickupTime) && (
+          <Text style={styles.note}>
+            {appointmentChangeLabel(booking.plannedPickupTime, booking.originalAcceptedPickupTime)}
+          </Text>
+        )}
         {rests.map((stop) => (
           <JourneyRow
             key={stop.id}

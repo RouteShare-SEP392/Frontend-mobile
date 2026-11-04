@@ -34,6 +34,7 @@ const booking = (id: string, status: 'CONFIRMED' | 'CANCELLED') => ({
   supportsDropoffSettlement: true,
   seatsBooked: 1,
   estimatedTotalAmount: '45000',
+  originalAcceptedPickupTime: tomorrow,
   plannedPickupTime: tomorrow,
   plannedDropoffTime: tomorrow,
   pickupLabel: 'A',
