@@ -17,6 +17,7 @@ import type { MapPadding } from '@/lib/map-viewport';
 import { colors } from '@/theme/colors';
 
 export interface RouteMapProps {
+  locationEnabled?: boolean;
   onMarkerPress?: (marker: GoongMapMarker) => void;
   controlsTopInset?: number;
   waypointMarkers?: GoongMapMarker[];
@@ -48,6 +49,7 @@ export const RouteMap = React.memo(function RouteMap({
   allowFullscreen = true,
   mapVariant = 'full',
   originRoleLabel = 'Điểm đón',
+  locationEnabled = true,
 }: RouteMapProps) {
   const computed = useComputedRoute(origin, destination, !route);
   const [fullscreen, setFullscreen] = useState(false);
@@ -81,7 +83,7 @@ export const RouteMap = React.memo(function RouteMap({
     <GoongInteractiveMap
       center={center}
       controlsTopInset={controlsTopInset}
-      locationEnabled={!fullscreen || expanded}
+      locationEnabled={locationEnabled && (!fullscreen || expanded)}
       markers={markers}
       onMarkerPress={onMarkerPress}
       polyline={polyline}

@@ -21,9 +21,8 @@ import { CANCEL_BOOKING_MUTATION } from '@/graphql/mutations/booking.mutations';
 import type { BookingApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
 import { BookingDetailSummary } from '@/components/booking/booking-detail-summary';
+import { BookingHistorySummary } from '@/components/booking/booking-history-summary';
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
-import { FareBreakdownLink } from '@/components/fare-breakdown/fare-breakdown-link';
-import { bookingHasFare } from '@/lib/fare-breakdown';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
 
 export default function BookingDetailScreen() {
@@ -42,6 +41,10 @@ export default function BookingDetailScreen() {
     CANCEL_BOOKING_MUTATION,
   );
   const booking = data?.booking;
+  const historical =
+    !!booking &&
+    (!!booking.alightedAt ||
+      ['COMPLETED', 'CANCELLED', 'EXPIRED', 'REJECTED'].includes(booking.status));
   const { data: tripData } = useQuery<{ tripDetail: TripDetail }>(TRIP_DETAIL_QUERY, {
     variables: { id: booking?.tripId },
     skip: !booking?.tripId || !visible,
@@ -153,22 +156,25 @@ export default function BookingDetailScreen() {
       )}
       {booking && (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }}>
-          <BookingDetailSummary
-            booking={booking}
-            stops={tripData?.tripDetail.stops ?? []}
-            driverAvatarUrl={tripData?.tripDetail.driver?.avatarUrl}
-            vehiclePhotoUrl={tripData?.tripDetail.vehicle?.photoUrl}
-          />
-          {booking.fareStatus === 'FINALIZED' && booking.supportsDropoffSettlement && (
-            <BookingPaymentPanel
+          {historical ? (
+            <BookingHistorySummary booking={booking} trip={tripData?.tripDetail} />
+          ) : (
+            <BookingDetailSummary
               booking={booking}
-              isOwnerDriver={!!user?.id && tripData?.tripDetail.driver?.id === user.id}
+              stops={tripData?.tripDetail.stops ?? []}
+              driverAvatarUrl={tripData?.tripDetail.driver?.avatarUrl}
+              vehiclePhotoUrl={tripData?.tripDetail.vehicle?.photoUrl}
             />
           )}
-          {bookingHasFare(booking.status) && (
-            <FareBreakdownLink tripId={booking.tripId} bookingId={booking.id} />
-          )}
-          {booking.alightedAt && (
+          {booking.fareStatus === 'FINALIZED' &&
+            booking.supportsDropoffSettlement &&
+            (!historical || tripData?.tripDetail.driver?.id === user?.id) && (
+              <BookingPaymentPanel
+                booking={booking}
+                isOwnerDriver={!!user?.id && tripData?.tripDetail.driver?.id === user.id}
+              />
+            )}
+          {booking.alightedAt && booking.status !== 'CANCELLED' && (
             <BookingReviewAction
               key={`${user?.id}:${booking.id}`}
               bookingId={booking.id}

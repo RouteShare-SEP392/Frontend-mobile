@@ -1,4 +1,4 @@
-import { formatVnd } from '@/lib/cost-estimate';
+import { DriverFareSummary } from '@/components/fare-breakdown/fare-breakdown-content';
 import React, { useCallback } from 'react';
 import { Pressable, Text } from 'react-native';
 import { useQuery } from '@apollo/client/react';
@@ -40,7 +40,7 @@ export function DriverTripOperations({
   const confirmed = useQuery<{ driverTripBookings: CursorPage<BookingApi> }>(
     DRIVER_TRIP_BOOKINGS_QUERY,
     {
-      variables: { tripId, status: completed ? 'COMPLETED' : 'CONFIRMED', first: 20 },
+      variables: { tripId, ...(completed ? {} : { status: 'CONFIRMED' }), first: 20 },
       skip: !visible,
       fetchPolicy: 'cache-and-network',
     },
@@ -80,13 +80,18 @@ export function DriverTripOperations({
           summaryReady={!!summary}
         />
       )}
+      {completed && summary && <DriverFareSummary summary={summary} />}
       <TripSection
-        title={completed ? 'Khách đã đi' : 'Khách đã xác nhận'}
+        title={completed ? 'Đặt chỗ trong chuyến' : 'Khách đã xác nhận'}
         tone="confirmed"
         summary={
-          summary
-            ? `${summary.confirmedCount} đặt chỗ · ${summary.passengerJourneys} lượt khách`
-            : 'Đang tải hành khách'
+          completed
+            ? page
+              ? `${page.items.length}${page.hasNextPage ? '+' : ''} đặt chỗ đã tải`
+              : 'Đang tải hành khách'
+            : summary
+              ? `${summary.confirmedCount} đặt chỗ · ${summary.passengerJourneys} lượt khách`
+              : 'Đang tải hành khách'
         }
       >
         {confirmed.error && (
@@ -103,7 +108,7 @@ export function DriverTripOperations({
           <Text className="text-muted">Chưa có khách được xác nhận.</Text>
         )}
         {page?.items.map((booking) => (
-          <ConfirmedPassengerItem key={booking.id} booking={booking} />
+          <ConfirmedPassengerItem key={booking.id} booking={booking} historical={completed} />
         ))}
         {page?.hasNextPage && (
           <Pressable
@@ -131,26 +136,6 @@ export function DriverTripOperations({
           </Pressable>
         )}
       </TripSection>
-      {completed && summary?.finalizedTotalAmount != null && (
-        <TripSection
-          title="Chi phí đã chốt"
-          tone="cost"
-          summary={`Thu nhập: ${formatVnd(Number(summary.driverEarnings ?? 0))}`}
-        >
-          <Text className="text-ink">
-            Đã thu: {formatVnd(Number(summary.collectedAmount ?? 0))}
-          </Text>
-          <Text className="text-muted mt-2">
-            Phí nền tảng: {formatVnd(Number(summary.platformFee ?? 0))}
-          </Text>
-          <Text className="text-brand-700 font-bold mt-2">
-            Thu nhập: {formatVnd(Number(summary.driverEarnings ?? 0))}
-          </Text>
-          <Text className="text-xs text-muted mt-2">
-            Chưa thu: {formatVnd(Number(summary.uncollectedAmount ?? 0))}
-          </Text>
-        </TripSection>
-      )}
       <TripSection
         title={completed ? 'Lịch sử ghế theo chặng' : 'Ghế theo chặng'}
         tone="seats"

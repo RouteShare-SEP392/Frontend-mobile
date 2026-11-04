@@ -1,60 +1,64 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { DriverIncomeCard } from './driver-income-card';
-import { FareHistoryCard } from './fare-history-card';
-import { FareSegmentsCard } from './fare-segments-card';
-import { PassengerFareCard } from './passenger-fare-card';
-import type { FareAccess } from '@/lib/fare-breakdown';
-import type { FareBreakdown } from '@/types/fare-breakdown';
+import { FareCard, FareLine } from './fare-card';
+import { bookingFare, collectionLabel, moneyLabel } from '@/lib/fare-breakdown';
+import type { BookingApi } from '@/types/booking-api';
+import type { DriverTripSummary } from '@/types/driver-trip-summary';
+import { TripSection } from '@/components/trip-detail/trip-section';
 
-export function FareBreakdownContent({
-  access,
-  breakdown,
+export function BookingFareSummary({
+  booking,
+  driver = false,
 }: {
-  access: FareAccess;
-  breakdown: FareBreakdown;
+  booking: BookingApi;
+  driver?: boolean;
 }) {
-  const isDriver = access.role === 'DRIVER';
-  // A passenger only ever receives their own fare and price history.
-  const ownFare = breakdown.passengers[0];
-  const fares = isDriver ? breakdown.passengers : [ownFare];
-  const changes = isDriver
-    ? breakdown.history
-    : breakdown.history.filter((change) => change.passengerId === ownFare.passengerId);
+  const fare = bookingFare(booking);
+  return (
+    <View className="bg-brand-50 border border-brand-200 rounded-2xl p-5 mb-3">
+      <Text className="text-sm text-brand-900 font-semibold">
+        {fare.label} · {booking.seatsBooked} chỗ
+      </Text>
+      <Text className="text-3xl font-bold text-brand-900 mt-2">{moneyLabel(fare.amount)}</Text>
+      {fare.finalized && (
+        <Text className="text-brand-900 font-semibold mt-2">
+          {collectionLabel(booking, driver)}
+        </Text>
+      )}
+      <Text className="text-xs text-muted mt-2">
+        {fare.finalized
+          ? 'Chi phí đã chốt cho đặt chỗ này. Xác nhận thu tiền được ghi nhận riêng.'
+          : ['CANCELLED', 'REJECTED', 'EXPIRED'].includes(booking.status)
+            ? 'Đặt chỗ đã kết thúc. Chưa có chi phí đã chốt.'
+            : 'Chi phí thực tế được chốt khi trả khách.'}
+      </Text>
+    </View>
+  );
+}
+
+export function DriverFareSummary({ summary }: { summary: DriverTripSummary }) {
   return (
     <>
-      <View className="bg-amber-50 rounded-2xl p-3 mb-3">
-        <Text className="text-amber-800 text-xs leading-5">
-          Số liệu minh họa, chưa phải chi phí thực của chuyến này.
+      <FareCard title="Thu nhập">
+        <Text className="text-3xl font-bold text-brand-900">
+          {moneyLabel(summary.driverEarnings)}
         </Text>
-      </View>
-      {access.estimated && (
-        <View className="bg-brand-50 rounded-2xl p-3 mb-3">
-          <Text className="text-brand-700 font-bold">Ước tính</Text>
-          <Text className="text-ink text-xs leading-5 mt-1">
-            Chi phí có thể giảm khi có thêm khách ghép và không vượt mức tối đa.
-          </Text>
-        </View>
-      )}
-      <FareSegmentsCard segments={breakdown.segments} />
-      {fares.map((fare) => (
-        <PassengerFareCard
-          key={fare.passengerId}
-          title={isDriver ? fare.name : 'Chi phí của bạn'}
-          fare={fare}
-          ratePerKm={breakdown.ratePerKm}
-          estimated={access.estimated}
-        />
-      ))}
-      {isDriver && <DriverIncomeCard breakdown={breakdown} />}
-      <FareHistoryCard
-        changes={changes}
-        passengerName={
-          isDriver
-            ? (id) => breakdown.passengers.find((p) => p.passengerId === id)?.name
-            : undefined
-        }
-      />
+        <Text className="text-xs text-muted mt-2">
+          Phần tài xế nhận sau phí nền tảng; không đồng nghĩa đã thu đủ tiền.
+        </Text>
+        <FareLine label="Còn chưa thu" value={moneyLabel(summary.uncollectedAmount)} />
+      </FareCard>
+      <TripSection
+        title="Chi tiết chi phí"
+        tone="cost"
+        summary="Tiền khách trả, phí nền tảng và tình trạng thu"
+      >
+        <FareLine label="Tổng chi phí đã chốt" value={moneyLabel(summary.finalizedTotalAmount)} />
+        <FareLine label="Đã thu" value={moneyLabel(summary.collectedAmount)} />
+        <FareLine label="Chưa thu" value={moneyLabel(summary.uncollectedAmount)} />
+        <FareLine label="Phí nền tảng" value={moneyLabel(summary.platformFee)} />
+        <FareLine label="Thu nhập" value={moneyLabel(summary.driverEarnings)} strong />
+      </TripSection>
     </>
   );
 }

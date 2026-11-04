@@ -1,99 +1,63 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
-import { FareBreakdownContent } from '@/components/fare-breakdown/fare-breakdown-content';
-import { driverIncome, resolveFareAccess } from '@/lib/fare-breakdown';
-import { MOCK_FARE_BREAKDOWN as breakdown } from '@/mocks/fare-breakdown-mock-data';
-
-const trip = { id: 't', status: 'PUBLISHED', driver: { id: 'driver' } };
-const booking = { tripId: 't', status: 'CONFIRMED', fareStatus: 'ESTIMATED' } as const;
-
-describe('resolveFareAccess', () => {
-  it('gives the trip driver the driver view without needing a booking', () => {
-    expect(resolveFareAccess('driver', trip, undefined)).toEqual({
-      role: 'DRIVER',
-      estimated: true,
-    });
-    expect(
-      resolveFareAccess('driver', { ...trip, status: 'COMPLETED' }, undefined)?.estimated,
-    ).toBe(false);
-  });
-  it('labels a passenger fare as an estimate until it is finalized', () => {
-    expect(resolveFareAccess('p', trip, booking)).toEqual({ role: 'PASSENGER', estimated: true });
-    expect(resolveFareAccess('p', trip, { ...booking, fareStatus: 'FINALIZED' })?.estimated).toBe(
-      false,
-    );
-  });
-  it('denies users with no booking, another trip or a booking that lost its seat', () => {
-    expect(resolveFareAccess('p', trip, undefined)).toBeNull();
-    expect(resolveFareAccess('p', trip, { ...booking, tripId: 'other' })).toBeNull();
-    expect(resolveFareAccess('p', trip, { ...booking, status: 'CANCELLED' })).toBeNull();
-    expect(resolveFareAccess(undefined, trip, booking)).toBeNull();
-  });
+import { render, fireEvent } from '@testing-library/react-native';
+import {
+  BookingFareSummary,
+  DriverFareSummary,
+} from '@/components/fare-breakdown/fare-breakdown-content';
+import { bookingFare, moneyLabel, collectionLabel } from '@/lib/fare-breakdown';
+import type { BookingApi } from '@/types/booking-api';
+import type { DriverTripSummary } from '@/types/driver-trip-summary';
+jest.setTimeout(20000);
+const booking = (over: Partial<BookingApi> = {}) =>
+  ({
+    id: 'b1',
+    status: 'COMPLETED',
+    fareStatus: 'FINALIZED',
+    totalAmount: '15302.49',
+    estimatedTotalAmount: '20000',
+    collectionState: 'UNCONFIRMED',
+    seatsBooked: 2,
+    ...over,
+  }) as BookingApi;
+it('uses the selected booking finalized amount without repricing or extra rounding', () => {
+  expect(bookingFare(booking()).amount).toBe('15302.49');
+  expect(bookingFare(booking({ id: 'b2', totalAmount: '7652' })).amount).toBe('7652');
+  expect(moneyLabel('15302.49')).toBe('15.302,49 đ');
+  expect(bookingFare(booking({ fareStatus: 'ESTIMATED' })).amount).toBe('20000');
 });
-
-describe('sample fare figures', () => {
-  it.each(breakdown.passengers)('$name adds up from base fare to rounded final', (fare) => {
-    expect(fare.distanceKm).toBeCloseTo(
-      fare.segmentIds.reduce(
-        (km, id) => km + breakdown.segments.find((s) => s.id === id)!.distanceKm,
-        0,
-      ),
-    );
-    expect(fare.baseAmount).toBeCloseTo(breakdown.ratePerKm * fare.distanceKm);
-    expect(
-      fare.baseAmount - fare.coRiderDiscount - fare.newPassengerDiscount + fare.roundingAdjustment,
-    ).toBe(fare.finalAmount);
-    expect(fare.finalAmount % 1000).toBe(0);
-    expect(fare.finalAmount).toBeLessThanOrEqual(fare.maxAmount);
-  });
-  it('deducts the platform fee from the driver, within the income cap', () => {
-    const { totalFares, income } = driverIncome(breakdown);
-    expect(totalFares).toBe(133000);
-    expect(income).toBe(114880);
-    expect(totalFares).toBeLessThanOrEqual(breakdown.incomeCap);
-  });
-  it('ends each passenger history on their current fare', () => {
-    breakdown.passengers.forEach((fare) => {
-      const own = breakdown.history.filter((c) => c.passengerId === fare.passengerId);
-      expect(own[own.length - 1].newAmount).toBe(fare.finalAmount);
-    });
-  });
+it('never replaces missing finalized money with estimates or zero', () => {
+  expect(bookingFare(booking({ totalAmount: null })).amount).toBeNull();
+  for (const value of [null, undefined, '', 'NaN', '-1', 'Infinity'])
+    expect(moneyLabel(value)).toBe('Chưa có dữ liệu');
+  expect(moneyLabel('0')).toBe('0 đ');
 });
-
-describe('FareBreakdownContent', () => {
-  it('shows a passenger only their own fare and history', async () => {
-    const ui = await render(
-      <FareBreakdownContent
-        access={{ role: 'PASSENGER', estimated: false }}
-        breakdown={breakdown}
-      />,
-    );
-    expect(ui.getByText('Chi phí của bạn')).toBeTruthy();
-    expect(ui.getAllByText(/67\.000/).length).toBeGreaterThan(0);
-    expect(ui.queryByText('Khách 2')).toBeNull();
-    expect(ui.queryByText(/66\.000/)).toBeNull();
-    expect(ui.queryByText('Phí nền tảng')).toBeNull();
-    expect(ui.queryByText('Thu nhập')).toBeNull();
-    expect(ui.queryByText('Trần thu nhập')).toBeNull();
-  });
-  it('shows the driver all fares, income figures and history', async () => {
-    const ui = await render(
-      <FareBreakdownContent access={{ role: 'DRIVER', estimated: false }} breakdown={breakdown} />,
-    );
-    expect(ui.getByText('Khách 1')).toBeTruthy();
-    expect(ui.getByText('Khách 2')).toBeTruthy();
-    expect(ui.getByText('Phí nền tảng')).toBeTruthy();
-    expect(ui.getByText(/114\.880/)).toBeTruthy();
-    expect(ui.getByText('Khách 2 · Đặt chỗ, ghép chặng P2')).toBeTruthy();
-  });
-  it('labels an estimate with the most the passenger will pay', async () => {
-    const ui = await render(
-      <FareBreakdownContent
-        access={{ role: 'PASSENGER', estimated: true }}
-        breakdown={breakdown}
-      />,
-    );
-    expect(ui.getByText('Trả tối đa')).toBeTruthy();
-    expect(ui.getAllByText('Ước tính').length).toBeGreaterThan(0);
-  });
+it('keeps collection separate from completion, including zero and legacy unknown states', () => {
+  expect(collectionLabel(booking(), false)).toBe('Chưa xác nhận thu');
+  expect(collectionLabel(booking({ collectionState: 'RECEIVED' }), false)).toBe('Đã thanh toán');
+  expect(collectionLabel(booking({ totalAmount: '0' }), false)).toBe('Không cần thanh toán');
+  expect(collectionLabel(booking({ collectionState: null }), false)).toBe('Chưa có xác nhận thu');
+  expect(bookingFare(booking({ status: 'CANCELLED' })).amount).toBe('15302.49');
+  expect(bookingFare(booking({ status: 'CANCELLED', fareStatus: 'ESTIMATED' })).amount).toBeNull();
+});
+it('renders a different real amount for each booking and no mock discounts', async () => {
+  const ui = await render(<BookingFareSummary booking={booking()} />);
+  expect(ui.getByText('15.302,49 đ')).toBeTruthy();
+  await ui.rerender(<BookingFareSummary booking={booking({ id: 'b2', totalAmount: '7652' })} />);
+  expect(ui.getByText('7.652 đ')).toBeTruthy();
+  expect(ui.queryByText('15.302,49 đ')).toBeNull();
+  expect(ui.queryByText(/αS|βS|Trả tối đa/)).toBeNull();
+});
+it('renders server driver totals separately from received money and preserves missing data', async () => {
+  const summary = {
+    finalizedTotalAmount: '20000',
+    collectedAmount: '5000',
+    uncollectedAmount: '15000',
+    platformFee: '2000',
+    driverEarnings: null,
+  } as unknown as DriverTripSummary;
+  const ui = await render(<DriverFareSummary summary={summary} />);
+  await fireEvent.press(ui.getByLabelText('Chi tiết chi phí'));
+  expect(ui.getByText('20.000 đ')).toBeTruthy();
+  expect(ui.getAllByText('15.000 đ').length).toBeGreaterThan(0);
+  expect(ui.getAllByText('Chưa có dữ liệu').length).toBeGreaterThan(0);
 });

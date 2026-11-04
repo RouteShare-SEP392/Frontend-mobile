@@ -11,6 +11,7 @@ interface Props {
     id: string;
     departureTime: string;
     status: string;
+    cancellationReason?: string | null;
     isInstantBooking: boolean;
     totalSeatsOffered: number;
     totalDistanceKm: number;
@@ -72,6 +73,13 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
             </View>
           ))}
         </View>
+        {trip.status === 'CANCELLED' && (
+          <Text className="text-sm text-red-700 mt-3">
+            {trip.cancellationReason === 'VEHICLE_BREAKDOWN'
+              ? 'Chuyến gián đoạn do xe gặp sự cố.'
+              : 'Chuyến đã hủy.'}
+          </Text>
+        )}
         <Text className="text-xs text-muted mt-3 pt-3 border-t border-gray-100">
           {trip.totalSeatsOffered} ghế ·{' '}
           {trip.totalDistanceKm.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} km ·{' '}

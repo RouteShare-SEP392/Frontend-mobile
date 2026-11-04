@@ -5,6 +5,7 @@ import { BookingStatus } from '@/types';
 import { MyBooking } from '@/types/booking';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
 import { formatVnd } from '@/lib/cost-estimate';
+import { moneyLabel } from '@/lib/fare-breakdown';
 import { BookingStatusBadge } from './booking-status-badge';
 import { colors } from '@/theme/colors';
 
@@ -24,7 +25,7 @@ function RatingLine({ rating }: { rating?: number }) {
       </View>
     );
   }
-  return <Text className="text-xs font-semibold text-amber-600">Chưa đánh giá tài xế</Text>;
+  return <Text className="text-xs font-semibold text-brand-700">Xem chi tiết & đánh giá</Text>;
 }
 
 export const BookingCard = React.memo(function BookingCard({ booking, onOpen, onOpenChat }: Props) {
@@ -60,13 +61,20 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
             <Text className="text-xs text-muted mt-1">Giờ đón dự kiến</Text>
           </View>
           <View className="items-end shrink">
-            <Text className="text-[10px] text-muted">Chi phí dự kiến</Text>
+            <Text className="text-[10px] text-muted">
+              {booking.fareFinalized ? 'Chi phí cuối cùng' : 'Chi phí dự kiến'}
+            </Text>
             <Text
-              className={`text-base font-bold ${isEnded ? 'text-muted line-through' : 'text-brand-700'}`}
+              className={`text-base font-bold ${isEnded && !booking.fareFinalized ? 'text-muted line-through' : 'text-brand-700'}`}
             >
-              {formatVnd(Math.round(booking.totalPrice))}
+              {booking.fareAmount !== undefined
+                ? moneyLabel(booking.fareAmount)
+                : formatVnd(Math.round(booking.totalPrice))}
             </Text>
             <Text className="text-xs text-muted mt-0.5">{booking.seats} chỗ</Text>
+            {!!booking.collectionLabel && (
+              <Text className="text-xs text-muted mt-0.5">{booking.collectionLabel}</Text>
+            )}
           </View>
         </View>
 

@@ -48,6 +48,7 @@ export interface TripDetail {
   totalDistanceKm: number;
   totalDurationMinutes: number;
   status: string;
+  cancellationReason?: string | null;
   driverNotes: string | null;
   driver: TripDetailDriver | null;
   vehicle: TripDetailVehicle | null;

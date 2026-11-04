@@ -33,7 +33,6 @@ import { useAuth } from '@/context/auth.context';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import { useTripSearchStore } from '@/stores/use-search-store';
 import { DriverTripPanel } from '@/components/trip-detail/driver-trip-panel';
-import { FareBreakdownLink } from '@/components/fare-breakdown/fare-breakdown-link';
 
 import { DRIVER_TRIP_SUMMARY_QUERY } from '@/graphql/queries/booking.queries';
 import type { DriverTripSummary } from '@/types/driver-trip-summary';
@@ -245,6 +244,7 @@ export default function TripDetailScreen() {
     <View className="flex-1 bg-gray-100">
       {/* ── Background Route Map ── */}
       <RouteMap
+        locationEnabled={!!trip && !['COMPLETED', 'CANCELLED', 'EXPIRED'].includes(trip.status)}
         height={SCREEN_HEIGHT}
         origin={mapOrigin}
         route={map?.route}
@@ -417,9 +417,6 @@ export default function TripDetailScreen() {
                 onRefresh={refetch}
               />
               <DriverTripPanel trip={trip} statusLabel={TRIP_STATUS_LABELS[trip.status]} />
-              {trip.status !== 'CANCELLED' && trip.status !== 'EXPIRED' && (
-                <FareBreakdownLink tripId={trip.id} />
-              )}
               {trip.status === 'COMPLETED' && (
                 <TouchableOpacity
                   accessibilityRole="button"
