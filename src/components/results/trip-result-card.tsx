@@ -4,6 +4,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { BadgeCheck, Car, ChevronRight, Clock, MapPin, Star } from 'lucide-react-native';
 import { TripResult } from '@/mocks/search-trips-mock';
 import { formatKm } from '@/lib/cost-estimate';
+import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
 import { colors } from '@/theme/colors';
 
@@ -28,6 +29,7 @@ export const TripResultCard = React.memo(function TripResultCard({
   const departure = new Date(trip.departureAt);
   const dayLabel = formatShortDay(departure);
   const isOtherDay = !isSameDay(departure, requestedAt);
+  const driverRating = displayRating(trip.driver.rating, trip.driver.reviewCount);
 
   return (
     <TouchableOpacity
@@ -55,9 +57,19 @@ export const TripResultCard = React.memo(function TripResultCard({
             )}
           </View>
           <View className="flex-row items-center mt-0.5">
-            <Star size={12} color={colors.star} fill={colors.star} />
-            <Text className="text-xs font-bold text-ink ml-1">{trip.driver.rating}</Text>
-            <Text className="text-xs text-muted ml-0.5">({trip.driver.reviewCount} đánh giá)</Text>
+            {driverRating ? (
+              <>
+                <Star size={12} color={colors.star} fill={colors.star} />
+                <Text className="text-xs font-bold text-ink ml-1">{driverRating}</Text>
+                <Text className="text-xs text-muted ml-0.5">
+                  ({trip.driver.reviewCount} đánh giá)
+                </Text>
+              </>
+            ) : (
+              <Text className="text-xs text-muted">
+                {ratingUnavailableLabel(trip.driver.reviewCount)}
+              </Text>
+            )}
           </View>
           <View className="flex-row items-center mt-1">
             <Car size={13} color={colors.textMuted} />

@@ -1,4 +1,5 @@
 import { getMapboxAccessToken } from '../constants/mapbox-access-token';
+import { getMapboxTileUrlTemplate as nativeTileUrlTemplate } from '../constants/map-tiles.native';
 
 describe('Mapbox token used by native route preview', () => {
   const originalToken = process.env.EXPO_PUBLIC_MAPBOX_TOKEN;
@@ -23,5 +24,9 @@ describe('Mapbox token used by native route preview', () => {
     delete process.env.EXPO_PUBLIC_MAPBOX_TOKEN;
     delete process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN;
     expect(getMapboxAccessToken()).toBe('');
+  });
+  it('builds the iOS tile URL from the native map-tiles module', () => {
+    process.env.EXPO_PUBLIC_MAPBOX_TOKEN = 'primary';
+    expect(nativeTileUrlTemplate()).toContain('{z}/{x}/{y}@2x?access_token=primary');
   });
 });

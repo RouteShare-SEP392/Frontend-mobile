@@ -61,6 +61,7 @@ export const TRIP_DETAIL_QUERY = gql`
         fullName
         avatarUrl
         ratingAsDriver
+        reviewCountAsDriver
         totalRidesAsDriver
         phone
       }
@@ -127,6 +128,7 @@ export const SEARCH_TRIPS_QUERY = gql`
           fullName
           avatarUrl
           ratingAsDriver
+          reviewCountAsDriver
           totalRidesAsDriver
           phone
         }

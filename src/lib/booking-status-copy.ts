@@ -20,6 +20,8 @@ export function bookingStatusCopy(
     case 'EXPIRED':
       return 'Yêu cầu đã hết hạn vào giờ đón dự kiến.';
     case 'CANCELLED':
+      if (booking.cancellationReasonCode === 'VEHICLE_BREAKDOWN')
+        return 'Chuyến gián đoạn do xe gặp sự cố.';
       return booking.cancellationReasonCode === 'PASSENGER_ABSENCE_REPORTED'
         ? 'Tài xế báo chưa gặp khách. Đây chưa phải kết luận lỗi của bạn.'
         : booking.cancellationReasonCode === 'PICKUP_DELAYED'

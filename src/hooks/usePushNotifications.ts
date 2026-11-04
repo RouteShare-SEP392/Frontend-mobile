@@ -2,6 +2,7 @@ import { ACTIVE_TRIP_QUERY } from '@/graphql/queries/active-trip.queries';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
+import { FARE_UPDATED_NOTIFICATION_TITLE } from '@/lib/fare-breakdown';
 import { useApolloClient, useMutation } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import {
@@ -93,7 +94,18 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       lastHandledResponseId = responseId;
       const data = response.notification.request.content.data;
       try {
-        if (typeof data?.bookingId === 'string') {
+        if (
+          response.notification.request.content.title === FARE_UPDATED_NOTIFICATION_TITLE &&
+          (typeof data?.bookingId === 'string' || typeof data?.tripId === 'string')
+        ) {
+          router.push({
+            pathname: '/fare-breakdown',
+            params:
+              typeof data?.bookingId === 'string'
+                ? { bookingId: data.bookingId }
+                : { tripId: data?.tripId as string },
+          });
+        } else if (typeof data?.bookingId === 'string') {
           const bookingResult = await client.query<{ booking: { tripId: string; status: string } }>(
             {
               query: BOOKING_QUERY,

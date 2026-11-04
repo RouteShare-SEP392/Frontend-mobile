@@ -1,0 +1,71 @@
+import React from 'react';
+import { fireEvent, render } from '@testing-library/react-native';
+import { BookingHistorySummary } from '@/components/booking/booking-history-summary';
+import { ConfirmedPassengerItem } from '@/components/booking/driver-booking-items';
+import type { BookingApi } from '@/types/booking-api';
+const mockPayment = jest.fn((_props: unknown) => null);
+jest.mock('@/components/booking/booking-payment-panel', () => ({
+  BookingPaymentPanel: (props: unknown) => mockPayment(props),
+}));
+const mockMap = jest.fn((_props: unknown) => null);
+jest.setTimeout(20000);
+jest.mock('@/components/booking/history-route-map', () => ({
+  HistoryRouteMap: (props: unknown) => mockMap(props),
+}));
+const booking = {
+  id: 'b',
+  bookingCode: 'RS123',
+  tripId: 't',
+  status: 'COMPLETED',
+  seatsBooked: 2,
+  fareStatus: 'FINALIZED',
+  totalAmount: '12345.67',
+  collectionState: 'UNCONFIRMED',
+  plannedPickupTime: '2026-11-04T01:00:00Z',
+  plannedDropoffTime: '2026-11-04T02:00:00Z',
+  boardedAt: '2026-11-04T01:10:00Z',
+  alightedAt: '2026-11-04T02:05:00Z',
+  pickupLabel: 'Điểm A',
+  dropoffLabel: 'Điểm B',
+} as BookingApi;
+it('shows real money and actual journey while keeping appointment distinct and map lazy', async () => {
+  mockMap.mockClear();
+  const ui = await render(<BookingHistorySummary booking={booking} />);
+  expect(ui.getByText('12.345,67 đ')).toBeTruthy();
+  expect(ui.getByText('Chưa xác nhận thu')).toBeTruthy();
+  expect(mockMap).not.toHaveBeenCalled();
+  await fireEvent.press(ui.getByLabelText('Hành trình của bạn'));
+  expect(ui.getByText(/Giờ hẹn đón:.*08:00/)).toBeTruthy();
+  expect(ui.getByText(/Đã đón:.*08:10/)).toBeTruthy();
+  expect(ui.getByText(/Đã trả:.*09:05/)).toBeTruthy();
+  expect(mockMap).toHaveBeenCalled();
+});
+it('keeps canceled debts and reported absence separate from successful rides', async () => {
+  const ui = await render(
+    <BookingHistorySummary
+      booking={{
+        ...booking,
+        status: 'CANCELLED',
+        cancellationReasonCode: 'PASSENGER_ABSENCE_REPORTED',
+        boardedAt: null,
+        alightedAt: null,
+      }}
+    />,
+  );
+  expect(ui.getByText(/chưa phải kết luận lỗi/)).toBeTruthy();
+  expect(ui.getByText('12.345,67 đ')).toBeTruthy();
+  expect(ui.queryByText('Hoàn thành')).toBeNull();
+});
+it('keeps driver passenger details compact and receipt controls accessible after completion', async () => {
+  mockPayment.mockClear();
+  const ui = await render(
+    <ConfirmedPassengerItem booking={{ ...booking, passengerDisplayName: 'Khách B' }} historical />,
+  );
+  expect(ui.getByText('12.345,67 đ')).toBeTruthy();
+  expect(mockPayment).not.toHaveBeenCalled();
+  await fireEvent.press(ui.getByLabelText('Chi tiết khách Khách B'));
+  expect(ui.getByText(/Đã đón:.*08:10/)).toBeTruthy();
+  expect(mockPayment).toHaveBeenCalledWith(
+    expect.objectContaining({ booking: expect.objectContaining({ id: 'b' }), isOwnerDriver: true }),
+  );
+});

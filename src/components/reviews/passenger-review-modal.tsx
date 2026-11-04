@@ -13,6 +13,8 @@ import { useApolloClient } from '@apollo/client/react';
 import { SUBMIT_PASSENGER_REVIEW } from '@/graphql/queries/review.queries';
 import { EMPTY_REVIEW, type ReviewOpportunity } from '@/types/review';
 import { journeyError } from '@/lib/journey-errors';
+import { canSubmitReview } from '@/lib/review-rules';
+import { refreshReviewViews } from '@/lib/refresh-review-views';
 import { ReviewForm } from './review-form';
 export function PassengerReviewModal({
   opportunity,
@@ -29,7 +31,7 @@ export function PassengerReviewModal({
   const lock = useRef(false),
     client = useApolloClient();
   const submit = async () => {
-    if (lock.current || !draft.rating) return;
+    if (lock.current || !canSubmitReview(draft)) return;
     lock.current = true;
     setBusy(true);
     setError(null);
@@ -44,6 +46,7 @@ export function PassengerReviewModal({
           },
         },
       });
+      void refreshReviewViews(client);
       onClose();
     } catch (e) {
       setError(journeyError(e));
@@ -83,7 +86,7 @@ export function PassengerReviewModal({
             )}
             <Pressable
               accessibilityRole="button"
-              disabled={!draft.rating || busy}
+              disabled={!canSubmitReview(draft) || busy}
               onPress={() => void submit()}
               className="min-h-11 bg-brand-700 rounded-xl justify-center items-center p-3 mt-4 disabled:opacity-40"
             >

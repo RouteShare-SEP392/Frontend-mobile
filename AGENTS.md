@@ -74,7 +74,7 @@
 
 - Passenger live maps distinguish a blue own-position dot, green pickup pin and a dedicated vehicle icon; retain actual coordinates at overlap and never infer boarding from GPS proximity. See the master context for the agreed palette and deferred BOARD transition.
 
-- Journey reviews target the booking holder per booking: passengers may review after verified ALIGHT; drivers review eligible boarded bookings individually after trip completion via one batch UI. Reviews are optional, require explicit stars, exclude canceled/absent bookings and must be authorized/deduplicated server-side. See master context; implementation is development-gated pending native acceptance.
+- Journey reviews target the booking holder per booking: passengers may review after verified ALIGHT; drivers review eligible boarded bookings individually after trip completion via one batch UI. Reviews are optional, require explicit stars and a written reason at 2 stars or less, exclude canceled/absent bookings and must be authorized/deduplicated server-side. See master context; implementation is development-gated pending native acceptance.
 
 - Platform fee defaults to 10% per booking through system settings; snapshot the rate when publishing and deduct it from driver settlement. See master context.
 - Driver active panels use a compact expandable sheet with visible pending-request count; passenger phone/avatar projection is owner-driver-only. Preserve shared map defaults; see master context.
@@ -97,3 +97,9 @@
 - Zero covered bookings require no receipt and add no duplicate platform fee. Breakdown waives onboard bookings only; preserve previously alighted finalized debts, including uncollected amounts, without automatic fault/refund.
 - Keep app labels short. Driver fee-remittance and provider integrations are deferred; no wallet/escrow or overdue publishing restriction is included.
 - Apply the additive settlement migration before upgraded writers; retain legacy behavior for existing versionless active trips. Native two-device acceptance remains required; do not imply the application/cloud DB was migrated.
+
+- Historical details reuse authorized persisted booking/driver totals; keep finalized fares separate from receipts, preserve decimals and missing data, and never display sample money. Expand secondary journey/map sections on demand; no historical GPS tracking or Directions requests.
+
+- Rating visibility uses persisted per-role review counts, never ride counts. Batch counts per GraphQL request; keep missing counts distinct from zero and refresh rating data after review submission without polling.
+
+- Sent-review history is JWT-owner-only, read-only and cursor-paginated. Ratings of 1-2 stars require a trimmed written reason in both app and backend before any review write; preserve existing review eligibility and deduplication.

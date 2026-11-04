@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '@/context/auth.context';
 import { ActivityIndicator, View, Text, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 import * as WebBrowser from 'expo-web-browser';
 import { preloadGoongMapStyle } from '@/utils/goong-style-cache';
 import { setupGoongMapLibre } from '@/utils/setup-goong-maplibre';
@@ -47,6 +48,12 @@ function NavigationGuard() {
       link.href = '/favicon.svg';
     }
   }, []);
+
+  // This store is in memory only; do not leave it for the next account on this device.
+  useEffect(() => {
+    if (isLoading || isAuthenticated) return;
+    useEmergencyContactsStore.getState().resetContacts();
+  }, [isLoading, isAuthenticated]);
 
   useEffect(() => {
     if (isLoading || isMapEmbed) return;
@@ -94,12 +101,15 @@ function NavigationGuard() {
       <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="booking/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="booking/review" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="fare-breakdown" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="published-trip-detail" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="trip-history" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="my-reviews" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="driver-profile" />
       <Stack.Screen name="driver-onboarding" />
       <Stack.Screen name="vehicles" />
+      <Stack.Screen name="emergency-contacts" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="add-vehicle" />
       <Stack.Screen name="profile-detail" />
       <Stack.Screen name="verify-phone" />

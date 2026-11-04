@@ -1,5 +1,6 @@
 import { StartTripButton } from '@/components/active-trip/start-trip-button';
 import { TripItinerary } from '@/components/trip-detail/trip-itinerary';
+import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { storedTripMap } from '@/lib/stored-trip-itinerary';
 import React, { useState, useMemo, useRef } from 'react';
 import {
@@ -81,6 +82,7 @@ interface TripDetailData {
       fullName: string;
       avatarUrl?: string;
       ratingAsDriver?: number;
+      reviewCountAsDriver?: number;
       totalRidesAsDriver?: number;
       phone?: string;
     };
@@ -123,6 +125,10 @@ export default function TripDetailScreen() {
   });
 
   const trip = data?.tripDetail;
+  const driverRating = displayRating(
+    trip?.driver?.ratingAsDriver,
+    trip?.driver?.reviewCountAsDriver,
+  );
   const map = useMemo(() => (trip ? storedTripMap(trip) : undefined), [trip]);
   const isDriver = !!(trip && user && trip.driverId === user.id);
 
@@ -239,6 +245,7 @@ export default function TripDetailScreen() {
     <View className="flex-1 bg-gray-100">
       {/* ── Background Route Map ── */}
       <RouteMap
+        locationEnabled={!!trip && !['COMPLETED', 'CANCELLED', 'EXPIRED'].includes(trip.status)}
         height={SCREEN_HEIGHT}
         origin={mapOrigin}
         route={map?.route}
@@ -449,13 +456,21 @@ export default function TripDetailScreen() {
                       </View>
 
                       <View className="flex-row items-center mt-0.5">
-                        <Star size={12} color="#f59e0b" fill="#f59e0b" />
-                        <Text className="text-xs font-bold text-gray-800 ml-1">
-                          {trip?.driver?.ratingAsDriver?.toFixed(1) ?? '5.0'}
-                        </Text>
-                        <Text className="text-xs text-gray-400 ml-1">
-                          · {trip?.driver?.totalRidesAsDriver ?? 0} chuyến
-                        </Text>
+                        {driverRating ? (
+                          <>
+                            <Star size={12} color="#f59e0b" fill="#f59e0b" />
+                            <Text className="text-xs font-bold text-gray-800 ml-1">
+                              {driverRating}
+                            </Text>
+                            <Text className="text-xs text-gray-400 ml-1">
+                              · {trip?.driver?.reviewCountAsDriver} đánh giá
+                            </Text>
+                          </>
+                        ) : (
+                          <Text className="text-xs text-gray-400">
+                            {ratingUnavailableLabel(trip?.driver?.reviewCountAsDriver)}
+                          </Text>
+                        )}
                       </View>
 
                       {trip?.driver?.phone && (

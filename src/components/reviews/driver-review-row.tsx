@@ -1,7 +1,9 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import { REVIEW_UNAVAILABLE_TEXT } from '@/lib/review-rules';
 import type { ReviewDraft, ReviewOpportunity } from '@/types/review';
 import { ReviewForm } from './review-form';
+import { SubmittedReviewLink } from './submitted-review-link';
 export function DriverReviewRow({
   item,
   value,
@@ -23,7 +25,12 @@ export function DriverReviewRow({
         {item.pickupLabel} → {item.dropoffLabel}
       </Text>
       {item.alreadyReviewed ? (
-        <Text className="text-muted mt-4">Đã đánh giá</Text>
+        <View>
+          <Text className="text-muted mt-4">Đã đánh giá</Text>
+          <SubmittedReviewLink bookingId={item.bookingId} />
+        </View>
+      ) : !item.canReview ? (
+        <Text className="text-muted mt-4">{REVIEW_UNAVAILABLE_TEXT}</Text>
       ) : (
         <ReviewForm role="DRIVER" value={value} onChange={onChange} disabled={disabled} />
       )}

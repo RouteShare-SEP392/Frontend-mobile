@@ -22,6 +22,7 @@ import { MapboxTileLayer } from '@/components/map/mapbox-tile-layer';
 import { VietnamTerritoryMarkers } from '@/components/map/vietnam-territory-markers';
 import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
 import { getNativeMapAttribution } from '@/utils/runtime-app';
+import { RouteMap as SavedRouteMap, type RouteMapProps } from './route-map.shared';
 
 interface Props {
   height?: number;
@@ -415,4 +416,12 @@ function areRouteMapPropsEqual(prev: Props, next: Props): boolean {
   );
 }
 
-export const RouteMap = React.memo(RouteMapInner, areRouteMapPropsEqual);
+const LegacyRouteMap = React.memo(RouteMapInner, areRouteMapPropsEqual);
+export const RouteMap = React.memo(function RouteMap(props: Props & RouteMapProps) {
+  // Saved history must not recompute Directions or start foreground location.
+  return props.route || props.locationEnabled === false ? (
+    <SavedRouteMap {...props} />
+  ) : (
+    <LegacyRouteMap {...props} />
+  );
+});

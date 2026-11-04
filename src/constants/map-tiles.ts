@@ -1,17 +1,13 @@
-import { getMapboxAccessToken } from './mapbox-access-token';
-export { getMapboxAccessToken } from './mapbox-access-token';
-
-export const MAPBOX_STYLE_ID = 'mapbox/streets-v12';
+import { MAPBOX_STYLE_ID } from './mapbox-access-token';
+export {
+  getMapboxAccessToken,
+  getMapboxTileUrlTemplate,
+  MAPBOX_STYLE_ID,
+} from './mapbox-access-token';
 
 export const GOONG_MAP_STYLE_ID = 'goong_map_web';
 
 export const GOONG_MAP_STYLE_BASE_URL = `https://tiles.goong.io/assets/${GOONG_MAP_STYLE_ID}.json`;
-
-export function getMapboxTileUrlTemplate(): string {
-  const token = getMapboxAccessToken();
-
-  return `https://api.mapbox.com/styles/v1/${MAPBOX_STYLE_ID}/tiles/256/{z}/{x}/{y}@2x?access_token=${token}`;
-}
 
 /** Metro proxy is only used on native dev builds; web always hits Goong CDN directly. */
 export function shouldUseGoongMetroProxy(): boolean {

@@ -1,6 +1,7 @@
 import React from 'react';
-import { render, waitFor, fireEvent } from '@testing-library/react-native';
+import { act, render, waitFor, fireEvent } from '@testing-library/react-native';
 import PublishScreen from '../../app/(tabs)/publish';
+import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 
 const mockRefetch = jest.fn();
 const mockReplace = jest.fn();
@@ -95,4 +96,14 @@ it('uses the same Home exit for Android back', async () => {
   await fireEvent(ui.getByTestId('publish-suspension-modal'), 'requestClose');
   expect(mockReplace).toHaveBeenCalledWith('/(tabs)/');
   expect(mockRefetch).toHaveBeenCalledTimes(1);
+});
+
+it('blocks the wizard until the user has an Emergency Contact, then restores it', async () => {
+  mockDeadline = null;
+  useEmergencyContactsStore.setState({ contacts: [] });
+  const ui = await render(<PublishScreen />);
+  await waitFor(() => expect(ui.getByText('Cần thêm liên hệ khẩn cấp')).toBeTruthy());
+  expect(ui.queryByText('Chọn xe để đăng chuyến')).toBeNull();
+  await act(async () => useEmergencyContactsStore.getState().resetContacts());
+  await waitFor(() => expect(ui.getByText('Chọn xe để đăng chuyến')).toBeTruthy());
 });

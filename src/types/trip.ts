@@ -10,7 +10,7 @@ export interface Driver {
   avatarUrl?: string;
   initials: string;
   rating: number;
-  reviewCount: number;
+  reviewCount?: number;
   completedTripsCount?: number;
   phone: string;
   vehicleName: string;

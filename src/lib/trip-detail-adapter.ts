@@ -84,7 +84,7 @@ export interface DriverCardInfo {
   vehicleName: string;
   vehiclePlate: string;
   vehicleColor: string;
-  reviewCount: number;
+  reviewCount?: number;
 }
 
 /**
@@ -99,13 +99,13 @@ export function adaptDriverCard(trip: TripDetail): DriverCardInfo {
     name: d?.fullName ?? 'Tài xế',
     initials: getInitials(d?.fullName ?? 'RS'),
     avatarUrl: d?.avatarUrl ?? null,
-    rating: d?.ratingAsDriver ?? 5.0,
+    rating: d?.ratingAsDriver ?? 0,
     completedTripsCount: d?.totalRidesAsDriver ?? 0,
     phone: d?.phone ?? '',
     isVerified: true,
     vehicleName: v ? `${v.make} ${v.model}` : '',
     vehiclePlate: v?.plateNumber ?? '',
     vehicleColor: v?.color ?? '',
-    reviewCount: 0,
+    reviewCount: d?.reviewCountAsDriver,
   };
 }

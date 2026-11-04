@@ -21,12 +21,15 @@ import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { usePublishTrip } from '@/hooks/use-publish-trip';
 
+import { EmergencyContactGate } from '@/components/emergency-contacts/emergency-contact-gate';
 import { PublishEligibilityGate } from '@/components/publish/publish-eligibility-gate';
+import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 import { usePublishEligibility } from '@/hooks/use-publish-eligibility';
 
 export default function PublishScreen() {
   const router = useRouter();
   const focused = useIsFocused();
+  const hasEmergencyContact = useEmergencyContactsStore((s) => s.contacts.length > 0);
   const {
     data,
     loading,
@@ -296,6 +299,8 @@ export default function PublishScreen() {
       </SafeAreaView>
     );
   }
+
+  if (!hasEmergencyContact && !wizard.submissionSuccess) return <EmergencyContactGate />;
 
   // ── Success State ──
   if (wizard.submissionSuccess) {

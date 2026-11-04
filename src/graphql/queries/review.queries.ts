@@ -1,4 +1,27 @@
 import { gql } from '@apollo/client';
+export const MY_REVIEWS = gql`
+  query MyReviews($first: Int = 20, $after: String, $bookingId: ID) {
+    myReviews(first: $first, after: $after, bookingId: $bookingId) {
+      items {
+        id
+        bookingId
+        tripId
+        role
+        revieweeName
+        rating
+        feedbackCodes
+        comment
+        createdAt
+        plannedPickupTime
+        pickupLabel
+        dropoffLabel
+        seats
+      }
+      hasNextPage
+      endCursor
+    }
+  }
+`;
 const FIELDS = gql`
   fragment ReviewOpportunityFields on ReviewOpportunity {
     invitationId

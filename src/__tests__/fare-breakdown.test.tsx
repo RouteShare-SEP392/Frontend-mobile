@@ -1,0 +1,63 @@
+import React from 'react';
+import { render, fireEvent } from '@testing-library/react-native';
+import {
+  BookingFareSummary,
+  DriverFareSummary,
+} from '@/components/fare-breakdown/fare-breakdown-content';
+import { bookingFare, moneyLabel, collectionLabel } from '@/lib/fare-breakdown';
+import type { BookingApi } from '@/types/booking-api';
+import type { DriverTripSummary } from '@/types/driver-trip-summary';
+jest.setTimeout(20000);
+const booking = (over: Partial<BookingApi> = {}) =>
+  ({
+    id: 'b1',
+    status: 'COMPLETED',
+    fareStatus: 'FINALIZED',
+    totalAmount: '15302.49',
+    estimatedTotalAmount: '20000',
+    collectionState: 'UNCONFIRMED',
+    seatsBooked: 2,
+    ...over,
+  }) as BookingApi;
+it('uses the selected booking finalized amount without repricing or extra rounding', () => {
+  expect(bookingFare(booking()).amount).toBe('15302.49');
+  expect(bookingFare(booking({ id: 'b2', totalAmount: '7652' })).amount).toBe('7652');
+  expect(moneyLabel('15302.49')).toBe('15.302,49 đ');
+  expect(bookingFare(booking({ fareStatus: 'ESTIMATED' })).amount).toBe('20000');
+});
+it('never replaces missing finalized money with estimates or zero', () => {
+  expect(bookingFare(booking({ totalAmount: null })).amount).toBeNull();
+  for (const value of [null, undefined, '', 'NaN', '-1', 'Infinity'])
+    expect(moneyLabel(value)).toBe('Chưa có dữ liệu');
+  expect(moneyLabel('0')).toBe('0 đ');
+});
+it('keeps collection separate from completion, including zero and legacy unknown states', () => {
+  expect(collectionLabel(booking(), false)).toBe('Chưa xác nhận thu');
+  expect(collectionLabel(booking({ collectionState: 'RECEIVED' }), false)).toBe('Đã thanh toán');
+  expect(collectionLabel(booking({ totalAmount: '0' }), false)).toBe('Không cần thanh toán');
+  expect(collectionLabel(booking({ collectionState: null }), false)).toBe('Chưa có xác nhận thu');
+  expect(bookingFare(booking({ status: 'CANCELLED' })).amount).toBe('15302.49');
+  expect(bookingFare(booking({ status: 'CANCELLED', fareStatus: 'ESTIMATED' })).amount).toBeNull();
+});
+it('renders a different real amount for each booking and no mock discounts', async () => {
+  const ui = await render(<BookingFareSummary booking={booking()} />);
+  expect(ui.getByText('15.302,49 đ')).toBeTruthy();
+  await ui.rerender(<BookingFareSummary booking={booking({ id: 'b2', totalAmount: '7652' })} />);
+  expect(ui.getByText('7.652 đ')).toBeTruthy();
+  expect(ui.queryByText('15.302,49 đ')).toBeNull();
+  expect(ui.queryByText(/αS|βS|Trả tối đa/)).toBeNull();
+});
+it('renders server driver totals separately from received money and preserves missing data', async () => {
+  const summary = {
+    finalizedTotalAmount: '20000',
+    collectedAmount: '5000',
+    uncollectedAmount: '15000',
+    platformFee: '2000',
+    driverEarnings: null,
+  } as unknown as DriverTripSummary;
+  const ui = await render(<DriverFareSummary summary={summary} />);
+  await fireEvent.press(ui.getByLabelText('Chi tiết chi phí'));
+  expect(ui.getByText('20.000 đ')).toBeTruthy();
+  expect(ui.getAllByText('15.000 đ').length).toBeGreaterThan(0);
+  expect(ui.getAllByText('Chưa có dữ liệu').length).toBeGreaterThan(0);
+});

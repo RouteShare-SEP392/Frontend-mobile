@@ -1,0 +1,52 @@
+import type { BookingApi } from '@/types/booking-api';
+import { formatVnd } from '@/lib/cost-estimate';
+
+export const FARE_UPDATED_NOTIFICATION_TITLE = 'Biểu phí đã cập nhật';
+export function moneyLabel(value?: string | null): string {
+  if (value == null || !value.trim()) return 'Chưa có dữ liệu';
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount >= 0 ? formatVnd(amount) : 'Chưa có dữ liệu';
+}
+
+export function bookingFare(booking: BookingApi) {
+  const finalized = booking.fareStatus === 'FINALIZED';
+  const endedWithoutFare = ['REJECTED', 'CANCELLED', 'EXPIRED'].includes(booking.status);
+  return {
+    finalized,
+    amount: finalized
+      ? (booking.totalAmount ?? null)
+      : endedWithoutFare
+        ? null
+        : booking.estimatedTotalAmount,
+    label: finalized ? 'Chi phí cuối cùng' : endedWithoutFare ? 'Chi phí' : 'Chi phí dự kiến',
+  };
+}
+
+export function collectionLabel(booking: BookingApi, driver: boolean): string {
+  if (booking.fareStatus !== 'FINALIZED') return 'Chưa chốt chi phí';
+  if (
+    booking.collectionState === 'NOT_REQUIRED' ||
+    (booking.totalAmount?.trim() && Number(booking.totalAmount) === 0)
+  )
+    return 'Không cần thanh toán';
+  if (booking.collectionState === 'RECEIVED') return driver ? 'Đã thu' : 'Đã thanh toán';
+  return booking.collectionState === 'UNCONFIRMED'
+    ? driver
+      ? 'Chưa thu'
+      : 'Chưa xác nhận thu'
+    : 'Chưa có xác nhận thu';
+}
+
+export function historyTime(value?: string | null): string {
+  return value && Number.isFinite(Date.parse(value))
+    ? new Date(value).toLocaleString('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        hour: '2-digit',
+        minute: '2-digit',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour12: false,
+      })
+    : 'Chưa có dữ liệu';
+}

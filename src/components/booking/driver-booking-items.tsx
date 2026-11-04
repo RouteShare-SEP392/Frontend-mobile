@@ -1,10 +1,12 @@
-import React from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { Text, View, StyleSheet, Pressable } from 'react-native';
 import type { BookingApi } from '@/types/booking-api';
 import type { DriverTripSummary } from '@/types/driver-trip-summary';
 import { colors } from '@/theme/colors';
 import { formatVnd } from '@/lib/cost-estimate';
 import { BookingPaymentPanel } from './booking-payment-panel';
+import { bookingFare, collectionLabel, historyTime, moneyLabel } from '@/lib/fare-breakdown';
+import { bookingStatusCopy } from '@/lib/booking-status-copy';
 
 export function BookingEstimatedFare({ amount, seats }: { amount: string | null; seats: number }) {
   const value = amount == null ? NaN : Number(amount);
@@ -55,7 +57,55 @@ function Point({
     </View>
   );
 }
-export function ConfirmedPassengerItem({ booking }: { booking: BookingApi }) {
+export function ConfirmedPassengerItem({
+  booking,
+  historical = false,
+}: {
+  booking: BookingApi;
+  historical?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  if (historical)
+    return (
+      <View style={styles.item}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Chi tiết khách ${booking.passengerDisplayName || 'Hành khách'}`}
+          accessibilityState={{ expanded }}
+          onPress={() => setExpanded(!expanded)}
+          style={{ minHeight: 44 }}
+        >
+          <View style={styles.heading}>
+            <Text style={styles.name}>
+              {booking.passengerDisplayName || 'Hành khách'} · {booking.seatsBooked} chỗ
+            </Text>
+            <Text style={styles.fareAmount}>{moneyLabel(bookingFare(booking).amount)}</Text>
+          </View>
+          <Text style={styles.caption}>
+            {collectionLabel(booking, true)} · {expanded ? 'Thu gọn' : 'Chi tiết'}
+          </Text>
+          <Text style={styles.address} numberOfLines={2}>
+            {booking.pickupLabel} → {booking.dropoffLabel}
+          </Text>
+        </Pressable>
+        {expanded && (
+          <>
+            <Text style={styles.address}>{bookingStatusCopy(booking)}</Text>
+            <Text style={styles.caption}>
+              Giờ hẹn đón: {historyTime(booking.plannedPickupTime)}
+            </Text>
+            <Text style={styles.caption}>Đã đón: {historyTime(booking.boardedAt)}</Text>
+            <Text style={styles.caption}>Đã trả: {historyTime(booking.alightedAt)}</Text>
+            <Text selectable style={styles.code}>
+              Mã đặt chỗ · {booking.bookingCode}
+            </Text>
+            {booking.fareStatus === 'FINALIZED' && (
+              <BookingPaymentPanel booking={booking} isOwnerDriver />
+            )}
+          </>
+        )}
+      </View>
+    );
   return (
     <View style={styles.item}>
       <View style={styles.heading}>

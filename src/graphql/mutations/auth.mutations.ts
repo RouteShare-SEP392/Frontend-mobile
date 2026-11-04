@@ -12,7 +12,9 @@ export const USER_FRAGMENT = gql`
     role
     status
     ratingAsDriver
+    reviewCountAsDriver
     ratingAsPassenger
+    reviewCountAsPassenger
     totalRidesAsDriver
     totalRidesAsPassenger
     isPhoneVerified

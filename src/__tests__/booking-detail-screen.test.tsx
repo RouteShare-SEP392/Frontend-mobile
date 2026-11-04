@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import BookingDetailScreen from '../../app/booking/[id]';
+jest.mock('@/components/booking/history-route-map', () => ({ HistoryRouteMap: () => null }));
 jest.mock('@/context/auth.context', () => ({ useAuth: () => ({ user: { id: 'passenger' } }) }));
 const mockRouter = { back: jest.fn(), dismissTo: jest.fn(), canGoBack: jest.fn(() => true) };
 jest.mock('expo-router', () => ({

@@ -23,6 +23,9 @@ export interface MyBooking {
   seats: number;
   /** Estimate only; final amount is settled after the trip. */
   totalPrice: number;
+  fareAmount?: string | null;
+  fareFinalized?: boolean;
+  collectionLabel?: string;
   conversationId?: string;
   /** Stars the passenger gave the driver — only for COMPLETED. */
   myRating?: number;
