@@ -1376,3 +1376,10 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - BR-07: a user with no Emergency Contact cannot enter the publish wizard or send a booking request; the flow opens "Liên hệ khẩn cấp" and returns after the first contact is added. Drafts are kept.
 - BR-50/BR-51: during an IN_PROGRESS trip, the driver or passenger holds SOS for 3 seconds on the active-trip screen; early release sends nothing. "Gọi 113" opens the real phone dialer.
 - Contacts live in an in-memory seeded store and reset on reload or sign-out. SMS, GPS link, audio recording, CRITICAL marking and log freezing are simulated, and the SOS dialog must keep saying "Bản mô phỏng" until they are real.
+
+### Trip history and real fare presentation (confirmed 04/11/2026)
+
+- Use one canonical booking/trip detail screen with prominent finalized money and expandable secondary journey/financial sections. Legacy fare links open canonical detail, not a sample receipt.
+- Passenger history identifies the selected booking, booked seats, saved pickup/dropoff, appointment and actual BOARD/ALIGHT timestamps, relevant planned rests, driver/vehicle media, server-owned review eligibility and separate collection status. Driver history retains per-booking journeys, collection controls, and server-owned finalized/collected/uncollected totals, snapshotted platform fee and earnings.
+- Never recalculate finalized prices, apply mock discounts, round away finalized decimals, replace missing money with zero, or infer receipt from completion. Zero finalized fares require no payment. Preserve cancellation/absence/breakdown outcomes and any finalized debts.
+- History maps reuse saved planned geometry and booked pins without GPS or Directions. No saved GPS trace is implied. Current booking detail does not expose passenger interval geometry/early-exit evidence, and trip detail does not expose actual start/end; do not infer these from nearest points, schedule or ETA. Support case submission, PDFs and price-change history await their own APIs.

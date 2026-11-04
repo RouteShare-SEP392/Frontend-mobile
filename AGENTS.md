@@ -97,3 +97,5 @@
 - Zero covered bookings require no receipt and add no duplicate platform fee. Breakdown waives onboard bookings only; preserve previously alighted finalized debts, including uncollected amounts, without automatic fault/refund.
 - Keep app labels short. Driver fee-remittance and provider integrations are deferred; no wallet/escrow or overdue publishing restriction is included.
 - Apply the additive settlement migration before upgraded writers; retain legacy behavior for existing versionless active trips. Native two-device acceptance remains required; do not imply the application/cloud DB was migrated.
+
+- Historical details reuse authorized persisted booking/driver totals; keep finalized fares separate from receipts, preserve decimals and missing data, and never display sample money. Expand secondary journey/map sections on demand; no historical GPS tracking or Directions requests.
