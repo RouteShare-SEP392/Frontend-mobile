@@ -14,6 +14,7 @@ import { SUBMIT_PASSENGER_REVIEW } from '@/graphql/queries/review.queries';
 import { EMPTY_REVIEW, type ReviewOpportunity } from '@/types/review';
 import { journeyError } from '@/lib/journey-errors';
 import { canSubmitReview } from '@/lib/review-rules';
+import { refreshReviewViews } from '@/lib/refresh-review-views';
 import { ReviewForm } from './review-form';
 export function PassengerReviewModal({
   opportunity,
@@ -45,6 +46,7 @@ export function PassengerReviewModal({
           },
         },
       });
+      void refreshReviewViews(client);
       onClose();
     } catch (e) {
       setError(journeyError(e));

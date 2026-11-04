@@ -12,7 +12,18 @@ export const needsReviewReason = (draft: ReviewDraft) =>
 export const canSubmitReview = (draft: ReviewDraft) =>
   draft.rating > 0 && !needsReviewReason(draft);
 
-/** Accounts without a completed ride only carry the default score, so it is not shown as earned. */
-export function displayRating(rating?: number | null, rides?: number | null): string | null {
-  return rating && rides ? rating.toFixed(1) : null;
+/** Ride totals do not indicate whether this role received any reviews. */
+export function displayRating(rating?: number | null, reviewCount?: number | null): string | null {
+  return typeof rating === 'number' &&
+    Number.isFinite(rating) &&
+    rating >= 1 &&
+    rating <= 5 &&
+    typeof reviewCount === 'number' &&
+    Number.isInteger(reviewCount) &&
+    reviewCount > 0
+    ? rating.toFixed(1)
+    : null;
 }
+
+export const ratingUnavailableLabel = (count?: number | null) =>
+  count === 0 ? 'Chưa có đánh giá' : 'Chưa tải được đánh giá';

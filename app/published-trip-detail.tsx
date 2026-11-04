@@ -1,6 +1,6 @@
 import { StartTripButton } from '@/components/active-trip/start-trip-button';
 import { TripItinerary } from '@/components/trip-detail/trip-itinerary';
-import { displayRating } from '@/lib/review-rules';
+import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { storedTripMap } from '@/lib/stored-trip-itinerary';
 import React, { useState, useMemo, useRef } from 'react';
 import {
@@ -82,6 +82,7 @@ interface TripDetailData {
       fullName: string;
       avatarUrl?: string;
       ratingAsDriver?: number;
+      reviewCountAsDriver?: number;
       totalRidesAsDriver?: number;
       phone?: string;
     };
@@ -126,7 +127,7 @@ export default function TripDetailScreen() {
   const trip = data?.tripDetail;
   const driverRating = displayRating(
     trip?.driver?.ratingAsDriver,
-    trip?.driver?.totalRidesAsDriver,
+    trip?.driver?.reviewCountAsDriver,
   );
   const map = useMemo(() => (trip ? storedTripMap(trip) : undefined), [trip]);
   const isDriver = !!(trip && user && trip.driverId === user.id);
@@ -462,11 +463,13 @@ export default function TripDetailScreen() {
                               {driverRating}
                             </Text>
                             <Text className="text-xs text-gray-400 ml-1">
-                              · {trip?.driver?.totalRidesAsDriver} chuyến
+                              · {trip?.driver?.reviewCountAsDriver} đánh giá
                             </Text>
                           </>
                         ) : (
-                          <Text className="text-xs text-gray-400">Chưa có đánh giá</Text>
+                          <Text className="text-xs text-gray-400">
+                            {ratingUnavailableLabel(trip?.driver?.reviewCountAsDriver)}
+                          </Text>
                         )}
                       </View>
 

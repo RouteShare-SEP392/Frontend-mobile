@@ -15,6 +15,19 @@ export interface ReviewDraft {
   feedbackCodes: string[];
   comment: string;
 }
+export interface SubmittedReview extends Omit<ReviewDraft, 'comment'> {
+  comment: string | null;
+  id: string;
+  bookingId: string;
+  tripId: string;
+  role: 'PASSENGER' | 'DRIVER';
+  revieweeName: string;
+  createdAt: string;
+  plannedPickupTime: string;
+  pickupLabel: string;
+  dropoffLabel: string;
+  seats: number;
+}
 export const EMPTY_REVIEW: ReviewDraft = { rating: 0, feedbackCodes: [], comment: '' };
 export const REVIEW_TAGS = {
   PASSENGER: [

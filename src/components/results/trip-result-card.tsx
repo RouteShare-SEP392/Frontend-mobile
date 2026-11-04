@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { BadgeCheck, Car, ChevronRight, Clock, MapPin, Star } from 'lucide-react-native';
 import { TripResult } from '@/mocks/search-trips-mock';
 import { formatKm } from '@/lib/cost-estimate';
-import { displayRating } from '@/lib/review-rules';
+import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
 import { colors } from '@/theme/colors';
 
@@ -62,11 +62,13 @@ export const TripResultCard = React.memo(function TripResultCard({
                 <Star size={12} color={colors.star} fill={colors.star} />
                 <Text className="text-xs font-bold text-ink ml-1">{driverRating}</Text>
                 <Text className="text-xs text-muted ml-0.5">
-                  ({trip.driver.reviewCount} chuyến)
+                  ({trip.driver.reviewCount} đánh giá)
                 </Text>
               </>
             ) : (
-              <Text className="text-xs text-muted">Chưa có đánh giá</Text>
+              <Text className="text-xs text-muted">
+                {ratingUnavailableLabel(trip.driver.reviewCount)}
+              </Text>
             )}
           </View>
           <View className="flex-row items-center mt-1">

@@ -21,6 +21,7 @@ import { EMPTY_REVIEW, type ReviewDraft, type ReviewOpportunity } from '@/types/
 import { DriverReviewRow } from '@/components/reviews/driver-review-row';
 import { journeyError } from '@/lib/journey-errors';
 import { needsReviewReason } from '@/lib/review-rules';
+import { refreshReviewViews } from '@/lib/refresh-review-views';
 import { useAuth } from '@/context/auth.context';
 function Content({ tripId }: { tripId: string }) {
   const router = useRouter(),
@@ -83,6 +84,7 @@ function Content({ tripId }: { tripId: string }) {
         variables: { input: { tripId, entries } },
       });
       setDrafts({});
+      void refreshReviewViews(client);
       await query.refetch();
     } catch (e) {
       setError(journeyError(e));

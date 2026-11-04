@@ -17,6 +17,7 @@ export interface TripDetailDriver {
   fullName: string;
   avatarUrl: string | null;
   ratingAsDriver: number;
+  reviewCountAsDriver?: number;
   totalRidesAsDriver: number;
   phone: string | null;
 }

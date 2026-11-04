@@ -4,12 +4,22 @@ import TripReviewsScreen from '../../app/trip-reviews';
 import { BookingReviewAction } from '@/components/reviews/booking-review-action';
 import { PassengerReviewModal } from '@/components/reviews/passenger-review-modal';
 import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
-import { canSubmitReview, displayRating, REVIEW_UNAVAILABLE_TEXT } from '@/lib/review-rules';
+import {
+  canSubmitReview,
+  displayRating,
+  REVIEW_UNAVAILABLE_TEXT,
+  ratingUnavailableLabel,
+} from '@/lib/review-rules';
 import type { ReviewOpportunity } from '@/types/review';
+import { adaptDriverCard } from '@/lib/trip-detail-adapter';
+import { adaptSearchMatches } from '@/lib/trip-search-adapter';
+import type { TripDetail } from '@/types/trip-detail';
 
 const mockMutate = jest.fn(async () => ({}));
 const mockRefetch = jest.fn(async () => ({}));
-const mockClient = { mutate: mockMutate };
+const mockRefetchQueries = jest.fn(async () => []);
+const mockClient = { mutate: mockMutate, refetchQueries: mockRefetchQueries };
+jest.setTimeout(20000);
 let mockQueryData: Record<string, unknown> = {};
 jest.mock('@apollo/client/react', () => ({
   useApolloClient: () => mockClient,
@@ -55,6 +65,41 @@ describe('review rules', () => {
     expect(displayRating(5, 0)).toBeNull();
     expect(displayRating(undefined, 3)).toBeNull();
     expect(displayRating(4.75, 3)).toBe('4.8');
+    expect(displayRating(5, undefined)).toBeNull();
+    expect(ratingUnavailableLabel(undefined)).toBe('Chưa tải được đánh giá');
+  });
+  it('preserves actual review counts independently of rides in both adapters', () => {
+    const trip = {
+      id: 't',
+      stops: [],
+      driver: { fullName: 'A', ratingAsDriver: 4.5, totalRidesAsDriver: 0, reviewCountAsDriver: 2 },
+    } as unknown as TripDetail;
+    expect(adaptDriverCard(trip).reviewCount).toBe(2);
+    expect(
+      adaptSearchMatches([
+        {
+          trip,
+          isBestMatch: true,
+          nearestPickupDistanceKm: 0,
+          nearestDropoffDistanceKm: 0,
+          nearestPickupLabel: '',
+        },
+      ])[0].driver.reviewCount,
+    ).toBe(2);
+    trip.driver!.reviewCountAsDriver = undefined;
+    trip.driver!.totalRidesAsDriver = 20;
+    expect(adaptDriverCard(trip).reviewCount).toBeUndefined();
+    expect(
+      adaptSearchMatches([
+        {
+          trip,
+          isBestMatch: true,
+          nearestPickupDistanceKm: 0,
+          nearestDropoffDistanceKm: 0,
+          nearestPickupLabel: '',
+        },
+      ])[0].driver.reviewCount,
+    ).toBeUndefined();
   });
 });
 
@@ -74,6 +119,7 @@ describe('passenger review', () => {
     await fireEvent.changeText(ui.getByLabelText('Lý do đánh giá thấp, bắt buộc'), ' Đến trễ ');
     await fireEvent.press(ui.getByText('Gửi đánh giá'));
     await waitFor(() => expect(mockMutate).toHaveBeenCalledTimes(1));
+    expect(mockRefetchQueries).toHaveBeenCalledWith(expect.objectContaining({ include: 'active' }));
     expect(mockMutate).toHaveBeenCalledWith(
       expect.objectContaining({
         variables: {
@@ -132,14 +178,17 @@ describe('driver batch review', () => {
 describe('profile rating', () => {
   const user = {
     ratingAsDriver: 4.75,
-    totalRidesAsDriver: 12,
+    reviewCountAsDriver: 12,
+    totalRidesAsDriver: 0,
     ratingAsPassenger: 5,
-    totalRidesAsPassenger: 0,
+    reviewCountAsPassenger: 0,
+    totalRidesAsPassenger: 20,
   };
 
   it('separates roles and hides the default score', async () => {
     const ui = await render(<ProfileRatingSummary user={user} showDriver />);
     expect(ui.getByText('4.8')).toBeTruthy();
+    expect(ui.getByText('· 12 đánh giá')).toBeTruthy();
     expect(ui.getByText('Chưa có đánh giá')).toBeTruthy();
   });
 

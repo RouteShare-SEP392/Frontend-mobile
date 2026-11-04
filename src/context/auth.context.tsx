@@ -54,6 +54,8 @@ export interface User {
   status: string;
   ratingAsDriver: number;
   ratingAsPassenger: number;
+  reviewCountAsDriver?: number;
+  reviewCountAsPassenger?: number;
   totalRidesAsDriver: number;
   totalRidesAsPassenger: number;
   isPhoneVerified: boolean;

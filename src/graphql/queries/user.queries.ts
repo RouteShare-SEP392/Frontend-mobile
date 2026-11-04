@@ -14,7 +14,9 @@ export const ME_QUERY = gql`
       role
       status
       ratingAsDriver
+      reviewCountAsDriver
       ratingAsPassenger
+      reviewCountAsPassenger
       totalRidesAsDriver
       totalRidesAsPassenger
       isPhoneVerified
@@ -39,6 +41,8 @@ export interface UserData {
   status: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
   ratingAsDriver: number;
   ratingAsPassenger: number;
+  reviewCountAsDriver?: number;
+  reviewCountAsPassenger?: number;
   totalRidesAsDriver: number;
   totalRidesAsPassenger: number;
   isPhoneVerified: boolean;

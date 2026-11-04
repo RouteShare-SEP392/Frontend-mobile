@@ -732,12 +732,13 @@ Table reviews {
   role review_role [not null]
   rating int [not null]
   comment text
+  feedback_codes jsonb [not null, default: '[]']
   driving_safety_score int
   created_at timestamp [default: `now()`]
 
   indexes {
     (booking_id, reviewer_id) [unique]
-    reviewer_id
+    (reviewer_id, created_at, id)
     reviewee_id
   }
 }
@@ -1327,9 +1328,9 @@ These decisions supersede earlier published-only approval, pre-pickup cancellati
 - Each review targets the booking holder account once per booking, regardless of booked party size; show booked seats for context. Only bookings actually boarded qualify; canceled/absent bookings use the reporting workflow rather than journey reviews. This eligibility is determined from authoritative operation events, never GPS proximity or local UI state.
 - Suggested feedback is static Vietnamese selectable copy, not automatic praise: examples include "Tài xế nhiệt tình", "Xe sạch sẽ", "Ngồi thoải mái", "Lái xe an toàn", and driver-to-passenger "Đúng giờ", "Lịch sự", "Giữ vệ sinh". Persist real reviews server-side with ownership/eligibility and duplicate protection, reusing the booking/reviewer uniqueness contract.
 
-- Low ratings (confirmed 04/11/2026; BR-58): at 2 stars or less the form hides and clears the praise tags and requires the free-text comment as the reason, using the existing comment field and no new feedback codes. A driver batch submit is blocked while any rated passenger lacks a required reason. The form states that a submitted review cannot be edited. These checks are form-level.
+- Low ratings (confirmed 04/11/2026; BR-58): at 2 stars or less the form hides and clears the praise tags and requires the free-text comment as the reason, using the existing comment field and no new feedback codes. A driver batch submit is blocked while any rated passenger lacks a required reason. The form states that a submitted review cannot be edited. The backend also requires a non-blank reason before writes.
 - Unavailable reviews (confirmed 04/11/2026): when `canReview` is false and the review was not submitted, both roles see neutral copy covering "not yet open" and "window closed", because the app receives no reason. A driver row in this state shows no form.
-- Rating display (confirmed 04/11/2026): profile shows driver and passenger scores separately, using the real score and ride count. With no score or no completed ride in that role, show "Chưa có đánh giá" instead of the default score. A user with rides but no reviews still shows the default score until a review count is available. The "Đánh giá của tôi" screen and BR-59 hidden-until-both-rated display are not built.
+- Rating display: expose reviewCountAsDriver and reviewCountAsPassenger from persisted reviews by reviewee/role (valid 1-5 ratings), batched per GraphQL request without persisted counters or a migration. Show scores only with a positive review count; zero shows "Chưa có đánh giá" and a missing count shows "Chưa tải được đánh giá". Ride totals remain separate. Review submission invalidates related rating views; profile refreshes on focus/foreground without polling. Deploy the additive backend fields before dependent mobile queries.
 - Review reminders (confirmed 25/10/2026): if the passenger is offline at ALIGHT, show the optional invitation on a later app opening. Automatically prompt at most once per booking; after "Để sau", keep a manual booking-detail entry without repeatedly opening a popup. Use server-backed invitation/acknowledgment state so reinstall/account switching does not recreate duplicate invitations.
 
 
@@ -1383,3 +1384,6 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Passenger history identifies the selected booking, booked seats, saved pickup/dropoff, appointment and actual BOARD/ALIGHT timestamps, relevant planned rests, driver/vehicle media, server-owned review eligibility and separate collection status. Driver history retains per-booking journeys, collection controls, and server-owned finalized/collected/uncollected totals, snapshotted platform fee and earnings.
 - Never recalculate finalized prices, apply mock discounts, round away finalized decimals, replace missing money with zero, or infer receipt from completion. Zero finalized fares require no payment. Preserve cancellation/absence/breakdown outcomes and any finalized debts.
 - History maps reuse saved planned geometry and booked pins without GPS or Directions. No saved GPS trace is implied. Current booking detail does not expose passenger interval geometry/early-exit evidence, and trip detail does not expose actual start/end; do not infer these from nearest points, schedule or ETA. Support case submission, PDFs and price-change history await their own APIs.
+
+- Low-rating validation and sent history: both review mutations reject 1-2 stars without a non-blank trimmed comment before database writes; do not rewrite historical reviews. "Đánh giá của tôi" lists only the authenticated reviewer's submitted reviews, newest first with bounded cursor pagination, optional booking filter, stars/tags/comment and journey context. It exposes no other person's private comments and offers no edit/delete action. Open it from Profile or an already-reviewed booking; clear displayed state across account changes, avoid polling and refresh after submission. Public received-review history and mutual-review visibility policies are outside this screen.
+- Sent-review history uses the additive review_sent_timeline index migration (1793750400000) before rollout; it changes no reviews or ratings.

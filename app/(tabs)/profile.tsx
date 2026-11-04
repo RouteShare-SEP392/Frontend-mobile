@@ -10,6 +10,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useQuery } from '@apollo/client/react';
+import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
+import { useScreenVisible } from '@/hooks/use-screen-visible';
 import {
   Bell,
   Receipt,
@@ -21,6 +24,7 @@ import {
   Wallet,
   Car,
   Phone,
+  Star,
 } from 'lucide-react-native';
 import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
 import { useProfile } from '@/hooks/use-profile';
@@ -33,6 +37,12 @@ export default function ProfileScreen() {
   const { user, fullName, phone, avatarUrl, initials, roleLabel, handleSignOut } = useProfile();
   const { sendTestNotification, isSendingTest } = usePushNotifications({ listen: false });
   const isDriverApproved = useIsDriverApproved();
+  const visible = useScreenVisible();
+  const ratings = useQuery<MeQueryResult>(ME_QUERY, {
+    skip: !visible || !user?.id,
+    fetchPolicy: 'cache-and-network',
+  });
+  const ratingUser = ratings.data?.me?.id === user?.id ? ratings.data?.me : user;
 
   const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
 
@@ -102,7 +112,7 @@ export default function ProfileScreen() {
 
               <Text className="text-sm text-muted mt-0.5">{phone}</Text>
 
-              <ProfileRatingSummary user={user} showDriver={isDriverApproved} />
+              <ProfileRatingSummary user={ratingUser} showDriver={isDriverApproved} />
             </View>
 
             <ChevronRight size={18} color="#9ca3af" />
@@ -199,6 +209,23 @@ export default function ProfileScreen() {
             <View className="flex-1">
               <Text className="text-sm font-semibold text-ink">Lịch sử chuyến đi</Text>
               <Text className="text-xs text-muted mt-0.5">Các chuyến bạn đã đăng và đã đặt</Text>
+            </View>
+            <ChevronRight size={18} color="#9ca3af" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => router.push('/my-reviews')}
+            accessibilityRole="button"
+            accessibilityLabel="Đánh giá của tôi"
+            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
+          >
+            <View className="w-8 items-center mr-2">
+              <Star size={20} color="#f59e0b" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-sm font-semibold text-ink">Đánh giá của tôi</Text>
+              <Text className="text-xs text-muted mt-0.5">Xem sao và nhận xét đã gửi</Text>
             </View>
             <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>

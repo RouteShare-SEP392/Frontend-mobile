@@ -99,3 +99,7 @@
 - Apply the additive settlement migration before upgraded writers; retain legacy behavior for existing versionless active trips. Native two-device acceptance remains required; do not imply the application/cloud DB was migrated.
 
 - Historical details reuse authorized persisted booking/driver totals; keep finalized fares separate from receipts, preserve decimals and missing data, and never display sample money. Expand secondary journey/map sections on demand; no historical GPS tracking or Directions requests.
+
+- Rating visibility uses persisted per-role review counts, never ride counts. Batch counts per GraphQL request; keep missing counts distinct from zero and refresh rating data after review submission without polling.
+
+- Sent-review history is JWT-owner-only, read-only and cursor-paginated. Ratings of 1-2 stars require a trimmed written reason in both app and backend before any review write; preserve existing review eligibility and deduplication.
