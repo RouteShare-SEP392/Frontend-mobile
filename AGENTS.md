@@ -48,7 +48,7 @@
 
 ## Configuration and itinerary display
 
-- Publishing/search allow today plus the next seven Vietnam calendar days (through today + 7); future recurring generation covers tomorrow through today + 7 on selected weekdays. See the master context.
+- Publishing/search allow today plus the next seven Vietnam calendar days (through today + 7); confirmed recurring publication covers tomorrow through today + 7 on selected weekdays. See the master context.
 - Use typed GraphQL settings, never database keys in FE. BE owns defaults/validation; do not silently replace configuration errors with defaults.
 - Confirm the original route before adding rest stops. Show BE's allowed corridor, live pin feedback, and a visible confirmation action; BE remains authoritative. Consult the master context for the five-step wizard and configured limits.
 - Preserve chosen stop departures. Route/ETA changes that invalidate them must block publishing and request correction; do not silently change appointments or add itinerary content after publication.
@@ -103,3 +103,9 @@
 - Rating visibility uses persisted per-role review counts, never ride counts. Batch counts per GraphQL request; keep missing counts distinct from zero and refresh rating data after review submission without polling.
 
 - Sent-review history is JWT-owner-only, read-only and cursor-paginated. Ratings of 1-2 stars require a trimmed written reason in both app and backend before any review write; preserve existing review eligibility and deduplication.
+
+- Planned published-trip editing keeps vehicle, offered seats and the published per-km sharing rate fixed. Route changes or schedule changes beyond the configurable tolerance replace the trip and cancel affected bookings with typed reasons; see the master context before implementing.
+
+- Planned recurring publication uses one immediate, all-or-nothing API submission to create all selected dates in each driver-confirmed seven-day batch, from tomorrow through today + 7 in Vietnam time; do not enqueue separate trip-generation jobs. Show per-date outcomes and conflicts without shifting departure times; canceled occurrences must not regenerate automatically for that template/date.
+
+- Planned recurring and published-trip changes are audited for post-action admin oversight, not pre-approval or automatic fault/penalty; see the master context for required change and notification evidence.
