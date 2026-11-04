@@ -18,12 +18,12 @@ import {
   ShieldCheck,
   LogOut,
   ChevronRight,
-  Star,
   Wallet,
   Car,
   Phone,
   Repeat,
 } from 'lucide-react-native';
+import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
 import { useProfile } from '@/hooks/use-profile';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
@@ -31,7 +31,7 @@ import { usePushNotifications } from '@/hooks/usePushNotifications';
 export default function ProfileScreen() {
   const router = useRouter();
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
-  const { fullName, phone, avatarUrl, initials, roleLabel, handleSignOut } = useProfile();
+  const { user, fullName, phone, avatarUrl, initials, roleLabel, handleSignOut } = useProfile();
   const { sendTestNotification, isSendingTest } = usePushNotifications({ listen: false });
   const isDriverApproved = useIsDriverApproved();
 
@@ -103,12 +103,7 @@ export default function ProfileScreen() {
 
               <Text className="text-sm text-muted mt-0.5">{phone}</Text>
 
-              <View className="flex-row items-center mt-1">
-                <Star size={13} color="#f59e0b" fill="#f59e0b" />
-                <Text className="text-xs font-bold text-ink ml-1">4.9</Text>
-                <Text className="text-xs text-muted"> · </Text>
-                <Text className="text-xs text-muted">38 chuyến đi</Text>
-              </View>
+              <ProfileRatingSummary user={user} showDriver={isDriverApproved} />
             </View>
 
             <ChevronRight size={18} color="#9ca3af" />

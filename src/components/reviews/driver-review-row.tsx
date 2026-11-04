@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import { REVIEW_UNAVAILABLE_TEXT } from '@/lib/review-rules';
 import type { ReviewDraft, ReviewOpportunity } from '@/types/review';
 import { ReviewForm } from './review-form';
 export function DriverReviewRow({
@@ -24,6 +25,8 @@ export function DriverReviewRow({
       </Text>
       {item.alreadyReviewed ? (
         <Text className="text-muted mt-4">Đã đánh giá</Text>
+      ) : !item.canReview ? (
+        <Text className="text-muted mt-4">{REVIEW_UNAVAILABLE_TEXT}</Text>
       ) : (
         <ReviewForm role="DRIVER" value={value} onChange={onChange} disabled={disabled} />
       )}

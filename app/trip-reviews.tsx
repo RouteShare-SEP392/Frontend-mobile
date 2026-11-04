@@ -20,6 +20,7 @@ import {
 import { EMPTY_REVIEW, type ReviewDraft, type ReviewOpportunity } from '@/types/review';
 import { DriverReviewRow } from '@/components/reviews/driver-review-row';
 import { journeyError } from '@/lib/journey-errors';
+import { needsReviewReason } from '@/lib/review-rules';
 import { useAuth } from '@/context/auth.context';
 function Content({ tripId }: { tripId: string }) {
   const router = useRouter(),
@@ -56,15 +57,19 @@ function Content({ tripId }: { tripId: string }) {
     ),
     [drafts, busy],
   );
-  const entries = (items ?? [])
-    .filter((i) => i.canReview && drafts[i.bookingId]?.rating)
+  const eligible = (items ?? []).filter((i) => i.canReview);
+  const missingReason = eligible.filter(
+    (i) => drafts[i.bookingId] && needsReviewReason(drafts[i.bookingId]),
+  );
+  const entries = eligible
+    .filter((i) => drafts[i.bookingId]?.rating)
     .map((i) => ({
       bookingId: i.bookingId,
       ...drafts[i.bookingId],
       comment: drafts[i.bookingId].comment.trim() || undefined,
     }));
   const submit = async () => {
-    if (lock.current || !entries.length) return;
+    if (lock.current || !entries.length || missingReason.length) return;
     if (entries.length > 50) {
       setError('Mỗi lần gửi tối đa 50 đánh giá. Hãy bỏ bớt lựa chọn rồi gửi phần còn lại sau.');
       return;
@@ -139,9 +144,15 @@ function Content({ tripId }: { tripId: string }) {
               {error}
             </Text>
           )}
+          {missingReason.length > 0 && (
+            <Text className="text-red-700 mb-2">
+              Cần nhập lý do đánh giá thấp cho:{' '}
+              {missingReason.map((i) => i.revieweeName).join(', ')}
+            </Text>
+          )}
           <Pressable
             accessibilityRole="button"
-            disabled={!entries.length || busy}
+            disabled={!entries.length || missingReason.length > 0 || busy}
             onPress={() => void submit()}
             className="min-h-11 bg-brand-700 rounded-xl items-center justify-center p-3 disabled:opacity-40"
           >
