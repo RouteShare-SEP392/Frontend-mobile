@@ -1,3 +1,6 @@
+import { useDriverTripChange } from './use-driver-trip-change';
+import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
+import type { TripDetail } from '@/types/trip-detail';
 import {
   SAVE_RECURRING_TEMPLATE,
   type RecurringTemplate,
@@ -30,8 +33,21 @@ export function usePublishTrip(
   refreshEligibility?: () => Promise<unknown>,
 ) {
   const router = useRouter();
-  const params = useLocalSearchParams<{ recurring?: string }>();
-  const recurring = params.recurring === '1';
+  const params = useLocalSearchParams<{ recurring?: string; editTripId?: string }>();
+  const editingTrip = Boolean(params.editTripId);
+  const recurring = !editingTrip && params.recurring === '1';
+  const changeFlow = useDriverTripChange();
+  const [loadEditTrip, editQuery] = useLazyQuery<{ tripDetail: TripDetail }>(TRIP_DETAIL_QUERY, {
+    fetchPolicy: 'network-only',
+  });
+  const seededTrip = useRef<string | null>(null);
+  useEffect(() => {
+    if (changeFlow.result)
+      router.replace({
+        pathname: '/published-trip-detail',
+        params: { id: changeFlow.result.replacementTripId ?? changeFlow.result.tripId },
+      });
+  }, [changeFlow.result, router]);
   const [recurringWeekdays, setRecurringWeekdays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [saveTemplate, { loading: savingTemplate }] = useMutation<{
     saveRecurringTripTemplate: RecurringTemplate;
@@ -153,7 +169,48 @@ export function usePublishTrip(
   // Create trip mutation
   const [createTripMutation, { loading: creatingTrip }] = useMutation(CREATE_TRIP_MUTATION);
 
-  const isSubmitting = creatingTrip || savingTemplate;
+  const isSubmitting = creatingTrip || savingTemplate || changeFlow.loading || editQuery.loading;
+  const restoreWaypoints = waypointDraft.restoreWaypoints;
+  useEffect(() => {
+    if (!params.editTripId) return;
+    let active = true;
+    void loadEditTrip({ variables: { id: params.editTripId } })
+      .then((response) => {
+        if (!active) return;
+        const trip = response.data?.tripDetail;
+        if (!trip || seededTrip.current === trip.id || !trip.vehicle || !trip.pricing) return;
+        seededTrip.current = trip.id;
+        const stops = [...trip.stops].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
+        const address = (stop: TripDetail['stops'][number]): GeoAddress => ({
+          label: stop.stopAddress,
+          latitude: stop.latitude,
+          longitude: stop.longitude,
+        });
+        if (stops.length < 2) return;
+        setOrigin(address(stops[0]));
+        setDestination(address(stops[stops.length - 1]));
+        setSelectedVehicleId(trip.vehicle.id);
+        setSeatsOffered(trip.totalSeatsOffered);
+        setLuggageAllowed(trip.luggageAllowed as typeof requestedLuggage);
+        setIsInstantBooking(trip.isInstantBooking);
+        setCostPerKm(trip.pricing.baseCostPerKm);
+        setDriverNotes(trip.driverNotes ?? '');
+        const local = new Date(Date.parse(trip.departureTime) + 7 * 3600000).toISOString();
+        setDepartureDate(new Date(`${local.slice(0, 10)}T12:00:00+07:00`));
+        setDepartureTimeStr(local.slice(11, 16));
+        restoreWaypoints(
+          stops.slice(1, -1).map((stop) => ({
+            id: `saved-${stop.id}`,
+            location: address(stop),
+            departureIso: stop.plannedDepartureTime,
+          })),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [params.editTripId, loadEditTrip, restoreWaypoints, setOrigin, setDestination]);
   const departureRef = useRef(departureIso);
   useLayoutEffect(() => {
     departureRef.current = departureIso;
@@ -406,6 +463,20 @@ export function usePublishTrip(
         })),
         costPerKm,
       };
+      if (editingTrip) {
+        const trip = editQuery.data?.tripDetail;
+        if (!trip || !params.editTripId) {
+          setSubmissionError('Không tải được chuyến cần sửa.');
+          return;
+        }
+        await changeFlow.requestPreview({
+          tripId: params.editTripId,
+          expectedRevision: trip.revision,
+          departureTime: departureIso,
+          route: input,
+        });
+        return;
+      }
       if (recurring) {
         if (!recurringWeekdays.length) {
           setSubmissionError('Vui lòng chọn ít nhất một ngày lặp lại.');
@@ -441,6 +512,8 @@ export function usePublishTrip(
   };
 
   return {
+    editingTrip,
+    changeFlow,
     recurring,
     recurringWeekdays,
     setRecurringWeekdays,
@@ -448,16 +521,16 @@ export function usePublishTrip(
     setCurrentStep,
     // Step 1
     selectedVehicleId: selectedVehicle?.id ?? selectedVehicleId,
-    setSelectedVehicleId,
+    setSelectedVehicleId: editingTrip ? () => {} : setSelectedVehicleId,
     selectedVehicle,
     approvedVehicles,
     loadingVehicles,
     seatsOffered: seatsOffered,
-    setSeatsOffered,
+    setSeatsOffered: editingTrip ? () => {} : setSeatsOffered,
     luggageAllowed: luggageAllowed,
     setLuggageAllowed,
     isInstantBooking,
-    setIsInstantBooking,
+    setIsInstantBooking: editingTrip ? () => {} : setIsInstantBooking,
     // Step 2
     ...waypointDraft,
     removeWaypoint: (id: string) => {
@@ -492,7 +565,7 @@ export function usePublishTrip(
     previewLoading: previewLoading || routeBusy || baseline.busy,
     // Step 3
     costPerKm,
-    setCostPerKm,
+    setCostPerKm: editingTrip ? () => {} : setCostPerKm,
     routeData,
     estimatedFareTotal,
     // Step 4
@@ -504,7 +577,11 @@ export function usePublishTrip(
     setDriverNotes,
     handleSubmitTrip,
     isSubmitting,
-    submissionError: submissionError || baseline.error,
+    submissionError:
+      submissionError ||
+      changeFlow.error ||
+      (editQuery.error ? 'Không tải được chuyến cần sửa.' : null) ||
+      baseline.error,
     submissionSuccess,
     resetWizard: () => {
       setCurrentStep(1);

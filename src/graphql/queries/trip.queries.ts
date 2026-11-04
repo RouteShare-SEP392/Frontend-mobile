@@ -45,6 +45,8 @@ export const TRIP_DETAIL_QUERY = gql`
       id
       driverId
       revision
+      originalDepartureTime
+      replacementTripId
       departureTime
       estimatedArrivalTime
       totalSeatsOffered

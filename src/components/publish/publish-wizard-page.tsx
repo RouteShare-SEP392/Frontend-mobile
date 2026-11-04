@@ -1,4 +1,5 @@
-import { ScrollView, Text, View } from 'react-native';
+import { TripChangeConfirmation } from '@/components/trip-detail/trip-change-confirmation';
+import { ScrollView, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlertCircle } from 'lucide-react-native';
 import { PublishStepHeader } from './publish-step-header';
@@ -34,9 +35,27 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
             <Text className="text-xs text-red-700 ml-2 flex-1">{wizard.submissionError}</Text>
           </View>
         )}
-        {wizard.currentStep === 1 && <VehicleStep wizard={wizard} onAddVehicle={onAddVehicle} />}
+        {wizard.currentStep === 1 &&
+          (wizard.editingTrip ? (
+            <View className="bg-white p-4 rounded-2xl gap-3">
+              <Text className="font-bold">Cập nhật lộ trình</Text>
+              <Text className="text-muted">
+                Giữ nguyên xe, số ghế, đơn giá và chế độ duyệt. Đổi tuyến sẽ tạo chuyến thay thế và
+                hủy các đặt chỗ cũ sau khi bạn xác nhận.
+              </Text>
+              <Pressable
+                onPress={() => wizard.setCurrentStep(2)}
+                className="bg-brand-700 p-4 rounded-xl"
+              >
+                <Text className="text-white text-center font-bold">Kiểm tra lộ trình</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <VehicleStep wizard={wizard} onAddVehicle={onAddVehicle} />
+          ))}
         {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} />}
       </ScrollView>
+      <TripChangeConfirmation flow={wizard.changeFlow} />
     </SafeAreaView>
   );
 }

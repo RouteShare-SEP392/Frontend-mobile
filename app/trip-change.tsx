@@ -127,6 +127,14 @@ export default function TripChangeScreen() {
             >
               <Text className="text-white font-bold">Xem thay đổi</Text>
             </Pressable>
+            <Pressable
+              onPress={() =>
+                router.push({ pathname: '/(tabs)/publish', params: { editTripId: tripId } })
+              }
+              className="p-3"
+            >
+              <Text className="text-brand-700 font-semibold">Cập nhật tuyến đường →</Text>
+            </Pressable>
             <Text className="text-muted text-xs">
               Xe, số ghế, đơn giá và chế độ duyệt giữ nguyên.
             </Text>
