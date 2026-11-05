@@ -150,9 +150,15 @@ export function usePublishTrip(
   const settings = settingsQuery.data?.appSettings;
   const settingsReady = Boolean(settings && !settingsQuery.error);
   const departureIso = combineVietnamDateTime(departureDate, departureTimeStr);
+  const [calendarNow] = useState(Date.now);
   const publicationDeparture = () =>
     recurring
-      ? (recurringCalendar(recurringWeekdays, departureTimeStr).dates[0]?.departureIso ?? null)
+      ? (recurringCalendar(
+          recurringWeekdays,
+          departureTimeStr,
+          Date.now(),
+          settings?.minDepartureLeadMinutes ?? 0,
+        ).dates[0]?.departureIso ?? null)
       : departureIso;
 
   const maxStopWaitMinutes = settings?.maxStopWaitMinutes ?? 30;
@@ -404,6 +410,15 @@ export function usePublishTrip(
 
   // Submit trip
   const recurringDraftKey = JSON.stringify([
+    recurring
+      ? recurringCalendar(
+          recurringWeekdays,
+          departureTimeStr,
+          calendarNow,
+          settings?.minDepartureLeadMinutes ?? 0,
+        ).dates[0]?.departureIso
+      : departureIso,
+    settings?.minDepartureLeadMinutes,
     selectedVehicle?.id ?? approvedVehicles[0]?.id,
     departureIso,
     recurringWeekdays,

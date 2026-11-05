@@ -1,16 +1,25 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { recurringCalendar } from '@/lib/recurring-calendar';
 import { Info } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 
-export function RecurringCalendarPreview({ weekdays, time }: { weekdays: number[]; time: string }) {
-  const calendar = recurringCalendar(weekdays, time);
+export function RecurringCalendarPreview({
+  weekdays,
+  time,
+  minLeadMinutes,
+}: {
+  weekdays: number[];
+  time: string;
+  minLeadMinutes: number;
+}) {
+  const [calendarNow] = useState(Date.now);
+  const calendar = recurringCalendar(weekdays, time, calendarNow, minLeadMinutes);
   const date = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`;
   return (
     <View cssInterop={false} style={styles.root}>
       <Text cssInterop={false} style={styles.heading}>
-        Đợt đăng {date(calendar.start)} – {date(calendar.end)} · {calendar.dates.length} chuyến
+        Lần chạy sắp tới · {calendar.dates.length} chuyến
       </Text>
       {calendar.dates.length ? (
         <View cssInterop={false} style={styles.dates}>
@@ -30,7 +39,7 @@ export function RecurringCalendarPreview({ weekdays, time }: { weekdays: number[
       <View cssInterop={false} style={styles.notice}>
         <Info size={16} color={colors.textSecondary} />
         <Text cssInterop={false} style={[styles.hint, styles.noticeBody]}>
-          Đợt này bắt đầu từ ngày mai. Bạn sẽ kiểm tra lịch trước khi đăng.
+          Mỗi thứ lấy một lần chạy gần nhất. Giờ hôm nay đã qua hoặc quá sát sẽ lấy tuần sau.
         </Text>
       </View>
     </View>

@@ -3,7 +3,7 @@ import { RecurringWeekdays } from './recurring-weekdays';
 import { recurringCalendar } from '@/lib/recurring-calendar';
 import { PublishDepartureFields } from './publish-departure-fields';
 import { PublishStepHeader } from './publish-step-header';
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePublishLocationPicker } from '@/hooks/use-publish-location-picker';
@@ -18,7 +18,13 @@ interface Props {
 }
 export function PublishLocationStep({ wizard: w }: Props) {
   const loc = usePublishLocationPicker(w);
-  const calendar = recurringCalendar(w.recurringWeekdays, w.departureTimeStr);
+  const [calendarNow] = useState(Date.now);
+  const calendar = recurringCalendar(
+    w.recurringWeekdays,
+    w.departureTimeStr,
+    calendarNow,
+    w.settings?.minDepartureLeadMinutes ?? 0,
+  );
   const swap = useCallback(() => {
     w.setOrigin(w.destination);
     w.setDestination(w.origin);
@@ -81,6 +87,7 @@ export function PublishLocationStep({ wizard: w }: Props) {
                   disabled={w.previewLoading}
                 />
                 <RecurringCalendarPreview
+                  minLeadMinutes={w.settings?.minDepartureLeadMinutes ?? 0}
                   weekdays={w.recurringWeekdays}
                   time={w.departureTimeStr}
                 />

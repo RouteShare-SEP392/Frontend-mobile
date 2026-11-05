@@ -1,4 +1,5 @@
-import React from 'react';
+import { vietnamDayKey } from '@/lib/trip-calendar';
+import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Check, ChevronRight } from 'lucide-react-native';
@@ -20,6 +21,7 @@ export function PublishRecurringConfirmation({
   wizard: ReturnType<typeof usePublishTrip>;
   template: RecurringTemplate | null;
 }) {
+  const [today] = useState(() => vietnamDayKey());
   const batch = useRecurringTrips(template?.id ?? '', template?.version);
   const router = useRouter();
   const posted = batch.result?.state === 'PUBLISHED';
@@ -84,7 +86,7 @@ export function PublishRecurringConfirmation({
             cssInterop={false}
             key={row.localDate}
             accessibilityRole={eligible ? 'checkbox' : 'button'}
-            accessibilityLabel={`${formatVietnamTimestamp(row.departureTime)}. ${reason}`}
+            accessibilityLabel={`${row.localDate === today ? 'Hôm nay. ' : ''}${formatVietnamTimestamp(row.departureTime)}. ${reason}`}
             accessibilityState={{
               checked: eligible ? checked : undefined,
               disabled: batch.loading || (!eligible && !row.tripId),
@@ -104,9 +106,16 @@ export function PublishRecurringConfirmation({
               </View>
             )}
             <View cssInterop={false} style={styles.dateBody}>
-              <Text cssInterop={false} style={styles.dateTitle}>
-                {formatVietnamTimestamp(row.departureTime)}
-              </Text>
+              <View cssInterop={false} style={styles.dateHeading}>
+                <Text cssInterop={false} style={styles.dateTitle}>
+                  {formatVietnamTimestamp(row.departureTime)}
+                </Text>
+                {row.localDate === today && (
+                  <Text cssInterop={false} style={styles.today}>
+                    Hôm nay
+                  </Text>
+                )}
+              </View>
               <Text
                 cssInterop={false}
                 style={[styles.hint, row.state === 'BLOCKED' && styles.warning]}
@@ -189,6 +198,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dateBody: { flex: 1, gap: 3 },
+  dateHeading: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
+  today: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#92400E',
+    borderWidth: 1,
+    borderColor: colors.warning,
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
   dateTitle: { color: colors.text, fontSize: 13, fontWeight: '600' },
   warning: { color: colors.warning, fontSize: 12 },
   error: { color: colors.danger, fontSize: 12 },

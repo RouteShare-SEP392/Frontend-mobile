@@ -18,7 +18,13 @@ export function PublishScheduleStep({
   showSubmit?: boolean;
   recurringReview?: React.ReactNode;
 }) {
-  const calendar = recurringCalendar(w.recurringWeekdays, w.departureTimeStr);
+  const [calendarNow] = useState(Date.now);
+  const calendar = recurringCalendar(
+    w.recurringWeekdays,
+    w.departureTimeStr,
+    calendarNow,
+    w.settings?.minDepartureLeadMinutes ?? 0,
+  );
   const [notesOpen, setNotesOpen] = useState(false);
   const [itineraryOpen, setItineraryOpen] = useState(false);
   const NotesChevron = notesOpen ? ChevronUp : ChevronDown;
