@@ -18,12 +18,20 @@ export function useBookingReview() {
   const router = useRouter();
   const searchOrigin = useTripSearchStore((s) => s.origin);
   const searchDestination = useTripSearchStore((s) => s.destination);
-  const [pickup] = useState<MapLocation>(searchOrigin);
-  const [dropoff] = useState<MapLocation>(searchDestination);
+  const [pickup] = useState<MapLocation>(
+    () => searchOrigin ?? { label: '', latitude: NaN, longitude: NaN },
+  );
+  const [dropoff] = useState<MapLocation>(
+    () => searchDestination ?? { label: '', latitude: NaN, longitude: NaN },
+  );
   const [seats] = useState(useTripSearchStore.getState().seatsNeeded);
   const requestKey = useRef<RequestKey | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const validTrip = !!tripId && UUID.test(tripId);
+  const validTrip =
+    !!tripId &&
+    UUID.test(tripId) &&
+    Number.isFinite(pickup.latitude) &&
+    Number.isFinite(dropoff.latitude);
   const {
     data: tripData,
     loading: tripLoading,

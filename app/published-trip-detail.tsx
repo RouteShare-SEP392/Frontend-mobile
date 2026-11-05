@@ -198,7 +198,7 @@ export default function TripDetailScreen() {
     if (!trip) return;
     try {
       await Share.share({
-        message: `Ghép xe RouteShare: Tuyến ${mapOrigin.label} đi ${mapDestination.label}. Khởi hành lúc ${new Date(trip.departureTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}. Chọn điểm đón/trả để kiểm tra chỗ trống.`,
+        message: `Ghép xe RouteShare: Tuyến ${mapOrigin?.label ?? 'Chưa có điểm xuất phát'} đi ${mapDestination?.label ?? 'Chưa có điểm đến'}. Khởi hành lúc ${new Date(trip.departureTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}. Chọn điểm đón/trả để kiểm tra chỗ trống.`,
       });
     } catch {
       // Ignored
@@ -247,13 +247,13 @@ export default function TripDetailScreen() {
       <RouteMap
         locationEnabled={!!trip && !['COMPLETED', 'CANCELLED', 'EXPIRED'].includes(trip.status)}
         height={SCREEN_HEIGHT}
-        origin={mapOrigin}
+        origin={mapOrigin ?? undefined}
         route={map?.route}
         waypointMarkers={waypointMarkers}
         onMarkerPress={(marker) => {
           if (marker.id?.startsWith('passenger:')) setSelectedMarkerId(marker.id);
         }}
-        destination={mapDestination}
+        destination={mapDestination ?? undefined}
         showDetailTags={false}
         interactive
         fitPadding={fitPadding}
@@ -374,11 +374,12 @@ export default function TripDetailScreen() {
                     {trip?.driver?.fullName || 'Tài xế'}
                   </Text>
                   <Text className="text-[11px] text-gray-400 ml-1.5">
-                    · {trip?.vehicle?.plateNumber || '51G-119.02'}
+                    · {trip?.vehicle?.plateNumber || 'Chưa có biển số'}
                   </Text>
                 </View>
                 <Text className="text-[11px] text-emerald-700 font-medium mt-0.5" numberOfLines={1}>
-                  {mapOrigin.label} → {mapDestination.label}
+                  {mapOrigin?.label ?? 'Chưa có điểm xuất phát'} →{' '}
+                  {mapDestination?.label ?? 'Chưa có điểm đến'}
                 </Text>
               </View>
             </View>
@@ -520,7 +521,7 @@ export default function TripDetailScreen() {
 
                   <View className="bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                     <Text className="text-xs font-mono font-bold text-emerald-800">
-                      {trip?.vehicle?.plateNumber || '51G-119.02'}
+                      {trip?.vehicle?.plateNumber || 'Chưa có biển số'}
                     </Text>
                   </View>
                 </View>

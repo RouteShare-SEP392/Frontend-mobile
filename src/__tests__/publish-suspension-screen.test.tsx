@@ -107,6 +107,10 @@ it('blocks the wizard until the user has an Emergency Contact, then restores it'
   const ui = await render(<PublishScreen />);
   await waitFor(() => expect(ui.getByText('Cần thêm liên hệ khẩn cấp')).toBeTruthy());
   expect(ui.queryByText('Chọn xe để đăng chuyến')).toBeNull();
-  await act(async () => useEmergencyContactsStore.getState().resetContacts());
+  await act(async () =>
+    useEmergencyContactsStore
+      .getState()
+      .addContact({ name: 'Liên hệ kiểm thử', phone: '0900000000', relationship: 'Bạn' }),
+  );
   await waitFor(() => expect(ui.getByText('Chọn xe để đăng chuyến')).toBeTruthy());
 });

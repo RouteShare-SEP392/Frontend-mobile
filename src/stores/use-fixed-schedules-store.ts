@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { FPT_HCMC, MapLocation } from '@/constants/map-locations';
-import { SAVED_PLACES } from '@/constants/saved-places';
 
 export interface FixedSchedule {
   id: string;
@@ -12,10 +11,12 @@ export interface FixedSchedule {
   destination?: MapLocation;
 }
 
-const HOME = SAVED_PLACES[0].location;
-
-// Mock data. No fixed-schedule backend/API exists yet, so this store is the
-// single in-app source of truth for it.
+// Retained local route presets; these do not represent published trips.
+const HOME: MapLocation = {
+  label: 'Vinhomes Grand Park, TP. Thủ Đức',
+  latitude: 10.842912,
+  longitude: 106.838402,
+};
 const INITIAL_SCHEDULES: FixedSchedule[] = [
   {
     id: '1',

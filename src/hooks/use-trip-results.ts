@@ -4,8 +4,7 @@ import { InteractionManager } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import { useTripSearchStore } from '@/stores/use-search-store';
-import { useFareEstimate } from '@/hooks/use-fare-estimate';
-import { TripResult } from '@/mocks/search-trips-mock';
+import { TripResult } from '@/types/trip-result';
 import { formatShortDay, toLocalDateTime } from '@/lib/format-date';
 import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
 import { isWithinTripHorizon } from '@/lib/trip-calendar';
@@ -46,7 +45,6 @@ export function useTripResults() {
   const departureDate = useTripSearchStore((state) => state.departureDate);
   const fixedTime = useTripSearchStore((state) => state.fixedTime);
   const seatsNeeded = useTripSearchStore((state) => state.seatsNeeded);
-  const fareEstimate = useFareEstimate();
 
   const [filter, setFilter] = useState<ResultsFilter>('best');
   // Let the map paint first before firing trip search (reduces jank on mount).
@@ -72,32 +70,27 @@ export function useTripResults() {
 
   const searchInput = useMemo(
     () =>
-      bookingSearchInput(
-        { latitude: origin.latitude, longitude: origin.longitude },
-        { latitude: destination.latitude, longitude: destination.longitude },
-        requestedIso ?? new Date(0).toISOString(),
-        Number(seatsNeeded) || 1,
-      ),
-    [
-      origin.latitude,
-      origin.longitude,
-      destination.latitude,
-      destination.longitude,
-      requestedIso,
-      seatsNeeded,
-    ],
+      origin && destination
+        ? bookingSearchInput(
+            { latitude: origin?.latitude, longitude: origin?.longitude },
+            { latitude: destination?.latitude, longitude: destination?.longitude },
+            requestedIso ?? new Date(0).toISOString(),
+            Number(seatsNeeded) || 1,
+          )
+        : undefined,
+    [origin, destination, requestedIso, seatsNeeded],
   );
 
   const { data, loading, error, refetch } = useQuery<{
     searchTrips: ({ trip: any } & BookingMatch & Record<string, any>)[];
   }>(SEARCH_TRIPS_QUERY, {
     variables: { input: searchInput },
-    skip: !networkReady || !validDate,
+    skip: !networkReady || !validDate || !searchInput,
     fetchPolicy: 'cache-first',
   });
 
   const results: TripResult[] = useMemo(() => {
-    if (!validDate || !data?.searchTrips) return [];
+    if (!validDate || !origin || !destination || !data?.searchTrips) return [];
     return data.searchTrips.map((match: any) => {
       const trip = match.trip;
       const departureDateObj = new Date(match.plannedPickupTime);
@@ -132,20 +125,20 @@ export function useTripResults() {
         ),
         timeFlexibility: trip.isInstantBooking ? 'Đặt ngay' : 'Xác nhận nhanh',
         routeDeviation: 'Theo lộ trình',
-        pickupPoint: match.nearestPickupLabel || origin.label,
-        dropoffPoint: destination.label,
+        pickupPoint: match.nearestPickupLabel || origin?.label,
+        dropoffPoint: destination?.label,
         availableSeats: match.availableSeatsOnSegment,
         match: adaptBookingMatch(match),
         totalDistanceKm: trip.totalDistanceKm,
         isBestMatch: match.isBestMatch,
         nearestPickup: {
-          label: match.nearestPickupLabel || origin.label,
+          label: match.nearestPickupLabel || origin?.label,
           time: formatHHMM(new Date(match.plannedPickupTime)),
           distanceKm: match.nearestPickupDistanceKm,
         },
       };
     });
-  }, [data, destination.label, origin.label, validDate]);
+  }, [data, destination, origin, validDate]);
 
   const sortedResults = useMemo(() => [...results].sort(SORTERS[filter]), [results, filter]);
 
@@ -171,17 +164,19 @@ export function useTripResults() {
 
   return {
     loading,
-    error: validDate
-      ? error
-      : new Error('Chỉ được tìm chuyến từ hôm nay đến hết 7 ngày tiếp theo.'),
+    error:
+      !origin || !destination
+        ? new Error('Vui lòng chọn điểm đón và điểm đến.')
+        : validDate
+          ? error
+          : new Error('Chỉ được tìm chuyến từ hôm nay đến hết 7 ngày tiếp theo.'),
     origin,
     destination,
-    routeLabel: `${origin.label} → ${destination.label}`,
+    routeLabel: `${origin?.label} → ${destination?.label}`,
     whenLabel: `${requestedLabel} · ${seatsNeeded} người`,
     requestedAt,
     requestedLabel,
     hasTripNearRequestedTime,
-    fareEstimate,
     filter,
     setFilter,
     results: sortedResults,

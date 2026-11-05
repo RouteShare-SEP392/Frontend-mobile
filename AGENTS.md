@@ -10,6 +10,8 @@
 
 ## Working agreement
 
+- Runtime UI and services must not fabricate trips, bookings, messages, personal places/contacts, balances, fares, upload URLs or successful provider actions. Use real API/user-entered data or explicit unavailable/empty states. Approved exceptions: retain local frequent-route presets and prefilled search endpoints; these are not published trips or bookings. Unit-test doubles belong only to tests. SOS currently offers dialer assistance only; no simulated SMS, recording or admin alert. Unconfigured storage rejects upload/read requests instead of returning mock URLs.
+
 - Work inline; do not spawn subagents for normal interactive tasks. Read only the files and context relevant to the request.
 - Use YAGNI, DRY, and KISS. Explain meaningful benefits, costs, alternatives, and delivery risks; consider the March 2027 deadline and the 4-5 person team.
 - Preserve unrelated work. Use feat/* branches for planned features and natural English Conventional Commit messages. Split commits by verifiable feature, including its focused tests; do not bundle fare finalization, receipt collection, early dropoff and breakdown into one feature commit. Explain dependencies/merge order.
@@ -35,11 +37,14 @@
 
 ## Maps and location
 
+- Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Driver origins use green circles; passenger pickups use green pins; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Keep GPS/navigation distinct and anchor circles at center, pins at tip.
+
+
 - Use Goong in search/publishing, without silent provider fallback. EXPO_PUBLIC_GOONG_MAPTILES_KEY is client-side; GOONG_API_KEY stays on BE. Map/network failures need Vietnamese feedback and retry.
 - Keep map rendering separate from form/list state. Reuse computed routes; price/panel/time edits must not trigger Directions. Endpoint changes invalidate confirmation and stale responses; keep the draft for correction.
 - Android search requests foreground location on entry; other flows use the location button. Denial permits manual picking. Update location while the map is active, stop offscreen/background, and never track in the background.
 - The location button follows the user; manual panning stops camera following while GPS keeps updating. GPS must not replace trip endpoints or repeatedly call routing/reverse geocoding.
-- Use compact anchored green A/red B pins, numbered rest stops, and a separate blue user dot. Keep map controls clear of content.
+- Use the shared journey marker palette and shapes; keep map controls clear of content.
 - Shared map panels use 14%/50%/90%, initially 50%; update camera padding after settling without remounting the map. Android picker uses a hardware-accelerated Modal without competing entry animations; test repeated open/cancel and back navigation.
 
 - Driver capacity is displayed by partial route intervals from CONFIRMED bookings; published-trip summaries show offered seats rather than a fixed remaining-seat counter.
@@ -50,7 +55,9 @@
 
 ## Configuration and itinerary display
 
-- Publishing/search allow today plus the next seven Vietnam calendar days (through today + 7); confirmed recurring publication covers tomorrow through today + 7 on selected weekdays. See the master context.
+- Recurring batches select exactly one nearest occurrence per chosen weekday in Vietnam time: include today only if its departure meets the configured minimum lead; otherwise use the same weekday next week. Never include both dates for one weekday or roll schedule conflicts forward. Server previews and transactional publication revalidate selected dates; expired previews require review, not silent substitution.
+
+- Publishing/search allow today plus the next seven Vietnam calendar days (through today + 7); recurring publication selects one nearest eligible date per chosen weekday, including today when its time meets the configured lead. See the master context.
 - Use typed GraphQL settings, never database keys in FE. BE owns defaults/validation; do not silently replace configuration errors with defaults.
 - Confirm the original route before adding rest stops. Show BE's allowed corridor, live pin feedback, and a visible confirmation action; BE remains authoritative. Consult the master context for the five-step wizard and configured limits.
 - Preserve chosen stop departures. Route/ETA changes that invalidate them must block publishing and request correction; do not silently change appointments or add itinerary content after publication.
@@ -108,7 +115,7 @@
 
 - Planned published-trip editing keeps vehicle, offered seats and the published per-km sharing rate fixed. Route changes or schedule changes beyond the configurable tolerance replace the trip and cancel affected bookings with typed reasons; see the master context before implementing.
 
-- Planned recurring publication uses one immediate, all-or-nothing API submission to create all selected dates in each driver-confirmed seven-day batch, from tomorrow through today + 7 in Vietnam time; do not enqueue separate trip-generation jobs. Show per-date outcomes and conflicts without shifting departure times; canceled occurrences must not regenerate automatically for that template/date.
+- Planned recurring publication uses one immediate, all-or-nothing API submission to create all selected dates in each driver-confirmed seven-day batch, using one nearest occurrence per weekday in Vietnam time; do not enqueue separate trip-generation jobs. Show per-date outcomes and conflicts without shifting departure times; canceled occurrences must not regenerate automatically for that template/date.
 
 - Planned recurring and published-trip changes are audited for post-action admin oversight, not pre-approval or automatic fault/penalty; see the master context for required change and notification evidence.
 - Published route/time edits close at or within `tripEditCutoffMinutes` (default 30) before either the current or proposed departure, even without bookings. Recheck with database time under the trip lock; successful idempotent replays remain valid. Closing editing never cancels a trip; cancellation retains its separate reason/confirmation and historical BOARD guard.

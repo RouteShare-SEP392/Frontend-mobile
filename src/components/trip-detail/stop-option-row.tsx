@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { StopOption } from '@/hooks/use-trip-fare';
+import { StopOption } from '@/types/trip-fare';
 import { formatKm, formatVnd } from '@/lib/cost-estimate';
 
 interface Props {

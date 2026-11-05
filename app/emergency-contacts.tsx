@@ -61,7 +61,7 @@ export default function EmergencyContactsScreen() {
         <Text className="text-sm text-muted mb-4">
           {required
             ? 'Bạn cần thêm ít nhất 1 liên hệ khẩn cấp trước khi đăng hoặc đặt chuyến.'
-            : 'Những người này sẽ được báo khi bạn bấm SOS trong chuyến đi.'}
+            : 'Liên hệ chỉ được giữ trong phiên hiện tại. Ứng dụng chưa hỗ trợ tự gửi cảnh báo SOS.'}
         </Text>
         {contacts.length === 0 && (
           <View className="items-center py-12">

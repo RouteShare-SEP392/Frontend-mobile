@@ -1,4 +1,4 @@
-/** Sender id of the signed-in user in mock conversations. */
+/** Local sender key reserved for the chat UI; no conversations are preloaded. */
 export const ME = 'me';
 
 export interface ChatMessage {

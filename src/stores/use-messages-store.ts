@@ -1,9 +1,7 @@
 import { create } from 'zustand';
-import { MOCK_CONVERSATIONS } from '@/mocks/message-mock-data';
 import { Conversation, ME } from '@/types/message';
 
-// Mock-only store: no chat API yet. Once conversations come from Apollo
-// (query + subscription), this store goes away.
+// No conversations are shown until a chat API supplies them.
 interface MessagesState {
   conversations: Conversation[];
   sendMessage: (conversationId: string, content: string) => void;
@@ -11,7 +9,7 @@ interface MessagesState {
 }
 
 export const useMessagesStore = create<MessagesState>((set) => ({
-  conversations: MOCK_CONVERSATIONS,
+  conversations: [],
   sendMessage: (conversationId, content) =>
     set((state) => ({
       conversations: state.conversations.map((c) =>

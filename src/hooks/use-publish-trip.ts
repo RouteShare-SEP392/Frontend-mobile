@@ -397,7 +397,7 @@ export function usePublishTrip(
   }, [baseline.isConfirmed, recomputeRoute]);
 
   const estimatedFareTotal = useMemo(() => {
-    const km = routeData?.distanceKm ?? 20;
+    const km = routeData?.distanceKm ?? 0;
     return Math.round(km * costPerKm);
   }, [routeData, costPerKm]);
 

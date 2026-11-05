@@ -161,7 +161,7 @@ export default function SearchScreen() {
         <MapPickerModal
           visible
           title={loc.editingTitle}
-          initialLocation={loc.editingTarget === 'origin' ? s.origin : s.destination}
+          initialLocation={(loc.editingTarget === 'origin' ? s.origin : s.destination) ?? undefined}
           onClose={loc.closeMap}
           onConfirm={loc.confirmMapLocation}
         />

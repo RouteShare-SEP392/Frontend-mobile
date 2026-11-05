@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { BEN_THANH_MARKET, FPT_HCMC, MapLocation } from '@/constants/map-locations';
+import { STUDENT_CULTURAL_HOUSE, FPT_HCMC, MapLocation } from '@/constants/map-locations';
 
 function getLocalDateString(date: Date): string {
   const yyyy = date.getFullYear();
@@ -35,8 +35,8 @@ function isSameLocation(a: MapLocation, b: MapLocation): boolean {
 }
 
 export interface TripSearchState {
-  origin: MapLocation;
-  destination: MapLocation;
+  origin: MapLocation | null;
+  destination: MapLocation | null;
   departureDate: string;
   fixedTime: string;
   seatsNeeded: number;
@@ -55,7 +55,7 @@ export interface TripSearchState {
 
 export const useTripSearchStore = create<TripSearchState>((set) => ({
   origin: FPT_HCMC,
-  destination: BEN_THANH_MARKET,
+  destination: STUDENT_CULTURAL_HOUSE,
   departureDate: getLocalDateString(new Date()),
   fixedTime: getNextQuarterHour(new Date()),
   seatsNeeded: 1,
@@ -72,13 +72,11 @@ export const useTripSearchStore = create<TripSearchState>((set) => ({
   setSeatsNeeded: (seatsNeeded) => set({ seatsNeeded }),
   addRecentSearch: () =>
     set((state) => {
+      if (!state.origin || !state.destination) return state;
+      const { origin, destination } = state;
       // Same route searched again moves to the top instead of duplicating.
       const others = state.recentSearches.filter(
-        (r) =>
-          !(
-            isSameLocation(r.origin, state.origin) &&
-            isSameLocation(r.destination, state.destination)
-          ),
+        (r) => !(isSameLocation(r.origin, origin) && isSameLocation(r.destination, destination)),
       );
       const entry: RecentSearch = {
         id: Date.now().toString(),
@@ -97,7 +95,7 @@ export const useTripSearchStore = create<TripSearchState>((set) => ({
   reset: () =>
     set({
       origin: FPT_HCMC,
-      destination: BEN_THANH_MARKET,
+      destination: STUDENT_CULTURAL_HOUSE,
       departureDate: getLocalDateString(new Date()),
       fixedTime: getNextQuarterHour(new Date()),
       seatsNeeded: 1,

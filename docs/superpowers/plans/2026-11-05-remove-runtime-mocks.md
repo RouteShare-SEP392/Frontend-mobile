@@ -1,0 +1,5 @@
+# Remove runtime sample data
+
+Remove fabricated runtime trips/bookings, chats, contacts, saved addresses, wallet amounts and fixed system fare estimates. Outside approved route presets, keep only real API data or user-entered local preferences; clearly disclose session-only contacts. Missing features display unavailable/empty states rather than fake success. Remove unused mock fallback hooks; response types live in types/. Retain the approved frequent-route presets and prefilled search endpoints. Missing endpoints must not trigger route/booking requests. SOS only offers real dialer assistance; no simulated SMS/recording/admin alert. Azure upload/read cannot return fake URLs or suppress HTTP failures. Reject old mock media URLs; no database deletion or automatic credential changes. Unit-test doubles remain isolated to tests.
+
+Verify null endpoints, user ownership/read status, no seeded user data, SOS actual dialer, upload failure and private media authorization. Run focused tests, typechecks and lint. No commit/push.
