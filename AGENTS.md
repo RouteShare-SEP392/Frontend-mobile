@@ -46,6 +46,8 @@
 
 - Booking approval mode is selected when publishing; do not expose post-publication mode changes or a booking-closure control.
 
+- Driver publishing reuses shared route markers and driver-specific endpoint labels. Edit recurring time/weekdays at step 2; step 5 checks dates and confirms the batch in place. See the master context for compact layout and date-preview rules.
+
 ## Configuration and itinerary display
 
 - Publishing/search allow today plus the next seven Vietnam calendar days (through today + 7); confirmed recurring publication covers tomorrow through today + 7 on selected weekdays. See the master context.
@@ -109,3 +111,6 @@
 - Planned recurring publication uses one immediate, all-or-nothing API submission to create all selected dates in each driver-confirmed seven-day batch, from tomorrow through today + 7 in Vietnam time; do not enqueue separate trip-generation jobs. Show per-date outcomes and conflicts without shifting departure times; canceled occurrences must not regenerate automatically for that template/date.
 
 - Planned recurring and published-trip changes are audited for post-action admin oversight, not pre-approval or automatic fault/penalty; see the master context for required change and notification evidence.
+- Published route/time edits close at or within `tripEditCutoffMinutes` (default 30) before either the current or proposed departure, even without bookings. Recheck with database time under the trip lock; successful idempotent replays remain valid. Closing editing never cancels a trip; cancellation retains its separate reason/confirmation and historical BOARD guard.
+- The mobile notification inbox groups cursor-paginated items by Vietnam calendar day with clear separators. Opening persisted notification content must not depend on mark-read or subject-detail network requests; navigation to the subject remains explicit and authorized by its destination API.
+- Publishing exposes single/recurring mode at the first wizard step, preserves the shared draft on mode changes and hides mode switching for published-trip editing. Driver Home labels the existing recurring entry "Chuyến định kỳ"; recurring publication still requires explicit seven-day batch confirmation.

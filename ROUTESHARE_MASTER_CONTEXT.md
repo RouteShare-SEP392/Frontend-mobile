@@ -20,6 +20,28 @@ Commit convention (confirmed 29/10/2026): use natural English Conventional Commi
 
 ## 2. SYSTEM ARCHITECTURE & TECH STACK
 
+### Publication entry and mode selection
+
+- Publishing step 5 embeds the authoritative recurring batch preview, per-date eligibility/reasons and date deselection, then explicitly publishes the selected batch in place. Do not navigate to a separate recurring-check screen from the publishing wizard. Recheck in the server transaction, retain idempotent retries and invalidate the preview when the draft changes.
+
+- Driver publishing uses shared route markers across endpoint fields, confirmation and itinerary, with driver-specific origin labels. Recurring schedule controls share one card; date-preview chips do not repeat the common departure time. Keep selected weekdays outlined green and today outlined amber without colored fills.
+
+- Recurring weekdays and the shared departure time are edited at publishing step 2, without a separate date picker. Step 5 reviews the schedule with an explicit return-to-step-2 action and embeds server date checks and final batch confirmation.
+
+- Recurring confirmation shows Vietnam today separately from selection, the tomorrow-through-day-seven date range, and concrete provisional departures. Only the server preview confirms eligibility/conflicts. Template validation uses the first selected future occurrence and preserves rest offsets; it must not reject a reusable local time merely because that time has passed today.
+
+- The final publishing step uses a compact route/time/seat summary, an authoritative recurring date review, collapsible notes/itinerary and a persistent footer above the tab bar. Recurring continuation previews concrete dates before publication; hide the separate mode banner. Preserve weekday numeric values (Sunday 0) and all existing validation/approval/edit restrictions.
+
+
+- Publishing exposes single/recurring mode at the first wizard step, preserves the shared draft on mode changes and hides mode switching for published-trip editing. Driver Home labels the existing recurring entry "Chuyến định kỳ"; recurring publication still requires explicit seven-day batch confirmation.
+- Mode selection uses the existing publish route parameters without pushing a new history entry. Keep vehicle, route, rest stops and schedule drafts when switching. Disable switching during submission; published-trip edit mode remains fixed. The schedule step shows the selected mode and retains the existing recurring weekday selection and preview/confirmation API flow.
+
+### Notification inbox presentation
+
+- The mobile notification inbox groups cursor-paginated items by Vietnam calendar day with clear separators. Opening persisted notification content must not depend on mark-read or subject-detail network requests; navigation to the subject remains explicit and authorized by its destination API.
+- Keep 20-item cursor pages and merge identical day sections across page boundaries. Use Today/Yesterday/date headings in Vietnamese, distinguish receipt time from scheduled trip time, and preserve unread state. Display persisted notification details immediately; mark-read failures are retryable without blocking reading. Separate initial loading, refresh and load-more indicators; retain loaded items on page failures.
+
+
 ### 2.1 Backend Architecture
 - **Modular Monolith + Event-Driven**: Single deployable NestJS backend with internal domain event dispatching.
 - **NO Microservices**: Do NOT split the backend into independent microservices.
@@ -1425,6 +1447,9 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 
 
 ### Recurring publication and trip-change runtime contract
+
+- Published route/time edits close at or within `tripEditCutoffMinutes` (default 30) before either the current or proposed departure, even without bookings. Recheck with database time under the trip lock; successful idempotent replays remain valid. Closing editing never cancels a trip; cancellation retains its separate reason/confirmation and historical BOARD guard.
+- The setting key is `trip.edit_cutoff_minutes`, a nonnegative integer with default 30. At exactly the cutoff editing is closed. Mobile uses a local deadline timer and foreground refresh without polling; API database time remains authoritative. Show the closed-edit explanation and retain an explicit cancellation path with the existing reason/confirmation. New departure time must also remain strictly outside the cutoff.
 
 - `TripPublicationService` prepares validated routes outside transactions and writes stops, route/reservation legs and pricing inside the caller transaction. One-off and batch publication share deterministic schedule locks and the existing inclusive 30-minute conflict buffer.
 - `trips.revision` protects published-trip edits; `original_departure_time` remains the cumulative tolerance baseline. `bookings.original_accepted_pickup_time` is initialized from that booking's accepted preview and never overwritten by revisions. Legacy backfill uses the persisted appointment; it cannot reconstruct unavailable older history.
