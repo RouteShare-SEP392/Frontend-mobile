@@ -1,3 +1,4 @@
+import { RouteMarker } from '@/components/common/route-marker';
 import React from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { ArrowUpDown } from 'lucide-react-native';
@@ -5,6 +6,7 @@ import type { MapLocation } from '@/constants/map-locations';
 import type { LocationTarget } from '@/hooks/use-location-search';
 import { colors } from '@/theme/colors';
 interface Props {
+  purpose?: 'driver' | 'passenger';
   origin: MapLocation | null;
   destination: MapLocation | null;
   editingTarget: LocationTarget | null;
@@ -18,6 +20,7 @@ interface FieldProps {
   label: string;
   value: string;
   destination?: boolean;
+  driver?: boolean;
   editing: boolean;
   query: string;
   onChangeQuery: (text: string) => void;
@@ -27,6 +30,7 @@ function LocationField({
   label,
   value,
   destination,
+  driver,
   editing,
   query,
   onChangeQuery,
@@ -34,13 +38,22 @@ function LocationField({
 }: FieldProps) {
   return (
     <Pressable cssInterop={false} style={styles.field} onPress={onPress} accessibilityLabel={label}>
-      <View
-        cssInterop={false}
-        style={[styles.endpoint, { backgroundColor: destination ? colors.danger : colors.primary }]}
-      >
-        <Text cssInterop={false} style={styles.endpointText}>
-          {destination ? 'B' : 'A'}
-        </Text>
+      <View cssInterop={false} style={styles.markerContainer}>
+        {driver ? (
+          <RouteMarker kind={destination ? 'destination' : 'origin'} />
+        ) : (
+          <View
+            cssInterop={false}
+            style={[
+              styles.endpoint,
+              { backgroundColor: destination ? colors.danger : colors.primary },
+            ]}
+          >
+            <Text cssInterop={false} style={styles.endpointText}>
+              {destination ? 'B' : 'A'}
+            </Text>
+          </View>
+        )}
       </View>
       <View cssInterop={false} style={styles.flex}>
         <Text cssInterop={false} style={[styles.label, editing && styles.activeLabel]}>
@@ -68,20 +81,28 @@ function LocationField({
   );
 }
 export const SearchLocationFields = React.memo(function SearchLocationFields(p: Props) {
+  const driver = p.purpose === 'driver';
+  const originLabel = driver ? 'Điểm xuất phát' : 'Điểm đón';
   return (
-    <View cssInterop={false} style={[styles.root, p.editingTarget && styles.editing]}>
+    <View
+      cssInterop={false}
+      style={[styles.root, driver && styles.driverCard, p.editingTarget && styles.editing]}
+    >
       <View cssInterop={false} style={styles.flex}>
+        {driver && <View cssInterop={false} pointerEvents="none" style={styles.connector} />}
         <LocationField
-          label="Điểm đón"
-          value={p.origin?.label ?? 'Chọn điểm đón'}
+          label={originLabel}
+          driver={driver}
+          value={p.origin?.label ?? `Chọn ${originLabel.toLowerCase()}`}
           editing={p.editingTarget === 'origin'}
           query={p.query}
           onChangeQuery={p.onChangeQuery}
           onPress={p.onPressOrigin}
         />
-        <View cssInterop={false} style={styles.divider} />
+        {!driver && <View cssInterop={false} style={styles.divider} />}
         <LocationField
           label="Điểm đến"
+          driver={driver}
           value={p.destination?.label ?? 'Chọn điểm đến'}
           destination
           editing={p.editingTarget === 'destination'}
@@ -96,7 +117,9 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
           onPress={p.onSwap}
           style={styles.swap}
           accessibilityRole="button"
-          accessibilityLabel="Đổi điểm đón và điểm đến"
+          accessibilityLabel={
+            driver ? 'Đổi điểm xuất phát và điểm đến' : 'Đổi điểm đón và điểm đến'
+          }
         >
           <ArrowUpDown size={16} color={colors.textBody} />
         </Pressable>
@@ -105,9 +128,17 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
   );
 });
 const styles = StyleSheet.create({
+  markerContainer: { marginRight: 12 },
+  connector: {
+    position: 'absolute',
+    left: 11.5,
+    top: 30,
+    bottom: 30,
+    width: 1,
+    backgroundColor: colors.primaryBorder,
+  },
   endpoint: {
     width: 24,
-    marginRight: 12,
     height: 24,
     borderRadius: 12,
     alignItems: 'center',
@@ -121,16 +152,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.canvas,
   },
+  driverCard: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.borderStrong },
   editing: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.primaryBorder },
   field: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
   flex: { flex: 1 },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary, marginRight: 12 },
-  destination: {
-    borderRadius: 2,
-    backgroundColor: colors.accent,
-    borderWidth: 1,
-    borderColor: colors.primaryDark,
-  },
   label: { color: colors.textSecondary, fontSize: 10, fontWeight: '700' },
   activeLabel: { color: colors.primary },
   input: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 2, paddingVertical: 0 },

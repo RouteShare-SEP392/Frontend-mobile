@@ -1,3 +1,4 @@
+import { recurringCalendar } from '@/lib/recurring-calendar';
 import { useTripEditWindow } from './use-trip-edit-window';
 import { useDriverTripChange } from './use-driver-trip-change';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
@@ -145,6 +146,11 @@ export function usePublishTrip(
   const settings = settingsQuery.data?.appSettings;
   const settingsReady = Boolean(settings && !settingsQuery.error);
   const departureIso = combineVietnamDateTime(departureDate, departureTimeStr);
+  const publicationDeparture = () =>
+    recurring
+      ? (recurringCalendar(recurringWeekdays, departureTimeStr).dates[0]?.departureIso ?? null)
+      : departureIso;
+
   const maxStopWaitMinutes = settings?.maxStopWaitMinutes ?? 30;
   const schedule = useMemo(
     () =>
@@ -257,17 +263,21 @@ export function usePublishTrip(
 
   // Bước 2 chỉ chuẩn bị tuyến gốc; tài xế phải nhìn thấy và xác nhận trước khi thêm điểm.
   const computeAndGoToStep3 = async () => {
-    if (!origin || !destination || !settingsReady || !departureIso) {
+    const validationDeparture = publicationDeparture();
+    if (!origin || !destination || !settingsReady || !validationDeparture) {
       setSubmissionError('Vui lòng chọn A/B, giờ khởi hành và tải cấu hình.');
       return;
     }
-    if (Date.parse(departureIso) < Date.now() + (settings?.minDepartureLeadMinutes ?? 15) * 60000) {
+    if (
+      Date.parse(validationDeparture) <
+      Date.now() + (settings?.minDepartureLeadMinutes ?? 15) * 60000
+    ) {
       setSubmissionError(
         `Thời gian khởi hành phải sau thời điểm hiện tại ít nhất ${settings?.minDepartureLeadMinutes ?? 15} phút.`,
       );
       return;
     }
-    if (!isWithinTripHorizon(departureIso)) {
+    if (!isWithinTripHorizon(validationDeparture)) {
       setSubmissionError('Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.');
       return;
     }
@@ -287,14 +297,16 @@ export function usePublishTrip(
     }
   };
   const confirmBaselineAndGoToStep3 = async () => {
-    if (departureIso && !isWithinTripHorizon(departureIso)) {
+    const validationDeparture = publicationDeparture();
+    if (validationDeparture && !isWithinTripHorizon(validationDeparture)) {
       setSubmissionError('Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.');
       return;
     }
     if (
       !settingsReady ||
-      !departureIso ||
-      Date.parse(departureIso) < Date.now() + (settings?.minDepartureLeadMinutes ?? 15) * 60000
+      !validationDeparture ||
+      Date.parse(validationDeparture) <
+        Date.now() + (settings?.minDepartureLeadMinutes ?? 15) * 60000
     ) {
       setSubmissionError(
         'Vui lòng chọn giờ khởi hành sau thời điểm hiện tại ít nhất theo cấu hình hệ thống.',
@@ -380,10 +392,17 @@ export function usePublishTrip(
   }, [routeData, costPerKm]);
 
   const submitInFlight = useRef(false);
+  const setRecurring = (value: boolean) => {
+    if (editingTrip || isSubmitting || submitInFlight.current) return;
+    setSubmissionError(null);
+    router.setParams({ recurring: value ? '1' : '0' });
+  };
+
   // Submit trip
   const handleSubmitTrip = async () => {
     if (submitInFlight.current) return;
     setSubmissionError(null);
+    const validationDeparture = publicationDeparture();
 
     const vehicleToUse = selectedVehicle ?? approvedVehicles[0];
     if (!vehicleToUse) {
@@ -401,15 +420,15 @@ export function usePublishTrip(
       return;
     }
     if (
-      !departureIso ||
-      Date.parse(departureIso) < Date.now() + settings.minDepartureLeadMinutes * 60000
+      !validationDeparture ||
+      Date.parse(validationDeparture) < Date.now() + settings.minDepartureLeadMinutes * 60000
     ) {
       setSubmissionError(
         `Thời gian khởi hành phải sau thời điểm hiện tại ít nhất ${settings.minDepartureLeadMinutes} phút.`,
       );
       return;
     }
-    if (!isWithinTripHorizon(departureIso)) {
+    if (!isWithinTripHorizon(validationDeparture)) {
       setSubmissionError('Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.');
       return;
     }
@@ -439,7 +458,7 @@ export function usePublishTrip(
       const input = {
         baselineRouteId: baselineId,
         vehicleId: vehicleToUse.id,
-        departureTime: departureIso,
+        departureTime: validationDeparture,
         totalSeatsOffered: seatsOffered,
         luggageAllowed: luggageAllowed,
         isInstantBooking,
@@ -461,7 +480,17 @@ export function usePublishTrip(
           stopAddress: p.location.label,
           latitude: p.location.latitude,
           longitude: p.location.longitude,
-          ...(p.departureIso !== undefined ? { plannedDepartureTime: p.departureIso } : {}),
+          ...(p.departureIso !== undefined
+            ? {
+                plannedDepartureTime: recurring
+                  ? new Date(
+                      Date.parse(p.departureIso) +
+                        Date.parse(validationDeparture) -
+                        Date.parse(departureIso!),
+                    ).toISOString()
+                  : p.departureIso,
+              }
+            : {}),
         })),
         costPerKm,
       };
@@ -478,7 +507,7 @@ export function usePublishTrip(
         await changeFlow.requestPreview({
           tripId: params.editTripId,
           expectedRevision: trip.revision,
-          departureTime: departureIso,
+          departureTime: validationDeparture,
           route: input,
         });
         return;
@@ -523,6 +552,7 @@ export function usePublishTrip(
     editWindow,
     changeFlow,
     recurring,
+    setRecurring,
     recurringWeekdays,
     setRecurringWeekdays,
     currentStep,

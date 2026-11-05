@@ -9,7 +9,15 @@ const labels = [
   'Lộ trình & chi phí',
   'Xác nhận đăng',
 ];
-export function PublishStepHeader({ step, onBack }: { step: number; onBack?: () => void }) {
+export function PublishStepHeader({
+  step,
+  onBack,
+  title = 'Đăng chuyến đi',
+}: {
+  step: number;
+  onBack?: () => void;
+  title?: string;
+}) {
   return (
     <View cssInterop={false} style={styles.root}>
       <View cssInterop={false} style={styles.row}>
@@ -26,7 +34,7 @@ export function PublishStepHeader({ step, onBack }: { step: number; onBack?: () 
         )}
         <View cssInterop={false} style={styles.flex}>
           <Text cssInterop={false} style={styles.title}>
-            Đăng chuyến đi
+            {title}
           </Text>
           <Text cssInterop={false} style={styles.hint}>
             Bước {step}/5 · {labels[step - 1]}
@@ -50,11 +58,11 @@ export function PublishStepHeader({ step, onBack }: { step: number; onBack?: () 
   );
 }
 const styles = StyleSheet.create({
-  root: { gap: 12, padding: 16, backgroundColor: colors.white, borderRadius: 16 },
+  root: { gap: 10, padding: 12, backgroundColor: colors.white, borderRadius: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-  title: { color: colors.text, fontSize: 20, fontWeight: '700' },
+  title: { color: colors.text, fontSize: 18, fontWeight: '700' },
   hint: { color: colors.textSecondary, fontSize: 12, marginTop: 4 },
   progress: { flexDirection: 'row', gap: 6 },
   segment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },

@@ -65,6 +65,7 @@ export const HomeServiceGrid = React.memo(function HomeServiceGrid({
         <ServiceTile
           key={key}
           {...service}
+          label={key === 'schedules' && isDriverApproved ? 'Chuyến định kỳ' : service.label}
           href={
             key === 'publish' && isDriverApproved
               ? '/(tabs)/publish'

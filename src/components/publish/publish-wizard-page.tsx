@@ -1,3 +1,5 @@
+import { PublishSubmitFooter } from './publish-submit-footer';
+import { PublishModePicker } from './publish-mode-picker';
 import { useRouter } from 'expo-router';
 import { TripChangeConfirmation } from '@/components/trip-detail/trip-change-confirmation';
 import { ScrollView, Text, View, Pressable } from 'react-native';
@@ -38,12 +40,11 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
         </Pressable>
       </SafeAreaView>
     );
-
   if (wizard.currentStep === 2) return <PublishLocationStep wizard={wizard} />;
   if (wizard.currentStep === 3 || wizard.currentStep === 4)
     return <PublishRoutePreview wizard={wizard} />;
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-canvas">
       <ScrollView
         className="flex-1 px-5 pt-5"
         showsVerticalScrollIndicator={false}
@@ -51,8 +52,25 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
       >
         <PublishStepHeader
           step={wizard.currentStep}
+          title={
+            wizard.currentStep === 5
+              ? wizard.editingTrip
+                ? 'Xác nhận cập nhật'
+                : wizard.recurring
+                  ? 'Xác nhận lịch định kỳ'
+                  : 'Xác nhận chuyến lẻ'
+              : undefined
+          }
           onBack={wizard.currentStep === 5 ? () => wizard.setCurrentStep(4) : undefined}
         />
+        {!wizard.editingTrip && wizard.currentStep === 1 && (
+          <PublishModePicker
+            recurring={wizard.recurring}
+            disabled={wizard.isSubmitting}
+            onChange={wizard.setRecurring}
+            onManage={() => router.push('/recurring-trips')}
+          />
+        )}
         {wizard.submissionError && (
           <View className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 flex-row items-center">
             <AlertCircle size={18} color="#ef4444" />
@@ -77,8 +95,9 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
           ) : (
             <VehicleStep wizard={wizard} onAddVehicle={onAddVehicle} />
           ))}
-        {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} />}
+        {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} showSubmit={false} />}
       </ScrollView>
+      {wizard.currentStep === 5 && <PublishSubmitFooter wizard={wizard} />}
       <TripChangeConfirmation flow={wizard.changeFlow} />
     </SafeAreaView>
   );
