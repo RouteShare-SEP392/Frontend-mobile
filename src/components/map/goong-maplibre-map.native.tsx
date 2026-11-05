@@ -541,7 +541,8 @@ function GoongMapLibreMapInner({
                 onPress={() => onMarkerPress?.(marker)}
                 anchor={
                   marker.variant
-                    ? marker.variant === 'pin'
+                    ? marker.variant === 'pin' ||
+                      (marker.variant === 'itinerary' && marker.role === 'destination')
                       ? 'bottom'
                       : 'center'
                     : Platform.OS === 'android' && Boolean(marker.role)

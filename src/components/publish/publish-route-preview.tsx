@@ -86,6 +86,7 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
           topInset={76}
           renderMap={(frame) => (
             <RouteMap
+              itineraryMarkers
               height={frame.height}
               controlsTopInset={8}
               origin={w.origin ?? undefined}

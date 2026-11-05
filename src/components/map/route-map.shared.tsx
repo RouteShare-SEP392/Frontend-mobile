@@ -17,6 +17,7 @@ import type { MapPadding } from '@/lib/map-viewport';
 import { colors } from '@/theme/colors';
 
 export interface RouteMapProps {
+  itineraryMarkers?: boolean;
   locationEnabled?: boolean;
   onMarkerPress?: (marker: GoongMapMarker) => void;
   controlsTopInset?: number;
@@ -49,6 +50,7 @@ export const RouteMap = React.memo(function RouteMap({
   allowFullscreen = true,
   mapVariant = 'full',
   originRoleLabel = 'Điểm đón',
+  itineraryMarkers = false,
   locationEnabled = true,
 }: RouteMapProps) {
   const computed = useComputedRoute(origin, destination, !route);
@@ -68,16 +70,28 @@ export const RouteMap = React.memo(function RouteMap({
       {
         ...origin,
         color: colors.primary,
-        ...(Platform.OS === 'android' ? { role: 'origin' as const, title: originRoleLabel } : {}),
+        ...(itineraryMarkers
+          ? { role: 'origin' as const, title: 'Điểm xuất phát', variant: 'itinerary' as const }
+          : Platform.OS === 'android'
+            ? { role: 'origin' as const, title: originRoleLabel }
+            : {}),
       },
-      ...waypointMarkers,
+      ...waypointMarkers.map((marker) =>
+        itineraryMarkers
+          ? { ...marker, role: 'waypoint' as const, variant: 'itinerary' as const }
+          : marker,
+      ),
       {
         ...destination,
-        color: Platform.OS === 'android' ? colors.danger : colors.warning,
-        ...(Platform.OS === 'android' ? { role: 'destination' as const, title: 'Điểm đến' } : {}),
+        color: itineraryMarkers || Platform.OS === 'android' ? colors.danger : colors.warning,
+        ...(itineraryMarkers
+          ? { role: 'destination' as const, title: 'Điểm đến', variant: 'itinerary' as const }
+          : Platform.OS === 'android'
+            ? { role: 'destination' as const, title: 'Điểm đến' }
+            : {}),
       },
     ],
-    [origin, destination, originRoleLabel, waypointMarkers],
+    [origin, destination, originRoleLabel, waypointMarkers, itineraryMarkers],
   );
   const map = (expanded: boolean) => (
     <GoongInteractiveMap

@@ -1,9 +1,10 @@
+import { RouteMarker } from '@/components/common/route-marker';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, mapColors } from '@/theme/colors';
 import { Coffee, UserRound, Flag, Car, Navigation } from 'lucide-react-native';
 interface Props {
-  variant?: 'pin' | 'user' | 'vehicle' | 'navigation';
+  variant?: 'pin' | 'user' | 'vehicle' | 'navigation' | 'itinerary';
   bearing?: number;
   mapBearing?: number;
   role: 'origin' | 'destination' | 'waypoint' | 'user';
@@ -22,6 +23,28 @@ export function AndroidRouteMarker({
   bearing,
   mapBearing = 0,
 }: Props) {
+  if (variant === 'itinerary') {
+    return (
+      <View
+        cssInterop={false}
+        accessible
+        accessibilityLabel={
+          title ??
+          (role === 'origin'
+            ? 'Điểm xuất phát'
+            : role === 'destination'
+              ? 'Điểm đến'
+              : `Điểm nghỉ ${markerLabel ?? ''}`)
+        }
+      >
+        <RouteMarker
+          kind={role === 'origin' ? 'origin' : role === 'destination' ? 'destination' : 'rest'}
+          index={markerLabel ? Number(markerLabel) : undefined}
+          surfaceColor="transparent"
+        />
+      </View>
+    );
+  }
   if (variant === 'navigation') {
     return (
       <View
