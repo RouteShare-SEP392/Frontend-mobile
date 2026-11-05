@@ -55,6 +55,10 @@ export function usePublishTrip(
   const [saveTemplate, { loading: savingTemplate }] = useMutation<{
     saveRecurringTripTemplate: RecurringTemplate;
   }>(SAVE_RECURRING_TEMPLATE);
+  const [preparedRecurring, setPreparedRecurring] = useState<{
+    key: string;
+    template: RecurringTemplate;
+  } | null>(null);
   const baseline = usePublishBaseline();
   const invalidateBaseline = baseline.invalidate;
   const [currentStep, setCurrentStep] = useState<PublishWizardStep>(1);
@@ -399,6 +403,23 @@ export function usePublishTrip(
   };
 
   // Submit trip
+  const recurringDraftKey = JSON.stringify([
+    selectedVehicle?.id ?? approvedVehicles[0]?.id,
+    departureIso,
+    recurringWeekdays,
+    origin,
+    destination,
+    waypoints,
+    baselineId,
+    costPerKm,
+    seatsOffered,
+    luggageAllowed,
+    isInstantBooking,
+    driverNotes.trim(),
+    settingsReady,
+    isRouteCurrent,
+    schedule.isValid,
+  ]);
   const handleSubmitTrip = async () => {
     if (submitInFlight.current) return;
     setSubmissionError(null);
@@ -518,12 +539,20 @@ export function usePublishTrip(
           return;
         }
         const response = await saveTemplate({
-          variables: { input: { weekdays: recurringWeekdays, trip: input } },
+          variables: {
+            input: { weekdays: recurringWeekdays, trip: input },
+            ...(preparedRecurring
+              ? {
+                  id: preparedRecurring.template.id,
+                  expectedVersion: preparedRecurring.template.version,
+                }
+              : {}),
+          },
         });
         if (!response.data) throw new Error('Không lưu được lịch.');
-        router.push({
-          pathname: '/recurring-trips',
-          params: { templateId: response.data.saveRecurringTripTemplate.id },
+        setPreparedRecurring({
+          key: recurringDraftKey,
+          template: response.data.saveRecurringTripTemplate,
         });
         return;
       }
@@ -546,12 +575,49 @@ export function usePublishTrip(
     }
   };
 
+  const prepareRecurringRef = useRef(handleSubmitTrip);
+  useLayoutEffect(() => {
+    prepareRecurringRef.current = async () => {
+      // A delayed preparation must never become a single-trip publish after a mode change.
+      if (recurring && currentStep === 5) await handleSubmitTrip();
+    };
+  });
+  useEffect(() => {
+    if (
+      !recurring ||
+      currentStep !== 5 ||
+      submissionSuccess ||
+      preparedRecurring?.key === recurringDraftKey ||
+      !settingsReady ||
+      !baseline.isConfirmed ||
+      !isRouteCurrent ||
+      !schedule.isValid
+    )
+      return;
+    const timer = setTimeout(() => {
+      void prepareRecurringRef.current();
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [
+    recurring,
+    currentStep,
+    submissionSuccess,
+    preparedRecurring?.key,
+    recurringDraftKey,
+    settingsReady,
+    baseline.isConfirmed,
+    isRouteCurrent,
+    schedule.isValid,
+  ]);
+
   return {
     editTripId: params.editTripId,
     editingTrip,
     editWindow,
     changeFlow,
     recurring,
+    recurringTemplate:
+      preparedRecurring?.key === recurringDraftKey ? preparedRecurring.template : null,
     setRecurring,
     recurringWeekdays,
     setRecurringWeekdays,
@@ -624,6 +690,7 @@ export function usePublishTrip(
     resetWizard: () => {
       setCurrentStep(1);
       setSubmissionSuccess(false);
+      setPreparedRecurring(null);
       setSubmissionError(null);
       setOrigin(null);
       setDestination(null);

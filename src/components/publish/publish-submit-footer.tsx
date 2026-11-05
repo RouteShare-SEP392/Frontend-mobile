@@ -31,10 +31,13 @@ export function PublishSubmitFooter({
     (w.editingTrip
       ? 'Xem tác động thay đổi'
       : w.recurring
-        ? 'Xem lịch 7 ngày tới'
+        ? w.submissionError
+          ? 'Thử lại kiểm tra lịch'
+          : 'Đang kiểm tra lịch…'
         : 'Đăng chuyến đi');
   const busy = action?.loading ?? w.isSubmitting;
-  const disabled = busy || !valid || Boolean(action?.disabled);
+  const disabled =
+    busy || !valid || Boolean(action?.disabled) || (w.recurring && !action && !w.submissionError);
   const money = (value: number) => (Number.isFinite(value) ? value.toLocaleString('vi-VN') : '—');
   return (
     <View cssInterop={false} style={styles.footer}>

@@ -264,10 +264,8 @@ it('switches publication modes in place without discarding the prepared draft or
     weekdays: [1, 2, 3, 4, 5],
     trip: { vehicleId: draft.vehicle },
   });
-  expect(mockPush).toHaveBeenCalledWith({
-    pathname: '/recurring-trips',
-    params: { templateId: 'template' },
-  });
+  expect(result.current.recurringTemplate?.id).toBe('template');
+  expect(mockPush).not.toHaveBeenCalled();
 });
 it('does not allow published-trip edits to switch publication mode', async () => {
   mockParams = { editTripId: 'existing', recurring: '1' };
@@ -314,4 +312,41 @@ it('reviews recurring weekdays without editing them at step five and sends sched
   expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
   await fireEvent.press(screen.getByLabelText('Sửa lịch chạy'));
   expect(result.current.currentStep).toBe(2);
+});
+
+it('prepares a recurring batch at step five without publishing, then updates the same template after edits', async () => {
+  mockParams = { recurring: '1' };
+  const { result } = await ready();
+  mockMutation.mockResolvedValueOnce({
+    data: { saveRecurringTripTemplate: { id: 'template', version: 1 } },
+  });
+  await act(async () => result.current.setCurrentStep(5));
+  await waitFor(() => expect(result.current.recurringTemplate?.version).toBe(1));
+  expect(mockMutation).toHaveBeenCalledTimes(1);
+  expect(result.current.submissionSuccess).toBe(false);
+  expect(mockPush).not.toHaveBeenCalled();
+  mockMutation.mockResolvedValueOnce({
+    data: { saveRecurringTripTemplate: { id: 'template', version: 2 } },
+  });
+  await act(async () => result.current.setDriverNotes('Không hút thuốc'));
+  expect(result.current.recurringTemplate).toBeNull();
+  await waitFor(() => expect(result.current.recurringTemplate?.version).toBe(2));
+  expect(mockMutation.mock.calls[1][0].variables).toMatchObject({
+    id: 'template',
+    expectedVersion: 1,
+  });
+  expect(result.current.submissionSuccess).toBe(false);
+});
+
+it('does not turn delayed recurring preparation into a single-trip publish after changing mode', async () => {
+  mockParams = { recurring: '1' };
+  const { result, rerender } = await ready();
+  await act(async () => result.current.setCurrentStep(5));
+  await act(async () => result.current.setRecurring(false));
+  await rerender(undefined);
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 450));
+  });
+  expect(mockMutation).not.toHaveBeenCalled();
+  expect(result.current.submissionSuccess).toBe(false);
 });

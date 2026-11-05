@@ -1,3 +1,4 @@
+import { PublishRecurringConfirmation } from './publish-recurring-confirmation';
 import { PublishSubmitFooter } from './publish-submit-footer';
 import { PublishModePicker } from './publish-mode-picker';
 import { useRouter } from 'expo-router';
@@ -43,6 +44,8 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
   if (wizard.currentStep === 2) return <PublishLocationStep wizard={wizard} />;
   if (wizard.currentStep === 3 || wizard.currentStep === 4)
     return <PublishRoutePreview wizard={wizard} />;
+  if (wizard.currentStep === 5 && wizard.recurring)
+    return <PublishRecurringConfirmation wizard={wizard} template={wizard.recurringTemplate} />;
   return (
     <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-canvas">
       <ScrollView
