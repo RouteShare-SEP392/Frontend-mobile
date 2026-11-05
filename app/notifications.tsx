@@ -1,159 +1,100 @@
-import React, { useCallback } from 'react';
-import { ActivityIndicator, Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
-import { BOOKING_QUERY } from '@/graphql/queries/booking.queries';
-import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
-import {
-  MARK_NOTIFICATION_READ_MUTATION,
-  MY_NOTIFICATIONS_QUERY,
-} from '@/graphql/queries/notification.queries';
-import { appendPage } from '@/lib/booking-pagination';
-import { FARE_UPDATED_NOTIFICATION_TITLE } from '@/lib/fare-breakdown';
-
-interface InboxItem {
-  id: string;
-  bookingId: string | null;
-  tripId: string | null;
-  title: string;
-  body: string;
-  createdAt: string;
-  readAt: string | null;
-}
-interface InboxPage {
-  items: InboxItem[];
-  hasNextPage: boolean;
-  endCursor: string | null;
-}
+import { useRouter } from 'expo-router';
+import { Bell, ChevronLeft } from 'lucide-react-native';
+import { useNotificationInbox } from '@/hooks/use-notification-inbox';
+import { notificationSections } from '@/lib/notification-inbox';
+import { NotificationCard } from '@/components/notifications/notification-card';
+import { NotificationDetail } from '@/components/notifications/notification-detail';
 
 export default function NotificationsScreen() {
   const router = useRouter();
-  const client = useApolloClient();
-  const { data, loading, error, refetch, fetchMore } = useQuery<{ myNotifications: InboxPage }>(
-    MY_NOTIFICATIONS_QUERY,
-    { variables: { first: 20 }, fetchPolicy: 'cache-and-network' },
-  );
-  const [markRead] = useMutation(MARK_NOTIFICATION_READ_MUTATION);
-  const page = data?.myNotifications;
-  useFocusEffect(
-    useCallback(() => {
-      void refetch().catch(() => {});
-    }, [refetch]),
-  );
-
-  const open = async (item: InboxItem) => {
-    try {
-      if (!item.readAt) await markRead({ variables: { id: item.id } });
-      const fareUpdated = item.title === FARE_UPDATED_NOTIFICATION_TITLE;
-      if (item.bookingId) {
-        await client.query({
-          query: BOOKING_QUERY,
-          variables: { id: item.bookingId },
-          fetchPolicy: 'network-only',
-        });
-        router.push(
-          fareUpdated
-            ? { pathname: '/fare-breakdown', params: { bookingId: item.bookingId } }
-            : { pathname: '/booking/[id]', params: { id: item.bookingId } },
-        );
-      } else if (item.tripId) {
-        await client.query({
-          query: TRIP_DETAIL_QUERY,
-          variables: { id: item.tripId },
-          fetchPolicy: 'network-only',
-        });
-        router.push(
-          fareUpdated
-            ? { pathname: '/fare-breakdown', params: { tripId: item.tripId } }
-            : { pathname: '/published-trip-detail', params: { id: item.tripId } },
-        );
-      }
-      void refetch();
-    } catch {
-      void refetch();
-      Alert.alert(
-        'Không mở được thông báo',
-        'Nội dung này không còn truy cập được từ tài khoản hiện tại.',
-      );
-    }
-  };
-
+  const inbox = useNotificationInbox();
+  const sections = notificationSections(inbox.page?.items ?? []);
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="bg-white px-4 py-3 border-b border-gray-100 flex-row items-center">
-        <TouchableOpacity
+      <View className="bg-white px-4 py-3 border-b border-gray-100 flex-row items-center gap-2">
+        <Pressable
           onPress={() => router.back()}
-          className="min-w-11 min-h-11 justify-center"
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
+          className="w-11 h-11 items-center justify-center"
         >
-          <Text className="text-brand-700 font-bold">Quay lại</Text>
-        </TouchableOpacity>
-        <Text className="text-lg font-bold text-ink ml-3">Thông báo</Text>
+          <ChevronLeft size={24} color="#1E614D" />
+        </Pressable>
+        <View>
+          <Text className="text-lg font-bold text-ink">Thông báo</Text>
+          <Text className="text-xs text-muted mt-0.5">Cập nhật chuyến đi và đặt chỗ</Text>
+        </View>
       </View>
-      {error && (
-        <TouchableOpacity onPress={() => void refetch()} className="p-4 min-h-11">
+      {inbox.error && (
+        <Pressable
+          onPress={() => void inbox.refresh()}
+          accessibilityRole="button"
+          className="min-h-11 mx-4 mt-3 p-3 rounded-xl bg-red-50"
+        >
           <Text className="text-red-700">Không tải được thông báo. Chạm để thử lại.</Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
-      {loading && !page && <ActivityIndicator className="mt-6" />}
-      <FlatList
-        data={page?.items ?? []}
+      {inbox.initialLoading && <ActivityIndicator className="mt-6" color="#1E614D" />}
+      <SectionList
+        sections={sections}
         keyExtractor={(item) => item.id}
-        refreshing={loading && !!page}
-        onRefresh={() => void refetch()}
-        contentContainerStyle={{ padding: 16, flexGrow: 1 }}
-        ListEmptyComponent={
-          !loading ? (
-            <View className="flex-1 items-center justify-center">
-              <Text className="text-muted">Bạn chưa có thông báo nào.</Text>
-            </View>
-          ) : null
-        }
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            onPress={() => void open(item)}
-            accessibilityRole="button"
-            accessibilityLabel={`Mở thông báo ${item.title}`}
-            className={`rounded-2xl p-4 mb-3 border ${item.readAt ? 'bg-white border-gray-100' : 'bg-brand-50 border-brand-200'}`}
-          >
-            <View className="flex-row justify-between items-start">
-              <Text className="text-ink font-bold flex-1">{item.title}</Text>
-              {!item.readAt && <View className="w-2 h-2 rounded-full bg-brand-700 mt-1" />}
-            </View>
-            <Text className="text-ink mt-1">{item.body}</Text>
-            <Text className="text-muted text-xs mt-2">
-              {new Date(item.createdAt).toLocaleString('vi-VN')}
-            </Text>
-          </TouchableOpacity>
+        stickySectionHeadersEnabled
+        refreshing={inbox.refreshing}
+        onRefresh={() => void inbox.refresh()}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, flexGrow: 1 }}
+        renderSectionHeader={({ section }) => (
+          <View className="flex-row items-center gap-3 bg-canvas py-4">
+            <Text className="text-sm font-bold text-ink">{section.title}</Text>
+            <View className="h-px flex-1 bg-gray-200" />
+          </View>
         )}
-        ListFooterComponent={
-          page?.hasNextPage ? (
-            <TouchableOpacity
-              onPress={() =>
-                void fetchMore({
-                  variables: { after: page.endCursor },
-                  updateQuery: (previous, { fetchMoreResult }) =>
-                    fetchMoreResult
-                      ? {
-                          ...previous,
-                          myNotifications: appendPage(
-                            previous.myNotifications,
-                            fetchMoreResult.myNotifications,
-                          ),
-                        }
-                      : previous,
-                })
-              }
-              accessibilityRole="button"
-              accessibilityLabel="Xem thêm thông báo"
-              className="min-h-11 items-center justify-center"
-            >
-              <Text className="text-brand-700 font-bold">Xem thêm</Text>
-            </TouchableOpacity>
+        renderItem={({ item }) => <NotificationCard item={item} onOpen={inbox.open} />}
+        ListEmptyComponent={
+          !inbox.initialLoading && !inbox.error ? (
+            <View className="flex-1 items-center justify-center py-16 gap-3">
+              <View className="w-16 h-16 rounded-full bg-white items-center justify-center">
+                <Bell size={26} color="#86988F" />
+              </View>
+              <Text className="font-semibold text-ink">Chưa có thông báo</Text>
+              <Text className="text-muted text-center">
+                Các cập nhật chuyến đi sẽ xuất hiện tại đây.
+              </Text>
+            </View>
           ) : null
         }
+        ListFooterComponent={
+          inbox.page?.hasNextPage ? (
+            <View className="py-2">
+              <Pressable
+                onPress={() => void inbox.loadMore()}
+                disabled={inbox.loadingMore || inbox.refreshing}
+                accessibilityRole="button"
+                className="min-h-12 rounded-xl border border-gray-200 bg-white items-center justify-center p-3"
+              >
+                {inbox.loadingMore ? (
+                  <ActivityIndicator color="#1E614D" />
+                ) : (
+                  <Text
+                    className={
+                      inbox.moreError ? 'text-red-700 text-center' : 'text-brand-700 font-semibold'
+                    }
+                  >
+                    {inbox.moreError ?? 'Xem thêm thông báo'}
+                  </Text>
+                )}
+              </Pressable>
+            </View>
+          ) : null
+        }
+      />
+      <NotificationDetail
+        item={inbox.selected}
+        onClose={inbox.close}
+        onOpenSubject={inbox.openSubject}
+        readError={inbox.readError}
+        onRetryRead={inbox.retryRead}
       />
     </SafeAreaView>
   );
