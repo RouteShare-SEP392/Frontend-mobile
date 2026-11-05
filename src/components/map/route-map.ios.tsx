@@ -1,3 +1,4 @@
+import { RouteMarker } from '@/components/common/route-marker';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
@@ -14,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Maximize2, ChevronLeft } from 'lucide-react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { useComputedRoute } from '@/hooks/use-computed-route';
-import { DEFAULT_ROUTE, HCMC_REGION, MapLocation } from '@/constants/map-locations';
+import { HCMC_REGION, MapLocation } from '@/constants/map-locations';
 import { MAP_VIEW_BASE_PROPS } from '@/constants/map-tiles';
 import { routeMapStyles as styles } from '@/components/map/route-map.styles';
 import { MapZoomControls } from '@/components/map/map-zoom-controls';
@@ -125,18 +126,10 @@ function NativeRouteMapView({
       <Marker
         coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
         title={origin.label}
-        anchor={{ x: 0.5, y: 1.0 }}
+        anchor={{ x: 0.5, y: 0.5 }}
         zIndex={10}
       >
-        <View style={styles.originMarker}>
-          <View style={styles.markerBadgeOrigin}>
-            <Text style={styles.markerBadgeText}>Điểm đón</Text>
-          </View>
-          <View style={styles.originPin}>
-            <View style={styles.originPinInner} />
-          </View>
-          <View style={styles.pinTipOrigin} />
-        </View>
+        <RouteMarker kind="origin" surfaceColor="transparent" />
       </Marker>
       <Marker
         coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
@@ -144,15 +137,7 @@ function NativeRouteMapView({
         anchor={{ x: 0.5, y: 1.0 }}
         zIndex={10}
       >
-        <View style={styles.destinationMarker}>
-          <View style={styles.markerBadgeDest}>
-            <Text style={styles.markerBadgeText}>Điểm trả</Text>
-          </View>
-          <View style={styles.destPin}>
-            <View style={styles.destPinInner} />
-          </View>
-          <View style={styles.pinTipDest} />
-        </View>
+        <RouteMarker kind="destination" surfaceColor="transparent" />
       </Marker>
     </MapView>
   );
@@ -161,14 +146,14 @@ function NativeRouteMapView({
 function RouteMapInner({
   height,
   style,
-  origin = DEFAULT_ROUTE.origin,
-  destination = DEFAULT_ROUTE.destination,
+  origin,
+  destination,
   showDetailTags = false,
   interactive = true,
   fitPadding,
   allowFullscreen = true,
   mapVariant = 'full',
-}: Props) {
+}: Props & { origin: MapLocation; destination: MapLocation }) {
   const mapRef = useRef<MapView>(null);
   const fullscreenMapRef = useRef<MapView>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -202,13 +187,17 @@ function RouteMapInner({
       {
         latitude: origin.latitude,
         longitude: origin.longitude,
-        color: '#2563eb',
+        color: '#1F5C45',
+        role: 'origin' as const,
+        variant: 'itinerary' as const,
         label: origin.label,
       },
       {
         latitude: destination.latitude,
         longitude: destination.longitude,
-        color: '#f97316',
+        color: '#ef4444',
+        role: 'destination' as const,
+        variant: 'itinerary' as const,
         label: destination.label,
       },
     ],
@@ -419,9 +408,9 @@ function areRouteMapPropsEqual(prev: Props, next: Props): boolean {
 const LegacyRouteMap = React.memo(RouteMapInner, areRouteMapPropsEqual);
 export const RouteMap = React.memo(function RouteMap(props: Props & RouteMapProps) {
   // Saved history must not recompute Directions or start foreground location.
-  return props.route || props.locationEnabled === false ? (
+  return !props.origin || !props.destination || props.route || props.locationEnabled === false ? (
     <SavedRouteMap {...props} />
   ) : (
-    <LegacyRouteMap {...props} />
+    <LegacyRouteMap {...props} origin={props.origin!} destination={props.destination!} />
   );
 });

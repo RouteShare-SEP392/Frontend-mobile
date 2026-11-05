@@ -1,8 +1,9 @@
+import { routeMarkerPresentation } from '@/lib/route-marker-presentation';
 import { RouteMarker } from '@/components/common/route-marker';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors, mapColors } from '@/theme/colors';
-import { Coffee, UserRound, Flag, Car, Navigation } from 'lucide-react-native';
+import { Car, Navigation } from 'lucide-react-native';
 interface Props {
   variant?: 'pin' | 'user' | 'vehicle' | 'navigation' | 'itinerary';
   bearing?: number;
@@ -18,33 +19,10 @@ export function AndroidRouteMarker({
   title,
   label: markerLabel,
   color,
-  icon,
   variant,
   bearing,
   mapBearing = 0,
 }: Props) {
-  if (variant === 'itinerary') {
-    return (
-      <View
-        cssInterop={false}
-        accessible
-        accessibilityLabel={
-          title ??
-          (role === 'origin'
-            ? 'Điểm xuất phát'
-            : role === 'destination'
-              ? 'Điểm đến'
-              : `Điểm nghỉ ${markerLabel ?? ''}`)
-        }
-      >
-        <RouteMarker
-          kind={role === 'origin' ? 'origin' : role === 'destination' ? 'destination' : 'rest'}
-          index={markerLabel ? Number(markerLabel) : undefined}
-          surfaceColor="transparent"
-        />
-      </View>
-    );
-  }
   if (variant === 'navigation') {
     return (
       <View
@@ -90,63 +68,32 @@ export function AndroidRouteMarker({
         style={styles.user}
       />
     );
-  const letter =
-    markerLabel === ''
-      ? ''
-      : role === 'origin'
-        ? markerLabel === 'Đ'
-          ? 'Đ'
-          : 'A'
+  const presentation = routeMarkerPresentation({
+    role,
+    variant,
+    label: markerLabel,
+    color:
+      color ??
+      (role === 'origin'
+        ? mapColors.pickup
         : role === 'destination'
-          ? markerLabel === 'T'
-            ? 'T'
-            : 'B'
-          : (markerLabel ?? '');
-  const label = title ?? (role === 'origin' ? 'Điểm đón' : 'Điểm đến');
-  const Icon =
-    icon === 'rest' ? Coffee : icon === 'pickup' ? UserRound : icon === 'dropoff' ? Flag : null;
-  const compact = markerLabel === '' && !Icon;
+          ? mapColors.dropoff
+          : mapColors.rest),
+  });
   return (
     <View
       cssInterop={false}
       accessible
-      accessibilityLabel={letter ? `${letter}: ${label}` : label}
-      style={[styles.pin, compact && styles.compactPin]}
+      accessibilityLabel={
+        title ??
+        (role === 'origin'
+          ? 'Điểm xuất phát'
+          : role === 'destination'
+            ? 'Điểm đến'
+            : `Điểm nghỉ ${markerLabel ?? ''}`)
+      }
     >
-      <View
-        cssInterop={false}
-        style={[
-          styles.letter,
-          compact && styles.compactHead,
-          role === 'origin'
-            ? styles.originHead
-            : role === 'destination'
-              ? styles.destinationHead
-              : styles.waypointHead,
-          color ? { backgroundColor: color } : undefined,
-        ]}
-      >
-        {Icon ? (
-          <Icon size={16} color={colors.white} strokeWidth={2.5} />
-        ) : (
-          <Text cssInterop={false} style={styles.letterText}>
-            {letter}
-          </Text>
-        )}
-      </View>
-      <View
-        cssInterop={false}
-        style={[
-          styles.tip,
-          compact && styles.compactTip,
-          role === 'origin'
-            ? styles.originTip
-            : role === 'destination'
-              ? styles.destinationTip
-              : styles.waypointTip,
-          color ? { borderTopColor: color } : undefined,
-        ]}
-      />
+      <RouteMarker kind={presentation.kind} index={presentation.index} surfaceColor="transparent" />
     </View>
   );
 }
@@ -161,37 +108,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pin: { width: 28, height: 36, alignItems: 'center' },
-  compactPin: { width: 22, height: 32 },
-  compactHead: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5 },
-  compactTip: { borderLeftWidth: 6, borderRightWidth: 6, borderTopWidth: 12 },
-  letter: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1,
-  },
-  waypointHead: { backgroundColor: colors.warning },
-  waypointTip: { borderTopColor: colors.warning },
-  originHead: { backgroundColor: colors.primary },
-  destinationHead: { backgroundColor: colors.danger },
-  letterText: { color: colors.white, fontWeight: '700', fontSize: 14 },
-  tip: {
-    width: 0,
-    height: 0,
-    marginTop: -2,
-    borderLeftWidth: 8,
-    borderRightWidth: 8,
-    borderTopWidth: 10,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-  },
-  originTip: { borderTopColor: colors.primary },
-  destinationTip: { borderTopColor: colors.danger },
   user: {
     width: 20,
     height: 20,

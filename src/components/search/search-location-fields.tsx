@@ -39,21 +39,7 @@ function LocationField({
   return (
     <Pressable cssInterop={false} style={styles.field} onPress={onPress} accessibilityLabel={label}>
       <View cssInterop={false} style={styles.markerContainer}>
-        {driver ? (
-          <RouteMarker kind={destination ? 'destination' : 'origin'} />
-        ) : (
-          <View
-            cssInterop={false}
-            style={[
-              styles.endpoint,
-              { backgroundColor: destination ? colors.danger : colors.primary },
-            ]}
-          >
-            <Text cssInterop={false} style={styles.endpointText}>
-              {destination ? 'B' : 'A'}
-            </Text>
-          </View>
-        )}
+        <RouteMarker kind={destination ? 'destination' : driver ? 'origin' : 'pickup'} />
       </View>
       <View cssInterop={false} style={styles.flex}>
         <Text cssInterop={false} style={[styles.label, editing && styles.activeLabel]}>
@@ -137,14 +123,6 @@ const styles = StyleSheet.create({
     width: 1,
     backgroundColor: colors.primaryBorder,
   },
-  endpoint: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  endpointText: { color: colors.white, fontSize: 12, fontWeight: '700' },
   root: {
     borderRadius: 16,
     paddingHorizontal: 16,

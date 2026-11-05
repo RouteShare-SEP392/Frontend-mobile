@@ -23,6 +23,11 @@ jest.mock('../utils/map-perf-log', () => ({
 const origin = { latitude: 10.7735, longitude: 106.6942, label: 'Điểm đón' };
 const destination = { latitude: 10.8753, longitude: 106.8006, label: 'Điểm đến' };
 beforeEach(() => jest.clearAllMocks());
+it('does not mount a map or request directions before endpoints are selected', async () => {
+  await render(<RouteMap />);
+  expect(mockRenderedMap).not.toHaveBeenCalled();
+  expect(useQuery).not.toHaveBeenCalled();
+});
 it('does not request or log routing when preview receives the wizard route', async () => {
   await renderHook(() => useComputedRoute(origin, destination, false));
   expect(useQuery).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ skip: true }));

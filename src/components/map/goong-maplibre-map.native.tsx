@@ -1,3 +1,4 @@
+import { routeMarkerPresentation } from '@/lib/route-marker-presentation';
 import { UserAccuracyLayer } from './user-accuracy-layer.native';
 import { RouteCorridorLayer } from './route-corridor-layer.native';
 import {
@@ -539,16 +540,7 @@ function GoongMapLibreMapInner({
                     : undefined
                 }
                 onPress={() => onMarkerPress?.(marker)}
-                anchor={
-                  marker.variant
-                    ? marker.variant === 'pin' ||
-                      (marker.variant === 'itinerary' && marker.role === 'destination')
-                      ? 'bottom'
-                      : 'center'
-                    : Platform.OS === 'android' && Boolean(marker.role)
-                      ? 'bottom'
-                      : 'center'
-                }
+                anchor={routeMarkerPresentation(marker).anchor}
               >
                 {marker.variant || (Platform.OS === 'android' && marker.role) ? (
                   <AndroidRouteMarker

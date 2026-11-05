@@ -1,3 +1,4 @@
+import { RouteMarker } from '@/components/common/route-marker';
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Car, ChevronRight, Coffee, ShieldCheck, Users } from 'lucide-react-native';
@@ -125,13 +126,13 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
         <View className="flex-row">
           {/* Vertical axis */}
           <View className="items-center mr-2.5 pt-1 pb-1">
-            <View className="w-2.5 h-2.5 rounded-full bg-brand-700" />
+            <RouteMarker kind="origin" surfaceColor={colors.canvas} />
             <View className="w-0.5 flex-1 bg-gray-200 my-0.5 items-center justify-center min-h-[14px]">
               {intermediateStops.length > 0 && (
                 <View className="w-2 h-2 rounded-full bg-amber-500 border border-white" />
               )}
             </View>
-            <View className="w-2.5 h-2.5 rounded-sm bg-accent border border-brand-900" />
+            <RouteMarker kind="destination" surfaceColor={colors.canvas} />
           </View>
 
           {/* Stop details */}

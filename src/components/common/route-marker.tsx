@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { CircleDot, MapPin } from 'lucide-react-native';
+import { MapPin } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 
 export function RouteMarker({
@@ -8,20 +8,20 @@ export function RouteMarker({
   index,
   surfaceColor = colors.white,
 }: {
-  kind: 'origin' | 'destination' | 'rest';
+  kind: 'origin' | 'destination' | 'rest' | 'pickup';
   index?: number;
   surfaceColor?: string;
 }) {
   return (
     <View cssInterop={false} style={[styles.marker, { backgroundColor: surfaceColor }]}>
       {kind === 'origin' ? (
-        <CircleDot size={22} color={colors.primary} />
-      ) : kind === 'destination' ? (
+        <View cssInterop={false} style={styles.origin} />
+      ) : kind === 'destination' || kind === 'pickup' ? (
         <MapPin
-          size={26}
-          color={colors.danger}
-          fill={colors.danger}
-          stroke={colors.danger}
+          size={22}
+          color={kind === 'pickup' ? colors.primary : colors.danger}
+          fill={kind === 'pickup' ? colors.primary : colors.danger}
+          stroke={kind === 'pickup' ? colors.primary : colors.danger}
           strokeWidth={1.5}
         />
       ) : (
@@ -31,18 +31,21 @@ export function RouteMarker({
           </Text>
         </View>
       )}
-      {kind === 'destination' && <View cssInterop={false} style={styles.pinCenter} />}
+      {(kind === 'destination' || kind === 'pickup') && (
+        <View cssInterop={false} style={styles.pinCenter} />
+      )}
     </View>
   );
 }
 const styles = StyleSheet.create({
+  origin: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.primary },
   pinCenter: {
     position: 'absolute',
-    top: 7,
-    left: 9,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    top: 8,
+    left: 10,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
     backgroundColor: colors.white,
   },
   marker: {
@@ -53,12 +56,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   rest: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.warning,
   },
-  number: { color: colors.white, fontSize: 12, fontWeight: '700' },
+  number: { color: colors.white, fontSize: 10, fontWeight: '700' },
 });

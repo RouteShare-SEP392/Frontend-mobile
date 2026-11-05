@@ -348,7 +348,7 @@ it('does not apply an old queued zoom after the user restores the route', async 
   expect(mockZoomTo).not.toHaveBeenCalled();
 });
 
-it('anchors endpoint pin tips to coordinates while keeping generic markers centered', async () => {
+it('anchors shared origin circles at center and destination pins at their tips', async () => {
   const view = await render(
     <GoongMapLibreMap
       center={{ latitude: 10.8, longitude: 106.7 }}
@@ -360,7 +360,7 @@ it('anchors endpoint pin tips to coordinates while keeping generic markers cente
     />,
   );
   await act(async () => mockProps.onDidFinishLoadingStyle());
-  expect(view.getByTestId('marker-origin').props.anchor).toBe('bottom');
+  expect(view.getByTestId('marker-origin').props.anchor).toBe('center');
   expect(view.getByTestId('marker-destination').props.anchor).toBe('bottom');
   expect(view.getByTestId('marker-marker-2').props.anchor).toBe('center');
 });
