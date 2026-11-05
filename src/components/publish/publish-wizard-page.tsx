@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { TripChangeConfirmation } from '@/components/trip-detail/trip-change-confirmation';
 import { ScrollView, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +16,29 @@ interface Props {
 }
 
 export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
+  const router = useRouter();
+  if (wizard.editingTrip && wizard.editWindow.blocked)
+    return (
+      <SafeAreaView className="flex-1 bg-canvas px-5 justify-center gap-4">
+        <Text className="text-xl font-bold">Không thể chỉnh sửa chuyến</Text>
+        <Text className="text-muted">{wizard.editWindow.message}</Text>
+        <Pressable onPress={() => router.back()} className="bg-brand-700 rounded-xl p-4">
+          <Text className="text-white text-center font-bold">Giữ chuyến</Text>
+        </Pressable>
+        <Pressable
+          onPress={() =>
+            router.replace({ pathname: '/trip-change', params: { tripId: wizard.editTripId } })
+          }
+          className="border border-red-200 rounded-xl p-4"
+        >
+          <Text className="text-red-700 text-center font-semibold">Quản lý / hủy chuyến</Text>
+        </Pressable>
+        <Pressable onPress={wizard.editWindow.retry} className="p-3">
+          <Text className="text-brand-700 text-center">Kiểm tra lại</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+
   if (wizard.currentStep === 2) return <PublishLocationStep wizard={wizard} />;
   if (wizard.currentStep === 3 || wizard.currentStep === 4)
     return <PublishRoutePreview wizard={wizard} />;

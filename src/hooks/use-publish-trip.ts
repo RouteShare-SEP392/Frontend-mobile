@@ -1,3 +1,4 @@
+import { useTripEditWindow } from './use-trip-edit-window';
 import { useDriverTripChange } from './use-driver-trip-change';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import type { TripDetail } from '@/types/trip-detail';
@@ -40,6 +41,7 @@ export function usePublishTrip(
   const [loadEditTrip, editQuery] = useLazyQuery<{ tripDetail: TripDetail }>(TRIP_DETAIL_QUERY, {
     fetchPolicy: 'network-only',
   });
+  const editWindow = useTripEditWindow(editQuery.data?.tripDetail);
   const seededTrip = useRef<string | null>(null);
   useEffect(() => {
     if (changeFlow.result)
@@ -464,6 +466,10 @@ export function usePublishTrip(
         costPerKm,
       };
       if (editingTrip) {
+        if (editWindow.blocked) {
+          setSubmissionError(editWindow.message);
+          return;
+        }
         const trip = editQuery.data?.tripDetail;
         if (!trip || !params.editTripId) {
           setSubmissionError('Không tải được chuyến cần sửa.');
@@ -512,7 +518,9 @@ export function usePublishTrip(
   };
 
   return {
+    editTripId: params.editTripId,
     editingTrip,
+    editWindow,
     changeFlow,
     recurring,
     recurringWeekdays,
