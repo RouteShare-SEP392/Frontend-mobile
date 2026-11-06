@@ -23,6 +23,11 @@ jest.mock('../utils/map-perf-log', () => ({
 const origin = { latitude: 10.7735, longitude: 106.6942, label: 'Điểm đón' };
 const destination = { latitude: 10.8753, longitude: 106.8006, label: 'Điểm đến' };
 beforeEach(() => jest.clearAllMocks());
+it('does not mount a map or request directions before endpoints are selected', async () => {
+  await render(<RouteMap />);
+  expect(mockRenderedMap).not.toHaveBeenCalled();
+  expect(useQuery).not.toHaveBeenCalled();
+});
 it('does not request or log routing when preview receives the wizard route', async () => {
   await renderHook(() => useComputedRoute(origin, destination, false));
   expect(useQuery).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ skip: true }));
@@ -59,5 +64,41 @@ it('preserves selected endpoint coordinates when a road route is snapped elsewhe
   expect(markers.at(-1)).toEqual(
     expect.objectContaining({ latitude: destination.latitude, longitude: destination.longitude }),
   );
+  expect(useQuery).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ skip: true }));
+});
+
+it('uses shared itinerary markers in publishing without changing coordinates or requesting directions', async () => {
+  await render(
+    <RouteMap
+      origin={origin}
+      destination={destination}
+      itineraryMarkers
+      allowFullscreen={false}
+      waypointMarkers={[
+        {
+          id: 'rest',
+          latitude: 10.8,
+          longitude: 106.7,
+          color: '#d97706',
+          role: 'waypoint',
+          label: '1',
+        },
+      ]}
+      route={{ polyline: [origin, destination], distanceMeters: 10000, durationSeconds: 1800 }}
+    />,
+  );
+  const markers = mockRenderedMap.mock.calls.at(-1)![0].markers!;
+  expect(markers.map((m) => m.variant)).toEqual(['itinerary', 'itinerary', 'itinerary']);
+  expect(markers[0]).toMatchObject({
+    role: 'origin',
+    latitude: origin.latitude,
+    longitude: origin.longitude,
+  });
+  expect(markers[1]).toMatchObject({ role: 'waypoint', label: '1' });
+  expect(markers[2]).toMatchObject({
+    role: 'destination',
+    latitude: destination.latitude,
+    longitude: destination.longitude,
+  });
   expect(useQuery).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ skip: true }));
 });

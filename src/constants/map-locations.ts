@@ -18,12 +18,6 @@ export const BEN_THANH_MARKET: MapLocation = {
   longitude: 106.698047,
 };
 
-/** Default demo route for trip search UI */
-export const DEFAULT_ROUTE = {
-  origin: FPT_HCMC,
-  destination: BEN_THANH_MARKET,
-};
-
 /** Default map view — covers Vietnam */
 export const VIETNAM_REGION = {
   latitude: 16.047079,
@@ -76,3 +70,10 @@ export const VIETNAM_TERRITORY_ISLANDS: VietnamTerritoryIsland[] = [
     longitude: TRUONG_SA.longitude,
   },
 ];
+
+/** Nhà Văn hóa Sinh viên TP.HCM, cơ sở Khu đô thị ĐHQG. */
+export const STUDENT_CULTURAL_HOUSE: MapLocation = {
+  label: 'Nhà Văn hóa Sinh viên TP.HCM - Cơ sở Thủ Đức',
+  latitude: 10.87534,
+  longitude: 106.80003,
+};

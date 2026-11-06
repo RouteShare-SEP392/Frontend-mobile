@@ -11,12 +11,13 @@ import {
 } from 'react-native';
 import { GoongInteractiveMap } from './goong-interactive-map';
 import { useComputedRoute } from '@/hooks/use-computed-route';
-import { DEFAULT_ROUTE, type MapLocation } from '@/constants/map-locations';
+import { type MapLocation } from '@/constants/map-locations';
 import type { GoongRoutePreview, GoongMapMarker } from './goong-map.types';
 import type { MapPadding } from '@/lib/map-viewport';
 import { colors } from '@/theme/colors';
 
 export interface RouteMapProps {
+  itineraryMarkers?: boolean;
   locationEnabled?: boolean;
   onMarkerPress?: (marker: GoongMapMarker) => void;
   controlsTopInset?: number;
@@ -34,14 +35,26 @@ export interface RouteMapProps {
   originRoleLabel?: 'Điểm đón' | 'Xuất phát';
 }
 const EMPTY_WAYPOINT_MARKERS: GoongMapMarker[] = [];
-export const RouteMap = React.memo(function RouteMap({
+export const RouteMap = React.memo(function RouteMap(props: RouteMapProps) {
+  if (!props.origin || !props.destination)
+    return (
+      <View
+        cssInterop={false}
+        style={[styles.fill, props.height ? { height: props.height } : undefined]}
+      >
+        <Text cssInterop={false}>Chọn điểm xuất phát và điểm đến để xem lộ trình.</Text>
+      </View>
+    );
+  return <SelectedRouteMap {...props} origin={props.origin} destination={props.destination} />;
+});
+function SelectedRouteMap({
   height,
   onMarkerPress,
   controlsTopInset,
   waypointMarkers = EMPTY_WAYPOINT_MARKERS,
   style,
-  origin = DEFAULT_ROUTE.origin,
-  destination = DEFAULT_ROUTE.destination,
+  origin,
+  destination,
   route,
   showDetailTags = false,
   interactive = true,
@@ -49,8 +62,9 @@ export const RouteMap = React.memo(function RouteMap({
   allowFullscreen = true,
   mapVariant = 'full',
   originRoleLabel = 'Điểm đón',
+  itineraryMarkers = true,
   locationEnabled = true,
-}: RouteMapProps) {
+}: RouteMapProps & { origin: MapLocation; destination: MapLocation }) {
   const computed = useComputedRoute(origin, destination, !route);
   const [fullscreen, setFullscreen] = useState(false);
   const polyline = route?.polyline ?? computed.polyline;
@@ -68,16 +82,28 @@ export const RouteMap = React.memo(function RouteMap({
       {
         ...origin,
         color: colors.primary,
-        ...(Platform.OS === 'android' ? { role: 'origin' as const, title: originRoleLabel } : {}),
+        ...(itineraryMarkers
+          ? { role: 'origin' as const, title: 'Điểm xuất phát', variant: 'itinerary' as const }
+          : Platform.OS === 'android'
+            ? { role: 'origin' as const, title: originRoleLabel }
+            : {}),
       },
-      ...waypointMarkers,
+      ...waypointMarkers.map((marker) =>
+        itineraryMarkers && !marker.variant
+          ? { ...marker, role: 'waypoint' as const, variant: 'itinerary' as const }
+          : marker,
+      ),
       {
         ...destination,
-        color: Platform.OS === 'android' ? colors.danger : colors.warning,
-        ...(Platform.OS === 'android' ? { role: 'destination' as const, title: 'Điểm đến' } : {}),
+        color: itineraryMarkers || Platform.OS === 'android' ? colors.danger : colors.warning,
+        ...(itineraryMarkers
+          ? { role: 'destination' as const, title: 'Điểm đến', variant: 'itinerary' as const }
+          : Platform.OS === 'android'
+            ? { role: 'destination' as const, title: 'Điểm đến' }
+            : {}),
       },
     ],
-    [origin, destination, originRoleLabel, waypointMarkers],
+    [origin, destination, originRoleLabel, waypointMarkers, itineraryMarkers],
   );
   const map = (expanded: boolean) => (
     <GoongInteractiveMap
@@ -138,7 +164,7 @@ export const RouteMap = React.memo(function RouteMap({
       )}
     </View>
   );
-});
+}
 const styles = StyleSheet.create({
   root: { overflow: 'hidden', backgroundColor: colors.surfaceMuted },
   fill: { flex: 1 },

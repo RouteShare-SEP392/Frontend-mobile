@@ -1,5 +1,5 @@
 import { restStopsOnSegment } from '@/lib/stored-trip-itinerary';
-import { TripResult } from '@/mocks/search-trips-mock';
+import { TripResult } from '@/types/trip-result';
 import { TripSearchMatchGql } from '@/types/trip-search';
 import { formatTime } from '@/lib/format-date';
 

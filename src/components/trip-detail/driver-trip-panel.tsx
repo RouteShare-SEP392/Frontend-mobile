@@ -1,3 +1,4 @@
+import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
@@ -55,25 +56,12 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
             {statusLabel}
           </Text>
         </View>
-        <View className="mt-3 gap-2">
-          {[stops[0], stops[stops.length - 1]].map((stop, index) => (
-            <View key={index} className="flex-row items-center gap-2.5">
-              <View
-                className={
-                  index === 0
-                    ? 'w-2 h-2 rounded-full bg-brand-700'
-                    : 'w-2 h-2 rounded-full border border-gray-400'
-                }
-              />
-              <Text
-                accessibilityLabel={label(stop)}
-                className="text-ink text-sm flex-1"
-                numberOfLines={1}
-              >
-                {label(stop)}
-              </Text>
-            </View>
-          ))}
+        <View className="mt-3">
+          <RouteEndpoints
+            origin={label(stops[0])}
+            destination={label(stops[stops.length - 1])}
+            numberOfLines={1}
+          />
         </View>
         {trip.status === 'CANCELLED' && (
           <Text className="text-sm text-red-700 mt-3">

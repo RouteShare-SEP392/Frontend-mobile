@@ -9,11 +9,6 @@ export interface EmergencyContact {
 
 export type EmergencyContactInput = Omit<EmergencyContact, 'id'>;
 
-// Mock data, kept in memory only: edits are lost when the app reloads.
-const INITIAL_CONTACTS: EmergencyContact[] = [
-  { id: '1', name: 'Nguyễn Thị Mai', phone: '0900000001', relationship: 'Mẹ' },
-];
-
 interface EmergencyContactsState {
   contacts: EmergencyContact[];
   addContact: (contact: EmergencyContactInput) => void;
@@ -23,7 +18,7 @@ interface EmergencyContactsState {
 }
 
 export const useEmergencyContactsStore = create<EmergencyContactsState>((set) => ({
-  contacts: INITIAL_CONTACTS,
+  contacts: [],
   addContact: (contact) =>
     set((state) => ({
       contacts: [...state.contacts, { ...contact, id: Date.now().toString() }],
@@ -33,5 +28,5 @@ export const useEmergencyContactsStore = create<EmergencyContactsState>((set) =>
       contacts: state.contacts.map((c) => (c.id === id ? { ...contact, id } : c)),
     })),
   removeContact: (id) => set((state) => ({ contacts: state.contacts.filter((c) => c.id !== id) })),
-  resetContacts: () => set({ contacts: INITIAL_CONTACTS }),
+  resetContacts: () => set({ contacts: [] }),
 }));

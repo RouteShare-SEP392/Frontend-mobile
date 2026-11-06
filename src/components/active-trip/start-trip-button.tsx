@@ -1,3 +1,4 @@
+import { vietnamDayKey } from '@/lib/trip-calendar';
 import React, { useEffect, useRef } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { useMutation } from '@apollo/client/react';
@@ -51,14 +52,17 @@ export function StartTripButton({
     closesAt = departure + 15 * 60_000;
   const allowed = now >= opensAt && now < closesAt;
   const overdue = now >= closesAt;
+  const openingDate = new Date(opensAt);
   const openingLabel = Number.isFinite(opensAt)
-    ? new Date(opensAt).toLocaleString('vi-VN', {
+    ? openingDate.toLocaleTimeString('vi-VN', {
         timeZone: 'Asia/Ho_Chi_Minh',
         hour: '2-digit',
         minute: '2-digit',
-        day: '2-digit',
-        month: '2-digit',
-      })
+        hourCycle: 'h23',
+      }) +
+      (vietnamDayKey(opensAt) === vietnamDayKey(now)
+        ? ''
+        : ` · ${openingDate.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit' })}`)
     : '';
   return (
     <View>

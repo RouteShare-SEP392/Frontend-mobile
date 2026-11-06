@@ -2,7 +2,7 @@ import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import React, { useCallback } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { BadgeCheck, Car, ChevronRight, Clock, MapPin, Star } from 'lucide-react-native';
-import { TripResult } from '@/mocks/search-trips-mock';
+import { TripResult } from '@/types/trip-result';
 import { formatKm } from '@/lib/cost-estimate';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';

@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
-import { StopOption } from '@/hooks/use-trip-fare';
+import { StopOption } from '@/types/trip-fare';
 import { formatVnd } from '@/lib/cost-estimate';
 import { TripStop } from '@/types/trip';
 import { StopOptionRow } from './stop-option-row';

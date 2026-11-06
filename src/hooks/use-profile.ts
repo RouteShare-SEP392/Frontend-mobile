@@ -33,7 +33,7 @@ export function useProfile() {
   const roleLabel = role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên';
   const statusLabel = user?.status === 'ACTIVE' ? 'Đang hoạt động' : 'Tạm dừng';
 
-  const rating = user?.ratingAsDriver || user?.ratingAsPassenger || 5.0;
+  const rating = user?.ratingAsDriver ?? user?.ratingAsPassenger ?? 0;
   const totalRides = (user?.totalRidesAsDriver || 0) + (user?.totalRidesAsPassenger || 0);
 
   const refetch = useMemo(

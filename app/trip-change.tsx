@@ -1,3 +1,4 @@
+import { useTripEditWindow } from '@/hooks/use-trip-edit-window';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, Alert, ScrollView } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -21,6 +22,7 @@ export default function TripChangeScreen() {
     { variables: { id: tripId }, skip: !tripId, fetchPolicy: 'network-only' },
   );
   const trip = data?.tripDetail;
+  const editWindow = useTripEditWindow(trip);
   const [departure, setDeparture] = useState('');
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -91,7 +93,23 @@ export default function TripChangeScreen() {
             <Text className="text-red-600">Không tải được chuyến. Chạm để thử lại.</Text>
           </Pressable>
         )}
-        {trip?.status === 'PUBLISHED' && (
+        {trip?.status === 'PUBLISHED' && editWindow.blocked && (
+          <View className="bg-amber-50 border border-amber-200 rounded-2xl p-4 gap-3 mb-4">
+            <Text className="text-amber-900">{editWindow.message}</Text>
+            <View className="flex-row gap-5">
+              <Pressable onPress={() => router.back()}>
+                <Text className="font-semibold text-brand-700">Giữ chuyến</Text>
+              </Pressable>
+              <Pressable onPress={editWindow.retry}>
+                <Text className="text-brand-700">Kiểm tra lại</Text>
+              </Pressable>
+            </View>
+            <Text className="text-muted text-xs">
+              Nếu muốn hủy, nhập lý do và xác nhận ở phần Hủy chuyến bên dưới.
+            </Text>
+          </View>
+        )}
+        {trip?.status === 'PUBLISHED' && !editWindow.blocked && (
           <View className="bg-white rounded-2xl p-4 gap-3 mb-4">
             <Text className="font-bold">Đổi giờ xuất phát</Text>
             <Text className="text-muted">Nhập ngày giờ Việt Nam: YYYY-MM-DD HH:mm</Text>
@@ -177,7 +195,7 @@ export default function TripChangeScreen() {
           <Text className="text-red-600 mt-3">{message ?? flow.error}</Text>
         )}
       </ScrollView>
-      <TripChangeConfirmation flow={flow} />
+      {!editWindow.blocked && <TripChangeConfirmation flow={flow} />}
     </SafeAreaView>
   );
 }

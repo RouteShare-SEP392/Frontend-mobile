@@ -1,7 +1,8 @@
-import React, { useMemo, useEffect, useRef } from 'react';
+import { MAP_SHEET_RATIOS } from '@/lib/map-viewport';
+import React, { useMemo, useEffect, useRef, useState } from 'react';
 import type BottomSheet from '@gorhom/bottom-sheet';
-import { Pressable, StyleSheet, Text, ActivityIndicator } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, Text, ActivityIndicator, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { RouteMap } from '@/components/map/route-map';
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
@@ -12,9 +13,18 @@ import { PublishCostFields } from './publish-cost-fields';
 import { PublishItinerarySummary } from './publish-itinerary-summary';
 import { colors } from '@/theme/colors';
 export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof usePublishTrip> }) {
-  const inset = useSafeAreaInsets();
+  const [mapHeight, setMapHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+  const panelRatios = useMemo(() => {
+    if (w.baseline.isConfirmed || !mapHeight || !contentHeight) return MAP_SHEET_RATIOS;
+    // Keep the shared collapsed/expanded positions; fit the confirmation panel to its text.
+    return [0.14, Math.min(0.89, Math.max(0.15, (contentHeight + 28) / mapHeight)), 0.9];
+  }, [w.baseline.isConfirmed, mapHeight, contentHeight]);
   const sheetRef = useRef<BottomSheet>(null);
   const lastStep = useRef(w.currentStep);
+  useEffect(() => {
+    if (!w.baseline.isConfirmed && contentHeight > 0) sheetRef.current?.snapToIndex(1);
+  }, [panelRatios, w.baseline.isConfirmed, contentHeight]);
   useEffect(() => {
     if (lastStep.current !== w.currentStep) {
       sheetRef.current?.snapToIndex(1);
@@ -65,86 +75,98 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <PublishStepHeader step={w.currentStep} onBack={() => w.setCurrentStep(pricing ? 3 : 2)} />
-      <MapSheetLayout
-        sheetRef={sheetRef}
-        topInset={76}
-        renderMap={(frame) => (
-          <RouteMap
-            height={frame.height}
-            controlsTopInset={8}
-            origin={w.origin ?? undefined}
-            destination={w.destination ?? undefined}
-            waypointMarkers={markers}
-            route={route}
-            fitPadding={frame.padding}
-            allowFullscreen={false}
-            mapVariant="preview"
-          />
-        )}
+      <View
+        cssInterop={false}
+        style={styles.map}
+        onLayout={(event) => setMapHeight(event.nativeEvent.layout.height)}
       >
-        <BottomSheetScrollView
-          contentContainerStyle={[styles.panel, { paddingBottom: inset.bottom + 24 }]}
-          keyboardShouldPersistTaps="handled"
+        <MapSheetLayout
+          ratios={panelRatios}
+          sheetRef={sheetRef}
+          topInset={76}
+          renderMap={(frame) => (
+            <RouteMap
+              itineraryMarkers
+              height={frame.height}
+              controlsTopInset={8}
+              origin={w.origin ?? undefined}
+              destination={w.destination ?? undefined}
+              waypointMarkers={markers}
+              route={route}
+              fitPadding={frame.padding}
+              allowFullscreen={false}
+              mapVariant="preview"
+            />
+          )}
         >
-          <Text cssInterop={false} style={styles.title}>
-            {pricing ? 'Kiểm tra lộ trình & chốt đơn giá' : 'Lộ trình & điểm nghỉ'}
-          </Text>
-          <Text cssInterop={false} style={styles.hint}>
-            {data?.distanceKm.toFixed(1)} km · {data?.durationMinutes} phút di chuyển
-          </Text>
-          {!w.baseline.isConfirmed && (
-            <Text cssInterop={false} style={styles.hint}>
-              Xác nhận tuyến A → B này trước khi thêm điểm nghỉ. Điểm nghỉ cách tuyến tối đa{' '}
-              {(w.baseline.baseline?.maxWaypointDistanceMeters ?? 1000) / 1000} km.
-            </Text>
-          )}
-          {w.baseline.isConfirmed &&
-            (pricing ? (
-              <>
-                <PublishItinerarySummary wizard={w} />
-                <PublishCostFields wizard={w} />
-              </>
-            ) : (
-              <PublishWaypointEditor wizard={w} />
-            ))}
-          {w.submissionError && (
-            <Text cssInterop={false} style={styles.error}>
-              {w.submissionError}
-            </Text>
-          )}
-          <Pressable
-            cssInterop={false}
-            accessibilityRole="button"
-            accessibilityLabel={
-              !w.baseline.isConfirmed
-                ? 'Xác nhận tuyến'
-                : pricing
-                  ? 'Tiếp tục đến xác nhận đăng'
-                  : 'Tiếp tục đến lộ trình và chi phí'
-            }
-            disabled={Boolean(disabled)}
-            style={[styles.button, disabled && styles.disabled]}
-            onPress={() => {
-              if (!w.baseline.isConfirmed) void w.confirmBaselineAndGoToStep3();
-              else w.setCurrentStep(pricing ? 5 : 4);
+          <BottomSheetScrollView
+            contentContainerStyle={styles.panel}
+            onContentSizeChange={(_width, height) => {
+              if (!w.baseline.isConfirmed) setContentHeight(height);
             }}
+            keyboardShouldPersistTaps="handled"
           >
-            {w.baseline.busy ? (
-              <ActivityIndicator color={colors.white} />
-            ) : (
-              <Text cssInterop={false} style={styles.buttonText}>
-                {!w.baseline.isConfirmed ? 'Xác nhận tuyến' : 'Tiếp tục'}
+            <Text cssInterop={false} style={styles.title}>
+              {pricing ? 'Kiểm tra lộ trình & chốt đơn giá' : 'Lộ trình & điểm nghỉ'}
+            </Text>
+            <Text cssInterop={false} style={styles.hint}>
+              {data?.distanceKm.toFixed(1)} km · {data?.durationMinutes} phút di chuyển
+            </Text>
+            {!w.baseline.isConfirmed && (
+              <Text cssInterop={false} style={styles.hint}>
+                Xác nhận tuyến A → B này trước khi thêm điểm nghỉ. Điểm nghỉ cách tuyến tối đa{' '}
+                {(w.baseline.baseline?.maxWaypointDistanceMeters ?? 1000) / 1000} km.
               </Text>
             )}
-          </Pressable>
-        </BottomSheetScrollView>
-      </MapSheetLayout>
+            {w.baseline.isConfirmed &&
+              (pricing ? (
+                <>
+                  <PublishItinerarySummary wizard={w} />
+                  <PublishCostFields wizard={w} />
+                </>
+              ) : (
+                <PublishWaypointEditor wizard={w} />
+              ))}
+            {w.submissionError && (
+              <Text cssInterop={false} style={styles.error}>
+                {w.submissionError}
+              </Text>
+            )}
+            <Pressable
+              cssInterop={false}
+              accessibilityRole="button"
+              accessibilityLabel={
+                !w.baseline.isConfirmed
+                  ? 'Xác nhận tuyến'
+                  : pricing
+                    ? 'Tiếp tục đến xác nhận đăng'
+                    : 'Tiếp tục đến lộ trình và chi phí'
+              }
+              disabled={Boolean(disabled)}
+              style={[styles.button, disabled && styles.disabled]}
+              onPress={() => {
+                if (!w.baseline.isConfirmed) void w.confirmBaselineAndGoToStep3();
+                else w.setCurrentStep(pricing ? 5 : 4);
+              }}
+            >
+              {w.baseline.busy ? (
+                <ActivityIndicator color={colors.white} />
+              ) : (
+                <Text cssInterop={false} style={styles.buttonText}>
+                  {!w.baseline.isConfirmed ? 'Xác nhận tuyến' : 'Tiếp tục'}
+                </Text>
+              )}
+            </Pressable>
+          </BottomSheetScrollView>
+        </MapSheetLayout>
+      </View>
     </SafeAreaView>
   );
 }
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
-  panel: { padding: 16, gap: 14 },
+  map: { flex: 1 },
+  panel: { padding: 16, paddingBottom: 24, gap: 14 },
   title: { color: colors.text, fontSize: 17, fontWeight: '700' },
   hint: { color: colors.textSecondary, fontSize: 12 },
   error: { color: colors.danger },

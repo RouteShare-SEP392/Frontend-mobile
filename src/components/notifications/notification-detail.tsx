@@ -1,0 +1,86 @@
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { X, ArrowUpRight } from 'lucide-react-native';
+import { notificationDate, notificationTime } from '@/lib/notification-inbox';
+import type { InboxItem } from '@/types/notification-inbox';
+
+interface Props {
+  item: InboxItem | null;
+  onClose: () => void;
+  onOpenSubject: () => void;
+  readError: string | null;
+  onRetryRead: () => void;
+}
+export function NotificationDetail({
+  item,
+  onClose,
+  onOpenSubject,
+  readError,
+  onRetryRead,
+}: Props) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={!!item} transparent animationType="slide" onRequestClose={onClose}>
+      <View className="flex-1 justify-end bg-black/40">
+        <Pressable
+          className="absolute inset-0"
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Đóng thông báo"
+        />
+        <View
+          accessibilityViewIsModal
+          className="rounded-t-3xl bg-white px-5 pt-3"
+          style={{ maxHeight: '85%', paddingBottom: Math.max(20, insets.bottom) }}
+        >
+          <View className="w-10 h-1 rounded-full bg-gray-200 self-center mb-2" />
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs font-semibold text-muted uppercase tracking-wider">
+              Chi tiết thông báo
+            </Text>
+            <Pressable
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Đóng"
+              className="w-11 h-11 items-center justify-center"
+            >
+              <X size={21} color="#64746E" />
+            </Pressable>
+          </View>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 20 }}
+          >
+            <Text className="text-xl font-bold text-ink leading-7 mt-2">{item?.title}</Text>
+            <Text className="text-xs text-muted mt-2 mb-5">
+              Nhận lúc {item && notificationTime(item.createdAt)} ·{' '}
+              {item && notificationDate(item.createdAt)}
+            </Text>
+            <Text className="text-base text-ink leading-6">{item?.body}</Text>
+            {readError && (
+              <Pressable
+                onPress={onRetryRead}
+                accessibilityRole="button"
+                className="min-h-11 bg-amber-50 rounded-xl p-3 mt-5"
+              >
+                <Text className="text-amber-800 text-sm">{readError} Chạm để thử lại.</Text>
+              </Pressable>
+            )}
+          </ScrollView>
+          {(item?.bookingId || item?.tripId) && (
+            <Pressable
+              onPress={onOpenSubject}
+              accessibilityRole="button"
+              className="bg-brand-700 rounded-xl min-h-12 flex-row items-center justify-center gap-2 px-4 py-3"
+            >
+              <Text className="font-bold text-white">
+                {item?.bookingId ? 'Xem đặt chỗ' : 'Xem chuyến đi'}
+              </Text>
+              <ArrowUpRight size={18} color="white" />
+            </Pressable>
+          )}
+        </View>
+      </View>
+    </Modal>
+  );
+}

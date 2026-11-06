@@ -58,8 +58,8 @@ export default function ProfileScreen() {
           text: 'Bắn ngay 🚀',
           onPress: async () => {
             const res = await sendTestNotification(
-              'RouteShare: Chuyến đi sẵn sàng! 🚗',
-              'Tài xế Nguyễn Văn A vừa xác nhận đón bạn. Chúc bạn có chuyến đi an toàn!',
+              'RouteShare: Kiểm tra thông báo',
+              'Đây là thông báo kiểm tra kết nối, không phải cập nhật chuyến đi.',
             );
             if (res.success) {
               Alert.alert(

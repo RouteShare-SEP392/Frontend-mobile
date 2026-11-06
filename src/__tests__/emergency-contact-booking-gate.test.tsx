@@ -23,10 +23,12 @@ jest.mock('@/components/booking/booking-journey-timeline', () => ({
 }));
 jest.mock('@/components/booking/booking-driver-card', () => ({ BookingDriverCard: () => null }));
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  useEmergencyContactsStore.getState().resetContacts();
+});
 
 it('sends the user to add a contact instead of booking when they have none', async () => {
-  useEmergencyContactsStore.setState({ contacts: [] });
   await render(<BookingReviewScreen />);
   await fireEvent.press(screen.getByLabelText('Gửi yêu cầu đặt chỗ'));
   expect(mockSubmit).not.toHaveBeenCalled();
@@ -37,7 +39,11 @@ it('sends the user to add a contact instead of booking when they have none', asy
 });
 
 it('books normally once a contact exists', async () => {
-  useEmergencyContactsStore.getState().resetContacts();
+  useEmergencyContactsStore.getState().addContact({
+    name: 'Liên hệ kiểm thử',
+    phone: '0901234567',
+    relationship: 'Người thân',
+  });
   await render(<BookingReviewScreen />);
   await fireEvent.press(screen.getByLabelText('Gửi yêu cầu đặt chỗ'));
   expect(mockSubmit).toHaveBeenCalledTimes(1);

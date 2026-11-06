@@ -164,7 +164,7 @@ export function useAzureUpload() {
           body: blob,
         });
 
-        if (!azureResponse.ok && !uploadUrl.includes('mock-storage')) {
+        if (!azureResponse.ok) {
           throw new Error(`Lỗi tải ảnh lên máy chủ (${azureResponse.status})`);
         }
       } else {
@@ -181,9 +181,7 @@ export function useAzureUpload() {
         });
 
         if (uploadResponse.status < 200 || uploadResponse.status >= 300) {
-          if (!uploadUrl.includes('mock-storage')) {
-            throw new Error(`Lỗi tải ảnh lên máy chủ (${uploadResponse.status})`);
-          }
+          throw new Error(`Lỗi tải ảnh lên máy chủ (${uploadResponse.status})`);
         }
       }
 

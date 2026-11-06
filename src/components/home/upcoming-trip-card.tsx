@@ -1,3 +1,4 @@
+import { RouteEndpoints } from '@/components/common/route-endpoints';
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Car, ChevronRight, Users } from 'lucide-react-native';
@@ -47,20 +48,11 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
       <Text className="text-xl font-bold text-ink mt-3 mb-3">
         {formatTripDateTime(trip.departureAt)}
       </Text>
-      <View className="gap-2">
-        <View className="flex-row items-start gap-2.5">
-          <View className="w-2 h-2 rounded-full bg-brand-700 mt-1.5" />
-          <Text className="text-sm text-ink flex-1 leading-5" numberOfLines={2}>
-            {trip.originLabel}
-          </Text>
-        </View>
-        <View className="flex-row items-start gap-2.5">
-          <View className="w-2 h-2 rounded-full border border-gray-400 mt-1.5" />
-          <Text className="text-sm text-ink flex-1 leading-5" numberOfLines={2}>
-            {trip.destinationLabel}
-          </Text>
-        </View>
-      </View>
+      <RouteEndpoints
+        origin={trip.originLabel}
+        destination={trip.destinationLabel}
+        passenger={!driver}
+      />
       <View className="flex-row items-center justify-between gap-2 mt-3 pt-3 border-t border-gray-100">
         <View className="flex-row items-center gap-1.5 flex-1">
           <Users size={13} color={colors.textSecondary} />

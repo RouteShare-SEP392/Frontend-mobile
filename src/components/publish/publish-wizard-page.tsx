@@ -1,3 +1,7 @@
+import { PublishRecurringConfirmation } from './publish-recurring-confirmation';
+import { PublishSubmitFooter } from './publish-submit-footer';
+import { PublishModePicker } from './publish-mode-picker';
+import { useRouter } from 'expo-router';
 import { TripChangeConfirmation } from '@/components/trip-detail/trip-change-confirmation';
 import { ScrollView, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,11 +19,35 @@ interface Props {
 }
 
 export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
+  const router = useRouter();
+  if (wizard.editingTrip && wizard.editWindow.blocked)
+    return (
+      <SafeAreaView className="flex-1 bg-canvas px-5 justify-center gap-4">
+        <Text className="text-xl font-bold">Không thể chỉnh sửa chuyến</Text>
+        <Text className="text-muted">{wizard.editWindow.message}</Text>
+        <Pressable onPress={() => router.back()} className="bg-brand-700 rounded-xl p-4">
+          <Text className="text-white text-center font-bold">Giữ chuyến</Text>
+        </Pressable>
+        <Pressable
+          onPress={() =>
+            router.replace({ pathname: '/trip-change', params: { tripId: wizard.editTripId } })
+          }
+          className="border border-red-200 rounded-xl p-4"
+        >
+          <Text className="text-red-700 text-center font-semibold">Quản lý / hủy chuyến</Text>
+        </Pressable>
+        <Pressable onPress={wizard.editWindow.retry} className="p-3">
+          <Text className="text-brand-700 text-center">Kiểm tra lại</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
   if (wizard.currentStep === 2) return <PublishLocationStep wizard={wizard} />;
   if (wizard.currentStep === 3 || wizard.currentStep === 4)
     return <PublishRoutePreview wizard={wizard} />;
+  if (wizard.currentStep === 5 && wizard.recurring)
+    return <PublishRecurringConfirmation wizard={wizard} template={wizard.recurringTemplate} />;
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-canvas">
       <ScrollView
         className="flex-1 px-5 pt-5"
         showsVerticalScrollIndicator={false}
@@ -27,8 +55,25 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
       >
         <PublishStepHeader
           step={wizard.currentStep}
+          title={
+            wizard.currentStep === 5
+              ? wizard.editingTrip
+                ? 'Xác nhận cập nhật'
+                : wizard.recurring
+                  ? 'Xác nhận lịch định kỳ'
+                  : 'Xác nhận chuyến lẻ'
+              : undefined
+          }
           onBack={wizard.currentStep === 5 ? () => wizard.setCurrentStep(4) : undefined}
         />
+        {!wizard.editingTrip && wizard.currentStep === 1 && (
+          <PublishModePicker
+            recurring={wizard.recurring}
+            disabled={wizard.isSubmitting}
+            onChange={wizard.setRecurring}
+            onManage={() => router.push('/recurring-trips')}
+          />
+        )}
         {wizard.submissionError && (
           <View className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 flex-row items-center">
             <AlertCircle size={18} color="#ef4444" />
@@ -53,8 +98,9 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
           ) : (
             <VehicleStep wizard={wizard} onAddVehicle={onAddVehicle} />
           ))}
-        {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} />}
+        {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} showSubmit={false} />}
       </ScrollView>
+      {wizard.currentStep === 5 && <PublishSubmitFooter wizard={wizard} />}
       <TripChangeConfirmation flow={wizard.changeFlow} />
     </SafeAreaView>
   );

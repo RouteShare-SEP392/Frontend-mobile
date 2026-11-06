@@ -31,11 +31,13 @@ export const HomeSearchEntry = React.memo(function HomeSearchEntry({
         <Text className="text-[15px] font-semibold text-muted ml-2.5">Bạn muốn đi đâu?</Text>
       </TouchableOpacity>
 
-      <View className="flex-row mt-2.5">
-        {SAVED_PLACES.map((place) => (
-          <SavedPlaceChip key={place.id} place={place} onSelect={onSelectPlace} />
-        ))}
-      </View>
+      {SAVED_PLACES.length > 0 && (
+        <View className="flex-row mt-2.5">
+          {SAVED_PLACES.map((place) => (
+            <SavedPlaceChip key={place.id} place={place} onSelect={onSelectPlace} />
+          ))}
+        </View>
+      )}
     </View>
   );
 });

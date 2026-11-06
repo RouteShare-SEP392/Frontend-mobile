@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { Calendar, Clock } from 'lucide-react-native';
+import { Calendar, Clock, ChevronDown } from 'lucide-react-native';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
 import { colors } from '@/theme/colors';
@@ -10,54 +10,69 @@ interface Props {
   onDate: (date: Date) => void;
   onTime: (time: string) => void;
   disabled?: boolean;
+  recurring?: boolean;
 }
-export function PublishDepartureFields({ date, time, onDate, onTime, disabled }: Props) {
+export function PublishDepartureFields({
+  date,
+  time,
+  onDate,
+  onTime,
+  disabled,
+  recurring = false,
+}: Props) {
   const [dateOpen, setDateOpen] = useState(false),
     [timeOpen, setTimeOpen] = useState(false),
     [calendar, setCalendar] = useState(date);
   return (
-    <View cssInterop={false} style={styles.card}>
-      <Text cssInterop={false} style={styles.hint}>
-        Ngày và giờ xuất phát từ điểm A
+    <View cssInterop={false} style={recurring ? styles.compactRow : styles.card}>
+      <Text cssInterop={false} style={recurring ? styles.title : styles.hint}>
+        {recurring ? 'Giờ xuất phát' : 'Ngày và giờ xuất phát từ điểm A'}
       </Text>
       <View cssInterop={false} style={styles.row}>
-        <Pressable
-          cssInterop={false}
-          disabled={disabled}
-          accessibilityLabel="Chọn ngày khởi hành"
-          onPress={() => {
-            setCalendar(date);
-            setDateOpen(true);
-          }}
-          style={styles.control}
-        >
-          <Calendar size={18} color={colors.primary} />
-          <Text cssInterop={false}>{date.toLocaleDateString('vi-VN')}</Text>
-        </Pressable>
+        {!recurring && (
+          <Pressable
+            cssInterop={false}
+            disabled={disabled}
+            accessibilityLabel="Chọn ngày khởi hành"
+            onPress={() => {
+              setCalendar(date);
+              setDateOpen(true);
+            }}
+            style={styles.control}
+          >
+            <Calendar size={18} color={colors.primary} />
+            <Text cssInterop={false}>{date.toLocaleDateString('vi-VN')}</Text>
+          </Pressable>
+        )}
         <Pressable
           cssInterop={false}
           disabled={disabled}
           accessibilityLabel="Chọn giờ khởi hành"
           onPress={() => setTimeOpen(true)}
-          style={styles.control}
+          style={[styles.control, recurring && styles.timeControl]}
         >
           <Clock size={18} color={colors.primary} />
-          <Text cssInterop={false}>{time}</Text>
+          <Text cssInterop={false} style={styles.time}>
+            {time}
+          </Text>
+          {recurring && <ChevronDown size={14} color={colors.textSecondary} />}
         </Pressable>
       </View>
-      <DatePickerModal
-        limitToTripHorizon
-        visible={dateOpen}
-        selectedDate={date}
-        calendarViewDate={calendar}
-        onPrevMonth={() => setCalendar((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
-        onNextMonth={() => setCalendar((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
-        onSelectDay={(day) => {
-          onDate(day);
-          setDateOpen(false);
-        }}
-        onClose={() => setDateOpen(false)}
-      />
+      {!recurring && (
+        <DatePickerModal
+          limitToTripHorizon
+          visible={dateOpen}
+          selectedDate={date}
+          calendarViewDate={calendar}
+          onPrevMonth={() => setCalendar((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
+          onNextMonth={() => setCalendar((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
+          onSelectDay={(day) => {
+            onDate(day);
+            setDateOpen(false);
+          }}
+          onClose={() => setDateOpen(false)}
+        />
+      )}
       <TimePickerModal
         visible={timeOpen}
         value={time}
@@ -71,6 +86,16 @@ export function PublishDepartureFields({ date, time, onDate, onTime, disabled }:
   );
 }
 const styles = StyleSheet.create({
+  compactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    flexWrap: 'wrap',
+  },
+  title: { fontSize: 14, color: colors.text, fontWeight: '600' },
+  time: { fontSize: 15, color: colors.text, fontWeight: '600' },
+  timeControl: { flex: 0, minWidth: 112, paddingHorizontal: 12, gap: 8 },
   card: { padding: 12, gap: 10, borderRadius: 12, backgroundColor: colors.surfaceMuted },
   row: { flexDirection: 'row', gap: 10 },
   control: {

@@ -212,16 +212,20 @@ export function useTripSearch() {
   );
 
   // ── ⭐ Save route as a fixed schedule (named automatically) ──
-  const autoScheduleTitle = `${origin.label} → ${destination.label}`;
+  const autoScheduleTitle = `${origin?.label ?? ''} → ${destination?.label ?? ''}`;
   const isSavedSchedule = fixedSchedules.some(
     (s) =>
       s.time === fixedTime &&
-      (s.origin && s.destination
+      (s.origin && s.destination && origin && destination
         ? isSamePoint(s.origin, origin) && isSamePoint(s.destination, destination)
         : s.title === autoScheduleTitle),
   );
 
   const saveAsFixedSchedule = useCallback(() => {
+    if (!origin || !destination) {
+      Alert.alert('Thiếu địa điểm', 'Vui lòng chọn điểm đón và điểm đến.');
+      return;
+    }
     if (isSavedSchedule) {
       Alert.alert('Đã lưu', 'Tuyến này đã có trong Lịch cố định.');
       return;
@@ -247,10 +251,17 @@ export function useTripSearch() {
 
   // ── Search ──
   const isSameLocation =
-    origin.latitude === destination.latitude && origin.longitude === destination.longitude;
+    !!origin &&
+    !!destination &&
+    origin.latitude === destination.latitude &&
+    origin.longitude === destination.longitude;
 
   const handleSearch = useCallback(
     (options?: { isEditingLocation?: boolean }) => {
+      if (!origin || !destination) {
+        Alert.alert('Thiếu địa điểm', 'Vui lòng chọn điểm đón và điểm đến.');
+        return;
+      }
       if (options?.isEditingLocation) {
         Alert.alert(
           'Chưa chọn xong địa điểm',
