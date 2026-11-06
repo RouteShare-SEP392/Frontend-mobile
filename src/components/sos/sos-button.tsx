@@ -2,18 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Animated, Pressable, Text } from 'react-native';
 import { SosModal } from '@/components/sos/sos-modal';
 import { useHoldToConfirm } from '@/hooks/use-hold-to-confirm';
-import { useSosAlert } from '@/hooks/use-sos-alert';
-import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 
 const HOLD_MS = 3000;
 const HINT_MS = 3000;
 
 export function SosButton() {
-  const recipientCount = useEmergencyContactsStore((s) => s.contacts.length);
   const [triggered, setTriggered] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [hint, setHint] = useState(false);
-  const alert = useSosAlert(triggered, recipientCount);
   const confirm = useCallback(() => {
     setTriggered(true);
     setModalOpen(true);
@@ -26,13 +22,13 @@ export function SosButton() {
     return () => clearTimeout(timer);
   }, [hint]);
 
-  const label = triggered ? 'Đang SOS' : hold.holding || hint ? 'Giữ 3 giây' : 'SOS';
+  const label = triggered ? 'Trợ giúp' : hold.holding || hint ? 'Giữ 3 giây' : 'SOS';
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={triggered ? 'Xem trạng thái SOS' : 'SOS'}
-        accessibilityHint={triggered ? undefined : 'Nhấn giữ 3 giây để gửi cảnh báo khẩn cấp'}
+        accessibilityLabel={triggered ? 'Mở hỗ trợ khẩn cấp' : 'SOS'}
+        accessibilityHint={triggered ? undefined : 'Nhấn giữ 3 giây để mở hỗ trợ khẩn cấp'}
         onPressIn={triggered ? undefined : hold.start}
         onPressOut={
           triggered
@@ -57,14 +53,7 @@ export function SosButton() {
         />
         <Text className="text-white font-bold">{label}</Text>
       </Pressable>
-      <SosModal
-        visible={modalOpen}
-        status={alert.status}
-        recipientCount={recipientCount}
-        secondsLeft={alert.secondsLeft}
-        onRetry={alert.retry}
-        onClose={() => setModalOpen(false)}
-      />
+      <SosModal visible={modalOpen} onClose={() => setModalOpen(false)} />
     </>
   );
 }

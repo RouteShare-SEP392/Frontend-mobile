@@ -1,3 +1,4 @@
+import { RouteMarker } from '@/components/common/route-marker';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { orderedTripStops, type ScheduledTripStop } from '@/lib/stored-trip-itinerary';
@@ -32,64 +33,54 @@ export function TripItinerary({
           Không có điểm nghỉ đã lên lịch trên chặng này.
         </Text>
       )}
-      {ordered.map((stop, i) => {
-        const rest = stop.stopType === 'INTERMEDIATE_STOP';
-        const arrival = Date.parse(stop.plannedArrivalTime ?? ''),
-          departure = Date.parse(stop.plannedDepartureTime ?? '');
-        const minutes =
-          Number.isFinite(arrival) && Number.isFinite(departure) && departure >= arrival
-            ? Math.round((departure - arrival) / 60000)
-            : null;
-        return (
-          <View cssInterop={false} key={stop.id} style={styles.row}>
+      <View cssInterop={false}>
+        {ordered.map((stop, i) => {
+          const rest = stop.stopType === 'INTERMEDIATE_STOP';
+          const arrival = Date.parse(stop.plannedArrivalTime ?? ''),
+            departure = Date.parse(stop.plannedDepartureTime ?? '');
+          const minutes =
+            Number.isFinite(arrival) && Number.isFinite(departure) && departure >= arrival
+              ? Math.round((departure - arrival) / 60000)
+              : null;
+          return (
             <View
               cssInterop={false}
-              style={[
-                styles.badge,
-                {
-                  backgroundColor: rest
-                    ? colors.warning
-                    : stop.stopType === 'ORIGIN'
-                      ? colors.primary
-                      : colors.danger,
-                },
-              ]}
+              key={stop.id}
+              style={[styles.row, i < ordered.length - 1 && styles.spacedRow]}
             >
-              <Text cssInterop={false} style={styles.letter}>
-                {rest
-                  ? restOnly
-                    ? i + 1
-                    : stop.sequenceOrder
-                  : stop.stopType === 'ORIGIN'
-                    ? 'A'
-                    : 'B'}
-              </Text>
-            </View>
-            <View cssInterop={false} style={styles.flex}>
-              <Text cssInterop={false} style={styles.label}>
-                {stop.stopName || stop.stopAddress}
-              </Text>
-              {stop.stopAddress && stop.stopAddress !== stop.stopName && (
-                <Text cssInterop={false} style={styles.hint}>
-                  {stop.stopAddress}
+              {i < ordered.length - 1 && <View cssInterop={false} style={styles.connector} />}
+              <RouteMarker
+                kind={rest ? 'rest' : stop.stopType === 'ORIGIN' ? 'origin' : 'destination'}
+                index={restOnly ? i + 1 : stop.sequenceOrder}
+              />
+              <View cssInterop={false} style={styles.flex}>
+                <Text cssInterop={false} style={styles.label}>
+                  {stop.stopName || stop.stopAddress}
                 </Text>
-              )}
-              <Text cssInterop={false} style={styles.hint}>
-                {stop.stopType === 'ORIGIN' ? 'Xuất phát' : 'Đến dự kiến'}:{' '}
-                {time(
-                  stop.stopType === 'ORIGIN' ? stop.plannedDepartureTime : stop.plannedArrivalTime,
+                {stop.stopAddress && stop.stopAddress !== stop.stopName && (
+                  <Text cssInterop={false} style={styles.hint}>
+                    {stop.stopAddress}
+                  </Text>
                 )}
-              </Text>
-              {rest && (
                 <Text cssInterop={false} style={styles.hint}>
-                  Rời: {time(stop.plannedDepartureTime)}
-                  {minutes !== null ? ` · nghỉ ${minutes} phút` : ''}
+                  {stop.stopType === 'ORIGIN' ? 'Xuất phát' : 'Đến dự kiến'}:{' '}
+                  {time(
+                    stop.stopType === 'ORIGIN'
+                      ? stop.plannedDepartureTime
+                      : stop.plannedArrivalTime,
+                  )}
                 </Text>
-              )}
+                {rest && (
+                  <Text cssInterop={false} style={styles.hint}>
+                    Rời: {time(stop.plannedDepartureTime)}
+                    {minutes !== null ? ` · nghỉ ${minutes} phút` : ''}
+                  </Text>
+                )}
+              </View>
             </View>
-          </View>
-        );
-      })}
+          );
+        })}
+      </View>
       <Text cssInterop={false} style={styles.hint}>
         Giờ dự kiến đã tính các khoảng nghỉ theo lịch tài xế.
       </Text>
@@ -106,15 +97,16 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     marginBottom: 12,
   },
-  row: { flexDirection: 'row', gap: 10 },
-  badge: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+  row: { flexDirection: 'row', gap: 10, position: 'relative' },
+  spacedRow: { paddingBottom: 16 },
+  connector: {
+    position: 'absolute',
+    left: 11.5,
+    top: 12,
+    bottom: -12,
+    width: 1,
+    backgroundColor: colors.primaryBorder,
   },
-  letter: { color: colors.white, fontSize: 12, fontWeight: '700' },
   flex: { flex: 1, gap: 4 },
   title: { color: colors.text, fontSize: 15, fontWeight: '700' },
   label: { color: colors.text, fontSize: 13, fontWeight: '600' },

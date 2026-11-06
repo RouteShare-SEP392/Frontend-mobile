@@ -1,0 +1,63 @@
+import React from 'react';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { MockedProvider } from '@apollo/client/testing/react';
+import NotificationsScreen from '../../app/notifications';
+import {
+  MY_NOTIFICATIONS_QUERY,
+  MARK_NOTIFICATION_READ_MUTATION,
+} from '@/graphql/queries/notification.queries';
+
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush, back: jest.fn() }),
+  useFocusEffect: jest.fn(),
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: jest.requireActual('react-native').View,
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+jest.setTimeout(20000);
+
+it('opens the real detail sheet and its subject even when marking read fails', async () => {
+  const notification = {
+    __typename: 'InboxNotification',
+    id: 'notice',
+    bookingId: 'booking',
+    tripId: null,
+    title: 'Đặt chỗ đã xác nhận',
+    body: 'Thông tin đầy đủ đã được lưu trong hộp thư.',
+    readAt: null,
+    createdAt: '2026-11-05T01:00:00Z',
+  };
+  const mocks = [
+    {
+      request: { query: MY_NOTIFICATIONS_QUERY, variables: { first: 20 } },
+      result: {
+        data: {
+          myNotifications: {
+            __typename: 'NotificationPage',
+            items: [notification],
+            hasNextPage: false,
+            endCursor: 'cursor',
+          },
+        },
+      },
+    },
+    {
+      request: { query: MARK_NOTIFICATION_READ_MUTATION, variables: { id: 'notice' } },
+      error: new Error('network unavailable'),
+    },
+  ];
+  const ui = await render(
+    <MockedProvider mocks={mocks}>
+      <NotificationsScreen />
+    </MockedProvider>,
+  );
+  await waitFor(() => expect(ui.getByLabelText('Mở thông báo Đặt chỗ đã xác nhận')).toBeTruthy());
+  await fireEvent.press(ui.getByLabelText('Mở thông báo Đặt chỗ đã xác nhận'));
+  expect(ui.getByText('Chi tiết thông báo')).toBeTruthy();
+  expect(ui.getAllByText(notification.body).length).toBeGreaterThan(1);
+  await waitFor(() => expect(ui.getByText(/Chưa đánh dấu đã đọc được/)).toBeTruthy());
+  await fireEvent.press(ui.getByText('Xem đặt chỗ'));
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/booking/[id]', params: { id: 'booking' } });
+});

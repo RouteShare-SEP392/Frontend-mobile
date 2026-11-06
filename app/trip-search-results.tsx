@@ -2,7 +2,7 @@ import React, { useCallback, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
-import { CalendarClock, Wallet } from 'lucide-react-native';
+import { CalendarClock } from 'lucide-react-native';
 import { RouteMap } from '@/components/map/route-map';
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import type { MapPadding } from '@/lib/map-viewport';
@@ -11,8 +11,7 @@ import { ResultsFilterPills } from '@/components/results/results-filter-pills';
 import { TripResultCard } from '@/components/results/trip-result-card';
 import { useTripResults } from '@/hooks/use-trip-results';
 import { useTripSearchStore } from '@/stores/use-search-store';
-import { formatFareRange } from '@/lib/cost-estimate';
-import { TripResult } from '@/mocks/search-trips-mock';
+import { TripResult } from '@/types/trip-result';
 import { colors } from '@/theme/colors';
 
 /** Default sheet position — the map is fitted into the space above it. */
@@ -38,8 +37,8 @@ const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
   return (
     <RouteMap
       height={height}
-      origin={origin}
-      destination={destination}
+      origin={origin ?? undefined}
+      destination={destination ?? undefined}
       showDetailTags={false}
       interactive
       fitPadding={fitPadding}
@@ -105,21 +104,7 @@ export default function TripSearchResultsScreen() {
         </View>
       )}
       {/* System fare estimate — shown once for the whole list */}
-      {r.fareEstimate && (
-        <View className="mx-5 mb-2 bg-brand-50 rounded-xl px-3 py-2.5 flex-row items-start">
-          <Wallet size={16} color={colors.primary} style={styles.walletIcon} />
-          <View className="flex-1 ml-2">
-            <Text className="text-xs text-ink">
-              Giá dự kiến{' '}
-              <Text className="font-bold text-brand-900">{formatFareRange(r.fareEstimate)}</Text>
-              /người
-            </Text>
-            <Text className="text-xs text-muted mt-0.5">
-              Giá chính xác theo điểm đón/trả của từng tài xế, xem trong chi tiết chuyến.
-            </Text>
-          </View>
-        </View>
-      )}
+
       <BottomSheetFlatList
         data={r.results}
         keyExtractor={keyExtractor}

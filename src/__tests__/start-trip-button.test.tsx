@@ -54,7 +54,7 @@ it('shows the Vietnam opening time before the inclusive minus-15-minute boundary
   const ui = await render(
     <StartTripButton tripId="trip" status="PUBLISHED" departureTime="2026-10-23T03:30:00Z" />,
   );
-  expect(ui.getByText(/Có thể bắt đầu lúc.*10:15/)).toBeTruthy();
+  expect(ui.getByText('Có thể bắt đầu lúc 10:15')).toBeTruthy();
   await fireEvent.press(ui.getByRole('button'));
   expect(mockStart).not.toHaveBeenCalled();
 });

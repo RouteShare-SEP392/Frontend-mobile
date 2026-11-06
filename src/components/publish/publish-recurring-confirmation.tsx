@@ -1,0 +1,216 @@
+import { vietnamDayKey } from '@/lib/trip-calendar';
+import React, { useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Check, ChevronRight } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { useRecurringTrips } from '@/hooks/use-recurring-trips';
+import type { usePublishTrip } from '@/hooks/use-publish-trip';
+import type { RecurringTemplate } from '@/graphql/recurring/recurring-trips';
+import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
+import { colors } from '@/theme/colors';
+import { PublishStepHeader } from './publish-step-header';
+import { PublishScheduleStep } from './publish-schedule-step';
+import { PublishSubmitFooter } from './publish-submit-footer';
+
+/** Preserve the editing shell while the draft is prepared; only current-version dates can publish. */
+export function PublishRecurringConfirmation({
+  wizard: w,
+  template,
+}: {
+  wizard: ReturnType<typeof usePublishTrip>;
+  template: RecurringTemplate | null;
+}) {
+  const [today] = useState(() => vietnamDayKey());
+  const batch = useRecurringTrips(template?.id ?? '', template?.version);
+  const router = useRouter();
+  const posted = batch.result?.state === 'PUBLISHED';
+  const rows = posted ? batch.result?.outcomes : batch.preview?.dates;
+  const locked = batch.publishing || posted;
+  const action = !template
+    ? {
+        label: w.submissionError ? 'Thử lại kiểm tra lịch' : 'Đang kiểm tra lịch…',
+        onPress: w.handleSubmitTrip,
+        disabled: !w.submissionError,
+        loading: w.isSubmitting,
+      }
+    : posted
+      ? { label: 'Về trang chủ', onPress: w.resetWizard }
+      : {
+          label: `Đăng ${batch.dates.length} chuyến`,
+          onPress: batch.confirm,
+          disabled: !batch.preview || Boolean(batch.loadError) || !batch.dates.length,
+          loading: batch.loading,
+        };
+  const review = (
+    <View cssInterop={false} style={styles.review}>
+      {(batch.loading || (!template && !w.submissionError)) && (
+        <ActivityIndicator color={colors.primary} />
+      )}
+      {!template && (
+        <Text cssInterop={false} style={w.submissionError ? styles.error : styles.hint}>
+          {w.submissionError ?? 'Đang chuẩn bị và kiểm tra lịch đã chọn…'}
+        </Text>
+      )}
+      {batch.preview && (
+        <Text cssInterop={false} style={styles.hint}>
+          Đợt đăng {batch.preview.windowStart.split('-').reverse().slice(0, 2).join('/')} –{' '}
+          {batch.preview.windowEnd.split('-').reverse().slice(0, 2).join('/')}
+        </Text>
+      )}
+      {posted && (
+        <Text cssInterop={false} style={styles.success}>
+          Đã đăng {batch.result?.tripIds.length} chuyến thành công
+        </Text>
+      )}
+      {!posted && batch.preview && (
+        <Text cssInterop={false} style={styles.hint}>
+          Bỏ chọn ngày không muốn đăng trong đợt này.
+        </Text>
+      )}
+      {rows?.map((row) => {
+        const eligible = row.state === 'ELIGIBLE' && !posted;
+        const checked = eligible && batch.dates.includes(row.localDate);
+        const reason =
+          row.state === 'PUBLISHED'
+            ? 'Đã đăng'
+            : row.state === 'EXISTING'
+              ? 'Đã đăng trước đó'
+              : row.state === 'OMITTED'
+                ? 'Không đăng ngày này'
+                : row.state === 'ELIGIBLE'
+                  ? 'Có thể đăng'
+                  : (row.reason ?? 'Không thể đăng');
+        return (
+          <Pressable
+            cssInterop={false}
+            key={row.localDate}
+            accessibilityRole={eligible ? 'checkbox' : 'button'}
+            accessibilityLabel={`${row.localDate === today ? 'Hôm nay. ' : ''}${formatVietnamTimestamp(row.departureTime)}. ${reason}`}
+            accessibilityState={{
+              checked: eligible ? checked : undefined,
+              disabled: batch.loading || (!eligible && !row.tripId),
+            }}
+            disabled={batch.loading || (!eligible && !row.tripId)}
+            onPress={() =>
+              eligible
+                ? batch.toggle(row.localDate)
+                : row.tripId &&
+                  router.push({ pathname: '/published-trip-detail', params: { id: row.tripId } })
+            }
+            style={styles.dateRow}
+          >
+            {eligible && (
+              <View cssInterop={false} style={[styles.checkbox, checked && styles.checked]}>
+                {checked && <Check size={14} color={colors.white} />}
+              </View>
+            )}
+            <View cssInterop={false} style={styles.dateBody}>
+              <View cssInterop={false} style={styles.dateHeading}>
+                <Text cssInterop={false} style={styles.dateTitle}>
+                  {formatVietnamTimestamp(row.departureTime)}
+                </Text>
+                {row.localDate === today && (
+                  <Text cssInterop={false} style={styles.today}>
+                    Hôm nay
+                  </Text>
+                )}
+              </View>
+              <Text
+                cssInterop={false}
+                style={[styles.hint, row.state === 'BLOCKED' && styles.warning]}
+              >
+                {reason}
+              </Text>
+            </View>
+            {!eligible && row.tripId && <ChevronRight size={16} color={colors.textSecondary} />}
+          </Pressable>
+        );
+      })}
+      {batch.loadError && (
+        <Pressable
+          cssInterop={false}
+          accessibilityRole="button"
+          onPress={() => void batch.refresh().catch(() => {})}
+          style={styles.retry}
+        >
+          <Text cssInterop={false} style={styles.error}>
+            Không tải được lịch. Chạm để thử lại.
+          </Text>
+        </Pressable>
+      )}
+      {batch.result?.state === 'BLOCKED' && (
+        <Text cssInterop={false} style={styles.warning}>
+          Lịch vừa thay đổi, chưa đăng chuyến nào. Kiểm tra lại các ngày.
+        </Text>
+      )}
+      {batch.error && (
+        <Text cssInterop={false} style={styles.error}>
+          {batch.error}
+        </Text>
+      )}
+    </View>
+  );
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.root}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <PublishStepHeader
+          step={5}
+          title={posted ? 'Đã đăng lịch định kỳ' : 'Xác nhận lịch định kỳ'}
+          onBack={locked ? undefined : () => w.setCurrentStep(4)}
+        />
+        <PublishScheduleStep
+          wizard={{ ...w, isSubmitting: locked }}
+          showSubmit={false}
+          recurringReview={review}
+        />
+      </ScrollView>
+      <PublishSubmitFooter wizard={w} action={action} />
+    </SafeAreaView>
+  );
+}
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.canvas },
+  content: { padding: 20, gap: 14 },
+  review: { gap: 10 },
+  hint: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
+  success: { color: colors.primary, fontSize: 14, fontWeight: '700' },
+  dateRow: {
+    minHeight: 60,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+  },
+  checked: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dateBody: { flex: 1, gap: 3 },
+  dateHeading: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
+  today: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#92400E',
+    borderWidth: 1,
+    borderColor: colors.warning,
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  dateTitle: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  warning: { color: colors.warning, fontSize: 12 },
+  error: { color: colors.danger, fontSize: 12 },
+  retry: { minHeight: 44, justifyContent: 'center' },
+});

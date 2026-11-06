@@ -1,3 +1,4 @@
+import { routeMarkerPresentation } from '@/lib/route-marker-presentation';
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import { AndroidRouteMarker } from '../components/map/android-route-marker';
@@ -7,14 +8,14 @@ it.each([
   ['destination', 'B', 'Điểm đến'],
 ] as const)('labels endpoint %s clearly', async (role, letter, title) => {
   const view = await render(<AndroidRouteMarker role={role} title={title} />);
-  expect(view.getByText(letter)).toBeTruthy();
+  expect(view.queryByText(letter)).toBeNull();
   expect(view.queryByText(title)).toBeNull();
-  expect(view.getByLabelText(`${letter}: ${title}`)).toBeTruthy();
+  expect(view.getByLabelText(title)).toBeTruthy();
 });
 it('renders publishing origin and the separate blue user dot', async () => {
   const view = await render(<AndroidRouteMarker role="origin" title="Xuất phát" />);
   expect(view.queryByText('Xuất phát')).toBeNull();
-  expect(view.getByLabelText('A: Xuất phát')).toBeTruthy();
+  expect(view.getByLabelText('Xuất phát')).toBeTruthy();
   const dot = await render(<AndroidRouteMarker role="user" />);
   expect(dot.getByLabelText('Vị trí hiện tại của bạn')).toHaveStyle({
     backgroundColor: colors.info,
@@ -28,7 +29,7 @@ it('shows numbered rest stop pins without address captions', async () => {
   );
   expect(view.getByText('1')).toBeTruthy();
   expect(view.queryByText('Điểm dừng nghỉ 1')).toBeNull();
-  expect(view.getByLabelText('1: Điểm dừng nghỉ 1')).toBeTruthy();
+  expect(view.getByLabelText('Điểm dừng nghỉ 1')).toBeTruthy();
 });
 
 it('renders semantic vehicle and user identities without endpoint letters', async () => {
@@ -41,4 +42,29 @@ it('renders semantic vehicle and user identities without endpoint letters', asyn
   const user = await render(<AndroidRouteMarker role="waypoint" variant="user" />);
   expect(user.getByLabelText('Vị trí hiện tại của bạn')).toBeTruthy();
   await user.unmount();
+});
+
+it('anchors shared circles at their centers and pickup/dropoff pins at their tips', () => {
+  expect(routeMarkerPresentation({ role: 'origin', color: colors.primary })).toMatchObject({
+    kind: 'origin',
+    anchor: 'center',
+  });
+  expect(routeMarkerPresentation({ role: 'destination', color: colors.danger })).toMatchObject({
+    kind: 'destination',
+    anchor: 'bottom',
+  });
+  expect(
+    routeMarkerPresentation({ role: 'waypoint', variant: 'pin', color: colors.primary }),
+  ).toMatchObject({ kind: 'pickup', anchor: 'bottom' });
+  expect(
+    routeMarkerPresentation({
+      role: 'waypoint',
+      variant: 'pin',
+      color: colors.warning,
+      label: '2',
+    }),
+  ).toMatchObject({ kind: 'rest', index: 2, anchor: 'center' });
+  expect(routeMarkerPresentation({ variant: 'navigation', color: colors.info }).anchor).toBe(
+    'center',
+  );
 });

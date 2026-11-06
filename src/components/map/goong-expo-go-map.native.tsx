@@ -1,3 +1,5 @@
+import { AndroidRouteMarker } from './android-route-marker';
+import { routeMarkerPresentation } from '@/lib/route-marker-presentation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View, ViewStyle } from 'react-native';
 import MapView, {
@@ -29,14 +31,6 @@ function regionFromCenter(center: { latitude: number; longitude: number }, zoom 
     latitudeDelta: Math.max(delta, 0.02),
     longitudeDelta: Math.max(delta, 0.02),
   };
-}
-
-function markerPinColor(color: string): 'red' | 'blue' | 'green' | 'orange' | 'purple' {
-  if (color.includes('2563eb') || color.includes('blue')) return 'blue';
-  if (color.includes('f97316') || color.includes('orange')) return 'orange';
-  if (color.includes('dc2626') || color.includes('red')) return 'red';
-  if (color.includes('059669') || color.includes('green')) return 'green';
-  return 'purple';
 }
 
 /** Google Maps fallback for Expo Go quick dev. */
@@ -122,9 +116,22 @@ export function GoongExpoGoMap({
           <Marker
             key={`${marker.latitude}-${marker.longitude}-${index}`}
             coordinate={{ latitude: marker.latitude, longitude: marker.longitude }}
-            title={marker.label}
-            pinColor={markerPinColor(marker.color)}
-          />
+            title={marker.title}
+            pinColor={marker.color}
+            anchor={{
+              x: 0.5,
+              y:
+                !marker.role && !marker.variant
+                  ? 1
+                  : routeMarkerPresentation(marker).anchor === 'bottom'
+                    ? 1
+                    : 0.5,
+            }}
+          >
+            {(marker.role || marker.variant) && (
+              <AndroidRouteMarker {...marker} role={marker.role ?? 'waypoint'} />
+            )}
+          </Marker>
         ))}
       </MapView>
     </View>

@@ -1,0 +1,150 @@
+import { NetworkStatus } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client/react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import {
+  MY_NOTIFICATIONS_QUERY,
+  MARK_NOTIFICATION_READ_MUTATION,
+} from '@/graphql/queries/notification.queries';
+import { appendPage } from '@/lib/booking-pagination';
+import { FARE_UPDATED_NOTIFICATION_TITLE } from '@/lib/fare-breakdown';
+import type { InboxItem, InboxPage } from '@/types/notification-inbox';
+
+export function useNotificationInbox() {
+  const router = useRouter();
+  const query = useQuery<{ myNotifications: InboxPage }>(MY_NOTIFICATIONS_QUERY, {
+    variables: { first: 20 },
+    fetchPolicy: 'cache-and-network',
+    notifyOnNetworkStatusChange: true,
+  });
+  const [markRead] = useMutation<{ markNotificationRead: InboxItem }>(
+    MARK_NOTIFICATION_READ_MUTATION,
+  );
+  const [selected, setSelected] = useState<InboxItem | null>(null);
+  const selectedRef = useRef<InboxItem | null>(null);
+  const [readError, setReadError] = useState<string | null>(null);
+  const [moreError, setMoreError] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const paging = useRef(false),
+    refreshing = useRef(false);
+  const marking = useRef(new Set<string>()),
+    focusedOnce = useRef(false);
+  const page = query.data?.myNotifications;
+  const { refetch } = query;
+  const refresh = useCallback(async () => {
+    if (paging.current || refreshing.current) return;
+    refreshing.current = true;
+    setMoreError(null);
+    try {
+      await refetch();
+    } catch {
+      /* Keep cached rows; the query exposes a retry. */
+    } finally {
+      refreshing.current = false;
+    }
+  }, [refetch]);
+  useFocusEffect(
+    useCallback(() => {
+      if (focusedOnce.current) void refresh();
+      focusedOnce.current = true;
+    }, [refresh]),
+  );
+  async function read(item: InboxItem) {
+    if (item.readAt || marking.current.has(item.id)) return;
+    marking.current.add(item.id);
+    try {
+      const response = await markRead({ variables: { id: item.id } });
+      const updated = response.data?.markNotificationRead;
+      if (!updated) throw new Error();
+      if (selectedRef.current?.id === item.id) {
+        selectedRef.current = updated;
+        setSelected(updated);
+        setReadError(null);
+      }
+    } catch {
+      if (selectedRef.current?.id === item.id)
+        setReadError('Chưa đánh dấu đã đọc được. Bạn vẫn có thể xem nội dung.');
+    } finally {
+      marking.current.delete(item.id);
+    }
+  }
+  const open = (item: InboxItem) => {
+    selectedRef.current = item;
+    setSelected(item);
+    setReadError(null);
+    void read(item);
+  };
+  const close = () => {
+    selectedRef.current = null;
+    setSelected(null);
+    setReadError(null);
+  };
+  const openSubject = () => {
+    const item = selectedRef.current;
+    if (!item) return;
+    const fare = item.title === FARE_UPDATED_NOTIFICATION_TITLE;
+    close();
+    if (item.bookingId)
+      router.push(
+        fare
+          ? { pathname: '/fare-breakdown', params: { bookingId: item.bookingId } }
+          : { pathname: '/booking/[id]', params: { id: item.bookingId } },
+      );
+    else if (item.tripId)
+      router.push(
+        fare
+          ? { pathname: '/fare-breakdown', params: { tripId: item.tripId } }
+          : { pathname: '/published-trip-detail', params: { id: item.tripId } },
+      );
+  };
+  async function loadMore() {
+    if (
+      paging.current ||
+      refreshing.current ||
+      query.loading ||
+      !page?.hasNextPage ||
+      !page.endCursor
+    )
+      return;
+    paging.current = true;
+    setLoadingMore(true);
+    setMoreError(null);
+    try {
+      await query.fetchMore({
+        variables: { first: 20, after: page.endCursor },
+        updateQuery: (previous, { fetchMoreResult }) =>
+          fetchMoreResult
+            ? {
+                myNotifications: appendPage(
+                  previous.myNotifications,
+                  fetchMoreResult.myNotifications,
+                ),
+              }
+            : previous,
+      });
+    } catch {
+      setMoreError('Chưa tải thêm được thông báo. Chạm để thử lại.');
+    } finally {
+      paging.current = false;
+      setLoadingMore(false);
+    }
+  }
+  return {
+    page,
+    selected,
+    open,
+    close,
+    openSubject,
+    readError,
+    retryRead: () => {
+      if (selectedRef.current) void read(selectedRef.current);
+    },
+    refresh,
+    loadMore,
+    loadingMore,
+    moreError,
+    error: query.error,
+    initialLoading: query.loading && !page,
+    refreshing: query.networkStatus === NetworkStatus.refetch,
+  };
+}

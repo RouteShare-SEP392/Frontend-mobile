@@ -1,3 +1,4 @@
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { useRef, useState } from 'react';
 import { randomUUID } from 'expo-crypto';
 import { useLazyQuery, useMutation } from '@apollo/client/react';
@@ -31,7 +32,16 @@ export function useDriverTripChange() {
       if (!response.data || response.error) throw new Error();
       pending.current = input;
       setPreview(response.data.previewTripChange);
-    } catch {
+    } catch (error) {
+      if (CombinedGraphQLErrors.is(error)) {
+        const cutoff = error.errors.find((e) =>
+          e.message.startsWith('Chuyến đã đến hạn chỉnh sửa'),
+        );
+        if (cutoff) {
+          setError(cutoff.message);
+          return;
+        }
+      }
       setError(
         'Không thể xem thay đổi. Chuyến có thể đã đổi trạng thái hoặc lịch bị trùng. Tải lại để kiểm tra.',
       );
@@ -64,7 +74,16 @@ export function useDriverTripChange() {
       if (!response.data) throw new Error();
       setResult(response.data.changeDriverTrip);
       setPreview(null);
-    } catch {
+    } catch (error) {
+      if (CombinedGraphQLErrors.is(error)) {
+        const cutoff = error.errors.find((e) =>
+          e.message.startsWith('Chuyến đã đến hạn chỉnh sửa'),
+        );
+        if (cutoff) {
+          setError(cutoff.message);
+          return;
+        }
+      }
       setError('Chưa cập nhật được. Thử lại với cùng yêu cầu hoặc tải lại nếu lịch đã thay đổi.');
     } finally {
       busy.current = false;

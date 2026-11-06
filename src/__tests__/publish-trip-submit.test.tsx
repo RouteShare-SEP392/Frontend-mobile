@@ -1,10 +1,15 @@
 import React from 'react';
 import { PublishScheduleStep } from '../components/publish/publish-schedule-step';
-import { renderHook, act, render, waitFor } from '@testing-library/react-native';
+import { renderHook, act, render, waitFor, fireEvent } from '@testing-library/react-native';
 import { usePublishTrip } from '../hooks/use-publish-trip';
 const mockMutation = jest.fn(),
   mockPreview = jest.fn(),
   mockRefetch = jest.fn().mockResolvedValue({});
+let mockParams: { recurring?: string; editTripId?: string } = {};
+const mockPush = jest.fn();
+const mockSetParams = jest.fn((value: { recurring: string }) => {
+  mockParams = { ...mockParams, ...value };
+});
 let mockConfig = {
   data: {
     appSettings: {
@@ -18,8 +23,8 @@ let mockConfig = {
   refetch: mockRefetch,
 };
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn() }),
-  useLocalSearchParams: () => ({}),
+  useRouter: () => ({ push: mockPush, setParams: mockSetParams }),
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock('@apollo/client/react', () => ({
   useApolloClient: () => mockClient,
@@ -90,6 +95,9 @@ const vehicle = {
   vehicleType: 'CAR_4_SEATS',
 };
 beforeEach(() => {
+  mockParams = {};
+  mockPush.mockClear();
+  mockSetParams.mockClear();
   mockMutation.mockReset().mockResolvedValue({ data: { createTrip: { id: 'trip' } } });
   mockPreview.mockReset().mockResolvedValue({ data: { previewTripRoute: route } });
   mockConfig.error = undefined;
@@ -160,6 +168,8 @@ it('does not send a duplicate submit while the first one is pending', async () =
     second = result.current.handleSubmitTrip();
   });
   expect(mockMutation).toHaveBeenCalledTimes(1);
+  await act(async () => result.current.setRecurring(true));
+  expect(mockSetParams).not.toHaveBeenCalled();
   await act(async () => {
     resolve({ data: { createTrip: { id: 'trip' } } });
     await Promise.all([first, second]);
@@ -217,4 +227,126 @@ it('blocks final submission when effective policy cannot be loaded', async () =>
   await hook.rerender(undefined);
   const screen = await render(<PublishScheduleStep wizard={hook.result.current} />);
   expect(screen.getByLabelText('Đăng chuyến đi')).toBeDisabled();
+});
+
+it('switches publication modes in place without discarding the prepared draft or publishing a trip directly', async () => {
+  const { result, rerender } = await ready();
+  const previews = mockPreview.mock.calls.length;
+  const draft = {
+    vehicle: result.current.selectedVehicleId,
+    origin: result.current.origin,
+    destination: result.current.destination,
+    waypoints: result.current.waypoints,
+    route: result.current.routeData,
+  };
+  await act(async () => result.current.setRecurring(true));
+  expect(mockSetParams).toHaveBeenCalledWith({ recurring: '1' });
+  await rerender(undefined);
+  expect(result.current.recurring).toBe(true);
+  expect({
+    vehicle: result.current.selectedVehicleId,
+    origin: result.current.origin,
+    destination: result.current.destination,
+    waypoints: result.current.waypoints,
+    route: result.current.routeData,
+  }).toEqual(draft);
+  expect(mockPreview).toHaveBeenCalledTimes(previews);
+  expect(mockMutation).not.toHaveBeenCalled();
+  await act(async () => result.current.setRecurring(false));
+  await rerender(undefined);
+  expect(result.current.recurring).toBe(false);
+  await act(async () => result.current.setRecurring(true));
+  await rerender(undefined);
+  mockMutation.mockResolvedValueOnce({ data: { saveRecurringTripTemplate: { id: 'template' } } });
+  await act(async () => result.current.handleSubmitTrip());
+  expect(mockMutation).toHaveBeenCalledTimes(1);
+  expect(mockMutation.mock.calls[0][0].variables.input).toMatchObject({
+    weekdays: [1, 2, 3, 4, 5],
+    trip: { vehicleId: draft.vehicle },
+  });
+  expect(result.current.recurringTemplate?.id).toBe('template');
+  expect(mockPush).not.toHaveBeenCalled();
+});
+it('does not allow published-trip edits to switch publication mode', async () => {
+  mockParams = { editTripId: 'existing', recurring: '1' };
+  const { result } = await renderHook(() => usePublishTrip([vehicle] as never, false));
+  await act(async () => result.current.setRecurring(true));
+  expect(result.current.recurring).toBe(false);
+  expect(mockSetParams).not.toHaveBeenCalled();
+});
+
+it('saves a past-today recurring time on a future occurrence while preserving rest offsets and single-trip checks', async () => {
+  mockParams = { recurring: '1' };
+  const { result, rerender } = await ready();
+  const today = new Date();
+  await act(async () => {
+    result.current.setDepartureDate(today);
+    result.current.setDepartureTimeStr('00:00');
+  });
+  const original = result.current.departureIso!;
+  const restDeparture = new Date(Date.parse(original) + 30 * 60000).toISOString();
+  await act(async () =>
+    result.current.setWaypointDeparture(result.current.waypoints[0].id, restDeparture),
+  );
+  mockMutation.mockResolvedValueOnce({ data: { saveRecurringTripTemplate: { id: 'template' } } });
+  await act(async () => result.current.handleSubmitTrip());
+  expect(mockMutation).toHaveBeenCalledTimes(1);
+  const trip = mockMutation.mock.calls[0][0].variables.input.trip;
+  expect(Date.parse(trip.departureTime)).toBeGreaterThan(Date.now());
+  expect(Date.parse(trip.waypoints[0].plannedDepartureTime) - Date.parse(trip.departureTime)).toBe(
+    30 * 60000,
+  );
+  expect(result.current.waypoints[0].departureIso).toBe(restDeparture);
+  mockMutation.mockClear();
+  await act(async () => result.current.setRecurring(false));
+  await rerender(undefined);
+  await act(async () => result.current.handleSubmitTrip());
+  expect(mockMutation).not.toHaveBeenCalled();
+  expect(result.current.submissionError).toContain('ít nhất');
+});
+
+it('reviews recurring weekdays without editing them at step five and sends schedule edits back to step two', async () => {
+  mockParams = { recurring: '1' };
+  const { result } = await ready();
+  const screen = await render(<PublishScheduleStep wizard={result.current} />);
+  expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+  await fireEvent.press(screen.getByLabelText('Sửa lịch chạy'));
+  expect(result.current.currentStep).toBe(2);
+});
+
+it('prepares a recurring batch at step five without publishing, then updates the same template after edits', async () => {
+  mockParams = { recurring: '1' };
+  const { result } = await ready();
+  mockMutation.mockResolvedValueOnce({
+    data: { saveRecurringTripTemplate: { id: 'template', version: 1 } },
+  });
+  await act(async () => result.current.setCurrentStep(5));
+  await waitFor(() => expect(result.current.recurringTemplate?.version).toBe(1));
+  expect(mockMutation).toHaveBeenCalledTimes(1);
+  expect(result.current.submissionSuccess).toBe(false);
+  expect(mockPush).not.toHaveBeenCalled();
+  mockMutation.mockResolvedValueOnce({
+    data: { saveRecurringTripTemplate: { id: 'template', version: 2 } },
+  });
+  await act(async () => result.current.setDriverNotes('Không hút thuốc'));
+  expect(result.current.recurringTemplate).toBeNull();
+  await waitFor(() => expect(result.current.recurringTemplate?.version).toBe(2));
+  expect(mockMutation.mock.calls[1][0].variables).toMatchObject({
+    id: 'template',
+    expectedVersion: 1,
+  });
+  expect(result.current.submissionSuccess).toBe(false);
+});
+
+it('does not turn delayed recurring preparation into a single-trip publish after changing mode', async () => {
+  mockParams = { recurring: '1' };
+  const { result, rerender } = await ready();
+  await act(async () => result.current.setCurrentStep(5));
+  await act(async () => result.current.setRecurring(false));
+  await rerender(undefined);
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 450));
+  });
+  expect(mockMutation).not.toHaveBeenCalled();
+  expect(result.current.submissionSuccess).toBe(false);
 });

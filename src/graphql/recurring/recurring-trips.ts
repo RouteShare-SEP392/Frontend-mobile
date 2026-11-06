@@ -46,8 +46,12 @@ export const RECURRING_TEMPLATES = gql`
 `;
 export const SAVE_RECURRING_TEMPLATE = gql`
   ${templateFields}
-  mutation SaveRecurringTemplate($input: SaveRecurringTemplateInput!) {
-    saveRecurringTripTemplate(input: $input) {
+  mutation SaveRecurringTemplate(
+    $input: SaveRecurringTemplateInput!
+    $id: ID
+    $expectedVersion: Int
+  ) {
+    saveRecurringTripTemplate(input: $input, id: $id, expectedVersion: $expectedVersion) {
       ...RecurringTemplateFields
     }
   }

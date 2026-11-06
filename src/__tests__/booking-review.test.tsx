@@ -1,3 +1,4 @@
+import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import BookingReviewScreen from '../../app/booking/review';
@@ -11,6 +12,17 @@ const mockRouter = {
   dismissTo: jest.fn(),
   push: jest.fn(),
 };
+beforeEach(() => {
+  useEmergencyContactsStore.setState({
+    contacts: [
+      { id: 'contact-test', name: 'Liên hệ kiểm thử', phone: '0900000000', relationship: 'Bạn' },
+    ],
+  });
+  mockSearchStore.setState({
+    origin: { label: 'Điểm đón', latitude: 10.8, longitude: 106.7 },
+    destination: { label: 'Điểm trả', latitude: 10.9, longitude: 106.8 },
+  });
+});
 const mockTripId = '11111111-1111-4111-8111-111111111111';
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ tripId: mockTripId }),
@@ -35,12 +47,12 @@ jest.mock('@apollo/client/react', () => ({
         : {
             bookingPreview: {
               tripId: mockTripId,
-              pickupLabel: mockSearchStore.getState().origin.label,
-              dropoffLabel: mockSearchStore.getState().destination.label,
-              requestedPickupLatitude: mockSearchStore.getState().origin.latitude,
-              requestedPickupLongitude: mockSearchStore.getState().origin.longitude,
-              requestedDropoffLatitude: mockSearchStore.getState().destination.latitude,
-              requestedDropoffLongitude: mockSearchStore.getState().destination.longitude,
+              pickupLabel: mockSearchStore.getState().origin!.label,
+              dropoffLabel: mockSearchStore.getState().destination!.label,
+              requestedPickupLatitude: mockSearchStore.getState().origin!.latitude,
+              requestedPickupLongitude: mockSearchStore.getState().origin!.longitude,
+              requestedDropoffLatitude: mockSearchStore.getState().destination!.latitude,
+              requestedDropoffLongitude: mockSearchStore.getState().destination!.longitude,
               seatsBooked: 2,
               availableSeatsOnSegment: 3,
               estimatedTotalAmount: '12000.00',

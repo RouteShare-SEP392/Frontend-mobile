@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { ActiveTripNextStop } from './active-trip-next-stop';
 import { DriverJourneyActions } from './driver-journey-actions';
 import { PassengerBoardingCode } from './passenger-boarding-code';
@@ -14,7 +13,7 @@ import {
 import { DriverRequestSection } from '@/components/booking/driver-request-section';
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
 import { EarlyDropoffDialog } from './early-dropoff-dialog';
-import { TripInterruptionDialog } from './trip-interruption-dialog';
+import { DriverTripMenu } from './driver-trip-menu';
 export function ActiveTripSheet({
   view,
   now,
@@ -30,7 +29,6 @@ export function ActiveTripSheet({
   onOpenRequests?: () => void;
   nativeScroll?: boolean;
 }) {
-  const router = useRouter();
   const ScrollContainer = nativeScroll ? ScrollView : BottomSheetScrollView;
   const [showRequests, setShowRequests] = React.useState(false);
   const fresh =
@@ -66,15 +64,18 @@ export function ActiveTripSheet({
           Cập nhật lúc {activeTime(view.position.sampledAt)}
         </Text>
       )}
-      {view.role === 'DRIVER' && <ActiveTripNextStop view={view} fresh={fresh} />}
-      {view.role === 'DRIVER' && view.canCancelBeforeBoarding && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/trip-change', params: { tripId: view.tripId } })}
-          className="py-3"
-        >
-          <Text className="text-red-700">Hủy chuyến trước khi đón khách</Text>
-        </Pressable>
+      {view.role === 'DRIVER' && (
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, zIndex: 20 }}>
+          <View style={{ flex: 1 }}>
+            <ActiveTripNextStop view={view} fresh={fresh} />
+          </View>
+          <DriverTripMenu
+            tripId={view.tripId}
+            canCancel={!!view.canCancelBeforeBoarding}
+            canReportBreakdown={!!view.supportsDropoffSettlement}
+            onChanged={onRefresh}
+          />
+        </View>
       )}
       {next && view.role === 'PASSENGER' && (
         <View className="bg-brand-50 rounded-2xl p-4 mt-4">
@@ -183,7 +184,6 @@ export function ActiveTripSheet({
                 />
               </View>
             ))}
-          <TripInterruptionDialog tripId={view.tripId} onChanged={onRefresh} />
         </>
       )}
       {showRequests &&

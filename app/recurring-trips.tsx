@@ -28,7 +28,7 @@ function TemplateList() {
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         <Text className="text-muted">
-          Lưu tuyến thường đi. Mỗi đợt 7 ngày cần bạn xem và xác nhận trước khi đăng.
+          Lưu tuyến thường đi. Mỗi thứ lấy một lần chạy sắp tới. Bạn xem và xác nhận trước khi đăng.
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -61,7 +61,7 @@ function TemplateList() {
               <Text>
                 {t.originName} → {t.destinationName}
               </Text>
-              <Text className="text-brand-700 font-semibold">Xem lịch 7 ngày tới →</Text>
+              <Text className="text-brand-700 font-semibold">Xem các lần chạy sắp tới →</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => setEditing(t)} className="p-3">
               <Text className="text-brand-700">Chỉnh thứ & giờ của mẫu</Text>
@@ -97,7 +97,7 @@ function BatchScreen({ templateId }: { templateId: string }) {
           <Text className="text-brand-700">Quay lại</Text>
         </Pressable>
         <Text className="font-bold text-xl">
-          {posted ? 'Đã đăng lịch chuyến' : 'Xác nhận lịch 7 ngày'}
+          {posted ? 'Đã đăng lịch chuyến' : 'Xác nhận lịch định kỳ'}
         </Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>

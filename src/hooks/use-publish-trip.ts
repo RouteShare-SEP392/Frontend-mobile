@@ -1,3 +1,5 @@
+import { recurringCalendar } from '@/lib/recurring-calendar';
+import { useTripEditWindow } from './use-trip-edit-window';
 import { useDriverTripChange } from './use-driver-trip-change';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import type { TripDetail } from '@/types/trip-detail';
@@ -40,6 +42,7 @@ export function usePublishTrip(
   const [loadEditTrip, editQuery] = useLazyQuery<{ tripDetail: TripDetail }>(TRIP_DETAIL_QUERY, {
     fetchPolicy: 'network-only',
   });
+  const editWindow = useTripEditWindow(editQuery.data?.tripDetail);
   const seededTrip = useRef<string | null>(null);
   useEffect(() => {
     if (changeFlow.result)
@@ -52,6 +55,10 @@ export function usePublishTrip(
   const [saveTemplate, { loading: savingTemplate }] = useMutation<{
     saveRecurringTripTemplate: RecurringTemplate;
   }>(SAVE_RECURRING_TEMPLATE);
+  const [preparedRecurring, setPreparedRecurring] = useState<{
+    key: string;
+    template: RecurringTemplate;
+  } | null>(null);
   const baseline = usePublishBaseline();
   const invalidateBaseline = baseline.invalidate;
   const [currentStep, setCurrentStep] = useState<PublishWizardStep>(1);
@@ -143,6 +150,17 @@ export function usePublishTrip(
   const settings = settingsQuery.data?.appSettings;
   const settingsReady = Boolean(settings && !settingsQuery.error);
   const departureIso = combineVietnamDateTime(departureDate, departureTimeStr);
+  const [calendarNow] = useState(Date.now);
+  const publicationDeparture = () =>
+    recurring
+      ? (recurringCalendar(
+          recurringWeekdays,
+          departureTimeStr,
+          Date.now(),
+          settings?.minDepartureLeadMinutes ?? 0,
+        ).dates[0]?.departureIso ?? null)
+      : departureIso;
+
   const maxStopWaitMinutes = settings?.maxStopWaitMinutes ?? 30;
   const schedule = useMemo(
     () =>
@@ -255,17 +273,21 @@ export function usePublishTrip(
 
   // Bước 2 chỉ chuẩn bị tuyến gốc; tài xế phải nhìn thấy và xác nhận trước khi thêm điểm.
   const computeAndGoToStep3 = async () => {
-    if (!origin || !destination || !settingsReady || !departureIso) {
+    const validationDeparture = publicationDeparture();
+    if (!origin || !destination || !settingsReady || !validationDeparture) {
       setSubmissionError('Vui lòng chọn A/B, giờ khởi hành và tải cấu hình.');
       return;
     }
-    if (Date.parse(departureIso) < Date.now() + (settings?.minDepartureLeadMinutes ?? 15) * 60000) {
+    if (
+      Date.parse(validationDeparture) <
+      Date.now() + (settings?.minDepartureLeadMinutes ?? 15) * 60000
+    ) {
       setSubmissionError(
         `Thời gian khởi hành phải sau thời điểm hiện tại ít nhất ${settings?.minDepartureLeadMinutes ?? 15} phút.`,
       );
       return;
     }
-    if (!isWithinTripHorizon(departureIso)) {
+    if (!isWithinTripHorizon(validationDeparture)) {
       setSubmissionError('Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.');
       return;
     }
@@ -285,14 +307,16 @@ export function usePublishTrip(
     }
   };
   const confirmBaselineAndGoToStep3 = async () => {
-    if (departureIso && !isWithinTripHorizon(departureIso)) {
+    const validationDeparture = publicationDeparture();
+    if (validationDeparture && !isWithinTripHorizon(validationDeparture)) {
       setSubmissionError('Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.');
       return;
     }
     if (
       !settingsReady ||
-      !departureIso ||
-      Date.parse(departureIso) < Date.now() + (settings?.minDepartureLeadMinutes ?? 15) * 60000
+      !validationDeparture ||
+      Date.parse(validationDeparture) <
+        Date.now() + (settings?.minDepartureLeadMinutes ?? 15) * 60000
     ) {
       setSubmissionError(
         'Vui lòng chọn giờ khởi hành sau thời điểm hiện tại ít nhất theo cấu hình hệ thống.',
@@ -373,15 +397,48 @@ export function usePublishTrip(
   }, [baseline.isConfirmed, recomputeRoute]);
 
   const estimatedFareTotal = useMemo(() => {
-    const km = routeData?.distanceKm ?? 20;
+    const km = routeData?.distanceKm ?? 0;
     return Math.round(km * costPerKm);
   }, [routeData, costPerKm]);
 
   const submitInFlight = useRef(false);
+  const setRecurring = (value: boolean) => {
+    if (editingTrip || isSubmitting || submitInFlight.current) return;
+    setSubmissionError(null);
+    router.setParams({ recurring: value ? '1' : '0' });
+  };
+
   // Submit trip
+  const recurringDraftKey = JSON.stringify([
+    recurring
+      ? recurringCalendar(
+          recurringWeekdays,
+          departureTimeStr,
+          calendarNow,
+          settings?.minDepartureLeadMinutes ?? 0,
+        ).dates[0]?.departureIso
+      : departureIso,
+    settings?.minDepartureLeadMinutes,
+    selectedVehicle?.id ?? approvedVehicles[0]?.id,
+    departureIso,
+    recurringWeekdays,
+    origin,
+    destination,
+    waypoints,
+    baselineId,
+    costPerKm,
+    seatsOffered,
+    luggageAllowed,
+    isInstantBooking,
+    driverNotes.trim(),
+    settingsReady,
+    isRouteCurrent,
+    schedule.isValid,
+  ]);
   const handleSubmitTrip = async () => {
     if (submitInFlight.current) return;
     setSubmissionError(null);
+    const validationDeparture = publicationDeparture();
 
     const vehicleToUse = selectedVehicle ?? approvedVehicles[0];
     if (!vehicleToUse) {
@@ -399,15 +456,15 @@ export function usePublishTrip(
       return;
     }
     if (
-      !departureIso ||
-      Date.parse(departureIso) < Date.now() + settings.minDepartureLeadMinutes * 60000
+      !validationDeparture ||
+      Date.parse(validationDeparture) < Date.now() + settings.minDepartureLeadMinutes * 60000
     ) {
       setSubmissionError(
         `Thời gian khởi hành phải sau thời điểm hiện tại ít nhất ${settings.minDepartureLeadMinutes} phút.`,
       );
       return;
     }
-    if (!isWithinTripHorizon(departureIso)) {
+    if (!isWithinTripHorizon(validationDeparture)) {
       setSubmissionError('Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.');
       return;
     }
@@ -437,7 +494,7 @@ export function usePublishTrip(
       const input = {
         baselineRouteId: baselineId,
         vehicleId: vehicleToUse.id,
-        departureTime: departureIso,
+        departureTime: validationDeparture,
         totalSeatsOffered: seatsOffered,
         luggageAllowed: luggageAllowed,
         isInstantBooking,
@@ -459,11 +516,25 @@ export function usePublishTrip(
           stopAddress: p.location.label,
           latitude: p.location.latitude,
           longitude: p.location.longitude,
-          ...(p.departureIso !== undefined ? { plannedDepartureTime: p.departureIso } : {}),
+          ...(p.departureIso !== undefined
+            ? {
+                plannedDepartureTime: recurring
+                  ? new Date(
+                      Date.parse(p.departureIso) +
+                        Date.parse(validationDeparture) -
+                        Date.parse(departureIso!),
+                    ).toISOString()
+                  : p.departureIso,
+              }
+            : {}),
         })),
         costPerKm,
       };
       if (editingTrip) {
+        if (editWindow.blocked) {
+          setSubmissionError(editWindow.message);
+          return;
+        }
         const trip = editQuery.data?.tripDetail;
         if (!trip || !params.editTripId) {
           setSubmissionError('Không tải được chuyến cần sửa.');
@@ -472,7 +543,7 @@ export function usePublishTrip(
         await changeFlow.requestPreview({
           tripId: params.editTripId,
           expectedRevision: trip.revision,
-          departureTime: departureIso,
+          departureTime: validationDeparture,
           route: input,
         });
         return;
@@ -483,12 +554,20 @@ export function usePublishTrip(
           return;
         }
         const response = await saveTemplate({
-          variables: { input: { weekdays: recurringWeekdays, trip: input } },
+          variables: {
+            input: { weekdays: recurringWeekdays, trip: input },
+            ...(preparedRecurring
+              ? {
+                  id: preparedRecurring.template.id,
+                  expectedVersion: preparedRecurring.template.version,
+                }
+              : {}),
+          },
         });
         if (!response.data) throw new Error('Không lưu được lịch.');
-        router.push({
-          pathname: '/recurring-trips',
-          params: { templateId: response.data.saveRecurringTripTemplate.id },
+        setPreparedRecurring({
+          key: recurringDraftKey,
+          template: response.data.saveRecurringTripTemplate,
         });
         return;
       }
@@ -511,10 +590,50 @@ export function usePublishTrip(
     }
   };
 
+  const prepareRecurringRef = useRef(handleSubmitTrip);
+  useLayoutEffect(() => {
+    prepareRecurringRef.current = async () => {
+      // A delayed preparation must never become a single-trip publish after a mode change.
+      if (recurring && currentStep === 5) await handleSubmitTrip();
+    };
+  });
+  useEffect(() => {
+    if (
+      !recurring ||
+      currentStep !== 5 ||
+      submissionSuccess ||
+      preparedRecurring?.key === recurringDraftKey ||
+      !settingsReady ||
+      !baseline.isConfirmed ||
+      !isRouteCurrent ||
+      !schedule.isValid
+    )
+      return;
+    const timer = setTimeout(() => {
+      void prepareRecurringRef.current();
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [
+    recurring,
+    currentStep,
+    submissionSuccess,
+    preparedRecurring?.key,
+    recurringDraftKey,
+    settingsReady,
+    baseline.isConfirmed,
+    isRouteCurrent,
+    schedule.isValid,
+  ]);
+
   return {
+    editTripId: params.editTripId,
     editingTrip,
+    editWindow,
     changeFlow,
     recurring,
+    recurringTemplate:
+      preparedRecurring?.key === recurringDraftKey ? preparedRecurring.template : null,
+    setRecurring,
     recurringWeekdays,
     setRecurringWeekdays,
     currentStep,
@@ -586,6 +705,7 @@ export function usePublishTrip(
     resetWizard: () => {
       setCurrentStep(1);
       setSubmissionSuccess(false);
+      setPreparedRecurring(null);
       setSubmissionError(null);
       setOrigin(null);
       setDestination(null);

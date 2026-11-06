@@ -7,9 +7,11 @@ import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 export function TripInterruptionDialog({
   tripId,
   onChanged,
+  renderTrigger,
 }: {
   tripId: string;
   onChanged: () => Promise<unknown>;
+  renderTrigger?: (open: () => void) => React.ReactNode;
 }) {
   const client = useApolloClient(),
     router = useRouter(),
@@ -55,13 +57,17 @@ export function TripInterruptionDialog({
   };
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setOpen(true)}
-        className="min-h-11 justify-center"
-      >
-        <Text className="text-red-700">Xe hỏng</Text>
-      </Pressable>
+      {renderTrigger ? (
+        renderTrigger(() => setOpen(true))
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setOpen(true)}
+          className="min-h-11 justify-center"
+        >
+          <Text className="text-red-700">Xe hỏng</Text>
+        </Pressable>
+      )}
       <Modal
         visible={open}
         transparent
@@ -70,8 +76,8 @@ export function TripInterruptionDialog({
           if (!busy) setOpen(false);
         }}
       >
-        <View className="flex-1 justify-center bg-black/40 px-5">
-          <View className="bg-white rounded-3xl p-5">
+        <View className="flex-1 justify-end bg-black/40">
+          <View className="bg-white rounded-t-3xl px-5 pt-5 pb-8">
             <Text className="text-xl font-bold">Kết thúc do xe hỏng?</Text>
             <Text className="text-muted mt-3">
               Khách trên xe được miễn tiền. Khoản đã chốt của khách xuống trước giữ nguyên.
