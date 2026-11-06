@@ -33,5 +33,5 @@ export interface UpdateProfileInput {
   avatarUrl?: string;
   bio?: string;
   dateOfBirth?: string | null;
-  gender?: 'MALE' | 'FEMALE' | 'OTHER';
+  gender?: 'MALE' | 'FEMALE' | 'OTHER' | null;
 }

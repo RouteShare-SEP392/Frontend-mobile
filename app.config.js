@@ -34,6 +34,7 @@ module.exports = {
       'expo-status-bar',
       'expo-secure-store',
       '@maplibre/maplibre-react-native',
+      '@react-native-community/datetimepicker',
       [
         'expo-notifications',
         {

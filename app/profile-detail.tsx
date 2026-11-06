@@ -14,6 +14,7 @@ import {
   Edit3,
 } from 'lucide-react-native';
 import { useProfile } from '@/hooks/use-profile';
+import { formatDateOfBirth } from '@/lib/profile-form';
 
 const GENDER_LABELS: Record<string, string> = {
   MALE: 'Nam',
@@ -48,13 +49,7 @@ export default function ProfileDetailScreen() {
       })
     : 'Mới tham gia';
 
-  const formattedDob = profile?.dateOfBirth
-    ? new Date(profile.dateOfBirth).toLocaleDateString('vi-VN', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      })
-    : 'Chưa cập nhật';
+  const formattedDob = formatDateOfBirth(profile?.dateOfBirth) ?? 'Chưa cập nhật';
 
   const formattedGender = profile?.gender
     ? GENDER_LABELS[profile.gender] || profile.gender
@@ -196,7 +191,7 @@ export default function ProfileDetailScreen() {
           <View className="p-4">
             <View className="flex-row items-center mb-1">
               <Info size={16} color="#5B6660" />
-              <Text className="text-xs text-muted ml-1.5">Tiểu sử (Bio)</Text>
+              <Text className="text-xs text-muted ml-1.5">Tiểu sử</Text>
             </View>
             <Text className="text-sm text-ink leading-5 mt-1">
               {profile?.bio || 'Chưa có tiểu sử giới thiệu bản thân.'}
@@ -204,24 +199,11 @@ export default function ProfileDetailScreen() {
           </View>
         </View>
 
-        {/* Section 3: Định danh kỹ thuật */}
-        <Text className="text-xs font-bold uppercase text-muted mb-2 ml-1">Định danh hệ thống</Text>
+        {/* Section 3: Tài khoản */}
         <View className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm mb-10">
-          <View className="flex-row justify-between items-center py-1">
-            <Text className="text-xs text-muted">Mã định danh User ID</Text>
-            <Text className="text-xs font-mono text-muted">
-              {dbUser?.id ? `${dbUser.id.substring(0, 13)}...` : 'Đang tải...'}
-            </Text>
-          </View>
-          <View className="h-[1px] bg-gray-100 my-2" />
           <View className="flex-row justify-between items-center py-1">
             <Text className="text-xs text-muted">Ngày tham gia</Text>
             <Text className="text-xs font-semibold text-ink">{formattedCreatedAt}</Text>
-          </View>
-          <View className="h-[1px] bg-gray-100 my-2" />
-          <View className="flex-row justify-between items-center py-1">
-            <Text className="text-xs text-muted">Nguồn xác thực</Text>
-            <Text className="text-xs font-semibold text-brand-700">RouteShare Native JWT</Text>
           </View>
         </View>
       </ScrollView>

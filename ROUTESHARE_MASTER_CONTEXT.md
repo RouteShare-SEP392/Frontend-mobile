@@ -1434,3 +1434,9 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Driver cancellation requires a reason and no historical BOARD, even on an active trip. Both parties' inbox and push outbox commit with booking/trip state. Post-commit Redis cleanup is best effort; canceled state immediately revokes GPS/code access. Cancellation and editing do not automatically assign fault.
 - Mobile supports recurring preview/publication, template weekday/time editing, impact confirmation, booking appointment deltas and replacement links. Replacement bookings require a fresh capacity/appointment preview and new request key. Admin oversight is read-only; mock SOS/emergency contacts and deferred onboard cancellation remain outside this change.
 - Runtime schema comes from Backend migrations `1793836800000-AddRecurringTripPublication` and `1793836801000-AddPublishedTripChanges`, not exported DBML. Applying migrations to an application/cloud database and successful two-device acceptance must be verified separately; implementation alone does not establish either.
+
+## Edit profile form - 05/11/2026
+- Date of birth is chosen with the platform date picker, displayed as `dd/mm/yyyy`, and sent as `YYYY-MM-DD`. Allowed range is 01/01/1900 to today; no minimum age is enforced yet.
+- Full name is 2-100 characters and limited to letters, spaces, and `.`, `'`, `-` when changed; an unchanged existing name never blocks saving other fields.
+- Field errors appear inline in Vietnamese; raw English API rejections are not shown. Save is enabled only when the form differs from the values it opened with. Tapping the selected gender clears it.
+- Saving sends only the fields that differ from the values the form opened with, so a value not loaded yet cannot erase saved data. Leaving with unsaved edits asks for confirmation.
