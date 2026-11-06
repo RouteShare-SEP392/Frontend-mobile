@@ -11,14 +11,10 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  ChevronLeft,
-  Camera,
-  User as UserIcon,
-  Calendar as CalendarIcon,
-  Check,
-} from 'lucide-react-native';
+import { ChevronLeft, Camera, User as UserIcon, Check } from 'lucide-react-native';
+import { DateOfBirthField } from '@/components/profile/date-of-birth-field';
 import { useEditProfile } from '@/hooks/use-edit-profile';
+import { FULL_NAME_MAX_LENGTH } from '@/lib/profile-form';
 
 const GENDER_OPTIONS: { label: string; value: 'MALE' | 'FEMALE' | 'OTHER' }[] = [
   { label: 'Nam', value: 'MALE' },
@@ -35,9 +31,11 @@ export default function EditProfileScreen() {
     bio,
     setBio,
     gender,
-    setGender,
+    toggleGender,
     dateOfBirth,
     setDateOfBirth,
+    errors,
+    isDirty,
     isUploading,
     uploadProgress,
     isSubmitting,
@@ -48,6 +46,7 @@ export default function EditProfileScreen() {
 
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
+  const canSave = isDirty && !isSubmitting && !isUploading;
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
@@ -64,15 +63,19 @@ export default function EditProfileScreen() {
 
         <TouchableOpacity
           onPress={handleSave}
-          disabled={isSubmitting || isUploading}
+          disabled={!canSave}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !canSave }}
           className={`px-4 py-2 rounded-full ${
-            isSubmitting || isUploading ? 'bg-gray-200' : 'bg-brand-700 active:bg-brand-900'
+            canSave ? 'bg-brand-700 active:bg-brand-900' : 'bg-gray-200'
           }`}
         >
           {isSubmitting ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color="#1F5C45" />
           ) : (
-            <Text className="text-white font-semibold text-sm">Lưu</Text>
+            <Text className={`font-semibold text-sm ${canSave ? 'text-white' : 'text-gray-500'}`}>
+              Lưu
+            </Text>
           )}
         </TouchableOpacity>
       </View>
@@ -83,6 +86,7 @@ export default function EditProfileScreen() {
       >
         <ScrollView
           className="flex-1 px-5 pt-6"
+          contentContainerClassName="pb-10"
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -152,27 +156,22 @@ export default function EditProfileScreen() {
                   onChangeText={setFullName}
                   placeholder="Nhập họ và tên của bạn"
                   placeholderTextColor="#9CA3AF"
+                  maxLength={FULL_NAME_MAX_LENGTH}
                   className="flex-1 ml-3 text-ink text-sm font-medium"
                 />
               </View>
+              {errors.fullName ? (
+                <Text className="text-xs text-red-600 mt-1.5 ml-1">{errors.fullName}</Text>
+              ) : null}
             </View>
 
             {/* Date of Birth */}
             <View className="mt-4">
-              <Text className="text-xs font-bold uppercase text-muted mb-1.5 ml-1">
-                Ngày sinh (YYYY-MM-DD)
-              </Text>
-              <View className="flex-row items-center bg-white rounded-2xl border border-gray-100 px-4 py-3.5 shadow-sm">
-                <CalendarIcon size={18} color="#5B6660" />
-                <TextInput
-                  value={dateOfBirth}
-                  onChangeText={setDateOfBirth}
-                  placeholder="VD: 1998-05-20"
-                  placeholderTextColor="#9CA3AF"
-                  className="flex-1 ml-3 text-ink text-sm font-medium"
-                  maxLength={10}
-                />
-              </View>
+              <Text className="text-xs font-bold uppercase text-muted mb-1.5 ml-1">Ngày sinh</Text>
+              <DateOfBirthField value={dateOfBirth} onChange={setDateOfBirth} />
+              {errors.dateOfBirth ? (
+                <Text className="text-xs text-red-600 mt-1.5 ml-1">{errors.dateOfBirth}</Text>
+              ) : null}
             </View>
 
             {/* Gender Selection */}
@@ -184,7 +183,7 @@ export default function EditProfileScreen() {
                   return (
                     <TouchableOpacity
                       key={opt.value}
-                      onPress={() => setGender(opt.value)}
+                      onPress={() => toggleGender(opt.value)}
                       activeOpacity={0.7}
                       className={`flex-1 flex-row items-center justify-center py-3 rounded-2xl border ${
                         isSelected
@@ -213,7 +212,7 @@ export default function EditProfileScreen() {
             {/* Bio */}
             <View className="mt-4">
               <View className="flex-row items-center justify-between mb-1.5 ml-1">
-                <Text className="text-xs font-bold uppercase text-muted">Tiểu sử (Bio)</Text>
+                <Text className="text-xs font-bold uppercase text-muted">Tiểu sử</Text>
                 <Text className="text-xs text-muted">{bio.length}/500</Text>
               </View>
               <View className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
@@ -231,22 +230,6 @@ export default function EditProfileScreen() {
               </View>
             </View>
           </View>
-
-          {/* Submit Button */}
-          <TouchableOpacity
-            onPress={handleSave}
-            disabled={isSubmitting || isUploading}
-            activeOpacity={0.8}
-            className={`mt-8 mb-10 py-4 rounded-2xl items-center justify-center shadow-sm ${
-              isSubmitting || isUploading ? 'bg-gray-300' : 'bg-brand-700 active:bg-brand-900'
-            }`}
-          >
-            {isSubmitting ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text className="text-white font-bold text-base">Lưu thay đổi</Text>
-            )}
-          </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

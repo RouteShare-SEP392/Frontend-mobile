@@ -20,6 +20,7 @@ export function QuickReplies({ onSend }: Props) {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      style={styles.strip}
       contentContainerStyle={styles.row}
       keyboardShouldPersistTaps="handled"
     >
@@ -39,7 +40,9 @@ export function QuickReplies({ onSend }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { paddingHorizontal: 12, paddingVertical: 8, gap: 8 },
+  // ScrollView grows by default, which would take height from the message list and stretch the chips.
+  strip: { flexGrow: 0, flexShrink: 0 },
+  row: { alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, gap: 8 },
   chip: {
     minHeight: 36,
     paddingHorizontal: 12,

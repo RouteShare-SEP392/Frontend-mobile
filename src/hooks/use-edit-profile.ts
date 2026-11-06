@@ -1,12 +1,17 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
+import { usePreventRemove } from 'expo-router/react-navigation';
 import { useMutation } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import { useAzureUpload } from '@/hooks/use-azure-upload';
 import { toStorageSubmitKey } from '@/utils/storage-key';
 import { UPDATE_PROFILE, UpdateProfileInput } from '@/graphql/mutations/user.mutations';
 import { ME_QUERY } from '@/graphql/queries/user.queries';
+import { getDateOfBirthError, getFullNameError, updateProfileError } from '@/lib/profile-form';
+
+type Gender = 'MALE' | 'FEMALE' | 'OTHER';
+type ProfileFormErrors = { fullName?: string; dateOfBirth?: string };
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -21,18 +26,60 @@ function getInitials(name: string): string {
 
 export function useEditProfile() {
   const router = useRouter();
+  const navigation = useNavigation();
   const { user, updateUserData } = useAuth();
   const { isUploading, uploadProgress, selectAndUpload } = useAzureUpload();
 
-  const [fullName, setFullName] = useState(user?.fullName || '');
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl || null);
-  const [bio, setBio] = useState(user?.bio || '');
-  const [gender, setGender] = useState<'MALE' | 'FEMALE' | 'OTHER' | undefined>(
-    (user?.gender as 'MALE' | 'FEMALE' | 'OTHER') || undefined,
-  );
-  const [dateOfBirth, setDateOfBirth] = useState<string>(
-    user?.dateOfBirth ? user.dateOfBirth.split('T')[0] : '',
-  );
+  const [saved] = useState(() => ({
+    fullName: user?.fullName || '',
+    avatarUrl: user?.avatarUrl || null,
+    bio: user?.bio || '',
+    gender: (user?.gender as Gender) || undefined,
+    dateOfBirth: user?.dateOfBirth ? user.dateOfBirth.split('T')[0] : '',
+  }));
+  const [fullName, setFullNameValue] = useState(saved.fullName);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(saved.avatarUrl);
+  const [bio, setBio] = useState(saved.bio);
+  const [gender, setGender] = useState<Gender | undefined>(saved.gender);
+  const [dateOfBirth, setDateOfBirthValue] = useState<string>(saved.dateOfBirth);
+  const [errors, setErrors] = useState<ProfileFormErrors>({});
+  const [hasSaved, setHasSaved] = useState(false);
+
+  const setFullName = (value: string) => {
+    setFullNameValue(value);
+    setErrors((current) => ({ ...current, fullName: undefined }));
+  };
+  const setDateOfBirth = (value: string) => {
+    setDateOfBirthValue(value);
+    setErrors((current) => ({ ...current, dateOfBirth: undefined }));
+  };
+  const toggleGender = (value: Gender) =>
+    setGender((current) => (current === value ? undefined : value));
+
+  // Only edited fields are sent, so a value not loaded yet can never overwrite the saved one.
+  const changes: UpdateProfileInput = {};
+  if (fullName.trim() !== saved.fullName.trim()) changes.fullName = fullName.trim();
+  if (avatarUrl !== saved.avatarUrl) changes.avatarUrl = toStorageSubmitKey(avatarUrl);
+  if (bio.trim() !== saved.bio.trim()) changes.bio = bio.trim();
+  if (gender !== saved.gender) changes.gender = gender ?? null;
+  if (dateOfBirth !== saved.dateOfBirth) changes.dateOfBirth = dateOfBirth || null;
+  const isDirty = Object.keys(changes).length > 0;
+
+  usePreventRemove(isDirty && !hasSaved, ({ data }) => {
+    Alert.alert('Bỏ thay đổi?', 'Những thay đổi chưa lưu sẽ bị mất.', [
+      { text: 'Ở lại', style: 'cancel' },
+      {
+        text: 'Bỏ thay đổi',
+        style: 'destructive',
+        onPress: () => navigation.dispatch(data.action),
+      },
+    ]);
+  });
+
+  // Leave only after the exit guard above has been released by the re-render.
+  useEffect(() => {
+    if (hasSaved) router.back();
+  }, [hasSaved, router]);
 
   const initials = useMemo(
     () => getInitials(fullName || user?.fullName || 'User'),
@@ -60,34 +107,29 @@ export function useEditProfile() {
 
   // Submit profile updates
   const handleSave = async (): Promise<boolean> => {
-    const trimmedName = fullName.trim();
-    if (!trimmedName || trimmedName.length < 2) {
-      Alert.alert('Họ tên không hợp lệ', 'Vui lòng nhập họ và tên đầy đủ (tối thiểu 2 ký tự).');
-      return false;
-    }
+    if (!isDirty) return false;
+
+    const nextErrors: ProfileFormErrors = {
+      fullName: getFullNameError(fullName, saved.fullName),
+      dateOfBirth: getDateOfBirthError(dateOfBirth),
+    };
+    setErrors(nextErrors);
+    if (nextErrors.fullName || nextErrors.dateOfBirth) return false;
 
     try {
-      const input: UpdateProfileInput = {
-        fullName: trimmedName,
-        avatarUrl: toStorageSubmitKey(avatarUrl),
-        bio: bio.trim(),
-        gender: gender || undefined,
-        dateOfBirth: dateOfBirth.trim() || null,
-      };
-
       const { data } = await updateProfileMutation({
-        variables: { input },
+        variables: { input: changes },
       });
 
       if (data?.updateProfile) {
         updateUserData(data.updateProfile);
         Alert.alert('Thành công', 'Thông tin cá nhân đã được cập nhật.');
-        router.back();
+        setHasSaved(true);
         return true;
       }
       return false;
-    } catch (err: any) {
-      Alert.alert('Lỗi cập nhật', err.message || 'Không thể cập nhật thông tin cá nhân.');
+    } catch (err) {
+      Alert.alert('Lỗi cập nhật', updateProfileError(err));
       return false;
     }
   };
@@ -101,9 +143,11 @@ export function useEditProfile() {
     bio,
     setBio,
     gender,
-    setGender,
+    toggleGender,
     dateOfBirth,
     setDateOfBirth,
+    errors,
+    isDirty,
     isUploading,
     uploadProgress,
     isSubmitting,

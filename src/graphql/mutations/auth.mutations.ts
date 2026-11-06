@@ -9,6 +9,7 @@ export const USER_FRAGMENT = gql`
     avatarUrl
     bio
     gender
+    dateOfBirth
     role
     status
     ratingAsDriver
