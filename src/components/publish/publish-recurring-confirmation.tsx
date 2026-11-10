@@ -26,21 +26,24 @@ export function PublishRecurringConfirmation({
   const router = useRouter();
   const posted = batch.result?.state === 'PUBLISHED';
   const rows = posted ? batch.result?.outcomes : batch.preview?.dates;
-  const locked = batch.publishing || posted;
+  const locked = w.isSubmitting || batch.publishing || batch.uncertain || posted;
   const action = !template
     ? {
         label: w.submissionError ? 'Thử lại kiểm tra lịch' : 'Đang kiểm tra lịch…',
         onPress: w.handleSubmitTrip,
         disabled: !w.submissionError,
         loading: w.isSubmitting,
+        requiresValidDraft: true,
       }
     : posted
-      ? { label: 'Về trang chủ', onPress: w.resetWizard }
+      ? { label: 'Về trang chủ', onPress: w.resetWizard, requiresValidDraft: false }
       : {
-          label: `Đăng ${batch.dates.length} chuyến`,
+          label: batch.uncertain ? 'Thử lại xác nhận đăng' : `Đăng ${batch.dates.length} chuyến`,
           onPress: batch.confirm,
-          disabled: !batch.preview || Boolean(batch.loadError) || !batch.dates.length,
+          disabled:
+            !batch.uncertain && (!batch.preview || Boolean(batch.loadError) || !batch.dates.length),
           loading: batch.loading,
+          requiresValidDraft: !batch.uncertain,
         };
   const review = (
     <View cssInterop={false} style={styles.review}>
@@ -89,9 +92,9 @@ export function PublishRecurringConfirmation({
             accessibilityLabel={`${row.localDate === today ? 'Hôm nay. ' : ''}${formatVietnamTimestamp(row.departureTime)}. ${reason}`}
             accessibilityState={{
               checked: eligible ? checked : undefined,
-              disabled: batch.loading || (!eligible && !row.tripId),
+              disabled: batch.loading || batch.uncertain || (!eligible && !row.tripId),
             }}
-            disabled={batch.loading || (!eligible && !row.tripId)}
+            disabled={batch.loading || batch.uncertain || (!eligible && !row.tripId)}
             onPress={() =>
               eligible
                 ? batch.toggle(row.localDate)
@@ -140,9 +143,23 @@ export function PublishRecurringConfirmation({
         </Pressable>
       )}
       {batch.result?.state === 'BLOCKED' && (
-        <Text cssInterop={false} style={styles.warning}>
-          Lịch vừa thay đổi, chưa đăng chuyến nào. Kiểm tra lại các ngày.
-        </Text>
+        <View cssInterop={false} style={styles.review}>
+          <Text cssInterop={false} style={styles.warning}>
+            Chưa đăng chuyến nào. Kiểm tra lại các ngày trước khi xác nhận.
+          </Text>
+          {batch.result.outcomes
+            .filter((row) => row.state === 'BLOCKED' || row.state === 'EXISTING')
+            .map((row) => (
+              <View cssInterop={false} key={row.localDate}>
+                <Text cssInterop={false} style={styles.dateTitle}>
+                  {formatVietnamTimestamp(row.departureTime)}
+                </Text>
+                <Text cssInterop={false} style={styles.warning}>
+                  {row.reason ?? 'Ngày này không thể đăng.'}
+                </Text>
+              </View>
+            ))}
+        </View>
       )}
       {batch.error && (
         <Text cssInterop={false} style={styles.error}>

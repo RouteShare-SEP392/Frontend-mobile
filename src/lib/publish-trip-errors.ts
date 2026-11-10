@@ -41,6 +41,12 @@ const publishBusinessMessages = new Set([
   'Phương tiện này hiện đang ở trạng thái ngừng hoạt động',
   'Phương tiện không còn đủ điều kiện đăng chuyến.',
   'Thông tin phương tiện đã thay đổi. Vui lòng kiểm tra lại.',
+  'Lịch đã thay đổi. Vui lòng tải lại.',
+  'Lịch đã thay đổi. Vui lòng xem trước lại.',
+  'Mã yêu cầu đã được dùng cho một thay đổi mẫu lịch khác.',
+  'Bạn không có quyền truy cập lịch định kỳ này.',
+  'Giới hạn điểm nghỉ đã thay đổi. Vui lòng chỉnh mẫu và xác nhận lại tuyến gốc.',
+  'Tài xế hoặc phương tiện đã có chuyến khác; cần khoảng đệm 30 phút giữa các chuyến.',
   'Phương tiện xe máy chỉ cho phép mang theo tối đa balo nhỏ.',
   'Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.',
   'Chỉ được đăng hoặc tìm chuyến từ hôm nay đến hết 7 ngày tiếp theo.',
@@ -63,7 +69,12 @@ export function publishTripError(error: unknown): { message: string; baselineInv
       /^Thời gian khởi hành phải sau thời điểm hiện tại ít nhất \d+ phút\.( Vui lòng chọn lại giờ khởi hành\.)?$/.test(
         message,
       ) ||
-      /^Đơn giá phải nằm trong khoảng \d+ đến \d+ đồng\/km\.$/.test(message) ||
+      /^Đơn giá phải nằm trong khoảng \d+ đến \d+ đồng\/km\.( Vui lòng chỉnh mẫu lịch\.)?$/.test(
+        message,
+      ) ||
+      /^Trùng lịch: tài xế hoặc phương tiện bận từ [\d\s/:,]+ đến [\d\s/:,]+, cần khoảng đệm 30 phút giữa các chuyến\.$/.test(
+        message,
+      ) ||
       /^Số ghế chia sẻ tối đa cho xe này là \d+ ghế \(đã trừ 1 ghế tài xế\)$/.test(message) ||
       /^Giờ rời điểm dừng \d+ phải nằm từ giờ đến dự kiến đến tối đa \d+ phút sau đó\. Vui lòng kiểm tra lại lịch trình\.$/.test(
         message,
@@ -75,4 +86,11 @@ export function publishTripError(error: unknown): { message: string; baselineInv
     message: 'Không thể đăng chuyến. Vui lòng kiểm tra kết nối hoặc thử lại sau.',
     baselineInvalid: false,
   };
+}
+
+/** Internal GraphQL errors may still follow a commit; only recognized business rejections release a pending request. */
+export function isDefinitiveTripRejection(error: unknown): boolean {
+  const source = error as { errors?: unknown; graphQLErrors?: unknown } | null;
+  if (!Array.isArray(source?.errors) && !Array.isArray(source?.graphQLErrors)) return false;
+  return errorMessages(error).includes(publishTripError(error).message);
 }

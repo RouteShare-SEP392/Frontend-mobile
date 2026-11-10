@@ -13,6 +13,7 @@ export function PublishSubmitFooter({
     onPress: () => void | Promise<void>;
     disabled?: boolean;
     loading?: boolean;
+    requiresValidDraft?: boolean;
   };
 }) {
   const valid =
@@ -37,7 +38,10 @@ export function PublishSubmitFooter({
         : 'Đăng chuyến đi');
   const busy = action?.loading ?? w.isSubmitting;
   const disabled =
-    busy || !valid || Boolean(action?.disabled) || (w.recurring && !action && !w.submissionError);
+    busy ||
+    (action?.requiresValidDraft !== false && !valid) ||
+    Boolean(action?.disabled) ||
+    (w.recurring && !action && !w.submissionError);
   const money = (value: number) => (Number.isFinite(value) ? value.toLocaleString('vi-VN') : '—');
   return (
     <View cssInterop={false} style={styles.footer}>
