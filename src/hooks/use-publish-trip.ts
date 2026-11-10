@@ -1,13 +1,21 @@
 import { recurringCalendar } from '@/lib/recurring-calendar';
+import { randomUUID } from 'expo-crypto';
 import { useTripEditWindow } from './use-trip-edit-window';
 import { useDriverTripChange } from './use-driver-trip-change';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import type { TripDetail } from '@/types/trip-detail';
 import {
   SAVE_RECURRING_TEMPLATE,
+  RECURRING_TEMPLATE_DRAFT,
+  type RecurringTemplateDraft,
+  type SaveRecurringVariables,
   type RecurringTemplate,
 } from '@/graphql/recurring/recurring-trips';
-import { publishTripError, tripRouteError } from '@/lib/publish-trip-errors';
+import {
+  isDefinitiveTripRejection,
+  publishTripError,
+  tripRouteError,
+} from '@/lib/publish-trip-errors';
 import { usePublishBaseline } from './use-publish-baseline';
 import { nearestRoutePoint, parseAllowedArea, isPointInAllowedArea } from '@/lib/route-proximity';
 import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
@@ -35,9 +43,18 @@ export function usePublishTrip(
   refreshEligibility?: () => Promise<unknown>,
 ) {
   const router = useRouter();
-  const params = useLocalSearchParams<{ recurring?: string; editTripId?: string }>();
+  const params = useLocalSearchParams<{
+    recurring?: string;
+    editTripId?: string;
+    recurringTemplateId?: string;
+  }>();
   const editingTrip = Boolean(params.editTripId);
-  const recurring = !editingTrip && params.recurring === '1';
+  const editingRecurringTemplate = Boolean(params.recurringTemplateId);
+  const recurring = !editingTrip && (editingRecurringTemplate || params.recurring === '1');
+  const [loadTemplateDraft, templateQuery] = useLazyQuery<{
+    recurringTripTemplateDraft: RecurringTemplateDraft;
+  }>(RECURRING_TEMPLATE_DRAFT, { fetchPolicy: 'network-only' });
+  const seededTemplate = useRef<string | null>(null);
   const changeFlow = useDriverTripChange();
   const [loadEditTrip, editQuery] = useLazyQuery<{ tripDetail: TripDetail }>(TRIP_DETAIL_QUERY, {
     fetchPolicy: 'network-only',
@@ -52,9 +69,18 @@ export function usePublishTrip(
       });
   }, [changeFlow.result, router]);
   const [recurringWeekdays, setRecurringWeekdays] = useState<number[]>([1, 2, 3, 4, 5]);
-  const [saveTemplate, { loading: savingTemplate }] = useMutation<{
-    saveRecurringTripTemplate: RecurringTemplate;
-  }>(SAVE_RECURRING_TEMPLATE);
+  const [saveTemplate, { loading: savingTemplate }] = useMutation<
+    {
+      saveRecurringTripTemplate: RecurringTemplate;
+    },
+    SaveRecurringVariables
+  >(SAVE_RECURRING_TEMPLATE);
+  const templateSaveRequest = useRef<{
+    key: string;
+    variables: SaveRecurringVariables;
+    uncertain: boolean;
+  } | null>(null);
+  const [templateSaveUncertain, setTemplateSaveUncertain] = useState(false);
   const [preparedRecurring, setPreparedRecurring] = useState<{
     key: string;
     template: RecurringTemplate;
@@ -187,8 +213,59 @@ export function usePublishTrip(
   // Create trip mutation
   const [createTripMutation, { loading: creatingTrip }] = useMutation(CREATE_TRIP_MUTATION);
 
-  const isSubmitting = creatingTrip || savingTemplate || changeFlow.loading || editQuery.loading;
+  const isSubmitting =
+    creatingTrip ||
+    savingTemplate ||
+    changeFlow.loading ||
+    editQuery.loading ||
+    templateQuery.loading;
   const restoreWaypoints = waypointDraft.restoreWaypoints;
+  useEffect(() => {
+    if (!params.recurringTemplateId) return;
+    let active = true;
+    void loadTemplateDraft({ variables: { templateId: params.recurringTemplateId } })
+      .then((response) => {
+        if (!active) return;
+        const draft = response.data?.recurringTripTemplateDraft;
+        if (!draft || seededTemplate.current === draft.template.id) return;
+        seededTemplate.current = draft.template.id;
+        const { trip, template } = draft;
+        const address = (point: typeof trip.origin): GeoAddress => ({
+          label: point.stopAddress,
+          latitude: point.latitude,
+          longitude: point.longitude,
+        });
+        setOrigin(address(trip.origin));
+        setDestination(address(trip.destination));
+        setSelectedVehicleId(trip.vehicleId);
+        setSeatsOffered(trip.totalSeatsOffered);
+        setLuggageAllowed(trip.luggageAllowed ?? 'MEDIUM');
+        setIsInstantBooking(trip.isInstantBooking);
+        setCostPerKm(trip.costPerKm);
+        setDriverNotes(trip.driverNotes ?? '');
+        setRecurringWeekdays(template.weekdays);
+        setDepartureTimeStr(template.localTime);
+        const localDate = new Date(Date.parse(trip.departureTime) + 7 * 3600000)
+          .toISOString()
+          .slice(0, 10);
+        setDepartureDate(new Date(`${localDate}T12:00:00+07:00`));
+        restoreWaypoints(
+          trip.waypoints.map((stop, index) => ({
+            id: `template-${index}`,
+            location: address(stop),
+            departureIso: stop.plannedDepartureTime ?? undefined,
+          })),
+        );
+        setPreparedRecurring({ key: '', template });
+        templateSaveRequest.current = null;
+        setTemplateSaveUncertain(false);
+        setCurrentStep(1);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [params.recurringTemplateId, loadTemplateDraft, restoreWaypoints, setOrigin, setDestination]);
   useEffect(() => {
     if (!params.editTripId) return;
     let active = true;
@@ -403,7 +480,14 @@ export function usePublishTrip(
 
   const submitInFlight = useRef(false);
   const setRecurring = (value: boolean) => {
-    if (editingTrip || isSubmitting || submitInFlight.current) return;
+    if (
+      editingTrip ||
+      editingRecurringTemplate ||
+      isSubmitting ||
+      submitInFlight.current ||
+      templateSaveUncertain
+    )
+      return;
     setSubmissionError(null);
     router.setParams({ recurring: value ? '1' : '0' });
   };
@@ -435,9 +519,50 @@ export function usePublishTrip(
     isRouteCurrent,
     schedule.isValid,
   ]);
+  const persistTemplateRequest = async (
+    request: NonNullable<typeof templateSaveRequest.current>,
+  ) => {
+    const response = await saveTemplate({ variables: request.variables });
+    if (!response.data) throw new Error('Không lưu được lịch.');
+    request.uncertain = false;
+    setTemplateSaveUncertain(false);
+    setPreparedRecurring({ key: request.key, template: response.data.saveRecurringTripTemplate });
+  };
+  const handleSubmissionFailure = (error: unknown) => {
+    const result = publishTripError(error);
+    if (isDefinitiveTripRejection(error)) {
+      if (templateSaveRequest.current) templateSaveRequest.current.uncertain = false;
+      setTemplateSaveUncertain(false);
+    }
+    setSubmissionError(result.message);
+    if (result.baselineInvalid) {
+      invalidateRoute();
+      invalidateBaseline();
+      setRouteData(null);
+      setCurrentStep(2);
+    }
+    void refreshEligibility?.().catch(() => {});
+    void settingsQuery.refetch().catch(() => {});
+  };
   const handleSubmitTrip = async () => {
     if (submitInFlight.current) return;
     setSubmissionError(null);
+    const retry = templateSaveRequest.current;
+    if (recurring && retry?.uncertain) {
+      submitInFlight.current = true;
+      try {
+        await persistTemplateRequest(retry);
+      } catch (error) {
+        handleSubmissionFailure(error);
+      } finally {
+        submitInFlight.current = false;
+      }
+      return;
+    }
+    if (editingRecurringTemplate && seededTemplate.current !== params.recurringTemplateId) {
+      setSubmissionError('Chưa tải được mẫu cần sửa. Vui lòng quay lại và thử lại.');
+      return;
+    }
     const validationDeparture = publicationDeparture();
 
     const vehicleToUse = selectedVehicle ?? approvedVehicles[0];
@@ -553,9 +678,11 @@ export function usePublishTrip(
           setSubmissionError('Vui lòng chọn ít nhất một ngày lặp lại.');
           return;
         }
-        const response = await saveTemplate({
+        const request = {
+          key: recurringDraftKey,
+          uncertain: true,
           variables: {
-            input: { weekdays: recurringWeekdays, trip: input },
+            input: { clientRequestId: randomUUID(), weekdays: recurringWeekdays, trip: input },
             ...(preparedRecurring
               ? {
                   id: preparedRecurring.template.id,
@@ -563,28 +690,17 @@ export function usePublishTrip(
                 }
               : {}),
           },
-        });
-        if (!response.data) throw new Error('Không lưu được lịch.');
-        setPreparedRecurring({
-          key: recurringDraftKey,
-          template: response.data.saveRecurringTripTemplate,
-        });
+        };
+        templateSaveRequest.current = request;
+        setTemplateSaveUncertain(true);
+        await persistTemplateRequest(request);
         return;
       }
       await createTripMutation({ variables: { input } });
 
       setSubmissionSuccess(true);
     } catch (error) {
-      const result = publishTripError(error);
-      setSubmissionError(result.message);
-      if (result.baselineInvalid) {
-        invalidateRoute();
-        invalidateBaseline();
-        setRouteData(null);
-        setCurrentStep(2);
-      }
-      void refreshEligibility?.().catch(() => {});
-      void settingsQuery.refetch().catch(() => {});
+      handleSubmissionFailure(error);
     } finally {
       submitInFlight.current = false;
     }
@@ -628,6 +744,8 @@ export function usePublishTrip(
   return {
     editTripId: params.editTripId,
     editingTrip,
+    editingRecurringTemplate,
+    templateSaveUncertain,
     editWindow,
     changeFlow,
     recurring,
@@ -700,12 +818,17 @@ export function usePublishTrip(
       submissionError ||
       changeFlow.error ||
       (editQuery.error ? 'Không tải được chuyến cần sửa.' : null) ||
+      (templateQuery.error ? 'Không tải được mẫu cần sửa. Vui lòng quay lại và thử lại.' : null) ||
       baseline.error,
     submissionSuccess,
     resetWizard: () => {
       setCurrentStep(1);
       setSubmissionSuccess(false);
       setPreparedRecurring(null);
+      templateSaveRequest.current = null;
+      setTemplateSaveUncertain(false);
+      seededTemplate.current = null;
+      if (editingRecurringTemplate) router.setParams({ recurringTemplateId: undefined });
       setSubmissionError(null);
       setOrigin(null);
       setDestination(null);

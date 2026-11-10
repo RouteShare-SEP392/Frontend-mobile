@@ -26,14 +26,15 @@ export function PublishRecurringConfirmation({
   const router = useRouter();
   const posted = batch.result?.state === 'PUBLISHED';
   const rows = posted ? batch.result?.outcomes : batch.preview?.dates;
-  const locked = w.isSubmitting || batch.publishing || batch.uncertain || posted;
+  const locked =
+    w.isSubmitting || w.templateSaveUncertain || batch.publishing || batch.uncertain || posted;
   const action = !template
     ? {
         label: w.submissionError ? 'Thử lại kiểm tra lịch' : 'Đang kiểm tra lịch…',
         onPress: w.handleSubmitTrip,
         disabled: !w.submissionError,
         loading: w.isSubmitting,
-        requiresValidDraft: true,
+        requiresValidDraft: !w.templateSaveUncertain,
       }
     : posted
       ? { label: 'Về trang chủ', onPress: w.resetWizard, requiresValidDraft: false }

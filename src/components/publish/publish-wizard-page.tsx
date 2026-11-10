@@ -66,7 +66,7 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
           }
           onBack={wizard.currentStep === 5 ? () => wizard.setCurrentStep(4) : undefined}
         />
-        {!wizard.editingTrip && wizard.currentStep === 1 && (
+        {!wizard.editingTrip && !wizard.editingRecurringTemplate && wizard.currentStep === 1 && (
           <PublishModePicker
             recurring={wizard.recurring}
             disabled={wizard.isSubmitting}
