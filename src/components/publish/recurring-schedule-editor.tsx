@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { randomUUID } from 'expo-crypto';
 import { Modal, View, Text, TextInput, Pressable } from 'react-native';
 import { useMutation } from '@apollo/client/react';
 import { RecurringWeekdays } from './recurring-weekdays';
@@ -21,25 +22,48 @@ export function RecurringScheduleEditor({
     refetchQueries: [RECURRING_TEMPLATES],
     awaitRefetchQueries: true,
   });
+  const request = useRef<{
+    fingerprint: string;
+    input: {
+      templateId: string;
+      expectedVersion: number;
+      clientRequestId: string;
+      weekdays: number[];
+      localTime: string;
+    };
+  } | null>(null);
+  const busy = useRef(false);
   async function submit() {
+    if (busy.current) return;
     if (!weekdays.length || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
       setError('Chọn ít nhất một ngày và nhập giờ HH:mm hợp lệ.');
       return;
     }
+    const fingerprint = JSON.stringify([template.id, template.version, [...weekdays].sort(), time]);
+    if (request.current?.fingerprint !== fingerprint)
+      request.current = {
+        fingerprint,
+        input: {
+          templateId: template.id,
+          expectedVersion: template.version,
+          clientRequestId: randomUUID(),
+          weekdays: [...weekdays],
+          localTime: time,
+        },
+      };
+    busy.current = true;
+    setError('');
     try {
       await save({
         variables: {
-          input: {
-            templateId: template.id,
-            expectedVersion: template.version,
-            weekdays,
-            localTime: time,
-          },
+          input: request.current.input,
         },
       });
       onClose();
     } catch {
       setError('Không lưu được. Lịch có thể đã thay đổi; tải lại để kiểm tra.');
+    } finally {
+      busy.current = false;
     }
   }
   return (

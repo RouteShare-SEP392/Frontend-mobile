@@ -7,6 +7,38 @@ export interface RecurringTemplate {
   originName: string;
   destinationName: string;
 }
+export interface RecurringStopDraft {
+  stopName: string;
+  stopAddress: string;
+  latitude: number;
+  longitude: number;
+  plannedDepartureTime?: string | null;
+}
+export interface RecurringTripDraft {
+  vehicleId: string;
+  departureTime: string;
+  totalSeatsOffered: number;
+  costPerKm: number;
+  luggageAllowed?: 'NO_LUGGAGE' | 'SMALL' | 'MEDIUM' | 'LARGE';
+  isInstantBooking: boolean;
+  driverNotes?: string | null;
+  origin: RecurringStopDraft;
+  destination: RecurringStopDraft;
+  waypoints: RecurringStopDraft[];
+}
+export interface RecurringTemplateDraft {
+  template: RecurringTemplate;
+  trip: RecurringTripDraft;
+}
+export interface SaveRecurringVariables {
+  input: {
+    clientRequestId: string;
+    weekdays: number[];
+    trip: RecurringTripDraft & { baselineRouteId?: string };
+  };
+  id?: string;
+  expectedVersion?: number;
+}
 export interface RecurringDate {
   localDate: string;
   departureTime: string;
@@ -41,6 +73,44 @@ export const RECURRING_TEMPLATES = gql`
   query RecurringTemplates {
     myRecurringTripTemplates {
       ...RecurringTemplateFields
+    }
+  }
+`;
+export const RECURRING_TEMPLATE_DRAFT = gql`
+  ${templateFields}
+  query RecurringTemplateDraft($templateId: ID!) {
+    recurringTripTemplateDraft(templateId: $templateId) {
+      template {
+        ...RecurringTemplateFields
+      }
+      trip {
+        vehicleId
+        departureTime
+        totalSeatsOffered
+        costPerKm
+        luggageAllowed
+        isInstantBooking
+        driverNotes
+        origin {
+          stopName
+          stopAddress
+          latitude
+          longitude
+        }
+        destination {
+          stopName
+          stopAddress
+          latitude
+          longitude
+        }
+        waypoints {
+          stopName
+          stopAddress
+          latitude
+          longitude
+          plannedDepartureTime
+        }
+      }
     }
   }
 `;

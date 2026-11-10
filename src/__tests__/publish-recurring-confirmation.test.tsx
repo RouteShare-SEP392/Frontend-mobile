@@ -5,6 +5,7 @@ import type { usePublishTrip } from '@/hooks/use-publish-trip';
 
 const mockPublish = jest.fn();
 const mockReset = jest.fn();
+const mockRefresh = jest.fn();
 const template = {
   id: 'template',
   version: 1,
@@ -32,10 +33,16 @@ jest.mock('@apollo/client/react', () => ({
   useQuery: () => ({
     data: { previewRecurringBatch: mockBatchPreview },
     loading: false,
-    refetch: jest.fn(),
+    refetch: mockRefresh,
   }),
   useMutation: () => [mockPublish, { loading: false }],
 }));
+
+beforeEach(() => {
+  mockPublish.mockReset();
+  mockRefresh.mockReset();
+  mockReset.mockClear();
+});
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'request-1' }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('@/components/publish/publish-schedule-step', () => ({
@@ -71,6 +78,13 @@ it('reviews eligibility inline, publishes only selected dates and retries an unc
   mockPublish.mockRejectedValueOnce(new Error('network'));
   await fireEvent.press(screen.getByLabelText('Đăng 1 chuyến'));
   expect(screen.getByText(/Thử lại sẽ dùng cùng yêu cầu/)).toBeTruthy();
+  await screen.rerender(
+    <PublishRecurringConfirmation
+      wizard={{ ...wizard, settingsReady: false }}
+      template={template}
+    />,
+  );
+  expect(screen.getByLabelText('Thử lại xác nhận đăng')).not.toBeDisabled();
   mockPublish.mockResolvedValueOnce({
     data: {
       publishRecurringBatch: {
@@ -81,7 +95,7 @@ it('reviews eligibility inline, publishes only selected dates and retries an unc
       },
     },
   });
-  await fireEvent.press(screen.getByLabelText('Đăng 1 chuyến'));
+  await fireEvent.press(screen.getByLabelText('Thử lại xác nhận đăng'));
   expect(mockPublish).toHaveBeenCalledTimes(2);
   const firstInput = mockPublish.mock.calls[0][0].variables.input;
   expect(firstInput.dates).toEqual(['2026-11-11']);
@@ -89,4 +103,39 @@ it('reviews eligibility inline, publishes only selected dates and retries an unc
   expect(screen.getByText('Đã đăng 1 chuyến thành công')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Về trang chủ'));
   expect(mockReset).toHaveBeenCalledTimes(1);
+});
+
+it('shows dated blocking reasons returned by publication even when preview still says eligible', async () => {
+  const wizard = {
+    settingsReady: true,
+    baseline: { isConfirmed: true },
+    isRouteCurrent: true,
+    schedule: { isValid: true },
+    costPerKm: 1200,
+    settings: { minCostPerKm: 800, maxCostPerKm: 2500 },
+    recurring: true,
+    recurringWeekdays: [1, 2, 3],
+    estimatedFareTotal: 12000,
+    setCurrentStep: jest.fn(),
+  } as unknown as ReturnType<typeof usePublishTrip>;
+  mockPublish.mockResolvedValueOnce({
+    data: {
+      publishRecurringBatch: {
+        batchId: 'blocked',
+        state: 'BLOCKED',
+        tripIds: [],
+        outcomes: [
+          {
+            ...mockBatchPreview.dates[0],
+            state: 'BLOCKED',
+            reason: 'Trùng lịch: bận từ 20:00 đến 22:00 ngày 09/11/2026',
+          },
+        ],
+      },
+    },
+  });
+  const screen = await render(<PublishRecurringConfirmation wizard={wizard} template={template} />);
+  await fireEvent.press(screen.getByLabelText('Đăng 2 chuyến'));
+  expect(screen.getByText('Trùng lịch: bận từ 20:00 đến 22:00 ngày 09/11/2026')).toBeTruthy();
+  expect(screen.queryByText(/Đã đăng .* thành công/)).toBeNull();
 });

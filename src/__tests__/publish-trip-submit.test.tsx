@@ -5,8 +5,10 @@ import { usePublishTrip } from '../hooks/use-publish-trip';
 const mockMutation = jest.fn(),
   mockPreview = jest.fn(),
   mockRefetch = jest.fn().mockResolvedValue({});
-let mockParams: { recurring?: string; editTripId?: string } = {};
+let mockParams: { recurring?: string; editTripId?: string; recurringTemplateId?: string } = {};
 const mockPush = jest.fn();
+let mockRequestNumber = 0;
+jest.mock('expo-crypto', () => ({ randomUUID: () => `request-${++mockRequestNumber}` }));
 const mockSetParams = jest.fn((value: { recurring: string }) => {
   mockParams = { ...mockParams, ...value };
 });
@@ -349,4 +351,82 @@ it('does not turn delayed recurring preparation into a single-trip publish after
   });
   expect(mockMutation).not.toHaveBeenCalled();
   expect(result.current.submissionSuccess).toBe(false);
+});
+
+it('retries the exact template save after an uncertain response even when the clock moves', async () => {
+  mockParams = { recurring: '1' };
+  const { result } = await ready();
+  mockMutation.mockRejectedValueOnce(new Error('lost response'));
+  await act(async () => result.current.handleSubmitTrip());
+  const original = JSON.parse(JSON.stringify(mockMutation.mock.calls[0][0].variables));
+  expect(original.input.clientRequestId).toEqual(expect.any(String));
+  const time = Date.now();
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(time + 8 * 86400000);
+  mockMutation.mockResolvedValueOnce({
+    data: { saveRecurringTripTemplate: { id: 'saved', version: 1 } },
+  });
+  try {
+    await act(async () => result.current.handleSubmitTrip());
+    expect(mockMutation.mock.calls[1][0].variables).toEqual(original);
+    expect(result.current.recurringTemplate?.id).toBe('saved');
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+it('loads an owned reusable template into the wizard and saves corrections to the same template', async () => {
+  mockParams = { recurringTemplateId: 'existing-template' };
+  const departureTime = new Date(Date.now() + 86400000).toISOString();
+  mockPreview.mockResolvedValueOnce({
+    data: {
+      recurringTripTemplateDraft: {
+        template: { id: 'existing-template', version: 4, weekdays: [1, 3], localTime: '09:00' },
+        trip: {
+          vehicleId: 'v',
+          departureTime,
+          totalSeatsOffered: 2,
+          costPerKm: 1400,
+          isInstantBooking: true,
+          luggageAllowed: 'SMALL',
+          driverNotes: 'Đã lưu',
+          origin: { ...a, stopAddress: 'A' },
+          destination: { ...b, stopAddress: 'B' },
+          waypoints: [],
+        },
+      },
+    },
+  });
+  const { result } = await renderHook(() => usePublishTrip([vehicle] as never, false));
+  await waitFor(() => expect(result.current.driverNotes).toBe('Đã lưu'));
+  expect(result.current.recurring).toBe(true);
+  expect(result.current.costPerKm).toBe(1400);
+  expect(result.current.recurringWeekdays).toEqual([1, 3]);
+  await act(async () => result.current.setRecurring(false));
+  expect(mockSetParams).not.toHaveBeenCalled();
+  await act(async () => result.current.computeAndGoToStep3());
+  await act(async () => result.current.confirmBaselineAndGoToStep3());
+  await waitFor(() => expect(result.current.isRouteCurrent).toBe(true));
+  mockMutation.mockResolvedValueOnce({
+    data: { saveRecurringTripTemplate: { id: 'existing-template', version: 5 } },
+  });
+  await act(async () => result.current.handleSubmitTrip());
+  expect(mockMutation.mock.calls[0][0].variables).toMatchObject({
+    id: 'existing-template',
+    expectedVersion: 4,
+  });
+});
+
+it('allows correcting a definitive rejection returned when replaying an uncertain template save', async () => {
+  mockParams = { recurring: '1' };
+  const { result } = await ready();
+  mockMutation.mockRejectedValueOnce(new Error('lost response'));
+  await act(async () => result.current.handleSubmitTrip());
+  expect(result.current.templateSaveUncertain).toBe(true);
+  mockMutation.mockRejectedValueOnce({
+    errors: [{ message: 'Tuyến tham chiếu đã hết hiệu lực. Vui lòng xác nhận lại tuyến.' }],
+  });
+  await act(async () => result.current.handleSubmitTrip());
+  expect(result.current.templateSaveUncertain).toBe(false);
+  expect(result.current.baseline.isConfirmed).toBe(false);
+  expect(result.current.currentStep).toBe(2);
 });

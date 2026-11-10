@@ -1,8 +1,8 @@
 import { RecurringScheduleEditor } from '@/components/publish/recurring-schedule-editor';
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import { RECURRING_TEMPLATES, type RecurringTemplate } from '@/graphql/recurring/recurring-trips';
 import { useRecurringTrips } from '@/hooks/use-recurring-trips';
@@ -18,6 +18,13 @@ function TemplateList() {
   const { data, loading, error, refetch } = useQuery<{
     myRecurringTripTemplates: RecurringTemplate[];
   }>(RECURRING_TEMPLATES, { fetchPolicy: 'cache-and-network' });
+  const focusedOnce = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (focusedOnce.current) void refetch().catch(() => {});
+      focusedOnce.current = true;
+    }, [refetch]),
+  );
   return (
     <SafeAreaView className="flex-1 bg-canvas">
       <View className="px-5 py-3 flex-row items-center justify-between">
@@ -28,7 +35,7 @@ function TemplateList() {
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         <Text className="text-muted">
-          Lưu tuyến thường đi. Mỗi thứ lấy một lần chạy sắp tới. Bạn xem và xác nhận trước khi đăng.
+          Lưu tuyến thường đi. Mỗi đợt mới dùng lại mẫu; bạn xem và xác nhận trước khi đăng.
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -61,10 +68,19 @@ function TemplateList() {
               <Text>
                 {t.originName} → {t.destinationName}
               </Text>
-              <Text className="text-brand-700 font-semibold">Xem các lần chạy sắp tới →</Text>
+              <Text className="text-brand-700 font-semibold">Xem đợt tiếp theo →</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => setEditing(t)} className="p-3">
               <Text className="text-brand-700">Chỉnh thứ & giờ của mẫu</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              className="p-3"
+              onPress={() =>
+                router.push({ pathname: '/(tabs)/publish', params: { recurringTemplateId: t.id } })
+              }
+            >
+              <Text className="text-brand-700">Chỉnh tuyến, xe & thông tin mẫu</Text>
             </Pressable>
           </View>
         ))}
@@ -173,6 +189,22 @@ function BatchScreen({ templateId }: { templateId: string }) {
           </View>
         )}
         {batch.error && <Text className="text-red-600">{batch.error}</Text>}
+        {!posted &&
+          !batch.uncertain &&
+          batch.preview?.dates.some((row) => row.state === 'BLOCKED') && (
+            <Pressable
+              accessibilityRole="button"
+              className="p-3"
+              onPress={() =>
+                router.push({
+                  pathname: '/(tabs)/publish',
+                  params: { recurringTemplateId: templateId },
+                })
+              }
+            >
+              <Text className="text-brand-700">Chỉnh mẫu lịch</Text>
+            </Pressable>
+          )}
         {!posted && (
           <>
             <Text className="text-muted">
@@ -180,13 +212,18 @@ function BatchScreen({ templateId }: { templateId: string }) {
             </Text>
             <Pressable
               accessibilityRole="button"
-              disabled={batch.loading || !batch.dates.length}
+              disabled={
+                batch.loading ||
+                (!batch.uncertain && (Boolean(batch.loadError) || !batch.dates.length))
+              }
               onPress={() => void batch.confirm()}
               className="bg-brand-700 rounded-2xl p-4 items-center"
               style={{ opacity: batch.loading || !batch.dates.length ? 0.5 : 1 }}
             >
               <Text className="text-white font-bold">
-                Xác nhận đăng {batch.dates.length} chuyến
+                {batch.uncertain
+                  ? 'Thử lại xác nhận đăng'
+                  : `Xác nhận đăng ${batch.dates.length} chuyến`}
               </Text>
             </Pressable>
           </>

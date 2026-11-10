@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { randomUUID } from 'expo-crypto';
+import { isDefinitiveTripRejection, publishTripError } from '@/lib/publish-trip-errors';
 import {
   PREVIEW_RECURRING_BATCH,
   PUBLISH_RECURRING_BATCH,
@@ -27,16 +28,24 @@ export function useRecurringTrips(templateId: string, expectedVersion?: number) 
     selected: string[] | null;
     result: BatchResult | null;
     error: string | null;
+    uncertain: boolean;
   };
-  const empty: ScopedState = { scope, selected: null, result: null, error: null };
+  const empty: ScopedState = { scope, selected: null, result: null, error: null, uncertain: false };
   const [state, setState] = useState<ScopedState>(empty);
-  const { selected, result, error } = state.scope === scope ? state : empty;
+  const { selected, result, error, uncertain } = state.scope === scope ? state : empty;
   const operation = useRef<RecurringOperation | null>(null);
+  const pending = useRef<{
+    templateId: string;
+    expectedVersion: number;
+    clientRequestId: string;
+    dates: string[];
+  } | null>(null);
   const busy = useRef(false);
   const activeScope = useRef(scope);
   useLayoutEffect(() => {
     activeScope.current = scope;
     operation.current = null;
+    pending.current = null;
     busy.current = false;
   }, [scope]);
   const update = (patch: Partial<Omit<ScopedState, 'scope'>>) =>
@@ -57,6 +66,7 @@ export function useRecurringTrips(templateId: string, expectedVersion?: number) 
     ? recurringSelection(preview.dates, selected ?? preview.dates.map((row) => row.localDate))
     : [];
   const toggle = (date: string) => {
+    if (busy.current || uncertain) return;
     setState((previous) => {
       if (activeScope.current !== scope) return previous;
       const currentState = previous.scope === scope ? previous : empty;
@@ -68,36 +78,62 @@ export function useRecurringTrips(templateId: string, expectedVersion?: number) 
     });
   };
   const confirm = async () => {
-    if (busy.current || !preview || !dates.length || result?.state === 'PUBLISHED') return;
+    if (busy.current || result?.state === 'PUBLISHED') return;
+    if (!pending.current && (!preview || !dates.length)) return;
     busy.current = true;
     setError(null);
-    operation.current = recurringRequest(
-      operation.current,
-      templateId,
-      preview.template.version,
-      dates,
-      randomUUID,
-    );
+    if (!pending.current && preview) {
+      operation.current = recurringRequest(
+        operation.current,
+        templateId,
+        preview.template.version,
+        dates,
+        randomUUID,
+      );
+      pending.current = {
+        templateId,
+        expectedVersion: preview.template.version,
+        clientRequestId: operation.current.key,
+        dates: [...dates],
+      };
+    }
+    const input = pending.current!;
     try {
       const response = await publish({
         variables: {
-          input: {
-            templateId,
-            expectedVersion: preview.template.version,
-            clientRequestId: operation.current.key,
-            dates,
-          },
+          input,
         },
       });
       if (!response.data) throw new Error();
       if (activeScope.current !== scope) return;
+      pending.current = null;
+      update({ selected: [...input.dates], uncertain: false });
       setResult(response.data.publishRecurringBatch);
-      if (response.data.publishRecurringBatch.state !== 'PUBLISHED') await query.refetch();
-    } catch {
+      if (response.data.publishRecurringBatch.state !== 'PUBLISHED') {
+        // Refresh failure is not an uncertain publication result: BLOCKED is authoritative.
+        try {
+          await query.refetch();
+        } catch {
+          /* The query exposes its own retry state. */
+        }
+      }
+    } catch (error) {
       if (activeScope.current !== scope) return;
-      setError(
-        'Chưa xác nhận được kết quả. Thử lại sẽ dùng cùng yêu cầu, không đăng trùng chuyến.',
-      );
+      if (isDefinitiveTripRejection(error)) {
+        pending.current = null;
+        update({ selected: [...input.dates], uncertain: false });
+        setError(publishTripError(error).message);
+        try {
+          await query.refetch();
+        } catch {
+          /* Query owns its refresh error. */
+        }
+      } else {
+        update({ uncertain: true });
+        setError(
+          'Chưa xác nhận được kết quả. Thử lại sẽ dùng cùng yêu cầu, không đăng trùng chuyến.',
+        );
+      }
     } finally {
       if (activeScope.current === scope) busy.current = false;
     }
@@ -109,6 +145,7 @@ export function useRecurringTrips(templateId: string, expectedVersion?: number) 
     confirm,
     result,
     error,
+    uncertain,
     publishing: loading,
     loading: loading || query.loading,
     loadError: query.error,
