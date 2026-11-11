@@ -10,6 +10,7 @@ import { colors } from '@/theme/colors';
 import { useAuth } from '@/context/auth.context';
 import { RecurringPage } from '@/components/recurring/recurring-page';
 import { PassengerRecurringList } from '@/components/recurring/passenger-recurring-list';
+import { DriverTemplateControls } from '@/components/recurring/driver-template-controls';
 const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 export default function RecurringTripsScreen() {
   const { templateId } = useLocalSearchParams<{ templateId?: string }>();
@@ -91,6 +92,7 @@ function TemplateList({ showPassenger }: { showPassenger: () => void }) {
         )}
         {data?.myRecurringTripTemplates.map((t) => (
           <View key={t.id}>
+            <DriverTemplateControls template={t} refresh={refetch} />
             <Pressable
               accessibilityRole="button"
               onPress={() =>

@@ -32,6 +32,11 @@ export const BOOKING_FIELDS = gql`
     rejectionReasonCode
     driverRejectionExplanation
     passengerDisplayName
+    recurringEnrollment {
+      enrollmentId
+      status
+      mode
+    }
     driverDisplayName
     vehicleLabel
     vehiclePlate

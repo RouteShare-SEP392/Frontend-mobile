@@ -110,6 +110,7 @@ export function ConfirmedPassengerItem({
     <View style={styles.item}>
       <View style={styles.heading}>
         <Text style={styles.name}>{booking.passengerDisplayName || 'Hành khách'}</Text>
+        {booking.recurringEnrollment?.status === 'APPROVED' && <Text>Khách định kỳ</Text>}
         <Text style={styles.seats}>{booking.seatsBooked} chỗ</Text>
       </View>
       {booking.fareStatus === 'FINALIZED' && booking.supportsDropoffSettlement ? (

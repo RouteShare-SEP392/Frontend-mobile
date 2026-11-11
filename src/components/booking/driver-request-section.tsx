@@ -141,6 +141,7 @@ export function DriverRequestSection({
         <View key={booking.id} className="border-t border-gray-100 mt-4 pt-4">
           <Text className="font-bold text-ink">
             {booking.passengerDisplayName || 'Hành khách'} · {booking.seatsBooked} chỗ
+            {booking.recurringEnrollment?.status === 'APPROVED' ? ' · Khách định kỳ' : ''}
           </Text>
           <Text
             className="text-ink mt-1 leading-5"

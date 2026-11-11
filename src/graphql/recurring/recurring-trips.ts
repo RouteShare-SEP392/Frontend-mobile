@@ -1,5 +1,7 @@
 import { gql } from '@apollo/client';
 export interface RecurringTemplate {
+  publicationMode?: 'REMINDER_ONLY' | 'AUTOMATIC' | null;
+  nextCheckAt?: string | null;
   id: string;
   version: number;
   weekdays: number[];
@@ -66,7 +68,17 @@ const templateFields = gql`
     localTime
     originName
     destinationName
+    publicationMode
+    nextCheckAt
   }
+`;
+export const SET_RECURRING_PUBLICATION_MODE = gql`
+  mutation SetRecurringPublicationMode($input: RecurringPublicationModeInput!) {
+    setRecurringPublicationMode(input: $input) {
+      ...RecurringTemplateFields
+    }
+  }
+  ${templateFields}
 `;
 export const RECURRING_TEMPLATES = gql`
   ${templateFields}
