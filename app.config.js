@@ -14,6 +14,9 @@ module.exports = {
     },
     android: {
       package: 'com.routeshare.app',
+      ...(process.env.ANDROID_VERSION_CODE
+        ? { versionCode: Number(process.env.ANDROID_VERSION_CODE) }
+        : {}),
       googleServicesFile: './google-services.json',
       adaptiveIcon: {
         backgroundColor: '#E6F4FE',

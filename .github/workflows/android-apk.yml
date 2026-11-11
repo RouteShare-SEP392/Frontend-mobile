@@ -1,0 +1,65 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: android-test
+    env:
+      EXPO_PUBLIC_GRAPHQL_ENDPOINT: ${{ vars.EXPO_PUBLIC_GRAPHQL_ENDPOINT }}
+      EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_CLIENT_ID }}
+      EXPO_PUBLIC_GOONG_MAPTILES_KEY: ${{ vars.EXPO_PUBLIC_GOONG_MAPTILES_KEY }}
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Validate API endpoint
+        run: |
+          node -e 'const u = new URL(process.env.EXPO_PUBLIC_GRAPHQL_ENDPOINT); if (u.protocol !== "https:" || u.pathname !== "/graphql" || u.username || u.password) process.exit(1)'
+      - run: npm ci
+      - run: npx expo prebuild --platform android --clean --no-install
+      - name: Build APK
+        working-directory: android
+        run: bash ./gradlew :app:assembleRelease
+      - name: Sign and verify APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_B64:?}" "${KEYSTORE_PASSWORD:?}" "${KEY_ALIAS:?}" "${KEY_PASSWORD:?}"
+          umask 077
+          keyfile=$(mktemp)
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keyfile"
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          test -x "$signer"
+          mkdir -p artifacts
+          "$signer" sign --ks "$keyfile" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "artifacts/routeshare-${GITHUB_SHA::12}.apk" \
+            android/app/build/outputs/apk/release/app-release.apk
+          "$signer" verify --print-certs artifacts/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: routeshare-android-${{ github.sha }}
+          path: artifacts/*.apk
+          if-no-files-found: error
