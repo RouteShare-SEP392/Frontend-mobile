@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { ChevronLeft, Pencil, Phone, Plus, Trash2 } from 'lucide-react-native';
 import { ContactFormModal } from '@/components/emergency-contacts/contact-form-modal';
 import type { EmergencyContactFormValues } from '@/lib/validation/emergency-contact.schema';
@@ -14,7 +14,6 @@ type FormState = { contact: EmergencyContact | null } | null;
 
 export default function EmergencyContactsScreen() {
   const router = useRouter();
-  const { required } = useLocalSearchParams<{ required?: string }>();
   const { contacts, addContact, updateContact, removeContact } = useEmergencyContactsStore();
   const [form, setForm] = useState<FormState>(null);
 
@@ -23,22 +22,13 @@ export default function EmergencyContactsScreen() {
     if (editing) updateContact(editing.id, values);
     else addContact(values);
     setForm(null);
-    // Opened from a trip or booking flow: the first contact unblocks it.
-    if (required && !editing && contacts.length === 0) router.back();
   };
 
   const confirmRemove = (contact: EmergencyContact) => {
-    const isLast = contacts.length === 1;
-    Alert.alert(
-      'Xoá liên hệ',
-      isLast
-        ? `Đây là liên hệ cuối cùng. Nếu xoá "${contact.name}", bạn sẽ không thể đăng hoặc đặt chuyến cho đến khi thêm liên hệ mới.`
-        : `Xoá "${contact.name}" khỏi danh sách?`,
-      [
-        { text: 'Huỷ', style: 'cancel' },
-        { text: 'Xoá', style: 'destructive', onPress: () => removeContact(contact.id) },
-      ],
-    );
+    Alert.alert('Xoá liên hệ', `Xoá "${contact.name}" khỏi danh sách?`, [
+      { text: 'Huỷ', style: 'cancel' },
+      { text: 'Xoá', style: 'destructive', onPress: () => removeContact(contact.id) },
+    ]);
   };
 
   return (
@@ -59,9 +49,7 @@ export default function EmergencyContactsScreen() {
 
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         <Text className="text-sm text-muted mb-4">
-          {required
-            ? 'Bạn cần thêm ít nhất 1 liên hệ khẩn cấp trước khi đăng hoặc đặt chuyến.'
-            : 'Liên hệ chỉ được giữ trong phiên hiện tại. Ứng dụng chưa hỗ trợ tự gửi cảnh báo SOS.'}
+          Liên hệ khẩn cấp là tùy chọn và chỉ được giữ trong phiên hiện tại.
         </Text>
         {contacts.length === 0 && (
           <View className="items-center py-12">
