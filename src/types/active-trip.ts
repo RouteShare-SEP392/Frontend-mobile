@@ -28,7 +28,12 @@ export interface ActiveMilestone {
 export interface ActiveTripView {
   canCancelBeforeBoarding?: boolean;
   supportsDropoffSettlement?: boolean | null;
-  uncollectedBookings?: { bookingId: string; passengerName: string; totalAmount: string }[] | null;
+  uncollectedBookings?:
+    | (Pick<
+        import('./booking-api').BookingApi,
+        'baseAmount' | 'discountPercent' | 'discountAmount' | 'platformFee' | 'driverEarnings'
+      > & { bookingId: string; passengerName: string; totalAmount: string })[]
+    | null;
   nextMilestoneId?: string | null;
   allowedActions?: JourneyAction[] | null;
   actionBlockedReason?: string | null;

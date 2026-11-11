@@ -3,7 +3,7 @@ import React, { useCallback } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { BadgeCheck, Car, ChevronRight, Clock, MapPin, Star } from 'lucide-react-native';
 import { TripResult } from '@/types/trip-result';
-import { formatKm } from '@/lib/cost-estimate';
+import { formatKm, formatVnd } from '@/lib/cost-estimate';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
 import { colors } from '@/theme/colors';
@@ -142,6 +142,21 @@ export const TripResultCard = React.memo(function TripResultCard({
               </Text>
             </View>
           ))}
+        </View>
+      )}
+      {trip.fareEstimate && (
+        <View className="mt-3">
+          <Text className="text-xs text-muted">Tạm tính cho {trip.fareEstimate.seats} ghế</Text>
+          <View className="flex-row items-center flex-wrap gap-2">
+            {trip.fareEstimate.discountPercent > 0 && (
+              <Text className="text-muted line-through">
+                {formatVnd(Number(trip.fareEstimate.original))}
+              </Text>
+            )}
+            <Text className="text-brand-700 font-bold">
+              {formatVnd(Number(trip.fareEstimate.payable))}
+            </Text>
+          </View>
         </View>
       )}
       <View className="flex-row items-center justify-end mt-3">
