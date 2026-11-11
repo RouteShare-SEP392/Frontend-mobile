@@ -1,4 +1,6 @@
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { colors } from '@/theme/colors';
 import { useRouter } from 'expo-router';
 import { MY_RECURRING_ENROLLMENTS } from '@/graphql/recurring/recurring-enrollments';
 import { useRecurringPageQuery } from '@/hooks/use-recurring-page-query';
@@ -20,11 +22,6 @@ export function PassengerRecurringList() {
       contentContainerStyle={{ padding: 20, gap: 12 }}
       refreshing={query.loading}
       onRefresh={() => void query.refetch().catch(() => {})}
-      ListHeaderComponent={
-        <Text>
-          Đăng ký dài hạn được quản lý ở đây. Các đặt chỗ đã tạo nằm trong “Chuyến của tôi”.
-        </Text>
-      }
       ListEmptyComponent={
         query.loading ? (
           <ActivityIndicator />
@@ -44,15 +41,22 @@ export function PassengerRecurringList() {
             router.push({ pathname: '/recurring-enrollment', params: { enrollmentId: item.id } })
           }
         >
-          <Text className="font-bold">
-            {item.scope.pickupLabel} → {item.scope.dropoffLabel}
-          </Text>
-          <Text>
-            {enrollmentStatusLabel[item.status]} ·{' '}
-            {item.mode === 'AUTO_BOOK' ? 'Follow' : 'Nhắc sớm'}
-          </Text>
-          <Text>
-            {item.scope.weekdays.map((day) => recurringWeekdays[day]).join(', ')} ·{' '}
+          <View className="flex-row items-center gap-3">
+            <Text className="flex-1 font-bold text-ink" numberOfLines={2}>
+              {item.scope.pickupLabel} → {item.scope.dropoffLabel}
+            </Text>
+            <ChevronRight size={18} color={colors.primary} />
+          </View>
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Text className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+              {enrollmentStatusLabel[item.status]}
+            </Text>
+            <Text className="text-xs text-muted">
+              {item.mode === 'AUTO_BOOK' ? 'Tự đặt' : 'Nhắc sớm'}
+            </Text>
+          </View>
+          <Text className="text-xs text-muted">
+            {item.scope.weekdays.map((day) => recurringWeekdays[day]).join('  ')} ·{' '}
             {item.scope.seatsBooked} chỗ
           </Text>
         </Pressable>

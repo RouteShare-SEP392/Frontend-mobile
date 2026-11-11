@@ -49,6 +49,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
   const [from, setFrom] = useState('');
   const [through, setThrough] = useState('');
   const [now, setNow] = useState(Date.now);
+  const [showSettings, setShowSettings] = useState(false);
   const [renewing, setRenewing] = useState(false);
   const dates = r.dates.data?.recurringEnrollmentOccurrences.items;
   const nextDeadline = dates?.reduce((next, date) => {
@@ -127,73 +128,89 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
           }}
         />
       )}
-      {mine && e.status !== 'STOPPED' && e.status !== 'REJECTED' && (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy}
-            className="min-h-11 p-3 border rounded-xl"
-            onPress={() =>
-              Alert.alert(
-                'Đổi chế độ định kỳ',
-                e.mode === 'AUTO_BOOK'
-                  ? 'Nhận lời nhắc để tự xác nhận từng ngày.'
-                  : 'Cho phép tự đặt và xác nhận các chuyến mới đủ điều kiện.',
-                [
-                  { text: 'Quay lại', style: 'cancel' },
-                  {
-                    text: 'Xác nhận',
-                    onPress: () =>
-                      void r.mode(e.mode === 'AUTO_BOOK' ? 'REMIND_TO_BOOK' : 'AUTO_BOOK'),
-                  },
-                ],
-              )
-            }
-          >
-            <Text>{e.mode === 'AUTO_BOOK' ? 'Chuyển sang nhắc sớm' : 'Bật follow'}</Text>
-          </Pressable>
-          <Text>Bỏ qua ngày khởi hành (YYYY-MM-DD)</Text>
-          <TextInput
-            accessibilityLabel="Từ ngày"
-            placeholder="Từ ngày"
-            value={from}
-            onChangeText={setFrom}
-            editable={!busy}
-            className="p-3 border rounded-xl"
-          />
-          <TextInput
-            accessibilityLabel="Đến ngày"
-            placeholder="Đến ngày"
-            value={through}
-            onChangeText={setThrough}
-            editable={!busy}
-            className="p-3 border rounded-xl"
-          />
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy || !from}
-            className="min-h-11 p-3 border rounded-xl"
-            onPress={() => void r.skipDates(from.trim(), through.trim() || from.trim())}
-          >
-            <Text>Bỏ qua các ngày đã chọn</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy}
-            className="min-h-11 p-3 border rounded-xl"
-            onPress={() =>
-              Alert.alert('Dừng đăng ký định kỳ', 'Các đặt chỗ đã tạo vẫn được giữ.', [
-                { text: 'Quay lại', style: 'cancel' },
-                { text: 'Dừng đăng ký', onPress: () => void r.stop() },
-              ])
-            }
-          >
-            <Text>Dừng đăng ký, giữ đặt chỗ</Text>
-          </Pressable>
-        </>
+      {mine && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showSettings }}
+          className="min-h-11 flex-row items-center justify-between rounded-xl bg-white px-4"
+          onPress={() => setShowSettings((value) => !value)}
+        >
+          <Text className="font-semibold text-ink">Cài đặt đăng ký</Text>
+          <Text className="text-brand-700">{showSettings ? 'Thu gọn' : 'Mở'}</Text>
+        </Pressable>
       )}
-      {mine && <Cancellation enrollmentId={id} disabled={busy} refresh={r.refresh} />}
-      <Text className="font-bold">Theo ngày khởi hành</Text>
+      <View style={{ display: showSettings ? 'flex' : 'none' }} className="gap-3">
+        {mine && e.status !== 'STOPPED' && e.status !== 'REJECTED' && (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              className="min-h-11 p-3 border rounded-xl"
+              onPress={() =>
+                Alert.alert(
+                  'Đổi chế độ định kỳ',
+                  e.mode === 'AUTO_BOOK'
+                    ? 'Nhận lời nhắc để tự xác nhận từng ngày.'
+                    : 'Cho phép tự đặt và xác nhận các chuyến mới đủ điều kiện.',
+                  [
+                    { text: 'Quay lại', style: 'cancel' },
+                    {
+                      text: 'Xác nhận',
+                      onPress: () =>
+                        void r.mode(e.mode === 'AUTO_BOOK' ? 'REMIND_TO_BOOK' : 'AUTO_BOOK'),
+                    },
+                  ],
+                )
+              }
+            >
+              <Text>{e.mode === 'AUTO_BOOK' ? 'Chuyển sang nhắc sớm' : 'Bật follow'}</Text>
+            </Pressable>
+            <Text>Bỏ qua ngày khởi hành (YYYY-MM-DD)</Text>
+            <TextInput
+              accessibilityLabel="Từ ngày"
+              placeholder="Từ ngày"
+              value={from}
+              onChangeText={setFrom}
+              editable={!busy}
+              className="p-3 border rounded-xl"
+            />
+            <TextInput
+              accessibilityLabel="Đến ngày"
+              placeholder="Đến ngày"
+              value={through}
+              onChangeText={setThrough}
+              editable={!busy}
+              className="p-3 border rounded-xl"
+            />
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy || !from}
+              className="min-h-11 p-3 border rounded-xl"
+              onPress={() => void r.skipDates(from.trim(), through.trim() || from.trim())}
+            >
+              <Text>Bỏ qua các ngày đã chọn</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              className="min-h-11 p-3 border rounded-xl"
+              onPress={() =>
+                Alert.alert('Dừng đăng ký định kỳ', 'Các đặt chỗ đã tạo vẫn được giữ.', [
+                  { text: 'Quay lại', style: 'cancel' },
+                  { text: 'Dừng đăng ký', onPress: () => void r.stop() },
+                ])
+              }
+            >
+              <Text>Dừng đăng ký, giữ đặt chỗ</Text>
+            </Pressable>
+          </>
+        )}
+        {mine && <Cancellation enrollmentId={id} disabled={busy} refresh={r.refresh} />}
+      </View>
+      <Text className="mt-2 font-bold text-ink">Chuyến theo ngày</Text>
+      {dates?.length === 0 && (
+        <Text className="text-sm text-muted">Chưa có chuyến cho đăng ký này.</Text>
+      )}
       {r.dates.error && <Text>Không tải được các ngày. Quay lại màn hình để thử lại.</Text>}
       {r.dates.data?.recurringEnrollmentOccurrences.items.map((date) => (
         <View key={date.id} className="bg-white p-4 rounded-xl gap-2">
