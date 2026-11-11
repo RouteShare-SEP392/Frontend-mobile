@@ -1474,3 +1474,8 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Runtime schema comes from Backend migrations `1793836800000-AddRecurringTripPublication` and `1793836801000-AddPublishedTripChanges`, not exported DBML. Applying migrations to an application/cloud database and successful two-device acceptance must be verified separately; implementation alone does not establish either.
 
 - Driver active sheets place breakdown and eligible pre-boarding cancellation in a compact upper-right overflow menu; keep next-stop and boarding/alighting actions primary. Opening the menu performs no mutation; retain explicit confirmations and existing server eligibility.
+- “Khách quen” shows up to five recent eligible passengers who have no saved preference with the current driver, ordered by their latest verified ALIGHT. Show avatar, name, verified shared ride count and latest shared date for suggestions and saved passengers. Show the effective discount once with a tag icon for saved passengers and reuse the discount form for direct addition or editing. Keep saved preferences, including disabled ones, in the saved list.
+
+- Recurring template deletion archives the owner's template, stops future publication and reminders, and sends each affected passenger one notice. Preserve existing trips and bookings.
+
+- Emergency contacts are optional for trip publication and booking.
