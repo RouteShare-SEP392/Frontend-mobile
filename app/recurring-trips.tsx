@@ -7,12 +7,46 @@ import { useQuery } from '@apollo/client/react';
 import { RECURRING_TEMPLATES, type RecurringTemplate } from '@/graphql/recurring/recurring-trips';
 import { useRecurringTrips } from '@/hooks/use-recurring-trips';
 import { colors } from '@/theme/colors';
+import { useAuth } from '@/context/auth.context';
+import { RecurringPage } from '@/components/recurring/recurring-page';
+import { PassengerRecurringList } from '@/components/recurring/passenger-recurring-list';
+import { DriverTemplateControls } from '@/components/recurring/driver-template-controls';
 const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 export default function RecurringTripsScreen() {
   const { templateId } = useLocalSearchParams<{ templateId?: string }>();
-  return templateId ? <BatchScreen templateId={templateId} /> : <TemplateList />;
+  const { user } = useAuth();
+  const router = useRouter();
+  const [mode, setMode] = useState<'driver' | 'passenger' | null>(null);
+  if (!user)
+    return (
+      <RecurringPage title="Chuyến định kỳ">
+        <Text>Đăng nhập để xem lịch.</Text>
+      </RecurringPage>
+    );
+  if (templateId) return <BatchScreen key={user.id + ':' + templateId} templateId={templateId} />;
+  if ((mode ?? (user.isDriverApproved ? 'driver' : 'passenger')) === 'driver')
+    return <TemplateList key={user.id} showPassenger={() => setMode('passenger')} />;
+  return (
+    <RecurringPage title="Chuyến định kỳ">
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-11 p-3"
+        onPress={() => setMode('driver')}
+      >
+        <Text>Lịch tôi đăng</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-11 p-3"
+        onPress={() => router.push('/fixed-schedules')}
+      >
+        <Text>Mẫu tìm chuyến của tôi</Text>
+      </Pressable>
+      <PassengerRecurringList key={user.id} />
+    </RecurringPage>
+  );
 }
-function TemplateList() {
+function TemplateList({ showPassenger }: { showPassenger: () => void }) {
   const [editing, setEditing] = useState<RecurringTemplate | null>(null);
   const router = useRouter();
   const { data, loading, error, refetch } = useQuery<{
@@ -34,6 +68,9 @@ function TemplateList() {
         <Text className="font-bold text-lg">Chuyến định kỳ</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
+        <Pressable accessibilityRole="button" className="min-h-11 p-3" onPress={showPassenger}>
+          <Text>Đăng ký của tôi</Text>
+        </Pressable>
         <Text className="text-muted">
           Lưu tuyến thường đi. Mỗi đợt mới dùng lại mẫu; bạn xem và xác nhận trước khi đăng.
         </Text>
@@ -55,6 +92,7 @@ function TemplateList() {
         )}
         {data?.myRecurringTripTemplates.map((t) => (
           <View key={t.id}>
+            <DriverTemplateControls template={t} refresh={refetch} />
             <Pressable
               accessibilityRole="button"
               onPress={() =>
@@ -80,7 +118,7 @@ function TemplateList() {
                 router.push({ pathname: '/(tabs)/publish', params: { recurringTemplateId: t.id } })
               }
             >
-              <Text className="text-brand-700">Chỉnh tuyến, xe & thông tin mẫu</Text>
+              <Text className="text-brand-700">Sửa mẫu cho các đợt sau</Text>
             </Pressable>
           </View>
         ))}
@@ -208,7 +246,7 @@ function BatchScreen({ templateId }: { templateId: string }) {
         {!posted && (
           <>
             <Text className="text-muted">
-              Chỉ đăng khi tất cả ngày đã chọn hợp lệ. Hệ thống không tự đăng thêm tuần tiếp theo.
+              Chỉ đăng khi tất cả ngày đã chọn hợp lệ. Chế độ tự động được quản lý trong mẫu lịch.
             </Text>
             <Pressable
               accessibilityRole="button"

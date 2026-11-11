@@ -38,6 +38,8 @@ export interface TripDetailPricing {
 }
 
 export interface TripDetail {
+  recurringTemplateId?: string | null;
+  recurringOccurrenceId?: string | null;
   revision: number;
   originalDepartureTime?: string | null;
   replacementTripId?: string | null;

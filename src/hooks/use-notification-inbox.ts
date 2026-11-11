@@ -84,7 +84,17 @@ export function useNotificationInbox() {
     if (!item) return;
     const fare = item.title === FARE_UPDATED_NOTIFICATION_TITLE;
     close();
-    if (item.bookingId)
+    if (item.recurringEnrollmentId)
+      router.push({
+        pathname: '/recurring-enrollment',
+        params: { enrollmentId: item.recurringEnrollmentId },
+      });
+    else if (item.recurringTemplateId)
+      router.push({
+        pathname: '/recurring-trips',
+        params: { templateId: item.recurringTemplateId },
+      });
+    else if (item.bookingId)
       router.push(
         fare
           ? { pathname: '/fare-breakdown', params: { bookingId: item.bookingId } }

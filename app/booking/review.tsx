@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BookingJourneyMap } from '@/components/booking/booking-journey-map';
+import { RequestRecurringEnrollment } from '@/components/recurring/request-recurring-enrollment';
 import { BookingJourneyTimeline } from '@/components/booking/booking-journey-timeline';
 import { useBookingReview } from '@/hooks/use-booking-review';
 import { BookingDriverCard } from '@/components/booking/booking-driver-card';
@@ -67,6 +68,27 @@ export default function BookingReviewScreen() {
             <BookingJourneyMap trip={r.trip} preview={r.preview} />
             <BookingJourneyTimeline preview={r.preview} stops={r.trip.stops} />
           </>
+        )}
+        {r.trip?.recurringTemplateId && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            className="min-h-11 mb-3 justify-center"
+            onPress={() =>
+              r.router.push({
+                pathname: '/recurring-schedule',
+                params: { templateId: r.trip!.recurringTemplateId! },
+              })
+            }
+          >
+            <Text className="font-bold text-brand-700">Xem lịch định kỳ của tài xế</Text>
+          </TouchableOpacity>
+        )}
+        {r.trip?.recurringTemplateId && r.preview && (
+          <RequestRecurringEnrollment
+            key={r.trip.id}
+            templateId={r.trip.recurringTemplateId}
+            preview={r.preview}
+          />
         )}
         {r.error && (
           <View className="p-4 bg-red-50 rounded-2xl mb-4">

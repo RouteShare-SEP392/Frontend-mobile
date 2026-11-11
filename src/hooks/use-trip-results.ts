@@ -102,6 +102,7 @@ export function useTripResults() {
 
       return {
         id: trip.id,
+        recurringTemplateId: trip.recurringTemplateId,
         tripCode: trip.id.slice(0, 8).toUpperCase(),
         driver: {
           id: trip.driver?.id || '',

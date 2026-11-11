@@ -4,6 +4,7 @@ export type BookingRejectionReason =
   'DRIVER_DECLINED' | 'SEATS_UNAVAILABLE' | 'PICKUP_PASSED' | null;
 
 export interface BookingApi {
+  recurringEnrollment?: { enrollmentId: string; status: string; mode: string } | null;
   id: string;
   bookingCode: string;
   tripId: string;

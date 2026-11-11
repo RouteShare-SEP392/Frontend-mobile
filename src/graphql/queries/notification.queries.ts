@@ -7,6 +7,8 @@ export const MY_NOTIFICATIONS_QUERY = gql`
         id
         bookingId
         tripId
+        recurringTemplateId
+        recurringEnrollmentId
         title
         body
         createdAt
@@ -24,6 +26,8 @@ export const MARK_NOTIFICATION_READ_MUTATION = gql`
       id
       bookingId
       tripId
+      recurringTemplateId
+      recurringEnrollmentId
       title
       body
       createdAt
