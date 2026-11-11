@@ -69,10 +69,31 @@ const loggingLink = new ApolloLink((operation, forward) => {
   );
 });
 
+// Expected business rejections whose screen already shows the server's Vietnamese message:
+// a trip that ended while polling, or a journey action refused (wrong boarding code, too far away…).
+const JOURNEY_REJECTIONS = ['BAD_REQUEST', 'CONFLICT', 'FORBIDDEN', 'NOT_FOUND'];
+const SCREEN_OWNED_REJECTIONS: Record<string, string[]> = {
+  ActiveTrip: ['BAD_REQUEST', 'NOT_FOUND', 'FORBIDDEN'],
+  ArriveAtPickup: JOURNEY_REJECTIONS,
+  BoardBooking: JOURNEY_REJECTIONS,
+  AlightBooking: JOURNEY_REJECTIONS,
+  ReportPassengerAbsence: JOURNEY_REJECTIONS,
+  ArriveAtRest: JOURNEY_REJECTIONS,
+  DepartRest: JOURNEY_REJECTIONS,
+  CompleteTrip: JOURNEY_REJECTIONS,
+};
+
 const errorLink = new ErrorLink(({ error, operation }) => {
   const opName = operation?.operationName || 'UnnamedOperation';
 
   if (opName === 'SignIn' && getSignInRejectionMessage(error)) return;
+  const expected = SCREEN_OWNED_REJECTIONS[opName];
+  if (
+    expected &&
+    CombinedGraphQLErrors.is(error) &&
+    error.errors.every((e) => expected.includes(String(e.extensions?.code)))
+  )
+    return;
 
   if (CombinedGraphQLErrors.is(error)) {
     error.errors.forEach(({ message, path, extensions }) => {

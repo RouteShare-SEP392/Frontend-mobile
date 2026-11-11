@@ -5,6 +5,7 @@ import { Text, View, Pressable } from 'react-native';
 import { DriverTripOperations } from '@/components/booking/driver-trip-operations';
 import type { ScheduledTripStop } from '@/lib/stored-trip-itinerary';
 import { formatVnd } from '@/lib/cost-estimate';
+import { stopArea } from '@/lib/stop-label';
 import { TripItinerary } from './trip-itinerary';
 import { TripSection } from './trip-section';
 
@@ -60,6 +61,8 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
           <RouteEndpoints
             origin={label(stops[0])}
             destination={label(stops[stops.length - 1])}
+            originHint={stopArea(stops[0])}
+            destinationHint={stopArea(stops[stops.length - 1])}
             numberOfLines={1}
           />
         </View>

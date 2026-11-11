@@ -1,11 +1,14 @@
 import type { BookingApi } from '@/types/booking-api';
 import type { PublishedTrip } from '@/types/published-trip';
+import { stopArea } from '@/lib/stop-label';
 export interface UpcomingTrip {
   id: string;
   kind: 'driver' | 'passenger';
   departureAt: string;
   originLabel: string;
   destinationLabel: string;
+  originHint?: string | null;
+  destinationHint?: string | null;
   status: string;
   seats: number;
   driverName?: string;
@@ -45,6 +48,8 @@ export function selectUpcomingTrips(
         originLabel: stops[0]?.stopName || stops[0]?.stopAddress || 'Điểm xuất phát',
         destinationLabel:
           stops[stops.length - 1]?.stopName || stops[stops.length - 1]?.stopAddress || 'Điểm đến',
+        originHint: stopArea(stops[0]),
+        destinationHint: stopArea(stops[stops.length - 1]),
         status: t.status,
         seats: t.totalSeatsOffered,
         pendingCount: counts ? (counts[t.id] ?? 0) : undefined,

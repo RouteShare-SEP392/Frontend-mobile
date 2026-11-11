@@ -51,6 +51,8 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
       <RouteEndpoints
         origin={trip.originLabel}
         destination={trip.destinationLabel}
+        originHint={trip.originHint}
+        destinationHint={trip.destinationHint}
         passenger={!driver}
       />
       <View className="flex-row items-center justify-between gap-2 mt-3 pt-3 border-t border-gray-100">
