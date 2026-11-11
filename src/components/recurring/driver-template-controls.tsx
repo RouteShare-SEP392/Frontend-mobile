@@ -1,4 +1,6 @@
 import { Alert, Pressable, Text, View } from 'react-native';
+import { Bell, Trash2, Users } from 'lucide-react-native';
+import { gql } from '@apollo/client';
 import { useRouter } from 'expo-router';
 import {
   SET_RECURRING_PUBLICATION_MODE,
@@ -8,28 +10,49 @@ import { useRecurringAction } from '@/hooks/use-recurring-action';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { RecurringActionFeedback } from './recurring-action-feedback';
 
+const ARCHIVE_TEMPLATE = gql`
+  mutation ArchiveRecurringTripTemplate($input: ArchiveRecurringTemplateInput!) {
+    archiveRecurringTripTemplate(input: $input) {
+      id
+    }
+  }
+`;
+
 export function DriverTemplateControls({
   template,
   refresh,
+  close,
 }: {
   template: RecurringTemplate;
   refresh: () => Promise<unknown>;
+  close: () => void;
 }) {
   const action = useRecurringAction('publication:' + template.id);
+  const archive = useRecurringAction('archive:' + template.id);
   const router = useRouter();
   const automatic = template.publicationMode === 'AUTOMATIC';
   async function refreshAfter(result: unknown) {
     if (result) await refresh().catch(() => {});
   }
+  async function refreshAfterArchive(result: unknown) {
+    if (!result) return;
+    try {
+      await refresh();
+      close();
+    } catch {
+      Alert.alert('Đã xóa mẫu', 'Chưa tải lại được danh sách. Hãy thử tải lại.');
+    }
+  }
   return (
-    <View className="bg-white rounded-xl p-4 gap-2">
-      <Text className="font-bold">{automatic ? 'Tự động đăng' : 'Nhắc đăng lịch'}</Text>
+    <View className="gap-1">
       {template.nextCheckAt && (
-        <Text>Lần kiểm tra tiếp theo {formatVietnamTimestamp(template.nextCheckAt)}</Text>
+        <Text className="text-xs text-muted">
+          Lần kiểm tra tiếp theo {formatVietnamTimestamp(template.nextCheckAt)}
+        </Text>
       )}
       <Pressable
         accessibilityRole="button"
-        className="min-h-11 justify-center"
+        className="min-h-12 flex-row items-center gap-3"
         disabled={action.busy || action.uncertain || (!automatic && !template.nextCheckAt)}
         onPress={() =>
           Alert.alert(
@@ -54,28 +77,62 @@ export function DriverTemplateControls({
           )
         }
       >
-        <Text className="text-brand-700">
-          {automatic ? 'Tắt tự động đăng' : 'Bật tự động đăng'}
-        </Text>
+        <Bell size={18} color="#334155" />
+        <Text className="text-ink">{automatic ? 'Tắt tự động đăng' : 'Bật tự động đăng'}</Text>
       </Pressable>
       {!template.nextCheckAt && !automatic && (
         <Text>Xem và xác nhận đăng đợt đầu trước khi bật tự động.</Text>
       )}
       <Pressable
         accessibilityRole="button"
-        className="min-h-11 justify-center"
-        onPress={() =>
+        className="min-h-12 flex-row items-center gap-3"
+        onPress={() => {
+          close();
           router.push({
             pathname: '/recurring-driver-enrollments',
             params: { templateId: template.id },
-          })
-        }
+          });
+        }}
       >
-        <Text className="text-brand-700">Quản lý khách định kỳ</Text>
+        <Users size={18} color="#334155" />
+        <Text className="text-ink">Quản lý khách định kỳ</Text>
       </Pressable>
       <RecurringActionFeedback
         {...action}
         onRetry={async () => refreshAfter(await action.retry())}
+      />
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-12 flex-row items-center gap-3 border-t border-gray-100"
+        disabled={archive.busy || archive.uncertain || action.busy || action.uncertain}
+        onPress={() =>
+          Alert.alert(
+            'Xóa mẫu lịch định kỳ?',
+            'Mẫu sẽ ngừng đăng chuyến và gửi nhắc. Khách đang theo dõi sẽ được thông báo. Các chuyến và đặt chỗ đã tạo vẫn được giữ.',
+            [
+              { text: 'Quay lại', style: 'cancel' },
+              {
+                text: 'Xóa mẫu',
+                style: 'destructive',
+                onPress: () => {
+                  void archive
+                    .run(ARCHIVE_TEMPLATE, 'archiveRecurringTripTemplate', {
+                      templateId: template.id,
+                      expectedVersion: template.version,
+                    })
+                    .then(refreshAfterArchive);
+                },
+              },
+            ],
+          )
+        }
+      >
+        <Trash2 size={18} color="#b91c1c" />
+        <Text className="font-semibold text-red-700">Xóa mẫu</Text>
+      </Pressable>
+      <RecurringActionFeedback
+        {...archive}
+        onRetry={async () => refreshAfterArchive(await archive.retry())}
       />
     </View>
   );
