@@ -113,5 +113,11 @@
       "prettier --write"
     ]
   },
+  "overrides": {
+    "react-devtools-core": {
+      "shell-quote": "^1.11.0"
+    },
+    "minimist@0.0.x": "0.2.4"
+  },
   "private": true
 }
