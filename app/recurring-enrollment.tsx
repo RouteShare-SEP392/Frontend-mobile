@@ -1,14 +1,20 @@
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useQuery } from '@apollo/client/react';
+import { useMutation, useQuery } from '@apollo/client/react';
 import {
+  PREPARE_RECURRING_CANCELLATION,
+  CANCEL_RECURRING_BOOKINGS,
   RECURRING_SCHEDULE,
   RENEW_RECURRING_CONSENT,
 } from '@/graphql/recurring/recurring-enrollments';
 import { RecurringEnrollmentForm } from '@/components/recurring/recurring-enrollment-form';
+import { useRecurringAction } from '@/hooks/use-recurring-action';
+import { RecurringCancellationReview } from '@/components/recurring/recurring-cancellation-review';
 import type {
   RecurringCalendarPage,
+  RecurringCancellationPreview,
+  RecurringCancellationResult,
 } from '@/types/recurring-enrollment';
 import { useAuth } from '@/context/auth.context';
 import { useRecurringEnrollment } from '@/hooks/use-recurring-enrollment';
@@ -186,6 +192,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
           </Pressable>
         </>
       )}
+      {mine && <Cancellation enrollmentId={id} disabled={busy} refresh={r.refresh} />}
       <Text className="font-bold">Theo ngày khởi hành</Text>
       {r.dates.error && <Text>Không tải được các ngày. Quay lại màn hình để thử lại.</Text>}
       {r.dates.data?.recurringEnrollmentOccurrences.items.map((date) => (
@@ -235,5 +242,69 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
         </View>
       ))}
     </ScrollView>
+  );
+}
+
+function Cancellation({
+  enrollmentId,
+  disabled,
+  refresh,
+}: {
+  enrollmentId: string;
+  disabled: boolean;
+  refresh: () => Promise<void>;
+}) {
+  const [prepare, { loading, error }] = useMutation<{
+    prepareRecurringCancellation: RecurringCancellationPreview;
+  }>(PREPARE_RECURRING_CANCELLATION, { fetchPolicy: 'no-cache' });
+  const [preview, setPreview] = useState<RecurringCancellationPreview | null>(null);
+  const [result, setResult] = useState<RecurringCancellationResult | null>(null);
+  const action = useRecurringAction('cancel:' + enrollmentId);
+  async function receive(value: RecurringCancellationResult | null) {
+    if (!value) return;
+    setResult(value);
+    await refresh();
+  }
+  return (
+    <View className="gap-2">
+      {!preview && (
+        <Pressable
+          accessibilityRole="button"
+          disabled={disabled || loading}
+          className="min-h-11 p-3 border rounded-xl"
+          onPress={() =>
+            void prepare({ variables: { enrollmentId } })
+              .then((response) => {
+                if (response.data?.prepareRecurringCancellation)
+                  setPreview(response.data.prepareRecurringCancellation);
+              })
+              .catch(() => {})
+          }
+        >
+          <Text>{loading ? 'Đang tải đặt chỗ…' : 'Xem các đặt chỗ có thể hủy'}</Text>
+        </Pressable>
+      )}
+      {error && <Text accessibilityRole="alert">Không tải được danh sách hủy. Hãy thử lại.</Text>}
+      {preview && (
+        <RecurringCancellationReview
+          preview={preview}
+          result={result}
+          busy={disabled || action.busy || action.uncertain}
+          onSubmit={async (bookingIds) =>
+            receive(
+              await action.run<RecurringCancellationResult>(
+                CANCEL_RECURRING_BOOKINGS,
+                'cancelRecurringBookings',
+                { enrollmentId, bookingIds, previewToken: preview.previewToken },
+              ),
+            )
+          }
+        />
+      )}
+      <RecurringActionFeedback
+        {...action}
+        onRetry={async () => receive(await action.retry<RecurringCancellationResult>())}
+      />
+    </View>
   );
 }
