@@ -47,6 +47,9 @@ export const TripResultCard = React.memo(function TripResultCard({
         <View className="flex-1">
           <View className="flex-row items-center flex-wrap">
             <Text className="font-bold text-lg text-ink mr-1.5">{trip.driver.name}</Text>
+            {trip.recurringTemplateId && (
+              <Text className="text-xs font-bold text-brand-700 mr-2">Định kỳ</Text>
+            )}
             {trip.driver.isVerified && (
               <BadgeCheck size={16} color={colors.info} fill={colors.infoSoft} />
             )}

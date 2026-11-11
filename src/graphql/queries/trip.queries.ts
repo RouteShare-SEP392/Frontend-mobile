@@ -43,6 +43,8 @@ export const TRIP_DETAIL_QUERY = gql`
   query TripDetail($id: ID!) {
     tripDetail(id: $id) {
       id
+      recurringTemplateId
+      recurringOccurrenceId
       driverId
       revision
       originalDepartureTime
@@ -116,6 +118,7 @@ export const SEARCH_TRIPS_QUERY = gql`
       nearestPickupLabel
       trip {
         id
+        recurringTemplateId
         departureTime
         estimatedArrivalTime
         totalSeatsOffered
