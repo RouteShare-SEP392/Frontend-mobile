@@ -24,14 +24,6 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
     !query.error && query.data?.activeTrip.viewerId === user?.id
       ? query.data?.activeTrip
       : undefined;
-  // TEMP-DEBUG-NEXT-STOP: remove after emulator drop-off test
-  if (__DEV__ && view?.milestones[0])
-    console.log(
-      '[TEMP next stop]',
-      view.milestones[0].type,
-      view.milestones[0].latitude,
-      view.milestones[0].longitude,
-    );
   const enabled = focused && foreground && !!user;
   const [now, setNow] = useState(Date.now);
   const inFlight = useRef(false);
