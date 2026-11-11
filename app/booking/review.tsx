@@ -92,11 +92,12 @@ export default function BookingReviewScreen() {
         )}
         {r.error && (
           <View className="p-4 bg-red-50 rounded-2xl mb-4">
-            <Text className="text-red-700">
-              Chặng chưa phù hợp hoặc không còn đủ ghế. Vui lòng kiểm tra lại hoặc tìm chuyến khác.
-            </Text>
-            <TouchableOpacity onPress={() => void r.refetch()} className="min-h-11 justify-center">
-              <Text className="font-bold text-red-700">Kiểm tra lại</Text>
+            <Text className="text-red-700">Chưa tải được giá mới nhất</Text>
+            <TouchableOpacity
+              onPress={() => void r.refetch().catch(() => undefined)}
+              className="min-h-11 justify-center"
+            >
+              <Text className="font-bold text-red-700">Thử lại</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -121,6 +122,16 @@ export default function BookingReviewScreen() {
         {r.preview && (
           <>
             <Text className="text-muted">Chi phí dự kiến cho {r.seats} chỗ</Text>
+            {r.preview.repeatPassengerDiscountPercent > 0 && (
+              <View className="flex-row items-center gap-2">
+                <Text className="text-muted line-through">
+                  {formatVnd(Math.round(Number(r.preview.originalEstimatedTotalAmount)))}
+                </Text>
+                <Text className="text-brand-700">
+                  Ưu đãi khách quen −{r.preview.repeatPassengerDiscountPercent}%
+                </Text>
+              </View>
+            )}
             <Text className="text-brand-700 font-bold text-xl">
               {formatVnd(Math.round(Number(r.preview.estimatedTotalAmount)))}
             </Text>
@@ -131,7 +142,7 @@ export default function BookingReviewScreen() {
           </>
         )}
         <TouchableOpacity
-          disabled={!r.preview || !r.trip || !!r.tripError || r.submitting}
+          disabled={r.submitting || (!r.unknownOutcome && (!r.preview || !r.trip || !!r.tripError))}
           onPress={() => {
             if (hasEmergencyContact) void r.submit();
             else r.router.push({ pathname: '/emergency-contacts', params: { required: '1' } });
@@ -141,7 +152,11 @@ export default function BookingReviewScreen() {
           accessibilityLabel="Gửi yêu cầu đặt chỗ"
         >
           <Text className="text-white font-bold">
-            {r.submitting ? 'Đang gửi yêu cầu...' : `Đặt ${r.seats} chỗ`}
+            {r.submitting
+              ? 'Đang gửi yêu cầu...'
+              : r.unknownOutcome
+                ? 'Kiểm tra lại'
+                : `Đặt ${r.seats} chỗ`}
           </Text>
         </TouchableOpacity>
       </View>

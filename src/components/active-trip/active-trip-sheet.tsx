@@ -14,6 +14,7 @@ import { DriverRequestSection } from '@/components/booking/driver-request-sectio
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
 import { EarlyDropoffDialog } from './early-dropoff-dialog';
 import { DriverTripMenu } from './driver-trip-menu';
+import { RepeatPassengerAction } from '@/components/booking/repeat-passenger-action';
 export function ActiveTripSheet({
   view,
   now,
@@ -140,9 +141,13 @@ export function ActiveTripSheet({
       {view.role === 'DRIVER' &&
         view.uncollectedBookings?.map((b) => (
           <View key={b.bookingId}>
-            <Text className="font-semibold text-ink mt-3">{b.passengerName}</Text>
+            <View className="flex-row items-center mt-3">
+              <Text className="font-semibold text-ink">{b.passengerName}</Text>
+              <RepeatPassengerAction bookingId={b.bookingId} />
+            </View>
             <BookingPaymentPanel
               booking={{
+                ...b,
                 id: b.bookingId,
                 fareStatus: 'FINALIZED',
                 totalAmount: b.totalAmount,

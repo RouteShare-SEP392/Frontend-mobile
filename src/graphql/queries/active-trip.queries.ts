@@ -4,6 +4,11 @@ export const ACTIVE_TRIP_FIELDS = gql`
     tripId
     supportsDropoffSettlement
     uncollectedBookings {
+      baseAmount
+      discountPercent
+      discountAmount
+      platformFee
+      driverEarnings
       bookingId
       passengerName
       totalAmount

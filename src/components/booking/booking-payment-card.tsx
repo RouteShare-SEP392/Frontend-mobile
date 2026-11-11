@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { BookingApi } from '@/types/booking-api';
 import { formatVnd } from '@/lib/cost-estimate';
@@ -11,6 +11,11 @@ export type PaymentBooking = Pick<
   | 'collectionState'
   | 'supportsDropoffSettlement'
   | 'receiptConfirmedAt'
+  | 'baseAmount'
+  | 'discountPercent'
+  | 'discountAmount'
+  | 'platformFee'
+  | 'driverEarnings'
 >;
 export function BookingPaymentCard({
   booking,
@@ -27,27 +32,65 @@ export function BookingPaymentCard({
   pending?: boolean;
   error?: string | null;
 }) {
+  const [expanded, setExpanded] = useState(false);
   if (booking.fareStatus !== 'FINALIZED' || booking.totalAmount == null) return null;
   const amount = Number(booking.totalAmount);
   if (!Number.isFinite(amount)) return null;
   const free = booking.collectionState === 'NOT_REQUIRED' || amount === 0;
   const received = booking.collectionState === 'RECEIVED';
+  const hasDiscount = booking.discountAmount != null && Number(booking.discountAmount) > 0;
+  const amountLabel = received
+    ? isOwnerDriver
+      ? 'Đã thu'
+      : 'Đã thanh toán'
+    : free
+      ? 'Không cần thanh toán'
+      : isOwnerDriver
+        ? 'Cần thu'
+        : 'Cần trả';
   return (
     <View className="bg-white rounded-2xl p-4 mt-3 border border-gray-100">
-      <Text className="text-sm text-muted">{isOwnerDriver ? 'Khách trả' : 'Cần trả'}</Text>
+      <Text className="text-sm text-muted">{amountLabel}</Text>
       <Text className="text-xl font-bold text-ink mt-1">{formatVnd(amount)}</Text>
+      {isOwnerDriver && hasDiscount && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          onPress={() => setExpanded(!expanded)}
+          className="min-h-11 justify-center"
+        >
+          <Text className="text-brand-700 font-semibold">Chi tiết giá</Text>
+        </Pressable>
+      )}
+      {hasDiscount && (!isOwnerDriver || expanded) && (
+        <View className="mt-2 gap-1">
+          {booking.baseAmount != null && (
+            <Text className="text-muted">
+              Phần chia thực tế {formatVnd(Number(booking.baseAmount))}
+            </Text>
+          )}
+          <Text className="text-muted">
+            Ưu đãi khách quen ({Number(booking.discountPercent)}%) −
+            {formatVnd(Number(booking.discountAmount))}
+          </Text>
+          {isOwnerDriver && booking.platformFee != null && (
+            <Text className="text-muted">
+              Phí nền tảng {formatVnd(Number(booking.platformFee))}
+            </Text>
+          )}
+          {isOwnerDriver && booking.driverEarnings != null && (
+            <Text className="text-ink font-semibold">
+              Sau phí nền tảng {formatVnd(Number(booking.driverEarnings))}
+            </Text>
+          )}
+        </View>
+      )}
       <View className="flex-row items-center flex-wrap gap-3 mt-2">
-        <Text className="font-semibold text-ink">
-          {free
-            ? 'Không cần thanh toán'
-            : received
-              ? isOwnerDriver
-                ? 'Đã thu'
-                : 'Đã thanh toán'
-              : isOwnerDriver
-                ? 'Chưa thu'
-                : 'Chưa thanh toán'}
-        </Text>
+        {!free && !received && (
+          <Text className="font-semibold text-ink">
+            {isOwnerDriver ? 'Chưa thu' : 'Chưa thanh toán'}
+          </Text>
+        )}
         {isOwnerDriver && !free && !received && onReceived && booking.supportsDropoffSettlement && (
           <Pressable
             accessibilityRole="button"

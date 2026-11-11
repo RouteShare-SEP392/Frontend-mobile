@@ -56,6 +56,8 @@ jest.mock('@apollo/client/react', () => ({
               seatsBooked: 2,
               availableSeatsOnSegment: 3,
               estimatedTotalAmount: '12000.00',
+              originalEstimatedTotalAmount: '15000.00',
+              repeatPassengerDiscountPercent: 20,
               plannedPickupTime: '2030-01-01T01:00:00Z',
               plannedDropoffTime: '2030-01-01T02:00:00Z',
             },
@@ -77,6 +79,7 @@ it('keeps the searched seat count and presents passenger ETA without a second se
     expect(view.getByText('Không có điểm nghỉ trong chặng')).toBeTruthy();
     expect(view.getByText(/Đón bạn ·/)).toBeTruthy();
     expect(view.getByText('Chi phí dự kiến cho 2 chỗ')).toBeTruthy();
+    expect(view.getByText('Ưu đãi khách quen −20%')).toBeTruthy();
   } finally {
     mockSearchStore.setState({ seatsNeeded: 1 });
   }
@@ -98,7 +101,10 @@ it('clears the search flow before opening the created booking above Home', async
     );
     expect(mockCreate).toHaveBeenCalledWith({
       variables: {
-        input: expect.objectContaining({ acceptedPickupTime: '2030-01-01T01:00:00Z' }),
+        input: expect.objectContaining({
+          acceptedPickupTime: '2030-01-01T01:00:00Z',
+          acceptedRepeatPassengerDiscountPercent: 20,
+        }),
       },
     });
     expect(mockSearchStore.getState().fixedTime).toBe('07:30');

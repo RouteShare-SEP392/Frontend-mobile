@@ -86,7 +86,7 @@ export function useTripResults() {
   }>(SEARCH_TRIPS_QUERY, {
     variables: { input: searchInput },
     skip: !networkReady || !validDate || !searchInput,
-    fetchPolicy: 'cache-first',
+    fetchPolicy: 'network-only',
   });
 
   const results: TripResult[] = useMemo(() => {
@@ -102,6 +102,15 @@ export function useTripResults() {
 
       return {
         id: trip.id,
+        fareEstimate:
+          match.originalEstimatedTotalAmount != null && match.estimatedTotalAmount != null
+            ? {
+                original: match.originalEstimatedTotalAmount,
+                payable: match.estimatedTotalAmount,
+                discountPercent: match.repeatPassengerDiscountPercent ?? 0,
+                seats: Number(seatsNeeded) || 1,
+              }
+            : undefined,
         recurringTemplateId: trip.recurringTemplateId,
         tripCode: trip.id.slice(0, 8).toUpperCase(),
         driver: {
@@ -139,7 +148,7 @@ export function useTripResults() {
         },
       };
     });
-  }, [data, destination, origin, validDate]);
+  }, [data, destination, origin, validDate, seatsNeeded]);
 
   const sortedResults = useMemo(() => [...results].sort(SORTERS[filter]), [results, filter]);
 

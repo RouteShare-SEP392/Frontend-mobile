@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery } from '@apollo/client/react';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import * as Crypto from 'expo-crypto';
 import { useTripSearchStore } from '@/stores/use-search-store';
 import type { MapLocation } from '@/constants/map-locations';
@@ -12,6 +13,24 @@ import { BOOKING_PREVIEW_QUERY } from '@/graphql/queries/booking.queries';
 import { CREATE_BOOKING_MUTATION } from '@/graphql/mutations/booking.mutations';
 import { requestKeyForDraft, type RequestKey } from '@/lib/booking-request-key';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function bookingInput(preview: BookingPreviewApi, clientRequestId: string) {
+  return {
+    clientRequestId,
+    tripId: preview.tripId,
+    acceptedPickupTime: preview.plannedPickupTime,
+    acceptedRepeatPassengerDiscountPercent: preview.repeatPassengerDiscountPercent || undefined,
+    pickup: { latitude: preview.pickupLatitude, longitude: preview.pickupLongitude },
+    pickupLabel: preview.pickupLabel,
+    pickupTripLegId: preview.pickupTripLegId,
+    pickupFraction: preview.pickupFraction,
+    dropoff: { latitude: preview.dropoffLatitude, longitude: preview.dropoffLongitude },
+    dropoffLabel: preview.dropoffLabel,
+    dropoffTripLegId: preview.dropoffTripLegId,
+    dropoffFraction: preview.dropoffFraction,
+    seatsBooked: preview.seatsBooked,
+  };
+}
 
 export function useBookingReview() {
   const { tripId } = useLocalSearchParams<{ tripId?: string }>();
@@ -26,7 +45,9 @@ export function useBookingReview() {
   );
   const [seats] = useState(useTripSearchStore.getState().seatsNeeded);
   const requestKey = useRef<RequestKey | null>(null);
+  const retryInput = useRef<ReturnType<typeof bookingInput> | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [unknownOutcome, setUnknownOutcome] = useState(false);
   const validTrip =
     !!tripId &&
     UUID.test(tripId) &&
@@ -75,45 +96,54 @@ export function useBookingReview() {
       : null;
   const trip = tripData?.tripDetail;
   const acceptedPickupTime = preview?.plannedPickupTime;
+  const acceptedDiscount = preview?.repeatPassengerDiscountPercent || undefined;
   const signature = useMemo(
-    () => JSON.stringify([tripId, pickup, dropoff, seats, acceptedPickupTime]),
-    [tripId, pickup, dropoff, seats, acceptedPickupTime],
+    () => JSON.stringify([tripId, pickup, dropoff, seats, acceptedPickupTime, acceptedDiscount]),
+    [tripId, pickup, dropoff, seats, acceptedPickupTime, acceptedDiscount],
   );
 
   const submit = async () => {
-    if (!preview || submitting) return;
-    const key = requestKeyForDraft(requestKey.current, signature, Crypto.randomUUID);
-    requestKey.current = key;
+    if (submitting || (!preview && !retryInput.current)) return;
+    if (!retryInput.current && preview) {
+      const key = requestKeyForDraft(requestKey.current, signature, Crypto.randomUUID);
+      requestKey.current = key;
+      retryInput.current = bookingInput(preview, key.id);
+    }
+    const input = retryInput.current;
+    if (!input) return;
     setSubmitting(true);
     try {
       const result = await create({
         variables: {
-          input: {
-            clientRequestId: key.id,
-            tripId: preview.tripId,
-            acceptedPickupTime: preview.plannedPickupTime,
-            pickup: { latitude: preview.pickupLatitude, longitude: preview.pickupLongitude },
-            pickupLabel: preview.pickupLabel,
-            pickupTripLegId: preview.pickupTripLegId,
-            pickupFraction: preview.pickupFraction,
-            dropoff: { latitude: preview.dropoffLatitude, longitude: preview.dropoffLongitude },
-            dropoffLabel: preview.dropoffLabel,
-            dropoffTripLegId: preview.dropoffTripLegId,
-            dropoffFraction: preview.dropoffFraction,
-            seatsBooked: seats,
-          },
+          input,
         },
       });
       const id = result.data?.createBooking.id;
       if (!id) throw new Error('missing booking');
+      retryInput.current = null;
       router.dismissTo('/(tabs)');
       router.push({ pathname: '/booking/[id]', params: { id } });
-    } catch {
-      Alert.alert(
-        'Chưa gửi được yêu cầu',
-        'Vui lòng kiểm tra kết nối, xem lại giờ đón và tình trạng ghế trước khi xác nhận lại.',
-      );
-      void refetch();
+    } catch (cause) {
+      if (
+        CombinedGraphQLErrors.is(cause) &&
+        cause.errors.some((item) => item.message.startsWith('Ưu đãi đã thay đổi.'))
+      ) {
+        retryInput.current = null;
+        setUnknownOutcome(false);
+        Alert.alert('Ưu đãi đã thay đổi', 'Vui lòng kiểm tra giá mới và xác nhận lại.');
+        void refetch().catch(() => undefined);
+      } else if (
+        CombinedGraphQLErrors.is(cause) &&
+        cause.errors.every((item) => item.extensions?.code !== 'INTERNAL_SERVER_ERROR')
+      ) {
+        retryInput.current = null;
+        setUnknownOutcome(false);
+        Alert.alert('Chưa gửi được yêu cầu', cause.errors[0]?.message);
+        void refetch().catch(() => undefined);
+      } else {
+        setUnknownOutcome(true);
+        Alert.alert('Chưa xác nhận được kết quả đặt chuyến');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -128,6 +158,7 @@ export function useBookingReview() {
     pickup,
     dropoff,
     submitting,
+    unknownOutcome,
     loading,
     error,
     refetch,

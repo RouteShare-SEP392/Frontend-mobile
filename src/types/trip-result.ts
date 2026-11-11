@@ -6,6 +6,7 @@ export interface NearestPickup {
 }
 
 export type TripResult = TripSearchResult & {
+  fareEstimate?: { original: string; payable: string; discountPercent: number; seats: number };
   recurringTemplateId?: string | null;
   /** ISO datetime of this departure (date + time — never time alone). */
   departureAt: string;

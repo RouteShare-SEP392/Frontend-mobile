@@ -100,7 +100,10 @@ export const TRIP_DETAIL_QUERY = gql`
 
 export const SEARCH_TRIPS_QUERY = gql`
   query SearchTrips($input: SearchTripsInput!) {
-    searchTrips(input: $input) {
+    searchTrips: searchTripsForPassenger(input: $input) {
+      originalEstimatedTotalAmount
+      estimatedTotalAmount
+      repeatPassengerDiscountPercent
       pickupTripLegId
       pickupFraction
       pickupLatitude

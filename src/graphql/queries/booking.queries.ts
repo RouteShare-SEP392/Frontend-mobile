@@ -17,6 +17,11 @@ export const BOOKING_FIELDS = gql`
     cancellationReasonCode
     seatsBooked
     estimatedTotalAmount
+    baseAmount
+    discountPercent
+    discountAmount
+    platformFee
+    driverEarnings
     plannedPickupTime
     originalAcceptedPickupTime
     replacementTripId
@@ -67,6 +72,8 @@ export const BOOKING_PREVIEW_QUERY = gql`
       availableSeatsOnSegment
       seatsBooked
       estimatedTotalAmount
+      originalEstimatedTotalAmount
+      repeatPassengerDiscountPercent
     }
   }
 `;

@@ -17,6 +17,24 @@ const booking = {
   supportsDropoffSettlement: true,
 } as BookingApi;
 beforeEach(() => jest.clearAllMocks());
+it('retains the persisted repeat passenger breakdown after collection', async () => {
+  const ui = await render(
+    <BookingPaymentCard
+      isOwnerDriver={false}
+      booking={{
+        ...booking,
+        collectionState: 'RECEIVED',
+        totalAmount: '85000.00',
+        baseAmount: '100000.00',
+        discountPercent: '15',
+        discountAmount: '15000.00',
+      }}
+    />,
+  );
+  expect(ui.getByText('Đã thanh toán')).toBeTruthy();
+  expect(ui.getByText(/Phần chia thực tế 100.000/)).toBeTruthy();
+  expect(ui.getByText(/Ưu đãi khách quen \(15%\) −15.000/)).toBeTruthy();
+});
 it('shows the finalized passenger payable without a passenger payment button', async () => {
   const ui = await render(<BookingPaymentCard booking={booking} isOwnerDriver={false} />);
   expect(ui.getByText(/120.000/)).toBeTruthy();

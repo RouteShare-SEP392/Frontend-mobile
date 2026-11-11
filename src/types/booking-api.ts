@@ -11,6 +11,11 @@ export interface BookingApi {
   status: BookingApiStatus;
   fareStatus?: string | null;
   totalAmount?: string | null;
+  baseAmount?: string | null;
+  discountPercent?: string | null;
+  discountAmount?: string | null;
+  platformFee?: string | null;
+  driverEarnings?: string | null;
   collectionState?: 'UNFINALIZED' | 'UNCONFIRMED' | 'RECEIVED' | 'NOT_REQUIRED' | null;
   receiptConfirmedAt?: string | null;
   exemptionReason?: string | null;
@@ -41,6 +46,8 @@ export interface BookingApi {
 }
 
 export interface BookingPreviewApi {
+  originalEstimatedTotalAmount: string;
+  repeatPassengerDiscountPercent: number;
   segmentPolyline?: string | null;
   tripId: string;
   pickupLabel: string;
