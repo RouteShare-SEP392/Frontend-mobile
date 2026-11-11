@@ -284,6 +284,19 @@ export default function ProfileScreen() {
             <ChevronRight size={18} color="#9ca3af" />
           </TouchableOpacity>
 
+          {isDriverApproved && (
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => router.push('/repeat-passengers')}
+              className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
+            >
+              <View className="w-8 items-center mr-2">
+                <Heart size={20} color="#1F5C45" />
+              </View>
+              <Text className="flex-1 text-sm font-semibold text-ink">Khách quen</Text>
+              <ChevronRight size={18} color="#9ca3af" />
+            </TouchableOpacity>
+          )}
           {/* Phương tiện của tôi */}
           <TouchableOpacity
             activeOpacity={0.7}

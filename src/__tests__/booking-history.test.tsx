@@ -3,6 +3,9 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { BookingHistorySummary } from '@/components/booking/booking-history-summary';
 import { ConfirmedPassengerItem } from '@/components/booking/driver-booking-items';
 import type { BookingApi } from '@/types/booking-api';
+jest.mock('@/components/booking/repeat-passenger-action', () => ({
+  RepeatPassengerAction: () => null,
+}));
 const mockPayment = jest.fn((_props: unknown) => null);
 jest.mock('@/components/booking/booking-payment-panel', () => ({
   BookingPaymentPanel: (props: unknown) => mockPayment(props),

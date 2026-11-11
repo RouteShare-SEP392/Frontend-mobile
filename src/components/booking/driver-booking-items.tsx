@@ -5,6 +5,7 @@ import type { DriverTripSummary } from '@/types/driver-trip-summary';
 import { colors } from '@/theme/colors';
 import { formatVnd } from '@/lib/cost-estimate';
 import { BookingPaymentPanel } from './booking-payment-panel';
+import { RepeatPassengerAction } from './repeat-passenger-action';
 import { bookingFare, collectionLabel, historyTime, moneyLabel } from '@/lib/fare-breakdown';
 import { bookingStatusCopy } from '@/lib/booking-status-copy';
 
@@ -90,6 +91,7 @@ export function ConfirmedPassengerItem({
         </Pressable>
         {expanded && (
           <>
+            {!!booking.alightedAt && <RepeatPassengerAction bookingId={booking.id} />}
             <Text style={styles.address}>{bookingStatusCopy(booking)}</Text>
             <Text style={styles.caption}>
               Giờ hẹn đón: {historyTime(booking.plannedPickupTime)}
@@ -110,6 +112,7 @@ export function ConfirmedPassengerItem({
     <View style={styles.item}>
       <View style={styles.heading}>
         <Text style={styles.name}>{booking.passengerDisplayName || 'Hành khách'}</Text>
+        {!!booking.alightedAt && <RepeatPassengerAction bookingId={booking.id} />}
         {booking.recurringEnrollment?.status === 'APPROVED' && <Text>Khách định kỳ</Text>}
         <Text style={styles.seats}>{booking.seatsBooked} chỗ</Text>
       </View>
