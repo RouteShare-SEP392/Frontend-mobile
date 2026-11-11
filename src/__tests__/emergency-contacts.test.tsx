@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert } from 'react-native';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import EmergencyContactsScreen from '../../app/emergency-contacts';
 import {
   emergencyContactSchema,
@@ -9,10 +9,8 @@ import {
 import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 
 const mockBack = jest.fn();
-let mockParams: { required?: string } = {};
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: mockBack }),
-  useLocalSearchParams: () => mockParams,
 }));
 
 const contact = { id: '1', name: 'An', phone: '0912345678', relationship: 'Bố' };
@@ -26,7 +24,6 @@ const fillAndSave = async (phone: string) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockParams = {};
   useEmergencyContactsStore.setState({ contacts: [contact] });
 });
 
@@ -53,24 +50,19 @@ describe('EmergencyContactsScreen', () => {
     expect(screen.getByLabelText('Họ tên').props.value).toBe('Bình');
     expect(useEmergencyContactsStore.getState().contacts).toHaveLength(1);
   });
-  it('returns to the blocked flow after the first contact only', async () => {
-    mockParams = { required: '1' };
+  it('stays on the contact list after adding the first contact', async () => {
     useEmergencyContactsStore.setState({ contacts: [] });
-    const { unmount } = await render(<EmergencyContactsScreen />);
-    await fillAndSave('0987654321');
-    await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
-    await unmount();
-    mockBack.mockClear();
     await render(<EmergencyContactsScreen />);
-    await fillAndSave('0987654322');
-    expect(useEmergencyContactsStore.getState().contacts).toHaveLength(2);
+    await fillAndSave('0987654321');
+    expect(await screen.findByText('Bình')).toBeTruthy();
+    expect(useEmergencyContactsStore.getState().contacts).toHaveLength(1);
     expect(mockBack).not.toHaveBeenCalled();
   });
-  it('warns about the consequence before removing the last contact', async () => {
+  it('removes the last contact only after confirmation', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await render(<EmergencyContactsScreen />);
     await fireEvent.press(screen.getByLabelText('Xoá liên hệ An'));
-    expect(alert.mock.calls[0][1]).toContain('không thể đăng hoặc đặt chuyến');
+    expect(alert.mock.calls[0][1]).toBe('Xoá "An" khỏi danh sách?');
     expect(useEmergencyContactsStore.getState().contacts).toHaveLength(1);
     await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
     expect(useEmergencyContactsStore.getState().contacts).toHaveLength(0);
