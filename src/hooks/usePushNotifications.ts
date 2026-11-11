@@ -95,6 +95,13 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       const data = response.notification.request.content.data;
       try {
         if (
+          typeof data?.recurringEnrollmentId === 'string' ||
+          typeof data?.recurringTemplateId === 'string'
+        ) {
+          router.push('/notifications');
+          return;
+        }
+        if (
           response.notification.request.content.title === FARE_UPDATED_NOTIFICATION_TITLE &&
           (typeof data?.bookingId === 'string' || typeof data?.tripId === 'string')
         ) {
@@ -160,11 +167,25 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
     notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
       const data = notification?.request.content.data;
       const tripChanged = typeof data?.tripId === 'string' || typeof data?.bookingId === 'string';
+      const recurringChanged =
+        typeof data?.recurringTemplateId === 'string' ||
+        typeof data?.recurringEnrollmentId === 'string';
       void client
         .refetchQueries({
           include: 'active',
           onQueryUpdated: (query) =>
             query.queryName === 'MyNotifications' ||
+            (recurringChanged &&
+              [
+                'RecurringSchedule',
+                'RecurringTemplates',
+                'PreviewRecurringBatch',
+                'RecurringEnrollment',
+                'MyRecurringEnrollments',
+                'DriverRecurringEnrollments',
+                'RecurringEnrollmentOccurrences',
+                'RecurringEnrollmentExceptions',
+              ].includes(query.queryName ?? '')) ||
             (tripChanged &&
               [
                 'MyActiveTrips',

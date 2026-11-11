@@ -67,14 +67,23 @@ export function NotificationDetail({
               </Pressable>
             )}
           </ScrollView>
-          {(item?.bookingId || item?.tripId) && (
+          {(item?.bookingId ||
+            item?.tripId ||
+            item?.recurringTemplateId ||
+            item?.recurringEnrollmentId) && (
             <Pressable
               onPress={onOpenSubject}
               accessibilityRole="button"
               className="bg-brand-700 rounded-xl min-h-12 flex-row items-center justify-center gap-2 px-4 py-3"
             >
               <Text className="font-bold text-white">
-                {item?.bookingId ? 'Xem đặt chỗ' : 'Xem chuyến đi'}
+                {item?.recurringEnrollmentId
+                  ? 'Xem đăng ký định kỳ'
+                  : item?.recurringTemplateId
+                    ? 'Xem lịch định kỳ'
+                    : item?.bookingId
+                      ? 'Xem đặt chỗ'
+                      : 'Xem chuyến đi'}
               </Text>
               <ArrowUpRight size={18} color="white" />
             </Pressable>
