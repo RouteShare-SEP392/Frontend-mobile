@@ -6,6 +6,7 @@ import { PublishedTrip } from '@/types/published-trip';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
 import { colors } from '@/theme/colors';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
+import { stopArea } from '@/lib/stop-label';
 
 function getStatusBadge(status: string) {
   switch (status) {
@@ -137,9 +138,16 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
 
           {/* Stop details */}
           <View className="flex-1 justify-between gap-2">
-            <Text className="text-sm font-semibold text-ink leading-5" numberOfLines={2}>
-              {originStop?.stopName || originStop?.stopAddress || 'Điểm đón'}
-            </Text>
+            <View>
+              <Text className="text-sm font-semibold text-ink leading-5" numberOfLines={2}>
+                {originStop?.stopName || originStop?.stopAddress || 'Điểm đón'}
+              </Text>
+              {stopArea(originStop) && (
+                <Text className="text-xs text-muted leading-4" numberOfLines={1}>
+                  {stopArea(originStop)}
+                </Text>
+              )}
+            </View>
 
             {intermediateStops.length > 0 && (
               <View className="flex-row items-center bg-amber-50 px-2 py-1 rounded-md border border-amber-200/70">
@@ -153,9 +161,16 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
               </View>
             )}
 
-            <Text className="text-sm font-semibold text-ink leading-5" numberOfLines={2}>
-              {destStop?.stopName || destStop?.stopAddress || 'Điểm đến'}
-            </Text>
+            <View>
+              <Text className="text-sm font-semibold text-ink leading-5" numberOfLines={2}>
+                {destStop?.stopName || destStop?.stopAddress || 'Điểm đến'}
+              </Text>
+              {stopArea(destStop) && (
+                <Text className="text-xs text-muted leading-4" numberOfLines={1}>
+                  {stopArea(destStop)}
+                </Text>
+              )}
+            </View>
           </View>
         </View>
       </View>

@@ -55,6 +55,69 @@ describe('Apollo sign-in logging', () => {
     expect(log).toHaveBeenCalledTimes(1);
   });
 
+  it('does not report an ended active trip as a system error', () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockHandleError({
+      operation: { operationName: 'ActiveTrip' },
+      error: new CombinedGraphQLErrors({
+        errors: [
+          {
+            message: 'Không tìm thấy chuyến đang diễn ra.',
+            path: ['activeTrip'],
+            extensions: { code: 'BAD_REQUEST' },
+          },
+        ],
+      }),
+    });
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['BoardBooking', 'BAD_REQUEST', 'Mã đón không chính xác.'],
+    ['ArriveAtPickup', 'CONFLICT', 'Xe chưa đến gần điểm đón.'],
+    ['CompleteTrip', 'FORBIDDEN', 'Bạn không có quyền kết thúc chuyến này.'],
+  ])(
+    'does not report a refused journey action %s / %s as a system error',
+    (operationName, code, message) => {
+      const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+      mockHandleError({
+        operation: { operationName },
+        error: new CombinedGraphQLErrors({ errors: [{ message, extensions: { code } }] }),
+      });
+      expect(log).not.toHaveBeenCalled();
+    },
+  );
+
+  it('keeps diagnostics for an unavailable journey service', () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockHandleError({
+      operation: { operationName: 'BoardBooking' },
+      error: new CombinedGraphQLErrors({
+        errors: [
+          { message: 'Dịch vụ tạm gián đoạn.', extensions: { code: 'SERVICE_UNAVAILABLE' } },
+        ],
+      }),
+    });
+    expect(log).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps diagnostics for an active trip server failure', () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockHandleError({
+      operation: { operationName: 'ActiveTrip' },
+      error: new CombinedGraphQLErrors({
+        errors: [
+          {
+            message: 'Lỗi hệ thống.',
+            path: ['activeTrip'],
+            extensions: { code: 'INTERNAL_SERVER_ERROR' },
+          },
+        ],
+      }),
+    });
+    expect(log).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps network failure diagnostics', () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
     mockHandleError({

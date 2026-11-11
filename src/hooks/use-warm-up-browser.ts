@@ -6,9 +6,11 @@ import * as WebBrowser from 'expo-web-browser';
 export function useWarmUpBrowser() {
   useEffect(() => {
     if (Platform.OS !== 'android') return;
-    void WebBrowser.warmUpAsync();
+    // Best-effort only: both reject with "The current activity is no longer available"
+    // when the screen mounts/unmounts while the Activity is gone (reload, background, login redirect).
+    WebBrowser.warmUpAsync().catch(() => {});
     return () => {
-      void WebBrowser.coolDownAsync();
+      WebBrowser.coolDownAsync().catch(() => {});
     };
   }, []);
 }
