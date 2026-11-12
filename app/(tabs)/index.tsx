@@ -42,11 +42,14 @@ export default function HomeScreen() {
         {/* ── 2. Fake search box + saved places ── */}
         <HomeSearchEntry onPressSearch={home.openSearch} onSelectPlace={home.openSearchToPlace} />
 
-        {/* ── 3. Service grid ── */}
+        {/* ── 3. Blocking action: booking/publishing requires a verified phone ── */}
+        {home.isPhoneUnverified && <PhoneVerificationBanner onPressVerify={home.openVerifyPhone} />}
+
+        {/* ── 4. Service grid ── */}
         <HomeServiceGrid onNavigate={home.navigate} isDriverApproved={home.isDriverApproved} />
 
         <ActiveTripsHome />
-        {/* ── 4. Upcoming trip ── */}
+        {/* ── 5. Upcoming trip ── */}
         {summary.upcomingTrips.length > 0 && (
           <>
             <View className="flex-row items-center justify-between mx-5 mt-5">
@@ -85,9 +88,6 @@ export default function HomeScreen() {
             </Text>
           </Pressable>
         )}
-
-        {/* ── 5. Pending actions ── */}
-        {home.isPhoneUnverified && <PhoneVerificationBanner onPressVerify={home.openVerifyPhone} />}
 
         {/* ── 6. Frequent routes (fixed schedules with a saved route) ── */}
         <HomeFrequentRoutes schedules={home.frequentRoutes} onSelect={home.openFrequentRoute} />

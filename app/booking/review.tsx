@@ -6,6 +6,7 @@ import { RequestRecurringEnrollment } from '@/components/recurring/request-recur
 import { BookingJourneyTimeline } from '@/components/booking/booking-journey-timeline';
 import { useBookingReview } from '@/hooks/use-booking-review';
 import { BookingDriverCard } from '@/components/booking/booking-driver-card';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { formatVnd } from '@/lib/cost-estimate';
 import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 
@@ -20,30 +21,16 @@ export default function BookingReviewScreen() {
     );
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="px-4 py-3 bg-white border-b border-gray-100 flex-row items-center">
-        <TouchableOpacity
-          onPress={() => r.router.back()}
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-          className="min-w-11 min-h-11 justify-center"
-        >
-          <Text className="text-brand-700 font-bold">Quay lại</Text>
-        </TouchableOpacity>
-        <Text className="text-lg font-bold text-ink ml-3">Xác nhận chặng đi</Text>
-      </View>
+      <ScreenHeader title="Xác nhận chặng đi" onBack={() => r.router.back()} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
-        <View className="bg-white rounded-3xl p-4 mb-4 border border-gray-100">
-          <Text className="font-bold text-lg text-ink">Chặng của bạn</Text>
-          <Text className="font-semibold text-brand-700 mt-2">Bạn đang đặt: {r.seats} chỗ</Text>
-          <Text className="text-ink mt-2">
-            {r.pickup.label} → {r.dropoff.label}
-          </Text>
+        <View className="bg-white rounded-2xl px-4 py-3 mb-4 border border-gray-100 flex-row items-center justify-between">
+          <Text className="font-semibold text-ink">Bạn đang đặt: {r.seats} chỗ</Text>
           <TouchableOpacity
             onPress={() => r.router.navigate('/search')}
             accessibilityRole="button"
-            className="min-h-11 justify-center"
+            className="min-h-11 justify-center pl-3"
           >
-            <Text className="text-brand-700">Quay lại để đổi số chỗ hoặc tìm chuyến khác</Text>
+            <Text className="text-brand-700 font-semibold text-xs">Đổi số chỗ / chuyến</Text>
           </TouchableOpacity>
         </View>
         {(r.loading || r.tripLoading) && (

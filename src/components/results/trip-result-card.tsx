@@ -144,25 +144,29 @@ export const TripResultCard = React.memo(function TripResultCard({
           ))}
         </View>
       )}
-      {trip.fareEstimate && (
-        <View className="mt-3">
-          <Text className="text-xs text-muted">Tạm tính cho {trip.fareEstimate.seats} ghế</Text>
-          <View className="flex-row items-center flex-wrap gap-2">
-            {trip.fareEstimate.discountPercent > 0 && (
-              <Text className="text-muted line-through">
-                {formatVnd(Number(trip.fareEstimate.original))}
+      {trip.fareEstimate ? (
+        <View className="mt-3 flex-row items-end justify-between">
+          <View className="flex-1">
+            <Text className="text-xs text-muted">Tạm tính cho {trip.fareEstimate.seats} ghế</Text>
+            <View className="flex-row items-center flex-wrap gap-2">
+              {trip.fareEstimate.discountPercent > 0 && (
+                <Text className="text-muted line-through">
+                  {formatVnd(Number(trip.fareEstimate.original))}
+                </Text>
+              )}
+              <Text className="text-brand-700 font-bold">
+                {formatVnd(Number(trip.fareEstimate.payable))}
               </Text>
-            )}
-            <Text className="text-brand-700 font-bold">
-              {formatVnd(Number(trip.fareEstimate.payable))}
-            </Text>
+            </View>
           </View>
+          <ChevronRight size={18} color={colors.textSubtle} />
+        </View>
+      ) : (
+        <View className="flex-row items-center justify-end mt-3">
+          <Text className="text-sm font-bold text-brand-700 mr-0.5">Xem giá & chi tiết</Text>
+          <ChevronRight size={16} color={colors.primaryDark} />
         </View>
       )}
-      <View className="flex-row items-center justify-end mt-3">
-        <Text className="text-sm font-bold text-brand-700 mr-0.5">Xem giá & chi tiết</Text>
-        <ChevronRight size={16} color={colors.primaryDark} />
-      </View>
     </TouchableOpacity>
   );
 });
