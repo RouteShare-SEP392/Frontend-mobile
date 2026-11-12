@@ -9,14 +9,10 @@ import { UploadProgressBanner } from './upload-progress-banner';
 import { VehicleFormFields } from './vehicle-form-fields';
 
 interface Props {
-  /** Class of the driver's latest GPLX — narrows the vehicle types offered. */
   licenseClass?: string | null;
-  /** Or list of all driver licenses */
   licenseClasses?: (DriverVerificationItem | string | null | undefined)[];
-  /** Resubmitting the registration paper of this vehicle instead of adding a new one. */
   existingVehicle?: VehicleItem | null;
   onDone: () => void;
-  /** "Để sau" — only offered in the wizard, not when resubmitting. */
   onSkip?: () => void;
 }
 
@@ -39,21 +35,18 @@ export function VehicleStep({
     <>
       {form.isUploading && <UploadProgressBanner message={form.uploadProgress} />}
       <ScrollView
-        className="flex-1 px-5 pt-5"
+        className="flex-1 px-5 pt-4"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text className="text-lg font-bold text-ink">
-          {existingVehicle ? 'Nộp lại cà-vẹt xe' : 'Phương tiện của bạn'}
-        </Text>
-        <Text className="text-xs text-muted mt-1 mb-4">
-          {existingVehicle
-            ? `${existingVehicle.make} ${existingVehicle.model} · ${existingVehicle.plateNumber}`
-            : 'Xe dùng để chở hành khách đi cùng. Bạn có thể thêm xe khác sau.'}
-        </Text>
+        {existingVehicle && (
+          <Text className="text-sm font-semibold text-ink mb-3">
+            {existingVehicle.make} {existingVehicle.model} · {existingVehicle.plateNumber}
+          </Text>
+        )}
 
         {existingVehicle?.verificationStatus === 'REJECTED' && (
-          <View className="mb-4">
+          <View className="mb-3">
             <RejectionNotice reason={existingVehicle.rejectReason} />
           </View>
         )}
@@ -63,13 +56,13 @@ export function VehicleStep({
           allowedTypes={allowedTypes}
           licenseHint={
             allLicenses.length > 0 && allowedTypes.length < 3
-              ? `Chỉ hiện loại xe phù hợp với bằng lái của bạn.`
+              ? 'Chỉ hiện loại xe phù hợp với bằng lái của bạn.'
               : undefined
           }
         />
       </ScrollView>
       <StepFooter
-        primaryLabel={existingVehicle ? 'Nộp lại' : 'Hoàn tất'}
+        primaryLabel={existingVehicle ? 'Nộp cà-vẹt' : 'Hoàn tất'}
         onPrimary={handleNext}
         loading={form.submitting}
         disabled={form.isUploading}

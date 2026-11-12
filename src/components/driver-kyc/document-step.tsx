@@ -10,18 +10,14 @@ import { UploadProgressBanner } from './upload-progress-banner';
 
 const COPY: Record<
   DriverDocumentType,
-  { title: string; subtitle: string; numberLabel: string; placeholder: string; maxLength: number }
+  { numberLabel: string; placeholder: string; maxLength: number }
 > = {
   IDENTITY_CARD: {
-    title: 'Căn cước công dân',
-    subtitle: 'Chụp rõ 2 mặt, không mất góc, không loá sáng.',
     numberLabel: 'Số CCCD (12 chữ số) *',
     placeholder: 'VD: 079201001234',
     maxLength: 12,
   },
   DRIVER_LICENSE: {
-    title: 'Giấy phép lái xe',
-    subtitle: 'Hạng bằng phải phù hợp với loại xe bạn sẽ đăng ký.',
     numberLabel: 'Số GPLX *',
     placeholder: 'Số in trên thẻ GPLX',
     maxLength: 15,
@@ -47,28 +43,25 @@ export function DocumentStep({ type, previous, onDone, onBack }: Props) {
     <>
       {form.isUploading && <UploadProgressBanner message={form.uploadProgress} />}
       <ScrollView
-        className="flex-1 px-5 pt-5"
+        className="flex-1 px-5 pt-4"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text className="text-lg font-bold text-ink">{copy.title}</Text>
-        <Text className="text-xs text-muted mt-1 mb-4">{copy.subtitle}</Text>
-
         {previous?.status === 'REJECTED' && (
-          <View className="mb-4">
+          <View className="mb-3">
             <RejectionNotice reason={previous.rejectReason} />
           </View>
         )}
 
-        <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-6">
+        <View className="bg-white rounded-2xl p-4 border border-gray-100 mb-6">
           {type === 'DRIVER_LICENSE' && (
             <View className="mb-4">
-              <Text className="text-xs font-bold text-ink mb-1">Hạng bằng lái *</Text>
+              <Text className="text-xs font-bold text-ink mb-1.5">Hạng bằng lái *</Text>
               <LicenseClassPicker value={form.licenseClass} onChange={form.setLicenseClass} />
             </View>
           )}
 
-          <Text className="text-xs font-bold text-ink mb-1">{copy.numberLabel}</Text>
+          <Text className="text-xs font-bold text-ink mb-1.5">{copy.numberLabel}</Text>
           <TextInput
             value={form.documentNumber}
             onChangeText={form.handleDocumentNumberChange}
@@ -77,29 +70,19 @@ export function DocumentStep({ type, previous, onDone, onBack }: Props) {
             autoCorrect={false}
             maxLength={copy.maxLength}
             placeholder={copy.placeholder}
-            className={`bg-canvas border rounded-xl px-4 py-3 text-sm text-ink mb-1 ${
+            className={`bg-canvas border rounded-xl px-4 py-3 text-sm text-ink ${
               form.validation.error
                 ? 'border-red-400'
                 : form.validation.isValid
-                  ? 'border-emerald-500'
+                  ? 'border-brand-700'
                   : 'border-gray-200'
             }`}
           />
-          <View className="mb-4">
-            {form.validation.error ? (
-              <Text className="text-[11px] text-red-500">{form.validation.error}</Text>
-            ) : form.validation.isValid ? (
-              <Text className="text-[11px] text-emerald-600 font-medium">
-                {type === 'IDENTITY_CARD' ? '✓ Số CCCD hợp lệ' : '✓ Số GPLX hợp lệ'}
-              </Text>
-            ) : (
-              <Text className="text-[11px] text-gray-400">
-                {type === 'IDENTITY_CARD'
-                  ? 'Gồm đúng 12 chữ số'
-                  : 'Gồm từ 9 đến 12 chữ số in trên bằng lái'}
-              </Text>
-            )}
-          </View>
+          {form.validation.error ? (
+            <Text className="text-[11px] text-red-500 mt-1 mb-3">{form.validation.error}</Text>
+          ) : (
+            <View className="mb-4" />
+          )}
 
           <View className="flex-row">
             <View className="flex-1 mr-3">
