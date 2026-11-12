@@ -11,7 +11,8 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, Camera, User as UserIcon, Check } from 'lucide-react-native';
+import { Camera, User as UserIcon, Check } from 'lucide-react-native';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { DateOfBirthField } from '@/components/profile/date-of-birth-field';
 import { useEditProfile } from '@/hooks/use-edit-profile';
 import { FULL_NAME_MAX_LENGTH } from '@/lib/profile-form';
@@ -41,7 +42,6 @@ export default function EditProfileScreen() {
     isSubmitting,
     handlePickAvatar,
     handleSave,
-    goBack,
   } = useEditProfile();
 
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
@@ -50,35 +50,28 @@ export default function EditProfileScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      {/* Top Navigation Bar */}
-      <View className="flex-row items-center justify-between px-4 py-3 bg-white border-b border-gray-100">
-        <TouchableOpacity
-          onPress={goBack}
-          className="w-10 h-10 rounded-full bg-canvas items-center justify-center active:bg-gray-100"
-        >
-          <ChevronLeft size={22} color="#1A1F1C" />
-        </TouchableOpacity>
-
-        <Text className="text-lg font-bold text-ink">Chỉnh sửa hồ sơ</Text>
-
-        <TouchableOpacity
-          onPress={handleSave}
-          disabled={!canSave}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canSave }}
-          className={`px-4 py-2 rounded-full ${
-            canSave ? 'bg-brand-700 active:bg-brand-900' : 'bg-gray-200'
-          }`}
-        >
-          {isSubmitting ? (
-            <ActivityIndicator size="small" color="#1F5C45" />
-          ) : (
-            <Text className={`font-semibold text-sm ${canSave ? 'text-white' : 'text-gray-500'}`}>
-              Lưu
-            </Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      <ScreenHeader
+        title="Chỉnh sửa hồ sơ"
+        right={
+          <TouchableOpacity
+            onPress={handleSave}
+            disabled={!canSave}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canSave }}
+            className={`px-4 py-2 rounded-full mr-1 ${
+              canSave ? 'bg-brand-700 active:bg-brand-900' : 'bg-gray-200'
+            }`}
+          >
+            {isSubmitting ? (
+              <ActivityIndicator size="small" color="#1F5C45" />
+            ) : (
+              <Text className={`font-semibold text-sm ${canSave ? 'text-white' : 'text-gray-500'}`}>
+                Lưu
+              </Text>
+            )}
+          </TouchableOpacity>
+        }
+      />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

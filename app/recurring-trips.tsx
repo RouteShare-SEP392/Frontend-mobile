@@ -11,42 +11,77 @@ import { useAuth } from '@/context/auth.context';
 import { RecurringPage } from '@/components/recurring/recurring-page';
 import { PassengerRecurringList } from '@/components/recurring/passenger-recurring-list';
 import { DriverTemplateControls } from '@/components/recurring/driver-template-controls';
+import { ScreenHeader } from '@/components/ui/screen-header';
+
 const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+type RecurringMode = 'driver' | 'passenger';
+
+function ModeTabs({
+  active,
+  onSelect,
+}: {
+  active: RecurringMode;
+  onSelect: (mode: RecurringMode) => void;
+}) {
+  const tabs: { key: RecurringMode; label: string }[] = [
+    { key: 'driver', label: 'Lịch tôi đăng' },
+    { key: 'passenger', label: 'Đăng ký của tôi' },
+  ];
+  return (
+    <View className="flex-row mx-5 mt-3 p-1 rounded-xl bg-gray-200/70">
+      {tabs.map((tab) => {
+        const selected = active === tab.key;
+        return (
+          <Pressable
+            key={tab.key}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            onPress={() => onSelect(tab.key)}
+            className={`flex-1 min-h-11 rounded-lg items-center justify-center ${
+              selected ? 'bg-brand-700' : ''
+            }`}
+          >
+            <Text className={`text-sm font-semibold ${selected ? 'text-white' : 'text-ink'}`}>
+              {tab.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export default function RecurringTripsScreen() {
   const { templateId } = useLocalSearchParams<{ templateId?: string }>();
   const { user } = useAuth();
   const router = useRouter();
-  const [mode, setMode] = useState<'driver' | 'passenger' | null>(null);
+  const [mode, setMode] = useState<RecurringMode | null>(null);
   if (!user)
     return (
       <RecurringPage title="Chuyến định kỳ">
-        <Text>Đăng nhập để xem lịch.</Text>
+        <Text className="p-5 text-muted">Đăng nhập để xem lịch.</Text>
       </RecurringPage>
     );
   if (templateId) return <BatchScreen key={user.id + ':' + templateId} templateId={templateId} />;
-  if ((mode ?? (user.isDriverApproved ? 'driver' : 'passenger')) === 'driver')
-    return <TemplateList key={user.id} showPassenger={() => setMode('passenger')} />;
+  const currentMode: RecurringMode = mode ?? (user.isDriverApproved ? 'driver' : 'passenger');
+  if (currentMode === 'driver') return <TemplateList key={user.id} onSelectMode={setMode} />;
   return (
     <RecurringPage title="Chuyến định kỳ">
+      <ModeTabs active="passenger" onSelect={setMode} />
       <Pressable
         accessibilityRole="button"
-        className="min-h-11 p-3"
-        onPress={() => setMode('driver')}
-      >
-        <Text>Lịch tôi đăng</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        className="min-h-11 p-3"
+        className="mx-5 mt-3 min-h-11 px-4 rounded-xl bg-white border border-gray-100 flex-row items-center justify-between"
         onPress={() => router.push('/fixed-schedules')}
       >
-        <Text>Mẫu tìm chuyến của tôi</Text>
+        <Text className="text-sm font-semibold text-ink">Mẫu tìm chuyến của tôi</Text>
+        <Text className="text-xs font-semibold text-brand-700">Mở →</Text>
       </Pressable>
       <PassengerRecurringList key={user.id} />
     </RecurringPage>
   );
 }
-function TemplateList({ showPassenger }: { showPassenger: () => void }) {
+
+function TemplateList({ onSelectMode }: { onSelectMode: (mode: RecurringMode) => void }) {
   const [editing, setEditing] = useState<RecurringTemplate | null>(null);
   const router = useRouter();
   const { data, loading, error, refetch } = useQuery<{
@@ -60,18 +95,11 @@ function TemplateList({ showPassenger }: { showPassenger: () => void }) {
     }, [refetch]),
   );
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
-      <View className="px-5 py-3 flex-row items-center justify-between">
-        <Pressable accessibilityRole="button" onPress={() => router.back()} className="py-3">
-          <Text className="text-brand-700">Quay lại</Text>
-        </Pressable>
-        <Text className="font-bold text-lg">Chuyến định kỳ</Text>
-      </View>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
+      <ScreenHeader title="Chuyến định kỳ" />
+      <ModeTabs active="driver" onSelect={onSelectMode} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
-        <Pressable accessibilityRole="button" className="min-h-11 p-3" onPress={showPassenger}>
-          <Text>Đăng ký của tôi</Text>
-        </Pressable>
-        <Text className="text-muted">
+        <Text className="text-muted text-sm">
           Lưu tuyến thường đi. Mỗi đợt mới dùng lại mẫu; bạn xem và xác nhận trước khi đăng.
         </Text>
         <Pressable
@@ -91,35 +119,46 @@ function TemplateList({ showPassenger }: { showPassenger: () => void }) {
           <Text className="text-muted">Chưa có lịch định kỳ.</Text>
         )}
         {data?.myRecurringTripTemplates.map((t) => (
-          <View key={t.id}>
-            <DriverTemplateControls template={t} refresh={refetch} />
+          <View key={t.id} className="bg-white border border-gray-100 rounded-2xl p-4 gap-3">
             <Pressable
               accessibilityRole="button"
               onPress={() =>
                 router.push({ pathname: '/recurring-trips', params: { templateId: t.id } })
               }
-              className="bg-white border border-gray-100 rounded-2xl p-4 gap-2"
+              className="gap-1.5"
             >
-              <Text className="font-bold text-base">
+              <Text className="font-bold text-base text-ink">
                 {t.localTime} · {t.weekdays.map((d) => days[d]).join(', ')}
               </Text>
-              <Text>
+              <Text className="text-sm text-ink">
                 {t.originName} → {t.destinationName}
               </Text>
-              <Text className="text-brand-700 font-semibold">Xem đợt tiếp theo →</Text>
+              <Text className="text-brand-700 font-semibold text-sm mt-1">Xem đợt tiếp theo →</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => setEditing(t)} className="p-3">
-              <Text className="text-brand-700">Chỉnh thứ & giờ của mẫu</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              className="p-3"
-              onPress={() =>
-                router.push({ pathname: '/(tabs)/publish', params: { recurringTemplateId: t.id } })
-              }
-            >
-              <Text className="text-brand-700">Sửa mẫu cho các đợt sau</Text>
-            </Pressable>
+            <View className="flex-row flex-wrap gap-3 pt-2 border-t border-gray-100">
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setEditing(t)}
+                className="min-h-11 justify-center pr-2"
+              >
+                <Text className="text-brand-700 font-medium text-xs">Chỉnh thứ & giờ của mẫu</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                className="min-h-11 justify-center"
+                onPress={() =>
+                  router.push({
+                    pathname: '/(tabs)/publish',
+                    params: { recurringTemplateId: t.id },
+                  })
+                }
+              >
+                <Text className="text-brand-700 font-medium text-xs">Sửa mẫu cho các đợt sau</Text>
+              </Pressable>
+            </View>
+            <View className="border-t border-gray-100 pt-1">
+              <DriverTemplateControls template={t} refresh={refetch} />
+            </View>
           </View>
         ))}
       </ScrollView>
@@ -133,6 +172,7 @@ function TemplateList({ showPassenger }: { showPassenger: () => void }) {
     </SafeAreaView>
   );
 }
+
 function BatchScreen({ templateId }: { templateId: string }) {
   const router = useRouter();
   const batch = useRecurringTrips(templateId);
@@ -145,15 +185,8 @@ function BatchScreen({ templateId }: { templateId: string }) {
       month: '2-digit',
     });
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
-      <View className="px-5 py-3">
-        <Pressable accessibilityRole="button" onPress={() => router.back()} className="py-3">
-          <Text className="text-brand-700">Quay lại</Text>
-        </Pressable>
-        <Text className="font-bold text-xl">
-          {posted ? 'Đã đăng lịch chuyến' : 'Xác nhận lịch định kỳ'}
-        </Text>
-      </View>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
+      <ScreenHeader title={posted ? 'Đã đăng lịch chuyến' : 'Xác nhận lịch định kỳ'} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
         {batch.loading && <ActivityIndicator color={colors.primary} />}
         {batch.loadError && (

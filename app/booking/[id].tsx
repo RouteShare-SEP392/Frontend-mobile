@@ -24,6 +24,7 @@ import type { TripDetail } from '@/types/trip-detail';
 import { BookingDetailSummary } from '@/components/booking/booking-detail-summary';
 import { BookingHistorySummary } from '@/components/booking/booking-history-summary';
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
 
 export default function BookingDetailScreen() {
@@ -114,25 +115,20 @@ export default function BookingDetailScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="bg-white px-4 py-3 border-b border-gray-100 flex-row items-center">
-        <TouchableOpacity
-          onPress={() => (router.canGoBack() ? router.back() : router.dismissTo('/(tabs)'))}
-          className="min-w-11 min-h-11 justify-center"
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-        >
-          <Text className="text-brand-700 font-bold">Quay lại</Text>
-        </TouchableOpacity>
-        <Text className="text-lg font-bold text-ink ml-3 flex-1">Chi tiết đặt chỗ</Text>
-        <TouchableOpacity
-          onPress={() => router.dismissTo('/(tabs)')}
-          accessibilityRole="button"
-          accessibilityLabel="Về trang chủ"
-          className="min-h-11 justify-center pl-3"
-        >
-          <Text className="text-brand-700 font-semibold">Trang chủ</Text>
-        </TouchableOpacity>
-      </View>
+      <ScreenHeader
+        title="Chi tiết đặt chỗ"
+        onBack={() => (router.canGoBack() ? router.back() : router.dismissTo('/(tabs)'))}
+        right={
+          <TouchableOpacity
+            onPress={() => router.dismissTo('/(tabs)')}
+            accessibilityRole="button"
+            accessibilityLabel="Về trang chủ"
+            className="min-h-11 justify-center px-2"
+          >
+            <Text className="text-brand-700 font-semibold">Trang chủ</Text>
+          </TouchableOpacity>
+        }
+      />
       {loading && !booking ? (
         <View className="flex-1 justify-center">
           <ActivityIndicator />

@@ -5,6 +5,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { randomUUID } from 'expo-crypto';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import {
   CANCEL_DRIVER_TRIP,
@@ -81,12 +82,12 @@ export default function TripChangeScreen() {
     }
   }
   return (
-    <SafeAreaView className="flex-1 bg-canvas px-5">
-      <Pressable accessibilityRole="button" onPress={() => router.back()} className="py-4">
-        <Text className="text-brand-700">Quay lại</Text>
-      </Pressable>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
-        <Text className="text-xl font-bold mb-4">Quản lý chuyến đã đăng</Text>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
+      <ScreenHeader title="Quản lý chuyến đã đăng" />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 32 }}
+      >
         {loading && <Text>Đang tải…</Text>}
         {error && (
           <Pressable onPress={() => void refetch()} className="p-4">

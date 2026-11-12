@@ -1,17 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import {
-  ChevronLeft,
-  Clock,
-  Pencil,
-  Trash2,
-  Plus,
-  X,
-  Check,
-  CalendarDays,
-} from 'lucide-react-native';
+import { Clock, Pencil, Trash2, Plus, X, Check, CalendarDays } from 'lucide-react-native';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
 import {
   useFixedSchedulesStore,
@@ -21,7 +12,6 @@ import {
 import { ALL_DAYS, formatDays } from '@/lib/format-days';
 
 export default function FixedSchedulesScreen() {
-  const router = useRouter();
   const { schedules, addSchedule, updateSchedule, removeSchedule } = useFixedSchedulesStore();
 
   const [isSheetOpen, setSheetOpen] = useState(false);
@@ -85,18 +75,7 @@ export default function FixedSchedulesScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      {/* Top App Bar */}
-      <View className="flex-row items-center px-4 py-3 bg-white border-b border-gray-100">
-        <TouchableOpacity
-          onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-2 active:bg-gray-100"
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-        >
-          <ChevronLeft size={22} color="#1A1F1C" />
-        </TouchableOpacity>
-        <Text className="text-lg font-bold text-ink flex-1">Lịch trình cố định</Text>
-      </View>
+      <ScreenHeader title="Lịch trình cố định" />
 
       <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
         {schedules.length === 0 ? (

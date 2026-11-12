@@ -19,17 +19,12 @@ export function ProfileStep({ profile, onDone }: Props) {
   return (
     <>
       <ScrollView
-        className="flex-1 px-5 pt-5"
+        className="flex-1 px-5 pt-4"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text className="text-lg font-bold text-ink">Thông tin tài xế</Text>
-        <Text className="text-xs text-muted mt-1 mb-5">
-          Hành khách sẽ thấy thông tin này khi xem chuyến của bạn.
-        </Text>
-
-        <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm">
-          <Text className="text-xs font-bold text-ink mb-1">Số năm kinh nghiệm lái xe *</Text>
+        <View className="bg-white rounded-2xl p-4 border border-gray-100">
+          <Text className="text-xs font-bold text-ink mb-1.5">Số năm kinh nghiệm lái xe *</Text>
           <TextInput
             value={form.experience}
             onChangeText={form.setExperience}
@@ -39,21 +34,20 @@ export function ProfileStep({ profile, onDone }: Props) {
             className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink mb-4"
           />
 
-          <Text className="text-xs font-bold text-ink mb-1">Giới thiệu ngắn</Text>
+          <Text className="text-xs font-bold text-ink mb-1.5">Giới thiệu ngắn (tuỳ chọn)</Text>
           <TextInput
             value={form.bio}
             onChangeText={form.setBio}
-            placeholder="VD: Đi làm Thủ Đức → Quận 1 mỗi sáng, lái xe cẩn thận, không hút thuốc."
+            placeholder="VD: Đi làm Thủ Đức → Quận 1 mỗi sáng, không hút thuốc."
             multiline
             maxLength={300}
             textAlignVertical="top"
             className="bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink h-24"
           />
-          <Text className="text-[11px] text-muted text-right mt-1">{form.bio.length}/300</Text>
         </View>
       </ScrollView>
       <StepFooter
-        primaryLabel={profile ? 'Lưu & tiếp tục' : 'Tiếp tục'}
+        primaryLabel={profile ? 'Lưu' : 'Tiếp tục'}
         onPrimary={handleNext}
         loading={form.submitting}
       />
