@@ -72,11 +72,11 @@ export default function DriverOnboardingScreen() {
   const showHub = currentStep === null || currentStep === 'done';
 
   const handleBack = () => {
-    if (!showHub && activeTarget && summary.hasProfile && !params.step) {
+    if (!showHub && activeTarget && !params.step) {
       setActiveTarget(null);
       return;
     }
-    if (router.canGoBack()) {
+    if (typeof router.canGoBack === 'function' && router.canGoBack()) {
       router.back();
     } else {
       router.replace('/(tabs)');
