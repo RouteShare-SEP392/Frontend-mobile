@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, Text, View } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import {
   RepeatPassengerAction,
   type RepeatPreference,
@@ -83,8 +85,8 @@ export default function RepeatPassengers() {
     }
   }
   return (
-    <View className="flex-1 bg-canvas">
-      <Stack.Screen options={{ title: 'Khách quen' }} />
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
+      <ScreenHeader title="Khách quen" />
       <FlatList
         data={page?.items ?? []}
         keyExtractor={(row) => row.passengerId}
@@ -173,6 +175,6 @@ export default function RepeatPassengers() {
           );
         }}
       />
-    </View>
+    </SafeAreaView>
   );
 }

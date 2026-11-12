@@ -21,7 +21,7 @@ export default function BookingReviewScreen() {
     );
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <ScreenHeader title="Xác nhận chặng đi" onBack={() => r.router.back()} />
+      <ScreenHeader title="Xác nhận chặng đi" />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
         <View className="bg-white rounded-2xl px-4 py-3 mb-4 border border-gray-100 flex-row items-center justify-between">
           <Text className="font-semibold text-ink">Bạn đang đặt: {r.seats} chỗ</Text>

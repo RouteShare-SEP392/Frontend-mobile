@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { MY_REVIEWS } from '@/graphql/queries/review.queries';
 import { useAuth } from '@/context/auth.context';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
@@ -12,7 +13,6 @@ import type { CursorPage } from '@/types/booking-api';
 import { appendPage } from '@/lib/booking-pagination';
 
 function Content({ bookingId }: { bookingId?: string }) {
-  const router = useRouter();
   const visible = useScreenVisible();
   const query = useQuery<{ myReviews: CursorPage<SubmittedReview> }>(MY_REVIEWS, {
     variables: { first: 20, bookingId },
@@ -58,17 +58,7 @@ function Content({ bookingId }: { bookingId?: string }) {
   };
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="flex-row items-center bg-white px-4 py-2 gap-4">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-          className="min-h-11 justify-center"
-          onPress={() => router.back()}
-        >
-          <Text className="font-semibold text-brand-700">Quay lại</Text>
-        </Pressable>
-        <Text className="font-bold text-lg text-ink">Đánh giá của tôi</Text>
-      </View>
+      <ScreenHeader title="Đánh giá của tôi" />
       <FlatList
         data={page?.items ?? []}
         keyExtractor={(item) => item.id}

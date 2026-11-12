@@ -2,17 +2,8 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Image, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import {
-  ChevronLeft,
-  Mail,
-  Phone,
-  User,
-  Calendar,
-  Info,
-  RefreshCw,
-  Sparkles,
-  Edit3,
-} from 'lucide-react-native';
+import { Mail, Phone, User, Calendar, Info, RefreshCw, Sparkles, Edit3 } from 'lucide-react-native';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { useProfile } from '@/hooks/use-profile';
 import { formatDateOfBirth } from '@/lib/profile-form';
 
@@ -57,35 +48,36 @@ export default function ProfileDetailScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      {/* Top App Bar */}
-      <View className="flex-row items-center px-4 py-3 bg-white border-b border-gray-100">
-        <TouchableOpacity
-          onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-2 active:bg-gray-100"
-        >
-          <ChevronLeft size={22} color="#1A1F1C" />
-        </TouchableOpacity>
-        <Text className="text-lg font-bold text-ink flex-1">Thông tin cá nhân</Text>
-        <TouchableOpacity
-          onPress={() => router.push('/edit-profile')}
-          className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-1 active:bg-gray-100"
-        >
-          <Edit3 size={18} color="#1F5C45" />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => {
-            setFailedAvatarUrl(null);
-            refetch();
-          }}
-          className="w-10 h-10 rounded-full bg-canvas items-center justify-center active:bg-gray-100"
-        >
-          {loading ? (
-            <ActivityIndicator size="small" color="#1F5C45" />
-          ) : (
-            <RefreshCw size={18} color="#1F5C45" />
-          )}
-        </TouchableOpacity>
-      </View>
+      <ScreenHeader
+        title="Thông tin cá nhân"
+        right={
+          <View className="flex-row items-center">
+            <TouchableOpacity
+              onPress={() => router.push('/edit-profile')}
+              accessibilityRole="button"
+              accessibilityLabel="Chỉnh sửa hồ sơ"
+              className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-1 active:bg-gray-100"
+            >
+              <Edit3 size={18} color="#1F5C45" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                setFailedAvatarUrl(null);
+                refetch();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Làm mới"
+              className="w-10 h-10 rounded-full bg-canvas items-center justify-center active:bg-gray-100"
+            >
+              {loading ? (
+                <ActivityIndicator size="small" color="#1F5C45" />
+              ) : (
+                <RefreshCw size={18} color="#1F5C45" />
+              )}
+            </TouchableOpacity>
+          </View>
+        }
+      />
 
       <ScrollView className="flex-1 px-5 pt-5" showsVerticalScrollIndicator={false}>
         {/* Avatar & Core Identity */}

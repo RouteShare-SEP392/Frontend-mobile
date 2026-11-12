@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, Pencil, Phone, Plus, Trash2 } from 'lucide-react-native';
+import { Pencil, Phone, Plus, Trash2 } from 'lucide-react-native';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { ContactFormModal } from '@/components/emergency-contacts/contact-form-modal';
 import type { EmergencyContactFormValues } from '@/lib/validation/emergency-contact.schema';
 import {
@@ -43,19 +44,7 @@ export default function EmergencyContactsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="flex-row items-center px-4 py-3 bg-white border-b border-gray-100">
-        <TouchableOpacity
-          onPress={() => router.back()}
-          className="w-11 h-11 rounded-full bg-canvas items-center justify-center mr-2"
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-        >
-          <ChevronLeft size={22} color="#1A1F1C" />
-        </TouchableOpacity>
-        <Text accessibilityRole="header" className="text-lg font-bold text-ink flex-1">
-          Liên hệ khẩn cấp
-        </Text>
-      </View>
+      <ScreenHeader title="Liên hệ khẩn cấp" />
 
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         <Text className="text-sm text-muted mb-4">
