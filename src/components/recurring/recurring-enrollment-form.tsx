@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { EnrollmentMode, RecurringScope } from '@/types/recurring-enrollment';
 import { recurringWeekdays } from '@/lib/recurring-enrollment-labels';
+import { formatVnd } from '@/lib/cost-estimate';
 interface Props {
   initialScope: RecurringScope;
   availableWeekdays: number[];
@@ -30,7 +31,11 @@ export function RecurringEnrollmentForm({
       !/^\d+(?:\.\d{1,2})?$/.test(scope.maxCostPerKm) ||
       Number(scope.maxCostPerKm) <= 0
     ) {
-      setError('Chọn thứ, nhập giờ HH:mm và đơn giá tối đa lớn hơn 0.');
+      setError(
+        scope.weekdays.length
+          ? 'Không tải được giờ hoặc đơn giá của lịch.'
+          : 'Chọn ít nhất một ngày.',
+      );
       return;
     }
     setError(null);
@@ -67,32 +72,20 @@ export function RecurringEnrollmentForm({
           </Pressable>
         ))}
       </View>
-      <Text>Khoảng giờ đón chấp nhận (giờ Việt Nam; có thể qua nửa đêm)</Text>
-      <View className="flex-row gap-3">
-        <TextInput
-          editable={!busy}
-          accessibilityLabel="Giờ đón từ"
-          value={scope.pickupWindowStart}
-          onChangeText={(v) => setScope((s) => ({ ...s, pickupWindowStart: v }))}
-          className="flex-1 border rounded-xl p-3"
-        />
-        <TextInput
-          editable={!busy}
-          accessibilityLabel="Giờ đón đến"
-          value={scope.pickupWindowEnd}
-          onChangeText={(v) => setScope((s) => ({ ...s, pickupWindowEnd: v }))}
-          className="flex-1 border rounded-xl p-3"
-        />
+      <View className="flex-row gap-3 rounded-xl bg-gray-50 px-3 py-2">
+        <View className="flex-1 gap-1">
+          <Text className="text-xs text-muted">Giờ đón dự kiến</Text>
+          <Text className="font-semibold text-ink">
+            {scope.pickupWindowStart === scope.pickupWindowEnd
+              ? scope.pickupWindowStart
+              : `${scope.pickupWindowStart} – ${scope.pickupWindowEnd}`}
+          </Text>
+        </View>
+        <View className="flex-1 items-end gap-1">
+          <Text className="text-xs text-muted">Đơn giá tài xế</Text>
+          <Text className="font-semibold text-ink">{formatVnd(Number(scope.maxCostPerKm))}/km</Text>
+        </View>
       </View>
-      <Text>Đơn giá chia sẻ tối đa (đồng/km, chưa chia theo số khách thực đi)</Text>
-      <TextInput
-        editable={!busy}
-        accessibilityLabel="Đơn giá tối đa"
-        keyboardType="decimal-pad"
-        value={scope.maxCostPerKm}
-        onChangeText={(v) => setScope((s) => ({ ...s, maxCostPerKm: v }))}
-        className="border rounded-xl p-3"
-      />
       {!renewal && <Text>Chế độ sau khi tài xế duyệt một lần</Text>}
       {!renewal &&
         (['REMIND_TO_BOOK', 'AUTO_BOOK'] as const).map((value) => (
@@ -106,16 +99,11 @@ export function RecurringEnrollmentForm({
           >
             <Text>
               {mode === value ? '● ' : '○ '}
-              {value === 'AUTO_BOOK'
-                ? 'Follow: tự đặt và xác nhận khi đủ điều kiện'
-                : 'Nhắc sớm: tôi tự xác nhận từng ngày'}
+              {value === 'AUTO_BOOK' ? 'Tự đặt khi đủ điều kiện' : 'Nhắc để tôi tự đặt'}
             </Text>
           </Pressable>
         ))}
-      <Text>
-        Chỉ áp dụng cho chuyến mới được đăng trong phạm vi trên; không đảm bảo luôn có ghế hoặc giá
-        cuối cùng. Dừng đăng ký không hủy các đặt chỗ hiện có.
-      </Text>
+      <Text>Áp dụng cho chuyến mới đủ chỗ và đúng lịch đã đồng ý.</Text>
       <Pressable
         disabled={busy}
         accessibilityRole="checkbox"
