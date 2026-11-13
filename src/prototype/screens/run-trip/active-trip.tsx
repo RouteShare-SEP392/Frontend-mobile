@@ -1,8 +1,8 @@
 // SRS #42 Active Trip — passenger list with status; next stop; overflow for breakdown (3.2.24–3.2.26).
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Coffee, EllipsisVertical, Navigation, ShieldAlert } from 'lucide-react-native';
-import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
@@ -21,24 +21,24 @@ export function ActiveTripScreen() {
       subtitle="Thủ Đức → Quận 1 · 51H-123.45"
       scroll={false}
       right={
-        <Pressable
-          onPress={() => go('breakdown')}
+        <IconButton
+          icon={EllipsisVertical}
           accessibilityLabel="Tùy chọn khác"
-          className="w-11 h-11 items-center justify-center"
-        >
-          <Icon icon={EllipsisVertical} size="md" />
-        </Pressable>
+          onPress={() => go('breakdown')}
+          tone="ink"
+        />
       }
     >
       <View>
         <MapMock height={240} vehicle stops={1} />
-        <Pressable
-          onPress={() => go('sos')}
+        <IconButton
+          icon={ShieldAlert}
           accessibilityLabel="SOS khẩn cấp"
-          className="absolute right-4 top-4 w-12 h-12 rounded-full bg-danger items-center justify-center"
-        >
-          <Icon icon={ShieldAlert} size="lg" tone="on-primary" />
-        </Pressable>
+          onPress={() => go('sos')}
+          variant="danger"
+          tone="on-primary"
+          className="absolute right-4 top-4"
+        />
       </View>
       <ScrollView
         className="flex-1 -mt-5 bg-canvas rounded-t-3xl"

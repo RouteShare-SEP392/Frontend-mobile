@@ -4,6 +4,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRight, CircleHelp, Siren } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';
@@ -46,11 +47,7 @@ export function EmergencyContactsScreen() {
     <ProtoScreen
       title="Liên hệ khẩn cấp"
       background="bg-surface"
-      right={
-        <Pressable accessibilityLabel="Trợ giúp" className="w-11 h-11 items-center justify-center">
-          <Icon icon={CircleHelp} size="md" />
-        </Pressable>
-      }
+      right={<IconButton icon={CircleHelp} accessibilityLabel="Trợ giúp" tone="ink" />}
       footer={<Button onPress={() => setAdding(!adding)}>{adding ? 'Lưu liên hệ' : 'Thêm'}</Button>}
     >
       <Segmented options={['Chưa có', 'Đã có liên hệ']} value={state} onChange={setState} />

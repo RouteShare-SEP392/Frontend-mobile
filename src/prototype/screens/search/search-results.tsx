@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SearchX, SlidersHorizontal } from 'lucide-react-native';
-import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 import { ProtoScreen } from '../../kit/layout';
 import { Chip, EmptyState } from '../../kit/primitives';
@@ -28,11 +28,7 @@ export function SearchResultsScreen() {
     <ProtoScreen
       title="Thủ Đức → Quận 1"
       subtitle="07:00 – 07:45 · 1 ghế"
-      right={
-        <Pressable className="w-11 h-11 items-center justify-center" accessibilityLabel="Bộ lọc">
-          <Icon icon={SlidersHorizontal} size="md" />
-        </Pressable>
-      }
+      right={<IconButton icon={SlidersHorizontal} accessibilityLabel="Bộ lọc" tone="ink" />}
     >
       {/* Date strip with lowest price (Agoda / American Airlines pattern) */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 px-4 mb-3">

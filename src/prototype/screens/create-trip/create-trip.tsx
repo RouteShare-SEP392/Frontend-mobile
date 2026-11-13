@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Bike, CarFront, Minus, Plus } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';
@@ -70,21 +71,21 @@ export function CreateTripScreen() {
           <Text className="text-xs text-muted">Tối đa {maxSeats} ghế (sức chứa trừ tài xế)</Text>
         </View>
         <View className="flex-row items-center">
-          <Pressable
-            onPress={() => setSeats(Math.max(1, seats - 1))}
+          <IconButton
+            icon={Minus}
             accessibilityLabel="Giảm ghế"
-            className="w-11 h-11 rounded-full bg-neutral-100 items-center justify-center"
-          >
-            <Icon icon={Minus} size="md" />
-          </Pressable>
+            onPress={() => setSeats(Math.max(1, seats - 1))}
+            variant="outline"
+            tone="ink"
+          />
           <Text className="text-xl font-bold text-ink mx-4">{seats}</Text>
-          <Pressable
-            onPress={() => setSeats(Math.min(maxSeats, seats + 1))}
+          <IconButton
+            icon={Plus}
             accessibilityLabel="Tăng ghế"
-            className="w-11 h-11 rounded-full bg-neutral-100 items-center justify-center"
-          >
-            <Icon icon={Plus} size="md" />
-          </Pressable>
+            onPress={() => setSeats(Math.min(maxSeats, seats + 1))}
+            variant="outline"
+            tone="ink"
+          />
         </View>
       </Card>
     </ProtoScreen>

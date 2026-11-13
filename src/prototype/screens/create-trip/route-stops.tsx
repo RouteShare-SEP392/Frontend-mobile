@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Clock, MapPin, Plus, X } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 import { mapColors } from '@/theme/colors';
 import { ProtoScreen } from '../../kit/layout';
@@ -73,13 +74,12 @@ export function RouteStopsScreen() {
                 </View>
                 <Text className="flex-1 ml-3 text-[15px] text-ink">{stop}</Text>
                 <Text className="text-xs text-muted mr-2">07:30 · 5 phút</Text>
-                <Pressable
-                  onPress={() => setStops(stops.filter((s) => s !== stop))}
+                <IconButton
+                  icon={X}
                   accessibilityLabel="Xóa điểm dừng"
-                  className="w-11 h-11 items-center justify-center"
-                >
-                  <Icon icon={X} size="sm" tone="muted" />
-                </Pressable>
+                  onPress={() => setStops(stops.filter((s) => s !== stop))}
+                  tone="muted"
+                />
               </View>
             ))}
             <Pressable

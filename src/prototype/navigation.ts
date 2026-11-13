@@ -3,6 +3,8 @@ import { useCallback } from 'react';
 
 /** Every prototype screen id; one per row of RouteShare_Screen_List.md (mobile). */
 export const PROTOTYPE_SCREEN_IDS = [
+  // Design system demo
+  'design-system',
   // Authentication
   'onboarding',
   'sign-up',

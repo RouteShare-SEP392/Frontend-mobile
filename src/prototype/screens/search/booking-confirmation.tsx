@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Banknote, Minus, Plus, Wallet } from 'lucide-react-native';
-import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
@@ -40,21 +40,21 @@ export function BookingConfirmationScreen() {
         <View className="flex-row items-center justify-between">
           <Text className="text-[15px] text-ink">Số ghế</Text>
           <View className="flex-row items-center">
-            <Pressable
-              onPress={() => setSeats(Math.max(1, seats - 1))}
+            <IconButton
+              icon={Minus}
               accessibilityLabel="Giảm ghế"
-              className="w-11 h-11 rounded-full bg-neutral-100 items-center justify-center"
-            >
-              <Icon icon={Minus} size="md" />
-            </Pressable>
+              onPress={() => setSeats(Math.max(1, seats - 1))}
+              variant="outline"
+              tone="ink"
+            />
             <Text className="text-lg font-bold text-ink mx-4">{seats}</Text>
-            <Pressable
-              onPress={() => setSeats(Math.min(trip.seatsLeft, seats + 1))}
+            <IconButton
+              icon={Plus}
               accessibilityLabel="Tăng ghế"
-              className="w-11 h-11 rounded-full bg-neutral-100 items-center justify-center"
-            >
-              <Icon icon={Plus} size="md" />
-            </Pressable>
+              onPress={() => setSeats(Math.min(trip.seatsLeft, seats + 1))}
+              variant="outline"
+              tone="ink"
+            />
           </View>
         </View>
       </Card>

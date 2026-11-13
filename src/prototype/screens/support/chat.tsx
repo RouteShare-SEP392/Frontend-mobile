@@ -14,6 +14,7 @@ import {
   Send,
   Sparkles,
 } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 import { MockBanner } from '../../kit/layout';
@@ -43,24 +44,24 @@ export function ChatScreen() {
     <View className="flex-1 bg-primary-soft" style={{ paddingTop: insets.top }}>
       <MockBanner />
       <View className="flex-row items-center px-2 py-2">
-        <Pressable
-          onPress={() => (router.canGoBack() ? router.back() : go('messages'))}
+        <IconButton
+          icon={ArrowLeft}
           accessibilityLabel="Quay lại"
-          className="w-11 h-11 items-center justify-center"
-        >
-          <Icon icon={ArrowLeft} size="lg" />
-        </Pressable>
+          onPress={() => (router.canGoBack() ? router.back() : go('messages'))}
+          tone="ink"
+        />
         <Avatar name="Nguyễn Minh Khoa" size={40} />
         <View className="flex-1 ml-2">
           <Text className="text-[15px] font-bold text-ink">Nguyễn Minh Khoa</Text>
           <Text className="text-xs text-muted">51H-123.45 · Toyota Vios Trắng</Text>
         </View>
-        <Pressable
+        <IconButton
+          icon={Phone}
           accessibilityLabel="Gọi điện"
-          className="w-11 h-11 rounded-full bg-surface items-center justify-center mr-2"
-        >
-          <Icon icon={Phone} size="md" />
-        </Pressable>
+          variant="outline"
+          tone="ink"
+          className="mr-2"
+        />
       </View>
 
       <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
@@ -123,12 +124,7 @@ export function ChatScreen() {
           </View>
         ) : null}
         <View className="flex-row items-center border-t border-neutral-100 pt-3">
-          <Pressable
-            accessibilityLabel="Đính kèm"
-            className="w-11 h-11 items-center justify-center"
-          >
-            <Icon icon={Plus} size="lg" />
-          </Pressable>
+          <IconButton icon={Plus} accessibilityLabel="Đính kèm" tone="ink" />
           <TextInput
             value={draft}
             onChangeText={setDraft}
@@ -136,14 +132,14 @@ export function ChatScreen() {
             placeholderTextColor={colors.textSubtle}
             className="flex-1 border border-neutral-200 rounded-full px-4 min-h-[44px] text-[15px] text-ink"
           />
-          <Pressable
+          <IconButton
+            icon={Send}
             accessibilityLabel="Gửi"
-            className={`w-11 h-11 rounded-full items-center justify-center ml-2 ${
-              draft ? 'bg-primary' : 'bg-neutral-200'
-            }`}
-          >
-            <Icon icon={Send} size="md" tone="on-primary" />
-          </Pressable>
+            variant="primary"
+            disabled={!draft}
+            onPress={() => setDraft('')}
+            className="ml-2"
+          />
         </View>
       </View>
     </View>

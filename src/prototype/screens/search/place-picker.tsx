@@ -16,6 +16,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 import { colors, mapColors } from '@/theme/colors';
 import { MockBanner } from '../../kit/layout';
@@ -63,13 +64,12 @@ export function PlacePickerScreen() {
     <View className="flex-1 bg-surface" style={{ paddingTop: insets.top }}>
       <MockBanner />
       <View className="flex-row items-center px-2 pt-2">
-        <Pressable
-          onPress={() => (router.canGoBack() ? router.back() : go('home'))}
+        <IconButton
+          icon={ArrowLeft}
           accessibilityLabel="Quay lại"
-          className="w-11 h-11 items-center justify-center"
-        >
-          <Icon icon={ArrowLeft} size="lg" />
-        </Pressable>
+          onPress={() => (router.canGoBack() ? router.back() : go('home'))}
+          tone="ink"
+        />
         {/* Now / Later pill toggle */}
         <View className="flex-row bg-neutral-100 rounded-full p-1 mx-auto">
           {(
@@ -180,13 +180,13 @@ export function PlacePickerScreen() {
                 </View>
               ) : null}
             </View>
-            <Pressable
-              onPress={() => go('save-route')}
+            <IconButton
+              icon={EllipsisVertical}
               accessibilityLabel="Tùy chọn"
-              className="w-11 h-11 items-center justify-center -mr-3"
-            >
-              <Icon icon={EllipsisVertical} size="md" tone="muted" />
-            </Pressable>
+              onPress={() => go('save-route')}
+              tone="muted"
+              className="-mr-3"
+            />
           </Pressable>
         ))}
       </ScrollView>

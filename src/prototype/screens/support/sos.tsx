@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { Flag, Mic, Phone, Share2, ShieldAlert, Users } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
-
+import { colors } from '@/theme/colors';
 import { ProtoScreen } from '../../kit/layout';
 import { Card, Divider, ListRow } from '../../kit/primitives';
 import { useGo } from '../../navigation';
@@ -45,7 +45,7 @@ export function SosScreen() {
           className={`w-40 h-40 rounded-full items-center justify-center ${
             activated ? 'bg-danger-strong' : holding ? 'bg-danger/80' : 'bg-danger'
           }`}
-          style={{ borderWidth: 12, borderColor: '#fecaca' }}
+          style={{ borderWidth: 12, borderColor: colors.dangerSoft }}
         >
           <Icon icon={ShieldAlert} size="2xl" tone="on-primary" />
           <Text className="text-xl font-bold text-on-primary mt-1">SOS</Text>

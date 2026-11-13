@@ -15,6 +15,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
 
@@ -46,13 +47,14 @@ export function LiveTrackingScreen() {
     <ProtoScreen bare scroll={false}>
       <View>
         <MapMock height={280} vehicle userDot={!onBoard} />
-        <Pressable
-          onPress={() => (router.canGoBack() ? router.back() : go('home'))}
+        <IconButton
+          icon={ChevronDown}
           accessibilityLabel="Thu nhỏ"
-          className="absolute left-4 top-4 w-11 h-11 rounded-full bg-surface items-center justify-center"
-        >
-          <Icon icon={ChevronDown} size="lg" />
-        </Pressable>
+          onPress={() => (router.canGoBack() ? router.back() : go('home'))}
+          variant="outline"
+          tone="ink"
+          className="absolute left-4 top-4"
+        />
         {/* Directions pill (Grab "Go to Footbridge · See directions") */}
         <View className="absolute top-4 left-20 right-4 flex-row items-center bg-surface rounded-full px-3 py-2">
           <Icon icon={CarFront} size="sm" tone="primary" />
@@ -116,12 +118,13 @@ export function LiveTrackingScreen() {
               <Icon icon={MessageSquare} size="sm" tone="muted" />
               <Text className="text-sm text-muted ml-2">Nhắn tin cho tài xế</Text>
             </Pressable>
-            <Pressable
+            <IconButton
+              icon={Phone}
               accessibilityLabel="Gọi tài xế"
-              className="w-11 h-11 rounded-full border border-neutral-200 items-center justify-center ml-2"
-            >
-              <Icon icon={Phone} size="md" />
-            </Pressable>
+              variant="outline"
+              tone="ink"
+              className="ml-2"
+            />
           </View>
           {/* Compliment badges */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3">
@@ -149,13 +152,13 @@ export function LiveTrackingScreen() {
               <Text className="flex-1 text-sm font-bold text-on-primary ml-2">
                 RouteShare đồng hành cùng mọi chuyến đi
               </Text>
-              <Pressable
-                onPress={() => setBannerOpen(false)}
+              <IconButton
+                icon={X}
                 accessibilityLabel="Đóng"
-                className="w-8 h-8 items-center justify-center -mt-1 -mr-1"
-              >
-                <Icon icon={X} size="sm" tone="on-primary" />
-              </Pressable>
+                onPress={() => setBannerOpen(false)}
+                tone="on-primary"
+                className="-mt-1 -mr-1"
+              />
             </View>
             <Text className="text-xs text-on-primary/80 mt-1 ml-6">
               Vị trí xe chỉ được chia sẻ với hành khách đã xác nhận. Giữ nút SOS 3 giây khi cần trợ

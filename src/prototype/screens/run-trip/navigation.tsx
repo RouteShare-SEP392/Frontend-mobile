@@ -1,7 +1,8 @@
 // SRS #43 Navigation Map — turn-by-turn through all pickups/dropoffs; broadcasts live location.
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { CornerUpRight, Radio as Broadcast, X } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';
@@ -20,13 +21,12 @@ export function NavigationScreen() {
           <Text className="text-2xl font-bold text-on-primary">300 m</Text>
           <Text className="text-base text-on-primary/80">Rẽ phải vào Xa lộ Hà Nội</Text>
         </View>
-        <Pressable
-          onPress={() => go('active-trip')}
+        <IconButton
+          icon={X}
           accessibilityLabel="Thoát dẫn đường"
-          className="w-11 h-11 items-center justify-center"
-        >
-          <Icon icon={X} size="lg" tone="on-primary" />
-        </Pressable>
+          onPress={() => go('active-trip')}
+          tone="on-primary"
+        />
       </View>
       <View className="flex-1">
         <MapMock height={420} vehicle stops={1} />

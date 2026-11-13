@@ -5,6 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ArrowDownToLine, ArrowLeft, History, Landmark, Plus, Settings } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 
 import { MockBanner } from '../../kit/layout';
@@ -35,19 +36,14 @@ export function WalletScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
         <View className="bg-primary px-4 pt-2 pb-16">
           <View className="flex-row items-center justify-between">
-            <Pressable
-              onPress={() => (router.canGoBack() ? router.back() : go('home'))}
+            <IconButton
+              icon={ArrowLeft}
               accessibilityLabel="Quay lại"
-              className="w-11 h-11 items-center justify-center -ml-3"
-            >
-              <Icon icon={ArrowLeft} size="lg" tone="on-primary" />
-            </Pressable>
-            <Pressable
-              accessibilityLabel="Cài đặt ví"
-              className="w-11 h-11 rounded-full bg-surface/15 items-center justify-center"
-            >
-              <Icon icon={Settings} size="md" tone="on-primary" />
-            </Pressable>
+              onPress={() => (router.canGoBack() ? router.back() : go('home'))}
+              tone="on-primary"
+              className="-ml-3"
+            />
+            <IconButton icon={Settings} accessibilityLabel="Cài đặt ví" tone="on-primary" />
           </View>
           <Text className="text-3xl font-bold text-on-primary">Ví</Text>
           <Text className="text-sm text-on-primary/80 mt-1">

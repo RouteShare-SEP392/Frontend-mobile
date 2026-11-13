@@ -31,10 +31,13 @@ const TONE_TEXT: Record<Tone, string> = {
 };
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  // NativeWind resolves conflicting classes by stylesheet order, not className order,
+  // so only add the default surface/border when the caller does not set its own.
+  const bg = /(^|\s)bg-/.test(className) ? '' : 'bg-surface';
+  const border = /(^|\s)border-(?!0)/.test(className) ? '' : 'border-neutral-100';
+  const padding = /(^|\s)p-\d/.test(className) ? '' : 'p-4';
   return (
-    <View className={`bg-surface rounded-2xl border border-neutral-100 p-4 ${className}`}>
-      {children}
-    </View>
+    <View className={`rounded-2xl border ${padding} ${bg} ${border} ${className}`}>{children}</View>
   );
 }
 

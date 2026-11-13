@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 import { mapColors } from '@/theme/colors';
 import { Avatar, Badge, Stars } from './primitives';
@@ -149,24 +150,24 @@ export function PersonRow({
         {rating ? <Stars value={rating} size="xs" /> : null}
       </View>
       {onChat ? (
-        <Pressable
-          onPress={onChat}
-          accessibilityRole="button"
+        <IconButton
+          icon={MessageSquare}
           accessibilityLabel="Nhắn tin"
-          className="w-11 h-11 rounded-full bg-primary-soft items-center justify-center ml-2"
-        >
-          <Icon icon={MessageSquare} size="md" tone="primary" />
-        </Pressable>
+          onPress={onChat}
+          variant="secondary"
+          tone="primary"
+          className="ml-2"
+        />
       ) : null}
       {onCall ? (
-        <Pressable
-          onPress={onCall}
-          accessibilityRole="button"
+        <IconButton
+          icon={Phone}
           accessibilityLabel="Gọi điện"
-          className="w-11 h-11 rounded-full bg-primary-soft items-center justify-center ml-2"
-        >
-          <Icon icon={Phone} size="md" tone="primary" />
-        </Pressable>
+          onPress={onCall}
+          variant="secondary"
+          tone="primary"
+          className="ml-2"
+        />
       ) : null}
     </View>
   );

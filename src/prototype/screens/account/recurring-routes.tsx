@@ -2,6 +2,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CalendarClock, Trash2 } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';
@@ -33,12 +34,7 @@ export function RecurringRoutesScreen() {
                   {route.from} → {route.to}
                 </Text>
               </View>
-              <Pressable
-                accessibilityLabel="Xóa lịch trình"
-                className="w-11 h-11 items-center justify-center"
-              >
-                <Icon icon={Trash2} size="md" tone="danger" />
-              </Pressable>
+              <IconButton icon={Trash2} accessibilityLabel="Xóa lịch trình" tone="danger" />
             </View>
             <Text className="text-xs text-muted mt-2">
               {route.days} · {route.window}

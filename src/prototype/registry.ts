@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react';
 import type { PrototypeScreenId } from './navigation';
+// Design system
+import { DesignSystemScreen } from './screens/design-system/design-system';
 // Authentication
 import { OnboardingScreen } from './screens/auth/onboarding';
 import { SignUpScreen } from './screens/auth/sign-up';
@@ -92,6 +94,7 @@ import { EarningsScreen } from './screens/vehicles/earnings';
 import { VehicleFormScreen } from './screens/vehicles/vehicle-form';
 
 export const FLOWS = [
+  'Design System',
   'Authentication',
   'Search & Book Trip',
   'Manage Bookings',
@@ -133,6 +136,9 @@ function group(flow: FlowName, entries: Partial<Record<PrototypeScreenId, Entry>
  * enforced by src/__tests__/prototype-registry.test.ts, not by this cast.
  */
 export const PROTOTYPE_REGISTRY = {
+  ...group('Design System', {
+    'design-system': ['DS', 'Colours, icons & buttons', DesignSystemScreen],
+  }),
   ...group('Authentication', {
     onboarding: ['#1', 'Onboarding', OnboardingScreen],
     'sign-up': ['#2', 'Sign Up', SignUpScreen],

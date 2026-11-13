@@ -1,7 +1,8 @@
 // SRS #10 Trip Detail — route, stops, seats, vehicle, driver, Trust Score (3.2.14).
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Briefcase, Car, Share2, ShieldCheck, Users } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';
@@ -19,14 +20,7 @@ export function TripDetailScreen() {
     <ProtoScreen
       title="Chi tiết chuyến"
       subtitle={trip.date}
-      right={
-        <Pressable
-          className="w-11 h-11 items-center justify-center"
-          accessibilityLabel="Chia sẻ chuyến"
-        >
-          <Icon icon={Share2} size="md" />
-        </Pressable>
-      }
+      right={<IconButton icon={Share2} accessibilityLabel="Chia sẻ chuyến" tone="ink" />}
       footer={
         <View className="flex-row items-center">
           <View className="flex-1">

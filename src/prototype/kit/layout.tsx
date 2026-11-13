@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, FlaskConical, X } from 'lucide-react-native';
+import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 
 export function MockBanner() {
@@ -63,14 +64,12 @@ export function ProtoScreen({
       <MockBanner />
       {bare ? null : (
         <View className="flex-row items-center px-2 py-2 bg-surface border-b border-neutral-100">
-          <Pressable
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/prototype'))}
-            accessibilityRole="button"
+          <IconButton
+            icon={ChevronLeft}
             accessibilityLabel="Quay lại"
-            className="w-11 h-11 items-center justify-center"
-          >
-            <Icon icon={ChevronLeft} size="lg" />
-          </Pressable>
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/prototype'))}
+            tone="ink"
+          />
           <View className="flex-1 ml-1">
             <Text className="text-lg font-bold text-ink" numberOfLines={1}>
               {title}
@@ -128,14 +127,13 @@ export function ModalFrame({
         ) : null}
         <View className="flex-row items-center mb-3">
           <Text className="flex-1 text-lg font-bold text-ink">{title}</Text>
-          <Pressable
-            onPress={close}
-            accessibilityRole="button"
+          <IconButton
+            icon={X}
             accessibilityLabel="Đóng"
-            className="w-11 h-11 items-center justify-center -mr-2"
-          >
-            <Icon icon={X} size="lg" tone="muted" />
-          </Pressable>
+            onPress={close}
+            tone="muted"
+            className="-mr-2"
+          />
         </View>
         {children}
       </View>
