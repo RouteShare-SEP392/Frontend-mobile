@@ -1,6 +1,14 @@
 import { RecurringScheduleEditor } from '@/components/publish/recurring-schedule-editor';
 import React, { useCallback, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, ActivityIndicator, Modal } from 'react-native';
+import {
+  View,
+  Text,
+  Pressable,
+  ScrollView,
+  ActivityIndicator,
+  BackHandler,
+  StyleSheet,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
@@ -73,6 +81,16 @@ function TemplateList() {
   const focusedOnce = useRef(false);
   useFocusEffect(
     useCallback(() => {
+      if (!expandedId) return;
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        setExpandedId(null);
+        return true;
+      });
+      return () => subscription.remove();
+    }, [expandedId]),
+  );
+  useFocusEffect(
+    useCallback(() => {
       if (focusedOnce.current) void refetch().catch(() => {});
       focusedOnce.current = true;
     }, [refetch]),
@@ -143,61 +161,63 @@ function TemplateList() {
         ))}
       </ScrollView>
       {selectedTemplate && (
-        <Modal transparent animationType="slide" onRequestClose={() => setExpandedId(null)}>
-          <View className="flex-1 justify-end bg-black/40">
-            <Pressable
-              accessibilityLabel="Đóng menu"
-              className="flex-1"
-              onPress={() => setExpandedId(null)}
-            />
-            <SafeAreaView edges={['bottom']} className="max-h-[85%] rounded-t-3xl bg-white px-5">
-              <ScrollView>
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-lg font-bold text-ink">Cài đặt mẫu lịch</Text>
-                  <Pressable
-                    accessibilityLabel="Đóng"
-                    accessibilityRole="button"
-                    onPress={() => setExpandedId(null)}
-                    className="h-11 w-11 items-center justify-center"
-                  >
-                    <X size={20} color="#334155" />
-                  </Pressable>
-                </View>
+        <View style={StyleSheet.absoluteFill} className="z-10 justify-end bg-black/40">
+          <Pressable
+            accessibilityLabel="Đóng menu"
+            className="flex-1"
+            onPress={() => setExpandedId(null)}
+          />
+          <SafeAreaView
+            edges={['bottom']}
+            accessibilityViewIsModal
+            className="max-h-[85%] rounded-t-3xl bg-white px-5"
+          >
+            <ScrollView>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-lg font-bold text-ink">Cài đặt mẫu lịch</Text>
                 <Pressable
+                  accessibilityLabel="Đóng"
                   accessibilityRole="button"
-                  className="min-h-12 flex-row items-center gap-3"
-                  onPress={() => {
-                    setExpandedId(null);
-                    setEditing(selectedTemplate);
-                  }}
+                  onPress={() => setExpandedId(null)}
+                  className="h-11 w-11 items-center justify-center"
                 >
-                  <Clock size={18} color="#334155" />
-                  <Text className="text-ink">Chỉnh thứ và giờ</Text>
+                  <X size={20} color="#334155" />
                 </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  className="min-h-12 flex-row items-center gap-3"
-                  onPress={() => {
-                    setExpandedId(null);
-                    router.push({
-                      pathname: '/(tabs)/publish',
-                      params: { recurringTemplateId: selectedTemplate.id },
-                    });
-                  }}
-                >
-                  <Pencil size={18} color="#334155" />
-                  <Text className="text-ink">Sửa mẫu cho các đợt sau</Text>
-                </Pressable>
-                <DriverTemplateControls
-                  key={selectedTemplate.id}
-                  template={selectedTemplate}
-                  refresh={refetch}
-                  close={() => setExpandedId(null)}
-                />
-              </ScrollView>
-            </SafeAreaView>
-          </View>
-        </Modal>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                className="min-h-12 flex-row items-center gap-3"
+                onPress={() => {
+                  setExpandedId(null);
+                  setEditing(selectedTemplate);
+                }}
+              >
+                <Clock size={18} color="#334155" />
+                <Text className="text-ink">Chỉnh thứ và giờ</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                className="min-h-12 flex-row items-center gap-3"
+                onPress={() => {
+                  setExpandedId(null);
+                  router.push({
+                    pathname: '/(tabs)/publish',
+                    params: { recurringTemplateId: selectedTemplate.id },
+                  });
+                }}
+              >
+                <Pencil size={18} color="#334155" />
+                <Text className="text-ink">Sửa mẫu cho các đợt sau</Text>
+              </Pressable>
+              <DriverTemplateControls
+                key={selectedTemplate.id}
+                template={selectedTemplate}
+                refresh={refetch}
+                close={() => setExpandedId(null)}
+              />
+            </ScrollView>
+          </SafeAreaView>
+        </View>
       )}
       {editing && (
         <RecurringScheduleEditor

@@ -31,6 +31,7 @@ export function DriverTemplateControls({
   const archive = useRecurringAction('archive:' + template.id);
   const router = useRouter();
   const automatic = template.publicationMode === 'AUTOMATIC';
+  const needsInitialBatch = !automatic && !template.nextCheckAt;
   async function refreshAfter(result: unknown) {
     if (result) await refresh().catch(() => {});
   }
@@ -53,8 +54,13 @@ export function DriverTemplateControls({
       <Pressable
         accessibilityRole="button"
         className="min-h-12 flex-row items-center gap-3"
-        disabled={action.busy || action.uncertain || (!automatic && !template.nextCheckAt)}
-        onPress={() =>
+        disabled={action.busy || action.uncertain}
+        onPress={() => {
+          if (needsInitialBatch) {
+            close();
+            router.push({ pathname: '/recurring-trips', params: { templateId: template.id } });
+            return;
+          }
           Alert.alert(
             automatic ? 'Tắt tự động đăng' : 'Bật tự động đăng',
             automatic
@@ -74,14 +80,20 @@ export function DriverTemplateControls({
                     .then(refreshAfter),
               },
             ],
-          )
-        }
+          );
+        }}
       >
         <Bell size={18} color="#334155" />
-        <Text className="text-ink">{automatic ? 'Tắt tự động đăng' : 'Bật tự động đăng'}</Text>
+        <Text className="text-ink">
+          {needsInitialBatch
+            ? 'Xem và đăng đợt đầu'
+            : automatic
+              ? 'Tắt tự động đăng'
+              : 'Bật tự động đăng'}
+        </Text>
       </Pressable>
-      {!template.nextCheckAt && !automatic && (
-        <Text>Xem và xác nhận đăng đợt đầu trước khi bật tự động.</Text>
+      {needsInitialBatch && (
+        <Text className="text-sm text-muted">Cần đăng đợt đầu trước khi bật tự động.</Text>
       )}
       <Pressable
         accessibilityRole="button"
