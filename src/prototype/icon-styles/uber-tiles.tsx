@@ -7,6 +7,7 @@ import React from 'react';
 import Svg, { Circle, G, Polygon, Polyline } from 'react-native-svg';
 import { art } from '@/theme/tokens';
 import { box, circle, extrude, poly, project, radial, type P3 } from './iso';
+import { UberCar } from './uber-car';
 
 type Hue = 'mono' | 'green' | 'lime' | 'amber';
 const faces = (h: Hue) =>
@@ -88,100 +89,14 @@ function Stroke({
   );
 }
 
-/** Sedan built from its side profile (length × height) extruded across its width. */
-function Car({ dx = 0, dy = 0 }: { dx?: number; dy?: number }) {
-  const at = (pts: P3[]) => poly(pts.map(([x, y, z]) => [x + dx, y + dy, z] as P3));
-  const W = 2.6; // half width
-  const profile: [number, number][] = [
-    [-6, 1],
-    [6, 1],
-    [6.2, 2.6],
-    [5.4, 3.3],
-    [3, 3.6],
-    [1.6, 5.5],
-    [-2.6, 5.5],
-    [-4.5, 3.7],
-    [-6.1, 3.4],
-  ].map(([u, v]) => [u + dx, v]);
-  return (
-    <>
-      <Solid
-        outline={profile}
-        y={-W + dy}
-        depth={2 * W}
-        front={art['mono-left']}
-        side={art['mono-right']}
-        top={art['mono-top']}
-      />
-      {/* side windows (front face) */}
-      <Polygon
-        points={at([
-          [-4.1, W, 3.8],
-          [-2.4, W, 5.2],
-          [-0.6, W, 5.2],
-          [-0.6, W, 3.8],
-        ])}
-        fill={art['mono-glass']}
-      />
-      <Polygon
-        points={at([
-          [0, W, 3.8],
-          [0, W, 5.2],
-          [1.4, W, 5.2],
-          [2.6, W, 3.8],
-        ])}
-        fill={art['mono-glass']}
-      />
-      {/* windshield on the sloped roof edge */}
-      <Polygon
-        points={at([
-          [2.9, -W + 0.4, 3.7],
-          [1.7, -W + 0.4, 5.3],
-          [1.7, W - 0.4, 5.3],
-          [2.9, W - 0.4, 3.7],
-        ])}
-        fill={art['mono-glass']}
-      />
-      {/* RouteShare stripe + lights */}
-      <Polygon
-        points={at([
-          [-6, W, 1.9],
-          [6.1, W, 1.9],
-          [6.15, W, 2.4],
-          [-6.05, W, 2.4],
-        ])}
-        fill={art.green}
-      />
-      <Polygon
-        points={at([
-          [6.15, 0.6, 2.2],
-          [6.15, 2.2, 2.2],
-          [6.15, 2.2, 2.8],
-          [6.15, 0.6, 2.8],
-        ])}
-        fill={art.lime}
-      />
-      <Polygon
-        points={at([
-          [6.15, -2.2, 2.2],
-          [6.15, -0.6, 2.2],
-          [6.15, -0.6, 2.8],
-          [6.15, -2.2, 2.8],
-        ])}
-        fill={art.lime}
-      />
-      <Wheel x={-3.6 + dx} y={W + 0.05 + dy} />
-      <Wheel x={3.6 + dx} y={W + 0.05 + dy} />
-    </>
-  );
-}
+const Car = UberCar;
 
 const SHAPES = {
   car: () => <Car />,
 
   publish: () => (
     <>
-      <Car dx={-1} />
+      <Car dx={-0.6} />
       <Polygon points={circle('y', [5.6, -0.4, 8], 2.6)} fill={art['lime-lo']} />
       <Polygon points={circle('y', [5.6, 0.2, 8], 2.6)} fill={art.lime} />
       <Polygon
