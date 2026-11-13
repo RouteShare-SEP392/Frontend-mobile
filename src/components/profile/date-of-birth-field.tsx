@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Modal, Platform, Text, TouchableOpacity, View } from 'react-native';
-import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { Modal, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Calendar, X } from 'lucide-react-native';
 import {
   DATE_OF_BIRTH_MIN,
   DATE_OF_BIRTH_PICKER_DEFAULT,
   dateToIsoDate,
   formatDateOfBirth,
+  getDateOfBirthError,
   isoDateToDate,
 } from '@/lib/profile-form';
 
@@ -16,29 +16,56 @@ type Props = {
 };
 
 export function DateOfBirthField({ value, onChange }: Props) {
+  const [nativePicker, setNativePicker] = useState<
+    typeof import('@react-native-community/datetimepicker') | null
+  >(null);
   const [iosDraft, setIosDraft] = useState<Date | null>(null);
+  const [manualDraft, setManualDraft] = useState<string | null>(null);
+  const [manualError, setManualError] = useState<string>();
   const shown = formatDateOfBirth(value);
   const pickerValue = isoDateToDate(value || DATE_OF_BIRTH_PICKER_DEFAULT);
   const minimumDate = isoDateToDate(DATE_OF_BIRTH_MIN);
   const maximumDate = new Date();
 
   const openPicker = () => {
-    if (Platform.OS !== 'android') {
-      setIosDraft(pickerValue);
+    try {
+      // The installed development build may predate this native dependency.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const picker: typeof import('@react-native-community/datetimepicker') = require('@react-native-community/datetimepicker');
+      if (Platform.OS !== 'android') {
+        setNativePicker(picker);
+        setIosDraft(pickerValue);
+        return;
+      }
+      picker.DateTimePickerAndroid.open({
+        value: pickerValue,
+        mode: 'date',
+        display: 'spinner',
+        minimumDate,
+        maximumDate,
+        positiveButton: { label: 'Chọn' },
+        negativeButton: { label: 'Hủy' },
+        onChange: (event, date) => {
+          if (event.type === 'set' && date) onChange(dateToIsoDate(date));
+        },
+      });
+    } catch {
+      setManualError(undefined);
+      setManualDraft(shown ?? '');
+    }
+  };
+  const DateTimePicker = nativePicker?.default;
+
+  const confirmManualDate = () => {
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(manualDraft?.trim() ?? '');
+    const date = match ? `${match[3]}-${match[2]}-${match[1]}` : '';
+    const error = date ? getDateOfBirthError(date) : 'Nhập ngày sinh theo định dạng DD/MM/YYYY.';
+    if (error) {
+      setManualError(error);
       return;
     }
-    DateTimePickerAndroid.open({
-      value: pickerValue,
-      mode: 'date',
-      display: 'spinner',
-      minimumDate,
-      maximumDate,
-      positiveButton: { label: 'Chọn' },
-      negativeButton: { label: 'Hủy' },
-      onChange: (event, date) => {
-        if (event.type === 'set' && date) onChange(dateToIsoDate(date));
-      },
-    });
+    onChange(date);
+    setManualDraft(null);
   };
 
   return (
@@ -84,7 +111,7 @@ export function DateOfBirthField({ value, onChange }: Props) {
                 <Text className="text-sm font-bold text-brand-700">Xong</Text>
               </TouchableOpacity>
             </View>
-            {iosDraft ? (
+            {iosDraft && DateTimePicker ? (
               <DateTimePicker
                 value={iosDraft}
                 mode="date"
@@ -97,6 +124,42 @@ export function DateOfBirthField({ value, onChange }: Props) {
                 }}
               />
             ) : null}
+          </View>
+        </View>
+      </Modal>
+      <Modal visible={manualDraft !== null} transparent onRequestClose={() => setManualDraft(null)}>
+        <View className="flex-1 justify-center bg-black/30 px-6">
+          <View className="gap-3 rounded-2xl bg-white p-4">
+            <Text className="font-semibold">Nhập ngày sinh</Text>
+            <TextInput
+              accessibilityLabel="Ngày sinh"
+              placeholder="DD/MM/YYYY"
+              value={manualDraft ?? ''}
+              onChangeText={setManualDraft}
+              maxLength={10}
+              className="rounded-xl border border-gray-200 p-3"
+            />
+            {manualError && (
+              <Text accessibilityRole="alert" className="text-red-700">
+                {manualError}
+              </Text>
+            )}
+            <View className="flex-row justify-end gap-3">
+              <TouchableOpacity
+                accessibilityRole="button"
+                className="min-h-11 justify-center px-3"
+                onPress={() => setManualDraft(null)}
+              >
+                <Text>Hủy</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                className="min-h-11 justify-center px-3"
+                onPress={confirmManualDate}
+              >
+                <Text className="font-bold text-brand-700">Xong</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
