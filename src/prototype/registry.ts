@@ -3,6 +3,7 @@ import type { PrototypeScreenId } from './navigation';
 // Design system
 import { DesignSystemScreen } from './screens/design-system/design-system';
 import { ArtIconsScreen } from './screens/design-system/art-icons';
+import { UberIconsScreen } from './screens/design-system/uber-icons';
 // Authentication
 import { OnboardingScreen } from './screens/auth/onboarding';
 import { SignUpScreen } from './screens/auth/sign-up';
@@ -140,6 +141,7 @@ export const PROTOTYPE_REGISTRY = {
   ...group('Design System', {
     'design-system': ['DS', 'Colours, icons & buttons', DesignSystemScreen],
     'art-icons': ['DS2', '2.5D icons (ArtIcon)', ArtIconsScreen],
+    'uber-icons': ['DS3', 'Uber-style icons', UberIconsScreen],
   }),
   ...group('Authentication', {
     onboarding: ['#1', 'Onboarding', OnboardingScreen],

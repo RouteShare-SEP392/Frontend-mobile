@@ -127,6 +127,12 @@ const art = {
   steel: '#DCE3DF',
   ink: palette.brand[900],
   shadow: palette.brand[900],
+  // Monochrome isometric renders (Uber-style exploration): lit top / left / right faces.
+  'mono-top': palette.white,
+  'mono-left': '#DDE3E0',
+  'mono-right': '#AEB8B3',
+  'mono-dark': palette.neutral[800],
+  'mono-glass': '#3C4642',
 };
 
 module.exports = { palette, semantic, map, art };

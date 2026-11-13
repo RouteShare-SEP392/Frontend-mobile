@@ -73,6 +73,11 @@ export type ArtToken =
   | 'tire'
   | 'steel'
   | 'ink'
-  | 'shadow';
+  | 'shadow'
+  | 'mono-top'
+  | 'mono-left'
+  | 'mono-right'
+  | 'mono-dark'
+  | 'mono-glass';
 
 export declare const art: Readonly<Record<ArtToken, string>>;
