@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { Icon, resolveTone } from './icon';
+import { Icon, resolveTone, type IconTone } from './icon';
 import { BUTTON_VARIANTS, type ButtonVariant } from './button';
 
 const SIZES = {
@@ -17,6 +17,8 @@ interface IconButtonProps {
   variant?: ButtonVariant;
   /** Both sizes keep the 44 pt minimum touch target. */
   size?: keyof typeof SIZES;
+  /** Override the variant's icon colour, e.g. 'on-primary' on a dark header. */
+  tone?: IconTone;
   loading?: boolean;
   disabled?: boolean;
   className?: string;
@@ -30,6 +32,7 @@ export function IconButton({
   onPress,
   variant = 'ghost',
   size = 'md',
+  tone,
   loading = false,
   disabled = false,
   className = '',
@@ -38,6 +41,7 @@ export function IconButton({
   const style = BUTTON_VARIANTS[variant];
   const dims = SIZES[size];
   const inactive = disabled || loading;
+  const iconTone = tone ?? style.tone;
   return (
     <Pressable
       onPress={inactive ? undefined : onPress}
@@ -51,9 +55,9 @@ export function IconButton({
       } ${className}`}
     >
       {loading ? (
-        <ActivityIndicator color={resolveTone(style.tone)} />
+        <ActivityIndicator color={resolveTone(iconTone)} />
       ) : (
-        <Icon icon={icon} size={dims.icon} tone={style.tone} />
+        <Icon icon={icon} size={dims.icon} tone={iconTone} />
       )}
     </Pressable>
   );
