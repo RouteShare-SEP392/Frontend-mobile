@@ -30,6 +30,8 @@ function NavigationGuard() {
   const segments = useSegments();
   const router = useRouter();
   const isMapEmbed = segments[0] === 'map-embed';
+  // Dev-only mock-data UI prototype (app/prototype) is browsable without signing in.
+  const isPrototype = __DEV__ && segments[0] === 'prototype';
 
   // Kích hoạt lắng nghe & đăng ký Push Notifications tự động
   usePushNotifications();
@@ -56,7 +58,7 @@ function NavigationGuard() {
   }, [isLoading, isAuthenticated]);
 
   useEffect(() => {
-    if (isLoading || isMapEmbed) return;
+    if (isLoading || isMapEmbed || isPrototype) return;
 
     const inAuthGroup = segments[0] === '(auth)';
 
@@ -65,7 +67,7 @@ function NavigationGuard() {
     } else if (isAuthenticated && inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [isLoading, isAuthenticated, isMapEmbed, segments, router]);
+  }, [isLoading, isAuthenticated, isMapEmbed, isPrototype, segments, router]);
 
   if (isMapEmbed) {
     return (
@@ -111,6 +113,7 @@ function NavigationGuard() {
       <Stack.Screen name="add-vehicle" />
       <Stack.Screen name="profile-detail" />
       <Stack.Screen name="verify-phone" />
+      <Stack.Screen name="prototype" />
     </Stack>
   );
 }

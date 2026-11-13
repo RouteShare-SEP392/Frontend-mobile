@@ -1,0 +1,51 @@
+// SRS #43 Navigation Map — turn-by-turn through all pickups/dropoffs; broadcasts live location.
+import React from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { CornerUpRight, Radio as Broadcast, X } from 'lucide-react-native';
+import { colors } from '@/theme/colors';
+import { ProtoScreen } from '../../kit/layout';
+import { MapMock } from '../../kit/map-mock';
+import { Card } from '../../kit/primitives';
+import { RouteTimeline } from '../../kit/composites';
+import { useGo } from '../../navigation';
+
+export function NavigationScreen() {
+  const go = useGo();
+  return (
+    <ProtoScreen bare scroll={false}>
+      <View className="bg-brand-900 px-4 py-4 flex-row items-center">
+        <CornerUpRight size={36} color={colors.accent} />
+        <View className="flex-1 ml-3">
+          <Text className="text-2xl font-bold text-white">300 m</Text>
+          <Text className="text-base text-white/80">Rẽ phải vào Xa lộ Hà Nội</Text>
+        </View>
+        <Pressable
+          onPress={() => go('active-trip')}
+          accessibilityLabel="Thoát dẫn đường"
+          className="w-11 h-11 items-center justify-center"
+        >
+          <X size={22} color={colors.white} />
+        </Pressable>
+      </View>
+      <View className="flex-1">
+        <MapMock height={420} vehicle stops={1} />
+        <View className="absolute left-4 top-4 flex-row items-center bg-white rounded-full px-3 py-1.5">
+          <Broadcast size={14} color={colors.primary} />
+          <Text className="text-xs font-semibold text-brand-700 ml-1">Đang chia sẻ vị trí</Text>
+        </View>
+      </View>
+      <View className="px-4 pb-4">
+        <Card>
+          <Text className="text-sm font-bold text-ink mb-2">Đến 07:47 · còn 14,2 km</Text>
+          <RouteTimeline
+            points={[
+              { label: 'Đón Võ Ngọc Anh · Cầu Sài Gòn', time: '07:22', kind: 'pickup' },
+              { label: 'Dừng nghỉ Cầu Sài Gòn', time: '07:30', kind: 'rest' },
+              { label: 'Trả khách · Chợ Bến Thành', time: '07:47', kind: 'dropoff' },
+            ]}
+          />
+        </Card>
+      </View>
+    </ProtoScreen>
+  );
+}
