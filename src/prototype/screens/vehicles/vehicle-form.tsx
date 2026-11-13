@@ -31,7 +31,7 @@ export function VehicleFormScreen() {
           />
         ))}
       </View>
-      <Field label="Biển số" placeholder="51H-123.45" autoCapitalize="characters" />
+      <Field label="Biển số" placeholder="51H‑123.45" autoCapitalize="characters" />
       <Field label="Hãng & dòng xe" placeholder="Toyota Vios" />
       <Field label="Màu xe" placeholder="Trắng" />
       <Text className="text-sm font-medium text-ink mb-2">Ảnh cà-vẹt (giấy đăng ký xe)</Text>

@@ -29,7 +29,7 @@ export function ReceiptDetailScreen() {
         <KeyValue label="Ngày" value="13/11/2026 07:58" />
         <KeyValue label="Hành khách" value="Trần Công Tâm" />
         <KeyValue label="Tài xế" value="Nguyễn Minh Khoa" />
-        <KeyValue label="Biển số" value="51H-123.45" />
+        <KeyValue label="Biển số" value="51H‑123.45" />
         <KeyValue label="Chặng" value="Ngã tư Thủ Đức → Bến Thành" />
         <KeyValue label="Quãng đường" value="12,4 km" />
         <Divider />

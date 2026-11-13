@@ -47,7 +47,7 @@ export function RoutePreviewScreen() {
       <SectionTitle title="Thông tin chuyến" />
       <Card>
         <KeyValue label="Ngày" value="Thứ 2, 16/11/2026" />
-        <KeyValue label="Phương tiện" value="Toyota Vios · 51H-123.45" />
+        <KeyValue label="Phương tiện" value="Toyota Vios · 51H‑123.45" />
         <KeyValue label="Đơn giá" value="3.400 đ/km" />
         <KeyValue label="Duyệt yêu cầu" value="Tôi tự duyệt" />
         <KeyValue label="Phí nền tảng" value="10% (chốt khi đăng)" />

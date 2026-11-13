@@ -41,7 +41,7 @@ export function ChatScreen() {
   const [draft, setDraft] = useState('');
 
   return (
-    <View className="flex-1 bg-primary-soft" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-surface-muted" style={{ paddingTop: insets.top }}>
       <MockBanner />
       <View className="flex-row items-center px-2 py-2">
         <IconButton
@@ -53,7 +53,7 @@ export function ChatScreen() {
         <Avatar name="Nguyễn Minh Khoa" size={40} />
         <View className="flex-1 ml-2">
           <Text className="text-[15px] font-bold text-ink">Nguyễn Minh Khoa</Text>
-          <Text className="text-xs text-muted">51H-123.45 · Toyota Vios Trắng</Text>
+          <Text className="text-xs text-muted">51H‑123.45 · Toyota Vios Trắng</Text>
         </View>
         <IconButton
           icon={Phone}

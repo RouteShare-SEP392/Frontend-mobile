@@ -162,7 +162,7 @@ export function TripHistoryScreen() {
               ) : null}
             </View>
             {item.price ? (
-              <Text className="text-sm font-semibold text-ink">{formatVnd(item.price)}</Text>
+              <Text className="text-sm font-semibold text-ink ml-3">{formatVnd(item.price)}</Text>
             ) : null}
           </Pressable>
         ))

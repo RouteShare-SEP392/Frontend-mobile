@@ -48,7 +48,7 @@ export function TransactionList({
                     </Text>
                     <Text className="text-xs text-muted">{item.date}</Text>
                   </View>
-                  <View className="items-end">
+                  <View className="items-end ml-3">
                     <Text
                       className={`text-[15px] font-semibold ${incoming ? 'text-success' : 'text-ink'}`}
                     >

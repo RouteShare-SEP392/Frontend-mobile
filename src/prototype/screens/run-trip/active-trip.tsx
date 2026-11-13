@@ -18,7 +18,7 @@ export function ActiveTripScreen() {
   return (
     <ProtoScreen
       title="Chuyến đang chạy"
-      subtitle="Thủ Đức → Quận 1 · 51H-123.45"
+      subtitle="Thủ Đức → Quận 1 · 51H‑123.45"
       scroll={false}
       right={
         <IconButton

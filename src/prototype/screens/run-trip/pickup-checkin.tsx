@@ -43,7 +43,7 @@ export function PickupCheckinScreen() {
             accessibilityLabel="Mã lên xe"
             placeholder="• • • •"
             placeholderTextColor={colors.textSubtle}
-            className="text-5xl font-bold text-ink tracking-[16px] text-center mt-4 min-w-[220px] border-b-2 border-primary pb-2"
+            className="text-5xl font-bold text-ink tracking-[16px] text-center mt-4 w-56 self-center border-b-2 border-primary pb-2"
           />
           <Text className="text-xs text-muted mt-3">Còn 5 lần thử</Text>
         </View>

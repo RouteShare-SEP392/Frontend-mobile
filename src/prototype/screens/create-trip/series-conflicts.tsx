@@ -15,7 +15,7 @@ export function SeriesConflictsModal() {
       <View className="flex-row bg-danger-soft rounded-xl p-3 mb-4">
         <Icon icon={TriangleAlert} size="md" tone="danger" />
         <Text className="flex-1 text-sm text-danger-strong ml-2">
-          T4 18/11 07:05 trùng với chuyến “Thủ Đức → Q7” bạn đã đăng lúc 06:50 cùng xe 51H-123.45.
+          T4 18/11 07:05 trùng với chuyến “Thủ Đức → Q7” bạn đã đăng lúc 06:50 cùng xe 51H‑123.45.
         </Text>
       </View>
       <Text className="text-sm text-muted mb-4">
