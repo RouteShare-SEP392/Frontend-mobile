@@ -55,7 +55,7 @@ export function RecurringCancellationReview({ preview, onSubmit, busy, result }:
             disabled: busy || !item.eligible,
           }}
           disabled={busy || !item.eligible}
-          className="min-h-11 p-3 border rounded-xl"
+          className="min-h-11 p-3 border border-border rounded-xl bg-surface"
           onPress={() =>
             setSelected((list) =>
               list.includes(item.bookingId)
@@ -64,7 +64,7 @@ export function RecurringCancellationReview({ preview, onSubmit, busy, result }:
             )
           }
         >
-          <Text>
+          <Text className="text-ink">
             {selected.includes(item.bookingId) ? '☑' : '☐'} {recurringLocalDate(item.localDate)}
             {item.reason ? ` · ${item.reason}` : ''}
           </Text>
@@ -74,7 +74,7 @@ export function RecurringCancellationReview({ preview, onSubmit, busy, result }:
         accessibilityRole="button"
         accessibilityLabel="Dừng và hủy các chuyến đã chọn"
         disabled={busy || !selected.length}
-        className="min-h-12 p-4 rounded-xl bg-red-700"
+        className="min-h-12 p-4 rounded-xl bg-danger"
         onPress={() => void onSubmit([...selected])}
       >
         <Text className="text-white font-bold">Dừng và hủy các chuyến đã chọn</Text>

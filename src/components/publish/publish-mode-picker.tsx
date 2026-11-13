@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Car, CalendarDays, ChevronRight } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { UberTileIcon, type UberTileName } from '@/components/ui/uber-tile-icon';
 import { colors } from '@/theme/colors';
 
 interface Props {
@@ -8,18 +10,23 @@ interface Props {
   onChange: (recurring: boolean) => void;
   onManage: () => void;
 }
-const options = [
+const options: {
+  recurring: boolean;
+  title: string;
+  description: string;
+  tile: UberTileName;
+}[] = [
   {
     recurring: false,
     title: 'Chuyến lẻ',
     description: 'Đăng một chuyến vào ngày bạn chọn.',
-    Icon: Car,
+    tile: 'publish',
   },
   {
     recurring: true,
     title: 'Chuyến định kỳ',
     description: 'Chọn các thứ thường đi trong tuần.',
-    Icon: CalendarDays,
+    tile: 'calendar',
   },
 ];
 export function PublishModePicker({ recurring, disabled, onChange, onManage }: Props) {
@@ -34,7 +41,7 @@ export function PublishModePicker({ recurring, disabled, onChange, onManage }: P
         accessibilityLabel="Loại chuyến"
         style={styles.options}
       >
-        {options.map(({ recurring: value, title, description, Icon }) => {
+        {options.map(({ recurring: value, title, description, tile }) => {
           const selected = value === recurring;
           return (
             <Pressable
@@ -48,7 +55,7 @@ export function PublishModePicker({ recurring, disabled, onChange, onManage }: P
               style={[styles.option, selected && styles.selected, disabled && styles.disabled]}
             >
               <View cssInterop={false} style={styles.row}>
-                <Icon size={21} color={selected ? colors.primary : colors.textMuted} />
+                <UberTileIcon name={tile} size={36} />
                 <View cssInterop={false} style={[styles.radio, selected && styles.radioSelected]}>
                   {selected && <View cssInterop={false} style={styles.radioDot} />}
                 </View>
@@ -78,7 +85,7 @@ export function PublishModePicker({ recurring, disabled, onChange, onManage }: P
         <Text cssInterop={false} style={styles.link}>
           Quản lý lịch định kỳ
         </Text>
-        <ChevronRight size={17} color={colors.primary} />
+        <Icon icon={ChevronRight} size="sm" tone="primary" />
       </Pressable>
     </View>
   );
@@ -93,17 +100,17 @@ const styles = StyleSheet.create({
     padding: 13,
     gap: 7,
     borderWidth: 1,
-    borderColor: '#E5EAE7',
+    borderColor: colors.border,
     borderRadius: 16,
-    backgroundColor: 'white',
+    backgroundColor: colors.white,
   },
-  selected: { borderColor: '#89B5A1', backgroundColor: '#EDF6F0' },
+  selected: { borderColor: colors.primaryBorder, backgroundColor: colors.primarySoft },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   radio: {
     width: 17,
     height: 17,
     borderWidth: 1.5,
-    borderColor: '#B8C5BE',
+    borderColor: colors.borderStrong,
     borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',

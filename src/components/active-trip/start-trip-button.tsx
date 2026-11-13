@@ -34,7 +34,7 @@ export function StartTripButton({
     return (
       <Pressable
         accessibilityRole="button"
-        className="min-h-11 bg-brand-700 rounded-2xl p-4 m-4"
+        className="min-h-11 bg-primary rounded-2xl p-4 m-4"
         onPress={() => router.push({ pathname: '/active-trip', params: { tripId } })}
       >
         <Text className="text-white text-center font-bold">Mở chuyến đang diễn ra</Text>
@@ -70,7 +70,7 @@ export function StartTripButton({
         accessibilityRole="button"
         accessibilityState={{ disabled: loading || !allowed }}
         disabled={loading || !allowed}
-        className={`min-h-11 rounded-2xl p-4 m-4 ${allowed ? 'bg-brand-700' : 'bg-gray-200'}`}
+        className={`min-h-11 rounded-2xl p-4 m-4 ${allowed ? 'bg-primary' : 'bg-surface-muted'}`}
         onPress={() =>
           Alert.alert(
             'Bắt đầu chuyến?',
@@ -110,7 +110,7 @@ export function StartTripButton({
           )
         }
       >
-        <Text className={`text-center font-bold ${allowed ? 'text-white' : 'text-gray-600'}`}>
+        <Text className={`text-center font-bold ${allowed ? 'text-white' : 'text-muted'}`}>
           {loading
             ? 'Đang bắt đầu…'
             : allowed
@@ -136,7 +136,7 @@ export function StartTripButton({
           onPress={() => void refresh(true)}
           className="min-h-11 items-center justify-center mx-4 mb-2 disabled:opacity-40"
         >
-          <Text className="text-brand-700">
+          <Text className="text-primary font-semibold">
             {syncing ? 'Đang cập nhật…' : 'Cập nhật trạng thái'}
           </Text>
         </Pressable>

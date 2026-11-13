@@ -131,14 +131,14 @@ export function DriverRequestSection({
       {loading && !page && <Text className="text-muted mt-4">Đang tải yêu cầu...</Text>}
       {error && (
         <TouchableOpacity onPress={() => void refetch()} className="min-h-11 justify-center">
-          <Text className="text-red-700">Không tải được. Chạm để thử lại.</Text>
+          <Text className="text-danger">Không tải được. Chạm để thử lại.</Text>
         </TouchableOpacity>
       )}
       {page && page.items.length === 0 && (
         <Text className="text-muted mt-4">Chưa có yêu cầu đang chờ.</Text>
       )}
       {page?.items.map((booking) => (
-        <View key={booking.id} className="border-t border-gray-100 mt-4 pt-4">
+        <View key={booking.id} className="border-t border-border mt-4 pt-4">
           <Text className="font-bold text-ink">
             {booking.passengerDisplayName || 'Hành khách'} · {booking.seatsBooked} chỗ
             {booking.recurringEnrollment?.status === 'APPROVED' ? ' · Khách định kỳ' : ''}
@@ -176,7 +176,7 @@ export function DriverRequestSection({
             </View>
           )}
           {now === null || now >= Date.parse(booking.expiresAt || booking.plannedPickupTime) ? (
-            <Text className="text-amber-700 mt-3">
+            <Text className="text-warning-text mt-3">
               Đã tới giờ đón. Đang cập nhật trạng thái yêu cầu.
             </Text>
           ) : (
@@ -184,7 +184,7 @@ export function DriverRequestSection({
               <TouchableOpacity
                 disabled={!!busyId || confirming}
                 onPress={() => void approve(booking)}
-                className="min-h-11 bg-brand-700 rounded-xl px-4 justify-center mr-2"
+                className="min-h-11 bg-primary rounded-xl px-4 justify-center mr-2"
                 accessibilityRole="button"
                 accessibilityLabel={`Duyệt yêu cầu của ${booking.passengerDisplayName || 'hành khách'}`}
               >
@@ -198,11 +198,11 @@ export function DriverRequestSection({
                   setSelected(booking);
                   setExplanation(suggestions[0]);
                 }}
-                className="min-h-11 border border-red-300 rounded-xl px-4 justify-center"
+                className="min-h-11 border border-danger/40 rounded-xl px-4 justify-center"
                 accessibilityRole="button"
                 accessibilityLabel={`Từ chối yêu cầu của ${booking.passengerDisplayName || 'hành khách'}`}
               >
-                <Text className="text-red-700 font-bold">Từ chối</Text>
+                <Text className="text-danger font-bold">Từ chối</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setDetailsId(detailsId === booking.id ? null : booking.id)}
@@ -211,7 +211,7 @@ export function DriverRequestSection({
                 accessibilityLabel={`Chi tiết yêu cầu của ${booking.passengerDisplayName || 'hành khách'}`}
                 accessibilityState={{ expanded: detailsId === booking.id }}
               >
-                <Text className="text-brand-700 text-xs font-semibold">
+                <Text className="text-primary text-xs font-semibold">
                   {detailsId === booking.id ? 'Thu gọn' : 'Chi tiết'}
                 </Text>
               </TouchableOpacity>
@@ -240,7 +240,7 @@ export function DriverRequestSection({
           accessibilityRole="button"
           accessibilityLabel="Xem thêm yêu cầu"
         >
-          <Text className="text-brand-700 font-bold">Xem thêm</Text>
+          <Text className="text-primary font-bold">Xem thêm</Text>
         </TouchableOpacity>
       )}
       <Modal
@@ -250,7 +250,7 @@ export function DriverRequestSection({
         onRequestClose={() => setSelected(null)}
       >
         <View className="flex-1 justify-end bg-black/40">
-          <View className="bg-white rounded-t-3xl p-5 pb-10">
+          <View className="bg-surface rounded-t-3xl p-5 pb-10">
             <Text className="text-lg font-bold text-ink">Lý do từ chối</Text>
             <Text className="text-muted mt-1">Chọn gợi ý rồi sửa lại nếu cần.</Text>
             <ScrollView className="max-h-64 mt-3">
@@ -258,7 +258,7 @@ export function DriverRequestSection({
                 <TouchableOpacity
                   key={reason}
                   onPress={() => setExplanation(reason)}
-                  className={`min-h-11 px-3 justify-center rounded-xl mb-2 ${explanation === reason ? 'bg-brand-50' : 'bg-gray-50'}`}
+                  className={`min-h-11 px-3 justify-center rounded-xl mb-2 ${explanation === reason ? 'bg-primary-soft' : 'bg-surface-muted'}`}
                   accessibilityRole="button"
                   accessibilityLabel={reason}
                 >
@@ -271,20 +271,20 @@ export function DriverRequestSection({
               onChangeText={setExplanation}
               maxLength={200}
               multiline
-              className="border border-gray-200 rounded-xl p-3 text-ink mt-2 min-h-12"
+              className="border border-border rounded-xl p-3 text-ink mt-2 min-h-12 bg-surface-muted"
               accessibilityLabel="Chỉnh sửa lý do từ chối"
             />
             <View className="flex-row mt-4">
               <TouchableOpacity
                 onPress={() => setSelected(null)}
-                className="flex-1 min-h-12 justify-center items-center mr-2 border border-gray-200 rounded-xl"
+                className="flex-1 min-h-12 justify-center items-center mr-2 border border-border rounded-xl"
               >
                 <Text className="text-ink font-bold">Đóng</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => void submitReject()}
                 disabled={!explanation.trim() || rejecting}
-                className="flex-1 min-h-12 justify-center items-center bg-red-600 rounded-xl"
+                className="flex-1 min-h-12 justify-center items-center bg-danger rounded-xl"
               >
                 <Text className="text-white font-bold">Xác nhận từ chối</Text>
               </TouchableOpacity>

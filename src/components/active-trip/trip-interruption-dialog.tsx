@@ -65,7 +65,7 @@ export function TripInterruptionDialog({
           onPress={() => setOpen(true)}
           className="min-h-11 justify-center"
         >
-          <Text className="text-red-700">Xe hỏng</Text>
+          <Text className="text-danger font-semibold">Xe hỏng</Text>
         </Pressable>
       )}
       <Modal
@@ -77,8 +77,8 @@ export function TripInterruptionDialog({
         }}
       >
         <View className="flex-1 justify-end bg-black/40">
-          <View className="bg-white rounded-t-3xl px-5 pt-5 pb-8">
-            <Text className="text-xl font-bold">Kết thúc do xe hỏng?</Text>
+          <View className="bg-surface rounded-t-3xl px-5 pt-5 pb-8 border-t border-border">
+            <Text className="text-xl font-bold text-ink">Kết thúc do xe hỏng?</Text>
             <Text className="text-muted mt-3">
               Khách trên xe được miễn tiền. Khoản đã chốt của khách xuống trước giữ nguyên.
             </Text>
@@ -88,10 +88,10 @@ export function TripInterruptionDialog({
               onChangeText={setNote}
               maxLength={200}
               placeholder="Ghi chú (không bắt buộc)"
-              className="border border-gray-200 rounded-xl p-3 mt-3"
+              className="border border-border rounded-xl p-3 mt-3 text-ink bg-surface-muted"
             />
             {!!error && (
-              <Text accessibilityRole="alert" className="text-red-700 mt-2">
+              <Text accessibilityRole="alert" className="text-danger mt-2">
                 {error}
               </Text>
             )}
@@ -99,7 +99,7 @@ export function TripInterruptionDialog({
               accessibilityRole="button"
               disabled={busy}
               onPress={() => void end()}
-              className="min-h-11 bg-red-700 rounded-xl justify-center items-center mt-4"
+              className="min-h-11 bg-danger rounded-xl justify-center items-center mt-4"
             >
               <Text className="text-white font-bold">{busy ? 'Đang lưu…' : 'Kết thúc chuyến'}</Text>
             </Pressable>
@@ -109,7 +109,7 @@ export function TripInterruptionDialog({
               onPress={() => setOpen(false)}
               className="min-h-11 justify-center items-center"
             >
-              <Text>Để sau</Text>
+              <Text className="text-ink">Để sau</Text>
             </Pressable>
           </View>
         </View>

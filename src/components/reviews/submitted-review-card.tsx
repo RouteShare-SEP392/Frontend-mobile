@@ -9,7 +9,7 @@ export function SubmittedReviewCard({ item }: { item: SubmittedReview }) {
   const router = useRouter();
   const tags = REVIEW_TAGS[item.role].filter(([code]) => item.feedbackCodes.includes(code));
   return (
-    <View className="bg-white border border-gray-100 rounded-2xl p-4 mb-3">
+    <View className="bg-surface border border-border rounded-2xl p-4 mb-3">
       <Text className="text-xs text-muted">
         {item.role === 'PASSENGER' ? 'Bạn đánh giá tài xế' : 'Bạn đánh giá hành khách'}
       </Text>
@@ -25,7 +25,10 @@ export function SubmittedReviewCard({ item }: { item: SubmittedReview }) {
       {tags.length > 0 && (
         <View className="flex-row flex-wrap gap-2 mt-3">
           {tags.map(([code, label]) => (
-            <Text key={code} className="text-xs text-brand-900 bg-brand-50 px-3 py-2 rounded-full">
+            <Text
+              key={code}
+              className="text-xs text-primary bg-primary-soft px-3 py-2 rounded-full"
+            >
               {label}
             </Text>
           ))}
@@ -35,7 +38,7 @@ export function SubmittedReviewCard({ item }: { item: SubmittedReview }) {
       {!item.comment && tags.length === 0 && (
         <Text className="text-sm text-muted mt-3">Không có nhận xét bổ sung.</Text>
       )}
-      <View className="border-t border-gray-100 mt-4 pt-3">
+      <View className="border-t border-border mt-4 pt-3">
         <Text className="text-sm text-ink">
           {item.pickupLabel} → {item.dropoffLabel}
         </Text>
@@ -55,7 +58,7 @@ export function SubmittedReviewCard({ item }: { item: SubmittedReview }) {
             )
           }
         >
-          <Text className="text-brand-700 font-semibold">Xem chuyến đi →</Text>
+          <Text className="text-primary font-semibold">Xem chuyến đi →</Text>
         </Pressable>
       </View>
     </View>

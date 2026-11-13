@@ -14,7 +14,7 @@ export const MessageBubble = React.memo(function MessageBubble({ message }: Prop
     <View className={`px-4 my-1 ${isMine ? 'items-end' : 'items-start'}`}>
       <View
         className={`max-w-[80%] px-3.5 py-2.5 rounded-2xl ${
-          isMine ? 'bg-brand-700 rounded-br-md' : 'bg-white border border-gray-100 rounded-bl-md'
+          isMine ? 'bg-primary rounded-br-md' : 'bg-surface border border-border rounded-bl-md'
         }`}
       >
         <Text className={`text-sm ${isMine ? 'text-white' : 'text-ink'}`}>{message.content}</Text>

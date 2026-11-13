@@ -1,7 +1,9 @@
+/* eslint-disable import/namespace */
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import React, { useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+// eslint-disable-next-line import/namespace
 import { BookingJourneyMap } from '@/components/booking/booking-journey-map';
 import { RequestRecurringEnrollment } from '@/components/recurring/request-recurring-enrollment';
 import { BookingJourneyTimeline } from '@/components/booking/booking-journey-timeline';
@@ -60,17 +62,17 @@ export default function BookingReviewScreen() {
         {(r.loading || r.tripLoading) && (
           <View className="p-4 flex-row">
             <ActivityIndicator />
-            <Text className="ml-2">Đang kiểm tra chặng và ghế...</Text>
+            <Text className="ml-2 text-ink">Đang kiểm tra chặng và ghế...</Text>
           </View>
         )}
         {r.tripError && (
-          <View className="p-4 bg-red-50 rounded-2xl mb-4">
-            <Text>Chưa tải được lịch trình tài xế.</Text>
+          <View className="p-4 bg-danger-soft rounded-2xl mb-4 border border-danger/40">
+            <Text className="text-danger">Chưa tải được lịch trình tài xế.</Text>
             <TouchableOpacity
               onPress={() => void r.refetchTrip()}
               className="min-h-11 justify-center"
             >
-              <Text>Thử lại</Text>
+              <Text className="font-bold text-danger">Thử lại</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -100,7 +102,7 @@ export default function BookingReviewScreen() {
               onPress={() => void r.refetch().catch(() => undefined)}
               className="min-h-11 justify-center"
             >
-              <Text className="font-bold text-red-700">Thử lại</Text>
+              <Text className="font-bold text-danger">Thử lại</Text>
             </TouchableOpacity>
           </View>
         )}

@@ -69,10 +69,10 @@ export function PassengerReviewModal({
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1 bg-black/40 justify-end"
       >
-        <View className="bg-white rounded-t-3xl px-5 pt-5 pb-8" style={{ maxHeight: '90%' }}>
+        <View className="bg-surface rounded-t-3xl px-5 pt-5 pb-8" style={{ maxHeight: '90%' }}>
           <ScrollView keyboardShouldPersistTaps="handled">
             <Text className="text-xl font-bold text-ink">Chuyến đi của bạn thế nào?</Text>
-            <Text className="font-semibold mt-2">
+            <Text className="font-semibold text-ink mt-2">
               {opportunity.revieweeName} · {opportunity.seats} chỗ
             </Text>
             <Text className="text-muted mt-1" numberOfLines={2}>
@@ -80,7 +80,7 @@ export function PassengerReviewModal({
             </Text>
             <ReviewForm role="PASSENGER" value={draft} onChange={setDraft} disabled={busy} />
             {error && (
-              <Text accessibilityRole="alert" className="text-red-700 mt-3">
+              <Text accessibilityRole="alert" className="text-danger mt-3">
                 {error}
               </Text>
             )}
@@ -88,7 +88,7 @@ export function PassengerReviewModal({
               accessibilityRole="button"
               disabled={!canSubmitReview(draft) || busy}
               onPress={() => void submit()}
-              className="min-h-11 bg-brand-700 rounded-xl justify-center items-center p-3 mt-4 disabled:opacity-40"
+              className="min-h-11 bg-primary rounded-xl justify-center items-center p-3 mt-4 disabled:opacity-40"
             >
               {busy ? (
                 <ActivityIndicator color="white" />

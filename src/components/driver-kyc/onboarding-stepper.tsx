@@ -15,7 +15,7 @@ export function OnboardingStepper({ step }: { step: OnboardingStep }) {
   if (index < 0) return null;
 
   return (
-    <View className="px-5 pt-3 pb-4 bg-white border-b border-gray-100">
+    <View className="px-5 pt-3 pb-4 bg-surface border-b border-border">
       <Text className="text-xs font-semibold text-muted mb-2">
         Bước {index + 1}/{WIZARD_STEPS.length} · {STEP_LABEL[step]}
       </Text>
@@ -24,7 +24,7 @@ export function OnboardingStepper({ step }: { step: OnboardingStep }) {
           <View
             key={s}
             className={`flex-1 h-1.5 rounded-full ${i < WIZARD_STEPS.length - 1 ? 'mr-1.5' : ''} ${
-              i <= index ? 'bg-brand-700' : 'bg-gray-200'
+              i <= index ? 'bg-primary' : 'bg-border-strong'
             }`}
           />
         ))}

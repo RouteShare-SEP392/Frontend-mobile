@@ -11,10 +11,14 @@ import {
 } from 'react-native';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
-import { Mail, ShieldCheck, AlertCircle, ArrowLeft, X, CheckCircle2 } from 'lucide-react-native';
+import { Mail, CircleAlert, ArrowLeft, X, CircleCheck } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { PasswordInput } from '@/components/ui/password-input';
+import { OtpInput } from '@/components/ui/otp-input';
 import { useForgotPassword } from '@/hooks/use-forgot-password';
+import { colors } from '@/theme/colors';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -65,7 +69,7 @@ export default function ForgotPasswordScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
+      className="flex-1 bg-surface"
     >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
@@ -75,9 +79,9 @@ export default function ForgotPasswordScreen() {
         {/* Back Button */}
         <TouchableOpacity
           onPress={handleBack}
-          className="w-10 h-10 rounded-full bg-gray-100 items-center justify-center mb-6"
+          className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center mb-6"
         >
-          <ArrowLeft size={20} color="#1A1F1C" />
+          <Icon icon={ArrowLeft} size="md" tone="ink" />
         </TouchableOpacity>
 
         {/* Logo & Header */}
@@ -93,22 +97,22 @@ export default function ForgotPasswordScreen() {
 
         {/* Error Alert */}
         {errorMessage && (
-          <View className="flex-row items-center justify-between bg-red-50 border border-red-200 rounded-xl p-3.5 mb-4">
+          <View className="flex-row items-center justify-between bg-danger-soft border border-danger rounded-xl p-3.5 mb-4">
             <View className="flex-row items-center flex-1 mr-2">
-              <AlertCircle size={18} color="#ef4444" />
-              <Text className="ml-2 text-xs text-red-600 flex-1 leading-4">{errorMessage}</Text>
+              <Icon icon={CircleAlert} size="md" tone="danger" />
+              <Text className="ml-2 text-xs text-danger flex-1 leading-4">{errorMessage}</Text>
             </View>
             <TouchableOpacity onPress={() => setErrorMessage(null)} hitSlop={8}>
-              <X size={16} color="#ef4444" />
+              <Icon icon={X} size="sm" tone="danger" />
             </TouchableOpacity>
           </View>
         )}
 
         {/* Success Alert */}
         {successMessage && (
-          <View className="flex-row items-center bg-brand-50 border border-brand-200 rounded-xl p-3.5 mb-4">
-            <CheckCircle2 size={18} color="#1F5C45" />
-            <Text className="ml-2 text-xs text-brand-700 flex-1 leading-4">{successMessage}</Text>
+          <View className="flex-row items-center bg-primary-soft border border-primary-border rounded-xl p-3.5 mb-4">
+            <Icon icon={CircleCheck} size="md" tone="primary" />
+            <Text className="ml-2 text-xs text-primary flex-1 leading-4">{successMessage}</Text>
           </View>
         )}
 
@@ -117,8 +121,12 @@ export default function ForgotPasswordScreen() {
           <>
             <View className="mb-6">
               <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">Email tài khoản</Text>
-              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
-                <Mail size={18} color="#9ca3af" />
+              <View
+                className={`flex-row items-center bg-surface border rounded-xl px-3.5 min-h-[48px] ${
+                  emailErrors.email ? 'border-danger' : 'border-border focus:border-primary'
+                }`}
+              >
+                <Icon icon={Mail} size="sm" tone="subtle" />
                 <Controller
                   control={emailControl}
                   name="email"
@@ -127,36 +135,24 @@ export default function ForgotPasswordScreen() {
                       value={value}
                       onChangeText={onChange}
                       placeholder="routeshare@gmail.com"
-                      placeholderTextColor="#9ca3af"
+                      placeholderTextColor={colors.textSubtle}
                       autoCapitalize="none"
                       keyboardType="email-address"
-                      className="ml-2.5 flex-1 text-sm text-ink"
+                      className="ml-2.5 flex-1 text-[15px] text-ink"
                     />
                   )}
                 />
               </View>
               {emailErrors.email && (
-                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                <Text className="text-[11px] text-danger mt-1.5 ml-1">
                   {emailErrors.email.message}
                 </Text>
               )}
             </View>
 
-            <TouchableOpacity
-              onPress={onRequestReset}
-              disabled={loading}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading
-                  ? 'bg-brand-200 shadow-none'
-                  : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
-              }`}
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text className="text-white font-bold text-base">Gửi mã xác thực</Text>
-              )}
-            </TouchableOpacity>
+            <Button onPress={onRequestReset} loading={loading} size="lg">
+              Gửi mã xác thực
+            </Button>
           </>
         )}
 
@@ -164,51 +160,27 @@ export default function ForgotPasswordScreen() {
           /* Step 2: 6-Digit OTP Verification Screen Only */
           <>
             <View className="mb-6">
-              <Text className="text-xs font-semibold text-ink mb-2 ml-1 text-center">
+              <Text className="text-xs font-semibold text-ink mb-3 text-center">
                 Nhập mã xác thực 6 chữ số
               </Text>
-              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-4 py-3.5 focus:border-brand-700">
-                <ShieldCheck size={22} color="#1F5C45" />
-                <Controller
-                  control={otpControl}
-                  name="otp"
-                  render={({ field: { value, onChange } }) => (
-                    <TextInput
-                      value={value}
-                      onChangeText={onChange}
-                      placeholder="123456"
-                      placeholderTextColor="#9ca3af"
-                      keyboardType="numeric"
-                      maxLength={6}
-                      autoFocus
-                      className="ml-3 flex-1 text-2xl text-center text-ink font-bold tracking-[10px]"
-                    />
-                  )}
-                />
-              </View>
+              <Controller
+                control={otpControl}
+                name="otp"
+                render={({ field: { value, onChange } }) => (
+                  <OtpInput value={value} onChangeText={onChange} hasError={!!otpErrors.otp} />
+                )}
+              />
               {otpErrors.otp && (
-                <Text className="text-[11px] text-red-500 mt-1.5 text-center">
+                <Text className="text-[11px] text-danger mt-1.5 text-center">
                   {otpErrors.otp.message}
                 </Text>
               )}
             </View>
 
             {/* Verify OTP Button */}
-            <TouchableOpacity
-              onPress={onVerifyOtp}
-              disabled={loading}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading
-                  ? 'bg-brand-200 shadow-none'
-                  : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
-              }`}
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text className="text-white font-bold text-base">Xác nhận mã OTP</Text>
-              )}
-            </TouchableOpacity>
+            <Button onPress={onVerifyOtp} loading={loading} size="lg">
+              Xác nhận mã OTP
+            </Button>
 
             {/* Resend OTP */}
             <View className="flex-row justify-center items-center mt-4">
@@ -216,7 +188,7 @@ export default function ForgotPasswordScreen() {
               <TouchableOpacity onPress={onResendOtp} disabled={resendCooldown > 0 || loading}>
                 <Text
                   className={`text-xs font-bold ${
-                    resendCooldown > 0 ? 'text-muted' : 'text-brand-700'
+                    resendCooldown > 0 ? 'text-muted' : 'text-primary'
                   }`}
                 >
                   {resendCooldown > 0 ? `Gửi lại sau (${resendCooldown}s)` : 'Gửi lại mã'}
@@ -252,7 +224,7 @@ export default function ForgotPasswordScreen() {
                 )}
               />
               {newPasswordErrors.newPassword && (
-                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                <Text className="text-[11px] text-danger mt-1.5 ml-1">
                   {newPasswordErrors.newPassword.message}
                 </Text>
               )}
@@ -276,35 +248,23 @@ export default function ForgotPasswordScreen() {
                 )}
               />
               {newPasswordErrors.confirmPassword && (
-                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                <Text className="text-[11px] text-danger mt-1.5 ml-1">
                   {newPasswordErrors.confirmPassword.message}
                 </Text>
               )}
             </View>
 
             {/* Submit Button */}
-            <TouchableOpacity
-              onPress={onResetPassword}
-              disabled={loading}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading
-                  ? 'bg-brand-200 shadow-none'
-                  : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
-              }`}
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text className="text-white font-bold text-base">Đổi mật khẩu</Text>
-              )}
-            </TouchableOpacity>
+            <Button onPress={onResetPassword} loading={loading} size="lg">
+              Đổi mật khẩu
+            </Button>
           </>
         )}
 
         <View className="flex-row justify-center items-center mt-6">
           <Text className="text-sm text-muted">Đã nhớ mật khẩu? </Text>
           <TouchableOpacity onPress={() => router.push('/(auth)/sign-in')}>
-            <Text className="text-sm font-bold text-brand-700">Đăng nhập ngay</Text>
+            <Text className="text-sm font-bold text-primary">Đăng nhập ngay</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

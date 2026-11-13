@@ -11,12 +11,15 @@ import {
 } from 'react-native';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
-import { Mail, AlertCircle, X } from 'lucide-react-native';
+import { Mail, CircleAlert, X } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 import { GoogleIcon } from '@/components/icons/google-icon';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useWarmUpBrowser } from '@/hooks/use-warm-up-browser';
 import { useSignIn } from '@/hooks/use-sign-in';
+import { colors } from '@/theme/colors';
 
 export default function SignInScreen() {
   useWarmUpBrowser();
@@ -35,7 +38,7 @@ export default function SignInScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
+      className="flex-1 bg-surface"
     >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
@@ -55,13 +58,13 @@ export default function SignInScreen() {
 
         {/* Error Alert */}
         {errorMessage && (
-          <View className="flex-row items-center justify-between bg-red-50 border border-red-200 rounded-xl p-3.5 mb-4">
+          <View className="flex-row items-center justify-between bg-danger-soft border border-danger rounded-xl p-3.5 mb-4">
             <View className="flex-row items-center flex-1 mr-2">
-              <AlertCircle size={18} color="#ef4444" />
-              <Text className="ml-2 text-xs text-red-600 flex-1 leading-4">{errorMessage}</Text>
+              <Icon icon={CircleAlert} size="md" tone="danger" />
+              <Text className="ml-2 text-xs text-danger flex-1 leading-4">{errorMessage}</Text>
             </View>
             <TouchableOpacity onPress={() => setErrorMessage(null)} hitSlop={8}>
-              <X size={16} color="#ef4444" />
+              <Icon icon={X} size="sm" tone="danger" />
             </TouchableOpacity>
           </View>
         )}
@@ -71,7 +74,7 @@ export default function SignInScreen() {
           onPress={handleGoogleSignIn}
           disabled={loading}
           activeOpacity={0.8}
-          className="flex-row items-center justify-center border border-gray-300 rounded-xl py-3.5 px-4 mb-5 bg-white shadow-sm"
+          className="flex-row items-center justify-center border border-border rounded-xl py-3.5 px-4 mb-5 bg-surface shadow-sm"
         >
           <GoogleIcon size={20} />
           <Text className="ml-3 font-semibold text-ink text-sm">Tiếp tục với Google</Text>
@@ -79,9 +82,9 @@ export default function SignInScreen() {
 
         {/* Divider */}
         <View className="flex-row items-center mb-5">
-          <View className="flex-1 h-px bg-gray-200" />
+          <View className="flex-1 h-px bg-border" />
           <Text className="px-3 text-xs text-muted font-medium">hoặc đăng nhập bằng tài khoản</Text>
-          <View className="flex-1 h-px bg-gray-200" />
+          <View className="flex-1 h-px bg-border" />
         </View>
 
         {/* Input: Identifier */}
@@ -89,8 +92,12 @@ export default function SignInScreen() {
           <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">
             Email hoặc Số điện thoại
           </Text>
-          <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
-            <Mail size={18} color="#9ca3af" />
+          <View
+            className={`flex-row items-center bg-surface border rounded-xl px-3.5 min-h-[48px] ${
+              formErrors.identifier ? 'border-danger' : 'border-border focus:border-primary'
+            }`}
+          >
+            <Icon icon={Mail} size="sm" tone="subtle" />
             <Controller
               control={control}
               name="identifier"
@@ -99,16 +106,16 @@ export default function SignInScreen() {
                   value={value}
                   onChangeText={onChange}
                   placeholder="Email hoặc số điện thoại"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor={colors.textSubtle}
                   autoCapitalize="none"
                   keyboardType="email-address"
-                  className="ml-2.5 flex-1 text-sm text-ink"
+                  className="ml-2.5 flex-1 text-[15px] text-ink"
                 />
               )}
             />
           </View>
           {formErrors.identifier && (
-            <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+            <Text className="text-[11px] text-danger mt-1.5 ml-1">
               {formErrors.identifier.message}
             </Text>
           )}
@@ -130,7 +137,7 @@ export default function SignInScreen() {
             )}
           />
           {formErrors.password && (
-            <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+            <Text className="text-[11px] text-danger mt-1.5 ml-1">
               {formErrors.password.message}
             </Text>
           )}
@@ -139,32 +146,20 @@ export default function SignInScreen() {
         {/* Forgot Password Link */}
         <View className="items-end mb-6">
           <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')} className="py-1">
-            <Text className="text-xs font-semibold text-brand-700">Quên mật khẩu?</Text>
+            <Text className="text-xs font-semibold text-primary">Quên mật khẩu?</Text>
           </TouchableOpacity>
         </View>
 
         {/* Sign In Button */}
-        <TouchableOpacity
-          onPress={onSignInPress}
-          disabled={loading}
-          className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-            loading
-              ? 'bg-brand-200 shadow-none'
-              : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
-          }`}
-        >
-          {loading ? (
-            <ActivityIndicator color="#ffffff" size="small" />
-          ) : (
-            <Text className="text-white font-bold text-base">Đăng nhập</Text>
-          )}
-        </TouchableOpacity>
+        <Button onPress={onSignInPress} loading={loading} size="lg">
+          Đăng nhập
+        </Button>
 
         {/* Link to Sign Up */}
         <View className="flex-row justify-center items-center mt-8">
           <Text className="text-sm text-muted">Chưa có tài khoản? </Text>
           <TouchableOpacity onPress={() => router.push('/(auth)/sign-up')}>
-            <Text className="text-sm font-bold text-brand-700">Đăng ký ngay</Text>
+            <Text className="text-sm font-bold text-primary">Đăng ký ngay</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

@@ -33,7 +33,7 @@ export function BookingReviewAction({
           void q.refetch().catch(() => {});
         }}
       >
-        <Text className="text-red-700">Chưa tải được trạng thái đánh giá. Chạm để thử lại.</Text>
+        <Text className="text-danger">Chưa tải được trạng thái đánh giá. Chạm để thử lại.</Text>
       </Pressable>
     );
   if (!opportunity || opportunity.role !== 'PASSENGER') return null;
@@ -51,10 +51,10 @@ export function BookingReviewAction({
       ) : opportunity.canReview ? (
         <Pressable
           accessibilityRole="button"
-          className="min-h-11 items-center justify-center bg-brand-50 rounded-xl p-3"
+          className="min-h-11 items-center justify-center bg-primary-soft rounded-xl p-3"
           onPress={() => setOpen(true)}
         >
-          <Text className="text-brand-700 font-bold">Đánh giá tài xế</Text>
+          <Text className="text-primary font-bold">Đánh giá tài xế</Text>
         </Pressable>
       ) : (
         <Text className="text-muted text-center py-3">{REVIEW_UNAVAILABLE_TEXT}</Text>

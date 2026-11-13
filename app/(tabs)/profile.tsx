@@ -5,17 +5,9 @@ import { useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
-import {
-  Receipt,
-  Calendar,
-  ShieldCheck,
-  LogOut,
-  ChevronRight,
-  Car,
-  Phone,
-  Star,
-  Heart,
-} from 'lucide-react-native';
+import { ChevronRight, Star, Heart } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { UberGlyph } from '@/components/ui/uber-glyph';
 import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
 import { useProfile } from '@/hooks/use-profile';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
@@ -47,18 +39,18 @@ export default function ProfileScreen() {
           onPress={() => router.push('/profile-detail')}
           accessibilityRole="button"
           accessibilityLabel="Xem hồ sơ cá nhân"
-          className="bg-white rounded-2xl p-4 border border-gray-100 flex-row items-center"
+          className="bg-surface rounded-2xl p-4 border border-border flex-row items-center"
         >
           {avatarUrl && !isImageFailed ? (
             <Image
               key={avatarUrl}
               source={{ uri: avatarUrl }}
               onError={() => setFailedAvatarUrl(avatarUrl)}
-              className="w-16 h-16 rounded-full bg-gray-100"
+              className="w-16 h-16 rounded-full bg-surface-muted"
             />
           ) : (
-            <View className="w-16 h-16 rounded-full bg-brand-50 items-center justify-center">
-              <Text className="text-brand-900 text-xl font-bold">{initials}</Text>
+            <View className="w-16 h-16 rounded-full bg-primary-soft items-center justify-center">
+              <Text className="text-primary text-xl font-bold">{initials}</Text>
             </View>
           )}
           <View className="ml-3.5 flex-1">
@@ -68,89 +60,68 @@ export default function ProfileScreen() {
             <Text className="text-sm text-muted mt-0.5">{phone}</Text>
             <ProfileRatingSummary user={ratingUser} showDriver={isDriverApproved} />
           </View>
-          <ChevronRight size={18} color={colors.textSubtle} />
+          <Icon icon={ChevronRight} size="md" tone="subtle" />
         </TouchableOpacity>
 
-        {/* ── 2. Menu Card ── */}
-        <View className="bg-white rounded-3xl mt-4 border border-gray-100 overflow-hidden shadow-sm">
-          {/* Lịch sử chi phí */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
-          >
-            <View className="w-8 items-center mr-2">
-              <Receipt size={20} color="#1A1F1C" />
-            </View>
-            <Text className="text-sm font-semibold text-ink flex-1">Lịch sử chi phí</Text>
-            <ChevronRight size={18} color="#9ca3af" />
-          </TouchableOpacity>
-
-          {/* Danh sách yêu thích */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
-          >
-            <View className="w-8 items-center mr-2">
-              <Heart size={20} color="#ef4444" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-ink">Danh sách yêu thích</Text>
-              <Text className="text-xs text-muted mt-0.5">Lưu bạn đồng hành quen thuộc</Text>
-            </View>
-            <ChevronRight size={18} color="#9ca3af" />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            activeOpacity={0.7}
+        {/* ── Activity ── */}
+        <ProfileMenuSection title="Hoạt động">
+          <ProfileMenuRow
+            glyph="history"
+            label="Lịch sử chuyến đi"
             onPress={() => router.push('/trip-history')}
-            accessibilityRole="button"
-            accessibilityLabel="Lịch sử chuyến đi"
-            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
-          >
-            <View className="w-8 items-center mr-2">
-              <Calendar size={20} color="#5B6660" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-ink">Lịch sử chuyến đi</Text>
-              <Text className="text-xs text-muted mt-0.5">Các chuyến bạn đã đăng và đã đặt</Text>
-            </View>
-            <ChevronRight size={18} color="#9ca3af" />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            activeOpacity={0.7}
+          />
+          <ProfileMenuRow
+            glyph="calendar"
+            label="Chuyến định kỳ"
+            onPress={() => router.push('/recurring-trips')}
+          />
+          <ProfileMenuRow
+            Icon={Star}
+            label="Đánh giá của tôi"
             onPress={() => router.push('/my-reviews')}
-            accessibilityRole="button"
-            accessibilityLabel="Đánh giá của tôi"
-            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
-          >
-            <View className="w-8 items-center mr-2">
-              <Star size={20} color="#f59e0b" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-ink">Đánh giá của tôi</Text>
-              <Text className="text-xs text-muted mt-0.5">Xem sao và nhận xét đã gửi</Text>
-            </View>
-            <ChevronRight size={18} color="#9ca3af" />
-          </TouchableOpacity>
+          />
+          <ProfileMenuRow
+            glyph="wallet"
+            label="Ví"
+            onPress={() => router.push('/wallet-detail')}
+            last
+          />
+        </ProfileMenuSection>
 
-          {/* Lịch trình cố định */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
-          >
-            <View className="w-8 items-center mr-2">
-              <Calendar size={20} color="#1A1F1C" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-ink">Lịch trình cố định</Text>
-              <Text className="text-xs text-muted mt-0.5">Nhu cầu đi học/đi làm cố định</Text>
-            </View>
-            <ChevronRight size={18} color="#9ca3af" />
-          </TouchableOpacity>
+        {/* ── Driver ── */}
+        <ProfileMenuSection title="Tài xế">
+          <ProfileMenuRow
+            glyph="idcard"
+            label={isDriverApproved ? 'Hồ sơ tài xế' : 'Trở thành tài xế'}
+            hint={
+              isDriverApproved
+                ? 'Giấy tờ và trạng thái duyệt'
+                : 'Chia sẻ ghế trống, san sẻ chi phí xăng xe'
+            }
+            onPress={() => router.push('/driver-onboarding')}
+          />
+          {isDriverApproved && (
+            <ProfileMenuRow
+              Icon={Heart}
+              label="Khách quen"
+              onPress={() => router.push('/repeat-passengers')}
+            />
+          )}
+          <ProfileMenuRow
+            glyph="car"
+            label="Phương tiện của tôi"
+            onPress={() => router.push('/driver-onboarding')}
+            last
+          />
+        </ProfileMenuSection>
 
-          <TouchableOpacity
-            activeOpacity={0.7}
+        {/* ── Safety ── */}
+        <ProfileMenuSection title="An toàn">
+          <ProfileMenuRow
+            glyph="phone"
+            label="Liên hệ khẩn cấp"
+            hint="Người được gọi khi bạn bấm SOS"
+            tone="danger"
             onPress={() => router.push('/emergency-contacts')}
             accessibilityRole="button"
             accessibilityLabel="Liên hệ khẩn cấp"
@@ -172,30 +143,22 @@ export default function ProfileScreen() {
             onPress={() => router.push('/driver-profile')}
             className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
           >
-            <View className="w-8 items-center mr-2">
-              <ShieldCheck size={20} color="#1F5C45" />
+            <View className="w-9 h-9 rounded-xl bg-surface-muted items-center justify-center">
+              <UberGlyph name="bell" size={20} tone="primary" />
             </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-ink">
-                {isDriverApproved ? 'Hồ sơ tài xế' : 'Trở thành tài xế'}
-              </Text>
+            <View className="flex-1 ml-3">
+              <Text className="text-sm font-semibold text-ink">Thử nghiệm thông báo FCM</Text>
               <Text className="text-xs text-muted mt-0.5">
                 {isDriverApproved
                   ? 'Giấy tờ, phương tiện & trạng thái duyệt'
                   : 'Chia sẻ ghế trống, san sẻ chi phí xăng xe'}
               </Text>
             </View>
-            <ChevronRight size={18} color="#9ca3af" />
-          </TouchableOpacity>
-
-          {isDriverApproved && (
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => router.push('/repeat-passengers')}
-              className="flex-row items-center p-4 border-b border-gray-100 active:bg-canvas"
-            >
-              <View className="w-8 items-center mr-2">
-                <Heart size={20} color="#1F5C45" />
+            {isSendingTest ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <View className="bg-primary-soft px-2.5 py-1 rounded-full border border-primary-border">
+                <Text className="text-primary text-xs font-bold">Bắn test 🚀</Text>
               </View>
               <Text className="flex-1 text-sm font-semibold text-ink">Khách quen</Text>
               <ChevronRight size={18} color="#9ca3af" />
@@ -224,10 +187,10 @@ export default function ProfileScreen() {
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="Đăng xuất"
-          className="mt-6 min-h-12 flex-row items-center justify-center rounded-2xl active:bg-red-50"
+          className="mt-6 min-h-12 flex-row items-center justify-center rounded-2xl bg-surface border border-border active:bg-danger-soft"
         >
-          <LogOut size={18} color="#dc2626" />
-          <Text className="text-red-600 font-bold text-sm ml-2">Đăng xuất</Text>
+          <UberGlyph name="logout" size={18} tone="danger" />
+          <Text className="text-danger font-bold text-sm ml-2">Đăng xuất</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

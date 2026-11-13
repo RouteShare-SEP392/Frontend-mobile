@@ -76,8 +76,8 @@ export function RecurringScheduleEditor({
       }}
     >
       <View className="flex-1 bg-black/40 justify-end">
-        <View className="bg-white rounded-t-3xl p-6 pb-10 gap-4">
-          <Text className="text-xl font-bold">Chỉnh mẫu lịch</Text>
+        <View className="bg-surface rounded-t-3xl p-6 pb-10 gap-4 border-t border-border">
+          <Text className="text-xl font-bold text-ink">Chỉnh mẫu lịch</Text>
           <Text className="text-muted">
             Chỉ áp dụng cho các ngày chưa đăng. Chuyến đã đăng và booking giữ nguyên.
           </Text>
@@ -88,18 +88,18 @@ export function RecurringScheduleEditor({
             value={time}
             onChangeText={setTime}
             placeholder="HH:mm"
-            className="border border-gray-200 p-3 rounded-xl"
+            className="border border-border p-3 rounded-xl text-ink bg-surface-muted"
           />
-          {error && <Text className="text-red-600">{error}</Text>}
+          {error && <Text className="text-danger">{error}</Text>}
           <Pressable
             disabled={loading}
             onPress={() => void submit()}
-            className="bg-brand-700 rounded-xl p-4 items-center"
+            className="bg-primary rounded-xl p-4 items-center"
           >
             <Text className="text-white font-bold">{loading ? 'Đang lưu…' : 'Lưu mẫu lịch'}</Text>
           </Pressable>
           <Pressable disabled={loading} onPress={onClose} className="p-4 items-center">
-            <Text>Quay lại</Text>
+            <Text className="text-ink font-semibold">Quay lại</Text>
           </Pressable>
         </View>
       </View>

@@ -24,11 +24,11 @@ export default function HomeScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1 bg-brand-700" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-primary" edges={['top']}>
       <ReviewInvitationHost />
       <ScrollView className="flex-1 bg-canvas" showsVerticalScrollIndicator={false}>
         {/* ── 1. Header ── */}
-        <View className="bg-brand-700 px-5 pt-2 pb-11">
+        <View className="bg-primary px-5 pt-2 pb-12">
           <HomeHeader
             avatarUrl={home.avatarUrl}
             initials={home.initials}
@@ -45,7 +45,7 @@ export default function HomeScreen() {
         {/* ── 3. Blocking action: booking/publishing requires a verified phone ── */}
         {home.isPhoneUnverified && <PhoneVerificationBanner onPressVerify={home.openVerifyPhone} />}
 
-        {/* ── 4. Service grid ── */}
+        {/* ── 4. Service grid (Uber-style 3D isometric tiles) ── */}
         <HomeServiceGrid onNavigate={home.navigate} isDriverApproved={home.isDriverApproved} />
 
         <ActiveTripsHome />
@@ -60,7 +60,7 @@ export default function HomeScreen() {
                   className="min-h-11 justify-center"
                   onPress={() => router.push('/(tabs)/my-trips')}
                 >
-                  <Text className="text-brand-700 text-xs font-semibold">Xem tất cả</Text>
+                  <Text className="text-primary text-xs font-semibold">Xem tất cả</Text>
                 </Pressable>
               )}
             </View>
@@ -83,7 +83,7 @@ export default function HomeScreen() {
             className="mx-5 min-h-11 justify-center mt-3"
             onPress={() => void summary.refresh().catch(() => {})}
           >
-            <Text className="text-red-700 text-xs">
+            <Text className="text-danger-strong text-xs">
               Không tải đủ chuyến sắp tới. Chạm để thử lại.
             </Text>
           </Pressable>

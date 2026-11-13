@@ -1,6 +1,8 @@
 import React, { useState, forwardRef } from 'react';
-import { View, TextInput, TouchableOpacity, type TextInputProps } from 'react-native';
+import { View, TextInput, Pressable, type TextInputProps } from 'react-native';
 import { Lock, Eye, EyeOff } from 'lucide-react-native';
+import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 export interface PasswordInputProps extends Omit<TextInputProps, 'secureTextEntry'> {
   containerClassName?: string;
@@ -12,7 +14,7 @@ export const PasswordInput = forwardRef<TextInput, PasswordInputProps>(function 
     containerClassName,
     hasError,
     placeholder = 'Nhập mật khẩu',
-    placeholderTextColor = '#9ca3af',
+    placeholderTextColor = colors.textSubtle,
     className,
     ...props
   },
@@ -22,29 +24,29 @@ export const PasswordInput = forwardRef<TextInput, PasswordInputProps>(function 
 
   return (
     <View
-      className={`flex-row items-center bg-canvas border rounded-xl px-3.5 py-3 ${
-        hasError ? 'border-red-400' : 'border-gray-200 focus:border-brand-700'
+      className={`flex-row items-center bg-surface border rounded-xl px-3.5 min-h-[48px] ${
+        hasError ? 'border-danger' : 'border-neutral-200 focus:border-primary'
       } ${containerClassName || ''}`}
     >
-      <Lock size={18} color="#9ca3af" />
+      <Icon icon={Lock} size="sm" tone="subtle" />
       <TextInput
         ref={ref}
         placeholder={placeholder}
         placeholderTextColor={placeholderTextColor}
         secureTextEntry={!showPassword}
         autoCapitalize="none"
-        className={`ml-2.5 flex-1 text-sm text-ink ${className || ''}`}
+        className={`ml-2.5 flex-1 text-[15px] text-ink ${className || ''}`}
         {...props}
       />
-      <TouchableOpacity
+      <Pressable
         onPress={() => setShowPassword((prev) => !prev)}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         className="p-1"
         accessibilityRole="button"
         accessibilityLabel={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
       >
-        {showPassword ? <EyeOff size={18} color="#9ca3af" /> : <Eye size={18} color="#9ca3af" />}
-      </TouchableOpacity>
+        <Icon icon={showPassword ? EyeOff : Eye} size="sm" tone="subtle" />
+      </Pressable>
     </View>
   );
 });

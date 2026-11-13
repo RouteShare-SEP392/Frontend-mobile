@@ -2,7 +2,7 @@ import React, { type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   title: string;
@@ -29,14 +29,14 @@ export function ScreenHeader({ title, subtitle, onBack, right }: Props) {
   };
 
   return (
-    <View className="flex-row items-center px-2 py-2 bg-white border-b border-gray-100">
+    <View className="flex-row items-center px-2 py-2 bg-surface border-b border-neutral-100">
       <Pressable
         onPress={handleBack}
         accessibilityRole="button"
         accessibilityLabel="Quay lại"
-        className="w-11 h-11 items-center justify-center"
+        className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
       >
-        <ChevronLeft size={24} color={colors.text} />
+        <Icon icon={ChevronLeft} size="lg" tone="ink" />
       </Pressable>
       <View className="flex-1 ml-1">
         <Text className="text-lg font-bold text-ink" numberOfLines={1}>

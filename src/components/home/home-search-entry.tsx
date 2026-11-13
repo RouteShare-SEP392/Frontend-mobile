@@ -1,9 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { Search } from 'lucide-react-native';
 import { SAVED_PLACES, SavedPlace } from '@/constants/saved-places';
 import { SavedPlaceChip } from './saved-place-chip';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   onPressSearch: () => void;
@@ -19,17 +19,16 @@ export const HomeSearchEntry = React.memo(function HomeSearchEntry({
   onSelectPlace,
 }: Props) {
   return (
-    <View className="mx-5 -mt-7 bg-white rounded-3xl p-3 border border-gray-100 shadow-md">
-      <TouchableOpacity
+    <View className="mx-5 -mt-8 bg-surface rounded-2xl p-3 border border-neutral-100 shadow-sm">
+      <Pressable
         onPress={onPressSearch}
-        activeOpacity={0.7}
-        className="flex-row items-center bg-gray-100 rounded-2xl px-4 h-12"
+        className="flex-row items-center bg-surface-muted rounded-full px-4 min-h-[46px] active:bg-neutral-200"
         accessibilityRole="search"
         accessibilityLabel="Bạn muốn đi đâu? Mở tìm chuyến"
       >
-        <Search size={18} color={colors.primary} />
+        <Icon icon={Search} size="md" tone="primary" />
         <Text className="text-[15px] font-semibold text-muted ml-2.5">Bạn muốn đi đâu?</Text>
-      </TouchableOpacity>
+      </Pressable>
 
       {SAVED_PLACES.length > 0 && (
         <View className="flex-row mt-2.5">

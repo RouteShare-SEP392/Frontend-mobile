@@ -1,10 +1,13 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { Icon as UiIcon } from '@/components/ui/icon';
+import { UberGlyph, type UberGlyphName } from '@/components/ui/uber-glyph';
 import { colors } from '@/theme/colors';
 
 interface RowProps {
-  Icon: LucideIcon;
+  Icon?: LucideIcon;
+  glyph?: UberGlyphName;
   label: string;
   hint?: string;
   onPress: () => void;
@@ -13,20 +16,41 @@ interface RowProps {
   last?: boolean;
 }
 
-export function ProfileMenuRow({ Icon, label, hint, onPress, tone = 'default', last }: RowProps) {
+export function ProfileMenuRow({
+  Icon,
+  glyph,
+  label,
+  hint,
+  onPress,
+  tone = 'default',
+  last,
+}: RowProps) {
+  const iconTone = tone === 'danger' ? 'danger' : 'primary';
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className={`flex-row items-center px-4 min-h-14 py-3 active:bg-canvas ${last ? '' : 'border-b border-gray-100'}`}
+      className={`flex-row items-center px-4 min-h-14 py-3 active:bg-canvas ${last ? '' : 'border-b border-border'}`}
     >
-      <Icon size={20} color={tone === 'danger' ? colors.danger : colors.primary} />
+      <View
+        className={`w-9 h-9 rounded-xl items-center justify-center ${
+          tone === 'danger' ? 'bg-danger-soft' : 'bg-surface-muted'
+        }`}
+      >
+        {glyph ? (
+          <UberGlyph name={glyph} size={20} tone={iconTone} />
+        ) : Icon ? (
+          <UiIcon icon={Icon} size="md" tone={iconTone} />
+        ) : null}
+      </View>
       <View className="flex-1 ml-3">
-        <Text className="text-sm font-semibold text-ink">{label}</Text>
+        <Text className={`text-sm font-semibold ${tone === 'danger' ? 'text-danger' : 'text-ink'}`}>
+          {label}
+        </Text>
         {hint ? <Text className="text-xs text-muted mt-0.5">{hint}</Text> : null}
       </View>
-      <ChevronRight size={18} color={colors.textSubtle} />
+      <UiIcon icon={ChevronRight} size="sm" tone="subtle" />
     </Pressable>
   );
 }
@@ -41,10 +65,10 @@ export function ProfileMenuSection({
 }) {
   return (
     <View className="mt-5">
-      <Text className="text-xs font-semibold text-muted uppercase tracking-wider mb-2 px-1">
+      <Text className="text-xs font-bold text-muted uppercase tracking-wider mb-2 px-1">
         {title}
       </Text>
-      <View className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+      <View className="bg-surface rounded-2xl border border-border overflow-hidden">
         {children}
       </View>
     </View>

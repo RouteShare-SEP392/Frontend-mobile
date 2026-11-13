@@ -1,9 +1,8 @@
 import React from 'react';
 import { View } from 'react-native';
-import { CalendarDays, Car, Wallet, PlusCircle, type LucideIcon } from 'lucide-react-native';
 import type { Href } from 'expo-router';
+import type { UberTileName } from '@/components/ui/uber-tile-icon';
 import { ServiceTile } from './service-tile';
-import { colors } from '@/theme/colors';
 
 interface Props {
   onNavigate: (href: Href) => void;
@@ -14,44 +13,36 @@ interface Service {
   key: string;
   label: string;
   href: Href;
-  Icon: LucideIcon;
-  iconColor: string;
-  bgClassName: string;
+  tile: UberTileName;
+  tag?: string;
 }
 
-// Fixed list with local icons — nothing to fetch.
+// Fixed list with Uber-style 3D isometric tiles.
 const SERVICES: Service[] = [
   {
     key: 'search',
     label: 'Đi chung',
     href: '/search',
-    Icon: Car,
-    iconColor: colors.primary,
-    bgClassName: 'bg-brand-50',
+    tile: 'car',
+    tag: 'Tiết kiệm',
   },
   {
     key: 'publish',
     label: 'Đăng chuyến',
     href: '/driver-onboarding',
-    Icon: PlusCircle,
-    iconColor: '#d97706',
-    bgClassName: 'bg-amber-50',
+    tile: 'publish',
   },
   {
     key: 'schedules',
     label: 'Chuyến định kỳ',
     href: '/recurring-trips',
-    Icon: CalendarDays,
-    iconColor: colors.serviceBlue,
-    bgClassName: 'bg-blue-50',
+    tile: 'calendar',
   },
   {
     key: 'wallet',
     label: 'Ví',
     href: '/wallet-detail',
-    Icon: Wallet,
-    iconColor: colors.serviceViolet,
-    bgClassName: 'bg-violet-50',
+    tile: 'wallet',
   },
 ];
 
@@ -60,7 +51,7 @@ export const HomeServiceGrid = React.memo(function HomeServiceGrid({
   isDriverApproved,
 }: Props) {
   return (
-    <View className="mx-5 mt-4 bg-white rounded-3xl py-4 px-2 border border-gray-100 flex-row">
+    <View className="mx-5 mt-3 bg-surface rounded-2xl p-1.5 border border-neutral-100 flex-row">
       {SERVICES.map(({ key, ...service }) => (
         <ServiceTile
           key={key}

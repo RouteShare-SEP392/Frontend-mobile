@@ -14,6 +14,7 @@ import {
 import { useDriverTripChange } from '@/hooks/use-driver-trip-change';
 import { TripChangeConfirmation } from '@/components/trip-detail/trip-change-confirmation';
 import type { TripDetail } from '@/types/trip-detail';
+import { ScreenHeader } from '@/components/ui/screen-header';
 export default function TripChangeScreen() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
   const router = useRouter();
@@ -82,32 +83,27 @@ export default function TripChangeScreen() {
     }
   }
   return (
-    <SafeAreaView className="flex-1 bg-canvas px-5">
-      <Pressable
-        accessibilityLabel="Quay lại"
-        accessibilityRole="button"
-        onPress={() => router.back()}
-        className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
+      <ScreenHeader title="Quản lý chuyến đã đăng" />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 32 }}
       >
-        <ChevronLeft size={24} color="#16634b" />
-      </Pressable>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
-        <Text className="text-xl font-bold mb-4">Quản lý chuyến đã đăng</Text>
-        {loading && <Text>Đang tải…</Text>}
+        {loading && <Text className="text-muted">Đang tải…</Text>}
         {error && (
           <Pressable onPress={() => void refetch()} className="p-4">
-            <Text className="text-red-600">Không tải được chuyến. Chạm để thử lại.</Text>
+            <Text className="text-danger">Không tải được chuyến. Chạm để thử lại.</Text>
           </Pressable>
         )}
         {trip?.status === 'PUBLISHED' && editWindow.blocked && (
-          <View className="bg-amber-50 border border-amber-200 rounded-2xl p-4 gap-3 mb-4">
-            <Text className="text-amber-900">{editWindow.message}</Text>
+          <View className="bg-warning-soft border border-warning/40 rounded-2xl p-4 gap-3 mb-4">
+            <Text className="text-warning-text">{editWindow.message}</Text>
             <View className="flex-row gap-5">
               <Pressable onPress={() => router.back()}>
-                <Text className="font-semibold text-brand-700">Giữ chuyến</Text>
+                <Text className="font-semibold text-primary">Giữ chuyến</Text>
               </Pressable>
               <Pressable onPress={editWindow.retry}>
-                <Text className="text-brand-700">Kiểm tra lại</Text>
+                <Text className="text-primary">Kiểm tra lại</Text>
               </Pressable>
             </View>
             <Text className="text-muted text-xs">
@@ -116,15 +112,15 @@ export default function TripChangeScreen() {
           </View>
         )}
         {trip?.status === 'PUBLISHED' && !editWindow.blocked && (
-          <View className="bg-white rounded-2xl p-4 gap-3 mb-4">
-            <Text className="font-bold">Đổi giờ xuất phát</Text>
+          <View className="bg-surface rounded-2xl p-4 gap-3 mb-4 border border-border">
+            <Text className="font-bold text-ink">Đổi giờ xuất phát</Text>
             <Text className="text-muted">Nhập ngày giờ Việt Nam: YYYY-MM-DD HH:mm</Text>
             <TextInput
               accessibilityLabel="Giờ xuất phát mới"
               value={departure}
               onChangeText={setDeparture}
               editable={!flow.loading}
-              className="border border-gray-200 rounded-xl p-3"
+              className="border border-border rounded-xl p-3 text-ink bg-surface-muted"
             />
             <Pressable
               disabled={flow.loading}
@@ -147,7 +143,7 @@ export default function TripChangeScreen() {
                   departureTime: value.toISOString(),
                 });
               }}
-              className="bg-brand-700 p-4 rounded-xl items-center"
+              className="bg-primary p-4 rounded-xl items-center"
             >
               <Text className="text-white font-bold">Xem thay đổi</Text>
             </Pressable>
@@ -157,7 +153,7 @@ export default function TripChangeScreen() {
               }
               className="p-3"
             >
-              <Text className="text-brand-700 font-semibold">Cập nhật tuyến đường →</Text>
+              <Text className="text-primary font-semibold">Cập nhật tuyến đường →</Text>
             </Pressable>
             <Text className="text-muted text-xs">
               Xe, số ghế, đơn giá và chế độ duyệt giữ nguyên.
@@ -165,8 +161,8 @@ export default function TripChangeScreen() {
           </View>
         )}
         {trip && ['PUBLISHED', 'IN_PROGRESS'].includes(trip.status) && (
-          <View className="bg-white p-4 rounded-2xl gap-3">
-            <Text className="font-bold text-red-700">Hủy chuyến</Text>
+          <View className="bg-surface p-4 rounded-2xl gap-3 border border-border">
+            <Text className="font-bold text-danger">Hủy chuyến</Text>
             <Text className="text-muted">
               Chỉ hủy khi chưa từng đón khách. Các yêu cầu chờ và đặt chỗ đã xác nhận sẽ bị hủy;
               khách được thông báo.
@@ -179,7 +175,7 @@ export default function TripChangeScreen() {
               maxLength={200}
               multiline
               placeholder="Lý do hủy chuyến"
-              className="border border-gray-200 rounded-xl p-3"
+              className="border border-border rounded-xl p-3 text-ink bg-surface-muted"
             />
             <Pressable
               disabled={cancellingState}
@@ -189,16 +185,16 @@ export default function TripChangeScreen() {
                   { text: 'Hủy chuyến', style: 'destructive', onPress: () => void cancelTrip() },
                 ])
               }
-              className="border border-red-300 rounded-xl p-4 items-center"
+              className="border border-danger/40 rounded-xl p-4 items-center bg-danger-soft/30"
             >
-              <Text className="text-red-600 font-bold">
+              <Text className="text-danger font-bold">
                 {cancellingState ? 'Đang hủy…' : 'Xác nhận hủy chuyến'}
               </Text>
             </Pressable>
           </View>
         )}
         {(message || flow.error) && (
-          <Text className="text-red-600 mt-3">{message ?? flow.error}</Text>
+          <Text className="text-danger mt-3">{message ?? flow.error}</Text>
         )}
       </ScrollView>
       {!editWindow.blocked && <TripChangeConfirmation flow={flow} />}

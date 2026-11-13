@@ -1,13 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
-import { Bike, Car } from 'lucide-react-native';
 import type { VehicleType } from '@/graphql/queries/driver.queries';
 import { VEHICLE_TYPES } from '@/constants/driver-kyc';
 import type { VehicleForm } from '@/hooks/use-vehicle-form';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { PhotoUploadField } from './photo-upload-field';
-import { colors } from '@/theme/colors';
 
-const INPUT_CLASS = 'bg-canvas border border-gray-200 rounded-xl px-4 py-3 text-sm text-ink';
+const INPUT_CLASS = 'bg-canvas border border-border rounded-xl px-4 py-3 text-sm text-ink';
 
 interface Props {
   form: VehicleForm;
@@ -24,7 +23,7 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
         <>
           <View className="flex-row mb-3">
             {types.map((type, i) => {
-              const Icon = type.id === 'MOTORBIKE' ? Bike : Car;
+              const tileName = type.id === 'MOTORBIKE' ? 'bike' : 'car';
               const isSelected = form.vehicleType === type.id;
               return (
                 <TouchableOpacity
@@ -32,14 +31,14 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
                   onPress={() => form.selectType(type.id)}
                   className={`flex-1 py-3 px-2 rounded-2xl items-center border ${
                     i < types.length - 1 ? 'mr-2' : ''
-                  } ${isSelected ? 'border-brand-700 bg-brand-50' : 'border-gray-200 bg-white'}`}
+                  } ${isSelected ? 'border-primary bg-primary-soft' : 'border-border bg-surface'}`}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: isSelected }}
                 >
-                  <Icon size={22} color={isSelected ? colors.primary : colors.textSecondary} />
+                  <UberTileIcon name={tileName} size={36} />
                   <Text
                     className={`text-xs font-bold mt-1.5 text-center ${
-                      isSelected ? 'text-brand-900' : 'text-ink'
+                      isSelected ? 'text-primary' : 'text-ink'
                     }`}
                   >
                     {type.label}
@@ -50,7 +49,7 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
           </View>
           {licenseHint && <Text className="text-[11px] text-muted ml-1 mb-3">{licenseHint}</Text>}
 
-          <View className="bg-white rounded-2xl p-4 border border-gray-100 mb-4">
+          <View className="bg-surface rounded-2xl p-4 border border-border mb-4">
             <View className="flex-row mb-3">
               <View className="flex-1 mr-2">
                 <Text className="text-xs font-bold text-ink mb-1">Hãng xe *</Text>
@@ -133,7 +132,7 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
         </>
       )}
 
-      <View className="bg-white rounded-2xl p-4 border border-gray-100 mb-6">
+      <View className="bg-surface rounded-2xl p-4 border border-border mb-6">
         <Text className="text-xs font-bold text-ink mb-1">Số đăng ký xe (Cà-vẹt) *</Text>
         <TextInput
           value={form.registrationNumber}

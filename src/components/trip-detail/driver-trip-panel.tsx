@@ -35,7 +35,7 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
   const rests = stops.filter((s) => s.stopType === 'INTERMEDIATE_STOP').length;
   return (
     <>
-      <View className="bg-white rounded-[20px] p-4 mb-3 border border-gray-100">
+      <View className="bg-surface rounded-[20px] p-4 mb-3 border border-border">
         <View className="flex-row items-center justify-between gap-3">
           <View className="flex-row items-baseline gap-2 flex-1">
             <Text className="font-bold text-ink text-2xl">
@@ -53,7 +53,7 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
               })}
             </Text>
           </View>
-          <Text className="text-xs text-brand-700 font-bold bg-brand-50 px-2.5 py-1.5 rounded-lg">
+          <Text className="text-xs text-primary font-bold bg-primary-soft px-2.5 py-1.5 rounded-lg">
             {statusLabel}
           </Text>
         </View>
@@ -67,13 +67,13 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
           />
         </View>
         {trip.status === 'CANCELLED' && (
-          <Text className="text-sm text-red-700 mt-3">
+          <Text className="text-sm text-danger mt-3">
             {trip.cancellationReason === 'VEHICLE_BREAKDOWN'
               ? 'Chuyến gián đoạn do xe gặp sự cố.'
               : 'Chuyến đã hủy.'}
           </Text>
         )}
-        <Text className="text-xs text-muted mt-3 pt-3 border-t border-gray-100">
+        <Text className="text-xs text-muted mt-3 pt-3 border-t border-border">
           {trip.totalSeatsOffered} ghế ·{' '}
           {trip.totalDistanceKm.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} km ·{' '}
           {Math.round(trip.totalDurationMinutes)} phút
@@ -83,9 +83,9 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push({ pathname: '/trip-change', params: { tripId: trip.id } })}
-          className="bg-white border border-gray-100 rounded-2xl p-4 mb-3"
+          className="bg-surface border border-border rounded-2xl p-4 mb-3"
         >
-          <Text className="text-brand-700 font-semibold">Quản lý chuyến đã đăng →</Text>
+          <Text className="text-primary font-semibold">Quản lý chuyến đã đăng →</Text>
         </Pressable>
       )}
       <DriverTripOperations
@@ -111,7 +111,7 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
             : 'Xe đã đăng ký'}
         </Text>
         {trip.pricing && (
-          <Text className="text-brand-700 font-semibold mt-3">
+          <Text className="text-primary font-semibold mt-3">
             Mức chia sẻ: {formatVnd(trip.pricing.baseCostPerKm)}/km
           </Text>
         )}

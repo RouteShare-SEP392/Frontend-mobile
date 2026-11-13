@@ -66,9 +66,9 @@ export function DriverTripOperations({
         <Pressable
           accessibilityRole="button"
           onPress={() => void refresh().catch(() => {})}
-          className="min-h-11 px-4 py-3 mb-3 bg-red-50 rounded-xl"
+          className="min-h-11 px-4 py-3 mb-3 bg-danger-soft rounded-xl border border-danger/40"
         >
-          <Text className="text-red-700">Không tải được tổng quan. Chạm để thử lại.</Text>
+          <Text className="text-danger">Không tải được tổng quan. Chạm để thử lại.</Text>
         </Pressable>
       )}
       {accepting && (
@@ -100,7 +100,7 @@ export function DriverTripOperations({
             onPress={() => void confirmed.refetch().catch(() => {})}
             className="min-h-11 justify-center"
           >
-            <Text className="text-red-700">Không tải được hành khách. Chạm để thử lại.</Text>
+            <Text className="text-danger">Không tải được hành khách. Chạm để thử lại.</Text>
           </Pressable>
         )}
         {!page && confirmed.loading && <Text className="text-muted">Đang tải hành khách...</Text>}
@@ -132,7 +132,7 @@ export function DriverTripOperations({
                 .catch(() => {})
             }
           >
-            <Text className="text-brand-700 font-semibold">Xem thêm hành khách</Text>
+            <Text className="text-primary font-semibold">Xem thêm hành khách</Text>
           </Pressable>
         )}
       </TripSection>

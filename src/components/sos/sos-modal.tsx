@@ -1,6 +1,7 @@
 import React from 'react';
 import { Alert, Linking, Modal, Text, TouchableOpacity, View } from 'react-native';
 import { Phone } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 const EMERGENCY_NUMBER = '113';
 
@@ -21,12 +22,12 @@ export function SosModal({ visible, onClose }: Props) {
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 justify-center bg-black/50 px-5">
-        <View className="bg-white rounded-3xl p-5">
-          <Text accessibilityRole="header" className="text-xl font-bold text-red-700">
+        <View className="bg-surface rounded-3xl p-5">
+          <Text accessibilityRole="header" className="text-xl font-bold text-danger">
             Hỗ trợ khẩn cấp
           </Text>
-          <View className="bg-amber-50 rounded-xl p-3 mt-3">
-            <Text accessibilityRole="alert" className="text-sm font-semibold text-amber-900">
+          <View className="bg-warning-soft rounded-xl p-3 mt-3">
+            <Text accessibilityRole="alert" className="text-sm font-semibold text-warning-text">
               Ứng dụng chưa hỗ trợ gửi SMS, ghi âm hoặc báo khẩn cấp cho quản trị viên. Nếu nguy
               cấp, hãy gọi {EMERGENCY_NUMBER}.
             </Text>
@@ -35,9 +36,9 @@ export function SosModal({ visible, onClose }: Props) {
             onPress={() => void dialEmergency()}
             accessibilityRole="button"
             accessibilityLabel={`Gọi ${EMERGENCY_NUMBER}`}
-            className="min-h-14 rounded-2xl bg-red-600 flex-row items-center justify-center mt-5"
+            className="min-h-14 rounded-2xl bg-danger flex-row items-center justify-center mt-5"
           >
-            <Phone size={20} color="#ffffff" />
+            <Icon icon={Phone} size="md" tone="on-primary" />
             <Text className="text-white font-bold text-lg ml-2">Gọi {EMERGENCY_NUMBER}</Text>
           </TouchableOpacity>
           <TouchableOpacity

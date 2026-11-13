@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react-native';
+import { Plus, Trash, ArrowUp, ArrowDown } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import type { PublishWaypointDraft } from '@/types/publish-trip';
 import { colors } from '@/theme/colors';
 interface Props {
@@ -42,7 +43,7 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove, disable
         onPress={up}
         style={[styles.icon, index === 0 && styles.disabled]}
       >
-        <ArrowUp size={18} color={colors.primary} />
+        <Icon icon={ArrowUp} size="md" tone="primary" />
       </Pressable>
       <Pressable
         cssInterop={false}
@@ -51,7 +52,7 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove, disable
         onPress={down}
         style={[styles.icon, index === count - 1 && styles.disabled]}
       >
-        <ArrowDown size={18} color={colors.primary} />
+        <Icon icon={ArrowDown} size="md" tone="primary" />
       </Pressable>
       <Pressable
         cssInterop={false}
@@ -60,7 +61,7 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove, disable
         onPress={remove}
         style={styles.icon}
       >
-        <Trash2 size={18} color={colors.danger} />
+        <Icon icon={Trash} size="md" tone="danger" />
       </Pressable>
     </View>
   );
@@ -103,7 +104,7 @@ export function PublishWaypointList({
         onPress={onAdd}
         style={[styles.add, (disabled || waypoints.length >= 5) && styles.disabled]}
       >
-        <Plus size={18} color={colors.primary} />
+        <Icon icon={Plus} size="md" tone="primary" />
         <Text cssInterop={false} style={styles.label}>
           Thêm điểm dừng · {waypoints.length}/5
         </Text>

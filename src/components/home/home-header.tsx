@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, Text, Pressable, Image } from 'react-native';
 import { Bell } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   avatarUrl: string | null;
@@ -22,39 +23,35 @@ export const HomeHeader = React.memo(function HomeHeader({
   return (
     <View className="flex-row items-center">
       <View className="flex-1">
-        <Text className="text-brand-50 text-xs">{greeting}</Text>
-        <Text className="text-white text-xl font-bold mt-0.5" numberOfLines={1}>
+        <Text className="text-primary-soft text-xs">{greeting}</Text>
+        <Text className="text-on-primary text-xl font-bold mt-0.5" numberOfLines={1}>
           {displayName} 👋
         </Text>
       </View>
 
       {onPressNotification && (
-        <TouchableOpacity
+        <Pressable
           onPress={onPressNotification}
-          className="w-11 h-11 rounded-full bg-brand-800/60 border border-brand-500/40 items-center justify-center mr-3 relative"
+          className="w-11 h-11 rounded-full bg-primary-strong/60 border border-primary-border/30 items-center justify-center mr-3 relative active:bg-primary-strong"
           accessibilityRole="button"
           accessibilityLabel="Thông báo"
         >
-          <Bell size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+          <Icon icon={Bell} size="md" tone="on-primary" />
+        </Pressable>
       )}
 
-      <TouchableOpacity
-        onPress={onPressAvatar}
-        accessibilityRole="button"
-        accessibilityLabel="Tài khoản"
-      >
+      <Pressable onPress={onPressAvatar} accessibilityRole="button" accessibilityLabel="Tài khoản">
         {avatarUrl ? (
           <Image
             source={{ uri: avatarUrl }}
-            className="w-11 h-11 rounded-full border-2 border-brand-200/40 bg-brand-700"
+            className="w-11 h-11 rounded-full border-2 border-primary-border/40 bg-primary"
           />
         ) : (
-          <View className="w-11 h-11 rounded-full bg-brand-700 border-2 border-brand-200/40 items-center justify-center">
-            <Text className="text-white font-bold text-sm">{initials}</Text>
+          <View className="w-11 h-11 rounded-full bg-primary-soft border-2 border-primary-border/40 items-center justify-center">
+            <Text className="text-primary font-bold text-sm">{initials}</Text>
           </View>
         )}
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 });

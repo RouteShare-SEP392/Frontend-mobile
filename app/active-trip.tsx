@@ -43,38 +43,40 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
   }, [user?.id, bookingId, boarded]);
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-      <View className="bg-white px-4 flex-row items-center justify-between">
+      <View className="bg-surface px-4 flex-row items-center justify-between border-b border-border">
         <Pressable
           accessibilityLabel="Quay lại"
           accessibilityRole="button"
           className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
         >
-          <ChevronLeft size={24} color="#16634b" />
+          <Text className="text-brand-700">Quay lại</Text>
         </Pressable>
-        <Text className="font-bold">Chuyến đang diễn ra</Text>
+        <Text className="font-bold text-ink">Chuyến đang diễn ra</Text>
         {r.view?.status === 'IN_PROGRESS' && <SosButton />}
       </View>
       {completion.error && (
-        <View className="px-5 py-3 bg-red-50">
-          <Text accessibilityRole="alert">{completion.error}</Text>
+        <View className="px-5 py-3 bg-danger-soft border-b border-danger/40">
+          <Text accessibilityRole="alert" className="text-danger">
+            {completion.error}
+          </Text>
           <Pressable
             accessibilityRole="button"
             disabled={completion.pending}
             onPress={() => void completion.complete().catch(() => {})}
             className="min-h-11 justify-center"
           >
-            <Text>Kiểm tra kết thúc chuyến</Text>
+            <Text className="text-danger font-bold">Kiểm tra kết thúc chuyến</Text>
           </Pressable>
         </View>
       )}
       {!r.view ? (
-        <View className="flex-1 items-center justify-center px-5">
+        <View className="flex-1 items-center justify-center px-5 bg-canvas">
           {r.loading || completion.pending ? (
             <ActivityIndicator />
           ) : (
             <>
-              <Text>
+              <Text className="text-ink">
                 {r.recoverableError
                   ? 'Kết nối bị gián đoạn. Bản đồ và ETA sẽ cập nhật lại khi đồng bộ thành công.'
                   : 'Không tải được chuyến hoặc bạn không còn quyền theo dõi.'}
@@ -88,7 +90,7 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
                 className="min-h-11 justify-center"
                 onPress={() => void r.refresh().catch(() => {})}
               >
-                <Text className="text-brand-700">Thử lại</Text>
+                <Text className="text-primary font-semibold">Thử lại</Text>
               </Pressable>
             </>
           )}
@@ -96,10 +98,10 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
       ) : (
         <>
           {r.locationError && (
-            <Text className="bg-amber-50 text-amber-900 px-4 py-2">{r.locationError}</Text>
+            <Text className="bg-warning-soft text-warning-text px-4 py-2">{r.locationError}</Text>
           )}
           {r.error && (
-            <Text className="bg-amber-50 text-amber-900 px-4 py-2">
+            <Text className="bg-warning-soft text-warning-text px-4 py-2">
               Chưa đồng bộ được trạng thái mới. Vui lòng kiểm tra kết nối.
             </Text>
           )}

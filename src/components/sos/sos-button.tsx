@@ -38,7 +38,7 @@ export function SosButton() {
               }
         }
         onPress={triggered ? () => setModalOpen(true) : undefined}
-        className="min-h-11 min-w-14 px-3 my-1 rounded-full bg-red-600 items-center justify-center overflow-hidden"
+        className="min-h-11 min-w-14 px-3 my-1 rounded-full bg-danger items-center justify-center overflow-hidden"
       >
         <Animated.View
           pointerEvents="none"

@@ -3,27 +3,28 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Car, ChevronRight, Coffee, ShieldCheck } from 'lucide-react-native';
 import { PublishedTrip } from '@/types/published-trip';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
-import { colors } from '@/theme/colors';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { stopArea } from '@/lib/stop-label';
+import { Icon } from '@/components/ui/icon';
+import { Badge, type BadgeTone } from '@/components/ui/primitives';
 
-function getStatusBadge(status: string) {
+function getStatusBadge(status: string): { label: string; tone: BadgeTone } {
   switch (status) {
     case 'PUBLISHED':
-      return { label: 'Đã đăng', className: 'bg-brand-50 text-brand-700' };
+      return { label: 'Đã đăng', tone: 'brand' };
     case 'IN_PROGRESS':
-      return { label: 'Đang di chuyển', className: 'bg-blue-50 text-blue-700' };
+      return { label: 'Đang di chuyển', tone: 'info' };
     case 'EXPIRED':
-      return { label: 'Hết hạn', className: 'bg-gray-100 text-muted' };
+      return { label: 'Hết hạn', tone: 'neutral' };
     case 'DRAFT':
-      return { label: 'Bản nháp', className: 'bg-amber-50 text-amber-700' };
+      return { label: 'Bản nháp', tone: 'warning' };
     case 'COMPLETED':
-      return { label: 'Đã hoàn tất', className: 'bg-gray-100 text-gray-700' };
+      return { label: 'Đã hoàn tất', tone: 'neutral' };
     case 'CANCELLED':
-      return { label: 'Đã huỷ', className: 'bg-red-50 text-red-700' };
+      return { label: 'Đã huỷ', tone: 'danger' };
     default:
-      return { label: status, className: 'bg-gray-100 text-gray-600' };
+      return { label: status, tone: 'neutral' };
   }
 }
 
@@ -46,12 +47,11 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
     : 'Xe cá nhân';
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={() => onOpen(trip.id)}
-      activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityLabel={`Chuyến bạn lái, ${tripDepartureLabel(trip.departureTime)}`}
-      className="bg-white rounded-[20px] p-4 border border-gray-100 mb-3"
+      className="bg-surface rounded-2xl p-4 border border-neutral-100 mb-3 active:bg-surface-muted"
     >
       {/* Top Bar: Role & Status */}
       <View className="flex-row items-center justify-between gap-2">
@@ -103,8 +103,8 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
         />
         {intermediateStops.length > 0 && (
           <View className="flex-row items-center mt-2">
-            <Coffee size={12} color="#b45309" />
-            <Text className="text-xs text-amber-800 ml-1.5 flex-1" numberOfLines={1}>
+            <Icon icon={Coffee} size="xs" tone="warning-strong" />
+            <Text className="text-xs text-warning-strong ml-1.5 flex-1" numberOfLines={1}>
               {intermediateStops.length} điểm nghỉ:{' '}
               {intermediateStops.map((s) => s.stopName || s.stopAddress).join(' → ')}
             </Text>
@@ -113,15 +113,15 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
       </View>
 
       {/* Vehicle Info */}
-      <View className="flex-row items-center justify-between gap-3 pt-3 mt-3 border-t border-gray-100">
+      <View className="flex-row items-center justify-between gap-3 pt-3 mt-3 border-t border-neutral-100">
         <View className="flex-row items-center flex-1 mr-2">
-          <Car size={13} color={colors.textSecondary} />
+          <Icon icon={Car} size="xs" tone="muted" />
           <Text className="text-xs text-muted font-medium ml-1.5 flex-1" numberOfLines={1}>
             {vehicleSummary}
           </Text>
         </View>
-        <ChevronRight size={16} color={colors.textSubtle} />
+        <Icon icon={ChevronRight} size="sm" tone="subtle" />
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }

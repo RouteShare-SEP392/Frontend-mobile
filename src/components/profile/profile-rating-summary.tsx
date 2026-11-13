@@ -1,8 +1,8 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Star } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
-import { colors } from '@/theme/colors';
 
 function RatingLine({
   label,
@@ -21,7 +21,7 @@ function RatingLine({
       <Text className="text-xs text-muted mr-1">{label}:</Text>
       {shown ? (
         <>
-          <Star size={13} color={colors.star} fill={colors.star} />
+          <Icon icon={Star} size="xs" tone="star" filled />
           <Text className="text-xs font-bold text-ink ml-1">{shown}</Text>
           <Text className="text-xs text-muted"> · {count} đánh giá</Text>
         </>

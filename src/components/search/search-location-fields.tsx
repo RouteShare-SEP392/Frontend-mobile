@@ -5,6 +5,8 @@ import { ArrowUpDown } from 'lucide-react-native';
 import type { MapLocation } from '@/constants/map-locations';
 import type { LocationTarget } from '@/hooks/use-location-search';
 import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 interface Props {
   purpose?: 'driver' | 'passenger';
   origin: MapLocation | null;
@@ -107,7 +109,7 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
             driver ? 'Đổi điểm xuất phát và điểm đến' : 'Đổi điểm đón và điểm đến'
           }
         >
-          <ArrowUpDown size={16} color={colors.textBody} />
+          <Icon icon={ArrowUpDown} size="sm" tone="ink" />
         </Pressable>
       )}
     </View>
@@ -128,10 +130,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.surfaceMuted,
   },
-  driverCard: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.borderStrong },
-  editing: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.primaryBorder },
+  driverCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
+  editing: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primaryBorder },
   field: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
   flex: { flex: 1 },
   label: { color: colors.textSecondary, fontSize: 10, fontWeight: '700' },
@@ -143,7 +145,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',

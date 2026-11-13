@@ -1,43 +1,43 @@
 import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import type { LucideIcon } from 'lucide-react-native';
+import { View, Text, Pressable } from 'react-native';
 import type { Href } from 'expo-router';
+import { UberTileIcon, type UberTileName } from '@/components/ui/uber-tile-icon';
 
 interface Props {
   label: string;
   href: Href;
-  Icon: LucideIcon;
-  iconColor: string;
-  bgClassName: string;
+  tile: UberTileName;
+  tag?: string;
   onNavigate: (href: Href) => void;
 }
 
 export const ServiceTile = React.memo(function ServiceTile({
   label,
   href,
-  Icon,
-  iconColor,
-  bgClassName,
+  tile,
+  tag,
   onNavigate,
 }: Props) {
   const handlePress = useCallback(() => onNavigate(href), [onNavigate, href]);
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePress}
-      className="flex-1 items-center py-1"
+      className="flex-1 p-1"
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <View className={`w-14 h-14 rounded-2xl items-center justify-center ${bgClassName}`}>
-        <Icon size={24} color={iconColor} />
+      <View className="rounded-xl bg-surface-muted items-center pt-1.5 pb-2 active:bg-neutral-200">
+        <UberTileIcon name={tile} size={52} />
+        <Text className="text-[11px] font-semibold text-ink mt-0.5 text-center" numberOfLines={1}>
+          {label}
+        </Text>
       </View>
-      <Text
-        className="text-xs font-semibold text-ink mt-1.5 text-center leading-4 min-h-8"
-        numberOfLines={2}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
+      {tag ? (
+        <View className="absolute top-0 left-1/2 -ml-7 w-14 items-center bg-primary rounded-full py-0.5">
+          <Text className="text-[9px] font-bold text-on-primary">{tag}</Text>
+        </View>
+      ) : null}
+    </Pressable>
   );
 });

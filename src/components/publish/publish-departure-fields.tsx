@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Calendar, Clock, ChevronDown } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
 import { colors } from '@/theme/colors';
@@ -40,7 +41,7 @@ export function PublishDepartureFields({
             }}
             style={styles.control}
           >
-            <Calendar size={18} color={colors.primary} />
+            <Icon icon={Calendar} size="md" tone="primary" />
             <Text cssInterop={false}>{date.toLocaleDateString('vi-VN')}</Text>
           </Pressable>
         )}
@@ -51,11 +52,11 @@ export function PublishDepartureFields({
           onPress={() => setTimeOpen(true)}
           style={[styles.control, recurring && styles.timeControl]}
         >
-          <Clock size={18} color={colors.primary} />
+          <Icon icon={Clock} size="md" tone="primary" />
           <Text cssInterop={false} style={styles.time}>
             {time}
           </Text>
-          {recurring && <ChevronDown size={14} color={colors.textSecondary} />}
+          {recurring && <Icon icon={ChevronDown} size="xs" tone="muted" />}
         </Pressable>
       </View>
       {!recurring && (

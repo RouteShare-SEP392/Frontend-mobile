@@ -34,6 +34,7 @@ module.exports = {
     plugins: [
       'expo-asset',
       'expo-router',
+      'expo-splash-screen',
       'expo-status-bar',
       'expo-secure-store',
       '@maplibre/maplibre-react-native',

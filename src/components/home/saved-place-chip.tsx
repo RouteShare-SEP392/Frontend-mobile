@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
-import { Text, TouchableOpacity } from 'react-native';
-import { Briefcase, Home } from 'lucide-react-native';
+import { Text, Pressable } from 'react-native';
+import { Briefcase, House } from 'lucide-react-native';
 import { SavedPlace } from '@/constants/saved-places';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   place: SavedPlace;
@@ -11,17 +11,17 @@ interface Props {
 
 export const SavedPlaceChip = React.memo(function SavedPlaceChip({ place, onSelect }: Props) {
   const handlePress = useCallback(() => onSelect(place), [onSelect, place]);
-  const Icon = place.kind === 'home' ? Home : Briefcase;
+  const PlaceIcon = place.kind === 'home' ? House : Briefcase;
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePress}
-      className="flex-row items-center bg-white border border-gray-200 rounded-full px-3.5 h-9 mr-2 active:bg-canvas"
+      className="flex-row items-center bg-surface border border-neutral-200 rounded-full px-3.5 h-9 mr-2 active:bg-surface-muted"
       accessibilityRole="button"
       accessibilityLabel={`Tìm chuyến đến ${place.name}`}
     >
-      <Icon size={14} color={colors.primary} />
+      <Icon icon={PlaceIcon} size="xs" tone="primary" />
       <Text className="text-xs font-semibold text-ink ml-1.5">{place.name}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 });

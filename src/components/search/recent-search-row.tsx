@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
-import { Text, TouchableOpacity } from 'react-native';
-import { History } from 'lucide-react-native';
+import { Text, Pressable } from 'react-native';
+import { RotateCcw } from 'lucide-react-native';
 import { RecentSearch } from '@/stores/use-search-store';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   recent: RecentSearch;
@@ -14,17 +14,17 @@ export const RecentSearchRow = React.memo(function RecentSearchRow({ recent, onS
   const route = `${recent.origin.label} → ${recent.destination.label}`;
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePress}
-      className="flex-row items-center py-2.5 active:bg-canvas"
+      className="flex-row items-center py-2.5 active:bg-surface-muted"
       accessibilityRole="button"
       accessibilityLabel={`Tìm lại ${route}, ${recent.fixedTime}`}
     >
-      <History size={16} color={colors.textMuted} />
+      <Icon icon={RotateCcw} size="sm" tone="muted" />
       <Text className="flex-1 text-sm text-ink ml-2.5" numberOfLines={1}>
         {route}
       </Text>
       <Text className="text-xs text-muted ml-2">{recent.fixedTime}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 });

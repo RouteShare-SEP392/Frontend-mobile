@@ -11,11 +11,13 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Camera, User as UserIcon, Check } from 'lucide-react-native';
+import { Camera, UserRound, Check } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { DateOfBirthField } from '@/components/profile/date-of-birth-field';
 import { useEditProfile } from '@/hooks/use-edit-profile';
 import { FULL_NAME_MAX_LENGTH } from '@/lib/profile-form';
+import { colors } from '@/theme/colors';
 
 const GENDER_OPTIONS: { label: string; value: 'MALE' | 'FEMALE' | 'OTHER' }[] = [
   { label: 'Nam', value: 'MALE' },
@@ -59,13 +61,13 @@ export default function EditProfileScreen() {
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSave }}
             className={`px-4 py-2 rounded-full mr-1 ${
-              canSave ? 'bg-brand-700 active:bg-brand-900' : 'bg-gray-200'
+              canSave ? 'bg-primary active:opacity-85' : 'bg-border-strong'
             }`}
           >
             {isSubmitting ? (
-              <ActivityIndicator size="small" color="#1F5C45" />
+              <ActivityIndicator size="small" color={colors.primary} />
             ) : (
-              <Text className={`font-semibold text-sm ${canSave ? 'text-white' : 'text-gray-500'}`}>
+              <Text className={`font-semibold text-sm ${canSave ? 'text-white' : 'text-muted'}`}>
                 Lưu
               </Text>
             )}
@@ -91,11 +93,11 @@ export default function EditProfileScreen() {
                   key={avatarUrl}
                   source={{ uri: avatarUrl }}
                   onError={() => setFailedAvatarUrl(avatarUrl)}
-                  className="w-28 h-28 rounded-full border-4 border-white shadow-sm bg-gray-100"
+                  className="w-28 h-28 rounded-full border-4 border-surface shadow-sm bg-surface-muted"
                 />
               ) : (
-                <View className="w-28 h-28 rounded-full bg-brand-50 items-center justify-center border-4 border-white shadow-sm">
-                  <Text className="text-brand-900 text-3xl font-bold">{initials}</Text>
+                <View className="w-28 h-28 rounded-full bg-primary-soft items-center justify-center border-4 border-surface shadow-sm">
+                  <Text className="text-primary text-3xl font-bold">{initials}</Text>
                 </View>
               )}
 
@@ -107,18 +109,18 @@ export default function EditProfileScreen() {
                 }}
                 disabled={isUploading || isSubmitting}
                 activeOpacity={0.8}
-                className="absolute bottom-0 right-0 w-9 h-9 bg-brand-700 rounded-full items-center justify-center border-2 border-white shadow-md active:bg-brand-900"
+                className="absolute bottom-0 right-0 w-9 h-9 bg-primary rounded-full items-center justify-center border-2 border-surface shadow-md active:opacity-85"
               >
                 {isUploading ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
-                  <Camera size={18} color="#FFFFFF" />
+                  <Icon icon={Camera} size="md" tone="on-primary" />
                 )}
               </TouchableOpacity>
             </View>
 
             {uploadProgress ? (
-              <Text className="text-xs text-brand-700 font-medium mt-2">{uploadProgress}</Text>
+              <Text className="text-xs text-primary font-medium mt-2">{uploadProgress}</Text>
             ) : (
               <TouchableOpacity
                 onPress={() => {
@@ -128,7 +130,7 @@ export default function EditProfileScreen() {
                 disabled={isUploading || isSubmitting}
                 className="mt-2.5 py-1 px-3"
               >
-                <Text className="text-xs font-semibold text-brand-700">
+                <Text className="text-xs font-semibold text-primary">
                   {isUploading ? 'Đang tải ảnh...' : 'Thay đổi ảnh đại diện'}
                 </Text>
               </TouchableOpacity>
@@ -140,21 +142,21 @@ export default function EditProfileScreen() {
             {/* Full Name */}
             <View>
               <Text className="text-xs font-bold uppercase text-muted mb-1.5 ml-1">
-                Họ và tên <Text className="text-red-500">*</Text>
+                Họ và tên <Text className="text-danger">*</Text>
               </Text>
-              <View className="flex-row items-center bg-white rounded-2xl border border-gray-100 px-4 py-3.5 shadow-sm">
-                <UserIcon size={18} color="#5B6660" />
+              <View className="flex-row items-center bg-surface rounded-2xl border border-border px-4 py-3.5 shadow-sm">
+                <Icon icon={UserRound} size="md" tone="muted" />
                 <TextInput
                   value={fullName}
                   onChangeText={setFullName}
                   placeholder="Nhập họ và tên của bạn"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={colors.textSubtle}
                   maxLength={FULL_NAME_MAX_LENGTH}
                   className="flex-1 ml-3 text-ink text-sm font-medium"
                 />
               </View>
               {errors.fullName ? (
-                <Text className="text-xs text-red-600 mt-1.5 ml-1">{errors.fullName}</Text>
+                <Text className="text-xs text-danger mt-1.5 ml-1">{errors.fullName}</Text>
               ) : null}
             </View>
 
@@ -163,7 +165,7 @@ export default function EditProfileScreen() {
               <Text className="text-xs font-bold uppercase text-muted mb-1.5 ml-1">Ngày sinh</Text>
               <DateOfBirthField value={dateOfBirth} onChange={setDateOfBirth} />
               {errors.dateOfBirth ? (
-                <Text className="text-xs text-red-600 mt-1.5 ml-1">{errors.dateOfBirth}</Text>
+                <Text className="text-xs text-danger mt-1.5 ml-1">{errors.dateOfBirth}</Text>
               ) : null}
             </View>
 
@@ -180,18 +182,18 @@ export default function EditProfileScreen() {
                       activeOpacity={0.7}
                       className={`flex-1 flex-row items-center justify-center py-3 rounded-2xl border ${
                         isSelected
-                          ? 'bg-brand-50 border-brand-700'
-                          : 'bg-white border-gray-100 shadow-sm'
+                          ? 'bg-primary-soft border-primary'
+                          : 'bg-surface border-border shadow-sm'
                       }`}
                     >
                       {isSelected && (
                         <View className="mr-1.5">
-                          <Check size={14} color="#1F5C45" />
+                          <Icon icon={Check} size="xs" tone="primary" />
                         </View>
                       )}
                       <Text
                         className={`text-sm font-medium ${
-                          isSelected ? 'text-brand-900 font-bold' : 'text-ink'
+                          isSelected ? 'text-primary font-bold' : 'text-ink'
                         }`}
                       >
                         {opt.label}
@@ -208,12 +210,12 @@ export default function EditProfileScreen() {
                 <Text className="text-xs font-bold uppercase text-muted">Tiểu sử</Text>
                 <Text className="text-xs text-muted">{bio.length}/500</Text>
               </View>
-              <View className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
+              <View className="bg-surface rounded-2xl border border-border p-4 shadow-sm">
                 <TextInput
                   value={bio}
                   onChangeText={setBio}
                   placeholder="Giới thiệu đôi nét về bản thân, phong cách đi xe hoặc sở thích..."
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={colors.textSubtle}
                   multiline
                   numberOfLines={4}
                   maxLength={500}

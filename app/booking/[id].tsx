@@ -140,12 +140,12 @@ export default function BookingDetailScreen() {
         </View>
       ) : null}
       {error || (!loading && !booking) ? (
-        <View className="m-4 p-4 bg-white rounded-2xl">
+        <View className="m-4 p-4 bg-surface rounded-2xl border border-border">
           <Text className="text-ink">
             Không xem được đặt chỗ này. Vui lòng kiểm tra tài khoản hoặc thử lại.
           </Text>
           <TouchableOpacity onPress={() => void refetch()} className="min-h-11 justify-center">
-            <Text className="text-brand-700 font-bold">Tải lại</Text>
+            <Text className="text-primary font-bold">Tải lại</Text>
           </TouchableOpacity>
         </View>
       ) : null}
@@ -186,10 +186,10 @@ export default function BookingDetailScreen() {
                   params: { id: booking.replacementTripId! },
                 });
               }}
-              className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4"
+              className="bg-warning-soft border border-warning/40 rounded-2xl p-4 mb-4"
             >
-              <Text className="font-bold text-amber-900">Tài xế đã cập nhật chuyến đi</Text>
-              <Text className="text-amber-800 mt-1">
+              <Text className="font-bold text-warning-text">Tài xế đã cập nhật chuyến đi</Text>
+              <Text className="text-warning-text mt-1">
                 Xem chuyến thay thế và chọn chặng để đặt lại →
               </Text>
             </TouchableOpacity>
@@ -228,9 +228,9 @@ export default function BookingDetailScreen() {
                 disabled={cancelling}
                 accessibilityRole="button"
                 accessibilityLabel="Hủy đặt chỗ"
-                className="min-h-12 rounded-2xl border border-red-200 items-center justify-center bg-white"
+                className="min-h-12 rounded-2xl border border-danger/40 items-center justify-center bg-surface"
               >
-                <Text className="text-red-700 font-bold">
+                <Text className="text-danger font-bold">
                   {cancelling ? 'Đang hủy...' : 'Hủy đặt chỗ'}
                 </Text>
               </TouchableOpacity>

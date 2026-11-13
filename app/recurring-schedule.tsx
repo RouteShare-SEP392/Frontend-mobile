@@ -61,9 +61,9 @@ function Schedule({ templateId }: { templateId: string }) {
         </Text>
       }
       renderItem={({ item }) => (
-        <View className="bg-white rounded-xl p-4">
-          <Text className="font-bold">{formatVietnamTimestamp(item.departureTime)}</Text>
-          <Text>
+        <View className="bg-surface rounded-xl p-4 border border-border">
+          <Text className="font-bold text-ink">{formatVietnamTimestamp(item.departureTime)}</Text>
+          <Text className="text-muted">
             {item.status === 'CANCELLED'
               ? 'Đã hủy'
               : item.canBook
@@ -78,7 +78,7 @@ function Schedule({ templateId }: { templateId: string }) {
                 router.push({ pathname: '/booking/review', params: { tripId: item.tripId } })
               }
             >
-              <Text className="text-brand-700">Kiểm tra chặng và ghế</Text>
+              <Text className="text-primary font-semibold">Kiểm tra chặng và ghế</Text>
             </Pressable>
           )}
         </View>

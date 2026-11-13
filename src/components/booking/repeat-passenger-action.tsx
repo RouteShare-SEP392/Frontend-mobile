@@ -3,7 +3,7 @@ import { Alert, Modal, Pressable, Text, View } from 'react-native';
 import { gql } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { Pencil, UserPlus } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 const fields = gql`
   fragment RepeatPreferenceFields on RepeatPassengerPreference {
@@ -88,12 +88,12 @@ export function RepeatPassengerAction({
         className="min-h-11 justify-center px-2"
         onPress={() => void refetch().catch(() => undefined)}
       >
-        <Text className="text-brand-700">Tải lại ưu đãi</Text>
+        <Text className="text-primary">Tải lại ưu đãi</Text>
       </Pressable>
     ) : null;
   const { maxPercent, preference } = current;
   const effective = preference?.active ? Math.min(maxPercent, preference.discountPercent) : 0;
-  const Icon = preference ? Pencil : UserPlus;
+  const ActionIcon = preference ? Pencil : UserPlus;
   const title = preference ? 'Sửa ưu đãi' : 'Thêm khách quen';
 
   async function submit() {
@@ -178,7 +178,10 @@ export function RepeatPassengerAction({
         onRequestClose={() => !busy && setOpen(false)}
       >
         <View className="flex-1 justify-center px-5 bg-black/40">
-          <View accessibilityViewIsModal className="bg-white rounded-2xl p-4 gap-3">
+          <View
+            accessibilityViewIsModal
+            className="bg-surface rounded-2xl p-4 gap-3 border border-border"
+          >
             <Text className="text-lg font-bold text-ink">{title}</Text>
             {preference?.active && preference.discountPercent !== effective && (
               <Text className="text-muted">
@@ -193,14 +196,14 @@ export function RepeatPassengerAction({
                   accessibilityState={{ selected: selected === rate }}
                   disabled={busy}
                   onPress={() => setSelected(rate)}
-                  className={`px-3 min-h-11 justify-center rounded-xl ${selected === rate ? 'bg-brand-700' : 'bg-gray-100'}`}
+                  className={`px-3 min-h-11 justify-center rounded-xl ${selected === rate ? 'bg-primary' : 'bg-surface-muted'}`}
                 >
                   <Text className={selected === rate ? 'text-white' : 'text-ink'}>{rate}%</Text>
                 </Pressable>
               ))}
             </View>
             {!!error && (
-              <Text accessibilityRole="alert" className="text-red-700">
+              <Text accessibilityRole="alert" className="text-danger">
                 {error}
               </Text>
             )}
@@ -215,7 +218,7 @@ export function RepeatPassengerAction({
               <Pressable
                 disabled={busy || selected == null}
                 accessibilityRole="button"
-                className={`min-h-11 justify-center px-4 rounded-xl ${selected == null || busy ? 'bg-gray-400' : 'bg-brand-700'}`}
+                className={`min-h-11 justify-center px-4 rounded-xl ${selected == null || busy ? 'bg-border-strong' : 'bg-primary'}`}
                 onPress={() => void submit()}
               >
                 <Text className="text-white font-semibold">{busy ? 'Đang lưu…' : 'Lưu'}</Text>
@@ -236,7 +239,7 @@ export function RepeatPassengerAction({
                   )
                 }
               >
-                <Text className="text-red-700">Tắt ưu đãi</Text>
+                <Text className="text-danger">Tắt ưu đãi</Text>
               </Pressable>
             )}
           </View>

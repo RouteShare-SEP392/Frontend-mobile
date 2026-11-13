@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
+import { colors } from '@/theme/colors';
 
 export function PendingRequestBadge({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -16,8 +17,8 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     borderRadius: 11,
     paddingHorizontal: 5,
-    backgroundColor: '#dc2626',
-    color: '#fff',
+    backgroundColor: colors.danger,
+    color: colors.white,
     textAlign: 'center',
     fontSize: 12,
     fontWeight: '700',

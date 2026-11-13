@@ -1,17 +1,16 @@
 import React, { useCallback } from 'react';
 import { View, Text, FlatList, type ListRenderItem } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MessageSquare } from 'lucide-react-native';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { useConversations, type ConversationPreview } from '@/hooks/use-conversations';
 import { ConversationRow } from '@/components/messages/conversation-row';
-import { colors } from '@/theme/colors';
 
 function keyExtractor(preview: ConversationPreview) {
   return preview.id;
 }
 
 function Separator() {
-  return <View className="h-px bg-gray-100 ml-20" />;
+  return <View className="h-px bg-border ml-20" />;
 }
 
 export default function MessagesScreen() {
@@ -23,8 +22,8 @@ export default function MessagesScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-      <View className="px-5 pt-4 pb-3 border-b border-gray-100">
+    <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
+      <View className="px-5 pt-4 pb-3 border-b border-border">
         <Text className="text-2xl font-bold text-ink">Tin nhắn</Text>
         <Text className="text-xs text-muted mt-0.5">
           Trao đổi điểm đón và thời gian với người đi cùng chuyến
@@ -38,8 +37,8 @@ export default function MessagesScreen() {
         ItemSeparatorComponent={Separator}
         ListEmptyComponent={
           <View className="items-center justify-center py-20 px-6">
-            <View className="w-16 h-16 rounded-full bg-gray-100 items-center justify-center mb-3">
-              <MessageSquare size={28} color={colors.textSubtle} />
+            <View className="mb-3">
+              <UberTileIcon name="chat" size={56} />
             </View>
             <Text className="text-sm font-semibold text-ink">Hộp thư trống</Text>
             <Text className="text-xs text-muted mt-1 text-center max-w-[240px]">

@@ -17,6 +17,7 @@ import {
   type EmergencyContactFormValues,
 } from '@/lib/validation/emergency-contact.schema';
 import type { EmergencyContact } from '@/stores/use-emergency-contacts-store';
+import { colors } from '@/theme/colors';
 
 const FIELDS = [
   { name: 'name', label: 'Họ tên', placeholder: 'VD: Nguyễn Văn An' },
@@ -61,7 +62,7 @@ export function ContactFormModal({ contact, contacts, onClose, onSave }: Props) 
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 justify-end bg-black/40"
       >
-        <View className="bg-white rounded-t-3xl p-5 pb-8">
+        <View className="bg-surface rounded-t-3xl p-5 pb-8">
           <Text accessibilityRole="header" className="text-lg font-bold text-ink mb-4">
             {contact ? 'Sửa liên hệ' : 'Thêm liên hệ'}
           </Text>
@@ -77,15 +78,15 @@ export function ContactFormModal({ contact, contacts, onClose, onSave }: Props) 
                     onChangeText={onChange}
                     onBlur={onBlur}
                     placeholder={field.placeholder}
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor={colors.textSubtle}
                     accessibilityLabel={field.label}
                     keyboardType={field.name === 'phone' ? 'phone-pad' : 'default'}
-                    className="min-h-11 border border-gray-200 rounded-xl px-3 text-ink"
+                    className="min-h-11 border border-border rounded-xl px-3 text-ink bg-canvas"
                   />
                 )}
               />
               {errors[field.name] && (
-                <Text accessibilityRole="alert" className="text-xs text-red-700 mt-1">
+                <Text accessibilityRole="alert" className="text-xs text-danger mt-1">
                   {errors[field.name]?.message}
                 </Text>
               )}
@@ -95,7 +96,7 @@ export function ContactFormModal({ contact, contacts, onClose, onSave }: Props) 
             <TouchableOpacity
               onPress={onClose}
               accessibilityRole="button"
-              className="flex-1 min-h-12 rounded-2xl bg-gray-100 items-center justify-center"
+              className="flex-1 min-h-12 rounded-2xl bg-surface-muted items-center justify-center"
             >
               <Text className="text-ink font-bold">Huỷ</Text>
             </TouchableOpacity>
@@ -103,7 +104,7 @@ export function ContactFormModal({ contact, contacts, onClose, onSave }: Props) 
               onPress={() => void submit()}
               accessibilityRole="button"
               accessibilityLabel="Lưu liên hệ"
-              className="flex-1 min-h-12 rounded-2xl bg-brand-700 items-center justify-center"
+              className="flex-1 min-h-12 rounded-2xl bg-primary items-center justify-center"
             >
               <Text className="text-white font-bold">Lưu</Text>
             </TouchableOpacity>

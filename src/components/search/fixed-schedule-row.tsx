@@ -1,9 +1,9 @@
 import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { Repeat } from 'lucide-react-native';
 import { FixedSchedule, formatScheduleRoute } from '@/stores/use-fixed-schedules-store';
 import { formatDays } from '@/lib/format-days';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   schedule: FixedSchedule;
@@ -19,13 +19,13 @@ export const FixedScheduleRow = React.memo(function FixedScheduleRow({
   const route = formatScheduleRoute(schedule);
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePress}
-      className="flex-row items-center py-2.5 active:bg-canvas"
+      className="flex-row items-center py-2.5 active:bg-surface-muted"
       accessibilityRole="button"
       accessibilityLabel={`Dùng lịch ${schedule.title}, ${days}, ${schedule.time}`}
     >
-      <Repeat size={16} color={colors.primary} />
+      <Icon icon={Repeat} size="sm" tone="primary" />
       <View className="flex-1 ml-2.5">
         <Text className="text-sm text-ink" numberOfLines={1}>
           {schedule.title}
@@ -39,6 +39,6 @@ export const FixedScheduleRow = React.memo(function FixedScheduleRow({
       <Text className="text-xs text-muted ml-2">
         {days} · {schedule.time}
       </Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 });

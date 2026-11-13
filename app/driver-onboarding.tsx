@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { RefreshCw } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { useAuth } from '@/context/auth.context';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { getStepAfter, type OnboardingStep } from '@/lib/driver-kyc';
@@ -132,7 +133,7 @@ export default function DriverOnboardingScreen() {
               accessibilityLabel="Làm mới hồ sơ"
               className="w-11 h-11 items-center justify-center"
             >
-              <RefreshCw size={18} color={colors.primary} />
+              <Icon icon={RefreshCw} size="md" tone="primary" />
             </TouchableOpacity>
           ) : undefined
         }

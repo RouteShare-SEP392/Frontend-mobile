@@ -95,7 +95,7 @@ function Content({ tripId }: { tripId: string }) {
   };
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="px-5 py-3 bg-white flex-row items-center justify-between">
+      <View className="px-5 py-3 bg-surface border-b border-border flex-row items-center justify-between">
         <Text className="text-lg font-bold text-ink">Đánh giá khách</Text>
         <Pressable
           accessibilityRole="button"
@@ -103,7 +103,7 @@ function Content({ tripId }: { tripId: string }) {
           className="min-h-11 justify-center pl-4"
           onPress={() => router.replace('/(tabs)')}
         >
-          <Text className="text-brand-700 font-semibold">Để sau</Text>
+          <Text className="text-primary font-semibold">Để sau</Text>
         </Pressable>
       </View>
       <KeyboardAvoidingView
@@ -114,13 +114,13 @@ function Content({ tripId }: { tripId: string }) {
           <ActivityIndicator className="mt-8" />
         ) : query.error ? (
           <View className="p-5">
-            <Text>Chưa tải được danh sách khách.</Text>
+            <Text className="text-ink">Chưa tải được danh sách khách.</Text>
             <Pressable
               accessibilityRole="button"
               className="min-h-11 justify-center"
               onPress={() => void query.refetch().catch(() => {})}
             >
-              <Text className="text-brand-700">Thử lại</Text>
+              <Text className="text-primary font-semibold">Thử lại</Text>
             </Pressable>
           </View>
         ) : (
@@ -140,14 +140,14 @@ function Content({ tripId }: { tripId: string }) {
             }
           />
         )}
-        <View className="bg-white px-5 py-3 border-t border-gray-100">
+        <View className="bg-surface px-5 py-3 border-t border-border">
           {error && (
-            <Text accessibilityRole="alert" className="text-red-700 mb-2">
+            <Text accessibilityRole="alert" className="text-danger mb-2">
               {error}
             </Text>
           )}
           {missingReason.length > 0 && (
-            <Text className="text-red-700 mb-2">
+            <Text className="text-danger mb-2">
               Cần nhập lý do đánh giá thấp cho:{' '}
               {missingReason.map((i) => i.revieweeName).join(', ')}
             </Text>
@@ -156,7 +156,7 @@ function Content({ tripId }: { tripId: string }) {
             accessibilityRole="button"
             disabled={!entries.length || missingReason.length > 0 || busy}
             onPress={() => void submit()}
-            className="min-h-11 bg-brand-700 rounded-xl items-center justify-center p-3 disabled:opacity-40"
+            className="min-h-11 bg-primary rounded-xl items-center justify-center p-3 disabled:opacity-40"
           >
             {busy ? (
               <ActivityIndicator color="white" />
@@ -170,7 +170,7 @@ function Content({ tripId }: { tripId: string }) {
               className="min-h-11 items-center justify-center"
               onPress={() => router.replace('/(tabs)')}
             >
-              <Text className="text-brand-700">Về trang chủ</Text>
+              <Text className="text-primary font-semibold">Về trang chủ</Text>
             </Pressable>
           )}
         </View>

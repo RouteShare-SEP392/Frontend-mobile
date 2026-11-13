@@ -15,7 +15,8 @@ import { TripResult } from '@/types/trip-result';
 import { formatKm, formatEstimatedVnd } from '@/lib/cost-estimate';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+import { Badge } from '@/components/ui/primitives';
 
 interface Props {
   trip: TripResult;
@@ -54,10 +55,9 @@ export const TripResultCard = React.memo(function TripResultCard({
   const driverRating = displayRating(trip.driver.rating, trip.driver.reviewCount);
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handleOpen}
-      activeOpacity={0.85}
-      className="bg-white rounded-2xl p-4 mb-3.5 border border-gray-200"
+      className="bg-surface rounded-2xl p-4 mb-3.5 border border-neutral-100 active:bg-surface-muted"
       accessibilityRole="button"
       accessibilityLabel={`Chuyến của ${trip.driver.name}, khởi hành ${trip.departureTime} ${dayLabel}, đón gần bạn nhất tại ${nearestPickup.label}`}
     >
@@ -95,7 +95,7 @@ export const TripResultCard = React.memo(function TripResultCard({
           <View className="flex-row items-center mt-0.5">
             {driverRating ? (
               <>
-                <Star size={12} color={colors.star} fill={colors.star} />
+                <Icon icon={Star} size="xs" tone="star" filled />
                 <Text className="text-xs font-bold text-ink ml-1">{driverRating}</Text>
                 <Text className="text-xs text-muted ml-0.5">
                   ({trip.driver.reviewCount} đánh giá)
@@ -108,7 +108,7 @@ export const TripResultCard = React.memo(function TripResultCard({
             )}
           </View>
           <View className="flex-row items-center mt-1">
-            <Car size={13} color={colors.textMuted} />
+            <Icon icon={Car} size="xs" tone="muted" />
             <Text className="text-xs text-muted ml-1.5">
               {trip.driver.vehicleName} ·{' '}
               <Text className="text-brand-700 font-semibold">Còn {trip.availableSeats} chỗ</Text>

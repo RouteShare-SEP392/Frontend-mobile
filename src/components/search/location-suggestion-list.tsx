@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   FlatList,
   ActivityIndicator,
   type ListRenderItem,
@@ -12,6 +12,7 @@ import { MapLocation } from '@/constants/map-locations';
 import { LocationPickerRow } from '@/hooks/use-location-search';
 import { LocationOptionRow } from './location-option-row';
 import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   rows: LocationPickerRow[];
@@ -62,20 +63,20 @@ export const LocationSuggestionList = React.memo(function LocationSuggestionList
       keyExtractor={keyExtractor}
       renderItem={renderItem}
       keyboardShouldPersistTaps="handled"
-      className="flex-1 mt-2 bg-white"
+      className="flex-1 mt-2 bg-surface"
       ListHeaderComponent={
         <View>
-          <TouchableOpacity
+          <Pressable
             onPress={onOpenMap}
-            className="flex-row items-center px-5 py-3 border-b border-gray-100 active:bg-canvas"
+            className="flex-row items-center px-5 py-3 border-b border-neutral-100 active:bg-surface-muted"
             accessibilityRole="button"
             accessibilityLabel="Chọn trên bản đồ"
           >
-            <View className="w-9 h-9 rounded-full bg-brand-50 items-center justify-center mr-3">
-              <Map size={16} color={colors.primary} />
+            <View className="w-9 h-9 rounded-full bg-primary-soft items-center justify-center mr-3">
+              <Icon icon={Map} size="sm" tone="primary" />
             </View>
-            <Text className="text-sm font-semibold text-brand-700">Chọn trên bản đồ</Text>
-          </TouchableOpacity>
+            <Text className="text-sm font-semibold text-primary">Chọn trên bản đồ</Text>
+          </Pressable>
           {loading && (
             <View className="py-3 items-center">
               <ActivityIndicator size="small" color={colors.primary} />
@@ -85,7 +86,7 @@ export const LocationSuggestionList = React.memo(function LocationSuggestionList
       }
       ListEmptyComponent={
         errorMessage ? (
-          <Text className="px-5 py-6 text-sm text-red-600 text-center">{errorMessage}</Text>
+          <Text className="px-5 py-6 text-sm text-danger-strong text-center">{errorMessage}</Text>
         ) : isPartialQuery ? (
           <Text className="px-5 py-6 text-sm text-muted text-center">
             Nhập ít nhất 3 ký tự để tìm địa chỉ

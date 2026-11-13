@@ -11,10 +11,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Phone, ShieldCheck, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react-native';
+import { Phone, CircleAlert, CircleCheck, RefreshCw } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
+import { OtpInput } from '@/components/ui/otp-input';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { useAuth } from '@/context/auth.context';
 import { usePhoneVerification } from '@/hooks/use-phone-verification';
+import { colors } from '@/theme/colors';
 
 export default function VerifyPhoneScreen() {
   const router = useRouter();
@@ -94,7 +99,7 @@ export default function VerifyPhoneScreen() {
   const currentError = localError || errorMessage;
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
       <ScreenHeader
         title={step === 1 ? 'Xác thực số điện thoại' : 'Nhập mã xác thực SMS'}
         onBack={() => {
@@ -122,12 +127,8 @@ export default function VerifyPhoneScreen() {
         >
           {/* Icon & Subtitle Header */}
           <View className="items-center mb-8">
-            <View className="w-16 h-16 rounded-full bg-brand-50 items-center justify-center mb-3">
-              {step === 1 ? (
-                <Phone size={32} color="#1F5C45" />
-              ) : (
-                <ShieldCheck size={32} color="#1F5C45" />
-              )}
+            <View className="mb-3">
+              <UberTileIcon name="shield" size={60} />
             </View>
             <Text className="text-sm text-muted text-center px-4">
               {step === 1
@@ -138,17 +139,17 @@ export default function VerifyPhoneScreen() {
 
           {/* Global Error Banner */}
           {currentError && (
-            <View className="flex-row items-center bg-red-50 border border-red-200 rounded-xl p-3 mb-6">
-              <AlertCircle size={18} color="#ef4444" />
-              <Text className="text-xs text-red-600 ml-2 flex-1">{currentError}</Text>
+            <View className="flex-row items-center bg-danger-soft border border-danger rounded-xl p-3 mb-6">
+              <Icon icon={CircleAlert} size="md" tone="danger" />
+              <Text className="text-xs text-danger ml-2 flex-1">{currentError}</Text>
             </View>
           )}
 
           {/* Global Success Banner */}
           {successMessage && (
-            <View className="flex-row items-center bg-brand-50 border border-brand-200 rounded-xl p-3 mb-6">
-              <CheckCircle2 size={18} color="#1F5C45" />
-              <Text className="text-xs text-brand-700 ml-2 flex-1">{successMessage}</Text>
+            <View className="flex-row items-center bg-primary-soft border border-primary-border rounded-xl p-3 mb-6">
+              <Icon icon={CircleCheck} size="md" tone="primary" />
+              <Text className="text-xs text-primary ml-2 flex-1">{successMessage}</Text>
             </View>
           )}
 
@@ -159,8 +160,8 @@ export default function VerifyPhoneScreen() {
                 <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">
                   Số điện thoại di động
                 </Text>
-                <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
-                  <Phone size={18} color="#9ca3af" />
+                <View className="flex-row items-center bg-surface border border-border rounded-xl px-3.5 min-h-[48px] focus:border-primary">
+                  <Icon icon={Phone} size="sm" tone="subtle" />
                   <TextInput
                     value={phoneNumber}
                     onChangeText={(text) => {
@@ -168,10 +169,10 @@ export default function VerifyPhoneScreen() {
                       if (localError) setLocalError(null);
                     }}
                     placeholder="0912345678"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor={colors.textSubtle}
                     keyboardType="phone-pad"
                     autoFocus
-                    className="ml-2.5 flex-1 text-base text-ink"
+                    className="ml-2.5 flex-1 text-[15px] text-ink"
                   />
                 </View>
                 <Text className="text-[11px] text-muted mt-1.5 ml-1">
@@ -179,45 +180,25 @@ export default function VerifyPhoneScreen() {
                 </Text>
               </View>
 
-              <TouchableOpacity
-                onPress={handleSendOtp}
-                disabled={isSendingOtp}
-                className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                  isSendingOtp
-                    ? 'bg-brand-200 shadow-none'
-                    : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
-                }`}
-              >
-                {isSendingOtp ? (
-                  <ActivityIndicator color="#ffffff" size="small" />
-                ) : (
-                  <Text className="text-white font-bold text-base">Gửi mã xác thực qua SMS</Text>
-                )}
-              </TouchableOpacity>
+              <Button onPress={handleSendOtp} loading={isSendingOtp} size="lg">
+                Gửi mã xác thực qua SMS
+              </Button>
             </View>
           ) : (
             /* Step 2: Input 6-digit OTP */
             <View>
               <View className="mb-6">
-                <Text className="text-xs font-semibold text-ink mb-2 ml-1 text-center">
+                <Text className="text-xs font-semibold text-ink mb-3 text-center">
                   Mã xác thực 6 chữ số
                 </Text>
-                <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-4 py-3.5 focus:border-brand-700">
-                  <ShieldCheck size={22} color="#1F5C45" />
-                  <TextInput
-                    value={otpCode}
-                    onChangeText={(text) => {
-                      setOtpCode(text.replace(/[^0-9]/g, ''));
-                      if (localError) setLocalError(null);
-                    }}
-                    placeholder="123456"
-                    placeholderTextColor="#9ca3af"
-                    keyboardType="numeric"
-                    maxLength={6}
-                    autoFocus
-                    className="ml-3 flex-1 text-2xl text-center text-ink font-bold tracking-[10px]"
-                  />
-                </View>
+                <OtpInput
+                  value={otpCode}
+                  onChangeText={(text) => {
+                    setOtpCode(text);
+                    if (localError) setLocalError(null);
+                  }}
+                  hasError={!!localError}
+                />
               </View>
 
               {/* Resend OTP button with cooldown */}
@@ -227,14 +208,15 @@ export default function VerifyPhoneScreen() {
                   disabled={cooldown > 0 || isSendingOtp}
                   className="flex-row items-center py-2 px-3"
                 >
-                  <RefreshCw
-                    size={14}
-                    color={cooldown > 0 ? '#9ca3af' : '#1F5C45'}
-                    className="mr-1.5"
+                  <Icon
+                    icon={RefreshCw}
+                    size="xs"
+                    tone={cooldown > 0 ? 'subtle' : 'primary'}
+                    style={{ marginRight: 6 }}
                   />
                   <Text
                     className={`text-xs font-medium ${
-                      cooldown > 0 ? 'text-muted' : 'text-brand-700 underline'
+                      cooldown > 0 ? 'text-muted' : 'text-primary underline'
                     }`}
                   >
                     {cooldown > 0 ? `Gửi lại mã sau ${cooldown}s` : 'Không nhận được mã? Gửi lại'}
@@ -242,21 +224,14 @@ export default function VerifyPhoneScreen() {
                 </TouchableOpacity>
               </View>
 
-              <TouchableOpacity
+              <Button
                 onPress={handleVerifyOtp}
-                disabled={isVerifying || otpCode.length !== 6}
-                className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                  isVerifying || otpCode.length !== 6
-                    ? 'bg-brand-200 shadow-none'
-                    : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
-                }`}
+                loading={isVerifying}
+                disabled={otpCode.length !== 6}
+                size="lg"
               >
-                {isVerifying ? (
-                  <ActivityIndicator color="#ffffff" size="small" />
-                ) : (
-                  <Text className="text-white font-bold text-base">Xác nhận</Text>
-                )}
-              </TouchableOpacity>
+                Xác nhận
+              </Button>
 
               <TouchableOpacity
                 onPress={() => {

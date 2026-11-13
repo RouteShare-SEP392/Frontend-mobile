@@ -1,9 +1,9 @@
 import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { Briefcase, Clock, Home, MapPin } from 'lucide-react-native';
+import { View, Text, Pressable } from 'react-native';
+import { Briefcase, Clock, House, MapPin } from 'lucide-react-native';
 import { MapLocation } from '@/constants/map-locations';
 import { LocationOptionIcon } from '@/hooks/use-location-search';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   title: string;
@@ -14,13 +14,11 @@ interface Props {
   onSelect: (location: MapLocation, placeId?: string) => void;
 }
 
-const ICON_COLOR = colors.primary;
-
 function OptionIcon({ icon }: { icon: LocationOptionIcon }) {
-  if (icon === 'home') return <Home size={16} color={ICON_COLOR} />;
-  if (icon === 'work') return <Briefcase size={16} color={ICON_COLOR} />;
-  if (icon === 'recent') return <Clock size={16} color={colors.textMuted} />;
-  return <MapPin size={16} color={ICON_COLOR} />;
+  if (icon === 'home') return <Icon icon={House} size="sm" tone="primary" />;
+  if (icon === 'work') return <Icon icon={Briefcase} size="sm" tone="primary" />;
+  if (icon === 'recent') return <Icon icon={Clock} size="sm" tone="muted" />;
+  return <Icon icon={MapPin} size="sm" tone="primary" />;
 }
 
 export const LocationOptionRow = React.memo(function LocationOptionRow({
@@ -34,13 +32,13 @@ export const LocationOptionRow = React.memo(function LocationOptionRow({
   const handlePress = useCallback(() => onSelect(location, placeId), [onSelect, location, placeId]);
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePress}
-      className="flex-row items-center px-5 py-3 active:bg-canvas"
+      className="flex-row items-center px-5 py-3 active:bg-surface-muted"
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
     >
-      <View className="w-9 h-9 rounded-full bg-gray-100 items-center justify-center mr-3">
+      <View className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center mr-3">
         <OptionIcon icon={icon} />
       </View>
       <View className="flex-1">
@@ -53,6 +51,6 @@ export const LocationOptionRow = React.memo(function LocationOptionRow({
           </Text>
         )}
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 });

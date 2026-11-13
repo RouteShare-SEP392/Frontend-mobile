@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Calendar, X } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import {
   DATE_OF_BIRTH_MIN,
   DATE_OF_BIRTH_PICKER_DEFAULT,
@@ -69,7 +70,7 @@ export function DateOfBirthField({ value, onChange }: Props) {
   };
 
   return (
-    <View className="flex-row items-center bg-white rounded-2xl border border-gray-100 px-4 py-3.5 shadow-sm">
+    <View className="flex-row items-center bg-surface rounded-2xl border border-border px-4 py-3.5 shadow-sm">
       <TouchableOpacity
         onPress={openPicker}
         activeOpacity={0.7}
@@ -77,8 +78,8 @@ export function DateOfBirthField({ value, onChange }: Props) {
         accessibilityLabel="Chọn ngày sinh"
         className="flex-1 flex-row items-center"
       >
-        <Calendar size={18} color="#5B6660" />
-        <Text className={`flex-1 ml-3 text-sm font-medium ${shown ? 'text-ink' : 'text-gray-400'}`}>
+        <Icon icon={Calendar} size="md" tone="muted" />
+        <Text className={`flex-1 ml-3 text-sm font-medium ${shown ? 'text-ink' : 'text-subtle'}`}>
           {shown ?? 'Chọn ngày sinh'}
         </Text>
       </TouchableOpacity>
@@ -90,13 +91,13 @@ export function DateOfBirthField({ value, onChange }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Xóa ngày sinh"
         >
-          <X size={18} color="#5B6660" />
+          <Icon icon={X} size="md" tone="muted" />
         </TouchableOpacity>
       ) : null}
 
       <Modal visible={iosDraft !== null} transparent animationType="slide">
         <View className="flex-1 justify-end bg-black/30">
-          <View className="bg-white rounded-t-3xl px-4 pt-4 pb-8">
+          <View className="bg-surface rounded-t-3xl px-4 pt-4 pb-8">
             <View className="flex-row justify-between">
               <TouchableOpacity onPress={() => setIosDraft(null)} className="p-2">
                 <Text className="text-sm font-semibold text-muted">Hủy</Text>
@@ -108,7 +109,7 @@ export function DateOfBirthField({ value, onChange }: Props) {
                 }}
                 className="p-2"
               >
-                <Text className="text-sm font-bold text-brand-700">Xong</Text>
+                <Text className="text-sm font-bold text-primary">Xong</Text>
               </TouchableOpacity>
             </View>
             {iosDraft && DateTimePicker ? (

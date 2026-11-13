@@ -141,7 +141,7 @@ function TemplateList() {
         {loading && <ActivityIndicator color={colors.primary} />}
         {error && (
           <Pressable accessibilityRole="button" onPress={() => void refetch()} className="p-4">
-            <Text className="text-red-600">Không tải được lịch. Chạm để thử lại.</Text>
+            <Text className="text-danger">Không tải được lịch. Chạm để thử lại.</Text>
           </Pressable>
         )}
         {!loading && !error && !data?.myRecurringTripTemplates.length && (
@@ -405,7 +405,7 @@ function BatchScreen({ templateId }: { templateId: string }) {
             className="p-4"
             onPress={() => void batch.refresh()}
           >
-            <Text className="text-red-600">Không tải được lịch. Chạm để thử lại.</Text>
+            <Text className="text-danger">Không tải được lịch. Chạm để thử lại.</Text>
           </Pressable>
         )}
         {batch.preview && (
@@ -413,7 +413,7 @@ function BatchScreen({ templateId }: { templateId: string }) {
             <Text className="text-muted">
               {dateLabel(batch.preview.windowStart)} – {dateLabel(batch.preview.windowEnd)}
             </Text>
-            <Text className="font-semibold">
+            <Text className="font-semibold text-ink">
               {batch.preview.template.originName} → {batch.preview.template.destinationName}
             </Text>
             <View className="flex-row items-center gap-2">
@@ -442,13 +442,13 @@ function BatchScreen({ templateId }: { templateId: string }) {
                   : row.tripId &&
                     router.push({ pathname: '/published-trip-detail', params: { id: row.tripId } })
               }
-              className="bg-white rounded-2xl p-4 border border-gray-100 gap-2"
+              className="bg-surface rounded-2xl p-4 border border-border gap-2"
             >
-              <Text className="font-bold">
+              <Text className="font-bold text-ink">
                 {enabled ? (checked ? '✓  ' : '○  ') : ''}
                 {dateLabel(row.localDate)}
               </Text>
-              <Text className={row.state === 'BLOCKED' ? 'text-amber-700' : 'text-muted'}>
+              <Text className={row.state === 'BLOCKED' ? 'text-warning-text' : 'text-muted'}>
                 {row.state === 'PUBLISHED'
                   ? 'Đã đăng · Xem chuyến →'
                   : row.state === 'EXISTING'
@@ -461,18 +461,18 @@ function BatchScreen({ templateId }: { templateId: string }) {
           );
         })}
         {batch.result?.state === 'BLOCKED' && (
-          <View className="bg-amber-50 rounded-xl p-4 gap-2">
-            <Text className="text-amber-800 font-bold">Chưa đăng chuyến nào</Text>
+          <View className="bg-warning-soft rounded-xl p-4 gap-2 border border-warning/40">
+            <Text className="text-warning-text font-bold">Chưa đăng chuyến nào</Text>
             {batch.result.outcomes
               .filter((row) => row.state === 'BLOCKED' || row.state === 'EXISTING')
               .map((row) => (
-                <Text key={row.localDate} className="text-amber-800">
+                <Text key={row.localDate} className="text-warning-text">
                   {dateLabel(row.localDate)}: {row.reason}
                 </Text>
               ))}
           </View>
         )}
-        {batch.error && <Text className="text-red-600">{batch.error}</Text>}
+        {batch.error && <Text className="text-danger">{batch.error}</Text>}
         {!posted &&
           !batch.uncertain &&
           batch.preview?.dates.some((row) => row.state === 'BLOCKED') && (
@@ -486,7 +486,7 @@ function BatchScreen({ templateId }: { templateId: string }) {
                 })
               }
             >
-              <Text className="text-brand-700">Chỉnh mẫu lịch</Text>
+              <Text className="text-primary font-semibold">Chỉnh mẫu lịch</Text>
             </Pressable>
           )}
       </ScrollView>

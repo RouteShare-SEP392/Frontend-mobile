@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import { Car, FileText, IdCard, UserRound } from 'lucide-react-native';
+import { Icon as UiIcon } from '@/components/ui/icon';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { StepFooter } from './step-footer';
-import { colors } from '@/theme/colors';
 
 const STEPS = [
   { Icon: UserRound, title: 'Thông tin tài xế' },
@@ -28,16 +28,16 @@ export function OnboardingIntro({ onStart }: { onStart: () => void }) {
           </View>
         </View>
 
-        <View className="bg-white rounded-2xl border border-gray-100 mt-5 overflow-hidden">
+        <View className="bg-surface rounded-2xl border border-border mt-5 overflow-hidden">
           {STEPS.map(({ Icon, title }, i) => (
             <View
               key={title}
               className={`flex-row items-center px-4 py-3.5 ${
-                i < STEPS.length - 1 ? 'border-b border-gray-100' : ''
+                i < STEPS.length - 1 ? 'border-b border-border' : ''
               }`}
             >
-              <View className="w-9 h-9 rounded-xl bg-brand-50 items-center justify-center mr-3">
-                <Icon size={18} color={colors.primary} />
+              <View className="w-9 h-9 rounded-xl bg-primary-soft items-center justify-center mr-3">
+                <UiIcon icon={Icon} size="md" tone="primary" />
               </View>
               <Text className="text-sm font-semibold text-ink flex-1">{title}</Text>
             </View>

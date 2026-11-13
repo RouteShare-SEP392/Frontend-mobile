@@ -33,7 +33,7 @@ export function DriverTemplateControls({
   const automatic = template.publicationMode === 'AUTOMATIC';
   const needsInitialBatch = !automatic && !template.nextCheckAt;
   async function refreshAfter(result: unknown) {
-    if (result) await refresh().catch(() => {});
+    if (result) await refresh().catch(() => { });
   }
   async function refreshAfterArchive(result: unknown) {
     if (!result) return;

@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Clock, Pencil, Trash2, Plus, X, Check, CalendarDays } from 'lucide-react-native';
+import { Clock, Pencil, Trash, Plus, X, Check } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
+import { colors } from '@/theme/colors';
 import {
   useFixedSchedulesStore,
   FixedSchedule,
@@ -80,7 +83,7 @@ export default function FixedSchedulesScreen() {
       <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
         {schedules.length === 0 ? (
           <View className="items-center justify-center py-16">
-            <CalendarDays size={40} color="#d1d5db" />
+            <UberTileIcon name="calendar" size={48} />
             <Text className="text-sm text-muted mt-3 text-center">
               Chưa có lịch trình cố định nào.{'\n'}Thêm lịch để tìm chuyến nhanh hơn mỗi ngày.
             </Text>
@@ -89,10 +92,10 @@ export default function FixedSchedulesScreen() {
           schedules.map((schedule) => (
             <View
               key={schedule.id}
-              className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm mb-3 flex-row items-center"
+              className="bg-surface rounded-2xl p-4 border border-border shadow-sm mb-3 flex-row items-center"
             >
-              <View className="w-10 h-10 rounded-xl bg-brand-50 items-center justify-center mr-3">
-                <Clock size={18} color="#1F5C45" />
+              <View className="w-10 h-10 rounded-xl bg-primary-soft items-center justify-center mr-3">
+                <Icon icon={Clock} size="md" tone="primary" />
               </View>
               <View className="flex-1 mr-2">
                 <Text className="text-sm font-bold text-ink" numberOfLines={1}>
@@ -109,19 +112,19 @@ export default function FixedSchedulesScreen() {
               </View>
               <TouchableOpacity
                 onPress={() => openEditSheet(schedule)}
-                className="w-9 h-9 rounded-full bg-canvas items-center justify-center mr-1.5 active:bg-gray-100"
+                className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center mr-1.5"
                 accessibilityRole="button"
                 accessibilityLabel={`Sửa ${schedule.title}`}
               >
-                <Pencil size={15} color="#1A1F1C" />
+                <Icon icon={Pencil} size="sm" tone="ink" />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => handleDelete(schedule)}
-                className="w-9 h-9 rounded-full bg-red-50 items-center justify-center active:bg-red-100"
+                className="w-9 h-9 rounded-full bg-danger-soft items-center justify-center"
                 accessibilityRole="button"
                 accessibilityLabel={`Xoá ${schedule.title}`}
               >
-                <Trash2 size={15} color="#dc2626" />
+                <Icon icon={Trash} size="sm" tone="danger" />
               </TouchableOpacity>
             </View>
           ))
@@ -130,10 +133,10 @@ export default function FixedSchedulesScreen() {
         <TouchableOpacity
           onPress={openAddSheet}
           activeOpacity={0.8}
-          className="flex-row items-center justify-center bg-white border border-dashed border-brand-200 rounded-2xl py-3.5 mb-8"
+          className="flex-row items-center justify-center bg-surface border border-dashed border-primary-border rounded-2xl py-3.5 mb-8"
         >
-          <Plus size={18} color="#1F5C45" />
-          <Text className="text-brand-700 font-bold text-sm ml-1.5">Thêm lịch trình mới</Text>
+          <Icon icon={Plus} size="md" tone="primary" />
+          <Text className="text-primary font-bold text-sm ml-1.5">Thêm lịch trình mới</Text>
         </TouchableOpacity>
       </ScrollView>
 
@@ -151,18 +154,18 @@ export default function FixedSchedulesScreen() {
             className="flex-1"
           />
 
-          <View className="bg-white rounded-t-3xl p-5 pb-8 shadow-2xl">
-            <View className="flex-row items-center justify-between pb-3 border-b border-gray-100 mb-4">
+          <View className="bg-surface rounded-t-3xl p-5 pb-8 shadow-2xl border-t border-border">
+            <View className="flex-row items-center justify-between pb-3 border-b border-border mb-4">
               <Text className="text-base font-bold text-ink">
                 {editingId ? 'Sửa lịch trình' : 'Thêm lịch trình mới'}
               </Text>
               <TouchableOpacity
                 onPress={() => setSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center"
+                className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center"
                 accessibilityRole="button"
                 accessibilityLabel="Đóng"
               >
-                <X size={16} color="#5B6660" />
+                <Icon icon={X} size="sm" tone="muted" />
               </TouchableOpacity>
             </View>
 
@@ -173,8 +176,8 @@ export default function FixedSchedulesScreen() {
               value={title}
               onChangeText={setTitle}
               placeholder="VD: Sáng đi học / đi làm"
-              placeholderTextColor="#9ca3af"
-              className="bg-canvas border border-gray-200 rounded-2xl px-3.5 py-3 text-sm font-semibold text-ink mb-4"
+              placeholderTextColor={colors.textSubtle}
+              className="bg-surface-muted border border-border rounded-2xl px-3.5 py-3 text-sm font-semibold text-ink mb-4"
             />
 
             <Text className="text-[10px] uppercase font-bold text-muted tracking-wider mb-1.5">
@@ -183,9 +186,9 @@ export default function FixedSchedulesScreen() {
             <TouchableOpacity
               onPress={() => setTimePickerOpen(true)}
               activeOpacity={0.7}
-              className="flex-row items-center bg-canvas border border-gray-200 rounded-2xl px-3.5 py-3 mb-4"
+              className="flex-row items-center bg-surface-muted border border-border rounded-2xl px-3.5 py-3 mb-4"
             >
-              <Clock size={16} color="#1F5C45" />
+              <Icon icon={Clock} size="sm" tone="primary" />
               <Text className="text-sm font-bold text-ink ml-2">{time}</Text>
             </TouchableOpacity>
 
@@ -200,7 +203,7 @@ export default function FixedSchedulesScreen() {
                     key={day}
                     onPress={() => toggleDay(day)}
                     className={`w-9 h-9 rounded-full items-center justify-center ${
-                      isSelected ? 'bg-brand-700' : 'bg-gray-100'
+                      isSelected ? 'bg-primary' : 'bg-surface-muted'
                     }`}
                     accessibilityRole="button"
                     accessibilityLabel={day}
@@ -218,9 +221,9 @@ export default function FixedSchedulesScreen() {
             <TouchableOpacity
               onPress={handleSave}
               activeOpacity={0.8}
-              className="flex-row items-center justify-center bg-brand-700 py-3.5 rounded-2xl mt-4 shadow-md shadow-brand-700/20"
+              className="flex-row items-center justify-center bg-primary py-3.5 rounded-2xl mt-4"
             >
-              <Check size={18} color="#ffffff" />
+              <Icon icon={Check} size="md" tone="on-primary" />
               <Text className="text-white font-bold text-sm ml-1.5">Lưu lịch trình</Text>
             </TouchableOpacity>
           </View>

@@ -24,7 +24,7 @@ export const SearchQuickPicks = React.memo(function SearchQuickPicks({
   if (recentSearches.length === 0 && fixedSchedules.length === 0) return null;
 
   return (
-    <View className="mx-5 mt-4 mb-8 bg-white rounded-3xl px-4 py-3 border border-gray-100">
+    <View className="mx-5 mt-4 mb-8 bg-surface rounded-2xl px-4 py-3 border border-neutral-100">
       {recentSearches.length > 0 && (
         <View className="mb-1">
           <Text className="text-xs uppercase font-bold text-muted tracking-wider mb-0.5">

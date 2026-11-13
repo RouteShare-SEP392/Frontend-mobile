@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, act, fireEvent } from '@testing-library/react-native';
 import { BookingJourneyMap } from '@/components/booking/booking-journey-map';
+import { colors } from '@/theme/colors';
 import type { GoongMapProps } from '@/components/map/goong-map.types';
 import type { BookingPreviewApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
@@ -90,7 +91,7 @@ it('keeps outside-segment rests visible in route order without adding driver end
     <BookingJourneyMap trip={{ ...trip, stops: [...trip.stops, outside] }} preview={preview} />,
   );
   const marker = mockMapProps.markers!.find((item) => item.id === 'outside');
-  expect(marker).toMatchObject({ label: '2', variant: 'pin' });
+  expect(marker).toMatchObject({ label: '', color: colors.textSecondary });
   expect(mockMapProps.markers!.some((item) => item.id === 'before' || item.id === 'after')).toBe(
     false,
   );

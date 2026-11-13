@@ -15,15 +15,13 @@ export function BookingFareSummary({
 }) {
   const fare = bookingFare(booking);
   return (
-    <View className="bg-brand-50 border border-brand-200 rounded-2xl p-5 mb-3">
-      <Text className="text-sm text-brand-900 font-semibold">
+    <View className="bg-primary-soft border border-primary-border rounded-2xl p-5 mb-3">
+      <Text className="text-sm text-primary font-semibold">
         {fare.label} · {booking.seatsBooked} chỗ
       </Text>
-      <Text className="text-3xl font-bold text-brand-900 mt-2">{moneyLabel(fare.amount)}</Text>
+      <Text className="text-3xl font-bold text-primary-dark mt-2">{moneyLabel(fare.amount)}</Text>
       {fare.finalized && (
-        <Text className="text-brand-900 font-semibold mt-2">
-          {collectionLabel(booking, driver)}
-        </Text>
+        <Text className="text-primary font-semibold mt-2">{collectionLabel(booking, driver)}</Text>
       )}
       <Text className="text-xs text-muted mt-2">
         {fare.finalized
@@ -40,7 +38,7 @@ export function DriverFareSummary({ summary }: { summary: DriverTripSummary }) {
   return (
     <>
       <FareCard title="Thu nhập">
-        <Text className="text-3xl font-bold text-brand-900">
+        <Text className="text-3xl font-bold text-primary-dark">
           {moneyLabel(summary.driverEarnings)}
         </Text>
         <Text className="text-xs text-muted mt-2">

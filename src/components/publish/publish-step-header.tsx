@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 const labels = [
   'Xe & ghế',
@@ -29,7 +30,7 @@ export function PublishStepHeader({
             onPress={onBack}
             style={styles.back}
           >
-            <ChevronLeft size={22} color={colors.text} />
+            <Icon icon={ChevronLeft} size="md" tone="ink" />
           </Pressable>
         )}
         <View cssInterop={false} style={styles.flex}>

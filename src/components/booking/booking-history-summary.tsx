@@ -25,7 +25,7 @@ export function BookingHistorySummary({
   const completed = booking.status === 'COMPLETED' || !!booking.alightedAt;
   return (
     <>
-      <View className="bg-white rounded-2xl border border-gray-100 p-4 mb-3">
+      <View className="bg-surface rounded-2xl border border-border p-4 mb-3">
         <Text className="text-lg font-bold text-ink">
           {booking.status === 'CANCELLED'
             ? 'Đã hủy'

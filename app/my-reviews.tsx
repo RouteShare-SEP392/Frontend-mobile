@@ -85,7 +85,7 @@ function Content({ bookingId }: { bookingId?: string }) {
                 }}
                 className="min-h-11 justify-center mt-3"
               >
-                <Text className="text-red-700">Không tải được đánh giá. Chạm để thử lại.</Text>
+                <Text className="text-danger">Không tải được đánh giá. Chạm để thử lại.</Text>
               </Pressable>
             )}
           </View>
@@ -94,7 +94,7 @@ function Content({ bookingId }: { bookingId?: string }) {
           query.loading ? (
             <ActivityIndicator />
           ) : query.error ? null : (
-            <View className="bg-white rounded-2xl p-6">
+            <View className="bg-surface border border-border rounded-2xl p-6">
               <Text className="text-ink font-semibold">Chưa có đánh giá đã gửi</Text>
               <Text className="text-sm text-muted mt-2">
                 Sau khi bạn gửi đánh giá, nội dung sẽ được lưu tại đây.
@@ -106,7 +106,7 @@ function Content({ bookingId }: { bookingId?: string }) {
           page?.hasNextPage ? (
             <View>
               {moreError && (
-                <Text className="text-red-700 text-sm">
+                <Text className="text-danger text-sm">
                   Chưa tải được trang tiếp theo. Vui lòng thử lại.
                 </Text>
               )}
@@ -117,7 +117,7 @@ function Content({ bookingId }: { bookingId?: string }) {
                 onPress={() => void loadMore()}
                 className="min-h-11 items-center justify-center"
               >
-                <Text className="font-semibold text-brand-700">
+                <Text className="font-semibold text-primary">
                   {moreBusy ? 'Đang tải…' : 'Xem thêm'}
                 </Text>
               </Pressable>

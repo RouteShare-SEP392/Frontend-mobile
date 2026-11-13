@@ -90,15 +90,17 @@ export function DriverJourneyActions({
           accessibilityRole="button"
           disabled={busy}
           onPress={() => open(action)}
-          className={`min-h-11 rounded-xl items-center justify-center px-4 py-3 mb-2 ${action === 'ABSENCE' ? 'bg-amber-50' : 'bg-brand-700'}`}
+          className={`min-h-11 rounded-xl items-center justify-center px-4 py-3 mb-2 ${action === 'ABSENCE' ? 'bg-warning-soft' : 'bg-primary'}`}
         >
-          <Text className={`font-bold ${action === 'ABSENCE' ? 'text-amber-900' : 'text-white'}`}>
+          <Text
+            className={`font-bold ${action === 'ABSENCE' ? 'text-warning-text' : 'text-white'}`}
+          >
             {JOURNEY_LABELS[action]}
           </Text>
         </Pressable>
       ))}
       {error && !dialog && (
-        <Text accessibilityRole="alert" className="text-red-700 mt-2">
+        <Text accessibilityRole="alert" className="text-danger mt-2">
           {error}
         </Text>
       )}
@@ -114,12 +116,12 @@ export function DriverJourneyActions({
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           className="flex-1 justify-center bg-black/40 px-5"
         >
-          <View className="bg-white rounded-3xl p-5">
+          <View className="bg-surface rounded-3xl p-5 border border-border">
             <Text className="text-xl font-bold text-ink">
               {dialog ? JOURNEY_LABELS[dialog] : ''}
             </Text>
             <Text className="text-muted mt-2">Dừng xe an toàn trước khi thao tác.</Text>
-            <Text className="font-semibold mt-3">
+            <Text className="font-semibold text-ink mt-3">
               {next?.passengerName ?? next?.label}
               {next?.seats ? ` · ${next.seats} chỗ` : ''}
             </Text>
@@ -136,13 +138,13 @@ export function DriverJourneyActions({
                   maxLength={4}
                   autoFocus
                   secureTextEntry={false}
-                  className="border border-gray-200 rounded-xl px-4 py-3 text-3xl text-center tracking-widest mt-3"
+                  className="border border-border rounded-xl px-4 py-3 text-3xl text-center tracking-widest mt-3 text-ink bg-surface-muted"
                 />
               </>
             )}
             {dialog === 'ABSENCE' && (
               <>
-                <Text className="text-amber-900 mt-3">
+                <Text className="text-warning-text mt-3">
                   Đặt chỗ sẽ đóng. Ghi nhận này chưa kết luận lỗi của khách.
                 </Text>
                 <TextInput
@@ -152,7 +154,7 @@ export function DriverJourneyActions({
                   maxLength={200}
                   placeholder="Ghi chú thêm (không bắt buộc)"
                   multiline
-                  className="border border-gray-200 rounded-xl p-3 mt-3"
+                  className="border border-border rounded-xl p-3 mt-3 text-ink bg-surface-muted"
                 />
               </>
             )}
@@ -160,7 +162,7 @@ export function DriverJourneyActions({
               <Text className="text-muted mt-3">Xác nhận khách đã xuống tại điểm trả đã đặt.</Text>
             )}
             {error && (
-              <Text accessibilityRole="alert" className="text-red-700 mt-3">
+              <Text accessibilityRole="alert" className="text-danger mt-3">
                 {error}
               </Text>
             )}
@@ -175,7 +177,7 @@ export function DriverJourneyActions({
               onPress={() => {
                 if (dialog) void run(dialog);
               }}
-              className="bg-brand-700 rounded-xl min-h-11 items-center justify-center mt-4 px-4 py-3 disabled:opacity-40"
+              className="bg-primary rounded-xl min-h-11 items-center justify-center mt-4 px-4 py-3 disabled:opacity-40"
             >
               {busy ? (
                 <ActivityIndicator color="white" />

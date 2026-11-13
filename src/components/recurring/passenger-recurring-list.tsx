@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, FlatList, Pressable, Text, View } from 'react
 import { ChevronRight, Ellipsis } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 import { useRouter } from 'expo-router';
+import { colors } from '@/theme/colors';
 import { MY_RECURRING_ENROLLMENTS } from '@/graphql/recurring/recurring-enrollments';
 import { useRecurringPageQuery } from '@/hooks/use-recurring-page-query';
 import { useRecurringRefresh } from '@/hooks/use-recurring-refresh';
@@ -83,7 +84,7 @@ function PassengerRecurringItems({ userId }: { userId: string }) {
         query.loading || !hidden ? (
           <ActivityIndicator />
         ) : (
-          <Text>
+          <Text className="text-muted">
             {query.error
               ? 'Không tải được đăng ký. Kéo xuống để thử lại.'
               : 'Chưa có đăng ký định kỳ. Tìm chuyến có nhãn “Định kỳ” để đăng ký.'}
@@ -140,7 +141,7 @@ function PassengerRecurringItems({ userId }: { userId: string }) {
       )}
       ListFooterComponent={
         <View>
-          {query.moreError && <Text>{query.moreError}</Text>}
+          {query.moreError && <Text className="text-danger">{query.moreError}</Text>}
           {query.page?.hasNextPage && (
             <Pressable
               accessibilityRole="button"
@@ -148,7 +149,7 @@ function PassengerRecurringItems({ userId }: { userId: string }) {
               className="min-h-11 p-3"
               onPress={() => void query.loadMore()}
             >
-              <Text>Tải thêm đăng ký</Text>
+              <Text className="text-primary font-semibold">Tải thêm đăng ký</Text>
             </Pressable>
           )}
         </View>

@@ -53,7 +53,7 @@ export function DocumentStep({ type, previous, onDone, onBack }: Props) {
           </View>
         )}
 
-        <View className="bg-white rounded-2xl p-4 border border-gray-100 mb-6">
+        <View className="bg-surface rounded-2xl p-4 border border-border mb-6">
           {type === 'DRIVER_LICENSE' && (
             <View className="mb-4">
               <Text className="text-xs font-bold text-ink mb-1.5">Hạng bằng lái *</Text>
@@ -72,14 +72,14 @@ export function DocumentStep({ type, previous, onDone, onBack }: Props) {
             placeholder={copy.placeholder}
             className={`bg-canvas border rounded-xl px-4 py-3 text-sm text-ink ${
               form.validation.error
-                ? 'border-red-400'
+                ? 'border-danger'
                 : form.validation.isValid
-                  ? 'border-brand-700'
-                  : 'border-gray-200'
+                  ? 'border-primary'
+                  : 'border-border'
             }`}
           />
           {form.validation.error ? (
-            <Text className="text-[11px] text-red-500 mt-1 mb-3">{form.validation.error}</Text>
+            <Text className="text-[11px] text-danger mt-1 mb-3">{form.validation.error}</Text>
           ) : (
             <View className="mb-4" />
           )}

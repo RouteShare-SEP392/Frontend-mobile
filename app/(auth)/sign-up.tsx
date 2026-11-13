@@ -11,10 +11,14 @@ import {
 } from 'react-native';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
-import { Mail, AlertCircle, X, User, ShieldCheck, CheckCircle2 } from 'lucide-react-native';
+import { Mail, CircleAlert, X, UserRound, CircleCheck } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { PasswordInput } from '@/components/ui/password-input';
+import { OtpInput } from '@/components/ui/otp-input';
 import { useSignUp } from '@/hooks/use-sign-up';
+import { colors } from '@/theme/colors';
 
 export default function SignUpScreen() {
   const router = useRouter();
@@ -39,7 +43,7 @@ export default function SignUpScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
+      className="flex-1 bg-surface"
     >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
@@ -63,22 +67,22 @@ export default function SignUpScreen() {
 
         {/* Error Alert */}
         {errorMessage && (
-          <View className="flex-row items-center justify-between bg-red-50 border border-red-200 rounded-xl p-3.5 mb-4">
+          <View className="flex-row items-center justify-between bg-danger-soft border border-danger rounded-xl p-3.5 mb-4">
             <View className="flex-row items-center flex-1 mr-2">
-              <AlertCircle size={18} color="#ef4444" />
-              <Text className="ml-2 text-xs text-red-600 flex-1 leading-4">{errorMessage}</Text>
+              <Icon icon={CircleAlert} size="md" tone="danger" />
+              <Text className="ml-2 text-xs text-danger flex-1 leading-4">{errorMessage}</Text>
             </View>
             <TouchableOpacity onPress={() => setErrorMessage(null)} hitSlop={8}>
-              <X size={16} color="#ef4444" />
+              <Icon icon={X} size="sm" tone="danger" />
             </TouchableOpacity>
           </View>
         )}
 
         {/* Success Alert */}
         {successMessage && (
-          <View className="flex-row items-center bg-brand-50 border border-brand-200 rounded-xl p-3.5 mb-4">
-            <CheckCircle2 size={18} color="#1F5C45" />
-            <Text className="ml-2 text-xs text-brand-700 flex-1 leading-4">{successMessage}</Text>
+          <View className="flex-row items-center bg-primary-soft border border-primary-border rounded-xl p-3.5 mb-4">
+            <Icon icon={CircleCheck} size="md" tone="primary" />
+            <Text className="ml-2 text-xs text-primary flex-1 leading-4">{successMessage}</Text>
           </View>
         )}
 
@@ -87,8 +91,12 @@ export default function SignUpScreen() {
             {/* Input: Full Name */}
             <View className="mb-4">
               <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">Họ và tên</Text>
-              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
-                <User size={18} color="#9ca3af" />
+              <View
+                className={`flex-row items-center bg-surface border rounded-xl px-3.5 min-h-[48px] ${
+                  formErrors.fullName ? 'border-danger' : 'border-border focus:border-primary'
+                }`}
+              >
+                <Icon icon={UserRound} size="sm" tone="subtle" />
                 <Controller
                   control={control}
                   name="fullName"
@@ -97,15 +105,15 @@ export default function SignUpScreen() {
                       value={value}
                       onChangeText={onChange}
                       placeholder="Nguyễn Văn A"
-                      placeholderTextColor="#9ca3af"
+                      placeholderTextColor={colors.textSubtle}
                       autoCapitalize="words"
-                      className="ml-2.5 flex-1 text-sm text-ink"
+                      className="ml-2.5 flex-1 text-[15px] text-ink"
                     />
                   )}
                 />
               </View>
               {formErrors.fullName && (
-                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                <Text className="text-[11px] text-danger mt-1.5 ml-1">
                   {formErrors.fullName.message}
                 </Text>
               )}
@@ -114,8 +122,12 @@ export default function SignUpScreen() {
             {/* Input: Email */}
             <View className="mb-4">
               <Text className="text-xs font-semibold text-ink mb-1.5 ml-1">Email</Text>
-              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-3.5 py-3 focus:border-brand-700">
-                <Mail size={18} color="#9ca3af" />
+              <View
+                className={`flex-row items-center bg-surface border rounded-xl px-3.5 min-h-[48px] ${
+                  formErrors.email ? 'border-danger' : 'border-border focus:border-primary'
+                }`}
+              >
+                <Icon icon={Mail} size="sm" tone="subtle" />
                 <Controller
                   control={control}
                   name="email"
@@ -124,16 +136,16 @@ export default function SignUpScreen() {
                       value={value}
                       onChangeText={onChange}
                       placeholder="routeshare@gmail.com"
-                      placeholderTextColor="#9ca3af"
+                      placeholderTextColor={colors.textSubtle}
                       autoCapitalize="none"
                       keyboardType="email-address"
-                      className="ml-2.5 flex-1 text-sm text-ink"
+                      className="ml-2.5 flex-1 text-[15px] text-ink"
                     />
                   )}
                 />
               </View>
               {formErrors.email && (
-                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                <Text className="text-[11px] text-danger mt-1.5 ml-1">
                   {formErrors.email.message}
                 </Text>
               )}
@@ -157,7 +169,7 @@ export default function SignUpScreen() {
                 )}
               />
               {formErrors.password && (
-                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                <Text className="text-[11px] text-danger mt-1.5 ml-1">
                   {formErrors.password.message}
                 </Text>
               )}
@@ -179,78 +191,42 @@ export default function SignUpScreen() {
                 )}
               />
               {formErrors.confirmPassword && (
-                <Text className="text-[11px] text-red-500 mt-1.5 ml-1">
+                <Text className="text-[11px] text-danger mt-1.5 ml-1">
                   {formErrors.confirmPassword.message}
                 </Text>
               )}
             </View>
 
             {/* Submit Button */}
-            <TouchableOpacity
-              onPress={onSignUpPress}
-              disabled={loading}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading
-                  ? 'bg-brand-200 shadow-none'
-                  : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
-              }`}
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text className="text-white font-bold text-base">Tiếp tục</Text>
-              )}
-            </TouchableOpacity>
+            <Button onPress={onSignUpPress} loading={loading} size="lg">
+              Tiếp tục
+            </Button>
           </>
         ) : (
           /* Step 2: Only 6-digit OTP input box */
           <>
             <View className="mb-6">
-              <Text className="text-xs font-semibold text-ink mb-2 ml-1 text-center">
+              <Text className="text-xs font-semibold text-ink mb-3 text-center">
                 Nhập mã xác thực 6 chữ số
               </Text>
-              <View className="flex-row items-center bg-canvas border border-gray-200 rounded-xl px-4 py-3.5 focus:border-brand-700">
-                <ShieldCheck size={22} color="#1F5C45" />
-                <Controller
-                  control={otpControl}
-                  name="code"
-                  render={({ field: { value, onChange } }) => (
-                    <TextInput
-                      value={value}
-                      onChangeText={onChange}
-                      placeholder="123456"
-                      placeholderTextColor="#9ca3af"
-                      keyboardType="numeric"
-                      maxLength={6}
-                      autoFocus
-                      className="ml-3 flex-1 text-2xl text-center text-ink font-bold tracking-[10px]"
-                    />
-                  )}
-                />
-              </View>
+              <Controller
+                control={otpControl}
+                name="code"
+                render={({ field: { value, onChange } }) => (
+                  <OtpInput value={value} onChangeText={onChange} hasError={!!otpErrors.code} />
+                )}
+              />
               {otpErrors.code && (
-                <Text className="text-[11px] text-red-500 mt-1.5 text-center">
+                <Text className="text-[11px] text-danger mt-1.5 text-center">
                   {otpErrors.code.message}
                 </Text>
               )}
             </View>
 
             {/* Verify Button */}
-            <TouchableOpacity
-              onPress={onVerifyOtpPress}
-              disabled={loading}
-              className={`rounded-xl py-3.5 items-center justify-center shadow-md ${
-                loading
-                  ? 'bg-brand-200 shadow-none'
-                  : 'bg-brand-700 shadow-brand-200 active:bg-brand-900'
-              }`}
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text className="text-white font-bold text-base">Xác nhận & Hoàn tất</Text>
-              )}
-            </TouchableOpacity>
+            <Button onPress={onVerifyOtpPress} loading={loading} size="lg">
+              Xác nhận & Hoàn tất
+            </Button>
 
             {/* Resend OTP */}
             <View className="flex-row justify-center items-center mt-4">
@@ -258,7 +234,7 @@ export default function SignUpScreen() {
               <TouchableOpacity onPress={onResendOtp} disabled={resendCooldown > 0 || loading}>
                 <Text
                   className={`text-xs font-bold ${
-                    resendCooldown > 0 ? 'text-muted' : 'text-brand-700'
+                    resendCooldown > 0 ? 'text-muted' : 'text-primary'
                   }`}
                 >
                   {resendCooldown > 0 ? `Gửi lại sau (${resendCooldown}s)` : 'Gửi lại mã'}
@@ -276,7 +252,7 @@ export default function SignUpScreen() {
         <View className="flex-row justify-center items-center mt-6">
           <Text className="text-sm text-muted">Đã có tài khoản? </Text>
           <TouchableOpacity onPress={() => router.push('/(auth)/sign-in')}>
-            <Text className="text-sm font-bold text-brand-700">Đăng nhập</Text>
+            <Text className="text-sm font-bold text-primary">Đăng nhập</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

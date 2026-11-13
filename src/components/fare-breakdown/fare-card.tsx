@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 export function FareCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View className="bg-white rounded-2xl p-4 mb-3 border border-gray-100">
+    <View className="bg-surface rounded-2xl p-4 mb-3 border border-border">
       <Text className="text-base font-bold text-ink mb-2">{title}</Text>
       {children}
     </View>

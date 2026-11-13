@@ -4,39 +4,35 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUnreadMessageCount } from '@/stores/use-messages-store';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
-import { Home, Car, MessageSquare, PlusCircle, User } from 'lucide-react-native';
+import { UberGlyph } from '@/components/ui/uber-glyph';
+import { colors } from '@/theme/colors';
 
-const ACTIVE_COLOR = '#1F5C45';
-const INACTIVE_COLOR = '#9ca3af';
 const ICON_SIZE = 22;
 // Visual (icon + label) height of the bar; the safe-area bottom inset is
 // added on top of this at render time so the bar never sits under the
 // iOS Home Indicator or an Android gesture/3-button nav bar.
 const TAB_BAR_CONTENT_HEIGHT = 52;
 
-type TabIconProps = { color: ColorValue };
+type TabIconProps = { focused: boolean };
 
-function HomeTabIcon({ color }: TabIconProps) {
-  return <Home size={ICON_SIZE} color={color} />;
+function HomeTabIcon({ focused }: TabIconProps) {
+  return <UberGlyph name="home" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />;
 }
-function MyTripsTabIcon({ color }: TabIconProps) {
-  return <Car size={ICON_SIZE} color={color} />;
+function MyTripsTabIcon({ focused }: TabIconProps) {
+  return <UberGlyph name="car" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />;
 }
-function PublishTabIcon({ color }: TabIconProps) {
-  return <PlusCircle size={ICON_SIZE} color={color} />;
+function PublishTabIcon({ focused }: TabIconProps) {
+  return <UberGlyph name="publish" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />;
 }
-function MessagesTabIcon({ color }: TabIconProps) {
-  return <MessageSquare size={ICON_SIZE} color={color} />;
+function MessagesTabIcon({ focused }: TabIconProps) {
+  return <UberGlyph name="chat" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />;
 }
-function ProfileTabIcon({ color }: TabIconProps) {
-  return <User size={ICON_SIZE} color={color} />;
+function ProfileTabIcon({ focused }: TabIconProps) {
+  return <UberGlyph name="account" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />;
 }
 
 type TabLabelProps = { color: ColorValue; focused: boolean };
 
-// Factory instead of one component with a `title` prop: keeps each label a
-// stable, ready-made function (created once at module load, not per render)
-// so it can be passed directly as `tabBarLabel` without an inline closure.
 function createTabLabel(title: string) {
   return function TabLabel({ color, focused }: TabLabelProps) {
     return (
@@ -45,7 +41,7 @@ function createTabLabel(title: string) {
         style={{
           color,
           fontSize: 10,
-          fontWeight: focused ? '600' : '400',
+          fontWeight: focused ? '700' : '400',
           marginTop: 2,
         }}
       >
@@ -70,20 +66,16 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: ACTIVE_COLOR,
-        tabBarInactiveTintColor: INACTIVE_COLOR,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSubtle,
         tabBarStyle: {
-          backgroundColor: '#ffffff',
-          borderTopColor: '#f3f4f6',
+          backgroundColor: colors.surface,
+          borderTopColor: colors.surfaceMuted,
           height: TAB_BAR_CONTENT_HEIGHT + insets.bottom,
           paddingTop: 8,
-          // Reserve the full safe-area inset on notched/gesture-nav devices,
-          // but keep a minimum of 8px on older devices where inset is 0.
           paddingBottom: Math.max(insets.bottom, 8),
         },
         tabBarItemStyle: {
-          // Keeps the tappable area comfortably above the 44x44 minimum
-          // regardless of icon/label content height.
           paddingVertical: 4,
         },
       }}
@@ -126,7 +118,7 @@ export default function TabLayout() {
           tabBarAccessibilityLabel:
             unreadCount > 0 ? `Tin nhắn, ${unreadCount} tin chưa đọc` : 'Tin nhắn',
           tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
-          tabBarBadgeStyle: { backgroundColor: '#ef4444', fontSize: 10 },
+          tabBarBadgeStyle: { backgroundColor: colors.danger, fontSize: 10 },
         }}
       />
       <Tabs.Screen

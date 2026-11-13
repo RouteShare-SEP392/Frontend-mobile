@@ -6,7 +6,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   ActivityIndicator,
   Share,
   Dimensions,
@@ -25,7 +25,7 @@ import {
   ShieldCheck,
   ArrowRight,
   Share2,
-  AlertCircle,
+  CircleAlert,
 } from 'lucide-react-native';
 import { RouteMap } from '@/components/map/route-map';
 import { useAuth } from '@/context/auth.context';
@@ -37,6 +37,9 @@ import { DRIVER_TRIP_SUMMARY_QUERY } from '@/graphql/queries/booking.queries';
 import type { DriverTripSummary } from '@/types/driver-trip-summary';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
 import { driverPassengerMarkers } from '@/lib/driver-passenger-markers';
+import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const SHEET_DEFAULT_RATIO = 0.52;
@@ -114,7 +117,6 @@ export default function TripDetailScreen() {
   const snapPoints = useMemo(() => ['16%', '52%', '90%'], []);
   const [sheetIndex, setSheetIndex] = useState(1);
 
-  // Fetch real trip details if id exists
   const { data, loading, error, refetch } = useQuery<TripDetailData>(TRIP_DETAIL_QUERY, {
     variables: { id },
     skip: !id || !visible,
@@ -151,7 +153,6 @@ export default function TripDetailScreen() {
   );
   const selectedMarker = passengerMap.markers.find((marker) => marker.id === selectedMarkerId);
 
-  // Sorted stops
   const stops = trip?.stops;
   const sortedStops = useMemo(() => {
     if (!stops) return [];
@@ -213,33 +214,28 @@ export default function TripDetailScreen() {
 
   if (loading && !trip) {
     return (
-      <SafeAreaView className="flex-1 bg-white items-center justify-center">
-        <ActivityIndicator size="large" color="#059669" />
-        <Text className="text-xs text-gray-500 mt-2">Đang tải thông tin chuyến đi...</Text>
+      <SafeAreaView className="flex-1 bg-surface items-center justify-center">
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text className="text-xs text-muted mt-2">Đang tải thông tin chuyến đi...</Text>
       </SafeAreaView>
     );
   }
 
   if (error && !trip) {
     return (
-      <SafeAreaView className="flex-1 bg-white items-center justify-center px-6">
-        <AlertCircle size={40} color="#ef4444" />
-        <Text className="text-base font-bold text-gray-800 mt-3">Không tìm thấy chuyến đi</Text>
-        <Text className="text-xs text-muted text-center mt-1">
+      <SafeAreaView className="flex-1 bg-surface items-center justify-center px-6">
+        <Icon icon={CircleAlert} size="xl" tone="danger" />
+        <Text className="text-base font-bold text-ink mt-3">Không tìm thấy chuyến đi</Text>
+        <Text className="text-xs text-muted text-center mt-1 mb-5">
           Chuyến đi có thể đã bị huỷ hoặc không thể kết nối máy chủ. Vui lòng thử lại.
         </Text>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          className="mt-5 bg-brand-700 px-6 py-2.5 rounded-xl"
-        >
-          <Text className="text-white text-xs font-bold">Quay lại</Text>
-        </TouchableOpacity>
+        <Button onPress={() => router.back()}>Quay lại</Button>
       </SafeAreaView>
     );
   }
 
   return (
-    <View className="flex-1 bg-gray-100">
+    <View className="flex-1 bg-canvas">
       {/* ── Background Route Map ── */}
       <RouteMap
         locationEnabled={!!trip && !['COMPLETED', 'CANCELLED', 'EXPIRED'].includes(trip.status)}
@@ -259,23 +255,23 @@ export default function TripDetailScreen() {
 
       {/* ── Floating Header Overlay ── */}
       <SafeAreaView edges={['top']} className="absolute top-0 left-0 right-0 z-10">
-        <View className="mx-4 mt-2 px-2.5 py-2 flex-row items-center justify-between rounded-2xl bg-white/95 border border-gray-100 shadow-md">
+        <View className="mx-4 mt-2 px-2.5 py-2 flex-row items-center justify-between rounded-2xl bg-surface/95 border border-neutral-100 shadow-md">
           <View className="flex-row items-center flex-1 mr-2">
-            <TouchableOpacity
+            <Pressable
               onPress={() => router.back()}
               accessibilityRole="button"
               accessibilityLabel="Quay lại"
-              className="w-11 h-11 rounded-full bg-gray-100 items-center justify-center mr-2.5 active:bg-gray-200"
+              className="w-11 h-11 rounded-full bg-surface-muted items-center justify-center mr-2.5 active:bg-neutral-200"
             >
-              <ChevronLeft size={20} color="#1f2937" />
-            </TouchableOpacity>
+              <Icon icon={ChevronLeft} size="md" tone="ink" />
+            </Pressable>
 
             <View className="flex-1">
-              <Text className="text-sm font-bold text-gray-900" numberOfLines={1}>
+              <Text className="text-sm font-bold text-ink" numberOfLines={1}>
                 {isDriver ? 'Chuyến đi của bạn' : 'Chi tiết chuyến đi'}
               </Text>
               {trip && (
-                <Text className="text-[11px] text-gray-500">
+                <Text className="text-[11px] text-muted">
                   #{`RS-${trip.id.slice(0, 6).toUpperCase()}`} ·{' '}
                   {formatDateTime(trip.departureTime)}
                 </Text>
@@ -284,14 +280,14 @@ export default function TripDetailScreen() {
           </View>
 
           {trip && (
-            <TouchableOpacity
+            <Pressable
               onPress={handleShareTrip}
               accessibilityRole="button"
               accessibilityLabel="Chia sẻ chuyến đi"
-              className="w-11 h-11 rounded-full bg-gray-100 items-center justify-center active:bg-gray-200"
+              className="w-11 h-11 rounded-full bg-surface-muted items-center justify-center active:bg-neutral-200"
             >
-              <Share2 size={16} color="#4b5563" />
-            </TouchableOpacity>
+              <Icon icon={Share2} size="sm" tone="muted" />
+            </Pressable>
           )}
         </View>
       </SafeAreaView>
@@ -301,30 +297,30 @@ export default function TripDetailScreen() {
         (selectedMarker || passengerSummary.error || passengerMap.missingPoints > 0) && (
           <View
             style={{ position: 'absolute', top: insets.top + 88, left: 16, right: 16, zIndex: 20 }}
-            className="bg-white rounded-2xl p-3 shadow-md"
+            className="bg-surface rounded-2xl p-3 shadow-md"
           >
             {selectedMarker ? (
               <>
                 <View className="flex-row items-center justify-between">
                   <Text className="font-bold text-ink flex-1">{selectedMarker.title}</Text>
-                  <TouchableOpacity
+                  <Pressable
                     accessibilityLabel="Đóng thông tin điểm khách"
                     onPress={() => setSelectedMarkerId(undefined)}
                     className="min-h-11 min-w-11 items-center justify-center"
                   >
                     <Text className="text-muted text-lg">×</Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
                 <ScrollView style={{ maxHeight: 160 }}>
                   <Text className="text-sm text-ink leading-5">{selectedMarker.detail}</Text>
                 </ScrollView>
               </>
             ) : passengerSummary.error ? (
-              <TouchableOpacity onPress={() => void passengerSummary.refetch().catch(() => {})}>
-                <Text className="text-sm text-red-600">
+              <Pressable onPress={() => void passengerSummary.refetch().catch(() => {})}>
+                <Text className="text-sm text-danger-strong">
                   Chưa tải được điểm đón/trả của khách. Nhấn để thử lại.
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             ) : (
               <Text className="text-sm text-muted">
                 Một số điểm khách chưa có tọa độ trên bản đồ.
@@ -346,36 +342,35 @@ export default function TripDetailScreen() {
       >
         {/* Peek summary bar when sheet is collapsed to 16% */}
         {sheetIndex === 0 && (
-          <TouchableOpacity
+          <Pressable
             onPress={() => sheetRef.current?.snapToIndex(1)}
-            activeOpacity={0.8}
             className="px-5 py-1 flex-row items-center justify-between"
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <View className="w-9 h-9 rounded-full bg-emerald-100 items-center justify-center mr-2.5">
-                <Text className="text-emerald-800 font-bold text-sm">
+              <View className="w-9 h-9 rounded-full bg-primary-soft items-center justify-center mr-2.5">
+                <Text className="text-primary font-bold text-sm">
                   {trip?.driver?.fullName ? trip.driver.fullName.charAt(0).toUpperCase() : 'TX'}
                 </Text>
               </View>
               <View className="flex-1">
                 <View className="flex-row items-center">
-                  <Text className="text-xs font-bold text-gray-900" numberOfLines={1}>
+                  <Text className="text-xs font-bold text-ink" numberOfLines={1}>
                     {trip?.driver?.fullName || 'Tài xế'}
                   </Text>
-                  <Text className="text-[11px] text-gray-400 ml-1.5">
+                  <Text className="text-[11px] text-muted ml-1.5">
                     · {trip?.vehicle?.plateNumber || 'Chưa có biển số'}
                   </Text>
                 </View>
-                <Text className="text-[11px] text-emerald-700 font-medium mt-0.5" numberOfLines={1}>
+                <Text className="text-[11px] text-primary font-medium mt-0.5" numberOfLines={1}>
                   {mapOrigin?.label ?? 'Chưa có điểm xuất phát'} →{' '}
                   {mapDestination?.label ?? 'Chưa có điểm đến'}
                 </Text>
               </View>
             </View>
-            <View className="bg-emerald-600 px-3 py-1.5 rounded-xl">
-              <Text className="text-xs font-bold text-white">Chi tiết ▲</Text>
+            <View className="bg-primary px-3 py-1.5 rounded-xl">
+              <Text className="text-xs font-bold text-on-primary">Chi tiết ▲</Text>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         )}
 
         <BottomSheetScrollView
@@ -384,18 +379,18 @@ export default function TripDetailScreen() {
         >
           {/* Quick Snap Header */}
           <View className="flex-row items-center justify-between pb-2.5 px-1">
-            <Text className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+            <Text className="text-xs font-bold text-muted uppercase tracking-wider">
               {isDriver ? 'Thông tin chuyến lái' : 'Thông tin chi tiết'}
             </Text>
             {sheetIndex === 1 && (
-              <TouchableOpacity onPress={() => sheetRef.current?.snapToIndex(2)} hitSlop={8}>
-                <Text className="text-xs font-bold text-emerald-700">Xem toàn bộ ▲</Text>
-              </TouchableOpacity>
+              <Pressable onPress={() => sheetRef.current?.snapToIndex(2)} hitSlop={8}>
+                <Text className="text-xs font-bold text-primary">Xem toàn bộ ▲</Text>
+              </Pressable>
             )}
             {sheetIndex === 2 && (
-              <TouchableOpacity onPress={() => sheetRef.current?.snapToIndex(0)} hitSlop={8}>
-                <Text className="text-xs font-bold text-emerald-700">Xem bản đồ ▼</Text>
-              </TouchableOpacity>
+              <Pressable onPress={() => sheetRef.current?.snapToIndex(0)} hitSlop={8}>
+                <Text className="text-xs font-bold text-primary">Xem bản đồ ▼</Text>
+              </Pressable>
             )}
           </View>
 
@@ -409,49 +404,48 @@ export default function TripDetailScreen() {
               />
               <DriverTripPanel trip={trip} statusLabel={TRIP_STATUS_LABELS[trip.status]} />
               {trip.status === 'COMPLETED' && (
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  className="min-h-11 rounded-xl bg-brand-50 p-3 items-center justify-center mb-3"
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  className="mb-3"
                   onPress={() =>
                     router.push({ pathname: '/trip-reviews', params: { tripId: trip.id } })
                   }
                 >
-                  <Text className="text-brand-700 font-bold">Đánh giá khách</Text>
-                </TouchableOpacity>
+                  Đánh giá khách
+                </Button>
               )}
             </>
           ) : (
             <>
               {/* ── Card 1: Driver & Vehicle ── */}
-              <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm mb-3">
+              <View className="bg-surface rounded-2xl p-5 border border-neutral-100 mb-3">
                 <View className="flex-row items-center">
-                  <View className="w-13 h-13 rounded-full bg-brand-50 items-center justify-center mr-3.5">
-                    <Text className="text-brand-900 font-bold text-lg">
+                  <View className="w-12 h-12 rounded-full bg-primary-soft items-center justify-center mr-3.5">
+                    <Text className="text-primary font-bold text-lg">
                       {trip?.driver?.fullName ? trip.driver.fullName.charAt(0).toUpperCase() : 'TX'}
                     </Text>
                   </View>
 
                   <View className="flex-1">
                     <View className="flex-row items-center">
-                      <Text className="text-base font-bold text-gray-900 mr-1.5" numberOfLines={1}>
+                      <Text className="text-base font-bold text-ink mr-1.5" numberOfLines={1}>
                         {trip?.driver?.fullName || 'Tài xế'}
                       </Text>
-                      <ShieldCheck size={16} color="#1F5C45" />
+                      <Icon icon={ShieldCheck} size="sm" tone="primary" />
                     </View>
 
                     <View className="flex-row items-center mt-0.5">
                       {driverRating ? (
                         <>
-                          <Star size={12} color="#f59e0b" fill="#f59e0b" />
-                          <Text className="text-xs font-bold text-gray-800 ml-1">
-                            {driverRating}
-                          </Text>
-                          <Text className="text-xs text-gray-400 ml-1">
+                          <Icon icon={Star} size="xs" tone="star" filled />
+                          <Text className="text-xs font-bold text-ink ml-1">{driverRating}</Text>
+                          <Text className="text-xs text-muted ml-1">
                             · {trip?.driver?.reviewCountAsDriver} đánh giá
                           </Text>
                         </>
                       ) : (
-                        <Text className="text-xs text-gray-400">
+                        <Text className="text-xs text-muted">
                           {ratingUnavailableLabel(trip?.driver?.reviewCountAsDriver)}
                         </Text>
                       )}
@@ -459,8 +453,8 @@ export default function TripDetailScreen() {
 
                     {trip?.driver?.phone && (
                       <View className="flex-row items-center mt-1">
-                        <Phone size={12} color="#1F5C45" />
-                        <Text className="text-xs font-semibold text-brand-700 ml-1.5">
+                        <Icon icon={Phone} size="xs" tone="primary" />
+                        <Text className="text-xs font-semibold text-primary ml-1.5">
                           {trip.driver.phone}
                         </Text>
                       </View>
@@ -469,10 +463,10 @@ export default function TripDetailScreen() {
                 </View>
 
                 {/* Vehicle row */}
-                <View className="flex-row items-center justify-between mt-4 pt-3 border-t border-gray-100">
+                <View className="flex-row items-center justify-between mt-4 pt-3 border-t border-neutral-100">
                   <View className="flex-row items-center flex-1 mr-2">
-                    <Car size={15} color="#4b5563" />
-                    <Text className="text-xs font-semibold text-gray-800 ml-2" numberOfLines={1}>
+                    <Icon icon={Car} size="sm" tone="muted" />
+                    <Text className="text-xs font-semibold text-ink ml-2" numberOfLines={1}>
                       {trip?.vehicle
                         ? `${trip.vehicle.make} ${trip.vehicle.model}`
                         : 'Chưa có thông tin xe'}
@@ -480,8 +474,8 @@ export default function TripDetailScreen() {
                   </View>
 
                   {trip?.vehicle?.plateNumber && (
-                    <View className="bg-brand-50 px-2.5 py-1 rounded-lg border border-brand-200">
-                      <Text className="text-xs font-mono font-bold text-brand-900">
+                    <View className="bg-primary-soft px-2.5 py-1 rounded-lg border border-primary-border">
+                      <Text className="text-xs font-mono font-bold text-primary-strong">
                         {trip.vehicle.plateNumber}
                       </Text>
                     </View>
@@ -493,29 +487,28 @@ export default function TripDetailScreen() {
             </>
           )}
           {/* ── Action Button ── */}
-          <View className="bg-white rounded-3xl p-4 border border-gray-100 shadow-sm mb-6">
+          <View className="bg-surface rounded-2xl p-4 border border-neutral-100 mb-6">
             {isDriver ? (
-              <TouchableOpacity
-                accessibilityRole="button"
+              <Button
+                variant="secondary"
+                fullWidth
                 accessibilityLabel="Về danh sách chuyến"
                 onPress={() => router.push('/(tabs)/my-trips')}
-                className="min-h-11 justify-center items-center"
               >
-                <Text className="text-brand-700 font-semibold">Về danh sách chuyến</Text>
-              </TouchableOpacity>
+                Về danh sách chuyến
+              </Button>
             ) : (
-              <TouchableOpacity
+              <Button
+                rightIcon={ArrowRight}
+                size="lg"
+                fullWidth
+                accessibilityLabel="Chọn điểm và xem giá"
                 onPress={() =>
                   router.push({ pathname: '/booking/review', params: { tripId: id ?? '' } })
                 }
-                activeOpacity={0.8}
-                accessibilityRole="button"
-                accessibilityLabel="Chọn điểm và xem giá"
-                className="bg-brand-700 min-h-12 px-5 rounded-2xl flex-row items-center justify-center"
               >
-                <Text className="text-white font-bold text-sm mr-1.5">Chọn điểm và xem giá</Text>
-                <ArrowRight size={16} color="#ffffff" />
-              </TouchableOpacity>
+                Chọn điểm và xem giá
+              </Button>
             )}
           </View>
         </BottomSheetScrollView>
@@ -526,13 +519,13 @@ export default function TripDetailScreen() {
 
 const styles = StyleSheet.create({
   sheetHandle: {
-    backgroundColor: '#d1d5db',
+    backgroundColor: colors.borderStrong,
     width: 44,
     height: 4,
     borderRadius: 2,
   },
   sheetBackground: {
-    backgroundColor: '#f9fafb',
+    backgroundColor: colors.canvas,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     shadowColor: '#000',

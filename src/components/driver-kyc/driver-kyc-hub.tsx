@@ -10,16 +10,16 @@ import {
 } from 'react-native';
 import { useMutation } from '@apollo/client/react';
 import {
-  Bike,
-  Car,
-  CheckCircle2,
+  CircleCheck,
   Clock,
   FileText,
   IdCard,
   Plus,
   UserRound,
-  XCircle,
+  CircleX,
 } from 'lucide-react-native';
+import { Icon as UiIcon } from '@/components/ui/icon';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import type { DriverProfileData, VerificationStatus } from '@/graphql/queries/driver.queries';
 import { TOGGLE_VEHICLE_ACTIVE } from '@/graphql/mutations/driver.mutations';
 import type { DriverKycSummary, OnboardingStep } from '@/lib/driver-kyc';
@@ -35,24 +35,24 @@ function maskNumber(value?: string | null): string {
 function StatusBanner({ status }: { status: VerificationStatus }) {
   if (status === 'APPROVED') {
     return (
-      <View className="bg-brand-50 border border-brand-200 rounded-2xl px-4 py-3 mb-4 flex-row items-center">
-        <CheckCircle2 size={18} color={colors.primary} />
-        <Text className="text-sm font-bold text-brand-900 ml-2">Đã kích hoạt tài xế</Text>
+      <View className="bg-primary-soft border border-primary-border rounded-2xl px-4 py-3 mb-4 flex-row items-center">
+        <UiIcon icon={CircleCheck} size="md" tone="primary" />
+        <Text className="text-sm font-bold text-primary ml-2">Đã kích hoạt tài xế</Text>
       </View>
     );
   }
   if (status === 'REJECTED') {
     return (
-      <View className="bg-red-50 border border-red-200 rounded-2xl px-4 py-3 mb-4 flex-row items-center">
-        <XCircle size={18} color={colors.danger} />
-        <Text className="text-sm font-bold text-red-800 ml-2">Hồ sơ cần bổ sung lại</Text>
+      <View className="bg-danger-soft border border-danger rounded-2xl px-4 py-3 mb-4 flex-row items-center">
+        <UiIcon icon={CircleX} size="md" tone="danger" />
+        <Text className="text-sm font-bold text-danger ml-2">Hồ sơ cần bổ sung lại</Text>
       </View>
     );
   }
   return (
-    <View className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 mb-4 flex-row items-center">
-      <Clock size={18} color={colors.warning} />
-      <Text className="text-sm font-bold text-amber-800 ml-2">
+    <View className="bg-warning-soft border border-warning rounded-2xl px-4 py-3 mb-4 flex-row items-center">
+      <UiIcon icon={Clock} size="md" tone="warning" />
+      <Text className="text-sm font-bold text-warning-text ml-2">
         {status === 'PENDING' ? 'Hồ sơ đang được duyệt' : 'Chưa hoàn tất hồ sơ'}
       </Text>
     </View>
@@ -100,10 +100,10 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
       <Text className="text-xs font-semibold uppercase text-muted tracking-wider mb-2 px-1">
         Giấy tờ tài xế
       </Text>
-      <View className="bg-white rounded-2xl border border-gray-100 overflow-hidden mb-2.5">
+      <View className="bg-surface rounded-2xl border border-border overflow-hidden mb-2.5">
         {/* Experience & Bio */}
-        <View className="flex-row items-center px-4 py-3.5 border-b border-gray-100">
-          <UserRound size={18} color={colors.primary} />
+        <View className="flex-row items-center px-4 py-3.5 border-b border-border">
+          <UiIcon icon={UserRound} size="md" tone="primary" />
           <View className="flex-1 ml-3 mr-2">
             <Text className="text-sm font-semibold text-ink">
               Kinh nghiệm: {profile?.experienceYears ?? 0} năm
@@ -119,14 +119,14 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
             accessibilityRole="button"
             className="min-h-9 justify-center px-2"
           >
-            <Text className="text-xs font-bold text-brand-700">Sửa</Text>
+            <Text className="text-xs font-bold text-primary">Sửa</Text>
           </TouchableOpacity>
         </View>
 
         {/* CCCD */}
-        <View className="px-4 py-3.5 border-b border-gray-100">
+        <View className="px-4 py-3.5 border-b border-border">
           <View className="flex-row items-center">
-            <IdCard size={18} color={colors.primary} />
+            <UiIcon icon={IdCard} size="md" tone="primary" />
             <View className="flex-1 ml-3 mr-2">
               <Text className="text-sm font-semibold text-ink">Căn cước công dân</Text>
               {summary.identity?.documentNumber ? (
@@ -140,7 +140,7 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
                 onPress={() => onOpenStep('identity')}
                 accessibilityRole="button"
                 className={`px-3 py-1.5 rounded-lg ${
-                  summary.identityStatus === 'REJECTED' ? 'bg-red-600' : 'bg-brand-700'
+                  summary.identityStatus === 'REJECTED' ? 'bg-danger' : 'bg-primary'
                 }`}
               >
                 <Text className="text-xs font-bold text-white">
@@ -166,10 +166,10 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
             return (
               <View
                 key={lic.id}
-                className={`px-4 py-3.5 ${isLast ? '' : 'border-b border-gray-100'}`}
+                className={`px-4 py-3.5 ${isLast ? '' : 'border-b border-border'}`}
               >
                 <View className="flex-row items-center">
-                  <FileText size={18} color={colors.primary} />
+                  <UiIcon icon={FileText} size="md" tone="primary" />
                   <View className="flex-1 ml-3 mr-2">
                     <Text className="text-sm font-semibold text-ink">
                       {lic.licenseClass ? `GPLX · Hạng ${lic.licenseClass}` : 'Giấy phép lái xe'}
@@ -185,7 +185,7 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
                       onPress={() => onOpenStep('license', { licenseId: lic.id })}
                       accessibilityRole="button"
                       className={`px-3 py-1.5 rounded-lg ${
-                        lic.status === 'REJECTED' ? 'bg-red-600' : 'bg-brand-700'
+                        lic.status === 'REJECTED' ? 'bg-danger' : 'bg-primary'
                       }`}
                     >
                       <Text className="text-xs font-bold text-white">
@@ -206,14 +206,14 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
           })
         ) : (
           <View className="px-4 py-3.5 flex-row items-center">
-            <FileText size={18} color={colors.primary} />
+            <UiIcon icon={FileText} size="md" tone="primary" />
             <Text className="text-sm font-semibold text-ink flex-1 ml-3 mr-2">
               Giấy phép lái xe
             </Text>
             <TouchableOpacity
               onPress={() => onOpenStep('license')}
               accessibilityRole="button"
-              className="px-3 py-1.5 rounded-lg bg-brand-700"
+              className="px-3 py-1.5 rounded-lg bg-primary"
             >
               <Text className="text-xs font-bold text-white">Nộp ngay</Text>
             </TouchableOpacity>
@@ -225,10 +225,10 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
         <TouchableOpacity
           onPress={() => onOpenStep('license', { mode: 'add' })}
           accessibilityRole="button"
-          className="py-2.5 px-4 rounded-xl border border-dashed border-brand-200 bg-white items-center justify-center flex-row mb-5"
+          className="py-2.5 px-4 rounded-xl border border-dashed border-primary-border bg-surface items-center justify-center flex-row mb-5"
         >
-          <Plus size={15} color={colors.primary} />
-          <Text className="text-xs font-bold text-brand-700 ml-1">Thêm giấy phép lái xe khác</Text>
+          <UiIcon icon={Plus} size="sm" tone="primary" />
+          <Text className="text-xs font-bold text-primary ml-1">Thêm giấy phép lái xe khác</Text>
         </TouchableOpacity>
       )}
 
@@ -237,15 +237,15 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
         Phương tiện
       </Text>
       {summary.vehicles.map((vehicle) => {
-        const Icon = vehicle.vehicleType === 'MOTORBIKE' ? Bike : Car;
+        const tileName = vehicle.vehicleType === 'MOTORBIKE' ? 'bike' : 'car';
         const needsCavet =
           vehicle.verificationStatus === 'NOT_SUBMITTED' ||
           vehicle.verificationStatus === 'REJECTED';
         return (
-          <View key={vehicle.id} className="bg-white rounded-2xl p-4 border border-gray-100 mb-2.5">
+          <View key={vehicle.id} className="bg-surface rounded-2xl p-4 border border-border mb-2.5">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center flex-1 mr-2">
-                <Icon size={18} color={colors.primary} />
+                <UberTileIcon name={tileName} size={32} />
                 <Text className="text-sm font-bold text-ink ml-2.5 flex-1" numberOfLines={1}>
                   {vehicle.make} {vehicle.model} · {vehicle.plateNumber}
                 </Text>
@@ -253,8 +253,8 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
               <Switch
                 value={vehicle.isActive}
                 onValueChange={() => void handleToggleVehicle(vehicle.id)}
-                trackColor={{ false: '#e5e7eb', true: '#C7D6D0' }}
-                thumbColor={vehicle.isActive ? '#1F5C45' : '#9ca3af'}
+                trackColor={{ false: colors.border, true: colors.primaryBorder }}
+                thumbColor={vehicle.isActive ? colors.primary : colors.textSubtle}
               />
             </View>
 
@@ -267,7 +267,7 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
                   onPress={() => onOpenStep('vehicle', { vehicleId: vehicle.id })}
                   accessibilityRole="button"
                   className={`px-3 py-1 rounded-lg ${
-                    vehicle.verificationStatus === 'REJECTED' ? 'bg-red-600' : 'bg-brand-700'
+                    vehicle.verificationStatus === 'REJECTED' ? 'bg-danger' : 'bg-primary'
                   }`}
                 >
                   <Text className="text-xs font-bold text-white">
@@ -291,10 +291,10 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
       <TouchableOpacity
         onPress={() => onOpenStep('vehicle', { mode: 'add' })}
         accessibilityRole="button"
-        className="border border-dashed border-brand-200 bg-white rounded-2xl py-3.5 items-center flex-row justify-center"
+        className="border border-dashed border-primary-border bg-surface rounded-2xl py-3.5 items-center flex-row justify-center"
       >
-        <Plus size={16} color={colors.primary} />
-        <Text className="text-sm font-bold text-brand-700 ml-1.5">Thêm phương tiện mới</Text>
+        <UiIcon icon={Plus} size="sm" tone="primary" />
+        <Text className="text-sm font-bold text-primary ml-1.5">Thêm phương tiện mới</Text>
       </TouchableOpacity>
     </ScrollView>
   );
