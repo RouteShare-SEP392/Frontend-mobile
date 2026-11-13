@@ -1,22 +1,23 @@
-// SRS #25 Top Up — amount + VNPay/MoMo, then gateway result (UC-21).
+// SRS #25 Top Up (UC-21) — adapted from Grab "Top-Up" on Mobbin: current-balance card,
+// then a plain list of amounts (amount left, amount charged right), gateway, result.
 import React, { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
-import { CircleCheckBig } from 'lucide-react-native';
+import { Pressable, Text, View } from 'react-native';
+import { ArrowRight, CircleCheckBig, Wallet } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Chip, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Button, Card, ListRow, Radio, SectionTitle } from '../../kit/primitives';
 import { formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
 
-const PRESETS = [50000, 100000, 200000, 500000];
+const AMOUNTS = [50000, 100000, 200000, 300000, 500000, 1000000];
 
 export function TopUpScreen() {
   const go = useGo();
-  const [amount, setAmount] = useState(200000);
+  const [amount, setAmount] = useState<number | null>(null);
   const [gateway, setGateway] = useState<'VNPay' | 'MoMo'>('MoMo');
   const [done, setDone] = useState(false);
 
-  if (done) {
+  if (done && amount) {
     return (
       <ProtoScreen
         title="Kết quả nạp tiền"
@@ -34,30 +35,51 @@ export function TopUpScreen() {
 
   return (
     <ProtoScreen
-      title="Nạp tiền"
-      footer={<Button label={`Thanh toán qua ${gateway}`} onPress={() => setDone(true)} />}
-    >
-      <Card className="items-center py-6">
-        <Text className="text-sm text-muted">Số tiền nạp</Text>
-        <TextInput
-          value={amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-          onChangeText={(text) => setAmount(Number(text.replace(/\D/g, '')) || 0)}
-          keyboardType="number-pad"
-          accessibilityLabel="Số tiền nạp"
-          className="text-4xl font-bold text-ink mt-1 text-center min-w-[200px]"
+      title="Nạp tiền vào ví"
+      background="bg-white"
+      footer={
+        <Button
+          label={amount ? `Nạp ${formatVnd(amount)} qua ${gateway}` : 'Chọn số tiền nạp'}
+          disabled={!amount}
+          onPress={() => setDone(true)}
         />
-        <Text className="text-xs text-muted">Tối thiểu 10.000 đ</Text>
-      </Card>
-      <View className="flex-row flex-wrap mt-3">
-        {PRESETS.map((preset) => (
-          <Chip
-            key={preset}
-            label={formatVnd(preset)}
-            selected={amount === preset}
-            onPress={() => setAmount(preset)}
-          />
-        ))}
+      }
+    >
+      {/* Current-balance card */}
+      <View className="bg-accent/40 rounded-2xl p-4">
+        <View className="flex-row items-center">
+          <View className="flex-1">
+            <Text className="text-xs text-ink">Số dư hiện tại</Text>
+            <Text className="text-2xl font-bold text-ink mt-0.5">{formatVnd(450000)}</Text>
+          </View>
+          <View className="w-14 h-14 rounded-2xl bg-brand-700 items-center justify-center">
+            <Wallet size={26} color={colors.accent} />
+          </View>
+        </View>
+        <View className="h-px bg-brand-900/10 my-3" />
+        <Pressable className="flex-row items-center">
+          <Text className="text-sm font-semibold text-blue-700">Đổi nguồn tiền</Text>
+          <ArrowRight size={14} color="#1d4ed8" style={{ marginLeft: 4 }} />
+        </Pressable>
       </View>
+
+      <Text className="text-lg font-bold text-ink mt-6 mb-1">Chọn số tiền nạp</Text>
+      {AMOUNTS.map((value) => (
+        <Pressable
+          key={value}
+          onPress={() => setAmount(value)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: amount === value }}
+          className={`flex-row items-center min-h-[52px] border-b border-gray-100 ${
+            amount === value ? 'bg-brand-50 -mx-4 px-4' : ''
+          }`}
+        >
+          <Text className="flex-1 text-[15px] text-ink">Nạp {formatVnd(value)}</Text>
+          <Text className="text-[15px] font-bold text-ink">{formatVnd(value)}</Text>
+        </Pressable>
+      ))}
+      <Text className="text-xs text-muted mt-2">Miễn phí nạp tiền.</Text>
+
       <SectionTitle title="Cổng thanh toán" />
       <Card className="py-1">
         {(['MoMo', 'VNPay'] as const).map((item) => (
@@ -70,10 +92,6 @@ export function TopUpScreen() {
           />
         ))}
       </Card>
-      <Text className="text-xs text-muted mt-3">
-        Bạn sẽ được chuyển tới trang của {gateway} để nhập thông tin thanh toán. RouteShare không
-        lưu thông tin thẻ.
-      </Text>
     </ProtoScreen>
   );
 }

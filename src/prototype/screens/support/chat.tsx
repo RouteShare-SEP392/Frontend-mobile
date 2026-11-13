@@ -1,9 +1,23 @@
-// SRS #30 Chat — driver ↔ passengers of the same trip.
-import React from 'react';
+// SRS #30 Chat — adapted from Grab driver chat on Mobbin: header with vehicle, date pill,
+// collapsible "Gợi ý trả lời" panel, "+" attach and round send button.
+import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Phone, Send } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Pencil,
+  Phone,
+  Plus,
+  Send,
+  Sparkles,
+} from 'lucide-react-native';
 import { colors } from '@/theme/colors';
-import { ProtoScreen } from '../../kit/layout';
+import { MockBanner } from '../../kit/layout';
+import { Avatar } from '../../kit/primitives';
+import { useGo } from '../../navigation';
 
 const MESSAGES = [
   {
@@ -15,67 +29,122 @@ const MESSAGES = [
   { id: 'm2', mine: true, text: 'Dạ vâng, em mặc áo xanh, đứng cạnh trạm xe buýt.', time: '07:00' },
   { id: 'm3', mine: false, text: 'Mình đến điểm đón rồi nhé, xe Vios trắng.', time: '07:12' },
 ];
-const QUICK = ['Tôi đang đến', 'Tôi đã tới điểm đón', 'Chờ tôi 2 phút'];
+const SUGGESTIONS = ['Vâng, tôi sẽ đợi bạn', 'Bạn đến gần chưa?', 'Tôi đang ra điểm đón'];
 
 export function ChatScreen() {
+  const go = useGo();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const [open, setOpen] = useState(true);
+  const [draft, setDraft] = useState('');
+
   return (
-    <ProtoScreen
-      title="Nguyễn Minh Khoa"
-      subtitle="Chuyến 07:15 · 51H-123.45"
-      scroll={false}
-      right={
-        <Pressable accessibilityLabel="Gọi điện" className="w-11 h-11 items-center justify-center">
-          <Phone size={20} color={colors.primary} />
+    <View className="flex-1 bg-brand-50" style={{ paddingTop: insets.top }}>
+      <MockBanner />
+      <View className="flex-row items-center px-2 py-2">
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : go('messages'))}
+          accessibilityLabel="Quay lại"
+          className="w-11 h-11 items-center justify-center"
+        >
+          <ArrowLeft size={22} color={colors.text} />
         </Pressable>
-      }
-      footer={
-        <View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-2">
-            {QUICK.map((text) => (
-              <Pressable
-                key={text}
-                className="bg-brand-50 rounded-full px-3 min-h-[36px] justify-center mr-2"
-              >
-                <Text className="text-sm text-brand-700">{text}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-          <View className="flex-row items-center">
-            <TextInput
-              placeholder="Nhập tin nhắn"
-              placeholderTextColor={colors.textSubtle}
-              className="flex-1 bg-gray-100 rounded-full px-4 min-h-[44px] text-[15px] text-ink"
-            />
-            <Pressable
-              accessibilityLabel="Gửi"
-              className="w-11 h-11 rounded-full bg-brand-700 items-center justify-center ml-2"
-            >
-              <Send size={18} color={colors.white} />
-            </Pressable>
-          </View>
+        <Avatar name="Nguyễn Minh Khoa" size={40} />
+        <View className="flex-1 ml-2">
+          <Text className="text-[15px] font-bold text-ink">Nguyễn Minh Khoa</Text>
+          <Text className="text-xs text-muted">51H-123.45 · Toyota Vios Trắng</Text>
         </View>
-      }
-    >
+        <Pressable
+          accessibilityLabel="Gọi điện"
+          className="w-11 h-11 rounded-full bg-white items-center justify-center mr-2"
+        >
+          <Phone size={18} color={colors.text} />
+        </Pressable>
+      </View>
+
       <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
-        <Text className="text-xs text-muted text-center mb-4">Hôm nay</Text>
+        <View className="self-center bg-white/70 rounded-full px-3 py-1 mb-4">
+          <Text className="text-xs text-muted">Hôm nay</Text>
+        </View>
         {MESSAGES.map((message) => (
           <View
             key={message.id}
             className={`mb-3 max-w-[80%] ${message.mine ? 'self-end' : 'self-start'}`}
           >
             <View
-              className={`rounded-2xl px-4 py-2.5 ${message.mine ? 'bg-brand-700' : 'bg-white border border-gray-100'}`}
+              className={`rounded-2xl px-4 py-2.5 ${message.mine ? 'bg-brand-700' : 'bg-white'}`}
             >
               <Text className={`text-[15px] ${message.mine ? 'text-white' : 'text-ink'}`}>
                 {message.text}
               </Text>
+              <Text
+                className={`text-[11px] mt-1 text-right ${message.mine ? 'text-white/70' : 'text-muted'}`}
+              >
+                {message.time}
+              </Text>
             </View>
-            <Text className={`text-[11px] text-muted mt-1 ${message.mine ? 'text-right' : ''}`}>
-              {message.time}
-            </Text>
           </View>
         ))}
       </ScrollView>
-    </ProtoScreen>
+
+      <View
+        className="bg-white rounded-t-3xl px-4 pt-3"
+        style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+      >
+        <Pressable
+          onPress={() => setOpen(!open)}
+          className="flex-row items-center min-h-[40px]"
+          accessibilityRole="button"
+        >
+          <Sparkles size={16} color={colors.primary} />
+          <Text className="flex-1 text-sm font-bold text-brand-700 ml-2">Gợi ý trả lời</Text>
+          {open ? (
+            <ChevronDown size={18} color={colors.textMuted} />
+          ) : (
+            <ChevronUp size={18} color={colors.textMuted} />
+          )}
+        </Pressable>
+        {open ? (
+          <View>
+            {SUGGESTIONS.map((text) => (
+              <Pressable
+                key={text}
+                onPress={() => setDraft(text)}
+                className="bg-gray-50 rounded-xl px-3 min-h-[40px] justify-center mb-2"
+              >
+                <Text className="text-sm text-ink">{text}</Text>
+              </Pressable>
+            ))}
+            <View className="flex-row items-center min-h-[36px] mb-1">
+              <Pencil size={14} color={colors.textMuted} />
+              <Text className="text-sm text-muted ml-2">Tự soạn tin nhắn</Text>
+            </View>
+          </View>
+        ) : null}
+        <View className="flex-row items-center border-t border-gray-100 pt-3">
+          <Pressable
+            accessibilityLabel="Đính kèm"
+            className="w-11 h-11 items-center justify-center"
+          >
+            <Plus size={22} color={colors.text} />
+          </Pressable>
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            placeholder="Nhập tin nhắn"
+            placeholderTextColor={colors.textSubtle}
+            className="flex-1 border border-gray-200 rounded-full px-4 min-h-[44px] text-[15px] text-ink"
+          />
+          <Pressable
+            accessibilityLabel="Gửi"
+            className={`w-11 h-11 rounded-full items-center justify-center ml-2 ${
+              draft ? 'bg-brand-700' : 'bg-gray-200'
+            }`}
+          >
+            <Send size={18} color={colors.white} />
+          </Pressable>
+        </View>
+      </View>
+    </View>
   );
 }

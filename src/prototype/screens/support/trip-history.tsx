@@ -1,58 +1,165 @@
-// SRS #29 Trip History — completed, cancelled, rejected, expired trips (3.2.30).
+// SRS #29 Trip History (3.2.30) — adapted from Grab "Activity" / "Activity History" on Mobbin:
+// Ongoing + Recent sections, route title with price on the right, inline "Đánh giá →" /
+// "Đặt lại →" links, category chips and a red "Đã hủy" label.
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { History } from 'lucide-react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ArrowRight, CarFront, History } from 'lucide-react-native';
+import { colors } from '@/theme/colors';
 import { ProtoScreen } from '../../kit/layout';
-import { Card, EmptyState, Segmented, Stars } from '../../kit/primitives';
-import { StatusBadge } from '../../kit/composites';
-import { BOOKINGS, formatVnd } from '../../mock/data';
-import { useGo } from '../../navigation';
+import { EmptyState } from '../../kit/primitives';
+import { formatVnd } from '../../mock/data';
+import { useGo, type PrototypeScreenId } from '../../navigation';
+
+const FILTERS = ['Hành khách', 'Tài xế', 'Đã hủy'] as const;
+type Filter = (typeof FILTERS)[number];
+
+const RECENT: Record<
+  Filter,
+  {
+    id: string;
+    title: string;
+    date: string;
+    price?: number;
+    cancelled?: boolean;
+    actions: { label: string; target: PrototypeScreenId }[];
+  }[]
+> = {
+  'Hành khách': [
+    {
+      id: 'h1',
+      title: 'Ngã tư Thủ Đức đến Chợ Bến Thành',
+      date: '13/11/2026, 07:58',
+      price: 29183,
+      actions: [
+        { label: 'Đánh giá', target: 'rate-driver' },
+        { label: 'Đặt lại', target: 'search-results' },
+      ],
+    },
+    {
+      id: 'h2',
+      title: 'Chợ Bến Thành đến Ngã tư Thủ Đức',
+      date: '12/11/2026, 18:40',
+      price: 31500,
+      actions: [{ label: 'Đặt lại', target: 'search-results' }],
+    },
+  ],
+  'Tài xế': [
+    {
+      id: 'h3',
+      title: 'Vincom Thủ Đức đến Chợ Bến Thành · 3 khách',
+      date: '12/11/2026, 07:05',
+      price: 91800,
+      actions: [
+        { label: 'Đánh giá khách', target: 'rate-passengers' },
+        { label: 'Đăng lại', target: 'create-trip' },
+      ],
+    },
+  ],
+  'Đã hủy': [
+    {
+      id: 'h4',
+      title: 'Ngã tư Thủ Đức đến Quận 3',
+      date: '10/11/2026, 07:30',
+      cancelled: true,
+      actions: [],
+    },
+  ],
+};
 
 export function TripHistoryScreen() {
   const go = useGo();
-  const [role, setRole] = useState('Hành khách');
-  const items =
-    role === 'Hành khách'
-      ? BOOKINGS.filter((b) => ['COMPLETED', 'CANCELLED'].includes(b.status))
-      : [];
+  const [filter, setFilter] = useState<Filter>('Hành khách');
+  const items = RECENT[filter];
 
   return (
-    <ProtoScreen title="Lịch sử chuyến đi">
-      <Segmented options={['Hành khách', 'Tài xế']} value={role} onChange={setRole} />
-      <View className="mt-4">
-        {items.length === 0 ? (
-          <EmptyState
-            Icon={History}
-            title="Chưa có lịch sử"
-            body="Các chuyến đã hoàn thành, hủy, từ chối hoặc hết hạn sẽ hiển thị tại đây."
-          />
-        ) : (
-          items.map((booking) => (
-            <Pressable key={booking.id} onPress={() => go('booking-detail')} className="mb-3">
-              <Card>
-                <View className="flex-row justify-between items-center">
-                  <StatusBadge status={booking.status} />
-                  <Text className="text-xs text-muted">{booking.trip.date}</Text>
-                </View>
-                <Text className="text-[15px] font-semibold text-ink mt-2">
-                  {booking.trip.pickup} → {booking.trip.dropoff}
-                </Text>
-                <View className="flex-row justify-between items-center mt-2">
-                  <Text className="text-sm text-muted">{booking.trip.driver}</Text>
-                  {booking.status === 'COMPLETED' ? (
-                    <View className="flex-row items-center">
-                      <Stars value={5} size={12} />
-                      <Text className="text-sm font-bold text-ink ml-2">
-                        {formatVnd(booking.trip.price)}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-              </Card>
-            </Pressable>
-          ))
-        )}
+    <ProtoScreen title="Hoạt động" background="bg-white">
+      <Text className="text-base font-bold text-ink mb-2">Đang diễn ra</Text>
+      <Pressable onPress={() => go('live-tracking')} className="flex-row py-2 mb-4">
+        <View className="w-12 h-12 rounded-full bg-brand-50 items-center justify-center">
+          <CarFront size={22} color={colors.primary} />
+        </View>
+        <View className="flex-1 ml-3">
+          <Text className="text-sm font-semibold text-brand-700">Tài xế đang đến</Text>
+          <Text className="text-[15px] font-bold text-ink">Ngã tư Thủ Đức → Bến Thành</Text>
+          <Text className="text-xs text-muted">Hôm nay, 07:15 · 1 ghế</Text>
+        </View>
+        <View className="items-end">
+          <Text className="text-sm font-bold text-ink">07:55</Text>
+          <Text className="text-[11px] text-muted">Dự kiến đến</Text>
+        </View>
+      </Pressable>
+
+      <View className="flex-row items-center justify-between mb-2">
+        <Text className="text-base font-bold text-ink">Gần đây</Text>
+        <View className="flex-row items-center bg-brand-50 rounded-full px-3 min-h-[34px]">
+          <History size={14} color={colors.primary} />
+          <Text className="text-xs font-bold text-brand-700 ml-1">Lịch sử</Text>
+        </View>
       </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-2">
+        {FILTERS.map((option) => (
+          <Pressable
+            key={option}
+            onPress={() => setFilter(option)}
+            accessibilityRole="tab"
+            className={`px-4 min-h-[36px] justify-center rounded-full mr-2 ${
+              filter === option ? 'bg-brand-900' : 'bg-brand-50'
+            }`}
+          >
+            <Text
+              className={`text-sm font-semibold ${filter === option ? 'text-white' : 'text-brand-900'}`}
+            >
+              {option}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {items.length === 0 ? (
+        <EmptyState
+          Icon={History}
+          title="Chưa có lịch sử"
+          body="Các chuyến đã hoàn thành, hủy, từ chối hoặc hết hạn sẽ hiển thị tại đây."
+        />
+      ) : (
+        items.map((item) => (
+          <Pressable
+            key={item.id}
+            onPress={() => go(filter === 'Tài xế' ? 'trip-summary' : 'booking-detail')}
+            className="flex-row py-3 border-b border-gray-100"
+          >
+            <CarFront
+              size={22}
+              color={item.cancelled ? colors.textSubtle : colors.primary}
+              style={{ marginTop: 2 }}
+            />
+            <View className="flex-1 ml-3">
+              {item.cancelled ? (
+                <Text className="text-sm font-bold text-red-600">Đã hủy</Text>
+              ) : null}
+              <Text className="text-[15px] font-semibold text-ink">{item.title}</Text>
+              <Text className="text-xs text-muted mt-0.5">{item.date}</Text>
+              {item.actions.length ? (
+                <View className="flex-row mt-2">
+                  {item.actions.map((action) => (
+                    <Pressable
+                      key={action.label}
+                      onPress={() => go(action.target)}
+                      className="flex-row items-center mr-4 min-h-[32px]"
+                    >
+                      <Text className="text-sm font-semibold text-blue-700">{action.label}</Text>
+                      <ArrowRight size={14} color="#1d4ed8" style={{ marginLeft: 4 }} />
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+            {item.price ? (
+              <Text className="text-sm font-semibold text-ink">{formatVnd(item.price)}</Text>
+            ) : null}
+          </Pressable>
+        ))
+      )}
     </ProtoScreen>
   );
 }
