@@ -39,7 +39,7 @@ export function MyTripsScreen() {
   const items = TRIPS[tab];
 
   return (
-    <ProtoScreen title="Chuyến của tôi" subtitle="Vai trò tài xế">
+    <ProtoScreen root title="Chuyến của tôi" subtitle="Vai trò tài xế">
       <Segmented
         options={Object.keys(TRIPS)}
         value={tab}

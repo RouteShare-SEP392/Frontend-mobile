@@ -28,6 +28,8 @@ interface ProtoScreenProps {
   scroll?: boolean;
   /** Hide the header (onboarding, splash-like screens). */
   bare?: boolean;
+  /** Tab-root screen: header without a back button (the tab bar handles navigation). */
+  root?: boolean;
   background?: string;
 }
 
@@ -39,6 +41,7 @@ export function ProtoScreen({
   footer,
   scroll = true,
   bare,
+  root,
   background = 'bg-canvas',
 }: ProtoScreenProps) {
   const insets = useSafeAreaInsets();
@@ -64,13 +67,15 @@ export function ProtoScreen({
       <MockBanner />
       {bare ? null : (
         <View className="flex-row items-center px-2 py-2 bg-surface border-b border-neutral-100">
-          <IconButton
-            icon={ChevronLeft}
-            accessibilityLabel="Quay lại"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/prototype'))}
-            tone="ink"
-          />
-          <View className="flex-1 ml-1">
+          {root ? null : (
+            <IconButton
+              icon={ChevronLeft}
+              accessibilityLabel="Quay lại"
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/prototype'))}
+              tone="ink"
+            />
+          )}
+          <View className={`flex-1 ${root ? 'ml-2 min-h-[44px] justify-center' : 'ml-1'}`}>
             <Text className="text-lg font-bold text-ink" numberOfLines={1}>
               {title}
             </Text>

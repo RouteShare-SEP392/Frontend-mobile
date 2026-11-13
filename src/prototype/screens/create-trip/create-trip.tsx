@@ -22,6 +22,7 @@ export function CreateTripScreen() {
 
   return (
     <ProtoScreen
+      root
       title="Đăng chuyến"
       footer={
         <Button onPress={() => go(mode === 'Định kỳ' ? 'repeat-schedule' : 'route-stops')}>

@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { isPrototypeScreenId } from '@/prototype/navigation';
 import { PROTOTYPE_REGISTRY } from '@/prototype/registry';
 import { ProtoScreen } from '@/prototype/kit/layout';
+import { ProtoTabBar, TAB_ROOTS } from '@/prototype/kit/tab-bar';
 
 export default function PrototypeScreenRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -20,5 +21,16 @@ export default function PrototypeScreenRoute() {
   }
 
   const Screen = entry.component;
-  return <Screen />;
+  const tab = isPrototypeScreenId(id) ? TAB_ROOTS[id] : undefined;
+  if (!tab) return <Screen />;
+
+  // Tab roots get the bottom tab bar, like screens under app/(tabs) in the real app.
+  return (
+    <View className="flex-1 bg-surface">
+      <View className="flex-1">
+        <Screen />
+      </View>
+      <ProtoTabBar active={tab} />
+    </View>
+  );
 }

@@ -20,7 +20,7 @@ export function MyBookingsScreen() {
   const items = BOOKINGS.filter((booking) => TABS[tab].includes(booking.status));
 
   return (
-    <ProtoScreen title="Chuyến đi của tôi" subtitle="Vai trò hành khách">
+    <ProtoScreen root title="Chuyến đi của tôi" subtitle="Vai trò hành khách">
       <Segmented options={Object.keys(TABS)} value={tab} onChange={setTab} />
       <View className="mt-4">
         {items.length === 0 ? (
