@@ -7,6 +7,8 @@ import { BookingJourneyTimeline } from '@/components/booking/booking-journey-tim
 import { useBookingReview } from '@/hooks/use-booking-review';
 import { BookingDriverCard } from '@/components/booking/booking-driver-card';
 import { formatVnd } from '@/lib/cost-estimate';
+import { Tag } from 'lucide-react-native';
+import { colors } from '@/theme/colors';
 
 export default function BookingReviewScreen() {
   const r = useBookingReview();
@@ -116,27 +118,39 @@ export default function BookingReviewScreen() {
           </>
         )}
       </ScrollView>
-      <View className="bg-white px-4 pt-3 pb-2 border-t border-gray-200">
+      <View className="gap-3 border-t border-gray-100 bg-white px-4 pb-2 pt-3">
         {r.preview && (
           <>
-            <Text className="text-muted">Chi phí dự kiến cho {r.seats} chỗ</Text>
-            {r.preview.repeatPassengerDiscountPercent > 0 && (
-              <View className="flex-row items-center gap-2">
-                <Text className="text-muted line-through">
-                  {formatVnd(Math.round(Number(r.preview.originalEstimatedTotalAmount)))}
-                </Text>
-                <Text className="text-brand-700">
-                  Ưu đãi khách quen −{r.preview.repeatPassengerDiscountPercent}%
+            <View className="flex-row items-end justify-between gap-3">
+              <View className="flex-1 gap-1">
+                <Text className="text-sm font-semibold text-ink">Dự kiến · {r.seats} chỗ</Text>
+                <Text className="text-xs text-muted">
+                  Còn {r.preview.availableSeatsOnSegment} chỗ trên chặng
                 </Text>
               </View>
-            )}
-            <Text className="text-brand-700 font-bold text-xl">
-              {formatVnd(Math.round(Number(r.preview.estimatedTotalAmount)))}
-            </Text>
-            <Text className="text-xs text-muted mt-1 mb-3">
-              Còn {r.preview.availableSeatsOnSegment} chỗ trên chặng · Số tiền thực tế được chốt sau
-              chuyến đi.
-            </Text>
+              <View className="shrink-0 items-end gap-1">
+                {r.preview.repeatPassengerDiscountPercent > 0 && (
+                  <View className="flex-row items-center gap-2">
+                    <Text className="text-xs text-muted line-through">
+                      {formatVnd(Math.round(Number(r.preview.originalEstimatedTotalAmount)))}
+                    </Text>
+                    <View
+                      accessible
+                      accessibilityLabel={`Ưu đãi khách quen giảm ${r.preview.repeatPassengerDiscountPercent}%`}
+                      className="flex-row items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5"
+                    >
+                      <Tag size={12} color={colors.primary} />
+                      <Text className="text-xs font-bold text-brand-700">
+                        Khách quen −{r.preview.repeatPassengerDiscountPercent}%
+                      </Text>
+                    </View>
+                  </View>
+                )}
+                <Text className="text-xl font-bold text-brand-700">
+                  {formatVnd(Math.round(Number(r.preview.estimatedTotalAmount)))}
+                </Text>
+              </View>
+            </View>
           </>
         )}
         <TouchableOpacity
