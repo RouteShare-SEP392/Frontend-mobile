@@ -1,0 +1,101 @@
+/**
+ * RouteShare design tokens — the single source of truth for colours.
+ *
+ * Plain CommonJS on purpose: tailwind.config.js requires it from Node at
+ * build time, and src/theme/colors.ts imports it for JS colour props.
+ *
+ * Layers (see design-system plan):
+ *  - palette:  raw ramps. Only referenced inside this file.
+ *  - semantic: what screens and components use (className or colors.*).
+ *  - map:      roles for map markers and the map stand-in.
+ *
+ * Primary direction: A "Rêu / Chanh" (pending team sign-off). Changing the
+ * direction means editing palette values here; token NAMES stay stable.
+ * Keep values as 6-digit hex so NativeWind opacity modifiers (bg-ink/50) work.
+ */
+
+const palette = {
+  brand: {
+    50: '#EAF4EE',
+    100: '#D5E9DD',
+    200: '#C7D6D0',
+    300: '#9FC2B0',
+    400: '#5E9A7E',
+    500: '#2F7A5A',
+    600: '#25684E',
+    700: '#1F5C45',
+    800: '#1A4D3A',
+    900: '#143D2E',
+  },
+  lime: { 300: '#DDF79A', 400: '#C8F25A', 500: '#B5E03F' },
+  // Values 100–400 and 600/900 match the colours already used by the app so
+  // this PR changes no pixels; tinting the whole ramp is a later decision.
+  neutral: {
+    50: '#F6F8F6',
+    100: '#F3F4F6',
+    200: '#E5E7EB',
+    300: '#D1D5DB',
+    400: '#9CA3AF',
+    500: '#7A847E',
+    600: '#5B6660',
+    700: '#414A45',
+    800: '#2B322E',
+    900: '#1A1F1C',
+  },
+  red: { 50: '#FEF2F2', 100: '#FEE2E2', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
+  amber: { 50: '#FFFBEB', 100: '#FEF3C7', 500: '#F59E0B', 600: '#D97706', 700: '#B45309' },
+  green: { 50: '#F0FDF4', 100: '#DCFCE7', 600: '#16A34A', 700: '#15803D' },
+  blue: { 50: '#EFF6FF', 200: '#BFDBFE', 600: '#2563EB', 700: '#1D4ED8' },
+  violet: { 600: '#7C3AED' },
+  white: '#FFFFFF',
+  black: '#000000',
+};
+
+const semantic = {
+  primary: palette.brand[700],
+  'primary-strong': palette.brand[900], // pressed state, deep surfaces, text on accent
+  'primary-soft': palette.brand[50],
+  'primary-border': palette.brand[200],
+  'on-primary': palette.white,
+
+  accent: palette.lime[400],
+  'on-accent': palette.brand[900],
+
+  ink: palette.neutral[900],
+  muted: palette.neutral[600],
+  subtle: palette.neutral[400],
+
+  canvas: palette.neutral[50],
+  surface: palette.white,
+  'surface-muted': palette.neutral[100],
+  border: palette.neutral[200],
+  'border-strong': palette.neutral[300],
+
+  success: palette.green[700],
+  'success-soft': palette.green[50],
+  warning: palette.amber[600],
+  'warning-strong': palette.amber[700], // text on warning-soft (AA)
+  'warning-soft': palette.amber[50],
+  danger: palette.red[500],
+  'danger-strong': palette.red[600], // text on danger-soft, pressed danger
+  'danger-soft': palette.red[100],
+  info: palette.blue[600],
+  'info-strong': palette.blue[700],
+  'info-soft': palette.blue[50],
+
+  star: palette.amber[500],
+  'service-violet': palette.violet[600],
+};
+
+const map = {
+  user: palette.blue[600],
+  pickup: palette.brand[700],
+  dropoff: palette.red[500],
+  rest: palette.amber[600],
+  vehicle: palette.white,
+  'vehicle-outline': palette.neutral[900],
+  land: '#E8EFE9',
+  road: palette.white,
+};
+
+module.exports = { palette, semantic, map };
