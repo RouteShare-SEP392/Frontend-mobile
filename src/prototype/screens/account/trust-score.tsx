@@ -21,7 +21,7 @@ export function TrustScoreScreen() {
   return (
     <ProtoScreen title="Trust Score">
       <Card className="items-center py-6">
-        <View className="w-36 h-36 rounded-full border-[12px] border-brand-700 items-center justify-center">
+        <View className="w-36 h-36 rounded-full border-[12px] border-primary items-center justify-center">
           <Text className="text-4xl font-bold text-ink">{ME.trustScore}</Text>
           <Text className="text-xs text-muted">/ 100</Text>
         </View>
@@ -47,7 +47,7 @@ export function TrustScoreScreen() {
         <Card key={rating.name} className="mb-2">
           <View className="flex-row justify-between items-center">
             <Text className="text-sm font-semibold text-ink">{rating.name}</Text>
-            <Stars value={rating.stars} size={12} />
+            <Stars value={rating.stars} size="xs" />
           </View>
           <Text className="text-sm text-muted mt-1">{rating.text}</Text>
           {rating.counted ? null : (

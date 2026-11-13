@@ -2,9 +2,11 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Bike, CarFront, Minus, Plus } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Badge, Button, Card, Segmented, SectionTitle } from '../../kit/primitives';
+import { Badge, Card, Segmented, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { StepProgress } from '../../kit/composites';
 import { VEHICLES } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -21,10 +23,9 @@ export function CreateTripScreen() {
     <ProtoScreen
       title="Đăng chuyến"
       footer={
-        <Button
-          label="Tiếp tục"
-          onPress={() => go(mode === 'Định kỳ' ? 'repeat-schedule' : 'route-stops')}
-        />
+        <Button onPress={() => go(mode === 'Định kỳ' ? 'repeat-schedule' : 'route-stops')}>
+          Tiếp tục
+        </Button>
       }
     >
       <StepProgress step={1} total={4} label="Xe & số ghế" />
@@ -37,7 +38,7 @@ export function CreateTripScreen() {
       {VEHICLES.map((vehicle) => {
         const disabled = vehicle.status !== 'Đã duyệt';
         const selected = vehicle.id === vehicleId;
-        const Icon = vehicle.type.startsWith('Xe máy') ? Bike : CarFront;
+        const glyph = vehicle.type.startsWith('Xe máy') ? Bike : CarFront;
         return (
           <Pressable
             key={vehicle.id}
@@ -46,11 +47,11 @@ export function CreateTripScreen() {
               setVehicleId(vehicle.id);
               setSeats(1);
             }}
-            className={`flex-row items-center bg-white rounded-2xl p-4 mb-2 border-2 ${
-              selected ? 'border-brand-700' : 'border-gray-100'
+            className={`flex-row items-center bg-surface rounded-2xl p-4 mb-2 border-2 ${
+              selected ? 'border-primary' : 'border-neutral-100'
             } ${disabled ? 'opacity-50' : ''}`}
           >
-            <Icon size={24} color={colors.primary} />
+            <Icon icon={glyph} size="lg" tone="primary" />
             <View className="flex-1 ml-3">
               <Text className="text-[15px] font-semibold text-ink">{vehicle.name}</Text>
               <Text className="text-xs text-muted">
@@ -72,17 +73,17 @@ export function CreateTripScreen() {
           <Pressable
             onPress={() => setSeats(Math.max(1, seats - 1))}
             accessibilityLabel="Giảm ghế"
-            className="w-11 h-11 rounded-full bg-gray-100 items-center justify-center"
+            className="w-11 h-11 rounded-full bg-neutral-100 items-center justify-center"
           >
-            <Minus size={18} color={colors.text} />
+            <Icon icon={Minus} size="md" />
           </Pressable>
           <Text className="text-xl font-bold text-ink mx-4">{seats}</Text>
           <Pressable
             onPress={() => setSeats(Math.min(maxSeats, seats + 1))}
             accessibilityLabel="Tăng ghế"
-            className="w-11 h-11 rounded-full bg-gray-100 items-center justify-center"
+            className="w-11 h-11 rounded-full bg-neutral-100 items-center justify-center"
           >
-            <Plus size={18} color={colors.text} />
+            <Icon icon={Plus} size="md" />
           </Pressable>
         </View>
       </Card>

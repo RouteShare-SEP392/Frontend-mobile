@@ -2,8 +2,10 @@
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { ScanLine } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Segmented } from '../../kit/primitives';
+import { Card, Segmented } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { PersonRow } from '../../kit/composites';
 import { useGo } from '../../navigation';
 import { colors } from '@/theme/colors';
@@ -17,10 +19,11 @@ export function PickupCheckinScreen() {
       title="Xác nhận lên xe"
       footer={
         <Button
-          label="Xác nhận"
           disabled={mode === 'Nhập mã' && pin.length < 4}
           onPress={() => go('active-trip', 'replace')}
-        />
+        >
+          Xác nhận
+        </Button>
       }
     >
       <Card>
@@ -40,14 +43,14 @@ export function PickupCheckinScreen() {
             accessibilityLabel="Mã lên xe"
             placeholder="• • • •"
             placeholderTextColor={colors.textSubtle}
-            className="text-5xl font-bold text-ink tracking-[16px] text-center mt-4 min-w-[220px] border-b-2 border-brand-700 pb-2"
+            className="text-5xl font-bold text-ink tracking-[16px] text-center mt-4 min-w-[220px] border-b-2 border-primary pb-2"
           />
           <Text className="text-xs text-muted mt-3">Còn 5 lần thử</Text>
         </View>
       ) : (
         <View className="items-center mt-6">
-          <View className="w-64 h-64 rounded-3xl bg-black items-center justify-center">
-            <ScanLine size={120} color={colors.accent} />
+          <View className="w-64 h-64 rounded-3xl bg-ink items-center justify-center">
+            <Icon icon={ScanLine} size="3xl" tone="accent" />
           </View>
           <Text className="text-sm text-muted mt-3">Đưa mã QR của hành khách vào khung</Text>
         </View>

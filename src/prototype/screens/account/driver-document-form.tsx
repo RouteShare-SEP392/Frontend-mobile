@@ -2,9 +2,11 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Camera } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Chip, Field } from '../../kit/primitives';
+import { Chip, Field } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { StepProgress } from '../../kit/composites';
 import { useGo } from '../../navigation';
 
@@ -13,9 +15,9 @@ function PhotoSlot({ label }: { label: string }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Chụp ${label}`}
-      className="flex-1 h-32 rounded-2xl border-2 border-dashed border-gray-300 items-center justify-center mx-1"
+      className="flex-1 h-32 rounded-2xl border-2 border-dashed border-neutral-300 items-center justify-center mx-1"
     >
-      <Camera size={24} color={colors.textMuted} />
+      <Icon icon={Camera} size="lg" tone="muted" />
       <Text className="text-xs text-muted mt-1">{label}</Text>
     </Pressable>
   );
@@ -26,8 +28,8 @@ export function DriverDocumentFormScreen() {
   return (
     <ProtoScreen
       title="Giấy phép lái xe"
-      background="bg-white"
-      footer={<Button label="Gửi duyệt" onPress={() => go('driver-registration', 'replace')} />}
+      background="bg-surface"
+      footer={<Button onPress={() => go('driver-registration', 'replace')}>Gửi duyệt</Button>}
     >
       <StepProgress step={2} total={3} label="Bằng lái" />
       <Field label="Số giấy phép" placeholder="Ví dụ: 790123456789" />

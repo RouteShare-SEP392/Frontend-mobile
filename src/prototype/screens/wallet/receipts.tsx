@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Receipt } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { Badge, Card, Segmented } from '../../kit/primitives';
 import { formatVnd } from '../../mock/data';
@@ -51,7 +52,7 @@ export function ReceiptsScreen() {
         {ROWS[role].map((row) => (
           <Pressable key={row.id} onPress={() => go('receipt-detail')} className="mb-2">
             <Card className="flex-row items-center">
-              <Receipt size={20} color={colors.primary} />
+              <Icon icon={Receipt} size="md" tone="primary" />
               <View className="flex-1 ml-3">
                 <Text className="text-[15px] font-semibold text-ink">{row.title}</Text>
                 <Text className="text-xs text-muted">{row.date}</Text>

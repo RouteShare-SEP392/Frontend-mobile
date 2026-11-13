@@ -2,10 +2,12 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Coffee, EllipsisVertical, Navigation, ShieldAlert } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
-import { Badge, Button, Card } from '../../kit/primitives';
+import { Badge, Card } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { StatusBadge } from '../../kit/composites';
 import { PASSENGERS } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -24,7 +26,7 @@ export function ActiveTripScreen() {
           accessibilityLabel="Tùy chọn khác"
           className="w-11 h-11 items-center justify-center"
         >
-          <EllipsisVertical size={20} color={colors.text} />
+          <Icon icon={EllipsisVertical} size="md" />
         </Pressable>
       }
     >
@@ -33,9 +35,9 @@ export function ActiveTripScreen() {
         <Pressable
           onPress={() => go('sos')}
           accessibilityLabel="SOS khẩn cấp"
-          className="absolute right-4 top-4 w-12 h-12 rounded-full bg-red-500 items-center justify-center"
+          className="absolute right-4 top-4 w-12 h-12 rounded-full bg-danger items-center justify-center"
         >
-          <ShieldAlert size={22} color={colors.white} />
+          <Icon icon={ShieldAlert} size="lg" tone="on-primary" />
         </Pressable>
       </View>
       <ScrollView
@@ -48,13 +50,16 @@ export function ActiveTripScreen() {
           <Text className="text-sm text-muted">Giờ hẹn 07:22</Text>
           <View className="flex-row mt-3">
             <Button
-              label="Dẫn đường"
-              Icon={Navigation}
+              leftIcon={Navigation}
               variant="secondary"
               className="flex-1 mr-2"
               onPress={() => go('navigation')}
-            />
-            <Button label="Đón khách" className="flex-1" onPress={() => go('pickup-checkin')} />
+            >
+              Dẫn đường
+            </Button>
+            <Button className="flex-1" onPress={() => go('pickup-checkin')}>
+              Đón khách
+            </Button>
           </View>
         </Card>
         <Text className="text-xs font-bold text-muted uppercase mt-5 mb-2">Hành khách</Text>
@@ -69,16 +74,17 @@ export function ActiveTripScreen() {
             </Text>
             <View className="flex-row mt-3">
               {passenger.status === 'ON_BOARD' ? (
-                <Button label="Trả khách" className="flex-1" onPress={() => go('dropoff')} />
+                <Button className="flex-1" onPress={() => go('dropoff')}>
+                  Trả khách
+                </Button>
               ) : (
                 <>
-                  <Button
-                    label="Báo vắng mặt"
-                    variant="ghost"
-                    className="flex-1 mr-2"
-                    onPress={() => go('no-show')}
-                  />
-                  <Button label="Nhập mã" className="flex-1" onPress={() => go('pickup-checkin')} />
+                  <Button variant="outline" className="flex-1 mr-2" onPress={() => go('no-show')}>
+                    Báo vắng mặt
+                  </Button>
+                  <Button className="flex-1" onPress={() => go('pickup-checkin')}>
+                    Nhập mã
+                  </Button>
                 </>
               )}
             </View>
@@ -86,18 +92,16 @@ export function ActiveTripScreen() {
         ))}
         <View className="flex-row items-center mt-3">
           <Button
-            label="Dừng nghỉ"
-            Icon={Coffee}
-            variant="ghost"
+            leftIcon={Coffee}
+            variant="outline"
             className="flex-1 mr-2"
             onPress={() => go('rest-stop')}
-          />
-          <Button
-            label="Kết thúc chuyến"
-            variant="secondary"
-            className="flex-1"
-            onPress={() => go('trip-summary')}
-          />
+          >
+            Dừng nghỉ
+          </Button>
+          <Button variant="secondary" className="flex-1" onPress={() => go('trip-summary')}>
+            Kết thúc chuyến
+          </Button>
         </View>
         <View className="mt-3">
           <Badge label="1 yêu cầu mới đang chờ" tone="warning" />

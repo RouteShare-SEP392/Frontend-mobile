@@ -2,9 +2,11 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Lock } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Chip, Field, KeyValue, SectionTitle } from '../../kit/primitives';
+import { Card, Chip, Field, KeyValue, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 const TIMES = ['06:55', '07:05', '07:15', '07:35'];
@@ -20,24 +22,25 @@ export function EditTripScreen() {
       title="Chỉnh sửa chuyến"
       footer={
         <>
-          <Button label="Lưu thay đổi" onPress={() => go('driver-trip-detail', 'replace')} />
+          <Button onPress={() => go('driver-trip-detail', 'replace')}>Lưu thay đổi</Button>
           <Button
-            label="Bỏ thay đổi"
-            variant="ghost"
+            variant="outline"
             className="mt-2"
             onPress={() => go('driver-trip-detail', 'replace')}
-          />
+          >
+            Bỏ thay đổi
+          </Button>
         </>
       }
     >
-      <Card className="bg-gray-50 border-gray-50">
+      <Card className="bg-neutral-50 border-neutral-50">
         <Text className="text-sm font-semibold text-ink mb-1">
           Không thể sửa khi chuyến đã có khách
         </Text>
         {['Phương tiện', 'Số ghế mời đi chung', 'Đơn giá chia sẻ', 'Điểm đã có khách đặt'].map(
           (item) => (
             <View key={item} className="flex-row items-center py-1">
-              <Lock size={14} color={colors.textMuted} />
+              <Icon icon={Lock} size="xs" tone="muted" />
               <Text className="text-sm text-muted ml-2">{item}</Text>
             </View>
           ),
@@ -55,9 +58,9 @@ export function EditTripScreen() {
           />
         ))}
       </View>
-      <Card className={needsConfirm ? 'bg-amber-50 border-amber-100' : ''}>
+      <Card className={needsConfirm ? 'bg-warning-soft border-warning-soft' : ''}>
         <KeyValue label="Lệch so với giờ cũ" value={`${shift} phút`} />
-        <Text className={`text-sm mt-1 ${needsConfirm ? 'text-amber-700' : 'text-muted'}`}>
+        <Text className={`text-sm mt-1 ${needsConfirm ? 'text-warning-strong' : 'text-muted'}`}>
           {needsConfirm
             ? '2 hành khách phải xác nhận giờ mới trong 2 giờ. Ai không xác nhận sẽ bị hủy và tính là tài xế hủy.'
             : 'Hành khách chỉ nhận thông báo, không cần xác nhận.'}

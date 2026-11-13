@@ -2,9 +2,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { CircleCheckBig } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ModalFrame } from '../../kit/layout';
-import { Button, KeyValue } from '../../kit/primitives';
+import { KeyValue } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
 
@@ -13,21 +15,18 @@ export function ReviewInviteModal() {
   return (
     <ModalFrame title="Bạn đã đến nơi" position="center">
       <View className="items-center mb-3">
-        <CircleCheckBig size={48} color={colors.primary} />
+        <Icon icon={CircleCheckBig} size="2xl" tone="primary" />
         <Text className="text-sm text-muted text-center mt-2">
           Chuyến đi với Nguyễn Minh Khoa đã hoàn tất. Cảm ơn bạn đã đi chung!
         </Text>
       </View>
-      <View className="bg-gray-50 rounded-xl p-3 mb-4">
+      <View className="bg-neutral-50 rounded-xl p-3 mb-4">
         <KeyValue label="Chi phí đã chốt" value={formatVnd(29183)} strong />
       </View>
-      <Button label="Đánh giá tài xế" onPress={() => go('rate-driver', 'replace')} />
-      <Button
-        label="Để sau"
-        variant="ghost"
-        className="mt-2"
-        onPress={() => go('home', 'replace')}
-      />
+      <Button onPress={() => go('rate-driver', 'replace')}>Đánh giá tài xế</Button>
+      <Button variant="outline" className="mt-2" onPress={() => go('home', 'replace')}>
+        Để sau
+      </Button>
     </ModalFrame>
   );
 }

@@ -2,7 +2,8 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CornerUpRight, Radio as Broadcast, X } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
 import { Card } from '../../kit/primitives';
@@ -13,25 +14,25 @@ export function NavigationScreen() {
   const go = useGo();
   return (
     <ProtoScreen bare scroll={false}>
-      <View className="bg-brand-900 px-4 py-4 flex-row items-center">
-        <CornerUpRight size={36} color={colors.accent} />
+      <View className="bg-primary-strong px-4 py-4 flex-row items-center">
+        <Icon icon={CornerUpRight} size="xl" tone="accent" />
         <View className="flex-1 ml-3">
-          <Text className="text-2xl font-bold text-white">300 m</Text>
-          <Text className="text-base text-white/80">Rẽ phải vào Xa lộ Hà Nội</Text>
+          <Text className="text-2xl font-bold text-on-primary">300 m</Text>
+          <Text className="text-base text-on-primary/80">Rẽ phải vào Xa lộ Hà Nội</Text>
         </View>
         <Pressable
           onPress={() => go('active-trip')}
           accessibilityLabel="Thoát dẫn đường"
           className="w-11 h-11 items-center justify-center"
         >
-          <X size={22} color={colors.white} />
+          <Icon icon={X} size="lg" tone="on-primary" />
         </Pressable>
       </View>
       <View className="flex-1">
         <MapMock height={420} vehicle stops={1} />
-        <View className="absolute left-4 top-4 flex-row items-center bg-white rounded-full px-3 py-1.5">
-          <Broadcast size={14} color={colors.primary} />
-          <Text className="text-xs font-semibold text-brand-700 ml-1">Đang chia sẻ vị trí</Text>
+        <View className="absolute left-4 top-4 flex-row items-center bg-surface rounded-full px-3 py-1.5">
+          <Icon icon={Broadcast} size="xs" tone="primary" />
+          <Text className="text-xs font-semibold text-primary ml-1">Đang chia sẻ vị trí</Text>
         </View>
       </View>
       <View className="px-4 pb-4">

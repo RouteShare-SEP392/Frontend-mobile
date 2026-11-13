@@ -2,9 +2,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { CircleCheckBig } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Badge, Button, Card, KeyValue, SectionTitle, Stat } from '../../kit/primitives';
+import { Badge, Card, KeyValue, SectionTitle, Stat } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { PASSENGERS, formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
 
@@ -15,10 +17,10 @@ export function TripSummaryScreen() {
   return (
     <ProtoScreen
       title="Tổng kết chuyến"
-      footer={<Button label="Hoàn tất & đánh giá khách" onPress={() => go('rate-passengers')} />}
+      footer={<Button onPress={() => go('rate-passengers')}>Hoàn tất & đánh giá khách</Button>}
     >
       <View className="items-center py-4">
-        <CircleCheckBig size={52} color={colors.primary} />
+        <Icon icon={CircleCheckBig} size="2xl" tone="primary" />
         <Text className="text-xl font-bold text-ink mt-2">Đã trả khách cuối cùng</Text>
         <Text className="text-sm text-muted">T2 16/11 · 07:05 – 07:51</Text>
       </View>

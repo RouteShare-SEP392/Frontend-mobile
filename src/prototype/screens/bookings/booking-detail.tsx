@@ -4,7 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 import { CreditCard, Flag, Navigation, Receipt } from 'lucide-react-native';
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
-import { Avatar, Button, Card, KeyValue, ListRow, SectionTitle } from '../../kit/primitives';
+import { Avatar, Card, KeyValue, ListRow, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { PersonRow, RouteTimeline, StatusBadge } from '../../kit/composites';
 import { BOOKINGS, PASSENGERS, formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -19,18 +20,12 @@ export function BookingDetailScreen() {
       subtitle={`Mã ${booking.id.toUpperCase()}-2611`}
       footer={
         <View className="flex-row">
-          <Button
-            label="Hủy đặt chỗ"
-            variant="ghost"
-            className="flex-1 mr-2"
-            onPress={() => go('cancel-booking')}
-          />
-          <Button
-            label="Theo dõi chuyến"
-            Icon={Navigation}
-            className="flex-1"
-            onPress={() => go('live-tracking')}
-          />
+          <Button variant="outline" className="flex-1 mr-2" onPress={() => go('cancel-booking')}>
+            Hủy đặt chỗ
+          </Button>
+          <Button leftIcon={Navigation} className="flex-1" onPress={() => go('live-tracking')}>
+            Theo dõi chuyến
+          </Button>
         </View>
       }
     >
@@ -75,7 +70,7 @@ export function BookingDetailScreen() {
         title="Chi phí hiện tại"
         action={
           <Pressable onPress={() => go('fare-breakdown')}>
-            <Text className="text-sm font-semibold text-brand-700">Chi tiết chi phí</Text>
+            <Text className="text-sm font-semibold text-primary">Chi tiết chi phí</Text>
           </Pressable>
         }
       />
@@ -83,13 +78,13 @@ export function BookingDetailScreen() {
         <KeyValue label="Ghế đã đặt" value={`${booking.seats}`} />
         <KeyValue label="Chi phí chặng" value={formatVnd(trip.price)} strong />
         <ListRow
-          Icon={CreditCard}
+          icon={CreditCard}
           title="Thanh toán"
           subtitle="Tiền mặt cho tài xế"
           onPress={() => go('pay-booking')}
         />
-        <ListRow Icon={Receipt} title="Biên nhận" onPress={() => go('receipt-detail')} />
-        <ListRow Icon={Flag} title="Báo cáo sự cố" onPress={() => go('report-issue')} />
+        <ListRow icon={Receipt} title="Biên nhận" onPress={() => go('receipt-detail')} />
+        <ListRow icon={Flag} title="Báo cáo sự cố" onPress={() => go('report-issue')} />
       </Card>
     </ProtoScreen>
   );

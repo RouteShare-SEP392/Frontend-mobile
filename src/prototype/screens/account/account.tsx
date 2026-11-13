@@ -14,7 +14,8 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { Avatar, Card, Divider, ListRow, SectionTitle } from '../../kit/primitives';
 import { ME } from '../../mock/data';
@@ -32,11 +33,11 @@ export function AccountScreen() {
             <Text className="text-lg font-bold text-ink">{ME.name}</Text>
             <Text className="text-xs text-muted">{ME.email}</Text>
             <View className="flex-row items-center mt-1">
-              <ShieldCheck size={14} color={colors.primary} />
-              <Text className="text-xs font-semibold text-brand-700 ml-1">
+              <Icon icon={ShieldCheck} size="xs" tone="primary" />
+              <Text className="text-xs font-semibold text-primary ml-1">
                 Trust Score {ME.trustScore}
               </Text>
-              <Star size={14} color={colors.star} fill={colors.star} style={{ marginLeft: 10 }} />
+              <Icon icon={Star} size="xs" tone="star" filled style={{ marginLeft: 10 }} />
               <Text className="text-xs font-semibold text-ink ml-1">{ME.rating}</Text>
             </View>
           </View>
@@ -46,20 +47,20 @@ export function AccountScreen() {
       <SectionTitle title="Chuyến đi" />
       <Card className="py-1">
         <ListRow
-          Icon={CalendarClock}
+          icon={CalendarClock}
           title="Lịch trình cố định"
           onPress={() => go('recurring-routes')}
         />
         <Divider />
-        <ListRow Icon={History} title="Lịch sử chuyến đi" onPress={() => go('trip-history')} />
+        <ListRow icon={History} title="Lịch sử chuyến đi" onPress={() => go('trip-history')} />
         <Divider />
-        <ListRow Icon={Receipt} title="Lịch sử chi phí" onPress={() => go('receipts')} />
+        <ListRow icon={Receipt} title="Lịch sử chi phí" onPress={() => go('receipts')} />
       </Card>
 
       <SectionTitle title="Ví" />
       <Card className="py-1">
         <ListRow
-          Icon={Wallet}
+          icon={Wallet}
           title="Chi tiết ví"
           subtitle="Số dư 450.000 đ"
           onPress={() => go('wallet')}
@@ -69,21 +70,21 @@ export function AccountScreen() {
       <SectionTitle title="Tài xế" />
       <Card className="py-1">
         <ListRow
-          Icon={IdCard}
+          icon={IdCard}
           title="Hồ sơ tài xế"
           subtitle="Đã duyệt"
           onPress={() => go('driver-registration')}
         />
         <Divider />
-        <ListRow Icon={Car} title="Phương tiện của tôi" onPress={() => go('my-vehicles')} />
+        <ListRow icon={Car} title="Phương tiện của tôi" onPress={() => go('my-vehicles')} />
         <Divider />
-        <ListRow Icon={TrendingUp} title="Thu nhập" onPress={() => go('earnings')} />
+        <ListRow icon={TrendingUp} title="Thu nhập" onPress={() => go('earnings')} />
       </Card>
 
       <SectionTitle title="An toàn" />
       <Card className="py-1">
         <ListRow
-          Icon={Phone}
+          icon={Phone}
           title="Liên hệ khẩn cấp"
           subtitle="2 liên hệ"
           onPress={() => go('emergency-contacts')}
@@ -91,7 +92,7 @@ export function AccountScreen() {
       </Card>
 
       <Card className="py-1 mt-5">
-        <ListRow Icon={LogOut} title="Đăng xuất" danger onPress={() => go('login', 'replace')} />
+        <ListRow icon={LogOut} title="Đăng xuất" danger onPress={() => go('login', 'replace')} />
       </Card>
     </ProtoScreen>
   );

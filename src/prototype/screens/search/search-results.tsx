@@ -2,9 +2,11 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SearchX, SlidersHorizontal } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Chip, EmptyState } from '../../kit/primitives';
+import { Chip, EmptyState } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { TripCard } from '../../kit/composites';
 import { TRIPS } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -28,7 +30,7 @@ export function SearchResultsScreen() {
       subtitle="07:00 – 07:45 · 1 ghế"
       right={
         <Pressable className="w-11 h-11 items-center justify-center" accessibilityLabel="Bộ lọc">
-          <SlidersHorizontal size={20} color={colors.text} />
+          <Icon icon={SlidersHorizontal} size="md" />
         </Pressable>
       }
     >
@@ -39,10 +41,10 @@ export function SearchResultsScreen() {
             key={item.label}
             onPress={() => setDay(index)}
             className={`px-4 py-2 rounded-2xl mr-2 border-2 min-w-[96px] items-center ${
-              index === day ? 'border-brand-700 bg-white' : 'border-transparent bg-white'
+              index === day ? 'border-primary bg-surface' : 'border-transparent bg-surface'
             }`}
           >
-            <Text className={`text-sm ${index === day ? 'font-bold text-brand-700' : 'text-ink'}`}>
+            <Text className={`text-sm ${index === day ? 'font-bold text-primary' : 'text-ink'}`}>
               {item.label}
             </Text>
             <Text className="text-[11px] text-muted">Từ {item.from}</Text>
@@ -62,15 +64,13 @@ export function SearchResultsScreen() {
       {empty ? (
         <>
           <EmptyState
-            Icon={SearchX}
+            icon={SearchX}
             title="Không tìm thấy chuyến phù hợp"
             body="Thử đổi khung giờ hoặc chọn điểm đón gần trục đường chính hơn."
           />
-          <Button
-            label="Lưu vào Lịch cố định"
-            variant="secondary"
-            onPress={() => go('save-route')}
-          />
+          <Button variant="secondary" onPress={() => go('save-route')}>
+            Lưu vào Lịch cố định
+          </Button>
         </>
       ) : (
         <>

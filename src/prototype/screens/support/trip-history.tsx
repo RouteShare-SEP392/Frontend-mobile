@@ -4,7 +4,8 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { ArrowRight, CarFront, History } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { EmptyState } from '../../kit/primitives';
 import { formatVnd } from '../../mock/data';
@@ -72,14 +73,14 @@ export function TripHistoryScreen() {
   const items = RECENT[filter];
 
   return (
-    <ProtoScreen title="Hoạt động" background="bg-white">
+    <ProtoScreen title="Hoạt động" background="bg-surface">
       <Text className="text-base font-bold text-ink mb-2">Đang diễn ra</Text>
       <Pressable onPress={() => go('live-tracking')} className="flex-row py-2 mb-4">
-        <View className="w-12 h-12 rounded-full bg-brand-50 items-center justify-center">
-          <CarFront size={22} color={colors.primary} />
+        <View className="w-12 h-12 rounded-full bg-primary-soft items-center justify-center">
+          <Icon icon={CarFront} size="lg" tone="primary" />
         </View>
         <View className="flex-1 ml-3">
-          <Text className="text-sm font-semibold text-brand-700">Tài xế đang đến</Text>
+          <Text className="text-sm font-semibold text-primary">Tài xế đang đến</Text>
           <Text className="text-[15px] font-bold text-ink">Ngã tư Thủ Đức → Bến Thành</Text>
           <Text className="text-xs text-muted">Hôm nay, 07:15 · 1 ghế</Text>
         </View>
@@ -91,9 +92,9 @@ export function TripHistoryScreen() {
 
       <View className="flex-row items-center justify-between mb-2">
         <Text className="text-base font-bold text-ink">Gần đây</Text>
-        <View className="flex-row items-center bg-brand-50 rounded-full px-3 min-h-[34px]">
-          <History size={14} color={colors.primary} />
-          <Text className="text-xs font-bold text-brand-700 ml-1">Lịch sử</Text>
+        <View className="flex-row items-center bg-primary-soft rounded-full px-3 min-h-[34px]">
+          <Icon icon={History} size="xs" tone="primary" />
+          <Text className="text-xs font-bold text-primary ml-1">Lịch sử</Text>
         </View>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-2">
@@ -103,11 +104,11 @@ export function TripHistoryScreen() {
             onPress={() => setFilter(option)}
             accessibilityRole="tab"
             className={`px-4 min-h-[36px] justify-center rounded-full mr-2 ${
-              filter === option ? 'bg-brand-900' : 'bg-brand-50'
+              filter === option ? 'bg-primary-strong' : 'bg-primary-soft'
             }`}
           >
             <Text
-              className={`text-sm font-semibold ${filter === option ? 'text-white' : 'text-brand-900'}`}
+              className={`text-sm font-semibold ${filter === option ? 'text-on-primary' : 'text-primary-strong'}`}
             >
               {option}
             </Text>
@@ -117,7 +118,7 @@ export function TripHistoryScreen() {
 
       {items.length === 0 ? (
         <EmptyState
-          Icon={History}
+          icon={History}
           title="Chưa có lịch sử"
           body="Các chuyến đã hoàn thành, hủy, từ chối hoặc hết hạn sẽ hiển thị tại đây."
         />
@@ -126,16 +127,17 @@ export function TripHistoryScreen() {
           <Pressable
             key={item.id}
             onPress={() => go(filter === 'Tài xế' ? 'trip-summary' : 'booking-detail')}
-            className="flex-row py-3 border-b border-gray-100"
+            className="flex-row py-3 border-b border-neutral-100"
           >
-            <CarFront
-              size={22}
-              color={item.cancelled ? colors.textSubtle : colors.primary}
+            <Icon
+              icon={CarFront}
+              size="lg"
+              tone={item.cancelled ? 'subtle' : 'primary'}
               style={{ marginTop: 2 }}
             />
             <View className="flex-1 ml-3">
               {item.cancelled ? (
-                <Text className="text-sm font-bold text-red-600">Đã hủy</Text>
+                <Text className="text-sm font-bold text-danger-strong">Đã hủy</Text>
               ) : null}
               <Text className="text-[15px] font-semibold text-ink">{item.title}</Text>
               <Text className="text-xs text-muted mt-0.5">{item.date}</Text>
@@ -147,8 +149,13 @@ export function TripHistoryScreen() {
                       onPress={() => go(action.target)}
                       className="flex-row items-center mr-4 min-h-[32px]"
                     >
-                      <Text className="text-sm font-semibold text-blue-700">{action.label}</Text>
-                      <ArrowRight size={14} color="#1d4ed8" style={{ marginLeft: 4 }} />
+                      <Text className="text-sm font-semibold text-info-strong">{action.label}</Text>
+                      <Icon
+                        icon={ArrowRight}
+                        size="xs"
+                        tone="info-strong"
+                        style={{ marginLeft: 4 }}
+                      />
                     </Pressable>
                   ))}
                 </View>

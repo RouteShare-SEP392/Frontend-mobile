@@ -2,7 +2,8 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Info } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { Badge, Card, KeyValue, SectionTitle } from '../../kit/primitives';
 import { formatVnd } from '../../mock/data';
@@ -44,9 +45,9 @@ export function FareBreakdownScreen() {
         <KeyValue label="Đơn giá chia sẻ (tài xế đặt)" value="3.400 đ/km" />
         <KeyValue label="Tổng phải trả" value={formatVnd(total)} strong />
       </Card>
-      <View className="flex-row bg-blue-50 rounded-xl p-3 mt-4">
-        <Info size={16} color={colors.info} />
-        <Text className="flex-1 text-xs text-blue-700 ml-2">
+      <View className="flex-row bg-info-soft rounded-xl p-3 mt-4">
+        <Icon icon={Info} size="sm" tone="info" />
+        <Text className="flex-1 text-xs text-info-strong ml-2">
           Chi phí mỗi chặng chia đều cho hành khách thực tế trên chặng đó, không tính tài xế. Phí
           nền tảng được trừ vào phần tài xế nhận, không cộng vào chi phí của bạn.
         </Text>

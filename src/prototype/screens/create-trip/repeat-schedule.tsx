@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { ProtoScreen } from '../../kit/layout';
-import { Badge, Button, Card, Chip, SectionTitle } from '../../kit/primitives';
+import { Badge, Card, Chip, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { StepProgress } from '../../kit/composites';
 import { useGo } from '../../navigation';
 
@@ -29,10 +30,11 @@ export function RepeatScheduleScreen() {
       title="Chuyến định kỳ"
       footer={
         <Button
-          label={hasConflict ? 'Kiểm tra ngày trùng' : `Tiếp tục với ${days.length} chuyến`}
           disabled={days.length === 0}
           onPress={() => go(hasConflict ? 'series-conflicts' : 'route-stops')}
-        />
+        >
+          {hasConflict ? 'Kiểm tra ngày trùng' : `Tiếp tục với ${days.length} chuyến`}
+        </Button>
       }
     >
       <StepProgress step={1} total={4} label="Ngày lặp lại" />

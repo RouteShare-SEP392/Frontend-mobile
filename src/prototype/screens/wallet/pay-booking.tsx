@@ -3,15 +3,8 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Banknote, Wallet } from 'lucide-react-native';
 import { ProtoScreen } from '../../kit/layout';
-import {
-  Button,
-  Card,
-  KeyValue,
-  ListRow,
-  Radio,
-  Segmented,
-  SectionTitle,
-} from '../../kit/primitives';
+import { Card, KeyValue, ListRow, Radio, Segmented, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
 
@@ -26,16 +19,13 @@ export function PayBookingScreen() {
       title="Thanh toán chuyến đi"
       footer={
         zero ? (
-          <Button label="Xong" onPress={() => go('booking-detail', 'replace')} />
+          <Button onPress={() => go('booking-detail', 'replace')}>Xong</Button>
         ) : (
-          <Button
-            label={
-              method === 'wallet'
-                ? `Thanh toán ${formatVnd(29183)}`
-                : 'Tôi sẽ trả tiền mặt cho tài xế'
-            }
-            onPress={() => go('receipt-detail', 'replace')}
-          />
+          <Button onPress={() => go('receipt-detail', 'replace')}>
+            {method === 'wallet'
+              ? `Thanh toán ${formatVnd(29183)}`
+              : 'Tôi sẽ trả tiền mặt cho tài xế'}
+          </Button>
         )
       }
     >
@@ -48,7 +38,7 @@ export function PayBookingScreen() {
         <Text className="text-sm text-muted">Chi phí đã chốt</Text>
         <Text className="text-4xl font-bold text-ink mt-1">{formatVnd(zero ? 0 : 29183)}</Text>
         {zero ? (
-          <Text className="text-sm font-semibold text-brand-700 mt-2">Không cần thanh toán</Text>
+          <Text className="text-sm font-semibold text-primary mt-2">Không cần thanh toán</Text>
         ) : null}
       </Card>
       {zero ? null : (
@@ -56,14 +46,14 @@ export function PayBookingScreen() {
           <SectionTitle title="Chọn cách thanh toán" />
           <Card className="py-1">
             <ListRow
-              Icon={Wallet}
+              icon={Wallet}
               title="Ví RouteShare"
               subtitle="Giữ tiền đến 24 giờ sau chuyến nếu không có khiếu nại"
               onPress={() => setMethod('wallet')}
               right={<Radio on={method === 'wallet'} />}
             />
             <ListRow
-              Icon={Banknote}
+              icon={Banknote}
               title="Tiền mặt / chuyển khoản"
               subtitle="Tài xế xác nhận “Đã thanh toán” sau khi nhận"
               onPress={() => setMethod('cash')}

@@ -2,9 +2,11 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ImagePlus } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Chip, Field, KeyValue } from '../../kit/primitives';
+import { Card, Chip, Field, KeyValue } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 const CATEGORIES = ['An toàn', 'Thái độ', 'Chi phí', 'Tài xế không đến', 'Đồ thất lạc', 'Khác'];
@@ -15,10 +17,10 @@ export function ReportIssueScreen() {
   return (
     <ProtoScreen
       title="Báo cáo sự cố"
-      background="bg-white"
-      footer={<Button label="Gửi báo cáo" onPress={() => go('booking-detail', 'replace')} />}
+      background="bg-surface"
+      footer={<Button onPress={() => go('booking-detail', 'replace')}>Gửi báo cáo</Button>}
     >
-      <Card className="bg-gray-50 border-gray-50 mb-4">
+      <Card className="bg-neutral-50 border-neutral-50 mb-4">
         <KeyValue label="Chuyến" value="Thủ Đức → Q1 · 13/11" />
         <KeyValue label="Người liên quan" value="Nguyễn Minh Khoa" />
       </Card>
@@ -37,9 +39,9 @@ export function ReportIssueScreen() {
       <Text className="text-sm font-medium text-ink mb-2">Bằng chứng (tối đa 5 ảnh)</Text>
       <Pressable
         accessibilityRole="button"
-        className="w-24 h-24 rounded-2xl border-2 border-dashed border-gray-300 items-center justify-center"
+        className="w-24 h-24 rounded-2xl border-2 border-dashed border-neutral-300 items-center justify-center"
       >
-        <ImagePlus size={24} color={colors.textMuted} />
+        <Icon icon={ImagePlus} size="lg" tone="muted" />
         <Text className="text-xs text-muted mt-1">Thêm ảnh</Text>
       </Pressable>
       <Text className="text-xs text-muted mt-4">

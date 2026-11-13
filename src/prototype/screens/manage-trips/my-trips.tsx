@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CarFront } from 'lucide-react-native';
 import { ProtoScreen } from '../../kit/layout';
-import { Badge, Button, Card, EmptyState, Segmented } from '../../kit/primitives';
+import { Badge, Card, EmptyState, Segmented } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 const TRIPS = {
@@ -48,11 +49,11 @@ export function MyTripsScreen() {
         {items.length === 0 ? (
           <>
             <EmptyState
-              Icon={CarFront}
+              icon={CarFront}
               title="Chưa có chuyến"
               body="Các chuyến bạn đăng sẽ hiển thị tại đây."
             />
-            <Button label="Đăng chuyến mới" onPress={() => go('create-trip')} />
+            <Button onPress={() => go('create-trip')}>Đăng chuyến mới</Button>
           </>
         ) : (
           items.map((trip) => (

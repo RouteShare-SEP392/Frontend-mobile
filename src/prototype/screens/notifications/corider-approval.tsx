@@ -2,9 +2,11 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Timer } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Field, KeyValue, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Card, Field, KeyValue, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { PersonRow } from '../../kit/composites';
 import { PASSENGERS } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -22,31 +24,24 @@ export function CoriderApprovalScreen() {
       title="Hành khách mới cùng chặng"
       footer={
         declining ? (
-          <Button
-            label="Gửi từ chối"
-            variant="danger"
-            onPress={() => go('notifications', 'replace')}
-          />
+          <Button variant="danger" onPress={() => go('notifications', 'replace')}>
+            Gửi từ chối
+          </Button>
         ) : (
           <View className="flex-row">
-            <Button
-              label="Từ chối"
-              variant="ghost"
-              className="flex-1 mr-2"
-              onPress={() => setDeclining(true)}
-            />
-            <Button
-              label="Đồng ý"
-              className="flex-1"
-              onPress={() => go('booking-detail', 'replace')}
-            />
+            <Button variant="outline" className="flex-1 mr-2" onPress={() => setDeclining(true)}>
+              Từ chối
+            </Button>
+            <Button className="flex-1" onPress={() => go('booking-detail', 'replace')}>
+              Đồng ý
+            </Button>
           </View>
         )
       }
     >
-      <View className="flex-row items-center bg-amber-50 rounded-xl p-3 mb-4">
-        <Timer size={18} color={colors.warning} />
-        <Text className="flex-1 text-sm text-amber-700 ml-2">
+      <View className="flex-row items-center bg-warning-soft rounded-xl p-3 mb-4">
+        <Icon icon={Timer} size="md" tone="warning" />
+        <Text className="flex-1 text-sm text-warning-strong ml-2">
           Còn 08:12 để phản hồi. Không phản hồi được tính là đồng ý.
         </Text>
       </View>

@@ -2,15 +2,16 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { ProtoScreen } from '../../kit/layout';
-import { Avatar, Button, Chip, Field } from '../../kit/primitives';
+import { Avatar, Chip, Field } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 export function GoogleOnboardingScreen() {
   const go = useGo();
   const [gender, setGender] = useState('Nam');
   return (
-    <ProtoScreen title="Hoàn tất hồ sơ" background="bg-white">
-      <View className="flex-row items-center bg-brand-50 rounded-2xl p-4 mb-6">
+    <ProtoScreen title="Hoàn tất hồ sơ" background="bg-surface">
+      <View className="flex-row items-center bg-primary-soft rounded-2xl p-4 mb-6">
         <Avatar name="Trần Công Tâm" />
         <View className="ml-3 flex-1">
           <Text className="text-sm font-semibold text-ink">Đã kết nối Google</Text>
@@ -34,7 +35,7 @@ export function GoogleOnboardingScreen() {
         Giới tính không đổi được sau chuyến đi đầu tiên vì tài xế có thể giới hạn hành khách cùng
         giới.
       </Text>
-      <Button label="Bắt đầu sử dụng" onPress={() => go('home', 'replace')} />
+      <Button onPress={() => go('home', 'replace')}>Bắt đầu sử dụng</Button>
     </ProtoScreen>
   );
 }

@@ -2,9 +2,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Wrench } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Badge, Button, Card, Field, SectionTitle } from '../../kit/primitives';
+import { Badge, Card, Field, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 export function BreakdownScreen() {
@@ -13,16 +15,14 @@ export function BreakdownScreen() {
     <ProtoScreen
       title="Báo xe gặp sự cố"
       footer={
-        <Button
-          label="Xác nhận dừng chuyến"
-          variant="danger"
-          onPress={() => go('trip-summary', 'replace')}
-        />
+        <Button variant="danger" onPress={() => go('trip-summary', 'replace')}>
+          Xác nhận dừng chuyến
+        </Button>
       }
     >
       <View className="items-center py-4">
-        <View className="w-16 h-16 rounded-full bg-red-50 items-center justify-center">
-          <Wrench size={30} color={colors.danger} />
+        <View className="w-16 h-16 rounded-full bg-danger-soft items-center justify-center">
+          <Icon icon={Wrench} size="xl" tone="danger" />
         </View>
         <Text className="text-sm text-muted text-center mt-3 px-4">
           Chuyến sẽ dừng tại vị trí hiện tại. Hành khách đang trên xe được miễn chi phí.

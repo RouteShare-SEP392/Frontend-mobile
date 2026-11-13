@@ -44,7 +44,7 @@ export function EarningsScreen() {
           {WEEK.map((day) => (
             <View key={day.day} className="flex-1 items-center">
               <View
-                className={`w-6 rounded-t-md ${day.value ? 'bg-brand-700' : 'bg-gray-100'}`}
+                className={`w-6 rounded-t-md ${day.value ? 'bg-primary' : 'bg-neutral-100'}`}
                 style={{ height: day.value ? (day.value / max) * 88 : 4 }}
               />
               <Text className="text-[11px] text-muted mt-1">{day.day}</Text>

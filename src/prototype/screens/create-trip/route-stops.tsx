@@ -2,10 +2,12 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Clock, MapPin, Plus, X } from 'lucide-react-native';
-import { colors, mapColors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+import { mapColors } from '@/theme/colors';
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
-import { Button, Card, Chip, Divider, SectionTitle } from '../../kit/primitives';
+import { Card, Chip, Divider, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { StepProgress } from '../../kit/composites';
 import { useGo } from '../../navigation';
 
@@ -20,13 +22,11 @@ export function RouteStopsScreen() {
       title="Lộ trình"
       footer={
         confirmed ? (
-          <Button label="Tiếp tục" onPress={() => go('seats-pricing')} />
+          <Button onPress={() => go('seats-pricing')}>Tiếp tục</Button>
         ) : (
-          <Button
-            label="Xác nhận tuyến đường"
-            variant="secondary"
-            onPress={() => setConfirmed(true)}
-          />
+          <Button variant="secondary" onPress={() => setConfirmed(true)}>
+            Xác nhận tuyến đường
+          </Button>
         )
       }
     >
@@ -48,14 +48,14 @@ export function RouteStopsScreen() {
         </View>
         <Divider />
         <View className="flex-row items-center min-h-[52px]">
-          <MapPin size={16} color={mapColors.dropoff} fill={mapColors.dropoff} />
+          <Icon icon={MapPin} size="sm" tone="map-dropoff" filled />
           <Text className="flex-1 ml-3 text-[15px] text-ink">Chợ Bến Thành, Quận 1</Text>
         </View>
         <Divider />
         <View className="flex-row items-center min-h-[52px]">
-          <Clock size={16} color={colors.textMuted} />
+          <Icon icon={Clock} size="sm" tone="muted" />
           <Text className="flex-1 ml-3 text-[15px] text-ink">Thứ 2, 16/11 · 07:05</Text>
-          <Text className="text-sm font-semibold text-brand-700">Đổi</Text>
+          <Text className="text-sm font-semibold text-primary">Đổi</Text>
         </View>
       </Card>
 
@@ -69,7 +69,7 @@ export function RouteStopsScreen() {
                   className="w-6 h-6 rounded-full items-center justify-center"
                   style={{ backgroundColor: mapColors.rest }}
                 >
-                  <Text className="text-xs font-bold text-white">{index + 1}</Text>
+                  <Text className="text-xs font-bold text-on-primary">{index + 1}</Text>
                 </View>
                 <Text className="flex-1 ml-3 text-[15px] text-ink">{stop}</Text>
                 <Text className="text-xs text-muted mr-2">07:30 · 5 phút</Text>
@@ -78,7 +78,7 @@ export function RouteStopsScreen() {
                   accessibilityLabel="Xóa điểm dừng"
                   className="w-11 h-11 items-center justify-center"
                 >
-                  <X size={16} color={colors.textMuted} />
+                  <Icon icon={X} size="sm" tone="muted" />
                 </Pressable>
               </View>
             ))}
@@ -86,8 +86,8 @@ export function RouteStopsScreen() {
               onPress={() => setStops([...stops, `Điểm dừng ${stops.length + 1}`])}
               className="flex-row items-center min-h-[48px]"
             >
-              <Plus size={18} color={colors.primary} />
-              <Text className="text-sm font-semibold text-brand-700 ml-2">
+              <Icon icon={Plus} size="md" tone="primary" />
+              <Text className="text-sm font-semibold text-primary ml-2">
                 Thêm điểm dừng trong hành lang cho phép
               </Text>
             </Pressable>

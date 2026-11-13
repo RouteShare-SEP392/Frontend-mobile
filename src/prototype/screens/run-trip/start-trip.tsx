@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { ModalFrame } from '../../kit/layout';
-import { Button, Segmented } from '../../kit/primitives';
+import { Segmented } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 const STATES = ['Quá sớm', 'Có thể bắt đầu', 'Quá giờ'];
@@ -24,22 +25,21 @@ export function StartTripModal() {
             dụng đang mở.
           </Text>
         ) : (
-          <Text className="text-sm text-red-600">
+          <Text className="text-sm text-danger-strong">
             Đã quá 15 phút sau giờ đi. Chuyến sẽ chuyển sang hết hạn nếu không bắt đầu ngay.
           </Text>
         )}
       </View>
+      <Button disabled={state === 'Quá sớm'} onPress={() => go('active-trip', 'replace')}>
+        Bắt đầu chuyến
+      </Button>
       <Button
-        label="Bắt đầu chuyến"
-        disabled={state === 'Quá sớm'}
-        onPress={() => go('active-trip', 'replace')}
-      />
-      <Button
-        label="Để sau"
-        variant="ghost"
+        variant="outline"
         className="mt-2"
         onPress={() => go('driver-trip-detail', 'replace')}
-      />
+      >
+        Để sau
+      </Button>
     </ModalFrame>
   );
 }

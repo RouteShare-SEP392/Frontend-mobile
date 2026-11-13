@@ -2,9 +2,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Timer } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Field, KeyValue } from '../../kit/primitives';
+import { Card, Field, KeyValue } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { PersonRow } from '../../kit/composites';
 import { useGo } from '../../navigation';
 
@@ -14,11 +16,9 @@ export function NoShowScreen() {
     <ProtoScreen
       title="Báo hành khách vắng mặt"
       footer={
-        <Button
-          label="Xác nhận vắng mặt"
-          variant="danger"
-          onPress={() => go('active-trip', 'replace')}
-        />
+        <Button variant="danger" onPress={() => go('active-trip', 'replace')}>
+          Xác nhận vắng mặt
+        </Button>
       }
     >
       <Card>
@@ -29,7 +29,7 @@ export function NoShowScreen() {
         />
       </Card>
       <View className="items-center py-6">
-        <Timer size={40} color={colors.warning} />
+        <Icon icon={Timer} size="xl" tone="warning" />
         <Text className="text-4xl font-bold text-ink mt-2">06:14</Text>
         <Text className="text-sm text-muted">đã chờ tại điểm đón</Text>
       </View>

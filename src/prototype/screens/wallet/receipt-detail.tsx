@@ -4,23 +4,26 @@ import { Text, View } from 'react-native';
 import { Download } from 'lucide-react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Divider, KeyValue } from '../../kit/primitives';
+import { Card, Divider, KeyValue } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { formatVnd } from '../../mock/data';
 
 export function ReceiptDetailScreen() {
   return (
     <ProtoScreen
       title="Biên nhận điện tử"
-      footer={<Button label="Tải biên nhận (PDF)" Icon={Download} variant="secondary" />}
+      footer={
+        <Button leftIcon={Download} variant="secondary">
+          Tải biên nhận (PDF)
+        </Button>
+      }
     >
       <Card>
         <View className="items-center py-2">
           <RouteShareLogo size={40} />
           <Text className="text-xs text-muted mt-2">Biên nhận số RS-2611-0042</Text>
           <Text className="text-3xl font-bold text-ink mt-2">{formatVnd(29183)}</Text>
-          <Text className="text-sm text-brand-700 font-semibold">
-            Đã thanh toán · Ví RouteShare
-          </Text>
+          <Text className="text-sm text-primary font-semibold">Đã thanh toán · Ví RouteShare</Text>
         </View>
         <Divider />
         <KeyValue label="Ngày" value="13/11/2026 07:58" />

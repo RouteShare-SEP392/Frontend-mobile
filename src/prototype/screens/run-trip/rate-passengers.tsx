@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { colors } from '@/theme/colors';
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Stars } from '../../kit/primitives';
+import { Card, Stars } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { PersonRow } from '../../kit/composites';
 import { PASSENGERS } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -23,16 +24,14 @@ export function RatePassengersScreen() {
       footer={
         <>
           <Button
-            label="Gửi đánh giá"
             disabled={missingReason || Object.keys(stars).length === 0}
             onPress={() => go('my-trips', 'replace')}
-          />
-          <Button
-            label="Để sau"
-            variant="ghost"
-            className="mt-2"
-            onPress={() => go('my-trips', 'replace')}
-          />
+          >
+            Gửi đánh giá
+          </Button>
+          <Button variant="outline" className="mt-2" onPress={() => go('my-trips', 'replace')}>
+            Để sau
+          </Button>
         </>
       }
     >
@@ -47,7 +46,7 @@ export function RatePassengersScreen() {
             <View className="items-center mt-3">
               <Stars
                 value={value}
-                size={30}
+                size="xl"
                 onChange={(n) => setStars({ ...stars, [rider.id]: n })}
               />
             </View>
@@ -58,7 +57,7 @@ export function RatePassengersScreen() {
                 placeholder="Lý do (bắt buộc khi từ 2 sao trở xuống)"
                 placeholderTextColor={colors.textSubtle}
                 multiline
-                className="mt-3 border border-red-300 rounded-xl px-3 py-2 min-h-[72px] text-[15px] text-ink"
+                className="mt-3 border border-danger/50 rounded-xl px-3 py-2 min-h-[72px] text-[15px] text-ink"
               />
             ) : null}
           </Card>

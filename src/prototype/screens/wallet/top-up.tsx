@@ -3,9 +3,11 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ArrowRight, CircleCheckBig, Wallet } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Card, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
 
@@ -21,12 +23,12 @@ export function TopUpScreen() {
     return (
       <ProtoScreen
         title="Kết quả nạp tiền"
-        footer={<Button label="Về ví" onPress={() => go('wallet', 'replace')} />}
+        footer={<Button onPress={() => go('wallet', 'replace')}>Về ví</Button>}
       >
         <View className="items-center py-12">
-          <CircleCheckBig size={64} color={colors.primary} />
+          <Icon icon={CircleCheckBig} size="3xl" tone="primary" />
           <Text className="text-2xl font-bold text-ink mt-4">Nạp tiền thành công</Text>
-          <Text className="text-3xl font-bold text-brand-700 mt-2">+{formatVnd(amount)}</Text>
+          <Text className="text-3xl font-bold text-primary mt-2">+{formatVnd(amount)}</Text>
           <Text className="text-sm text-muted mt-2">Qua {gateway} · Mã GD 8812736</Text>
         </View>
       </ProtoScreen>
@@ -36,13 +38,11 @@ export function TopUpScreen() {
   return (
     <ProtoScreen
       title="Nạp tiền vào ví"
-      background="bg-white"
+      background="bg-surface"
       footer={
-        <Button
-          label={amount ? `Nạp ${formatVnd(amount)} qua ${gateway}` : 'Chọn số tiền nạp'}
-          disabled={!amount}
-          onPress={() => setDone(true)}
-        />
+        <Button disabled={!amount} onPress={() => setDone(true)}>
+          {amount ? `Nạp ${formatVnd(amount)} qua ${gateway}` : 'Chọn số tiền nạp'}
+        </Button>
       }
     >
       {/* Current-balance card */}
@@ -52,14 +52,14 @@ export function TopUpScreen() {
             <Text className="text-xs text-ink">Số dư hiện tại</Text>
             <Text className="text-2xl font-bold text-ink mt-0.5">{formatVnd(450000)}</Text>
           </View>
-          <View className="w-14 h-14 rounded-2xl bg-brand-700 items-center justify-center">
-            <Wallet size={26} color={colors.accent} />
+          <View className="w-14 h-14 rounded-2xl bg-primary items-center justify-center">
+            <Icon icon={Wallet} size="xl" tone="accent" />
           </View>
         </View>
-        <View className="h-px bg-brand-900/10 my-3" />
+        <View className="h-px bg-primary-strong/10 my-3" />
         <Pressable className="flex-row items-center">
-          <Text className="text-sm font-semibold text-blue-700">Đổi nguồn tiền</Text>
-          <ArrowRight size={14} color="#1d4ed8" style={{ marginLeft: 4 }} />
+          <Text className="text-sm font-semibold text-info-strong">Đổi nguồn tiền</Text>
+          <Icon icon={ArrowRight} size="xs" tone="info-strong" style={{ marginLeft: 4 }} />
         </Pressable>
       </View>
 
@@ -70,8 +70,8 @@ export function TopUpScreen() {
           onPress={() => setAmount(value)}
           accessibilityRole="button"
           accessibilityState={{ selected: amount === value }}
-          className={`flex-row items-center min-h-[52px] border-b border-gray-100 ${
-            amount === value ? 'bg-brand-50 -mx-4 px-4' : ''
+          className={`flex-row items-center min-h-[52px] border-b border-neutral-100 ${
+            amount === value ? 'bg-primary-soft -mx-4 px-4' : ''
           }`}
         >
           <Text className="flex-1 text-[15px] text-ink">Nạp {formatVnd(value)}</Text>

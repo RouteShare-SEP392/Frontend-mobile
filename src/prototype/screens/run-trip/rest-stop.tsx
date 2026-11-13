@@ -2,9 +2,11 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Coffee } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ModalFrame } from '../../kit/layout';
-import { Button, KeyValue } from '../../kit/primitives';
+import { KeyValue } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 export function RestStopModal() {
@@ -13,19 +15,19 @@ export function RestStopModal() {
   return (
     <ModalFrame title="Trạm dừng nghỉ Cầu Sài Gòn">
       <View className="flex-row items-center mb-3">
-        <Coffee size={22} color={colors.warning} />
+        <Icon icon={Coffee} size="lg" tone="warning" />
         <Text className="text-sm text-muted ml-2">Điểm dừng 1 · dự kiến 07:30, nghỉ 5 phút</Text>
       </View>
       {arrived ? (
-        <View className="bg-amber-50 rounded-xl p-3 mb-4">
+        <View className="bg-warning-soft rounded-xl p-3 mb-4">
           <KeyValue label="Đã đến lúc" value="07:31" />
           <KeyValue label="Đã nghỉ" value="03:12" />
         </View>
       ) : null}
       {arrived ? (
-        <Button label="Rời điểm dừng" onPress={() => go('active-trip', 'replace')} />
+        <Button onPress={() => go('active-trip', 'replace')}>Rời điểm dừng</Button>
       ) : (
-        <Button label="Đã đến điểm dừng" onPress={() => setArrived(true)} />
+        <Button onPress={() => setArrived(true)}>Đã đến điểm dừng</Button>
       )}
     </ModalFrame>
   );

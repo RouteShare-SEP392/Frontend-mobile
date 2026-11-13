@@ -2,9 +2,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { MapPin } from 'lucide-react-native';
-import { mapColors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, KeyValue } from '../../kit/primitives';
+import { Card, KeyValue } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { PersonRow } from '../../kit/composites';
 import { formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -14,14 +16,14 @@ export function DropoffScreen() {
   return (
     <ProtoScreen
       title="Trả khách"
-      footer={<Button label="Xác nhận đã trả khách" onPress={() => go('mark-paid')} />}
+      footer={<Button onPress={() => go('mark-paid')}>Xác nhận đã trả khách</Button>}
     >
       <Card>
         <PersonRow name="Phạm Gia Huy" caption="Lên xe 07:16 tại Ngã tư Thủ Đức" />
       </Card>
       <Card className="mt-3">
         <View className="flex-row items-center">
-          <MapPin size={20} color={mapColors.dropoff} fill={mapColors.dropoff} />
+          <Icon icon={MapPin} size="md" tone="map-dropoff" filled />
           <View className="ml-2 flex-1">
             <Text className="text-[15px] font-semibold text-ink">Chợ Bến Thành</Text>
             <Text className="text-xs text-muted">Bạn đang cách điểm trả 40 m</Text>

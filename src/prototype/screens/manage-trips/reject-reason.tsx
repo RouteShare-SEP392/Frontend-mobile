@@ -1,7 +1,8 @@
 // B23 Reject Booking Reason — three editable suggestions (3.2.12 AF-1).
 import React, { useState } from 'react';
 import { ModalFrame } from '../../kit/layout';
-import { Button, Chip, Field } from '../../kit/primitives';
+import { Chip, Field } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 import { View } from 'react-native';
 
@@ -28,11 +29,12 @@ export function RejectReasonModal() {
       </View>
       <Field label="Lý do gửi hành khách" multiline value={reason} onChangeText={setReason} />
       <Button
-        label="Xác nhận từ chối"
         variant="danger"
         disabled={reason.trim().length === 0}
         onPress={() => go('booking-requests', 'replace')}
-      />
+      >
+        Xác nhận từ chối
+      </Button>
     </ModalFrame>
   );
 }

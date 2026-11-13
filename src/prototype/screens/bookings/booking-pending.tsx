@@ -2,9 +2,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Hourglass } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, KeyValue } from '../../kit/primitives';
+import { Card, KeyValue } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { RouteTimeline } from '../../kit/composites';
 import { TRIPS, formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -17,20 +19,19 @@ export function BookingPendingScreen() {
       title="Đã gửi yêu cầu"
       footer={
         <View className="flex-row">
-          <Button
-            label="Hủy yêu cầu"
-            variant="ghost"
-            className="flex-1 mr-2"
-            onPress={() => go('cancel-booking')}
-          />
-          <Button label="Về trang chủ" className="flex-1" onPress={() => go('home', 'replace')} />
+          <Button variant="outline" className="flex-1 mr-2" onPress={() => go('cancel-booking')}>
+            Hủy yêu cầu
+          </Button>
+          <Button className="flex-1" onPress={() => go('home', 'replace')}>
+            Về trang chủ
+          </Button>
         </View>
       }
     >
       {/* Wolt-style progress ring */}
       <View className="items-center py-6">
-        <View className="w-44 h-44 rounded-full border-[10px] border-amber-400 items-center justify-center bg-white">
-          <Hourglass size={28} color={colors.warning} />
+        <View className="w-44 h-44 rounded-full border-[10px] border-warning items-center justify-center bg-surface">
+          <Icon icon={Hourglass} size="xl" tone="warning" />
           <Text className="text-3xl font-bold text-ink mt-1">14:32</Text>
           <Text className="text-xs text-muted">còn lại để duyệt</Text>
         </View>

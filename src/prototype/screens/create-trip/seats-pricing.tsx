@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Chip, Field, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Card, Chip, Field, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { StepProgress } from '../../kit/composites';
 import { formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -17,7 +18,7 @@ export function SeatsPricingScreen() {
   return (
     <ProtoScreen
       title="Chi phí & duyệt khách"
-      footer={<Button label="Xem trước" onPress={() => go('route-preview')} />}
+      footer={<Button onPress={() => go('route-preview')}>Xem trước</Button>}
     >
       <StepProgress step={3} total={4} label="Đơn giá chia sẻ" />
       <Card>
@@ -36,8 +37,8 @@ export function SeatsPricingScreen() {
             />
           ))}
         </View>
-        <View className="bg-brand-50 rounded-xl p-3 mt-1">
-          <Text className="text-sm text-brand-900">
+        <View className="bg-primary-soft rounded-xl p-3 mt-1">
+          <Text className="text-sm text-primary-strong">
             Toàn tuyến 18,6 km: tối đa {formatVnd(Math.round(rate * 18.6))} chia cho hành khách thực
             tế trên từng chặng. Phí nền tảng 10% trừ vào phần bạn nhận.
           </Text>

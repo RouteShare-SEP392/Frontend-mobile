@@ -2,7 +2,8 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { QrCode } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { Card } from '../../kit/primitives';
 import { TRIPS } from '../../mock/data';
@@ -17,14 +18,14 @@ export function BoardingCodeScreen() {
           {['0', '7', '2', '9'].map((digit, index) => (
             <View
               key={index}
-              className="w-16 h-20 rounded-2xl bg-brand-50 items-center justify-center mx-1.5"
+              className="w-16 h-20 rounded-2xl bg-primary-soft items-center justify-center mx-1.5"
             >
-              <Text className="text-4xl font-bold text-brand-700">{digit}</Text>
+              <Text className="text-4xl font-bold text-primary">{digit}</Text>
             </View>
           ))}
         </View>
-        <View className="w-48 h-48 rounded-2xl border-2 border-dashed border-gray-200 items-center justify-center mt-8">
-          <QrCode size={120} color={colors.text} />
+        <View className="w-48 h-48 rounded-2xl border-2 border-dashed border-neutral-200 items-center justify-center mt-8">
+          <Icon icon={QrCode} size="3xl" />
         </View>
         <Text className="text-xs text-muted mt-3">Mã chỉ dùng một lần cho đặt chỗ này</Text>
       </Card>

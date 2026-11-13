@@ -14,21 +14,22 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { MockBanner } from '../../kit/layout';
 import { Avatar, Badge, Card, SectionTitle } from '../../kit/primitives';
 import { ME, RECURRING_ROUTES, TRIPS } from '../../mock/data';
 import { useGo, type PrototypeScreenId } from '../../navigation';
 
-const SERVICES: { label: string; Icon: typeof Car; target: PrototypeScreenId; tag?: string }[] = [
-  { label: 'Đi chung', Icon: Car, target: 'place-picker', tag: 'Tiết kiệm' },
-  { label: 'Đăng chuyến', Icon: PlusCircle, target: 'create-trip' },
-  { label: 'Lịch cố định', Icon: CalendarClock, target: 'recurring-routes' },
-  { label: 'Định kỳ', Icon: Repeat, target: 'repeat-schedule' },
-  { label: 'Ví', Icon: Wallet, target: 'wallet' },
-  { label: 'Lịch sử', Icon: History, target: 'trip-history' },
-  { label: 'An toàn', Icon: ShieldCheck, target: 'emergency-contacts' },
-  { label: 'Thông báo', Icon: Bell, target: 'notifications' },
+const SERVICES: { label: string; icon: typeof Car; target: PrototypeScreenId; tag?: string }[] = [
+  { label: 'Đi chung', icon: Car, target: 'place-picker', tag: 'Tiết kiệm' },
+  { label: 'Đăng chuyến', icon: PlusCircle, target: 'create-trip' },
+  { label: 'Lịch cố định', icon: CalendarClock, target: 'recurring-routes' },
+  { label: 'Định kỳ', icon: Repeat, target: 'repeat-schedule' },
+  { label: 'Ví', icon: Wallet, target: 'wallet' },
+  { label: 'Lịch sử', icon: History, target: 'trip-history' },
+  { label: 'An toàn', icon: ShieldCheck, target: 'emergency-contacts' },
+  { label: 'Thông báo', icon: Bell, target: 'notifications' },
 ];
 
 export function HomeScreen() {
@@ -41,14 +42,14 @@ export function HomeScreen() {
       <MockBanner />
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
         {/* Grab-style coloured header: search pill + avatar */}
-        <View className="bg-brand-700 px-4 pt-3 pb-14">
+        <View className="bg-primary px-4 pt-3 pb-14">
           <View className="flex-row items-center">
             <Pressable
               onPress={() => go('place-picker')}
               accessibilityRole="search"
-              className="flex-1 flex-row items-center bg-white rounded-full px-4 min-h-[46px]"
+              className="flex-1 flex-row items-center bg-surface rounded-full px-4 min-h-[46px]"
             >
-              <Search size={18} color={colors.textMuted} />
+              <Icon icon={Search} size="md" tone="muted" />
               <Text className="text-[15px] text-muted ml-2">Bạn muốn đi đâu?</Text>
             </Pressable>
             <Pressable
@@ -64,19 +65,19 @@ export function HomeScreen() {
         {/* Service grid card overlapping the header */}
         <View className="px-4 -mt-10">
           <Card className="flex-row flex-wrap py-2 px-1">
-            {SERVICES.map(({ label, Icon, target, tag }) => (
+            {SERVICES.map(({ label, icon, target, tag }) => (
               <Pressable
                 key={label}
                 onPress={() => go(target)}
                 accessibilityRole="button"
                 className="w-1/4 items-center py-2"
               >
-                <View className="w-14 h-14 rounded-2xl bg-brand-50 items-center justify-center">
-                  <Icon size={26} color={colors.primary} />
+                <View className="w-14 h-14 rounded-2xl bg-primary-soft items-center justify-center">
+                  <Icon icon={icon} size="lg" tone="primary" />
                 </View>
                 {tag ? (
                   <View className="absolute top-0.5 right-1 bg-accent rounded-full px-1.5">
-                    <Text className="text-[9px] font-bold text-brand-900">{tag}</Text>
+                    <Text className="text-[9px] font-bold text-primary-strong">{tag}</Text>
                   </View>
                 ) : null}
                 <Text className="text-xs text-ink mt-1.5" numberOfLines={1}>
@@ -128,7 +129,7 @@ export function HomeScreen() {
                 className="flex-1 mr-2"
               >
                 <Card className="py-3">
-                  <CalendarClock size={18} color={colors.primary} />
+                  <Icon icon={CalendarClock} size="md" tone="primary" />
                   <Text className="text-[15px] font-semibold text-ink mt-2">{route.name}</Text>
                   <Text className="text-xs text-muted" numberOfLines={1}>
                     {route.from} → {route.to}

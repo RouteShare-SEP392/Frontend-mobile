@@ -16,6 +16,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { colors, mapColors } from '@/theme/colors';
 import { MockBanner } from '../../kit/layout';
 import { useGo } from '../../navigation';
@@ -59,7 +60,7 @@ export function PlacePickerScreen() {
   const [tab, setTab] = useState<Tab>('Gần đây');
 
   return (
-    <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-surface" style={{ paddingTop: insets.top }}>
       <MockBanner />
       <View className="flex-row items-center px-2 pt-2">
         <Pressable
@@ -67,26 +68,26 @@ export function PlacePickerScreen() {
           accessibilityLabel="Quay lại"
           className="w-11 h-11 items-center justify-center"
         >
-          <ArrowLeft size={22} color={colors.text} />
+          <Icon icon={ArrowLeft} size="lg" />
         </Pressable>
         {/* Now / Later pill toggle */}
-        <View className="flex-row bg-gray-100 rounded-full p-1 mx-auto">
+        <View className="flex-row bg-neutral-100 rounded-full p-1 mx-auto">
           {(
             [
-              { key: 'now', label: 'Hôm nay', Icon: Zap },
-              { key: 'later', label: 'Hẹn giờ', Icon: Clock },
+              { key: 'now', label: 'Hôm nay', icon: Zap },
+              { key: 'later', label: 'Hẹn giờ', icon: Clock },
             ] as const
-          ).map(({ key, label, Icon }) => (
+          ).map(({ key, label, icon }) => (
             <Pressable
               key={key}
               onPress={() => setWhen(key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: when === key }}
               className={`flex-row items-center px-4 min-h-[36px] rounded-full ${
-                when === key ? 'bg-white' : ''
+                when === key ? 'bg-surface' : ''
               }`}
             >
-              <Icon size={14} color={when === key ? colors.text : colors.textMuted} />
+              <Icon icon={icon} size="xs" tone={when === key ? 'ink' : 'muted'} />
               <Text
                 className={`text-sm ml-1 ${when === key ? 'font-bold text-ink' : 'text-muted'}`}
               >
@@ -102,18 +103,18 @@ export function PlacePickerScreen() {
       <View className="flex-row px-4 mt-3">
         <View className="items-center pt-4 mr-3">
           <View
-            className="w-3.5 h-3.5 rounded-full border-[3px] border-white"
+            className="w-3.5 h-3.5 rounded-full border-[3px] border-surface"
             style={{ backgroundColor: mapColors.pickup }}
           />
-          <View className="w-0.5 h-9 my-1 border-l-2 border-dotted border-gray-300" />
-          <MapPin size={16} color={mapColors.dropoff} fill={mapColors.dropoff} />
+          <View className="w-0.5 h-9 my-1 border-l-2 border-dotted border-neutral-300" />
+          <Icon icon={MapPin} size="sm" tone="map-dropoff" filled />
         </View>
         <View className="flex-1">
-          <View className="flex-row items-center bg-gray-100 rounded-xl px-3 min-h-[46px]">
+          <View className="flex-row items-center bg-neutral-100 rounded-xl px-3 min-h-[46px]">
             <Text className="flex-1 text-[15px] text-ink">Vị trí hiện tại</Text>
-            <LocateFixed size={18} color={colors.textMuted} />
+            <Icon icon={LocateFixed} size="md" tone="muted" />
           </View>
-          <View className="flex-row items-center rounded-xl px-3 min-h-[46px] mt-2 border-2 border-brand-700">
+          <View className="flex-row items-center rounded-xl px-3 min-h-[46px] mt-2 border-2 border-primary">
             <TextInput
               placeholder="Điểm đến?"
               placeholderTextColor={colors.textSubtle}
@@ -125,15 +126,15 @@ export function PlacePickerScreen() {
       </View>
 
       <View className="flex-row px-4 mt-3">
-        <View className="flex-row items-center bg-brand-50 rounded-full px-3 min-h-[34px] mr-2">
-          <Clock size={14} color={colors.primary} />
-          <Text className="text-xs font-semibold text-brand-700 ml-1">
+        <View className="flex-row items-center bg-primary-soft rounded-full px-3 min-h-[34px] mr-2">
+          <Icon icon={Clock} size="xs" tone="primary" />
+          <Text className="text-xs font-semibold text-primary ml-1">
             {when === 'now' ? '07:00 – 07:45' : 'T2 16/11 · 07:00'}
           </Text>
         </View>
-        <View className="flex-row items-center bg-brand-50 rounded-full px-3 min-h-[34px]">
-          <Users size={14} color={colors.primary} />
-          <Text className="text-xs font-semibold text-brand-700 ml-1">1 ghế</Text>
+        <View className="flex-row items-center bg-primary-soft rounded-full px-3 min-h-[34px]">
+          <Icon icon={Users} size="xs" tone="primary" />
+          <Text className="text-xs font-semibold text-primary ml-1">1 ghế</Text>
         </View>
       </View>
 
@@ -145,10 +146,10 @@ export function PlacePickerScreen() {
             onPress={() => setTab(key)}
             accessibilityRole="tab"
             className={`px-4 min-h-[36px] justify-center rounded-full mr-2 ${
-              tab === key ? 'bg-brand-50' : ''
+              tab === key ? 'bg-primary-soft' : ''
             }`}
           >
-            <Text className={`text-sm ${tab === key ? 'font-bold text-brand-700' : 'text-muted'}`}>
+            <Text className={`text-sm ${tab === key ? 'font-bold text-primary' : 'text-muted'}`}>
               {key}
             </Text>
           </Pressable>
@@ -160,12 +161,12 @@ export function PlacePickerScreen() {
           <Pressable
             key={place.name}
             onPress={() => go('search-results')}
-            className="flex-row px-4 py-3 border-b border-gray-100"
+            className="flex-row px-4 py-3 border-b border-neutral-100"
           >
             {tab === 'Đã lưu' ? (
-              <Star size={18} color={colors.star} fill={colors.star} style={{ marginTop: 2 }} />
+              <Icon icon={Star} size="md" tone="star" filled style={{ marginTop: 2 }} />
             ) : (
-              <Clock size={18} color={colors.textMuted} style={{ marginTop: 2 }} />
+              <Icon icon={Clock} size="md" tone="muted" style={{ marginTop: 2 }} />
             )}
             <View className="flex-1 ml-3">
               <Text className="text-[15px] font-semibold text-ink">{place.name}</Text>
@@ -174,8 +175,8 @@ export function PlacePickerScreen() {
               </Text>
               {'hint' in place ? (
                 <View className="flex-row items-center mt-1">
-                  <Star size={12} color={colors.primary} fill={colors.primary} />
-                  <Text className="text-xs text-brand-700 ml-1">{place.hint}</Text>
+                  <Icon icon={Star} size="xs" tone="primary" filled />
+                  <Text className="text-xs text-primary ml-1">{place.hint}</Text>
                 </View>
               ) : null}
             </View>
@@ -184,7 +185,7 @@ export function PlacePickerScreen() {
               accessibilityLabel="Tùy chọn"
               className="w-11 h-11 items-center justify-center -mr-3"
             >
-              <EllipsisVertical size={18} color={colors.textMuted} />
+              <Icon icon={EllipsisVertical} size="md" tone="muted" />
             </Pressable>
           </Pressable>
         ))}
@@ -197,9 +198,9 @@ export function PlacePickerScreen() {
       >
         <Pressable
           accessibilityRole="button"
-          className="flex-row items-center bg-white rounded-full px-5 min-h-[44px] border border-gray-200"
+          className="flex-row items-center bg-surface rounded-full px-5 min-h-[44px] border border-neutral-200"
         >
-          <MapIcon size={16} color={colors.text} />
+          <Icon icon={MapIcon} size="sm" />
           <Text className="text-sm font-semibold text-ink ml-2">Chọn trên bản đồ</Text>
         </Pressable>
       </View>

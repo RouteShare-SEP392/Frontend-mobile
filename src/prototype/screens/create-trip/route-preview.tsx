@@ -3,7 +3,8 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
-import { Button, Card, KeyValue, SectionTitle, Stat } from '../../kit/primitives';
+import { Card, KeyValue, SectionTitle, Stat } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { RouteTimeline, StepProgress } from '../../kit/composites';
 import { useGo } from '../../navigation';
 
@@ -14,12 +15,12 @@ export function RoutePreviewScreen() {
       title="Xem trước & đăng"
       footer={
         <>
-          <Button label="Đăng chuyến đi" onPress={() => go('emergency-contact-gate')} />
+          <Button onPress={() => go('emergency-contact-gate')}>Đăng chuyến đi</Button>
           <Pressable
             onPress={() => go('route-stops')}
             className="items-center min-h-[44px] justify-center mt-1"
           >
-            <Text className="text-sm font-semibold text-brand-700">Sửa lộ trình và đơn giá</Text>
+            <Text className="text-sm font-semibold text-primary">Sửa lộ trình và đơn giá</Text>
           </Pressable>
         </>
       }

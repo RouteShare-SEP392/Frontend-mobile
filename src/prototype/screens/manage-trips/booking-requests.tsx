@@ -2,9 +2,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Timer } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Badge, Button, Card, KeyValue } from '../../kit/primitives';
+import { Badge, Card, KeyValue } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { PersonRow } from '../../kit/composites';
 import { PASSENGERS, formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -26,29 +28,24 @@ export function BookingRequestsScreen() {
               tone={request.trustScore >= 70 ? 'success' : 'warning'}
             />
             <View className="flex-row items-center ml-auto">
-              <Timer size={14} color={colors.warning} />
-              <Text className="text-xs text-amber-700 ml-1">
+              <Icon icon={Timer} size="xs" tone="warning" />
+              <Text className="text-xs text-warning-strong ml-1">
                 Hết hạn sau {index === 0 ? '14' : '42'} phút
               </Text>
             </View>
           </View>
-          <View className="bg-gray-50 rounded-xl p-3 mt-3">
+          <View className="bg-neutral-50 rounded-xl p-3 mt-3">
             <KeyValue label="Chặng" value={`${request.pickup} → ${request.dropoff}`} />
             <KeyValue label="Ghế" value={`${request.seats}`} />
             <KeyValue label="Chi phí ước tính" value={formatVnd(request.fare)} />
           </View>
           <View className="flex-row mt-3">
-            <Button
-              label="Từ chối"
-              variant="ghost"
-              className="flex-1 mr-2"
-              onPress={() => go('reject-reason')}
-            />
-            <Button
-              label="Duyệt"
-              className="flex-1"
-              onPress={() => go('driver-trip-detail', 'replace')}
-            />
+            <Button variant="outline" className="flex-1 mr-2" onPress={() => go('reject-reason')}>
+              Từ chối
+            </Button>
+            <Button className="flex-1" onPress={() => go('driver-trip-detail', 'replace')}>
+              Duyệt
+            </Button>
           </View>
         </Card>
       ))}

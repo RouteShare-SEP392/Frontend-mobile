@@ -2,11 +2,13 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CircleAlert } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { GoogleIcon } from '@/components/icons/google-icon';
-import { colors } from '@/theme/colors';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Chip, Field } from '../../kit/primitives';
+import { Chip, Field } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 const ERRORS = {
@@ -23,16 +25,16 @@ export function LoginScreen() {
   const error = ERRORS[errorKey];
 
   return (
-    <ProtoScreen bare background="bg-white">
+    <ProtoScreen bare background="bg-surface">
       <View className="items-center mt-8 mb-8">
         <RouteShareLogo size={64} />
         <Text className="text-2xl font-bold text-ink mt-4">Chào mừng trở lại</Text>
         <Text className="text-sm text-muted mt-1">Đăng nhập để tìm hoặc chia sẻ chuyến đi</Text>
       </View>
       {error ? (
-        <View className="flex-row bg-red-50 rounded-xl p-3 mb-4">
-          <CircleAlert size={18} color={colors.danger} />
-          <Text className="flex-1 text-sm text-red-600 ml-2">{error}</Text>
+        <View className="flex-row bg-danger-soft rounded-xl p-3 mb-4">
+          <Icon icon={CircleAlert} size="md" tone="danger" />
+          <Text className="flex-1 text-sm text-danger-strong ml-2">{error}</Text>
         </View>
       ) : null}
       <Field
@@ -45,18 +47,20 @@ export function LoginScreen() {
         onPress={() => go('forgot-password')}
         className="self-end min-h-[44px] justify-center -mt-2"
       >
-        <Text className="text-sm font-semibold text-brand-700">Quên mật khẩu?</Text>
+        <Text className="text-sm font-semibold text-primary">Quên mật khẩu?</Text>
       </Pressable>
-      <Button label="Đăng nhập" onPress={() => go('home', 'replace')} className="mt-2" />
+      <Button onPress={() => go('home', 'replace')} className="mt-2">
+        Đăng nhập
+      </Button>
       <View className="flex-row items-center my-5">
-        <View className="flex-1 h-px bg-gray-200" />
+        <View className="flex-1 h-px bg-neutral-200" />
         <Text className="text-xs text-muted mx-3">hoặc</Text>
-        <View className="flex-1 h-px bg-gray-200" />
+        <View className="flex-1 h-px bg-neutral-200" />
       </View>
       <Pressable
         onPress={() => go('google-onboarding')}
         accessibilityRole="button"
-        className="min-h-[48px] rounded-xl border border-gray-200 flex-row items-center justify-center"
+        className="min-h-[48px] rounded-xl border border-neutral-200 flex-row items-center justify-center"
       >
         <GoogleIcon size={18} />
         <Text className="text-[15px] font-semibold text-ink ml-2">Tiếp tục với Google</Text>
@@ -64,7 +68,7 @@ export function LoginScreen() {
       <View className="flex-row justify-center mt-6">
         <Text className="text-sm text-muted">Chưa có tài khoản? </Text>
         <Pressable onPress={() => go('sign-up')} accessibilityRole="link">
-          <Text className="text-sm font-semibold text-brand-700">Đăng ký ngay</Text>
+          <Text className="text-sm font-semibold text-primary">Đăng ký ngay</Text>
         </Pressable>
       </View>
       <Text className="text-xs text-muted mt-8 mb-2">Xem trạng thái lỗi (prototype):</Text>

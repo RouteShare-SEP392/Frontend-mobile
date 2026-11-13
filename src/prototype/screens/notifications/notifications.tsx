@@ -2,7 +2,8 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Bell } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { NOTIFICATIONS } from '../../mock/data';
 import { useGo, type PrototypeScreenId } from '../../navigation';
@@ -13,8 +14,8 @@ export function NotificationsScreen() {
   return (
     <ProtoScreen
       title="Thông báo"
-      right={<Text className="text-sm font-semibold text-brand-700 px-3">Đọc hết</Text>}
-      background="bg-white"
+      right={<Text className="text-sm font-semibold text-primary px-3">Đọc hết</Text>}
+      background="bg-surface"
     >
       {groups.map((group) => (
         <View key={group}>
@@ -23,10 +24,10 @@ export function NotificationsScreen() {
             <Pressable
               key={item.id}
               onPress={() => go(item.target as PrototypeScreenId)}
-              className={`flex-row p-3 rounded-2xl mb-2 ${item.unread ? 'bg-brand-50' : 'bg-white'}`}
+              className={`flex-row p-3 rounded-2xl mb-2 ${item.unread ? 'bg-primary-soft' : 'bg-surface'}`}
             >
-              <View className="w-10 h-10 rounded-full bg-white items-center justify-center border border-gray-100">
-                <Bell size={18} color={colors.primary} />
+              <View className="w-10 h-10 rounded-full bg-surface items-center justify-center border border-neutral-100">
+                <Icon icon={Bell} size="md" tone="primary" />
               </View>
               <View className="flex-1 ml-3">
                 <View className="flex-row justify-between">
@@ -36,7 +37,7 @@ export function NotificationsScreen() {
                 <Text className="text-sm text-muted mt-0.5">{item.body}</Text>
               </View>
               {item.unread ? (
-                <View className="w-2 h-2 rounded-full bg-brand-700 ml-2 mt-1.5" />
+                <View className="w-2 h-2 rounded-full bg-primary ml-2 mt-1.5" />
               ) : null}
             </Pressable>
           ))}

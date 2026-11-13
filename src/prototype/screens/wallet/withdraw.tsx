@@ -3,7 +3,8 @@ import React from 'react';
 import { Text } from 'react-native';
 import { Landmark } from 'lucide-react-native';
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Field, KeyValue, ListRow, SectionTitle } from '../../kit/primitives';
+import { Card, Field, KeyValue, ListRow, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
 
@@ -12,7 +13,7 @@ export function WithdrawScreen() {
   return (
     <ProtoScreen
       title="Rút tiền"
-      footer={<Button label="Xác nhận rút tiền" onPress={() => go('transactions', 'replace')} />}
+      footer={<Button onPress={() => go('transactions', 'replace')}>Xác nhận rút tiền</Button>}
     >
       <Card>
         <KeyValue label="Số dư khả dụng" value={formatVnd(450000)} strong />
@@ -21,7 +22,7 @@ export function WithdrawScreen() {
       <SectionTitle title="Tài khoản nhận" />
       <Card className="py-1">
         <ListRow
-          Icon={Landmark}
+          icon={Landmark}
           title="Vietcombank"
           subtitle="**** 6789 · TRAN CONG TAM"
           onPress={() => undefined}

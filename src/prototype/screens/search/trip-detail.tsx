@@ -2,10 +2,12 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Briefcase, Car, Share2, ShieldCheck, Users } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
-import { Button, Card, KeyValue, ListRow, SectionTitle } from '../../kit/primitives';
+import { Card, KeyValue, ListRow, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { PersonRow, RouteTimeline } from '../../kit/composites';
 import { TRIPS, formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -22,16 +24,16 @@ export function TripDetailScreen() {
           className="w-11 h-11 items-center justify-center"
           accessibilityLabel="Chia sẻ chuyến"
         >
-          <Share2 size={20} color={colors.text} />
+          <Icon icon={Share2} size="md" />
         </Pressable>
       }
       footer={
         <View className="flex-row items-center">
           <View className="flex-1">
             <Text className="text-xs text-muted">Ước tính tối đa</Text>
-            <Text className="text-xl font-bold text-brand-700">{formatVnd(trip.price)}</Text>
+            <Text className="text-xl font-bold text-primary">{formatVnd(trip.price)}</Text>
           </View>
-          <Button label="Chọn điểm và xem giá" onPress={() => go('booking-confirmation')} />
+          <Button onPress={() => go('booking-confirmation')}>Chọn điểm và xem giá</Button>
         </View>
       }
     >
@@ -58,9 +60,9 @@ export function TripDetailScreen() {
           caption={`${trip.rating} ★ · 128 chuyến`}
           rating={trip.rating}
         />
-        <View className="flex-row items-center mt-3 bg-brand-50 rounded-xl p-3">
-          <ShieldCheck size={18} color={colors.primary} />
-          <Text className="text-sm text-brand-700 font-semibold ml-2">
+        <View className="flex-row items-center mt-3 bg-primary-soft rounded-xl p-3">
+          <Icon icon={ShieldCheck} size="md" tone="primary" />
+          <Text className="text-sm text-primary font-semibold ml-2">
             Trust Score {trip.trustScore}/100
           </Text>
         </View>
@@ -68,9 +70,9 @@ export function TripDetailScreen() {
 
       <SectionTitle title="Phương tiện & lưu ý" />
       <Card>
-        <ListRow Icon={Car} title={trip.vehicle} subtitle={`Biển số ${trip.plate}`} />
-        <ListRow Icon={Briefcase} title="Hành lý" subtitle="1 balo nhỏ / người" />
-        <ListRow Icon={Users} title="Giới hạn hành khách" subtitle="Không giới hạn giới tính" />
+        <ListRow icon={Car} title={trip.vehicle} subtitle={`Biển số ${trip.plate}`} />
+        <ListRow icon={Briefcase} title="Hành lý" subtitle="1 balo nhỏ / người" />
+        <ListRow icon={Users} title="Giới hạn hành khách" subtitle="Không giới hạn giới tính" />
       </Card>
     </ProtoScreen>
   );

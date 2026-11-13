@@ -2,18 +2,19 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BadgeCheck, KeyRound, ShieldCheck, Smartphone } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import {
   Avatar,
   Badge,
-  Button,
   Card,
   Divider,
   KeyValue,
   ListRow,
   SectionTitle,
 } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { ME } from '../../mock/data';
 import { useGo } from '../../navigation';
 
@@ -22,7 +23,7 @@ export function ProfileDetailScreen() {
   return (
     <ProtoScreen
       title="Thông tin cá nhân"
-      footer={<Button label="Chỉnh sửa hồ sơ" onPress={() => go('edit-profile')} />}
+      footer={<Button onPress={() => go('edit-profile')}>Chỉnh sửa hồ sơ</Button>}
     >
       <View className="items-center mb-4">
         <Avatar name={ME.name} size={88} />
@@ -34,13 +35,13 @@ export function ProfileDetailScreen() {
         </View>
       </View>
       <Pressable onPress={() => go('trust-score')}>
-        <Card className="flex-row items-center bg-brand-50 border-brand-50">
-          <ShieldCheck size={28} color={colors.primary} />
+        <Card className="flex-row items-center bg-primary-soft border-primary-soft">
+          <Icon icon={ShieldCheck} size="xl" tone="primary" />
           <View className="flex-1 ml-3">
-            <Text className="text-sm text-brand-700">Trust Score</Text>
-            <Text className="text-2xl font-bold text-brand-900">{ME.trustScore}/100</Text>
+            <Text className="text-sm text-primary">Trust Score</Text>
+            <Text className="text-2xl font-bold text-primary-strong">{ME.trustScore}/100</Text>
           </View>
-          <Text className="text-sm font-semibold text-brand-700">Chi tiết</Text>
+          <Text className="text-sm font-semibold text-primary">Chi tiết</Text>
         </Card>
       </Pressable>
 
@@ -63,14 +64,14 @@ export function ProfileDetailScreen() {
         <KeyValue label="Trạng thái" value="Đang hoạt động" />
         <Divider />
         <ListRow
-          Icon={Smartphone}
+          icon={Smartphone}
           title="Số điện thoại"
           subtitle={ME.phone}
-          right={<BadgeCheck size={18} color={colors.primary} />}
+          right={<Icon icon={BadgeCheck} size="md" tone="primary" />}
           onPress={() => go('change-phone')}
         />
         <Divider />
-        <ListRow Icon={KeyRound} title="Đổi mật khẩu" onPress={() => go('change-password')} />
+        <ListRow icon={KeyRound} title="Đổi mật khẩu" onPress={() => go('change-password')} />
       </Card>
     </ProtoScreen>
   );

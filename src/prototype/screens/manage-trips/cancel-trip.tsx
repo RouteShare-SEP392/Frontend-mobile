@@ -2,9 +2,11 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { TriangleAlert } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Field, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Card, Field, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 const REASONS = ['Có việc đột xuất', 'Xe gặp sự cố', 'Thay đổi lịch trình', 'Lý do khác'];
@@ -17,24 +19,23 @@ export function CancelTripScreen() {
       title="Hủy chuyến"
       footer={
         <>
+          <Button variant="danger" onPress={() => go('my-trips', 'replace')}>
+            Xác nhận hủy chuyến
+          </Button>
           <Button
-            label="Xác nhận hủy chuyến"
-            variant="danger"
-            onPress={() => go('my-trips', 'replace')}
-          />
-          <Button
-            label="Giữ chuyến"
-            variant="ghost"
+            variant="outline"
             className="mt-2"
             onPress={() => go('driver-trip-detail', 'replace')}
-          />
+          >
+            Giữ chuyến
+          </Button>
         </>
       }
     >
-      <Card className="bg-red-50 border-red-100">
+      <Card className="bg-danger-soft border-danger-soft">
         <View className="flex-row">
-          <TriangleAlert size={18} color={colors.danger} />
-          <Text className="flex-1 text-sm text-red-600 ml-2">
+          <Icon icon={TriangleAlert} size="md" tone="danger" />
+          <Text className="flex-1 text-sm text-danger-strong ml-2">
             Chuyến có 2 hành khách đã xác nhận. Họ sẽ được thông báo và hoàn tiền. Trust Score của
             bạn sẽ bị trừ.
           </Text>

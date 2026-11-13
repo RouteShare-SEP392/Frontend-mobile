@@ -4,7 +4,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { Flag, Mic, Phone, Share2, ShieldAlert, Users } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { Card, Divider, ListRow } from '../../kit/primitives';
 import { useGo } from '../../navigation';
@@ -34,7 +35,7 @@ export function SosScreen() {
   };
 
   return (
-    <ProtoScreen title="Trung tâm an toàn" background={activated ? 'bg-red-50' : 'bg-canvas'}>
+    <ProtoScreen title="Trung tâm an toàn" background={activated ? 'bg-danger-soft' : 'bg-canvas'}>
       <Card className="items-center py-6">
         <Pressable
           onPressIn={start}
@@ -42,12 +43,12 @@ export function SosScreen() {
           accessibilityRole="button"
           accessibilityLabel="Giữ 3 giây để gửi SOS"
           className={`w-40 h-40 rounded-full items-center justify-center ${
-            activated ? 'bg-red-600' : holding ? 'bg-red-400' : 'bg-red-500'
+            activated ? 'bg-danger-strong' : holding ? 'bg-danger/80' : 'bg-danger'
           }`}
           style={{ borderWidth: 12, borderColor: '#fecaca' }}
         >
-          <ShieldAlert size={44} color={colors.white} />
-          <Text className="text-xl font-bold text-white mt-1">SOS</Text>
+          <Icon icon={ShieldAlert} size="2xl" tone="on-primary" />
+          <Text className="text-xl font-bold text-on-primary mt-1">SOS</Text>
         </Pressable>
         <Text className="text-base font-bold text-ink mt-4 text-center">
           {activated
@@ -66,31 +67,31 @@ export function SosScreen() {
       <Text className="text-base font-bold text-ink mt-5 mb-2 px-1">Công cụ giữ an toàn</Text>
       <Card className="py-1">
         <ListRow
-          Icon={Mic}
+          icon={Mic}
           title="Ghi âm chuyến đi"
           subtitle="Lưu 30 giây âm thanh làm bằng chứng"
           onPress={() => undefined}
         />
         <Divider />
         <ListRow
-          Icon={Share2}
+          icon={Share2}
           title="Chia sẻ vị trí trực tiếp"
           subtitle="Gửi đường dẫn theo dõi cho người thân"
           onPress={() => undefined}
         />
         <Divider />
-        <ListRow Icon={Flag} title="Báo cáo sự cố" onPress={() => go('report-issue')} />
+        <ListRow icon={Flag} title="Báo cáo sự cố" onPress={() => go('report-issue')} />
         <Divider />
         <ListRow
-          Icon={Users}
+          icon={Users}
           title="Liên hệ khẩn cấp"
           subtitle="2 liên hệ"
           onPress={() => go('emergency-contacts')}
         />
         <Divider />
-        <ListRow Icon={Phone} title="Gọi Công an 113" danger onPress={() => undefined} />
+        <ListRow icon={Phone} title="Gọi Công an 113" danger onPress={() => undefined} />
         <Divider />
-        <ListRow Icon={Phone} title="Gọi Cấp cứu 115" danger onPress={() => undefined} />
+        <ListRow icon={Phone} title="Gọi Cấp cứu 115" danger onPress={() => undefined} />
       </Card>
     </ProtoScreen>
   );

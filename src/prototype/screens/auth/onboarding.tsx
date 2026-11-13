@@ -2,25 +2,26 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Car, Route, Wallet } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
-import { colors } from '@/theme/colors';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 const SLIDES = [
   {
-    Icon: Route,
+    icon: Route,
     title: 'Đi chung chuyến có sẵn',
     body: 'Ghép với tài xế đang đi cùng hướng, không phải gọi xe dịch vụ.',
   },
   {
-    Icon: Wallet,
+    icon: Wallet,
     title: 'Chỉ trả cho chặng bạn đi',
     body: 'Chi phí được chia theo từng đoạn đường và số người đi cùng.',
   },
   {
-    Icon: Car,
+    icon: Car,
     title: 'Có ghế trống? Chia sẻ chi phí',
     body: 'Tài xế đăng chuyến, duyệt hành khách và nhận phần chi phí chia sẻ.',
   },
@@ -33,13 +34,13 @@ export function OnboardingScreen() {
   const last = index === SLIDES.length - 1;
 
   return (
-    <ProtoScreen bare background="bg-white">
+    <ProtoScreen bare background="bg-surface">
       <View className="items-center mt-6">
         <RouteShareLogo size={56} />
       </View>
       <View className="items-center mt-16 px-4">
-        <View className="w-40 h-40 rounded-full bg-brand-50 items-center justify-center">
-          <slide.Icon size={72} color={colors.primary} />
+        <View className="w-40 h-40 rounded-full bg-primary-soft items-center justify-center">
+          <Icon icon={slide.icon} size="3xl" tone="primary" />
         </View>
         <Text className="text-2xl font-bold text-ink text-center mt-10">{slide.title}</Text>
         <Text className="text-base text-muted text-center mt-3 leading-6">{slide.body}</Text>
@@ -48,30 +49,24 @@ export function OnboardingScreen() {
         {SLIDES.map((item, i) => (
           <View
             key={item.title}
-            className={`h-2 rounded-full mx-1 ${i === index ? 'w-6 bg-brand-700' : 'w-2 bg-gray-200'}`}
+            className={`h-2 rounded-full mx-1 ${i === index ? 'w-6 bg-primary' : 'w-2 bg-neutral-200'}`}
           />
         ))}
       </View>
       <View className="mt-12">
         {last ? (
           <>
-            <Button label="Đăng ký ngay" onPress={() => go('sign-up')} />
-            <Button
-              label="Tôi đã có tài khoản"
-              variant="ghost"
-              className="mt-3"
-              onPress={() => go('login')}
-            />
+            <Button onPress={() => go('sign-up')}>Đăng ký ngay</Button>
+            <Button variant="outline" className="mt-3" onPress={() => go('login')}>
+              Tôi đã có tài khoản
+            </Button>
           </>
         ) : (
           <>
-            <Button label="Tiếp tục" onPress={() => setIndex(index + 1)} />
-            <Button
-              label="Bỏ qua"
-              variant="ghost"
-              className="mt-3"
-              onPress={() => setIndex(SLIDES.length - 1)}
-            />
+            <Button onPress={() => setIndex(index + 1)}>Tiếp tục</Button>
+            <Button variant="outline" className="mt-3" onPress={() => setIndex(SLIDES.length - 1)}>
+              Bỏ qua
+            </Button>
           </>
         )}
       </View>

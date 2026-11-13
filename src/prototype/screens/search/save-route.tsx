@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { ModalFrame } from '../../kit/layout';
-import { Button, Chip, Field } from '../../kit/primitives';
+import { Chip, Field } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -24,13 +25,11 @@ export function SaveRouteModal() {
         ))}
       </View>
       {days.length === 0 ? (
-        <Text className="text-xs text-red-600 mb-2">Thiếu ngày lặp lại</Text>
+        <Text className="text-xs text-danger-strong mb-2">Thiếu ngày lặp lại</Text>
       ) : null}
-      <Button
-        label="Lưu lịch trình"
-        disabled={days.length === 0}
-        onPress={() => go('recurring-routes')}
-      />
+      <Button disabled={days.length === 0} onPress={() => go('recurring-routes')}>
+        Lưu lịch trình
+      </Button>
     </ModalFrame>
   );
 }

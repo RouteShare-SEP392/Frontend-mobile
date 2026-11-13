@@ -25,7 +25,7 @@ export function MyBookingsScreen() {
       <View className="mt-4">
         {items.length === 0 ? (
           <EmptyState
-            Icon={Ticket}
+            icon={Ticket}
             title="Chưa có chuyến nào"
             body="Các chuyến bạn đặt sẽ hiển thị tại đây."
           />

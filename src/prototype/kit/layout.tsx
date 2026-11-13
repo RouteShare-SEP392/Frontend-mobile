@@ -4,13 +4,13 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, FlaskConical, X } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 export function MockBanner() {
   return (
-    <View className="flex-row items-center bg-amber-50 px-4 py-1.5">
-      <FlaskConical size={14} color={colors.warning} />
-      <Text className="text-[11px] text-amber-700 ml-1.5 font-medium">
+    <View className="flex-row items-center bg-warning-soft px-4 py-1.5">
+      <Icon icon={FlaskConical} size="xs" tone="warning" />
+      <Text className="text-[11px] text-warning-strong ml-1.5 font-medium">
         Dữ liệu minh họa · Prototype, không gọi máy chủ
       </Text>
     </View>
@@ -62,14 +62,14 @@ export function ProtoScreen({
     >
       <MockBanner />
       {bare ? null : (
-        <View className="flex-row items-center px-2 py-2 bg-white border-b border-gray-100">
+        <View className="flex-row items-center px-2 py-2 bg-surface border-b border-neutral-100">
           <Pressable
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/prototype'))}
             accessibilityRole="button"
             accessibilityLabel="Quay lại"
             className="w-11 h-11 items-center justify-center"
           >
-            <ChevronLeft size={24} color={colors.text} />
+            <Icon icon={ChevronLeft} size="lg" />
           </Pressable>
           <View className="flex-1 ml-1">
             <Text className="text-lg font-bold text-ink" numberOfLines={1}>
@@ -87,7 +87,7 @@ export function ProtoScreen({
       {body}
       {footer ? (
         <View
-          className="bg-white border-t border-gray-100 px-4 pt-3"
+          className="bg-surface border-t border-neutral-100 px-4 pt-3"
           style={{ paddingBottom: Math.max(insets.bottom, 12) }}
         >
           {footer}
@@ -114,17 +114,17 @@ export function ModalFrame({
   const router = useRouter();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/prototype'));
   return (
-    <View className="flex-1 bg-black/50" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-ink/50" style={{ paddingTop: insets.top }}>
       <MockBanner />
       <Pressable className="flex-1" onPress={close} accessibilityLabel="Đóng" />
       <View
-        className={`bg-white px-5 pt-4 ${
+        className={`bg-surface px-5 pt-4 ${
           position === 'bottom' ? 'rounded-t-3xl' : 'mx-5 rounded-3xl mb-auto'
         }`}
         style={{ paddingBottom: Math.max(insets.bottom, 20) }}
       >
         {position === 'bottom' ? (
-          <View className="self-center w-10 h-1 rounded-full bg-gray-200 mb-3" />
+          <View className="self-center w-10 h-1 rounded-full bg-neutral-200 mb-3" />
         ) : null}
         <View className="flex-row items-center mb-3">
           <Text className="flex-1 text-lg font-bold text-ink">{title}</Text>
@@ -134,7 +134,7 @@ export function ModalFrame({
             accessibilityLabel="Đóng"
             className="w-11 h-11 items-center justify-center -mr-2"
           >
-            <X size={22} color={colors.textMuted} />
+            <Icon icon={X} size="lg" tone="muted" />
           </Pressable>
         </View>
         {children}

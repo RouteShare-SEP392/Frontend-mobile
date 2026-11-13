@@ -2,9 +2,11 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { TriangleAlert } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
-import { Button, Card, Field, ListRow, Radio, Segmented } from '../../kit/primitives';
+import { Card, Field, ListRow, Radio, Segmented } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
 
@@ -25,22 +27,20 @@ export function CancelBookingScreen() {
     <ProtoScreen
       title="Hủy đặt chỗ"
       footer={
-        <Button
-          label="Xác nhận hủy"
-          variant="danger"
-          onPress={() => go('my-bookings', 'replace')}
-        />
+        <Button variant="danger" onPress={() => go('my-bookings', 'replace')}>
+          Xác nhận hủy
+        </Button>
       }
     >
       <Text className="text-xs text-muted mb-2">Xem trường hợp (prototype):</Text>
       <Segmented options={['Hủy miễn phí', 'Hủy trễ']} value={timing} onChange={setTiming} />
       <Card
-        className={`mt-4 ${late ? 'bg-amber-50 border-amber-100' : 'bg-brand-50 border-brand-50'}`}
+        className={`mt-4 ${late ? 'bg-warning-soft border-warning-soft' : 'bg-primary-soft border-primary-soft'}`}
       >
         <View className="flex-row">
-          <TriangleAlert size={18} color={late ? colors.warning : colors.primary} />
+          <Icon icon={TriangleAlert} size="md" tone={late ? 'warning' : 'primary'} />
           <View className="flex-1 ml-2">
-            <Text className={`text-sm font-bold ${late ? 'text-amber-700' : 'text-brand-700'}`}>
+            <Text className={`text-sm font-bold ${late ? 'text-warning-strong' : 'text-primary'}`}>
               {late ? 'Hủy trong vòng 2 giờ trước giờ đi' : 'Không mất phí'}
             </Text>
             <Text className="text-sm text-ink mt-1">

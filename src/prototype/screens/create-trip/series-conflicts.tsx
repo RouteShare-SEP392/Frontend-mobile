@@ -2,37 +2,32 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { TriangleAlert } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ModalFrame } from '../../kit/layout';
-import { Button } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 export function SeriesConflictsModal() {
   const go = useGo();
   return (
     <ModalFrame title="Có ngày bị trùng">
-      <View className="flex-row bg-red-50 rounded-xl p-3 mb-4">
-        <TriangleAlert size={18} color={colors.danger} />
-        <Text className="flex-1 text-sm text-red-600 ml-2">
+      <View className="flex-row bg-danger-soft rounded-xl p-3 mb-4">
+        <Icon icon={TriangleAlert} size="md" tone="danger" />
+        <Text className="flex-1 text-sm text-danger-strong ml-2">
           T4 18/11 07:05 trùng với chuyến “Thủ Đức → Q7” bạn đã đăng lúc 06:50 cùng xe 51H-123.45.
         </Text>
       </View>
       <Text className="text-sm text-muted mb-4">
         Giờ khởi hành không tự dời. Bạn có thể bỏ qua ngày trùng hoặc quay lại đổi giờ.
       </Text>
-      <Button label="Bỏ qua ngày trùng (tạo 4 chuyến)" onPress={() => go('route-stops')} />
-      <Button
-        label="Đổi giờ khởi hành"
-        variant="ghost"
-        className="mt-2"
-        onPress={() => go('repeat-schedule')}
-      />
-      <Button
-        label="Dừng chuỗi định kỳ"
-        variant="ghost"
-        className="mt-2"
-        onPress={() => go('my-trips')}
-      />
+      <Button onPress={() => go('route-stops')}>Bỏ qua ngày trùng (tạo 4 chuyến)</Button>
+      <Button variant="outline" className="mt-2" onPress={() => go('repeat-schedule')}>
+        Đổi giờ khởi hành
+      </Button>
+      <Button variant="outline" className="mt-2" onPress={() => go('my-trips')}>
+        Dừng chuỗi định kỳ
+      </Button>
       <Text className="text-xs text-muted mt-2 text-center">
         Dừng chuỗi không ảnh hưởng các chuyến đã tạo.
       </Text>

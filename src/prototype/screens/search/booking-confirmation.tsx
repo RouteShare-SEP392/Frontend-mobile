@@ -2,10 +2,12 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Banknote, Minus, Plus, Wallet } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
-import { Button, Card, KeyValue, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Card, KeyValue, ListRow, Radio, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { RouteTimeline } from '../../kit/composites';
 import { TRIPS, formatVnd } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -21,9 +23,8 @@ export function BookingConfirmationScreen() {
       title="Xác nhận chặng đi"
       footer={
         <Button
-          label={`Gửi yêu cầu · ${formatVnd(trip.price * seats)}`}
           onPress={() => go('booking-pending')}
-        />
+        >{`Gửi yêu cầu · ${formatVnd(trip.price * seats)}`}</Button>
       }
     >
       <View className="-mx-4 -mt-4 mb-4">
@@ -42,17 +43,17 @@ export function BookingConfirmationScreen() {
             <Pressable
               onPress={() => setSeats(Math.max(1, seats - 1))}
               accessibilityLabel="Giảm ghế"
-              className="w-11 h-11 rounded-full bg-gray-100 items-center justify-center"
+              className="w-11 h-11 rounded-full bg-neutral-100 items-center justify-center"
             >
-              <Minus size={18} color={colors.text} />
+              <Icon icon={Minus} size="md" />
             </Pressable>
             <Text className="text-lg font-bold text-ink mx-4">{seats}</Text>
             <Pressable
               onPress={() => setSeats(Math.min(trip.seatsLeft, seats + 1))}
               accessibilityLabel="Tăng ghế"
-              className="w-11 h-11 rounded-full bg-gray-100 items-center justify-center"
+              className="w-11 h-11 rounded-full bg-neutral-100 items-center justify-center"
             >
-              <Plus size={18} color={colors.text} />
+              <Icon icon={Plus} size="md" />
             </Pressable>
           </View>
         </View>
@@ -62,7 +63,7 @@ export function BookingConfirmationScreen() {
         title="Chi phí ước tính"
         action={
           <Pressable onPress={() => go('fare-breakdown')}>
-            <Text className="text-sm font-semibold text-brand-700">Chi tiết chi phí</Text>
+            <Text className="text-sm font-semibold text-primary">Chi tiết chi phí</Text>
           </Pressable>
         }
       />
@@ -78,14 +79,14 @@ export function BookingConfirmationScreen() {
       <SectionTitle title="Phương thức thanh toán" />
       <Card>
         <ListRow
-          Icon={Banknote}
+          icon={Banknote}
           title="Tiền mặt / chuyển khoản"
           subtitle="Trả trực tiếp cho tài xế"
           onPress={() => setMethod('cash')}
           right={<Radio on={method === 'cash'} />}
         />
         <ListRow
-          Icon={Wallet}
+          icon={Wallet}
           title="Ví RouteShare"
           subtitle="Số dư 450.000 đ"
           onPress={() => setMethod('wallet')}

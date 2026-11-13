@@ -4,7 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 import { Pencil, Play, XCircle } from 'lucide-react-native';
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
-import { Badge, Button, Card, ListRow, SectionTitle } from '../../kit/primitives';
+import { Badge, Card, ListRow, SectionTitle } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { PersonRow, RouteTimeline } from '../../kit/composites';
 import { PASSENGERS } from '../../mock/data';
 import { useGo } from '../../navigation';
@@ -16,7 +17,11 @@ export function DriverTripDetailScreen() {
     <ProtoScreen
       title="Chuyến T2 16/11 · 07:05"
       subtitle="Đang mở nhận khách"
-      footer={<Button label="Bắt đầu chuyến" Icon={Play} onPress={() => go('start-trip')} />}
+      footer={
+        <Button leftIcon={Play} onPress={() => go('start-trip')}>
+          Bắt đầu chuyến
+        </Button>
+      }
     >
       <View className="-mx-4 -mt-4 mb-4">
         <MapMock height={170} stops={1} />
@@ -32,11 +37,11 @@ export function DriverTripDetailScreen() {
       </Card>
 
       <Pressable onPress={() => go('booking-requests')}>
-        <Card className="mt-3 flex-row items-center bg-amber-50 border-amber-100">
-          <Text className="flex-1 text-sm font-semibold text-amber-700">
+        <Card className="mt-3 flex-row items-center bg-warning-soft border-warning-soft">
+          <Text className="flex-1 text-sm font-semibold text-warning-strong">
             1 yêu cầu đặt chỗ đang chờ duyệt
           </Text>
-          <Text className="text-sm font-semibold text-brand-700">Xem</Text>
+          <Text className="text-sm font-semibold text-primary">Xem</Text>
         </Card>
       </Pressable>
 
@@ -58,12 +63,12 @@ export function DriverTripDetailScreen() {
       <SectionTitle title="Quản lý chuyến" />
       <Card className="py-1">
         <ListRow
-          Icon={Pencil}
+          icon={Pencil}
           title="Chỉnh sửa"
           subtitle="Đóng sửa 30 phút trước giờ đi"
           onPress={() => go('edit-trip')}
         />
-        <ListRow Icon={XCircle} title="Hủy chuyến" danger onPress={() => go('cancel-trip')} />
+        <ListRow icon={XCircle} title="Hủy chuyến" danger onPress={() => go('cancel-trip')} />
       </Card>
     </ProtoScreen>
   );

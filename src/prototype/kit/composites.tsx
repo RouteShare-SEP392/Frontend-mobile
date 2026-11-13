@@ -9,7 +9,8 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react-native';
-import { colors, mapColors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+import { mapColors } from '@/theme/colors';
 import { Avatar, Badge, Stars } from './primitives';
 import { BOOKING_STATUS_LABEL, formatVnd, type BookingStatus, type MockTrip } from '../mock/data';
 
@@ -46,14 +47,14 @@ export function TripCard({
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      className="bg-white rounded-2xl border border-gray-100 mb-3 overflow-hidden"
+      className="bg-surface rounded-2xl border border-neutral-100 mb-3 overflow-hidden"
     >
       <View className="p-4">
         <View className="flex-row items-start">
           <View className="flex-1">
             <View className="flex-row items-center">
               <Text className="text-xl font-bold text-ink">{trip.departAt}</Text>
-              <ArrowRight size={16} color={colors.textMuted} style={{ marginHorizontal: 8 }} />
+              <Icon icon={ArrowRight} size="sm" tone="muted" style={{ marginHorizontal: 8 }} />
               <Text className="text-xl font-bold text-ink">{trip.arriveAt}</Text>
             </View>
             <Text className="text-sm text-muted mt-1" numberOfLines={1}>
@@ -61,27 +62,27 @@ export function TripCard({
             </Text>
           </View>
           <View className="items-end">
-            <Text className="text-lg font-bold text-brand-700">{formatVnd(trip.price)}</Text>
+            <Text className="text-lg font-bold text-primary">{formatVnd(trip.price)}</Text>
             <Text className="text-[11px] text-muted">ước tính / ghế</Text>
           </View>
         </View>
         <View className="flex-row items-center mt-3">
-          <Footprints size={14} color={colors.textMuted} />
+          <Icon icon={Footprints} size="xs" tone="muted" />
           <Text className="text-xs text-muted ml-1 mr-3">Đi bộ {trip.walkMeters} m</Text>
-          <Users size={14} color={colors.textMuted} />
+          <Icon icon={Users} size="xs" tone="muted" />
           <Text className="text-xs text-muted ml-1 mr-3">Còn {trip.seatsLeft} ghế</Text>
           <Badge label={`Phù hợp ${trip.matchScore}%`} tone="accent" />
         </View>
       </View>
-      <View className="flex-row items-center px-4 py-3 border-t border-gray-100">
+      <View className="flex-row items-center px-4 py-3 border-t border-neutral-100">
         <Avatar name={trip.driver} size={32} />
         <View className="flex-1 ml-2">
           <Text className="text-sm font-semibold text-ink">{trip.driver}</Text>
           <Text className="text-xs text-muted">{trip.vehicle}</Text>
         </View>
-        <ShieldCheck size={14} color={colors.primary} />
-        <Text className="text-xs font-semibold text-brand-700 ml-1 mr-2">{trip.trustScore}</Text>
-        <Stars value={trip.rating} size={12} />
+        <Icon icon={ShieldCheck} size="xs" tone="primary" />
+        <Text className="text-xs font-semibold text-primary ml-1 mr-2">{trip.trustScore}</Text>
+        <Stars value={trip.rating} size="xs" />
       </View>
       {footer}
     </Pressable>
@@ -109,7 +110,9 @@ export function RouteTimeline({
               className="w-3 h-3 rounded-full mt-1.5"
               style={{ backgroundColor: dot[point.kind] }}
             />
-            {index < points.length - 1 ? <View className="w-0.5 flex-1 bg-gray-200 my-1" /> : null}
+            {index < points.length - 1 ? (
+              <View className="w-0.5 flex-1 bg-neutral-200 my-1" />
+            ) : null}
           </View>
           <View className="flex-1 flex-row pb-4 ml-2">
             <Text className="flex-1 text-[15px] text-ink">{point.label}</Text>
@@ -143,16 +146,16 @@ export function PersonRow({
       <View className="flex-1 ml-3">
         <Text className="text-[15px] font-semibold text-ink">{name}</Text>
         <Text className="text-xs text-muted">{caption}</Text>
-        {rating ? <Stars value={rating} size={12} /> : null}
+        {rating ? <Stars value={rating} size="xs" /> : null}
       </View>
       {onChat ? (
         <Pressable
           onPress={onChat}
           accessibilityRole="button"
           accessibilityLabel="Nhắn tin"
-          className="w-11 h-11 rounded-full bg-brand-50 items-center justify-center ml-2"
+          className="w-11 h-11 rounded-full bg-primary-soft items-center justify-center ml-2"
         >
-          <MessageSquare size={18} color={colors.primary} />
+          <Icon icon={MessageSquare} size="md" tone="primary" />
         </Pressable>
       ) : null}
       {onCall ? (
@@ -160,9 +163,9 @@ export function PersonRow({
           onPress={onCall}
           accessibilityRole="button"
           accessibilityLabel="Gọi điện"
-          className="w-11 h-11 rounded-full bg-brand-50 items-center justify-center ml-2"
+          className="w-11 h-11 rounded-full bg-primary-soft items-center justify-center ml-2"
         >
-          <Phone size={18} color={colors.primary} />
+          <Icon icon={Phone} size="md" tone="primary" />
         </Pressable>
       ) : null}
     </View>
@@ -186,7 +189,7 @@ export function StepProgress({
           <View
             key={index}
             className={`flex-1 h-1.5 rounded-full ${index < total - 1 ? 'mr-1' : ''} ${
-              index < step ? 'bg-brand-700' : 'bg-gray-200'
+              index < step ? 'bg-primary' : 'bg-neutral-200'
             }`}
           />
         ))}

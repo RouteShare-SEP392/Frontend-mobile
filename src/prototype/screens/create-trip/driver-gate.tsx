@@ -2,9 +2,10 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { IdCard } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { ModalFrame } from '../../kit/layout';
-import { Button } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
 export function DriverGateModal() {
@@ -12,21 +13,18 @@ export function DriverGateModal() {
   return (
     <ModalFrame title="Trở thành tài xế" position="center">
       <View className="items-center mb-4">
-        <View className="w-16 h-16 rounded-full bg-brand-50 items-center justify-center">
-          <IdCard size={28} color={colors.primary} />
+        <View className="w-16 h-16 rounded-full bg-primary-soft items-center justify-center">
+          <Icon icon={IdCard} size="xl" tone="primary" />
         </View>
         <Text className="text-sm text-muted text-center mt-3">
           Bạn cần được duyệt hồ sơ tài xế (CCCD, bằng lái, cà-vẹt) và có ít nhất 1 xe đã duyệt để
           đăng chuyến.
         </Text>
       </View>
-      <Button label="Nộp hồ sơ tài xế" onPress={() => go('driver-registration')} />
-      <Button
-        label="Để sau"
-        variant="ghost"
-        className="mt-2"
-        onPress={() => go('home', 'replace')}
-      />
+      <Button onPress={() => go('driver-registration')}>Nộp hồ sơ tài xế</Button>
+      <Button variant="outline" className="mt-2" onPress={() => go('home', 'replace')}>
+        Để sau
+      </Button>
     </ModalFrame>
   );
 }

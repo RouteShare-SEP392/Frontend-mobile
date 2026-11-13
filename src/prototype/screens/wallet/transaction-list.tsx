@@ -2,7 +2,8 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+
 import { Badge } from '../../kit/primitives';
 import { formatVnd, type MockTransaction } from '../../mock/data';
 
@@ -32,13 +33,13 @@ export function TransactionList({
                 >
                   <View
                     className={`w-10 h-10 rounded-full items-center justify-center ${
-                      incoming ? 'bg-green-50' : 'bg-amber-50'
+                      incoming ? 'bg-success-soft' : 'bg-warning-soft'
                     }`}
                   >
                     {incoming ? (
-                      <ArrowDownLeft size={18} color="#15803d" />
+                      <Icon icon={ArrowDownLeft} size="md" tone="success" />
                     ) : (
-                      <ArrowUpRight size={18} color={colors.warning} />
+                      <Icon icon={ArrowUpRight} size="md" tone="warning" />
                     )}
                   </View>
                   <View className="flex-1 ml-3">
@@ -49,7 +50,7 @@ export function TransactionList({
                   </View>
                   <View className="items-end">
                     <Text
-                      className={`text-[15px] font-semibold ${incoming ? 'text-green-700' : 'text-ink'}`}
+                      className={`text-[15px] font-semibold ${incoming ? 'text-success' : 'text-ink'}`}
                     >
                       {incoming ? '+' : ''}
                       {formatVnd(item.amount)}

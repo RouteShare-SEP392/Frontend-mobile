@@ -2,9 +2,11 @@
 import React, { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { Bike, CarFront } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 import { ProtoScreen } from '../../kit/layout';
-import { Badge, Button, Card } from '../../kit/primitives';
+import { Badge, Card } from '../../kit/primitives';
+import { Button } from '@/components/ui/button';
 import { VEHICLES } from '../../mock/data';
 import { useGo } from '../../navigation';
 
@@ -16,17 +18,17 @@ export function MyVehiclesScreen() {
   return (
     <ProtoScreen
       title="Phương tiện của tôi"
-      footer={<Button label="Thêm phương tiện" onPress={() => go('vehicle-form')} />}
+      footer={<Button onPress={() => go('vehicle-form')}>Thêm phương tiện</Button>}
     >
       {VEHICLES.map((vehicle) => {
         const approved = vehicle.status === 'Đã duyệt';
-        const Icon = vehicle.type.startsWith('Xe máy') ? Bike : CarFront;
+        const glyph = vehicle.type.startsWith('Xe máy') ? Bike : CarFront;
         return (
           <Pressable key={vehicle.id} onPress={() => go('vehicle-form')} className="mb-3">
             <Card>
               <View className="flex-row items-center">
-                <View className="w-12 h-12 rounded-xl bg-brand-50 items-center justify-center">
-                  <Icon size={24} color={colors.primary} />
+                <View className="w-12 h-12 rounded-xl bg-primary-soft items-center justify-center">
+                  <Icon icon={glyph} size="lg" tone="primary" />
                 </View>
                 <View className="flex-1 ml-3">
                   <Text className="text-[15px] font-semibold text-ink">{vehicle.name}</Text>

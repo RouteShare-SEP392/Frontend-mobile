@@ -9,7 +9,7 @@ import { useGo } from '../../navigation';
 export function MessagesScreen() {
   const go = useGo();
   return (
-    <ProtoScreen bare background="bg-white">
+    <ProtoScreen bare background="bg-surface">
       <Text className="text-2xl font-bold text-ink mb-2">Tin nhắn</Text>
       <Text className="text-xs text-muted mb-4">
         Chỉ nhắn được với người cùng chuyến, đến 24 giờ sau khi chuyến kết thúc.
@@ -18,7 +18,7 @@ export function MessagesScreen() {
         <Pressable
           key={conversation.id}
           onPress={() => go('chat')}
-          className="flex-row items-center py-3 border-b border-gray-100 min-h-[64px]"
+          className="flex-row items-center py-3 border-b border-neutral-100 min-h-[64px]"
         >
           <Avatar name={conversation.name} size={48} />
           <View className="flex-1 ml-3">
@@ -34,8 +34,10 @@ export function MessagesScreen() {
                 {conversation.last}
               </Text>
               {conversation.unread ? (
-                <View className="min-w-[20px] h-5 rounded-full bg-brand-700 items-center justify-center px-1.5 ml-2">
-                  <Text className="text-[11px] font-bold text-white">{conversation.unread}</Text>
+                <View className="min-w-[20px] h-5 rounded-full bg-primary items-center justify-center px-1.5 ml-2">
+                  <Text className="text-[11px] font-bold text-on-primary">
+                    {conversation.unread}
+                  </Text>
                 </View>
               ) : null}
             </View>
