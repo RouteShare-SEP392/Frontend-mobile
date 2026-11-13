@@ -109,19 +109,84 @@ const shapes = {
 
   bike: ({ fill }) => (
     <>
-      {/* One silhouette: rear body + footboard + front column, so it reads as a scooter. */}
+      {/* Vespa-style scooter facing right: rounded rear cowl, footboard, tall leg shield,
+          round headlight, mirrors, dark seat and small wheels. */}
+      <Wheel cx={18.5} cy={47} r={7.2} />
+      <Wheel cx={47.5} cy={47} r={7.2} />
+      {/* rear cowl */}
       <Solid
-        d="M9 41c0-6 5-11 11-11h10c2 0 3.5 1.5 3.5 3.5V38h9.2L37 20.2c-.5-2 1-3.7 3-3.7h3.2c1.4 0 2.6.9 3 2.2l6.4 22.4c.6 2.2-1 4.4-3.3 4.4H11c-1.1 0-2-.9-2-2z"
+        d="M8.5 41.8c0-7.6 6-13.3 13.6-13.3h8.6c2.5 0 4.3 2.2 3.9 4.7l-1.2 7.7c-.4 2.4-2.4 4.1-4.8 4.1H11.3c-1.5 0-2.8-1.4-2.8-3.2z"
         hue="green"
         fill={fill}
       />
-      <Path d="M13 29c0-1.7 1.3-3 3-3h11c1.6 0 3 1.3 3 3v1H13z" fill={art.tire} />
-      <Path d="M36.5 16.5h11.5" stroke={art.tire} strokeWidth={3} strokeLinecap="round" />
-      <Circle cx={46.6} cy={24.5} r={2.4} fill={fill('lime')} />
-      <Path d="M13.5 37.5c.6-3 3-5.5 6.5-5.5h8" strokeWidth={2} {...gloss} />
-      <Path d="M40 20.5l3.6 12.5" strokeWidth={1.6} {...gloss} />
-      <Wheel cx={16.5} cy={46} r={7} />
-      <Wheel cx={47.5} cy={46} r={7} />
+      {/* footboard */}
+      <Path
+        d="M26.5 40.6h15.2c1.5 0 2.6 1.2 2.6 2.6v.4c0 1.2-1 2.1-2.1 2.1H26.5z"
+        fill={art['green-lo']}
+      />
+      {/* leg shield + steering column */}
+      <Solid
+        d="M38.2 20.4c1.1-1.7 3.5-2.2 5.2-.9l2.6 2c1.4 1.1 2.2 2.8 2.2 4.6v13.5c0 2.6-2.1 4.7-4.7 4.7h-3.3c-1.5 0-2.6-1.4-2.3-2.9l2.6-12.4c.3-1.6 0-3.2-.9-4.5z"
+        hue="green"
+        fill={fill}
+      />
+      {/* front mudguard over the wheel */}
+      <Path
+        d="M39.4 46c.7-4.5 4.3-7.9 8.4-7.9s7.7 3.4 8.4 7.9h-3.1c-.6-2.8-2.7-4.8-5.3-4.8s-4.7 2-5.3 4.8z"
+        fill={fill('green')}
+      />
+      {/* seat */}
+      <Path
+        d="M12.8 27.6c0-2 1.6-3.6 3.6-3.6h13c2 0 3.4 1.9 2.8 3.8l-.5 1.4H12.8z"
+        fill={art.tire}
+      />
+      <Path d="M15.5 25.6h11" strokeWidth={1.2} {...gloss} strokeOpacity={0.35} />
+      {/* handlebar, grip and mirrors */}
+      <Path d="M43.6 20.6l1.4-5.2" stroke={art.tire} strokeWidth={2.6} strokeLinecap="round" />
+      <Path d="M38.8 15.2h11.4" stroke={art.tire} strokeWidth={3} strokeLinecap="round" />
+      <Path
+        d="M40.4 15l-.9-2.6M48.6 15l.9-2.6"
+        stroke={art.tire}
+        strokeWidth={1.3}
+        strokeLinecap="round"
+      />
+      <Circle
+        cx={39.2}
+        cy={11.2}
+        r={1.6}
+        fill={fill('glass')}
+        stroke={art.tire}
+        strokeWidth={1.2}
+      />
+      <Circle
+        cx={49.8}
+        cy={11.2}
+        r={1.6}
+        fill={fill('glass')}
+        stroke={art.tire}
+        strokeWidth={1.2}
+      />
+      {/* headlight with highlight, tail light, RouteShare lime stripe */}
+      <Circle
+        cx={46.2}
+        cy={25.6}
+        r={3}
+        fill={fill('lime')}
+        stroke={art['green-lo']}
+        strokeWidth={1}
+      />
+      <Circle cx={45.3} cy={24.7} r={0.9} fill={art['paper-hi']} />
+      <Rect x={8.6} y={35.2} width={2.4} height={3.4} rx={1.1} fill={fill('red')} />
+      <Path
+        d="M12.5 38.6c4.5-.4 10-.4 18.5.2"
+        stroke={fill('lime')}
+        strokeWidth={1.6}
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* gloss */}
+      <Path d="M13.2 36.5c.9-3.4 3.9-6 7.8-6.2h7" strokeWidth={2} {...gloss} />
+      <Path d="M41.6 22.6l2.6 2" strokeWidth={1.6} {...gloss} />
     </>
   ),
 
