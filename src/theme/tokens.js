@@ -12,6 +12,8 @@
  * Primary direction: A "Rêu / Chanh" (pending team sign-off). Changing the
  * direction means editing palette values here; token NAMES stay stable.
  * Keep values as 6-digit hex so NativeWind opacity modifiers (bg-ink/50) work.
+ * Letter case mirrors the previous colors.ts literals because tests compare
+ * exact strings; keep it when editing.
  */
 
 const palette = {
@@ -32,22 +34,22 @@ const palette = {
   // this PR changes no pixels; tinting the whole ramp is a later decision.
   neutral: {
     50: '#F6F8F6',
-    100: '#F3F4F6',
-    200: '#E5E7EB',
-    300: '#D1D5DB',
-    400: '#9CA3AF',
+    100: '#f3f4f6',
+    200: '#e5e7eb',
+    300: '#d1d5db',
+    400: '#9ca3af',
     500: '#7A847E',
     600: '#5B6660',
     700: '#414A45',
     800: '#2B322E',
     900: '#1A1F1C',
   },
-  red: { 50: '#FEF2F2', 100: '#FEE2E2', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
-  amber: { 50: '#FFFBEB', 100: '#FEF3C7', 500: '#F59E0B', 600: '#D97706', 700: '#B45309' },
+  red: { 50: '#FEF2F2', 100: '#FEE2E2', 500: '#ef4444', 600: '#DC2626', 700: '#B91C1C' },
+  amber: { 50: '#FFFBEB', 100: '#FEF3C7', 500: '#f59e0b', 600: '#d97706', 700: '#B45309' },
   green: { 50: '#F0FDF4', 100: '#DCFCE7', 600: '#16A34A', 700: '#15803D' },
-  blue: { 50: '#EFF6FF', 200: '#BFDBFE', 600: '#2563EB', 700: '#1D4ED8' },
-  violet: { 600: '#7C3AED' },
-  white: '#FFFFFF',
+  blue: { 50: '#EFF6FF', 200: '#bfdbfe', 600: '#2563eb', 700: '#1D4ED8' },
+  violet: { 600: '#7c3aed' },
+  white: '#ffffff',
   black: '#000000',
 };
 
