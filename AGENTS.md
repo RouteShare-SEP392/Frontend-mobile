@@ -39,6 +39,14 @@
 - Provide accessibility roles/labels, at least 44x44 touch targets, safe-area handling, and keyboard avoidance.
 - Preserve Husky/lint-staged checks. Run lint, typecheck, and focused Jest/React Native Testing Library tests; validate important native interactions on Android and report when device testing was not performed.
 
+## Design system (colours, icons, buttons)
+
+- Colours come only from `src/theme/tokens.js` (feeds `tailwind.config.js` and `src/theme/colors.ts`). Never hard-code hex in screens/components and never add colours directly to those two files; add or change a token instead.
+- New code uses semantic tokens (`bg-primary`, `text-ink`, `text-muted`, `bg-surface`, `border-border`, `bg-danger-soft`, `text-warning-strong`, `colors.*`) and `neutral-*` instead of Tailwind defaults (`gray-*`, `red-*`, `amber-*`, `emerald-*`, `white`/`black`). Legacy `brand-*` classes remain valid until migrated.
+- Render icons through `<Icon icon={X} size="md" tone="primary" />` (`src/components/ui/icon.tsx`); no free numeric icon sizes or raw colour props. Map markers may use `map-*` tones.
+- Primary/secondary actions use `<Button>` / `<IconButton>` (`src/components/ui/`); do not hand-build `Pressable` + `ActivityIndicator` buttons. Need a new variant or token? Extend the shared component or `tokens.js`, never a local copy.
+- Primary colour direction is pending team sign-off; token names are stable, so use them now.
+
 ## Maps and location
 
 - Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Driver origins use green circles; passenger pickups use green pins; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Keep GPS/navigation distinct and anchor circles at center, pins at tip.
