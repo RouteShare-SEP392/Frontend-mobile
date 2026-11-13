@@ -45,6 +45,7 @@
 - New code uses semantic tokens (`bg-primary`, `text-ink`, `text-muted`, `bg-surface`, `border-border`, `bg-danger-soft`, `text-warning-strong`, `colors.*`) and `neutral-*` instead of Tailwind defaults (`gray-*`, `red-*`, `amber-*`, `emerald-*`, `white`/`black`). Legacy `brand-*` classes remain valid until migrated.
 - Render icons through `<Icon icon={X} size="md" tone="primary" />` (`src/components/ui/icon.tsx`); no free numeric icon sizes or raw colour props. Map markers may use `map-*` tones.
 - Primary/secondary actions use `<Button>` / `<IconButton>` (`src/components/ui/`); do not hand-build `Pressable` + `ActivityIndicator` buttons. Need a new variant or token? Extend the shared component or `tokens.js`, never a local copy.
+- Multi-colour 2.5D artwork (service tiles, empty states, onboarding) uses `<ArtIcon name=… size=… />` (`src/components/ui/art-icon/`) with colours from the `art` layer in `tokens.js`. Artwork is RouteShare's own SVG; never trace or embed other apps' icons. UI controls keep `<Icon>`.
 - Primary colour direction is pending team sign-off; token names are stable, so use them now.
 
 ## Maps and location

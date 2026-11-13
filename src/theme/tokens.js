@@ -100,4 +100,33 @@ const map = {
   road: palette.white,
 };
 
-module.exports = { palette, semantic, map };
+// Multi-colour shades for 2.5D illustrated icons (src/components/ui/art-icon).
+// Each hue has hi (lit face) → base (body) → lo (side/extrusion). Only ArtIcon reads these.
+const art = {
+  'green-hi': '#7FD3A2',
+  green: '#2E9A68',
+  'green-lo': palette.brand[700],
+  'lime-hi': '#EEFCC0',
+  lime: palette.lime[400],
+  'lime-lo': '#93BF2A',
+  'amber-hi': '#FFE08A',
+  amber: '#F5B841',
+  'amber-lo': '#C9851A',
+  'blue-hi': '#BDE3FF',
+  blue: '#4AA8F0',
+  'blue-lo': '#1F6FC2',
+  'red-hi': '#FFB3A6',
+  red: '#F0614B',
+  'red-lo': '#B83A28',
+  'paper-hi': palette.white,
+  paper: '#EEF3F0',
+  'paper-lo': '#C3CEC8',
+  'glass-hi': palette.white,
+  glass: '#CFEAF7',
+  tire: palette.neutral[800],
+  steel: '#DCE3DF',
+  ink: palette.brand[900],
+  shadow: palette.brand[900],
+};
+
+module.exports = { palette, semantic, map, art };

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { PrototypeScreenId } from './navigation';
 // Design system
 import { DesignSystemScreen } from './screens/design-system/design-system';
+import { ArtIconsScreen } from './screens/design-system/art-icons';
 // Authentication
 import { OnboardingScreen } from './screens/auth/onboarding';
 import { SignUpScreen } from './screens/auth/sign-up';
@@ -138,6 +139,7 @@ function group(flow: FlowName, entries: Partial<Record<PrototypeScreenId, Entry>
 export const PROTOTYPE_REGISTRY = {
   ...group('Design System', {
     'design-system': ['DS', 'Colours, icons & buttons', DesignSystemScreen],
+    'art-icons': ['DS2', '2.5D icons (ArtIcon)', ArtIconsScreen],
   }),
   ...group('Authentication', {
     onboarding: ['#1', 'Onboarding', OnboardingScreen],

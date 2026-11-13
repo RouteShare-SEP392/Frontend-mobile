@@ -48,3 +48,31 @@ export type MapToken =
 
 export declare const semantic: Readonly<Record<SemanticToken, string>>;
 export declare const map: Readonly<Record<MapToken, string>>;
+
+export type ArtToken =
+  | 'green-hi'
+  | 'green'
+  | 'green-lo'
+  | 'lime-hi'
+  | 'lime'
+  | 'lime-lo'
+  | 'amber-hi'
+  | 'amber'
+  | 'amber-lo'
+  | 'blue-hi'
+  | 'blue'
+  | 'blue-lo'
+  | 'red-hi'
+  | 'red'
+  | 'red-lo'
+  | 'paper-hi'
+  | 'paper'
+  | 'paper-lo'
+  | 'glass-hi'
+  | 'glass'
+  | 'tire'
+  | 'steel'
+  | 'ink'
+  | 'shadow';
+
+export declare const art: Readonly<Record<ArtToken, string>>;

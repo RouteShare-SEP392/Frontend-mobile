@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 export const PROTOTYPE_SCREEN_IDS = [
   // Design system demo
   'design-system',
+  'art-icons',
   // Authentication
   'onboarding',
   'sign-up',

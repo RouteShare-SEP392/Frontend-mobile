@@ -20,8 +20,8 @@ describe('dev-only UI prototype registry', () => {
     const registered = Object.keys(PROTOTYPE_REGISTRY).sort();
     expect(registered).toEqual([...PROTOTYPE_SCREEN_IDS].sort());
     // 50 SRS 3.1.2 mobile screens (#1–#50) + 28 mobile supplements (B1, B2, B5–B30)
-    // + the design-system demo.
-    expect(registered).toHaveLength(79);
+    // + the design-system and 2.5D icon demos.
+    expect(registered).toHaveLength(80);
     const refs = Object.values(PROTOTYPE_REGISTRY).map((entry) => entry.ref);
     expect(new Set(refs).size).toBe(refs.length);
   });
