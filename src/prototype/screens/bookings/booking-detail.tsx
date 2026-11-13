@@ -1,7 +1,7 @@
 // SRS #13 Booking Detail — status, trip info, co-riders, pickup/dropoff, current cost.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { CreditCard, Flag, Navigation, Receipt } from 'lucide-react-native';
+import { Navigation } from 'lucide-react-native';
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
 import { Avatar, Card, KeyValue, ListRow, SectionTitle } from '../../kit/primitives';
@@ -78,13 +78,13 @@ export function BookingDetailScreen() {
         <KeyValue label="Ghế đã đặt" value={`${booking.seats}`} />
         <KeyValue label="Chi phí chặng" value={formatVnd(trip.price)} strong />
         <ListRow
-          icon={CreditCard}
+          glyph="card"
           title="Thanh toán"
           subtitle="Tiền mặt cho tài xế"
           onPress={() => go('pay-booking')}
         />
-        <ListRow icon={Receipt} title="Biên nhận" onPress={() => go('receipt-detail')} />
-        <ListRow icon={Flag} title="Báo cáo sự cố" onPress={() => go('report-issue')} />
+        <ListRow glyph="activity" title="Biên nhận" onPress={() => go('receipt-detail')} />
+        <ListRow glyph="flag" title="Báo cáo sự cố" onPress={() => go('report-issue')} />
       </Card>
     </ProtoScreen>
   );

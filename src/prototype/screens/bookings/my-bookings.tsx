@@ -1,7 +1,7 @@
 // SRS #12 My Bookings — grouped by status (3.2.19).
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ticket } from 'lucide-react-native';
+
 import { ProtoScreen } from '../../kit/layout';
 import { Card, EmptyState, Segmented } from '../../kit/primitives';
 import { StatusBadge } from '../../kit/composites';
@@ -25,7 +25,7 @@ export function MyBookingsScreen() {
       <View className="mt-4">
         {items.length === 0 ? (
           <EmptyState
-            icon={Ticket}
+            art="car"
             title="Chưa có chuyến nào"
             body="Các chuyến bạn đặt sẽ hiển thị tại đây."
           />

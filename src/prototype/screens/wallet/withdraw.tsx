@@ -1,7 +1,7 @@
 // B17 Withdraw — move available balance to a bank account (UC-22).
 import React from 'react';
 import { Text } from 'react-native';
-import { Landmark } from 'lucide-react-native';
+
 import { ProtoScreen } from '../../kit/layout';
 import { Card, Field, KeyValue, ListRow, SectionTitle } from '../../kit/primitives';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,7 @@ export function WithdrawScreen() {
       <SectionTitle title="Tài khoản nhận" />
       <Card className="py-1">
         <ListRow
-          icon={Landmark}
+          glyph="bank"
           title="Vietcombank"
           subtitle="**** 6789 · TRAN CONG TAM"
           onPress={() => undefined}

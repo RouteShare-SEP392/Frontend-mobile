@@ -1,7 +1,7 @@
 // SRS #10 Trip Detail — route, stops, seats, vehicle, driver, Trust Score (3.2.14).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Briefcase, Car, Share2, ShieldCheck, Users } from 'lucide-react-native';
+import { Share2, ShieldCheck } from 'lucide-react-native';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 
@@ -64,9 +64,9 @@ export function TripDetailScreen() {
 
       <SectionTitle title="Phương tiện & lưu ý" />
       <Card>
-        <ListRow icon={Car} title={trip.vehicle} subtitle={`Biển số ${trip.plate}`} />
-        <ListRow icon={Briefcase} title="Hành lý" subtitle="1 balo nhỏ / người" />
-        <ListRow icon={Users} title="Giới hạn hành khách" subtitle="Không giới hạn giới tính" />
+        <ListRow glyph="car" title={trip.vehicle} subtitle={`Biển số ${trip.plate}`} />
+        <ListRow glyph="briefcase" title="Hành lý" subtitle="1 balo nhỏ / người" />
+        <ListRow glyph="users" title="Giới hạn hành khách" subtitle="Không giới hạn giới tính" />
       </Card>
     </ProtoScreen>
   );

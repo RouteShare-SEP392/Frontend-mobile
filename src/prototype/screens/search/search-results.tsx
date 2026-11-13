@@ -1,7 +1,7 @@
 // SRS #9 Search Results — Top N AI-ranked trips with empty state (3.2.13 AF-1).
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SearchX, SlidersHorizontal } from 'lucide-react-native';
+import { SlidersHorizontal } from 'lucide-react-native';
 import { IconButton } from '@/components/ui/icon-button';
 
 import { ProtoScreen } from '../../kit/layout';
@@ -60,7 +60,7 @@ export function SearchResultsScreen() {
       {empty ? (
         <>
           <EmptyState
-            icon={SearchX}
+            art="pin"
             title="Không tìm thấy chuyến phù hợp"
             body="Thử đổi khung giờ hoặc chọn điểm đón gần trục đường chính hơn."
           />

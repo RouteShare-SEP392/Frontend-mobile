@@ -1,7 +1,7 @@
 // SRS #11 Booking Confirmation — segment, seats, estimated cost, payment method (3.2.15).
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Banknote, Minus, Plus, Wallet } from 'lucide-react-native';
+import { Minus, Plus } from 'lucide-react-native';
 import { IconButton } from '@/components/ui/icon-button';
 
 import { ProtoScreen } from '../../kit/layout';
@@ -79,14 +79,14 @@ export function BookingConfirmationScreen() {
       <SectionTitle title="Phương thức thanh toán" />
       <Card>
         <ListRow
-          icon={Banknote}
+          glyph="cash"
           title="Tiền mặt / chuyển khoản"
           subtitle="Trả trực tiếp cho tài xế"
           onPress={() => setMethod('cash')}
           right={<Radio on={method === 'cash'} />}
         />
         <ListRow
-          icon={Wallet}
+          glyph="wallet"
           title="Ví RouteShare"
           subtitle="Số dư 450.000 đ"
           onPress={() => setMethod('wallet')}

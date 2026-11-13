@@ -1,7 +1,7 @@
 // B16 Pay for Booking — wallet hold, cash/transfer, or nothing to pay (UC-19, 3.2.21).
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Banknote, Wallet } from 'lucide-react-native';
+
 import { ProtoScreen } from '../../kit/layout';
 import { Card, KeyValue, ListRow, Radio, Segmented, SectionTitle } from '../../kit/primitives';
 import { Button } from '@/components/ui/button';
@@ -46,14 +46,14 @@ export function PayBookingScreen() {
           <SectionTitle title="Chọn cách thanh toán" />
           <Card className="py-1">
             <ListRow
-              icon={Wallet}
+              glyph="wallet"
               title="Ví RouteShare"
               subtitle="Giữ tiền đến 24 giờ sau chuyến nếu không có khiếu nại"
               onPress={() => setMethod('wallet')}
               right={<Radio on={method === 'wallet'} />}
             />
             <ListRow
-              icon={Banknote}
+              glyph="cash"
               title="Tiền mặt / chuyển khoản"
               subtitle="Tài xế xác nhận “Đã thanh toán” sau khi nhận"
               onPress={() => setMethod('cash')}

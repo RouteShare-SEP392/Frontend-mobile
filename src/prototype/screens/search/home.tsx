@@ -3,33 +3,25 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  Bell,
-  CalendarClock,
-  Car,
-  History,
-  PlusCircle,
-  Repeat,
-  Search,
-  ShieldCheck,
-  Wallet,
-} from 'lucide-react-native';
+import { CalendarClock, Search } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 
 import { MockBanner } from '../../kit/layout';
+import { UberTileIcon, type UberTileName } from '../../icon-styles/uber-tiles';
 import { Avatar, Badge, Card, SectionTitle } from '../../kit/primitives';
 import { ME, RECURRING_ROUTES, TRIPS } from '../../mock/data';
 import { useGo, type PrototypeScreenId } from '../../navigation';
 
-const SERVICES: { label: string; icon: typeof Car; target: PrototypeScreenId; tag?: string }[] = [
-  { label: 'Đi chung', icon: Car, target: 'place-picker', tag: 'Tiết kiệm' },
-  { label: 'Đăng chuyến', icon: PlusCircle, target: 'create-trip' },
-  { label: 'Lịch cố định', icon: CalendarClock, target: 'recurring-routes' },
-  { label: 'Định kỳ', icon: Repeat, target: 'repeat-schedule' },
-  { label: 'Ví', icon: Wallet, target: 'wallet' },
-  { label: 'Lịch sử', icon: History, target: 'trip-history' },
-  { label: 'An toàn', icon: ShieldCheck, target: 'emergency-contacts' },
-  { label: 'Thông báo', icon: Bell, target: 'notifications' },
+// Uber-style service tiles: 3/4 renders on light-grey tiles, label inside the tile.
+const SERVICES: { label: string; art: UberTileName; target: PrototypeScreenId; tag?: string }[] = [
+  { label: 'Đi chung', art: 'car', target: 'place-picker', tag: 'Tiết kiệm' },
+  { label: 'Đăng chuyến', art: 'publish', target: 'create-trip' },
+  { label: 'Lịch cố định', art: 'calendar', target: 'recurring-routes' },
+  { label: 'Định kỳ', art: 'repeat', target: 'repeat-schedule' },
+  { label: 'Ví', art: 'wallet', target: 'wallet' },
+  { label: 'Lịch sử', art: 'history', target: 'trip-history' },
+  { label: 'An toàn', art: 'shield', target: 'emergency-contacts' },
+  { label: 'Thông báo', art: 'bell', target: 'notifications' },
 ];
 
 export function HomeScreen() {
@@ -64,25 +56,26 @@ export function HomeScreen() {
 
         {/* Service grid card overlapping the header */}
         <View className="px-4 -mt-10">
-          <Card className="flex-row flex-wrap py-2 px-1">
-            {SERVICES.map(({ label, icon, target, tag }) => (
+          <Card className="flex-row flex-wrap p-1.5">
+            {SERVICES.map(({ label, art, target, tag }) => (
               <Pressable
                 key={label}
                 onPress={() => go(target)}
                 accessibilityRole="button"
-                className="w-1/4 items-center py-2"
+                accessibilityLabel={label}
+                className="w-1/4 p-1"
               >
-                <View className="w-14 h-14 rounded-2xl bg-primary-soft items-center justify-center">
-                  <Icon icon={icon} size="lg" tone="primary" />
+                <View className="rounded-xl bg-surface-muted items-center pt-1.5 pb-2">
+                  <UberTileIcon name={art} size={52} />
+                  <Text className="text-[11px] font-medium text-ink" numberOfLines={1}>
+                    {label}
+                  </Text>
                 </View>
                 {tag ? (
-                  <View className="absolute top-0.5 right-1 bg-accent rounded-full px-1.5">
-                    <Text className="text-[9px] font-bold text-primary-strong">{tag}</Text>
+                  <View className="absolute top-0 left-1/2 -ml-7 w-14 items-center bg-primary rounded-full">
+                    <Text className="text-[9px] font-bold text-on-primary">{tag}</Text>
                   </View>
                 ) : null}
-                <Text className="text-xs text-ink mt-1.5" numberOfLines={1}>
-                  {label}
-                </Text>
               </Pressable>
             ))}
           </Card>

@@ -118,7 +118,7 @@ export function TripHistoryScreen() {
 
       {items.length === 0 ? (
         <EmptyState
-          icon={History}
+          art="history"
           title="Chưa có lịch sử"
           body="Các chuyến đã hoàn thành, hủy, từ chối hoặc hết hạn sẽ hiển thị tại đây."
         />

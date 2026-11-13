@@ -1,7 +1,7 @@
 // B10 Profile Detail ("Thông tin cá nhân") — read-only profile, role, verification, Trust Score (3.2.3).
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { BadgeCheck, KeyRound, ShieldCheck, Smartphone } from 'lucide-react-native';
+import { BadgeCheck, ShieldCheck } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';
@@ -64,14 +64,14 @@ export function ProfileDetailScreen() {
         <KeyValue label="Trạng thái" value="Đang hoạt động" />
         <Divider />
         <ListRow
-          icon={Smartphone}
+          glyph="smartphone"
           title="Số điện thoại"
           subtitle={ME.phone}
           right={<Icon icon={BadgeCheck} size="md" tone="primary" />}
           onPress={() => go('change-phone')}
         />
         <Divider />
-        <ListRow icon={KeyRound} title="Đổi mật khẩu" onPress={() => go('change-password')} />
+        <ListRow glyph="key" title="Đổi mật khẩu" onPress={() => go('change-password')} />
       </Card>
     </ProtoScreen>
   );

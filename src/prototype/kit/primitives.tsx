@@ -5,9 +5,11 @@
  */
 import React, { type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { Star, ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { Star, ChevronRight } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 import { Icon, type IconSize, type IconTone } from '@/components/ui/icon';
+import { UberGlyph, type UberGlyphName } from '../icon-styles/uber-glyphs';
+import { UberTileIcon, type UberTileName } from '../icon-styles/uber-tiles';
 
 type Tone = 'brand' | 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 
@@ -61,14 +63,23 @@ export function Badge({ label, tone = 'brand' }: { label: string; tone?: Tone })
 interface ListRowProps {
   title: string;
   subtitle?: string;
-  icon?: LucideIcon;
+  /** Uber-style solid glyph shown without a tile (prototype icon direction). */
+  glyph?: UberGlyphName;
   iconTone?: IconTone;
   right?: ReactNode;
   onPress?: () => void;
   danger?: boolean;
 }
 
-export function ListRow({ title, subtitle, icon, iconTone, right, onPress, danger }: ListRowProps) {
+export function ListRow({
+  title,
+  subtitle,
+  glyph,
+  iconTone,
+  right,
+  onPress,
+  danger,
+}: ListRowProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -76,9 +87,9 @@ export function ListRow({ title, subtitle, icon, iconTone, right, onPress, dange
       accessibilityRole={onPress ? 'button' : undefined}
       className="flex-row items-center py-3 min-h-[52px]"
     >
-      {icon ? (
-        <View className="w-10 h-10 rounded-xl bg-primary-soft items-center justify-center mr-3">
-          <Icon icon={icon} size="md" tone={danger ? 'danger' : (iconTone ?? 'primary')} />
+      {glyph ? (
+        <View className="w-6 mr-4 items-center">
+          <UberGlyph name={glyph} size={22} tone={danger ? 'danger' : (iconTone ?? 'ink')} />
         </View>
       ) : null}
       <View className="flex-1">
@@ -228,18 +239,19 @@ export function KeyValue({
 }
 
 export function EmptyState({
-  icon,
+  art,
   title,
   body,
 }: {
-  icon: LucideIcon;
+  /** Uber-style 3/4 render shown large above the message. */
+  art: UberTileName;
   title: string;
   body: string;
 }) {
   return (
     <View className="items-center py-12 px-6">
-      <View className="w-16 h-16 rounded-full bg-primary-soft items-center justify-center mb-4">
-        <Icon icon={icon} size="xl" tone="primary" />
+      <View className="w-28 h-28 rounded-3xl bg-surface-muted items-center justify-center mb-4">
+        <UberTileIcon name={art} size={96} />
       </View>
       <Text className="text-base font-bold text-ink text-center">{title}</Text>
       <Text className="text-sm text-muted text-center mt-1">{body}</Text>

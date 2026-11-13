@@ -3,7 +3,7 @@
 // hold-to-activate circle kept from the SRS requirement.
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text } from 'react-native';
-import { Flag, Mic, Phone, Share2, ShieldAlert, Users } from 'lucide-react-native';
+import { ShieldAlert } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 import { ProtoScreen } from '../../kit/layout';
@@ -67,31 +67,31 @@ export function SosScreen() {
       <Text className="text-base font-bold text-ink mt-5 mb-2 px-1">Công cụ giữ an toàn</Text>
       <Card className="py-1">
         <ListRow
-          icon={Mic}
+          glyph="mic"
           title="Ghi âm chuyến đi"
           subtitle="Lưu 30 giây âm thanh làm bằng chứng"
           onPress={() => undefined}
         />
         <Divider />
         <ListRow
-          icon={Share2}
+          glyph="share"
           title="Chia sẻ vị trí trực tiếp"
           subtitle="Gửi đường dẫn theo dõi cho người thân"
           onPress={() => undefined}
         />
         <Divider />
-        <ListRow icon={Flag} title="Báo cáo sự cố" onPress={() => go('report-issue')} />
+        <ListRow glyph="flag" title="Báo cáo sự cố" onPress={() => go('report-issue')} />
         <Divider />
         <ListRow
-          icon={Users}
+          glyph="users"
           title="Liên hệ khẩn cấp"
           subtitle="2 liên hệ"
           onPress={() => go('emergency-contacts')}
         />
         <Divider />
-        <ListRow icon={Phone} title="Gọi Công an 113" danger onPress={() => undefined} />
+        <ListRow glyph="phone" title="Gọi Công an 113" danger onPress={() => undefined} />
         <Divider />
-        <ListRow icon={Phone} title="Gọi Cấp cứu 115" danger onPress={() => undefined} />
+        <ListRow glyph="phone" title="Gọi Cấp cứu 115" danger onPress={() => undefined} />
       </Card>
     </ProtoScreen>
   );

@@ -1,7 +1,7 @@
 // B22 Driver Trip Detail — confirmed passengers, requests, edit/cancel/start (3.2.11).
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Pencil, Play, XCircle } from 'lucide-react-native';
+import { Play } from 'lucide-react-native';
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
 import { Badge, Card, ListRow, SectionTitle } from '../../kit/primitives';
@@ -63,12 +63,12 @@ export function DriverTripDetailScreen() {
       <SectionTitle title="Quản lý chuyến" />
       <Card className="py-1">
         <ListRow
-          icon={Pencil}
+          glyph="pencil"
           title="Chỉnh sửa"
           subtitle="Đóng sửa 30 phút trước giờ đi"
           onPress={() => go('edit-trip')}
         />
-        <ListRow icon={XCircle} title="Hủy chuyến" danger onPress={() => go('cancel-trip')} />
+        <ListRow glyph="cancel" title="Hủy chuyến" danger onPress={() => go('cancel-trip')} />
       </Card>
     </ProtoScreen>
   );

@@ -1,7 +1,7 @@
 // SRS #38 My Trips — driver trips by status: Open, Ongoing, Completed, Cancelled (3.2.11).
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { CarFront } from 'lucide-react-native';
+
 import { ProtoScreen } from '../../kit/layout';
 import { Badge, Card, EmptyState, Segmented } from '../../kit/primitives';
 import { Button } from '@/components/ui/button';
@@ -49,7 +49,7 @@ export function MyTripsScreen() {
         {items.length === 0 ? (
           <>
             <EmptyState
-              icon={CarFront}
+              art="car"
               title="Chưa có chuyến"
               body="Các chuyến bạn đăng sẽ hiển thị tại đây."
             />
