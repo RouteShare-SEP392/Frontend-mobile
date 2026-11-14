@@ -1,3 +1,4 @@
+import { RecurringWeekdayChips } from '@/components/recurring/recurring-weekday-chips';
 import {
   Modal,
   View,
@@ -37,7 +38,6 @@ import { useAuth } from '@/context/auth.context';
 import { RecurringPage } from '@/components/recurring/recurring-page';
 import { PassengerRecurringList } from '@/components/recurring/passenger-recurring-list';
 import { DriverTemplateControls } from '@/components/recurring/driver-template-controls';
-const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 export default function RecurringTripsScreen() {
   const { templateId } = useLocalSearchParams<{ templateId?: string }>();
   const { user } = useAuth();
@@ -218,16 +218,7 @@ function TemplateList() {
                     </View>
                   ))}
                 </View>
-                <View className="flex-row flex-wrap gap-2">
-                  {t.weekdays.map((day) => (
-                    <Text
-                      key={day}
-                      className="rounded-full bg-indigo-50 px-3 py-1 font-semibold text-indigo-700"
-                    >
-                      {days[day]}
-                    </Text>
-                  ))}
-                </View>
+                <RecurringWeekdayChips weekdays={t.weekdays} />
               </View>
               <ChevronRight size={18} color={colors.primary} />
             </Pressable>

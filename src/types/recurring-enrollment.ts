@@ -14,6 +14,7 @@ export interface RecurringScope {
   maxCostPerKm: string;
 }
 export interface RecurringEnrollment {
+  pendingWeekdays?: number[] | null;
   nextBookedDropoffAt?: string | null;
   driverName?: string | null;
   driverAvatarUrl?: string | null;

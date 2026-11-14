@@ -1,3 +1,4 @@
+import { RecurringWeekdayChips } from '@/components/recurring/recurring-weekday-chips';
 import { CircleStop } from 'lucide-react-native';
 import { RouteConnector } from '@/components/recurring/route-connector';
 import { useState } from 'react';
@@ -13,7 +14,6 @@ import {
   REJECT_RECURRING_ENROLLMENT,
   STOP_RECURRING_ENROLLMENT,
 } from '@/graphql/recurring/recurring-enrollments';
-import { recurringWeekdays } from '@/lib/recurring-enrollment-labels';
 import type { RecurringEnrollment } from '@/types/recurring-enrollment';
 
 function PassengerAvatar({ item }: { item: RecurringEnrollment }) {
@@ -115,7 +115,12 @@ export function DriverEnrollmentList({
   return (
     <>
       <FlatList
-        data={(q.page?.items ?? []).filter((item) => !filter || item.status === filter)}
+        data={(q.page?.items ?? []).filter(
+          (item) =>
+            !filter ||
+            item.status === filter ||
+            (filter === 'PENDING_APPROVAL' && item.status === 'APPROVED' && !!item.pendingWeekdays),
+        )}
         scrollEnabled={filter !== 'APPROVED'}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: 16, gap: 12 }}
@@ -215,16 +220,13 @@ export function DriverEnrollmentList({
                 </View>
               ))}
             </View>
-            <View className="flex-row flex-wrap gap-2">
-              {item.scope.weekdays.map((day) => (
-                <Text
-                  key={day}
-                  className="rounded-full bg-indigo-50 px-3 py-1 font-semibold text-indigo-700"
-                >
-                  {recurringWeekdays[day]}
-                </Text>
-              ))}
-            </View>
+            <RecurringWeekdayChips weekdays={item.scope.weekdays} />
+            {item.pendingWeekdays && item.status === 'APPROVED' && (
+              <View>
+                <Text>Yêu cầu đổi sang</Text>
+                <RecurringWeekdayChips weekdays={item.pendingWeekdays} />
+              </View>
+            )}
             <View className="flex-row items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2">
               <Text className="flex-1 text-xs text-muted">
                 {item.mode === 'AUTO_BOOK' ? 'Tự động đặt chỗ' : 'Nhắc tôi xác nhận'} ·{' '}
@@ -235,27 +237,29 @@ export function DriverEnrollmentList({
               </Text>
             </View>
             <View className="flex-row flex-wrap gap-2">
-              {(item.status === 'PENDING_APPROVAL' ? (['approve', 'reject'] as const) : []).map(
-                (choice) => (
-                  <Pressable
-                    key={choice}
-                    accessibilityRole="button"
-                    disabled={action.busy || action.uncertain}
-                    className={`min-h-11 flex-1 items-center justify-center rounded-xl px-3 ${choice === 'approve' ? 'bg-brand-50' : 'bg-red-50'}`}
-                    onPress={() => confirm(item, choice)}
+              {(item.status === 'PENDING_APPROVAL' ||
+              (item.status === 'APPROVED' && item.pendingWeekdays)
+                ? (['approve', 'reject'] as const)
+                : []
+              ).map((choice) => (
+                <Pressable
+                  key={choice}
+                  accessibilityRole="button"
+                  disabled={action.busy || action.uncertain}
+                  className={`min-h-11 flex-1 items-center justify-center rounded-xl px-3 ${choice === 'approve' ? 'bg-brand-50' : 'bg-red-50'}`}
+                  onPress={() => confirm(item, choice)}
+                >
+                  <Text
+                    className={
+                      choice === 'approve'
+                        ? 'font-semibold text-brand-700'
+                        : 'font-semibold text-red-700'
+                    }
                   >
-                    <Text
-                      className={
-                        choice === 'approve'
-                          ? 'font-semibold text-brand-700'
-                          : 'font-semibold text-red-700'
-                      }
-                    >
-                      {choice === 'approve' ? 'Duyệt' : 'Từ chối'}
-                    </Text>
-                  </Pressable>
-                ),
-              )}
+                    {choice === 'approve' ? 'Duyệt' : 'Từ chối'}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
           </View>
         )}

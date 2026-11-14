@@ -18,7 +18,7 @@ export function RecurringEnrollmentForm({
   onSubmit,
   busy,
   renewal = false,
-  initialMode = 'AUTO_BOOK',
+  initialMode = 'REMIND_TO_BOOK',
   editing = false,
 }: Props) {
   const [scope, setScope] = useState(initialScope),
@@ -107,7 +107,11 @@ export function RecurringEnrollmentForm({
             </Text>
           </Pressable>
         ))}
-      <Text>Áp dụng cho chuyến mới đủ chỗ và đúng lịch đã đồng ý.</Text>
+      <Text>
+        {mode === 'AUTO_BOOK'
+          ? 'Sau khi được duyệt, hệ thống tự đặt chuyến đã mở và chuyến mới nếu đúng lịch, đủ chỗ và không trùng chuyến.'
+          : 'Bạn tự xác nhận khi nhận lời mời cho chuyến mới.'}
+      </Text>
       <Pressable
         disabled={busy}
         accessibilityRole="checkbox"

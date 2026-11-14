@@ -1,5 +1,7 @@
 # RouteShare Frontend-Mobile - Agent Rules
 
+- For approved recurring enrollments, passengers may request weekday changes within the driver template through the enrollment card menu. Keep one pending revision per enrollment and preserve the approved weekdays until the owner driver approves the latest revision. Rejection preserves the approved schedule. Approval applies the selected weekdays to future booking work, evaluates eligible already-published trips for newly added weekdays under the existing booking mode, and preserves bookings already created. An empty weekday selection uses the separate stop action.
+
 ## Scope and source of truth
 
 - Keep AGENTS.md and master-context prose in English; keep agent instructions concise and preserve exact Vietnamese product strings as quoted examples. Store detailed business rules, formulas, UI flows, feature status, and examples in ROUTESHARE_MASTER_CONTEXT.md or existing design documents; do not append a feature diary here.
@@ -133,3 +135,5 @@
 - Emergency contacts are optional for trip publication and booking.
 
 - Show schedule conflicts as soon as the driver selects a vehicle and departure with a known route ETA, or the passenger has a pickup/dropoff ETA. Revalidate at write time. Driver and vehicle trips use the existing inclusive 30-minute buffer. Passenger bookings check against confirmed pickup-to-dropoff intervals without that buffer. Unpublished recurring templates do not reserve time.
+
+- Home upcoming trip cards show “Định kỳ” from server recurring trip metadata and use a small green departure or pickup dot with a red destination pin.

@@ -1,3 +1,4 @@
+import { recurringWeekdays } from '@/lib/recurring-enrollment-labels';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,6 +13,7 @@ import {
 import { useRecurringAction } from '@/hooks/use-recurring-action';
 import type { BookingPreviewApi } from '@/types/booking-api';
 import type { RecurringCalendarPage, RecurringEnrollment } from '@/types/recurring-enrollment';
+import { EnrollmentStatusBadge } from './enrollment-status-badge';
 import { RecurringEnrollmentForm } from './recurring-enrollment-form';
 import { RecurringActionFeedback } from './recurring-action-feedback';
 
@@ -58,7 +60,7 @@ export function RequestRecurringEnrollment({
   const router = useRouter();
   const activeQuery = useQuery<{ myActiveRecurringEnrollment: RecurringEnrollment | null }>(
     ACTIVE_ENROLLMENT,
-    { variables: { templateId }, skip: !open, fetchPolicy: 'no-cache' },
+    { variables: { templateId }, fetchPolicy: 'no-cache' },
   );
   const active = activeQuery.data?.myActiveRecurringEnrollment;
   const pending = active?.status === 'PENDING_APPROVAL';
@@ -73,7 +75,9 @@ export function RequestRecurringEnrollment({
     .toISOString()
     .slice(11, 16);
   function showEnrollment(result: RecurringEnrollment | null) {
-    if (result) setSent(true);
+    if (!result) return;
+    setSent(true);
+    void activeQuery.refetch().catch(() => {});
   }
   return (
     <View className="mb-4">
@@ -83,11 +87,21 @@ export function RequestRecurringEnrollment({
           setEditing(false);
           setSent(false);
           setOpen(true);
+          void activeQuery.refetch().catch(() => {});
         }}
-        className="min-h-11 flex-row items-center gap-2 self-start"
+        className="min-h-12 flex-row items-center gap-2 rounded-xl border border-gray-100 bg-white px-3 py-2"
       >
         <CalendarDays size={17} color="#16634b" />
-        <Text className="font-semibold text-brand-700">Chọn lịch định kỳ</Text>
+        <Text className="flex-1 font-semibold text-brand-700">
+          {active ? 'Lịch định kỳ' : 'Chọn lịch định kỳ'}
+        </Text>
+        {active ? (
+          <View className="max-w-[52%] self-center">
+            <EnrollmentStatusBadge enrollment={active} />
+          </View>
+        ) : sent ? (
+          <Text className="text-xs font-semibold text-amber-900">Chờ tài xế duyệt</Text>
+        ) : null}
         <ChevronRight size={16} color="#16634b" />
       </Pressable>
       <Modal
@@ -100,7 +114,10 @@ export function RequestRecurringEnrollment({
       >
         <View className="flex-1 justify-end bg-black/40">
           <SafeAreaView edges={['bottom']} className="max-h-[88%] rounded-t-3xl bg-white">
-            <View className="flex-row items-center justify-between border-b border-gray-100 pl-5 pr-3 py-2">
+            <View
+              style={{ paddingLeft: 20, paddingRight: 12, paddingVertical: 8 }}
+              className="flex-row items-center justify-between border-b border-gray-100"
+            >
               <Text className="text-lg font-bold text-ink">Lịch định kỳ</Text>
               <Pressable
                 accessibilityRole="button"
@@ -170,36 +187,48 @@ export function RequestRecurringEnrollment({
                     </Pressable>
                   )}
                   {!activeQuery.loading && !activeQuery.error && active && !editing && (
-                    <View className="gap-3">
+                    <View className="gap-3 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                      <EnrollmentStatusBadge enrollment={active} />
                       <Text className="font-semibold text-ink">
-                        {pending
-                          ? 'Chờ tài xế duyệt'
-                          : active.status === 'APPROVED'
-                            ? 'Đã duyệt định kỳ'
-                            : 'Cần xác nhận lại'}
+                        {active.scope.pickupLabel} → {active.scope.dropoffLabel}
+                      </Text>
+                      <Text className="text-sm text-muted">
+                        {active.scope.weekdays.map((day) => recurringWeekdays[day]).join(' · ')}
+                        {' · '}
+                        {active.scope.pickupWindowStart}
+                        {active.scope.pickupWindowEnd !== active.scope.pickupWindowStart
+                          ? '–' + active.scope.pickupWindowEnd
+                          : ''}
+                        {' · '}
+                        {active.scope.seatsBooked} chỗ
+                      </Text>
+                      <Text className="text-sm text-muted">
+                        {active.mode === 'AUTO_BOOK' ? 'Tự động đặt chỗ' : 'Nhắc tôi xác nhận'}
                       </Text>
                       {pending && template?.registrationStatus === 'OPEN' && (
                         <Pressable
                           accessibilityRole="button"
-                          className="min-h-11 justify-center"
+                          className="min-h-11 items-center justify-center rounded-xl bg-brand-50 px-3"
                           onPress={() => setEditing(true)}
                         >
                           <Text className="font-semibold text-brand-700">Chỉnh sửa yêu cầu</Text>
                         </Pressable>
                       )}
-                      <Pressable
-                        accessibilityRole="button"
-                        className="min-h-11 justify-center"
-                        onPress={() => {
-                          setOpen(false);
-                          router.push({
-                            pathname: '/recurring-enrollment',
-                            params: { enrollmentId: active.id },
-                          });
-                        }}
-                      >
-                        <Text className="font-semibold text-brand-700">Xem đăng ký</Text>
-                      </Pressable>
+                      {!pending && (
+                        <Pressable
+                          accessibilityRole="button"
+                          className="min-h-11 items-center justify-center rounded-xl border border-gray-200 bg-white px-3"
+                          onPress={() => {
+                            setOpen(false);
+                            router.push({
+                              pathname: '/recurring-enrollment',
+                              params: { enrollmentId: active.id },
+                            });
+                          }}
+                        >
+                          <Text className="font-semibold text-brand-700">Xem đăng ký</Text>
+                        </Pressable>
+                      )}
                     </View>
                   )}
                   {!activeQuery.loading &&

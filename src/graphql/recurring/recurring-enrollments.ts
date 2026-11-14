@@ -40,6 +40,7 @@ export const enrollmentFields = gql`
     scope {
       ...RecurringScopeFields
     }
+    pendingWeekdays
     approvedScope {
       ...RecurringScopeFields
     }
@@ -257,6 +258,16 @@ export const CANCEL_RECURRING_BOOKINGS = gql`
         state
         reason
       }
+    }
+  }
+`;
+
+export const UPDATE_RECURRING_WEEKDAYS = gql`
+  mutation UpdateRecurringWeekdays($input: UpdateRecurringWeekdaysInput!) {
+    updateRecurringWeekdays(input: $input) {
+      id
+      version
+      pendingWeekdays
     }
   }
 `;
