@@ -145,7 +145,7 @@ export default function RepeatPassengers() {
         onRefresh={() => void refetch().catch(() => undefined)}
         ListEmptyComponent={
           loading ? (
-            <ActivityIndicator color={colors.primary} />
+            <LoadingState />
           ) : error ? (
             <Pressable onPress={() => void refetch().catch(() => undefined)}>
               <Text className="text-primary font-semibold">Chưa tải được danh sách. Thử lại.</Text>
@@ -167,15 +167,14 @@ export default function RepeatPassengers() {
         }
         ListFooterComponent={
           page?.nextCursor ? (
-            <Pressable
+            <Button
+              variant="ghost"
+              loading={paging}
               disabled={paging}
-              onPress={() => void more()}
-              className="min-h-11 justify-center"
+              onPress={() => void loadMore()}
             >
-              <Text className="text-primary font-semibold">
-                {paging ? 'Đang tải…' : pageError ? 'Thử lại' : 'Xem thêm'}
-              </Text>
-            </Pressable>
+              {pageError ? 'Thử lại' : 'Xem thêm'}
+            </Button>
           ) : null
         }
         renderItem={({ item }) => {
@@ -203,6 +202,6 @@ export default function RepeatPassengers() {
           );
         }}
       />
-    </SafeAreaView>
+    </Screen>
   );
 }

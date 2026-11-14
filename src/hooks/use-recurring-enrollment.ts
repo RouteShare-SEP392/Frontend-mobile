@@ -1,8 +1,12 @@
+import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 import { useQuery } from '@apollo/client/react';
 import {
   RECURRING_ENROLLMENT,
   RECURRING_ENROLLMENT_DATES,
   RECURRING_EXCEPTIONS,
+  RECURRING_SCHEDULE,
+  RENEW_RECURRING_CONSENT,
   ACCEPT_RECURRING_INVITATION,
   DECLINE_RECURRING_INVITATION,
   STOP_RECURRING_ENROLLMENT,
@@ -10,18 +14,25 @@ import {
   SKIP_RECURRING_DATES,
 } from '@/graphql/recurring/recurring-enrollments';
 import type {
+  RecurringCalendarPage,
   RecurringEnrollment,
   RecurringEnrollmentDate,
   RecurringEnrollmentOutcome,
+  RecurringScope,
   EnrollmentMode,
 } from '@/types/recurring-enrollment';
 import type { CursorPage } from '@/types/booking-api';
 import { useAuth } from '@/context/auth.context';
 import { useRecurringAction } from './use-recurring-action';
+import { useRecurringRefresh } from './use-recurring-refresh';
+
 export function useRecurringEnrollment(enrollmentId: string) {
   const { user } = useAuth(),
     variables = { enrollmentId },
     skip = !enrollmentId || !user?.id;
+  const [now, setNow] = useState(Date.now);
+  const [renewing, setRenewing] = useState(false);
+
   const query = useQuery<{ recurringEnrollment: RecurringEnrollment }>(RECURRING_ENROLLMENT, {
     variables,
     skip,
@@ -41,9 +52,38 @@ export function useRecurringEnrollment(enrollmentId: string) {
   }>(RECURRING_EXCEPTIONS, { variables, skip, fetchPolicy: 'no-cache' });
   const action = useRecurringAction(enrollmentId),
     enrollment = query.data?.recurringEnrollment;
+
+  const schedule = useQuery<{ recurringSchedule: RecurringCalendarPage }>(RECURRING_SCHEDULE, {
+    variables: { templateId: enrollment?.templateId, first: 1 },
+    skip: !enrollment || !renewing,
+    fetchPolicy: 'no-cache',
+  });
+
   const refresh = async () => {
     await Promise.allSettled([query.refetch(), dates.refetch(), exceptions.refetch()]);
   };
+
+  const nextDeadline = dates.data?.recurringEnrollmentOccurrences.items.reduce((next, date) => {
+    const deadline = Date.parse(date.priorityUntil ?? '');
+    return date.state === 'INVITED' && !date.releasedAt && deadline > now
+      ? Math.min(next, deadline)
+      : next;
+  }, Infinity);
+
+  useEffect(() => {
+    if (nextDeadline === undefined || !Number.isFinite(nextDeadline)) return;
+    const timer = setTimeout(
+      () => setNow(Date.now()),
+      Math.min(2147483647, Math.max(1, nextDeadline - Date.now())),
+    );
+    return () => clearTimeout(timer);
+  }, [nextDeadline, now]);
+
+  useRecurringRefresh(() => {
+    setNow(Date.now());
+    return refresh();
+  });
+
   const mutationInput = () => ({ enrollmentId, expectedVersion: enrollment!.version });
   const change = async (
     document: Parameters<typeof action.run>[0],
@@ -68,17 +108,64 @@ export function useRecurringEnrollment(enrollmentId: string) {
     if (result) await refresh();
     return result;
   };
+  const renewConsent = async (scope: RecurringScope) => {
+    if (!enrollment) return;
+    const result = await action.run(RENEW_RECURRING_CONSENT, 'renewRecurringEnrollmentConsent', {
+      enrollmentId,
+      expectedVersion: enrollment.version,
+      scope,
+    });
+    if (result) {
+      setRenewing(false);
+      await refresh();
+    }
+  };
+  const stop = () => change(STOP_RECURRING_ENROLLMENT, 'stopRecurringEnrollment');
+  const mode = (nextMode: EnrollmentMode) =>
+    change(CHANGE_RECURRING_MODE, 'updateRecurringEnrollmentMode', { mode: nextMode });
+
+  const confirmModeChange = () => {
+    if (!enrollment) return;
+    Alert.alert(
+      'Đổi chế độ định kỳ',
+      enrollment.mode === 'AUTO_BOOK'
+        ? 'Nhận lời nhắc để tự xác nhận từng ngày.'
+        : 'Cho phép tự đặt và xác nhận các chuyến mới đủ điều kiện.',
+      [
+        { text: 'Quay lại', style: 'cancel' },
+        {
+          text: 'Xác nhận',
+          onPress: () =>
+            void mode(enrollment.mode === 'AUTO_BOOK' ? 'REMIND_TO_BOOK' : 'AUTO_BOOK'),
+        },
+      ],
+    );
+  };
+
+  const confirmStop = () => {
+    Alert.alert('Dừng đăng ký định kỳ', 'Các đặt chỗ đã tạo vẫn được giữ.', [
+      { text: 'Quay lại', style: 'cancel' },
+      { text: 'Dừng đăng ký', onPress: () => void stop() },
+    ]);
+  };
+
   return {
     enrollment,
     query,
     dates,
     exceptions,
+    schedule,
     action,
+    now,
+    renewing,
+    setRenewing,
     refresh,
     invitation,
-    stop: () => change(STOP_RECURRING_ENROLLMENT, 'stopRecurringEnrollment'),
-    mode: (mode: EnrollmentMode) =>
-      change(CHANGE_RECURRING_MODE, 'updateRecurringEnrollmentMode', { mode }),
+    renewConsent,
+    confirmModeChange,
+    confirmStop,
+    stop,
+    mode,
     skipDates: (fromLocalDate: string, throughLocalDate: string) =>
       change(SKIP_RECURRING_DATES, 'skipRecurringDates', { fromLocalDate, throughLocalDate }),
     retry: async () => {

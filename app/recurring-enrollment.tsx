@@ -25,16 +25,13 @@ import { CANCEL_BOOKING_MUTATION } from '@/graphql/mutations/booking.mutations';
 import type { RecurringCalendarPage } from '@/types/recurring-enrollment';
 import { useAuth } from '@/context/auth.context';
 import { useRecurringEnrollment } from '@/hooks/use-recurring-enrollment';
-import { useRecurringRefresh } from '@/hooks/use-recurring-refresh';
-import { RecurringPage } from '@/components/recurring/recurring-page';
-import { RecurringActionFeedback } from '@/components/recurring/recurring-action-feedback';
+import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import {
   recurringDateState,
   recurringWeekdays,
   recurringLocalDate,
   recurringReason,
 } from '@/lib/recurring-enrollment-labels';
-import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 
 export default function Screen() {
   const { enrollmentId } = useLocalSearchParams<{ enrollmentId: string }>();
@@ -89,10 +86,13 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
         </Pressable>
       </RecurringPage>
     );
+  }
+
   const mine = e.passengerId === actorId;
   const pending = e.status === 'PENDING_APPROVAL';
   const showDates = !pending || Boolean(dates?.length);
   const busy = r.action.busy || r.action.uncertain;
+
   return (
     <RecurringPage title="Đăng ký định kỳ">
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
