@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  RefreshControl,
-  Switch,
-  Alert,
-} from 'react-native';
+import { View, Text, Pressable, ScrollView, RefreshControl, Switch, Alert } from 'react-native';
 import { useMutation } from '@apollo/client/react';
 import { Plus } from 'lucide-react-native';
 import {
@@ -114,13 +106,13 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
               </Text>
             ) : null}
           </View>
-          <TouchableOpacity
+          <Pressable
             onPress={() => onOpenStep('profile')}
             accessibilityRole="button"
             className="min-h-9 justify-center px-2"
           >
             <Text className="text-xs font-bold text-primary">Sửa</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         {/* CCCD */}
@@ -136,17 +128,17 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
               ) : null}
             </View>
             {summary.identityStatus === 'NOT_SUBMITTED' || summary.identityStatus === 'REJECTED' ? (
-              <TouchableOpacity
+              <Pressable
                 onPress={() => onOpenStep('identity')}
                 accessibilityRole="button"
                 className={`px-3 py-1.5 rounded-lg ${
                   summary.identityStatus === 'REJECTED' ? 'bg-danger' : 'bg-primary'
                 }`}
               >
-                <Text className="text-xs font-bold text-white">
+                <Text className="text-xs font-bold text-on-primary">
                   {summary.identityStatus === 'REJECTED' ? 'Nộp lại' : 'Nộp ngay'}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             ) : (
               <KycStatusBadge status={summary.identityStatus} />
             )}
@@ -181,17 +173,17 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
                     ) : null}
                   </View>
                   {needsAction ? (
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() => onOpenStep('license', { licenseId: lic.id })}
                       accessibilityRole="button"
                       className={`px-3 py-1.5 rounded-lg ${
                         lic.status === 'REJECTED' ? 'bg-danger' : 'bg-primary'
                       }`}
                     >
-                      <Text className="text-xs font-bold text-white">
+                      <Text className="text-xs font-bold text-on-primary">
                         {lic.status === 'REJECTED' ? 'Nộp lại' : 'Nộp ngay'}
                       </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   ) : (
                     <KycStatusBadge status={lic.status} />
                   )}
@@ -210,26 +202,26 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
             <Text className="text-sm font-semibold text-ink flex-1 ml-3 mr-2">
               Giấy phép lái xe
             </Text>
-            <TouchableOpacity
+            <Pressable
               onPress={() => onOpenStep('license')}
               accessibilityRole="button"
               className="px-3 py-1.5 rounded-lg bg-primary"
             >
-              <Text className="text-xs font-bold text-white">Nộp ngay</Text>
-            </TouchableOpacity>
+              <Text className="text-xs font-bold text-on-primary">Nộp ngay</Text>
+            </Pressable>
           </View>
         )}
       </View>
 
       {summary.licenses.length > 0 && (
-        <TouchableOpacity
+        <Pressable
           onPress={() => onOpenStep('license', { mode: 'add' })}
           accessibilityRole="button"
           className="py-2.5 px-4 rounded-xl border border-dashed border-primary-border bg-surface items-center justify-center flex-row mb-5"
         >
           <UiIcon icon={Plus} size="sm" tone="primary" />
           <Text className="text-xs font-bold text-primary ml-1">Thêm giấy phép lái xe khác</Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
 
       {/* ── Section 2: Vehicles ── */}
@@ -263,17 +255,17 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
                 {vehicle.seatCapacity} chỗ · Màu {vehicle.color}
               </Text>
               {needsCavet ? (
-                <TouchableOpacity
+                <Pressable
                   onPress={() => onOpenStep('vehicle', { vehicleId: vehicle.id })}
                   accessibilityRole="button"
                   className={`px-3 py-1 rounded-lg ${
                     vehicle.verificationStatus === 'REJECTED' ? 'bg-danger' : 'bg-primary'
                   }`}
                 >
-                  <Text className="text-xs font-bold text-white">
+                  <Text className="text-xs font-bold text-on-primary">
                     {vehicle.verificationStatus === 'REJECTED' ? 'Nộp lại cà-vẹt' : 'Nộp cà-vẹt'}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               ) : (
                 <KycStatusBadge status={vehicle.verificationStatus} />
               )}
@@ -288,14 +280,14 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
         );
       })}
 
-      <TouchableOpacity
+      <Pressable
         onPress={() => onOpenStep('vehicle', { mode: 'add' })}
         accessibilityRole="button"
         className="border border-dashed border-primary-border bg-surface rounded-2xl py-3.5 items-center flex-row justify-center"
       >
         <UiIcon icon={Plus} size="sm" tone="primary" />
         <Text className="text-sm font-bold text-primary ml-1.5">Thêm phương tiện mới</Text>
-      </TouchableOpacity>
+      </Pressable>
     </ScrollView>
   );
 }

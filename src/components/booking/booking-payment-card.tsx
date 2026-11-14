@@ -99,7 +99,7 @@ export function BookingPaymentCard({
             onPress={() => void onReceived().catch(() => {})}
             className="min-h-11 justify-center rounded-xl px-4 bg-primary"
           >
-            <Text className="text-white font-semibold">
+            <Text className="text-on-primary font-semibold">
               {pending ? 'Đang lưu…' : 'Đã thanh toán'}
             </Text>
           </Pressable>

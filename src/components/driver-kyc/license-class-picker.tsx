@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Modal } from 'react-native';
+import { View, Text, Pressable, ScrollView, Modal } from 'react-native';
 import { ChevronDown } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { LICENSE_CLASSES } from '@/constants/driver-kyc';
@@ -15,7 +15,7 @@ export function LicenseClassPicker({ value, onChange }: Props) {
 
   return (
     <>
-      <TouchableOpacity
+      <Pressable
         onPress={() => setOpen(true)}
         className="bg-canvas border border-border rounded-xl px-4 py-3.5 flex-row items-center justify-between"
         accessibilityRole="button"
@@ -25,7 +25,7 @@ export function LicenseClassPicker({ value, onChange }: Props) {
           {selected ? selected.label : 'Chọn hạng bằng lái'}
         </Text>
         <Icon icon={ChevronDown} size="md" tone="subtle" />
-      </TouchableOpacity>
+      </Pressable>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
@@ -35,7 +35,7 @@ export function LicenseClassPicker({ value, onChange }: Props) {
               {LICENSE_CLASSES.map((item) => {
                 const isSelected = item.value === value;
                 return (
-                  <TouchableOpacity
+                  <Pressable
                     key={item.value}
                     onPress={() => {
                       onChange(item.value);
@@ -50,16 +50,16 @@ export function LicenseClassPicker({ value, onChange }: Props) {
                     >
                       {item.label}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 );
               })}
             </ScrollView>
-            <TouchableOpacity
+            <Pressable
               onPress={() => setOpen(false)}
               className="mt-3 bg-surface-muted py-3 rounded-xl items-center"
             >
               <Text className="font-semibold text-ink text-sm">Đóng</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </Modal>

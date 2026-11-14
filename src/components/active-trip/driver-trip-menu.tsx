@@ -133,7 +133,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     elevation: 8,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.12,
     shadowRadius: 10,

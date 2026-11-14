@@ -3,7 +3,7 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -202,7 +202,7 @@ export default function VerifyPhoneScreen() {
 
               {/* Resend OTP button with cooldown */}
               <View className="items-center mb-6">
-                <TouchableOpacity
+                <Pressable
                   onPress={handleResendOtp}
                   disabled={cooldown > 0 || isSendingOtp}
                   className="flex-row items-center py-2 px-3"
@@ -220,7 +220,7 @@ export default function VerifyPhoneScreen() {
                   >
                     {cooldown > 0 ? `Gửi lại mã sau ${cooldown}s` : 'Không nhận được mã? Gửi lại'}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
 
               <Button
@@ -232,7 +232,7 @@ export default function VerifyPhoneScreen() {
                 Xác nhận
               </Button>
 
-              <TouchableOpacity
+              <Pressable
                 onPress={() => {
                   setStep(1);
                   clearMessages();
@@ -241,7 +241,7 @@ export default function VerifyPhoneScreen() {
                 className="mt-4 py-2 items-center"
               >
                 <Text className="text-xs text-muted">Đổi số điện thoại khác</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           )}
         </ScrollView>

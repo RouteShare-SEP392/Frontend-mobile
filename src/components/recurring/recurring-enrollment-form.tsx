@@ -134,8 +134,8 @@ export function RecurringEnrollmentForm({
         onPress={() => void submit()}
         className={`min-h-12 p-4 rounded-xl ${consent && !busy ? 'bg-primary' : 'bg-border-strong'}`}
       >
-        <Text className="text-white font-bold">
-          {renewal ? 'Xác nhận phạm vi mới' : editing ? 'Cập nhật yêu cầu' : 'Gửi đăng ký định kỳ'}
+        <Text className="text-on-primary font-bold">
+          {renewal ? 'Xác nhận phạm vi mới' : 'Gửi đăng ký định kỳ'}
         </Text>
       </Pressable>
     </View>

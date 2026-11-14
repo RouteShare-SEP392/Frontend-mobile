@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Animated, Pressable, Text } from 'react-native';
 import { SosModal } from '@/components/sos/sos-modal';
 import { useHoldToConfirm } from '@/hooks/use-hold-to-confirm';
+import { semanticColors } from '@/theme/colors';
 
 const HOLD_MS = 3000;
 const HINT_MS = 3000;
@@ -47,11 +48,11 @@ export function SosButton() {
             left: 0,
             top: 0,
             bottom: 0,
-            backgroundColor: '#7f1d1d',
+            backgroundColor: semanticColors['danger-strong'],
             width: hold.progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
           }}
         />
-        <Text className="text-white font-bold">{label}</Text>
+        <Text className="text-on-primary font-bold">{label}</Text>
       </Pressable>
       <SosModal visible={modalOpen} onClose={() => setModalOpen(false)} />
     </>

@@ -27,7 +27,7 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
         <Text className="text-xl font-bold text-ink">Không thể chỉnh sửa chuyến</Text>
         <Text className="text-muted">{wizard.editWindow.message}</Text>
         <Pressable onPress={() => router.back()} className="bg-primary rounded-xl p-4">
-          <Text className="text-white text-center font-bold">Giữ chuyến</Text>
+          <Text className="text-on-primary text-center font-bold">Giữ chuyến</Text>
         </Pressable>
         <Pressable
           onPress={() =>
@@ -98,7 +98,7 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
                 onPress={() => wizard.setCurrentStep(2)}
                 className="bg-primary p-4 rounded-xl"
               >
-                <Text className="text-white text-center font-bold">Kiểm tra lộ trình</Text>
+                <Text className="text-on-primary text-center font-bold">Kiểm tra lộ trình</Text>
               </Pressable>
             </View>
           ) : (

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, Text, Pressable, Image } from 'react-native';
 import { CloudUpload } from 'lucide-react-native';
 import { Camera } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
@@ -27,7 +27,7 @@ export function PhotoUploadField({ label, uri, onPress, disabled, locked, height
             resizeMode="cover"
           />
           {!locked && (
-            <TouchableOpacity
+            <Pressable
               onPress={onPress}
               disabled={disabled}
               style={{ backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
@@ -36,12 +36,12 @@ export function PhotoUploadField({ label, uri, onPress, disabled, locked, height
               accessibilityLabel={`Đổi ${label.toLowerCase()}`}
             >
               <Icon icon={Camera} size="xs" tone="on-primary" />
-              <Text className="text-[10px] text-white ml-1 font-semibold">Đổi ảnh</Text>
-            </TouchableOpacity>
+              <Text className="text-[10px] text-on-primary ml-1 font-semibold">Đổi ảnh</Text>
+            </Pressable>
           )}
         </View>
       ) : (
-        <TouchableOpacity
+        <Pressable
           onPress={onPress}
           disabled={disabled}
           style={{ height }}
@@ -51,7 +51,7 @@ export function PhotoUploadField({ label, uri, onPress, disabled, locked, height
         >
           <Icon icon={CloudUpload} size="lg" tone="subtle" />
           <Text className="text-[11px] text-muted mt-1 font-medium">Tải ảnh lên</Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
     </View>
   );

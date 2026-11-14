@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pencil, Phone, Plus, Trash2 } from 'lucide-react-native';
@@ -10,6 +10,9 @@ import {
   useEmergencyContactsStore,
   type EmergencyContact,
 } from '@/stores/use-emergency-contacts-store';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
+import { Icon } from '@/components/ui/icon';
+import { Trash } from '@/components/ui/solid-icons';
 
 type FormState = { contact: EmergencyContact | null } | null;
 
@@ -58,33 +61,33 @@ export default function EmergencyContactsScreen() {
                 {contact.relationship} · {contact.phone}
               </Text>
             </View>
-            <TouchableOpacity
+            <Pressable
               onPress={() => setForm({ contact })}
               accessibilityRole="button"
               accessibilityLabel={`Sửa liên hệ ${contact.name}`}
               className="w-11 h-11 items-center justify-center"
             >
               <Icon icon={Pencil} size="md" tone="primary" />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               onPress={() => confirmRemove(contact)}
               accessibilityRole="button"
               accessibilityLabel={`Xoá liên hệ ${contact.name}`}
               className="w-11 h-11 items-center justify-center"
             >
               <Icon icon={Trash} size="md" tone="danger" />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         ))}
-        <TouchableOpacity
-          onPress={() => setForm({ contact: null })}
-          accessibilityRole="button"
+        <Pressable
+          className="mt-1 flex-row items-center justify-center rounded-xl bg-primary px-4 py-3"
           accessibilityLabel="Thêm liên hệ"
-          className="min-h-12 rounded-2xl bg-primary flex-row items-center justify-center mt-1"
+          accessibilityRole="button"
+          onPress={() => setForm({ contact: null })}
         >
-          <Icon icon={Plus} size="md" tone="on-primary" />
-          <Text className="text-white font-bold ml-2">Thêm liên hệ</Text>
-        </TouchableOpacity>
+          <Icon icon={Plus} size="md" tone="inverse" />
+          <Text className="ml-2 text-base font-semibold text-white">Thêm liên hệ</Text>
+        </Pressable>
       </ScrollView>
 
       {form && (

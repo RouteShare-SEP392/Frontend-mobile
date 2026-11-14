@@ -75,7 +75,7 @@ export function RecurringScheduleEditor({
         if (!loading) onClose();
       }}
     >
-      <View className="flex-1 bg-black/40 justify-end">
+      <View className="flex-1 bg-ink/40 justify-end">
         <View className="bg-surface rounded-t-3xl p-6 pb-10 gap-4 border-t border-border">
           <Text className="text-xl font-bold text-ink">Chỉnh mẫu lịch</Text>
           <Text className="text-muted">
@@ -96,7 +96,9 @@ export function RecurringScheduleEditor({
             onPress={() => void submit()}
             className="bg-primary rounded-xl p-4 items-center"
           >
-            <Text className="text-white font-bold">{loading ? 'Đang lưu…' : 'Lưu mẫu lịch'}</Text>
+            <Text className="text-on-primary font-bold">
+              {loading ? 'Đang lưu…' : 'Lưu mẫu lịch'}
+            </Text>
           </Pressable>
           <Pressable disabled={loading} onPress={onClose} className="p-4 items-center">
             <Text className="text-ink font-semibold">Quay lại</Text>

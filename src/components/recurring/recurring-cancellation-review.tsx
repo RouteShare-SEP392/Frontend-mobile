@@ -77,7 +77,7 @@ export function RecurringCancellationReview({ preview, onSubmit, busy, result }:
         className="min-h-12 p-4 rounded-xl bg-danger"
         onPress={() => void onSubmit([...selected])}
       >
-        <Text className="text-white font-bold">Dừng và hủy các chuyến đã chọn</Text>
+        <Text className="text-on-primary font-bold">Dừng và hủy các chuyến đã chọn</Text>
       </Pressable>
     </View>
   );

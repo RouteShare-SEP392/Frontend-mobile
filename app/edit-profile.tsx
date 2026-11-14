@@ -3,7 +3,7 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   ScrollView,
   Image,
   ActivityIndicator,
@@ -56,7 +56,7 @@ export default function EditProfileScreen() {
       <ScreenHeader
         title="Chỉnh sửa hồ sơ"
         right={
-          <TouchableOpacity
+          <Pressable
             onPress={handleSave}
             disabled={!canSave}
             accessibilityRole="button"
@@ -68,11 +68,13 @@ export default function EditProfileScreen() {
             {isSubmitting ? (
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
-              <Text className={`font-semibold text-sm ${canSave ? 'text-white' : 'text-muted'}`}>
+              <Text
+                className={`font-semibold text-sm ${canSave ? 'text-on-primary' : 'text-muted'}`}
+              >
                 Lưu
               </Text>
             )}
-          </TouchableOpacity>
+          </Pressable>
         }
       />
 
@@ -103,13 +105,14 @@ export default function EditProfileScreen() {
               )}
 
               {/* Camera Action Overlay Button */}
-              <TouchableOpacity
+              <Pressable
                 onPress={() => {
                   setFailedAvatarUrl(null);
                   handlePickAvatar();
                 }}
                 disabled={isUploading || isSubmitting}
-                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Chọn ảnh đại diện"
                 className="absolute bottom-0 right-0 w-9 h-9 bg-primary rounded-full items-center justify-center border-2 border-surface shadow-md active:opacity-85"
               >
                 {isUploading ? (
@@ -117,24 +120,25 @@ export default function EditProfileScreen() {
                 ) : (
                   <Icon icon={Camera} size="md" tone="on-primary" />
                 )}
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             {uploadProgress ? (
               <Text className="text-xs text-primary font-medium mt-2">{uploadProgress}</Text>
             ) : (
-              <TouchableOpacity
+              <Pressable
                 onPress={() => {
                   setFailedAvatarUrl(null);
                   handlePickAvatar();
                 }}
                 disabled={isUploading || isSubmitting}
+                accessibilityRole="button"
                 className="mt-2.5 py-1 px-3"
               >
                 <Text className="text-xs font-semibold text-primary">
                   {isUploading ? 'Đang tải ảnh...' : 'Thay đổi ảnh đại diện'}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
 
@@ -177,10 +181,10 @@ export default function EditProfileScreen() {
                 {GENDER_OPTIONS.map((opt) => {
                   const isSelected = gender === opt.value;
                   return (
-                    <TouchableOpacity
+                    <Pressable
                       key={opt.value}
                       onPress={() => toggleGender(opt.value)}
-                      activeOpacity={0.7}
+                      accessibilityRole="button"
                       className={`flex-1 flex-row items-center justify-center py-3 rounded-2xl border ${
                         isSelected
                           ? 'bg-primary-soft border-primary'
@@ -199,7 +203,7 @@ export default function EditProfileScreen() {
                       >
                         {opt.label}
                       </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   );
                 })}
               </View>

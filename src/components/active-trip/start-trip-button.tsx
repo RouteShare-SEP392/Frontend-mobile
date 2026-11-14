@@ -37,7 +37,7 @@ export function StartTripButton({
         className="min-h-11 bg-primary rounded-2xl p-4 m-4"
         onPress={() => router.push({ pathname: '/active-trip', params: { tripId } })}
       >
-        <Text className="text-white text-center font-bold">Mở chuyến đang diễn ra</Text>
+        <Text className="text-on-primary text-center font-bold">Mở chuyến đang diễn ra</Text>
       </Pressable>
     );
   if (status === 'EXPIRED' || status === 'CANCELLED')
@@ -110,7 +110,7 @@ export function StartTripButton({
           )
         }
       >
-        <Text className={`text-center font-bold ${allowed ? 'text-white' : 'text-muted'}`}>
+        <Text className={`text-center font-bold ${allowed ? 'text-on-primary' : 'text-muted'}`}>
           {loading
             ? 'Đang bắt đầu…'
             : allowed

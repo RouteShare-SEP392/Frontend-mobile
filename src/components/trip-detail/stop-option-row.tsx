@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { StopOption } from '@/types/trip-fare';
 import { formatKm, formatVnd } from '@/lib/cost-estimate';
 
@@ -29,9 +29,8 @@ export const StopOptionRow = React.memo(function StopOptionRow({
       : `Cách điểm đến của bạn ${formatKm(distanceFromYouKm)}`;
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePress}
-      activeOpacity={0.7}
       className={`flex-row items-center rounded-2xl px-3 py-2.5 mb-2 border ${
         selected ? 'bg-primary-soft border-primary-border' : 'bg-surface border-border'
       }`}
@@ -63,6 +62,6 @@ export const StopOptionRow = React.memo(function StopOptionRow({
       <Text className={`text-sm font-bold ${selected ? 'text-primary' : 'text-ink'}`}>
         {formatVnd(pricePerSeat)}
       </Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 });

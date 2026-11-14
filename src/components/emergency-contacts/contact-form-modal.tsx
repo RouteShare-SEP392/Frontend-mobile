@@ -5,7 +5,7 @@ import {
   Platform,
   Text,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   View,
 } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
@@ -60,7 +60,7 @@ export function ContactFormModal({ contact, contacts, onClose, onSave }: Props) 
     <Modal transparent visible animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1 justify-end bg-black/40"
+        className="flex-1 justify-end bg-ink/40"
       >
         <View className="bg-surface rounded-t-3xl p-5 pb-8">
           <Text accessibilityRole="header" className="text-lg font-bold text-ink mb-4">
@@ -93,21 +93,21 @@ export function ContactFormModal({ contact, contacts, onClose, onSave }: Props) 
             </View>
           ))}
           <View className="flex-row gap-3 mt-2">
-            <TouchableOpacity
+            <Pressable
               onPress={onClose}
               accessibilityRole="button"
               className="flex-1 min-h-12 rounded-2xl bg-surface-muted items-center justify-center"
             >
               <Text className="text-ink font-bold">Huỷ</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               onPress={() => void submit()}
               accessibilityRole="button"
               accessibilityLabel="Lưu liên hệ"
               className="flex-1 min-h-12 rounded-2xl bg-primary items-center justify-center"
             >
-              <Text className="text-white font-bold">Lưu</Text>
-            </TouchableOpacity>
+              <Text className="text-on-primary font-bold">Lưu</Text>
+            </Pressable>
           </View>
         </View>
       </KeyboardAvoidingView>

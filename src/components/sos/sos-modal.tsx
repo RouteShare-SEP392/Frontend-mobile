@@ -1,7 +1,7 @@
 import React from 'react';
-import { Alert, Linking, Modal, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, Modal, Pressable, Text, View } from 'react-native';
+import { Button } from '@/components/ui/button';
 import { Phone } from '@/components/ui/solid-icons';
-import { Icon } from '@/components/ui/icon';
 
 const EMERGENCY_NUMBER = '113';
 
@@ -21,7 +21,7 @@ interface Props {
 export function SosModal({ visible, onClose }: Props) {
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 justify-center bg-black/50 px-5">
+      <View className="flex-1 justify-center bg-ink/50 px-5">
         <View className="bg-surface rounded-3xl p-5">
           <Text accessibilityRole="header" className="text-xl font-bold text-danger">
             Hỗ trợ khẩn cấp
@@ -32,22 +32,24 @@ export function SosModal({ visible, onClose }: Props) {
               cấp, hãy gọi {EMERGENCY_NUMBER}.
             </Text>
           </View>
-          <TouchableOpacity
-            onPress={() => void dialEmergency()}
-            accessibilityRole="button"
+          <Button
+            variant="danger"
+            size="lg"
+            fullWidth
+            leftIcon={Phone}
+            className="mt-5"
             accessibilityLabel={`Gọi ${EMERGENCY_NUMBER}`}
-            className="min-h-14 rounded-2xl bg-danger flex-row items-center justify-center mt-5"
+            onPress={() => void dialEmergency()}
           >
-            <Icon icon={Phone} size="md" tone="on-primary" />
-            <Text className="text-white font-bold text-lg ml-2">Gọi {EMERGENCY_NUMBER}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+            Gọi {EMERGENCY_NUMBER}
+          </Button>
+          <Pressable
             onPress={onClose}
             accessibilityRole="button"
             className="min-h-11 items-center justify-center mt-2"
           >
             <Text className="text-ink font-semibold">Đóng</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     </Modal>

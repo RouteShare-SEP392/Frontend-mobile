@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { StopOption } from '@/types/trip-fare';
@@ -30,7 +30,7 @@ interface SummaryRowProps {
 function SummaryRow({ label, stop, dotClassName, expanded, onPress }: SummaryRowProps) {
   const Chevron = expanded ? ChevronUp : ChevronDown;
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
       className="flex-row items-center py-3"
       accessibilityRole="button"
@@ -48,7 +48,7 @@ function SummaryRow({ label, stop, dotClassName, expanded, onPress }: SummaryRow
       </View>
       <Text className="text-xs font-bold text-primary mr-1">Đổi</Text>
       <Icon icon={Chevron} size="sm" tone="primary" />
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

@@ -63,7 +63,7 @@ export function EarlyDropoffDialog({
           if (!busy) setOpen(false);
         }}
       >
-        <View className="flex-1 justify-center bg-black/40 px-5">
+        <View className="flex-1 justify-center bg-ink/40 px-5">
           <View
             className="bg-surface rounded-3xl border border-border"
             style={{ maxHeight: '90%' }}
@@ -145,7 +145,7 @@ export function EarlyDropoffDialog({
                 onPress={() => void run()}
                 className="min-h-11 items-center justify-center bg-primary rounded-xl p-3 mt-4 disabled:opacity-40"
               >
-                <Text className="text-white font-bold">
+                <Text className="text-on-primary font-bold">
                   {busy ? 'Đang lưu…' : !quote ? 'Gửi yêu cầu' : isDriver ? 'Trả khách' : 'Đồng ý'}
                 </Text>
               </Pressable>

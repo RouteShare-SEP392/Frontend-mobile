@@ -76,7 +76,7 @@ export function TripInterruptionDialog({
           if (!busy) setOpen(false);
         }}
       >
-        <View className="flex-1 justify-end bg-black/40">
+        <View className="flex-1 justify-end bg-ink/40">
           <View className="bg-surface rounded-t-3xl px-5 pt-5 pb-8 border-t border-border">
             <Text className="text-xl font-bold text-ink">Kết thúc do xe hỏng?</Text>
             <Text className="text-muted mt-3">
@@ -101,7 +101,9 @@ export function TripInterruptionDialog({
               onPress={() => void end()}
               className="min-h-11 bg-danger rounded-xl justify-center items-center mt-4"
             >
-              <Text className="text-white font-bold">{busy ? 'Đang lưu…' : 'Kết thúc chuyến'}</Text>
+              <Text className="text-on-primary font-bold">
+                {busy ? 'Đang lưu…' : 'Kết thúc chuyến'}
+              </Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"

@@ -1,14 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  Alert,
-  AppState,
-  Modal,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Alert, AppState, Modal, ScrollView, Text, TextInput, Pressable, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { DRIVER_TRIP_BOOKINGS_QUERY } from '@/graphql/queries/booking.queries';
@@ -130,9 +121,9 @@ export function DriverRequestSection({
       <Text className="text-muted text-xs mt-1">Yêu cầu chờ duyệt chưa giữ ghế.</Text>
       {loading && !page && <Text className="text-muted mt-4">Đang tải yêu cầu...</Text>}
       {error && (
-        <TouchableOpacity onPress={() => void refetch()} className="min-h-11 justify-center">
+        <Pressable onPress={() => void refetch()} className="min-h-11 justify-center">
           <Text className="text-danger">Không tải được. Chạm để thử lại.</Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
       {page && page.items.length === 0 && (
         <Text className="text-muted mt-4">Chưa có yêu cầu đang chờ.</Text>
@@ -181,18 +172,18 @@ export function DriverRequestSection({
             </Text>
           ) : (
             <View className="flex-row flex-wrap items-center mt-3 gap-y-2">
-              <TouchableOpacity
+              <Pressable
                 disabled={!!busyId || confirming}
                 onPress={() => void approve(booking)}
                 className="min-h-11 bg-primary rounded-xl px-4 justify-center mr-2"
                 accessibilityRole="button"
                 accessibilityLabel={`Duyệt yêu cầu của ${booking.passengerDisplayName || 'hành khách'}`}
               >
-                <Text className="text-white font-bold">
+                <Text className="text-on-primary font-bold">
                   {busyId === booking.id ? 'Đang xử lý...' : 'Duyệt'}
                 </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 disabled={!!busyId}
                 onPress={() => {
                   setSelected(booking);
@@ -203,8 +194,8 @@ export function DriverRequestSection({
                 accessibilityLabel={`Từ chối yêu cầu của ${booking.passengerDisplayName || 'hành khách'}`}
               >
                 <Text className="text-danger font-bold">Từ chối</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 onPress={() => setDetailsId(detailsId === booking.id ? null : booking.id)}
                 className="min-h-11 justify-center px-3"
                 accessibilityRole="button"
@@ -214,13 +205,13 @@ export function DriverRequestSection({
                 <Text className="text-primary text-xs font-semibold">
                   {detailsId === booking.id ? 'Thu gọn' : 'Chi tiết'}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           )}
         </View>
       ))}
       {page?.hasNextPage && (
-        <TouchableOpacity
+        <Pressable
           onPress={() =>
             void fetchMore({
               variables: { after: page.endCursor },
@@ -241,7 +232,7 @@ export function DriverRequestSection({
           accessibilityLabel="Xem thêm yêu cầu"
         >
           <Text className="text-primary font-bold">Xem thêm</Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
       <Modal
         visible={!!selected}
@@ -249,13 +240,13 @@ export function DriverRequestSection({
         animationType="slide"
         onRequestClose={() => setSelected(null)}
       >
-        <View className="flex-1 justify-end bg-black/40">
+        <View className="flex-1 justify-end bg-ink/40">
           <View className="bg-surface rounded-t-3xl p-5 pb-10">
             <Text className="text-lg font-bold text-ink">Lý do từ chối</Text>
             <Text className="text-muted mt-1">Chọn gợi ý rồi sửa lại nếu cần.</Text>
             <ScrollView className="max-h-64 mt-3">
               {suggestions.map((reason) => (
-                <TouchableOpacity
+                <Pressable
                   key={reason}
                   onPress={() => setExplanation(reason)}
                   className={`min-h-11 px-3 justify-center rounded-xl mb-2 ${explanation === reason ? 'bg-primary-soft' : 'bg-surface-muted'}`}
@@ -263,7 +254,7 @@ export function DriverRequestSection({
                   accessibilityLabel={reason}
                 >
                   <Text className="text-ink">{reason}</Text>
-                </TouchableOpacity>
+                </Pressable>
               ))}
             </ScrollView>
             <TextInput
@@ -275,19 +266,19 @@ export function DriverRequestSection({
               accessibilityLabel="Chỉnh sửa lý do từ chối"
             />
             <View className="flex-row mt-4">
-              <TouchableOpacity
+              <Pressable
                 onPress={() => setSelected(null)}
                 className="flex-1 min-h-12 justify-center items-center mr-2 border border-border rounded-xl"
               >
                 <Text className="text-ink font-bold">Đóng</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 onPress={() => void submitReject()}
                 disabled={!explanation.trim() || rejecting}
                 className="flex-1 min-h-12 justify-center items-center bg-danger rounded-xl"
               >
-                <Text className="text-white font-bold">Xác nhận từ chối</Text>
-              </TouchableOpacity>
+                <Text className="text-on-primary font-bold">Xác nhận từ chối</Text>
+              </Pressable>
             </View>
           </View>
         </View>

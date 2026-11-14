@@ -67,7 +67,7 @@ export function PassengerReviewModal({
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        className="flex-1 bg-black/40 justify-end"
+        className="flex-1 bg-ink/40 justify-end"
       >
         <View className="bg-surface rounded-t-3xl px-5 pt-5 pb-8" style={{ maxHeight: '90%' }}>
           <ScrollView keyboardShouldPersistTaps="handled">
@@ -93,7 +93,7 @@ export function PassengerReviewModal({
               {busy ? (
                 <ActivityIndicator color="white" />
               ) : (
-                <Text className="text-white font-bold">Gửi đánh giá</Text>
+                <Text className="text-on-primary font-bold">Gửi đánh giá</Text>
               )}
             </Pressable>
             <Pressable

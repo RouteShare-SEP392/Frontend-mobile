@@ -93,7 +93,7 @@ export function DriverJourneyActions({
           className={`min-h-11 rounded-xl items-center justify-center px-4 py-3 mb-2 ${action === 'ABSENCE' ? 'bg-warning-soft' : 'bg-primary'}`}
         >
           <Text
-            className={`font-bold ${action === 'ABSENCE' ? 'text-warning-text' : 'text-white'}`}
+            className={`font-bold ${action === 'ABSENCE' ? 'text-warning-text' : 'text-on-primary'}`}
           >
             {JOURNEY_LABELS[action]}
           </Text>
@@ -114,7 +114,7 @@ export function DriverJourneyActions({
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          className="flex-1 justify-center bg-black/40 px-5"
+          className="flex-1 justify-center bg-ink/40 px-5"
         >
           <View className="bg-surface rounded-3xl p-5 border border-border">
             <Text className="text-xl font-bold text-ink">
@@ -182,7 +182,7 @@ export function DriverJourneyActions({
               {busy ? (
                 <ActivityIndicator color="white" />
               ) : (
-                <Text className="text-white font-bold">Xác nhận</Text>
+                <Text className="text-on-primary font-bold">Xác nhận</Text>
               )}
             </Pressable>
             <Pressable

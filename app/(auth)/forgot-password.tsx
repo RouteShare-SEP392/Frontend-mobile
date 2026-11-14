@@ -3,7 +3,7 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -77,12 +77,12 @@ export default function ForgotPasswordScreen() {
         className="px-6 py-12"
       >
         {/* Back Button */}
-        <TouchableOpacity
+        <Pressable
           onPress={handleBack}
           className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center mb-6"
         >
           <Icon icon={ArrowLeft} size="md" tone="ink" />
-        </TouchableOpacity>
+        </Pressable>
 
         {/* Logo & Header */}
         <View className="items-center mb-8">
@@ -102,9 +102,9 @@ export default function ForgotPasswordScreen() {
               <Icon icon={CircleAlert} size="md" tone="danger" />
               <Text className="ml-2 text-xs text-danger flex-1 leading-4">{errorMessage}</Text>
             </View>
-            <TouchableOpacity onPress={() => setErrorMessage(null)} hitSlop={8}>
+            <Pressable onPress={() => setErrorMessage(null)} hitSlop={8}>
               <Icon icon={X} size="sm" tone="danger" />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         )}
 
@@ -185,7 +185,7 @@ export default function ForgotPasswordScreen() {
             {/* Resend OTP */}
             <View className="flex-row justify-center items-center mt-4">
               <Text className="text-xs text-muted">Chưa nhận được mã? </Text>
-              <TouchableOpacity onPress={onResendOtp} disabled={resendCooldown > 0 || loading}>
+              <Pressable onPress={onResendOtp} disabled={resendCooldown > 0 || loading}>
                 <Text
                   className={`text-xs font-bold ${
                     resendCooldown > 0 ? 'text-muted' : 'text-primary'
@@ -193,13 +193,13 @@ export default function ForgotPasswordScreen() {
                 >
                   {resendCooldown > 0 ? `Gửi lại sau (${resendCooldown}s)` : 'Gửi lại mã'}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             {/* Back to Step 1 */}
-            <TouchableOpacity onPress={() => setStep(1)} className="mt-4 py-2 items-center">
+            <Pressable onPress={() => setStep(1)} className="mt-4 py-2 items-center">
               <Text className="text-xs text-muted font-medium">Thay đổi email nhận mã</Text>
-            </TouchableOpacity>
+            </Pressable>
           </>
         )}
 
@@ -263,9 +263,9 @@ export default function ForgotPasswordScreen() {
 
         <View className="flex-row justify-center items-center mt-6">
           <Text className="text-sm text-muted">Đã nhớ mật khẩu? </Text>
-          <TouchableOpacity onPress={() => router.push('/(auth)/sign-in')}>
+          <Pressable onPress={() => router.push('/(auth)/sign-in')}>
             <Text className="text-sm font-bold text-primary">Đăng nhập ngay</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

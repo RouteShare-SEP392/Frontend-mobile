@@ -20,7 +20,7 @@ export default function WelcomeScreen() {
           <View className="flex-1 items-center justify-center pb-44">
             <RouteShareLogo size={76} />
             <Text
-              className="mt-4 text-[40px] font-extrabold tracking-tight text-white"
+              className="mt-4 text-[40px] font-extrabold tracking-tight text-on-primary"
               accessibilityRole="header"
               style={{
                 textShadowColor: 'rgba(0,0,0,0.25)',
@@ -32,7 +32,7 @@ export default function WelcomeScreen() {
             </Text>
           </View>
 
-          <Text className="mb-8 text-center text-[28px] font-bold leading-9 text-white">
+          <Text className="mb-8 text-center text-[28px] font-bold leading-9 text-on-primary">
             Đi chung đường,{'\n'}san sẻ chi phí
           </Text>
           <Button size="lg" onPress={() => router.push('/(auth)/sign-up')}>

@@ -23,14 +23,8 @@ export function NotificationDetail({
   const insets = useSafeAreaInsets();
   const [openedAt, setOpenedAt] = useState(0);
   return (
-    <Modal
-      visible={!!item}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-      onShow={() => setOpenedAt(Date.now())}
-    >
-      <View className="flex-1 justify-end bg-black/40">
+    <Modal visible={!!item} transparent animationType="slide" onRequestClose={onClose}>
+      <View className="flex-1 justify-end bg-ink/40">
         <Pressable
           className="absolute inset-0"
           onPress={onClose}
@@ -89,7 +83,7 @@ export function NotificationDetail({
               accessibilityRole="button"
               className="bg-primary rounded-xl min-h-12 flex-row items-center justify-center gap-2 px-4 py-3"
             >
-              <Text className="font-bold text-white">
+              <Text className="font-bold text-on-primary">
                 {item?.recurringEnrollmentId
                   ? 'Xem đăng ký định kỳ'
                   : item?.recurringManagementId || item?.recurringTemplateId

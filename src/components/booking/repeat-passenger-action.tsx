@@ -177,7 +177,7 @@ export function RepeatPassengerAction({
         visible={open}
         onRequestClose={() => !busy && setOpen(false)}
       >
-        <View className="flex-1 justify-center px-5 bg-black/40">
+        <View className="flex-1 justify-center px-5 bg-ink/40">
           <View
             accessibilityViewIsModal
             className="bg-surface rounded-2xl p-4 gap-3 border border-border"
@@ -198,7 +198,9 @@ export function RepeatPassengerAction({
                   onPress={() => setSelected(rate)}
                   className={`px-3 min-h-11 justify-center rounded-xl ${selected === rate ? 'bg-primary' : 'bg-surface-muted'}`}
                 >
-                  <Text className={selected === rate ? 'text-white' : 'text-ink'}>{rate}%</Text>
+                  <Text className={selected === rate ? 'text-on-primary' : 'text-ink'}>
+                    {rate}%
+                  </Text>
                 </Pressable>
               ))}
             </View>
@@ -221,7 +223,7 @@ export function RepeatPassengerAction({
                 className={`min-h-11 justify-center px-4 rounded-xl ${selected == null || busy ? 'bg-border-strong' : 'bg-primary'}`}
                 onPress={() => void submit()}
               >
-                <Text className="text-white font-semibold">{busy ? 'Đang lưu…' : 'Lưu'}</Text>
+                <Text className="text-on-primary font-semibold">{busy ? 'Đang lưu…' : 'Lưu'}</Text>
               </Pressable>
             </View>
             {preference?.active && (

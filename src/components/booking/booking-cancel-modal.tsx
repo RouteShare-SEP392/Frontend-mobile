@@ -29,7 +29,7 @@ export function BookingCancelModal({
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        className="flex-1 justify-center bg-black/40 px-5"
+        className="flex-1 justify-center bg-ink/40 px-5"
       >
         <View className="bg-surface rounded-3xl p-5 border border-border">
           <Text className="text-xl font-bold text-ink">Hủy đặt chỗ?</Text>
@@ -49,7 +49,7 @@ export function BookingCancelModal({
             onPress={() => void onConfirm(reason)}
             className="bg-danger min-h-11 justify-center items-center rounded-xl p-3 mt-4"
           >
-            <Text className="text-white font-bold">{busy ? 'Đang hủy…' : 'Hủy đặt chỗ'}</Text>
+            <Text className="text-on-primary font-bold">{busy ? 'Đang hủy…' : 'Hủy đặt chỗ'}</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"

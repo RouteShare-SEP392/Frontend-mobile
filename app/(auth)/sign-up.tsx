@@ -3,7 +3,7 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -72,9 +72,9 @@ export default function SignUpScreen() {
               <Icon icon={CircleAlert} size="md" tone="danger" />
               <Text className="ml-2 text-xs text-danger flex-1 leading-4">{errorMessage}</Text>
             </View>
-            <TouchableOpacity onPress={() => setErrorMessage(null)} hitSlop={8}>
+            <Pressable onPress={() => setErrorMessage(null)} hitSlop={8}>
               <Icon icon={X} size="sm" tone="danger" />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         )}
 
@@ -231,7 +231,7 @@ export default function SignUpScreen() {
             {/* Resend OTP */}
             <View className="flex-row justify-center items-center mt-4">
               <Text className="text-xs text-muted">Chưa nhận được mã? </Text>
-              <TouchableOpacity onPress={onResendOtp} disabled={resendCooldown > 0 || loading}>
+              <Pressable onPress={onResendOtp} disabled={resendCooldown > 0 || loading}>
                 <Text
                   className={`text-xs font-bold ${
                     resendCooldown > 0 ? 'text-muted' : 'text-primary'
@@ -239,21 +239,21 @@ export default function SignUpScreen() {
                 >
                   {resendCooldown > 0 ? `Gửi lại sau (${resendCooldown}s)` : 'Gửi lại mã'}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             {/* Back to form */}
-            <TouchableOpacity onPress={() => setStep(1)} className="mt-4 py-2 items-center">
+            <Pressable onPress={() => setStep(1)} className="mt-4 py-2 items-center">
               <Text className="text-xs text-muted font-medium">Quay lại chỉnh sửa thông tin</Text>
-            </TouchableOpacity>
+            </Pressable>
           </>
         )}
 
         <View className="flex-row justify-center items-center mt-6">
           <Text className="text-sm text-muted">Đã có tài khoản? </Text>
-          <TouchableOpacity onPress={() => router.push('/(auth)/sign-in')}>
+          <Pressable onPress={() => router.push('/(auth)/sign-in')}>
             <Text className="text-sm font-bold text-primary">Đăng nhập</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

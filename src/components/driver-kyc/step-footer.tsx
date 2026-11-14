@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator } from 'react-native';
 import { colors } from '@/theme/colors';
 
 interface Props {
@@ -25,16 +25,16 @@ export function StepFooter({
   return (
     <View className="px-5 pt-3 pb-4 bg-surface border-t border-border flex-row">
       {secondaryLabel && onSecondary && (
-        <TouchableOpacity
+        <Pressable
           onPress={onSecondary}
           disabled={loading}
           className="flex-1 bg-surface-muted py-3.5 rounded-xl items-center justify-center mr-3"
           accessibilityRole="button"
         >
           <Text className="text-ink font-semibold text-sm">{secondaryLabel}</Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
-      <TouchableOpacity
+      <Pressable
         onPress={onPrimary}
         disabled={isDisabled}
         className={`flex-[2] py-3.5 rounded-xl items-center justify-center ${
@@ -46,9 +46,9 @@ export function StepFooter({
         {loading ? (
           <ActivityIndicator color={colors.onPrimary} />
         ) : (
-          <Text className="text-white font-bold text-sm">{primaryLabel}</Text>
+          <Text className="text-on-primary font-bold text-sm">{primaryLabel}</Text>
         )}
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 }

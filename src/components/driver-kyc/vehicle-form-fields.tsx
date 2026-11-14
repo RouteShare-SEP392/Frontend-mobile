@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, Pressable, TextInput } from 'react-native';
 import type { VehicleType } from '@/graphql/queries/driver.queries';
 import { VEHICLE_TYPES } from '@/constants/driver-kyc';
 import type { VehicleForm } from '@/hooks/use-vehicle-form';
@@ -26,7 +26,7 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
               const tileName = type.id === 'MOTORBIKE' ? 'bike' : 'car';
               const isSelected = form.vehicleType === type.id;
               return (
-                <TouchableOpacity
+                <Pressable
                   key={type.id}
                   onPress={() => form.selectType(type.id)}
                   className={`flex-1 py-3 px-2 rounded-2xl items-center border ${
@@ -43,7 +43,7 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
                   >
                     {type.label}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </View>

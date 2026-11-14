@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Image, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, Image, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { PenLine } from 'lucide-react-native';
@@ -44,15 +44,15 @@ export default function ProfileDetailScreen() {
         title="Thông tin cá nhân"
         right={
           <View className="flex-row items-center">
-            <TouchableOpacity
+            <Pressable
               onPress={() => router.push('/edit-profile')}
               accessibilityRole="button"
               accessibilityLabel="Chỉnh sửa hồ sơ"
               className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center mr-1 active:opacity-80"
             >
               <Icon icon={PenLine} size="md" tone="primary" />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               onPress={() => {
                 setFailedAvatarUrl(null);
                 refetch();
@@ -66,7 +66,7 @@ export default function ProfileDetailScreen() {
               ) : (
                 <Icon icon={RefreshCw} size="md" tone="primary" />
               )}
-            </TouchableOpacity>
+            </Pressable>
           </View>
         }
       />
@@ -74,11 +74,7 @@ export default function ProfileDetailScreen() {
       <ScrollView className="flex-1 px-5 pt-5" showsVerticalScrollIndicator={false}>
         {/* Avatar & Core Identity */}
         <View className="bg-surface rounded-3xl p-6 items-center border border-border shadow-sm mb-4">
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => router.push('/edit-profile')}
-            className="items-center"
-          >
+          <Pressable onPress={() => router.push('/edit-profile')} className="items-center">
             {avatarUrl && !isImageFailed ? (
               <Image
                 key={avatarUrl}
@@ -91,7 +87,7 @@ export default function ProfileDetailScreen() {
                 <Text className="text-primary text-3xl font-bold">{initials}</Text>
               </View>
             )}
-          </TouchableOpacity>
+          </Pressable>
 
           <Text className="text-xl font-bold text-ink text-center">{fullName}</Text>
 
@@ -112,13 +108,13 @@ export default function ProfileDetailScreen() {
             )}
           </View>
 
-          <TouchableOpacity
+          <Pressable
             onPress={() => router.push('/edit-profile')}
             className="mt-4 px-4 py-2 bg-primary-soft rounded-full flex-row items-center active:opacity-80"
           >
             <Icon icon={PenLine} size="xs" tone="primary" />
             <Text className="text-xs font-semibold text-primary ml-1.5">Chỉnh sửa hồ sơ</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         {/* Section 1: Thông tin liên hệ */}

@@ -3,7 +3,7 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -63,22 +63,21 @@ export default function SignInScreen() {
               <Icon icon={CircleAlert} size="md" tone="danger" />
               <Text className="ml-2 text-xs text-danger flex-1 leading-4">{errorMessage}</Text>
             </View>
-            <TouchableOpacity onPress={() => setErrorMessage(null)} hitSlop={8}>
+            <Pressable onPress={() => setErrorMessage(null)} hitSlop={8}>
               <Icon icon={X} size="sm" tone="danger" />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         )}
 
         {/* Google OAuth Button */}
-        <TouchableOpacity
+        <Pressable
           onPress={handleGoogleSignIn}
           disabled={loading}
-          activeOpacity={0.8}
           className="flex-row items-center justify-center border border-border rounded-xl py-3.5 px-4 mb-5 bg-surface shadow-sm"
         >
           <GoogleIcon size={20} />
           <Text className="ml-3 font-semibold text-ink text-sm">Tiếp tục với Google</Text>
-        </TouchableOpacity>
+        </Pressable>
 
         {/* Divider */}
         <View className="flex-row items-center mb-5">
@@ -145,9 +144,9 @@ export default function SignInScreen() {
 
         {/* Forgot Password Link */}
         <View className="items-end mb-6">
-          <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')} className="py-1">
+          <Pressable onPress={() => router.push('/(auth)/forgot-password')} className="py-1">
             <Text className="text-xs font-semibold text-primary">Quên mật khẩu?</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         {/* Sign In Button */}
@@ -158,9 +157,9 @@ export default function SignInScreen() {
         {/* Link to Sign Up */}
         <View className="flex-row justify-center items-center mt-8">
           <Text className="text-sm text-muted">Chưa có tài khoản? </Text>
-          <TouchableOpacity onPress={() => router.push('/(auth)/sign-up')}>
+          <Pressable onPress={() => router.push('/(auth)/sign-up')}>
             <Text className="text-sm font-bold text-primary">Đăng ký ngay</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

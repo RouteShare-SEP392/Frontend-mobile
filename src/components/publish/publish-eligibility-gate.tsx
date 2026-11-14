@@ -1,4 +1,4 @@
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { colors } from '@/theme/colors';
@@ -65,7 +65,7 @@ export function PublishEligibilityGate({ checking, retrySeconds = 0, onRetry }: 
           </Text>
         )}
         {!checking && (
-          <TouchableOpacity
+          <Pressable
             onPress={onRetry}
             disabled={retrySeconds > 0}
             accessibilityState={{ disabled: retrySeconds > 0 }}
@@ -73,10 +73,10 @@ export function PublishEligibilityGate({ checking, retrySeconds = 0, onRetry }: 
             accessibilityLabel="Kiểm tra lại quyền đăng chuyến"
             className={`min-h-[48px] w-full bg-primary rounded-2xl px-5 py-4 mt-5 items-center ${retrySeconds > 0 ? 'opacity-50' : ''}`}
           >
-            <Text className="text-white font-semibold">
+            <Text className="text-on-primary font-semibold">
               {retrySeconds > 0 ? `Thử lại sau ${retrySeconds} giây` : 'Thử lại'}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         )}
       </View>
     </SafeAreaView>

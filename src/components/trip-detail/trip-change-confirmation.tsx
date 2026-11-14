@@ -7,7 +7,7 @@ export function TripChangeConfirmation({ flow }: { flow: ReturnType<typeof useDr
   const preview = flow.preview;
   return (
     <Modal visible={!!preview} transparent animationType="slide" onRequestClose={flow.dismiss}>
-      <View className="flex-1 justify-end bg-black/40">
+      <View className="flex-1 justify-end bg-ink/40">
         <ScrollView
           contentContainerStyle={{ padding: 24, gap: 14 }}
           className="bg-surface rounded-t-3xl max-h-[80%]"
@@ -54,7 +54,7 @@ export function TripChangeConfirmation({ flow }: { flow: ReturnType<typeof useDr
             onPress={() => void flow.confirm(explanation.trim() || undefined)}
             className="bg-primary rounded-xl p-4 items-center"
           >
-            <Text className="text-white font-bold">
+            <Text className="text-on-primary font-bold">
               {flow.loading ? 'Đang cập nhật…' : 'Xác nhận thay đổi'}
             </Text>
           </Pressable>
