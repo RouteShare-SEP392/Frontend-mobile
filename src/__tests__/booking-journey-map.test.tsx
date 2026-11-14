@@ -63,8 +63,7 @@ it('shows both saved routes together with plain passenger pins, rest stops and n
   expect(mockMapProps.contextPolyline![0]).toEqual({ latitude: 9, longitude: 105 });
   expect(mockMapProps.contextPolyline![4]).toEqual({ latitude: 12, longitude: 108 });
   expect(mockMapProps.markers?.map((marker) => marker.id)).toEqual(['pickup', 'rest', 'dropoff']);
-  expect(mockMapProps.markers?.every((marker) => !marker.icon && marker.label === '')).toBe(true);
-  expect(mockMapProps.markers?.every((marker) => !marker.label)).toBe(true);
+  expect(mockMapProps.markers?.map((marker) => marker.label)).toEqual([undefined, '1', undefined]);
   expect(view.queryByText('Xem toàn tuyến')).toBeNull();
   expect(view.queryByText(/Xanh: chặng/)).toBeNull();
   expect(mockMapProps.fitPoints!.length).toBeGreaterThan(mockMapProps.polyline!.length);
@@ -79,7 +78,7 @@ it('shows both saved routes together with plain passenger pins, rest stops and n
   expect(view.getByText(/Đến .*08:10.*Rời .*08:20/)).toBeTruthy();
 });
 
-it('keeps outside-segment rests visible in grey without adding driver endpoint markers', async () => {
+it('keeps outside-segment rests visible in route order without adding driver endpoint markers', async () => {
   const outside = {
     ...trip.stops[1],
     id: 'outside',
@@ -91,7 +90,7 @@ it('keeps outside-segment rests visible in grey without adding driver endpoint m
     <BookingJourneyMap trip={{ ...trip, stops: [...trip.stops, outside] }} preview={preview} />,
   );
   const marker = mockMapProps.markers!.find((item) => item.id === 'outside');
-  expect(marker).toMatchObject({ label: '', color: '#64748b' });
+  expect(marker).toMatchObject({ label: '2', variant: 'pin' });
   expect(mockMapProps.markers!.some((item) => item.id === 'before' || item.id === 'after')).toBe(
     false,
   );

@@ -1,3 +1,4 @@
+import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import React, { useCallback, useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import {
@@ -143,6 +144,30 @@ export const TripResultCard = React.memo(function TripResultCard({
           )}
         </View>
       </View>
+      {!!trip.scheduledRestStops?.length && (
+        <View className="mt-3 gap-1">
+          <Text className="text-xs font-bold text-ink">
+            Điểm nghỉ trong chặng · {trip.scheduledRestStops.length} điểm
+          </Text>
+          {trip.scheduledRestStops.map((stop, index) => (
+            <View key={stop.id}>
+              <Text className="text-xs text-ink">
+                {index + 1}. {stop.stopName || stop.stopAddress}
+              </Text>
+              <Text className="text-xs text-muted">
+                Đến{' '}
+                {stop.plannedArrivalTime
+                  ? formatVietnamTimestamp(stop.plannedArrivalTime)
+                  : 'chưa có giờ'}
+                {' · Rời '}
+                {stop.plannedDepartureTime
+                  ? formatVietnamTimestamp(stop.plannedDepartureTime)
+                  : 'chưa có giờ'}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
       <View className="mt-3 flex-row flex-wrap items-end justify-between gap-2">
         {trip.fareEstimate && (
           <View className="gap-1">
