@@ -22,6 +22,13 @@ const booking = (id: string, status: 'CONFIRMED' | 'CANCELLED') => ({
   id,
   bookingCode: `RS-${id}`,
   tripId: 'trip-1',
+  isRecurringTrip: false,
+  recurringEnrollment: null,
+  baseAmount: null,
+  discountPercent: null,
+  discountAmount: null,
+  platformFee: null,
+  driverEarnings: null,
   status,
   fareStatus: 'ESTIMATED',
   totalAmount: null,
@@ -89,8 +96,7 @@ test('shows today and upcoming days instead of a history tab', async () => {
   expect(view.queryByText('Lịch sử')).toBeNull();
   await fireEvent.press(view.getByRole('tab', { name: 'Sắp tới' }));
   await waitFor(() => expect(view.getByText('Quốc Huy')).toBeTruthy());
-  expect(view.getByLabelText('Lọc ngày Ngày mai')).toBeTruthy();
-  await fireEvent.press(view.getByLabelText('Lọc ngày Ngày mai'));
+  await fireEvent.press(view.getByLabelText('Lọc ngày Ngày mai, 1 chuyến'));
   expect(view.getByText('Quốc Huy')).toBeTruthy();
 }, 15000);
 

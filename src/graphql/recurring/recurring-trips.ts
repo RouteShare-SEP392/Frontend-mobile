@@ -2,10 +2,14 @@ import { gql } from '@apollo/client';
 export interface RecurringTemplate {
   publicationMode?: 'REMINDER_ONLY' | 'AUTOMATIC' | null;
   nextCheckAt?: string | null;
+  estimatedDurationMinutes?: number | null;
+  approvedEnrollmentCount?: number | null;
+  pendingEnrollmentCount?: number | null;
   id: string;
   version: number;
   weekdays: number[];
   localTime: string;
+  restStopNames?: string[] | null;
   originName: string;
   destinationName: string;
 }
@@ -84,6 +88,10 @@ export const RECURRING_TEMPLATES = gql`
   ${templateFields}
   query RecurringTemplates {
     myRecurringTripTemplates {
+      approvedEnrollmentCount
+      pendingEnrollmentCount
+      estimatedDurationMinutes
+      restStopNames
       ...RecurringTemplateFields
     }
   }

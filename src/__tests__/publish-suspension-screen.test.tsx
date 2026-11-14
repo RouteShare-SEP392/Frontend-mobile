@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render, waitFor, fireEvent } from '@testing-library/react-native';
+import { render, waitFor, fireEvent } from '@testing-library/react-native';
 import PublishScreen from '../../app/(tabs)/publish';
 import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 
@@ -101,16 +101,9 @@ it('uses the same Home exit for Android back', async () => {
   expect(mockRefetch).toHaveBeenCalledTimes(1);
 });
 
-it('blocks the wizard until the user has an Emergency Contact, then restores it', async () => {
+it('opens the publish wizard without emergency contacts', async () => {
   mockDeadline = null;
   useEmergencyContactsStore.setState({ contacts: [] });
   const ui = await render(<PublishScreen />);
-  await waitFor(() => expect(ui.getByText('Cần thêm liên hệ khẩn cấp')).toBeTruthy());
-  expect(ui.queryByText('Chọn xe để đăng chuyến')).toBeNull();
-  await act(async () =>
-    useEmergencyContactsStore
-      .getState()
-      .addContact({ name: 'Liên hệ kiểm thử', phone: '0900000000', relationship: 'Bạn' }),
-  );
   await waitFor(() => expect(ui.getByText('Chọn xe để đăng chuyến')).toBeTruthy());
 });

@@ -74,6 +74,11 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
             onManage={() => router.push('/recurring-trips')}
           />
         )}
+        {wizard.scheduleConflict && (
+          <Text accessibilityRole="alert" className="mb-4 text-red-700">
+            {wizard.scheduleConflict}
+          </Text>
+        )}
         {wizard.submissionError && (
           <View className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 flex-row items-center">
             <AlertCircle size={18} color="#ef4444" />

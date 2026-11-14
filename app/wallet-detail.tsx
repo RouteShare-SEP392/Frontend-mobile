@@ -5,12 +5,12 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 
 export default function WalletDetailScreen() {
   return (
-    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-canvas px-5">
       <ScreenHeader title="Ví" />
-      <View className="bg-white rounded-2xl p-5 m-4 gap-2 border border-gray-100">
-        <Text className="text-base font-bold text-ink">Ví chưa khả dụng</Text>
-        <Text className="text-sm text-muted">
-          Hiện chưa có dữ liệu số dư hoặc giao dịch để hiển thị.
+      <View className="bg-white rounded-2xl p-5 mt-4 gap-3">
+        <Text className="text-lg font-bold text-ink">Ví</Text>
+        <Text className="text-muted">
+          Tính năng ví chưa khả dụng. Hiện chưa có dữ liệu số dư hoặc giao dịch để hiển thị.
         </Text>
       </View>
     </SafeAreaView>

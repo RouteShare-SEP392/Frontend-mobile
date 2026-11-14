@@ -4,7 +4,7 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 
 export function RecurringPage({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-canvas">
       <ScreenHeader title={title} />
       {children}
     </SafeAreaView>

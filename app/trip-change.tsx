@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import { useTripEditWindow } from '@/hooks/use-trip-edit-window';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, Alert, ScrollView } from 'react-native';
@@ -5,7 +6,6 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { randomUUID } from 'expo-crypto';
-import { ScreenHeader } from '@/components/ui/screen-header';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import {
   CANCEL_DRIVER_TRIP,
@@ -82,12 +82,17 @@ export default function TripChangeScreen() {
     }
   }
   return (
-    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <ScreenHeader title="Quản lý chuyến đã đăng" />
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 32 }}
+    <SafeAreaView className="flex-1 bg-canvas px-5">
+      <Pressable
+        accessibilityLabel="Quay lại"
+        accessibilityRole="button"
+        onPress={() => router.back()}
+        className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
       >
+        <ChevronLeft size={24} color="#16634b" />
+      </Pressable>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
+        <Text className="text-xl font-bold mb-4">Quản lý chuyến đã đăng</Text>
         {loading && <Text>Đang tải…</Text>}
         {error && (
           <Pressable onPress={() => void refetch()} className="p-4">

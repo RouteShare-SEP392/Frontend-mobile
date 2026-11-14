@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { clearBoardingCodes } from '@/lib/boarding-code-cache';
 import { PassengerBoardingCode } from '@/components/active-trip/passenger-boarding-code';
@@ -44,11 +45,12 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
       <View className="bg-white px-4 flex-row items-center justify-between">
         <Pressable
+          accessibilityLabel="Quay lại"
           accessibilityRole="button"
-          className="min-h-11 justify-center"
+          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
         >
-          <Text className="text-brand-700">Quay lại</Text>
+          <ChevronLeft size={24} color="#16634b" />
         </Pressable>
         <Text className="font-bold">Chuyến đang diễn ra</Text>
         {r.view?.status === 'IN_PROGRESS' && <SosButton />}

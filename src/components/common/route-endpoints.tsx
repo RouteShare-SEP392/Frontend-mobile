@@ -9,6 +9,7 @@ export function RouteEndpoints({
   originHint,
   destinationHint,
   passenger = false,
+  smallOriginDot = false,
   numberOfLines = 2,
 }: {
   origin: string;
@@ -17,6 +18,7 @@ export function RouteEndpoints({
   originHint?: string | null;
   destinationHint?: string | null;
   passenger?: boolean;
+  smallOriginDot?: boolean;
   numberOfLines?: number;
 }) {
   return (
@@ -28,7 +30,10 @@ export function RouteEndpoints({
         <View cssInterop={false} key={index} style={[styles.row, index === 0 && styles.first]}>
           {index === 0 && <View cssInterop={false} pointerEvents="none" style={styles.connector} />}
           <RouteMarker
-            kind={index === 0 ? (passenger ? 'pickup' : 'origin') : 'destination'}
+            kind={
+              index === 0 ? (passenger && !smallOriginDot ? 'pickup' : 'origin') : 'destination'
+            }
+            smallDot={smallOriginDot && index === 0}
             surfaceColor="transparent"
           />
           <View cssInterop={false} style={styles.text}>

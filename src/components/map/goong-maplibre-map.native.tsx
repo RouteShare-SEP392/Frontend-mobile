@@ -55,6 +55,7 @@ const DEFAULT_FIT_PADDING = { top: 48, right: 48, bottom: 48, left: 48 };
 function GoongMapLibreMapInner({
   height,
   controlsTopInset,
+  showMapControls = true,
   center,
   zoom = 12,
   markers = EMPTY_MARKERS,
@@ -546,6 +547,7 @@ function GoongMapLibreMapInner({
                   <AndroidRouteMarker
                     role={marker.role ?? 'waypoint'}
                     variant={marker.variant}
+                    compact={marker.compact}
                     bearing={marker.bearing}
                     mapBearing={markerMapBearing}
                     title={marker.title}
@@ -579,10 +581,10 @@ function GoongMapLibreMapInner({
           )}
         </Map>
       )}
-      {Platform.OS === 'android' && interactive && (
+      {Platform.OS === 'android' && showMapControls && interactive && (
         <View
           cssInterop={false}
-          style={[styles.navigationControls, { top: (controlsTopInset ?? cameraPadding.top) + 8 }]}
+          style={[styles.navigationControls, { top: (controlsTopInset ?? 0) + 8 }]}
         >
           <View cssInterop={false} style={styles.zoomControls}>
             <Pressable
@@ -621,10 +623,10 @@ function GoongMapLibreMapInner({
           </View>
         </View>
       )}
-      {Platform.OS === 'android' && locationEnabled && (
+      {Platform.OS === 'android' && showMapControls && locationEnabled && (
         <View
           cssInterop={false}
-          style={[styles.locationControls, { top: (controlsTopInset ?? cameraPadding.top) + 8 }]}
+          style={[styles.locationControls, { top: (controlsTopInset ?? 0) + 8 }]}
         >
           <Pressable
             cssInterop={false}

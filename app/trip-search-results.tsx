@@ -40,7 +40,8 @@ const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
       origin={origin ?? undefined}
       destination={destination ?? undefined}
       showDetailTags={false}
-      interactive
+      showMapControls={false}
+      allowFullscreen={false}
       fitPadding={fitPadding}
       mapVariant="preview"
     />

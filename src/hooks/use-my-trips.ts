@@ -83,6 +83,11 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
     [data, bookingData, now],
   );
   const days = tripDayOptions(now);
+  const upcomingCounts = new Map<string, number>();
+  for (const item of lists.upcoming) {
+    const day = vietnamDayKey(item.departureAt);
+    upcomingCounts.set(day, (upcomingCounts.get(day) ?? 0) + 1);
+  }
   const effectiveDay = days.slice(1).some((day) => day.key === selectedDay) ? selectedDay : null;
   const sections: MyTripSection[] =
     mode === 'history'
@@ -135,6 +140,7 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
     setSelectedDay,
     days,
     sections,
+    upcomingCounts,
     pendingCountByTrip,
     todayCount: lists.today.length + lists.ongoing.length,
     upcomingCount: lists.upcoming.length,

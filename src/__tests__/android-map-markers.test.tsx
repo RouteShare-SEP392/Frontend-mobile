@@ -63,7 +63,7 @@ it('anchors shared circles at their centers and pickup/dropoff pins at their tip
       color: colors.warning,
       label: '2',
     }),
-  ).toMatchObject({ kind: 'rest', index: 2, anchor: 'center' });
+  ).toMatchObject({ kind: 'rest-pin', index: 2, anchor: 'bottom' });
   expect(routeMarkerPresentation({ variant: 'navigation', color: colors.info }).anchor).toBe(
     'center',
   );

@@ -113,7 +113,11 @@ export function ConfirmedPassengerItem({
       <View style={styles.heading}>
         <Text style={styles.name}>{booking.passengerDisplayName || 'Hành khách'}</Text>
         {!!booking.alightedAt && <RepeatPassengerAction bookingId={booking.id} />}
-        {booking.recurringEnrollment?.status === 'APPROVED' && <Text>Khách định kỳ</Text>}
+        {booking.recurringEnrollment && (
+          <Text className="self-start rounded-full bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700">
+            Khách định kỳ
+          </Text>
+        )}
         <Text style={styles.seats}>{booking.seatsBooked} chỗ</Text>
       </View>
       {booking.fareStatus === 'FINALIZED' && booking.supportsDropoffSettlement ? (

@@ -14,6 +14,14 @@ export interface RecurringScope {
   maxCostPerKm: string;
 }
 export interface RecurringEnrollment {
+  pendingWeekdays?: number[] | null;
+  nextBookedDropoffAt?: string | null;
+  driverName?: string | null;
+  driverAvatarUrl?: string | null;
+  vehicleModel?: string | null;
+  retainedUpcomingDates?: string[] | null;
+  stoppedByDriver?: boolean | null;
+  waitingForTrips?: boolean | null;
   id: string;
   templateId: string;
   passengerId: string;
@@ -26,6 +34,7 @@ export interface RecurringEnrollment {
   createdAt: string;
   approvedAt: string | null;
   stoppedAt: string | null;
+  passengerAvatarUrl?: string | null;
   passengerName?: string | null;
   originName?: string | null;
   destinationName?: string | null;
@@ -48,6 +57,7 @@ export interface RecurringEnrollmentDate {
   replacementTripId: string | null;
   bookingStatus: string | null;
   plannedPickupTime: string | null;
+  plannedDropoffTime?: string | null;
   acceptedScope: RecurringScope;
 }
 export interface RecurringCancellationPreview {
@@ -74,6 +84,7 @@ export interface PublicRecurringTemplate {
   costPerKm: string;
   totalSeatsOffered: number;
   vehicleType: string;
+  registrationStatus: 'OPEN' | 'WAITING' | 'ARCHIVED';
 }
 export interface RecurringCalendarDate {
   id: string;

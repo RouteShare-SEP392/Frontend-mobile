@@ -28,22 +28,7 @@ beforeEach(() => {
   useEmergencyContactsStore.getState().resetContacts();
 });
 
-it('sends the user to add a contact instead of booking when they have none', async () => {
-  await render(<BookingReviewScreen />);
-  await fireEvent.press(screen.getByLabelText('Gửi yêu cầu đặt chỗ'));
-  expect(mockSubmit).not.toHaveBeenCalled();
-  expect(mockPush).toHaveBeenCalledWith({
-    pathname: '/emergency-contacts',
-    params: { required: '1' },
-  });
-});
-
-it('books normally once a contact exists', async () => {
-  useEmergencyContactsStore.getState().addContact({
-    name: 'Liên hệ kiểm thử',
-    phone: '0901234567',
-    relationship: 'Người thân',
-  });
+it('submits a booking without an emergency contact', async () => {
   await render(<BookingReviewScreen />);
   await fireEvent.press(screen.getByLabelText('Gửi yêu cầu đặt chỗ'));
   expect(mockSubmit).toHaveBeenCalledTimes(1);

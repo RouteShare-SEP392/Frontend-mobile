@@ -5,7 +5,6 @@ import type { GoongMapMarker } from '@/components/map/goong-map.types';
 import type { BookingPreviewApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
 import { storedTripMap } from '@/lib/stored-trip-itinerary';
-import { bookingRests } from '@/lib/booking-rests';
 import { decodePolyline } from '@/utils/decode-polyline';
 import { colors } from '@/theme/colors';
 import { Maximize2, Minimize2, X } from 'lucide-react-native';
@@ -38,7 +37,6 @@ export function BookingJourneyMap({
     }
   }, [preview.segmentPolyline]);
   const markers = useMemo(() => {
-    const rests = bookingRests(trip.stops, preview.plannedPickupTime, preview.plannedDropoffTime);
     const displayed = [...trip.stops]
       .sort((a, b) => a.sequenceOrder - b.sequenceOrder)
       .filter((s) => s.stopType === 'INTERMEDIATE_STOP');
@@ -49,17 +47,20 @@ export function BookingJourneyMap({
         longitude: preview.pickupLongitude,
         color: colors.primary,
         role: 'origin',
-        label: '',
+        variant: 'itinerary',
+        compact: true,
         title: 'Đón bạn',
         detail: preview.pickupLabel + '\n' + formatVietnamTimestamp(preview.plannedPickupTime),
       },
-      ...displayed.map((s) => ({
+      ...displayed.map((s, index) => ({
         id: s.id,
         latitude: Number(s.latitude),
         longitude: Number(s.longitude),
-        color: rests.some((rest) => rest.id === s.id) ? colors.warning : '#64748b',
+        color: colors.warning,
         role: 'waypoint' as const,
-        label: '',
+        variant: 'pin' as const,
+        label: String(index + 1),
+        compact: true,
         title: 'Nghỉ: ' + (s.stopName || s.stopAddress),
         detail:
           'Đến ' +
@@ -73,7 +74,8 @@ export function BookingJourneyMap({
         longitude: preview.dropoffLongitude,
         color: colors.danger,
         role: 'destination',
-        label: '',
+        variant: 'itinerary',
+        compact: true,
         title: 'Trả bạn',
         detail: preview.dropoffLabel + '\n' + formatVietnamTimestamp(preview.plannedDropoffTime),
       },
@@ -115,6 +117,7 @@ export function BookingJourneyMap({
         fitPoints={bounds}
         markers={markers}
         onMarkerPress={(marker) => setSelectedId(marker.id ?? null)}
+        controlsTopInset={0}
         fitPadding={{ top: 40, bottom: 40, left: 50, right: 50 }}
       />
       {selected && (

@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import { useWaypointPolicyRefresh } from '@/hooks/use-waypoint-map-picker';
 import React, { useMemo } from 'react';
 import { View, Text, TextInput, Modal, Pressable, StyleSheet } from 'react-native';
@@ -127,8 +128,14 @@ export function PublishWaypointEditor({
           </GestureHandlerRootView>
         ) : (
           <SafeAreaView style={styles.root}>
-            <Pressable cssInterop={false} onPress={loc.stopEditing} style={styles.button}>
-              <Text cssInterop={false}>‹ Quay lại</Text>
+            <Pressable
+              cssInterop={false}
+              onPress={loc.stopEditing}
+              style={styles.button}
+              accessibilityLabel="Quay lại"
+              accessibilityRole="button"
+            >
+              <ChevronLeft size={24} color="#16634b" />
             </Pressable>
             <TextInput
               cssInterop={false}

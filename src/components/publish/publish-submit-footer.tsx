@@ -22,6 +22,8 @@ export function PublishSubmitFooter({
     !w.baseline.busy &&
     w.isRouteCurrent &&
     w.schedule.isValid &&
+    !w.checkingSchedule &&
+    !w.scheduleConflict &&
     Number.isFinite(w.costPerKm) &&
     w.settings &&
     w.costPerKm >= w.settings.minCostPerKm &&

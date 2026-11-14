@@ -30,6 +30,7 @@ interface Props {
   style?: StyleProp<ViewStyle>;
   origin?: MapLocation;
   destination?: MapLocation;
+  showMapControls?: boolean;
   showDetailTags?: boolean;
   interactive?: boolean;
   /** Extra room at the top/bottom when UI (overlays, bottom sheets) covers part of the map. */
@@ -148,6 +149,7 @@ function RouteMapInner({
   style,
   origin,
   destination,
+  showMapControls = true,
   showDetailTags = false,
   interactive = true,
   fitPadding,
@@ -277,6 +279,7 @@ function RouteMapInner({
           markers={markers}
           polyline={polyline}
           interactive={interactive}
+          showMapControls={showMapControls}
           fitPadding={goongFitPadding}
           maxZoom={interactive ? 17 : 15}
           isEstimatedRoute={isEstimated}
@@ -293,7 +296,7 @@ function RouteMapInner({
         />
       )}
 
-      {!useGoongNativeMap && interactive && <MapZoomControls mapRef={mapRef} />}
+      {!useGoongNativeMap && showMapControls && interactive && <MapZoomControls mapRef={mapRef} />}
 
       {loading && !useGoongNativeMap && (
         <View style={styles.loadingOverlay}>
@@ -392,6 +395,7 @@ function RouteMapInner({
 function areRouteMapPropsEqual(prev: Props, next: Props): boolean {
   return (
     prev.height === next.height &&
+    prev.showMapControls === next.showMapControls &&
     prev.interactive === next.interactive &&
     prev.showDetailTags === next.showDetailTags &&
     prev.allowFullscreen === next.allowFullscreen &&

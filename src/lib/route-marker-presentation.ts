@@ -3,7 +3,7 @@ import { mapColors } from '@/theme/colors';
 export function routeMarkerPresentation(
   marker: Pick<GoongMapMarker, 'variant' | 'role' | 'color' | 'label'>,
 ) {
-  const kind: 'origin' | 'destination' | 'pickup' | 'rest' =
+  const kind: 'origin' | 'destination' | 'pickup' | 'rest' | 'rest-pin' =
     marker.role === 'origin'
       ? marker.variant === 'pin'
         ? 'pickup'
@@ -13,7 +13,9 @@ export function routeMarkerPresentation(
         ? 'destination'
         : marker.color?.toLowerCase() === mapColors.pickup.toLowerCase()
           ? 'pickup'
-          : 'rest';
+          : marker.variant === 'pin'
+            ? 'rest-pin'
+            : 'rest';
   const value = Number(marker.label);
   const index = marker.label && Number.isInteger(value) && value > 0 ? value : undefined;
   const floating =
@@ -25,7 +27,7 @@ export function routeMarkerPresentation(
     kind,
     index,
     anchor:
-      !floating && (kind === 'pickup' || kind === 'destination')
+      !floating && (kind === 'pickup' || kind === 'destination' || kind === 'rest-pin')
         ? ('bottom' as const)
         : ('center' as const),
   };

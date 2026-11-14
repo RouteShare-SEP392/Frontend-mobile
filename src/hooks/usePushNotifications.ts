@@ -13,7 +13,6 @@ import {
 import {
   REGISTER_PUSH_TOKEN,
   UNREGISTER_PUSH_TOKEN,
-  SEND_TEST_NOTIFICATION,
 } from '@/graphql/mutations/notification.mutations';
 import { BOOKING_QUERY } from '@/graphql/queries/booking.queries';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
@@ -42,9 +41,6 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
 
   const [registerTokenMutation] = useMutation(REGISTER_PUSH_TOKEN);
   const [unregisterTokenMutation] = useMutation(UNREGISTER_PUSH_TOKEN);
-  const [sendTestNotificationMutation, { loading: isSendingTest }] = useMutation<{
-    sendTestNotification: boolean;
-  }>(SEND_TEST_NOTIFICATION);
 
   const notificationListener = useRef<SubscriptionLike | null>(null);
   const responseListener = useRef<SubscriptionLike | null>(null);
@@ -96,6 +92,7 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       try {
         if (
           typeof data?.recurringEnrollmentId === 'string' ||
+          typeof data?.recurringManagementId === 'string' ||
           typeof data?.recurringTemplateId === 'string'
         ) {
           router.push('/notifications');
@@ -168,6 +165,7 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       const data = notification?.request.content.data;
       const tripChanged = typeof data?.tripId === 'string' || typeof data?.bookingId === 'string';
       const recurringChanged =
+        typeof data?.recurringManagementId === 'string' ||
         typeof data?.recurringTemplateId === 'string' ||
         typeof data?.recurringEnrollmentId === 'string';
       void client
@@ -240,28 +238,9 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
     }
   };
 
-  // 4. Bắn thử nghiệm thông báo Push Notification
-  const sendTestNotification = async (title?: string, body?: string) => {
-    try {
-      const res = await sendTestNotificationMutation({
-        variables: {
-          title: title || 'RouteShare: Thông báo thử nghiệm 🔔',
-          body:
-            body || 'Firebase Cloud Messaging đã được kết nối thành công tới thiết bị của bạn! 🚗',
-        },
-      });
-      return { success: !!res.data?.sendTestNotification };
-    } catch (err: any) {
-      console.warn('⚠️ Lỗi khi gửi thông báo thử nghiệm:', err?.message);
-      return { success: false, error: err?.message };
-    }
-  };
-
   return {
     pushToken,
     unregisterToken,
-    sendTestNotification,
-    isSendingTest,
     openNotificationSettings: () => promptEnableNotifications(true),
   };
 }

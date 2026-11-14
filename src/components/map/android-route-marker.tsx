@@ -6,6 +6,7 @@ import { colors, mapColors } from '@/theme/colors';
 import { Car, Navigation } from 'lucide-react-native';
 interface Props {
   variant?: 'pin' | 'user' | 'vehicle' | 'navigation' | 'itinerary';
+  compact?: boolean;
   bearing?: number;
   mapBearing?: number;
   role: 'origin' | 'destination' | 'waypoint' | 'user';
@@ -21,6 +22,7 @@ export function AndroidRouteMarker({
   color,
   variant,
   bearing,
+  compact,
   mapBearing = 0,
 }: Props) {
   if (variant === 'navigation') {
@@ -93,7 +95,12 @@ export function AndroidRouteMarker({
             : `Điểm nghỉ ${markerLabel ?? ''}`)
       }
     >
-      <RouteMarker kind={presentation.kind} index={presentation.index} surfaceColor="transparent" />
+      <RouteMarker
+        kind={presentation.kind}
+        index={presentation.index}
+        compact={compact}
+        surfaceColor="transparent"
+      />
     </View>
   );
 }

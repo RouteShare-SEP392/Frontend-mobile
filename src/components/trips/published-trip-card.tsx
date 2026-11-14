@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Car, ChevronRight, Coffee } from 'lucide-react-native';
+import { Car, ChevronRight, Coffee, ShieldCheck } from 'lucide-react-native';
 import { PublishedTrip } from '@/types/published-trip';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
 import { colors } from '@/theme/colors';
@@ -55,12 +55,21 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
     >
       {/* Top Bar: Role & Status */}
       <View className="flex-row items-center justify-between gap-2">
-        <Text className="text-xs font-medium text-muted">Bạn là tài xế</Text>
-        <Text
-          className={`text-xs font-bold px-2 py-0.5 rounded-full overflow-hidden ${statusBadge.className}`}
-        >
-          {statusBadge.label}
-        </Text>
+        <View className="flex-row items-center bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200/60">
+          <ShieldCheck size={13} color={colors.primary} />
+          <Text className="text-[11px] font-semibold text-brand-900 ml-1">Bạn là tài xế</Text>
+        </View>
+
+        {trip.recurringTemplateId && (
+          <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
+        )}
+        {trip.status !== 'PUBLISHED' && (
+          <Text
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusBadge.className}`}
+          >
+            {statusBadge.label}
+          </Text>
+        )}
       </View>
 
       {/* Departure Time & Pending Requests */}

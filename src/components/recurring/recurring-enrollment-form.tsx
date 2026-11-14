@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { EnrollmentMode, RecurringScope } from '@/types/recurring-enrollment';
 import { recurringWeekdays } from '@/lib/recurring-enrollment-labels';
+import { formatVnd } from '@/lib/cost-estimate';
 interface Props {
   initialScope: RecurringScope;
   availableWeekdays: number[];
   onSubmit: (value: { mode: EnrollmentMode; scope: RecurringScope }) => Promise<unknown>;
   busy: boolean;
   renewal?: boolean;
+  initialMode?: EnrollmentMode;
+  editing?: boolean;
 }
 export function RecurringEnrollmentForm({
   initialScope,
@@ -15,9 +18,11 @@ export function RecurringEnrollmentForm({
   onSubmit,
   busy,
   renewal = false,
+  initialMode = 'REMIND_TO_BOOK',
+  editing = false,
 }: Props) {
   const [scope, setScope] = useState(initialScope),
-    [mode, setMode] = useState<EnrollmentMode>('REMIND_TO_BOOK'),
+    [mode, setMode] = useState<EnrollmentMode>(initialMode),
     [consent, setConsent] = useState(false),
     [error, setError] = useState<string | null>(null);
   const submit = async () => {
@@ -30,7 +35,11 @@ export function RecurringEnrollmentForm({
       !/^\d+(?:\.\d{1,2})?$/.test(scope.maxCostPerKm) ||
       Number(scope.maxCostPerKm) <= 0
     ) {
-      setError('Chọn thứ, nhập giờ HH:mm và đơn giá tối đa lớn hơn 0.');
+      setError(
+        scope.weekdays.length
+          ? 'Không tải được giờ hoặc đơn giá của lịch.'
+          : 'Chọn ít nhất một ngày.',
+      );
       return;
     }
     setError(null);
@@ -50,7 +59,7 @@ export function RecurringEnrollmentForm({
             accessibilityRole="checkbox"
             accessibilityLabel={recurringWeekdays[day]}
             accessibilityState={{ checked: scope.weekdays.includes(day) }}
-            className="min-w-11 min-h-11 p-3 border rounded-xl"
+            className={`min-w-11 min-h-11 p-3 border rounded-xl ${scope.weekdays.includes(day) ? 'border-brand-700' : ''}`}
             onPress={() =>
               setScope((s) => ({
                 ...s,
@@ -67,54 +76,41 @@ export function RecurringEnrollmentForm({
           </Pressable>
         ))}
       </View>
-      <Text>Khoảng giờ đón chấp nhận (giờ Việt Nam; có thể qua nửa đêm)</Text>
-      <View className="flex-row gap-3">
-        <TextInput
-          editable={!busy}
-          accessibilityLabel="Giờ đón từ"
-          value={scope.pickupWindowStart}
-          onChangeText={(v) => setScope((s) => ({ ...s, pickupWindowStart: v }))}
-          className="flex-1 border rounded-xl p-3"
-        />
-        <TextInput
-          editable={!busy}
-          accessibilityLabel="Giờ đón đến"
-          value={scope.pickupWindowEnd}
-          onChangeText={(v) => setScope((s) => ({ ...s, pickupWindowEnd: v }))}
-          className="flex-1 border rounded-xl p-3"
-        />
+      <View className="flex-row gap-3 rounded-xl bg-gray-50 px-3 py-2">
+        <View className="flex-1 gap-1">
+          <Text className="text-xs text-muted">Giờ đón dự kiến</Text>
+          <Text className="font-semibold text-ink">
+            {scope.pickupWindowStart === scope.pickupWindowEnd
+              ? scope.pickupWindowStart
+              : `${scope.pickupWindowStart} – ${scope.pickupWindowEnd}`}
+          </Text>
+        </View>
+        <View className="flex-1 items-end gap-1">
+          <Text className="text-xs text-muted">Đơn giá tài xế</Text>
+          <Text className="font-semibold text-ink">{formatVnd(Number(scope.maxCostPerKm))}/km</Text>
+        </View>
       </View>
-      <Text>Đơn giá chia sẻ tối đa (đồng/km, chưa chia theo số khách thực đi)</Text>
-      <TextInput
-        editable={!busy}
-        accessibilityLabel="Đơn giá tối đa"
-        keyboardType="decimal-pad"
-        value={scope.maxCostPerKm}
-        onChangeText={(v) => setScope((s) => ({ ...s, maxCostPerKm: v }))}
-        className="border rounded-xl p-3"
-      />
       {!renewal && <Text>Chế độ sau khi tài xế duyệt một lần</Text>}
       {!renewal &&
-        (['REMIND_TO_BOOK', 'AUTO_BOOK'] as const).map((value) => (
+        (['AUTO_BOOK', 'REMIND_TO_BOOK'] as const).map((value) => (
           <Pressable
             key={value}
             disabled={busy}
             accessibilityRole="radio"
-            accessibilityState={{ selected: mode === value }}
+            accessibilityState={{ checked: mode === value }}
             onPress={() => setMode(value)}
-            className="min-h-11 p-3 border rounded-xl"
+            className={`min-h-11 p-3 border rounded-xl ${mode === value ? 'border-brand-700' : ''}`}
           >
             <Text>
               {mode === value ? '● ' : '○ '}
-              {value === 'AUTO_BOOK'
-                ? 'Follow: tự đặt và xác nhận khi đủ điều kiện'
-                : 'Nhắc sớm: tôi tự xác nhận từng ngày'}
+              {value === 'AUTO_BOOK' ? 'Tự đặt khi đủ điều kiện' : 'Nhắc để tôi tự đặt'}
             </Text>
           </Pressable>
         ))}
       <Text>
-        Chỉ áp dụng cho chuyến mới được đăng trong phạm vi trên; không đảm bảo luôn có ghế hoặc giá
-        cuối cùng. Dừng đăng ký không hủy các đặt chỗ hiện có.
+        {mode === 'AUTO_BOOK'
+          ? 'Sau khi được duyệt, hệ thống tự đặt chuyến đã mở và chuyến mới nếu đúng lịch, đủ chỗ và không trùng chuyến.'
+          : 'Bạn tự xác nhận khi nhận lời mời cho chuyến mới.'}
       </Text>
       <Pressable
         disabled={busy}
@@ -129,13 +125,15 @@ export function RecurringEnrollmentForm({
       {error && <Text className="text-red-700">{error}</Text>}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={renewal ? 'Xác nhận phạm vi mới' : 'Gửi đăng ký định kỳ'}
+        accessibilityLabel={
+          renewal ? 'Xác nhận phạm vi mới' : editing ? 'Cập nhật yêu cầu' : 'Gửi đăng ký định kỳ'
+        }
         disabled={!consent || busy}
         onPress={() => void submit()}
         className={`min-h-12 p-4 rounded-xl ${consent && !busy ? 'bg-brand-700' : 'bg-gray-300'}`}
       >
         <Text className="text-white font-bold">
-          {renewal ? 'Xác nhận phạm vi mới' : 'Gửi đăng ký định kỳ'}
+          {renewal ? 'Xác nhận phạm vi mới' : editing ? 'Cập nhật yêu cầu' : 'Gửi đăng ký định kỳ'}
         </Text>
       </Pressable>
     </View>

@@ -1,4 +1,5 @@
-import React from 'react';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
+import React, { useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BookingJourneyMap } from '@/components/booking/booking-journey-map';
@@ -6,13 +7,22 @@ import { RequestRecurringEnrollment } from '@/components/recurring/request-recur
 import { BookingJourneyTimeline } from '@/components/booking/booking-journey-timeline';
 import { useBookingReview } from '@/hooks/use-booking-review';
 import { BookingDriverCard } from '@/components/booking/booking-driver-card';
-import { ScreenHeader } from '@/components/ui/screen-header';
 import { formatVnd } from '@/lib/cost-estimate';
-import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
+import { ChevronLeft, Tag } from 'lucide-react-native';
+import { colors } from '@/theme/colors';
+
+const vietnamDate = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
 
 export default function BookingReviewScreen() {
   const r = useBookingReview();
-  const hasEmergencyContact = useEmergencyContactsStore((s) => s.contacts.length > 0);
+  const [today] = useState(() => vietnamDate.format(Date.now()));
+  const pickupTime = Date.parse(r.preview?.plannedPickupTime ?? '');
+  const pickupDate = Number.isFinite(pickupTime) ? vietnamDate.format(pickupTime) : null;
   if (!r.validTrip)
     return (
       <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
@@ -21,17 +31,31 @@ export default function BookingReviewScreen() {
     );
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <ScreenHeader title="Xác nhận chặng đi" />
+      <View className="px-4 py-3 bg-white border-b border-gray-100 flex-row items-center">
+        <TouchableOpacity
+          onPress={() => r.router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Quay lại"
+          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
+        >
+          <ChevronLeft size={24} color="#16634b" />
+        </TouchableOpacity>
+        <Text className="text-lg font-bold text-ink ml-3">Xác nhận chặng đi</Text>
+      </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
-        <View className="bg-white rounded-2xl px-4 py-3 mb-4 border border-gray-100 flex-row items-center justify-between">
-          <Text className="font-semibold text-ink">Bạn đang đặt: {r.seats} chỗ</Text>
-          <TouchableOpacity
-            onPress={() => r.router.navigate('/search')}
-            accessibilityRole="button"
-            className="min-h-11 justify-center pl-3"
-          >
-            <Text className="text-brand-700 font-semibold text-xs">Đổi số chỗ / chuyến</Text>
-          </TouchableOpacity>
+        <View className="bg-white rounded-3xl p-4 mb-4 border border-gray-100">
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
+            <Text className="font-bold text-lg text-ink">Chặng của bạn</Text>
+            {pickupDate && (
+              <Text className="text-sm font-semibold text-muted">
+                {pickupDate === today ? 'Hôm nay' : pickupDate}
+              </Text>
+            )}
+          </View>
+          <Text className="font-semibold text-brand-700 mt-2">Bạn đang đặt: {r.seats} chỗ</Text>
+          <Text className="text-ink mt-2">
+            {r.pickup.label} → {r.dropoff.label}
+          </Text>
         </View>
         {(r.loading || r.tripLoading) && (
           <View className="p-4 flex-row">
@@ -50,36 +74,28 @@ export default function BookingReviewScreen() {
             </TouchableOpacity>
           </View>
         )}
+        {r.trip?.recurringTemplateId && r.preview && (
+          <RequestRecurringEnrollment
+            key={r.trip.id}
+            templateId={r.trip.recurringTemplateId}
+            preview={r.preview}
+            onContinue={() => void r.refetch().catch(() => undefined)}
+          />
+        )}
         {r.preview && r.trip && (
           <>
             <BookingJourneyMap trip={r.trip} preview={r.preview} />
             <BookingJourneyTimeline preview={r.preview} stops={r.trip.stops} />
           </>
         )}
-        {r.trip?.recurringTemplateId && (
-          <TouchableOpacity
-            accessibilityRole="button"
-            className="min-h-11 mb-3 justify-center"
-            onPress={() =>
-              r.router.push({
-                pathname: '/recurring-schedule',
-                params: { templateId: r.trip!.recurringTemplateId! },
-              })
-            }
-          >
-            <Text className="font-bold text-brand-700">Xem lịch định kỳ của tài xế</Text>
-          </TouchableOpacity>
-        )}
-        {r.trip?.recurringTemplateId && r.preview && (
-          <RequestRecurringEnrollment
-            key={r.trip.id}
-            templateId={r.trip.recurringTemplateId}
-            preview={r.preview}
-          />
-        )}
         {r.error && (
           <View className="p-4 bg-red-50 rounded-2xl mb-4">
-            <Text className="text-red-700">Chưa tải được giá mới nhất</Text>
+            <Text className="text-red-700">
+              {CombinedGraphQLErrors.is(r.error)
+                ? (r.error.errors.find(({ message }) => message.startsWith('Trùng lịch đặt chỗ:'))
+                    ?.message ?? 'Chưa tải được giá mới nhất')
+                : 'Chưa tải được giá mới nhất'}
+            </Text>
             <TouchableOpacity
               onPress={() => void r.refetch().catch(() => undefined)}
               className="min-h-11 justify-center"
@@ -105,35 +121,44 @@ export default function BookingReviewScreen() {
           </>
         )}
       </ScrollView>
-      <View className="bg-white px-4 pt-3 pb-2 border-t border-gray-200">
+      <View className="gap-3 border-t border-gray-100 bg-white px-4 pb-2 pt-3">
         {r.preview && (
           <>
-            <Text className="text-muted">Chi phí dự kiến cho {r.seats} chỗ</Text>
-            {r.preview.repeatPassengerDiscountPercent > 0 && (
-              <View className="flex-row items-center gap-2">
-                <Text className="text-muted line-through">
-                  {formatVnd(Math.round(Number(r.preview.originalEstimatedTotalAmount)))}
-                </Text>
-                <Text className="text-brand-700">
-                  Ưu đãi khách quen −{r.preview.repeatPassengerDiscountPercent}%
+            <View className="flex-row items-end justify-between gap-3">
+              <View className="flex-1 gap-1">
+                <Text className="text-sm font-semibold text-ink">Dự kiến · {r.seats} chỗ</Text>
+                <Text className="text-xs text-muted">
+                  Còn {r.preview.availableSeatsOnSegment} chỗ trên chặng
                 </Text>
               </View>
-            )}
-            <Text className="text-brand-700 font-bold text-xl">
-              {formatVnd(Math.round(Number(r.preview.estimatedTotalAmount)))}
-            </Text>
-            <Text className="text-xs text-muted mt-1 mb-3">
-              Còn {r.preview.availableSeatsOnSegment} chỗ trên chặng · Số tiền thực tế được chốt sau
-              chuyến đi.
-            </Text>
+              <View className="shrink-0 items-end gap-1">
+                {r.preview.repeatPassengerDiscountPercent > 0 && (
+                  <View className="flex-row items-center gap-2">
+                    <Text className="text-xs text-muted line-through">
+                      {formatVnd(Math.round(Number(r.preview.originalEstimatedTotalAmount)))}
+                    </Text>
+                    <View
+                      accessible
+                      accessibilityLabel={`Ưu đãi khách quen giảm ${r.preview.repeatPassengerDiscountPercent}%`}
+                      className="flex-row items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5"
+                    >
+                      <Tag size={12} color={colors.primary} />
+                      <Text className="text-xs font-bold text-brand-700">
+                        Khách quen −{r.preview.repeatPassengerDiscountPercent}%
+                      </Text>
+                    </View>
+                  </View>
+                )}
+                <Text className="text-xl font-bold text-brand-700">
+                  {formatVnd(Math.round(Number(r.preview.estimatedTotalAmount)))}
+                </Text>
+              </View>
+            </View>
           </>
         )}
         <TouchableOpacity
           disabled={r.submitting || (!r.unknownOutcome && (!r.preview || !r.trip || !!r.tripError))}
-          onPress={() => {
-            if (hasEmergencyContact) void r.submit();
-            else r.router.push({ pathname: '/emergency-contacts', params: { required: '1' } });
-          }}
+          onPress={() => void r.submit()}
           className={`min-h-12 rounded-2xl items-center justify-center ${r.preview && r.trip && !r.tripError && !r.submitting ? 'bg-brand-700' : 'bg-gray-300'}`}
           accessibilityRole="button"
           accessibilityLabel="Gửi yêu cầu đặt chỗ"

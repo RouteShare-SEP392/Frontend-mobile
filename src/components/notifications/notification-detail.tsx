@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, ArrowUpRight } from 'lucide-react-native';
@@ -19,8 +20,15 @@ export function NotificationDetail({
   onRetryRead,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const [openedAt, setOpenedAt] = useState(0);
   return (
-    <Modal visible={!!item} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={!!item}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+      onShow={() => setOpenedAt(Date.now())}
+    >
       <View className="flex-1 justify-end bg-black/40">
         <Pressable
           className="absolute inset-0"
@@ -56,6 +64,9 @@ export function NotificationDetail({
               Nhận lúc {item && notificationTime(item.createdAt)} ·{' '}
               {item && notificationDate(item.createdAt)}
             </Text>
+            {item?.expiresAt && Date.parse(item.expiresAt) <= openedAt && (
+              <Text className="mb-2 font-semibold text-amber-800">Lời nhắc đã hết hạn</Text>
+            )}
             <Text className="text-base text-ink leading-6">{item?.body}</Text>
             {readError && (
               <Pressable
@@ -69,6 +80,7 @@ export function NotificationDetail({
           </ScrollView>
           {(item?.bookingId ||
             item?.tripId ||
+            item?.recurringManagementId ||
             item?.recurringTemplateId ||
             item?.recurringEnrollmentId) && (
             <Pressable
@@ -79,8 +91,8 @@ export function NotificationDetail({
               <Text className="font-bold text-white">
                 {item?.recurringEnrollmentId
                   ? 'Xem đăng ký định kỳ'
-                  : item?.recurringTemplateId
-                    ? 'Xem lịch định kỳ'
+                  : item?.recurringManagementId || item?.recurringTemplateId
+                    ? 'Xem lịch mới nhất'
                     : item?.bookingId
                       ? 'Xem đặt chỗ'
                       : 'Xem chuyến đi'}

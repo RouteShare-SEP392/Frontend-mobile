@@ -30,12 +30,17 @@ export const enrollmentFields = gql`
     createdAt
     approvedAt
     stoppedAt
+    nextBookedDropoffAt
+    retainedUpcomingDates
+    stoppedByDriver
+    waitingForTrips
     passengerName
     originName
     destinationName
     scope {
       ...RecurringScopeFields
     }
+    pendingWeekdays
     approvedScope {
       ...RecurringScopeFields
     }
@@ -58,6 +63,7 @@ export const DRIVER_RECURRING_ENROLLMENTS = gql`
   query DriverRecurringEnrollments($templateId: ID!, $first: Int = 20, $after: String) {
     driverRecurringEnrollments(templateId: $templateId, first: $first, after: $after) {
       items {
+        passengerAvatarUrl
         ...RecurringEnrollmentFields
       }
       hasNextPage
@@ -69,6 +75,9 @@ export const DRIVER_RECURRING_ENROLLMENTS = gql`
 export const RECURRING_ENROLLMENT = gql`
   query RecurringEnrollment($enrollmentId: ID!) {
     recurringEnrollment(enrollmentId: $enrollmentId) {
+      driverName
+      driverAvatarUrl
+      vehicleModel
       ...RecurringEnrollmentFields
     }
   }
@@ -95,6 +104,7 @@ export const RECURRING_ENROLLMENT_DATES = gql`
         replacementTripId
         bookingStatus
         plannedPickupTime
+        plannedDropoffTime
         acceptedScope {
           ...RecurringScopeFields
         }
@@ -128,6 +138,7 @@ export const RECURRING_SCHEDULE = gql`
         costPerKm
         totalSeatsOffered
         vehicleType
+        registrationStatus
       }
       items {
         id
@@ -247,6 +258,16 @@ export const CANCEL_RECURRING_BOOKINGS = gql`
         state
         reason
       }
+    }
+  }
+`;
+
+export const UPDATE_RECURRING_WEEKDAYS = gql`
+  mutation UpdateRecurringWeekdays($input: UpdateRecurringWeekdaysInput!) {
+    updateRecurringWeekdays(input: $input) {
+      id
+      version
+      pendingWeekdays
     }
   }
 `;

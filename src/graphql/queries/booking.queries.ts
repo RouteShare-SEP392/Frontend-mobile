@@ -5,6 +5,7 @@ export const BOOKING_FIELDS = gql`
     id
     bookingCode
     tripId
+    isRecurringTrip
     status
     fareStatus
     totalAmount

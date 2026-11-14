@@ -253,22 +253,29 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
         <View style={[styles.zoomContainer, { top: insets.top + 64 }]}>
           <MapZoomControls
             mapRef={mapRef}
-            onZoomIn={() => {
-              if (Platform.OS === 'android') {
-                webViewRef.current?.injectJavaScript('window.zoomIn && window.zoomIn(); true;');
-              }
-            }}
-            onZoomOut={() => {
-              if (Platform.OS === 'android') {
-                webViewRef.current?.injectJavaScript('window.zoomOut && window.zoomOut(); true;');
-              }
-            }}
+            onZoomIn={
+              Platform.OS === 'android'
+                ? () => {
+                    webViewRef.current?.injectJavaScript('window.zoomIn && window.zoomIn(); true;');
+                  }
+                : undefined
+            }
+            onZoomOut={
+              Platform.OS === 'android'
+                ? () => {
+                    webViewRef.current?.injectJavaScript(
+                      'window.zoomOut && window.zoomOut(); true;',
+                    );
+                  }
+                : undefined
+            }
           />
         </View>
 
-        {/* ── LOCATE ME BUTTON (Bottom Right, Above Sheet) ── */}
         <TouchableOpacity
-          style={[styles.locateBtn, { bottom: isCollapsed ? 58 : 204 }]}
+          style={[styles.locateBtn, { top: insets.top + 76, left: 16, right: undefined }]}
+          accessibilityRole="button"
+          accessibilityLabel="Định vị"
           onPress={handleMyLocation}
           activeOpacity={0.85}
         >

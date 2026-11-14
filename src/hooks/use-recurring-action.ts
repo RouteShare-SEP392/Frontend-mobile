@@ -7,6 +7,8 @@ import type { RecurringCancellationResult } from '@/types/recurring-enrollment';
 import { isDefinitiveTripRejection, publishTripError } from '@/lib/publish-trip-errors';
 
 const businessMessages = new Set([
+  'Mẫu lịch đã thay đổi. Vui lòng xem lại.',
+  'Mẫu lịch định kỳ đã ngừng.',
   'Đăng ký đã thay đổi. Vui lòng tải lại.',
   'Đăng ký đã đổi. Hãy tải lại.',
   'Đăng ký đã đổi. Hãy tải lại trước khi xác nhận.',

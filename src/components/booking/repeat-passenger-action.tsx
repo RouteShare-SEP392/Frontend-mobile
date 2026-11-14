@@ -49,9 +49,11 @@ type PreferenceResult = { maxPercent: number; preference: RepeatPreference | nul
 export function RepeatPassengerAction({
   bookingId,
   onChange,
+  initialPreference,
 }: {
   bookingId: string;
   onChange?: () => void;
+  initialPreference?: PreferenceResult;
 }) {
   const {
     data,
@@ -60,6 +62,7 @@ export function RepeatPassengerAction({
   } = useQuery<{ repeatPassengerPreferenceForBooking: PreferenceResult }>(lookup, {
     variables: { bookingId },
     fetchPolicy: 'cache-and-network',
+    skip: initialPreference !== undefined,
   });
   const [savePreference] = useMutation<{ saveRepeatPassengerPreference: PreferenceResult }>(save);
   const [disablePreference] = useMutation<{ disableRepeatPassengerPreference: RepeatPreference }>(
@@ -74,7 +77,7 @@ export function RepeatPassengerAction({
   const [selected, setSelected] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const source = data?.repeatPassengerPreferenceForBooking;
+  const source = initialPreference ?? data?.repeatPassengerPreferenceForBooking;
   const current =
     override?.bookingId === bookingId && override.source === source ? override.value : source;
   const updatePreference = (value: PreferenceResult) => setOverride({ bookingId, source, value });
@@ -112,7 +115,7 @@ export function RepeatPassengerAction({
       updatePreference(updated);
       setOpen(false);
       onChange?.();
-      void refetch().catch(() => undefined);
+      if (initialPreference === undefined) void refetch().catch(() => undefined);
     } catch {
       setError('Chưa lưu được ưu đãi. Thử lại.');
     } finally {
@@ -133,7 +136,7 @@ export function RepeatPassengerAction({
       updatePreference({ maxPercent, preference: updated });
       setOpen(false);
       onChange?.();
-      void refetch().catch(() => undefined);
+      if (!initialPreference) void refetch().catch(() => undefined);
     } catch {
       setError('Chưa lưu được ưu đãi. Thử lại.');
     } finally {
@@ -159,7 +162,13 @@ export function RepeatPassengerAction({
       >
         <Icon size={16} color={colors.primaryDark} />
         <Text className="text-brand-700 font-semibold">
-          {preference ? (effective ? `−${effective}%` : 'Đã tắt') : 'Thêm'}
+          {preference
+            ? initialPreference
+              ? 'Sửa'
+              : effective
+                ? `−${effective}%`
+                : 'Đã tắt'
+            : 'Thêm'}
         </Text>
       </Pressable>
       <Modal

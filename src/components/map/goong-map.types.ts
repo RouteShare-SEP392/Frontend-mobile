@@ -1,5 +1,6 @@
 export interface GoongMapMarker {
   variant?: 'pin' | 'user' | 'vehicle' | 'navigation' | 'itinerary';
+  compact?: boolean;
   bearing?: number;
   accuracyMeters?: number;
   id?: string;
@@ -32,6 +33,7 @@ export interface GoongRoutePreview {
   durationSeconds: number;
 }
 export interface GoongMapProps {
+  showMapControls?: boolean;
   controlsTopInset?: number;
   allowedArea?: import('geojson').Feature<
     import('geojson').Polygon | import('geojson').MultiPolygon

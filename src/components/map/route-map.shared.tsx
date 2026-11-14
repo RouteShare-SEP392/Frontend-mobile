@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import {
   View,
@@ -20,6 +21,7 @@ export interface RouteMapProps {
   itineraryMarkers?: boolean;
   locationEnabled?: boolean;
   onMarkerPress?: (marker: GoongMapMarker) => void;
+  showMapControls?: boolean;
   controlsTopInset?: number;
   waypointMarkers?: GoongMapMarker[];
   height?: number;
@@ -51,6 +53,7 @@ function SelectedRouteMap({
   height,
   onMarkerPress,
   controlsTopInset,
+  showMapControls,
   waypointMarkers = EMPTY_WAYPOINT_MARKERS,
   style,
   origin,
@@ -109,6 +112,7 @@ function SelectedRouteMap({
     <GoongInteractiveMap
       center={center}
       controlsTopInset={controlsTopInset}
+      showMapControls={showMapControls}
       locationEnabled={locationEnabled && (!fullscreen || expanded)}
       markers={markers}
       onMarkerPress={onMarkerPress}
@@ -152,12 +156,13 @@ function SelectedRouteMap({
           <View cssInterop={false} style={styles.fill}>
             {map(true)}
             <Pressable
+              accessibilityRole="button"
               cssInterop={false}
               style={styles.expand}
               onPress={() => setFullscreen(false)}
               accessibilityLabel="Đóng bản đồ toàn màn hình"
             >
-              <Text cssInterop={false}>‹ Quay lại</Text>
+              <ChevronLeft size={24} color="#16634b" />
             </Pressable>
           </View>
         </Modal>

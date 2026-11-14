@@ -1,9 +1,9 @@
+import { ScreenHeader } from '@/components/ui/screen-header';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
-import { ScreenHeader } from '@/components/ui/screen-header';
 import { MY_REVIEWS } from '@/graphql/queries/review.queries';
 import { useAuth } from '@/context/auth.context';
 import { useScreenVisible } from '@/hooks/use-screen-visible';

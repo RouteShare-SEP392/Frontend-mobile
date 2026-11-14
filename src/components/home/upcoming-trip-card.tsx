@@ -1,7 +1,7 @@
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Car, ChevronRight, Users } from 'lucide-react-native';
+import { Car, ChevronRight, Repeat2, Users } from 'lucide-react-native';
 import type { UpcomingTrip } from '@/lib/home-upcoming';
 import { formatTripDateTime } from '@/lib/format-date';
 import { colors } from '@/theme/colors';
@@ -26,9 +26,9 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
       activeOpacity={0.85}
       className="mx-5 mt-3 bg-white rounded-[22px] px-4 py-4 border border-gray-100"
       accessibilityRole="button"
-      accessibilityLabel={`${driver ? 'Chuyến bạn lái' : 'Chuyến bạn đi'}, ${formatTripDateTime(trip.departureAt)}, ${status}`}
+      accessibilityLabel={`${driver ? 'Chuyến bạn lái' : 'Chuyến bạn đi'}, ${formatTripDateTime(trip.departureAt)}, ${status}${trip.isRecurring ? ', Định kỳ' : ''}`}
     >
-      <View className="flex-row items-center justify-between gap-3">
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
         <View className="flex-row items-center gap-1.5">
           {driver ? (
             <Car size={14} color={colors.textSecondary} />
@@ -39,13 +39,21 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
             {driver ? 'Bạn là tài xế' : 'Bạn là hành khách'}
           </Text>
         </View>
-        <Text
-          className={`text-xs font-semibold px-2 py-1 rounded-lg ${trip.status === 'PENDING' ? 'bg-amber-50 text-amber-800' : 'bg-brand-50 text-brand-700'}`}
-        >
-          {status}
-        </Text>
+        <View className="ml-auto flex-row flex-wrap items-center justify-end gap-2">
+          {trip.isRecurring && (
+            <View className="flex-row items-center gap-1 rounded-full bg-indigo-50 px-2 py-1">
+              <Repeat2 size={12} color="#4338ca" />
+              <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
+            </View>
+          )}
+          <Text
+            className={`text-xs font-semibold ${trip.status === 'PENDING' ? 'rounded-lg bg-amber-50 px-2 py-1 text-amber-800' : driver ? 'rounded-lg bg-brand-50 px-2 py-1 text-brand-700' : 'rounded-lg border border-brand-700 px-2 py-1 text-brand-700'}`}
+          >
+            {status}
+          </Text>
+        </View>
       </View>
-      <Text className="text-xl font-bold text-ink mt-3 mb-3">
+      <Text className="mt-3 mb-3 text-xl font-bold text-ink">
         {formatTripDateTime(trip.departureAt)}
       </Text>
       <RouteEndpoints
@@ -53,7 +61,7 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
         destination={trip.destinationLabel}
         originHint={trip.originHint}
         destinationHint={trip.destinationHint}
-        passenger={!driver}
+        smallOriginDot
       />
       <View className="flex-row items-center justify-between gap-2 mt-3">
         <View className="flex-row items-center gap-1.5 flex-1">

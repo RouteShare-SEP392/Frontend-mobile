@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { ChevronRight, MessageSquare, Star } from 'lucide-react-native';
+import { ChevronRight, MessageSquare, Star, Users } from 'lucide-react-native';
 import { BookingStatus } from '@/types';
 import { MyBooking } from '@/types/booking';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
@@ -54,7 +54,13 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
         accessibilityLabel={`Chuyến ${tripDepartureLabel(booking.departureAt)}, ${booking.originLabel} đến ${booking.destinationLabel}`}
       >
         <View className="flex-row items-center justify-between gap-2">
-          <Text className="text-xs font-medium text-muted">Bạn là hành khách</Text>
+          <View className="flex-row items-center bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200/60">
+            <Users size={13} color={colors.primary} />
+            <Text className="text-[11px] font-semibold text-brand-900 ml-1">Bạn là hành khách</Text>
+          </View>
+          {booking.isRecurringTrip && (
+            <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
+          )}
           <BookingStatusBadge status={status} />
         </View>
 
