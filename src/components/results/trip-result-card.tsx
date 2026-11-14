@@ -1,7 +1,15 @@
-import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
-import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { BadgeCheck, Car, ChevronRight, Clock, MapPin, Star } from 'lucide-react-native';
+import React, { useCallback, useState } from 'react';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
+import {
+  BadgeCheck,
+  Car,
+  ChevronRight,
+  Clock,
+  MapPin,
+  Repeat2,
+  Star,
+  Tag,
+} from 'lucide-react-native';
 import { TripResult } from '@/types/trip-result';
 import { formatKm, formatVnd } from '@/lib/cost-estimate';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
@@ -25,9 +33,22 @@ export const TripResultCard = React.memo(function TripResultCard({
 }: Props) {
   const handleOpen = useCallback(() => onOpen(trip.id), [onOpen, trip.id]);
   const { nearestPickup } = trip;
+  const avatarUrl = trip.driver.avatarUrl;
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string>();
+  const showAvatar = Boolean(avatarUrl && avatarUrl !== failedAvatarUrl);
   const isFar = nearestPickup.distanceKm > FAR_KM;
   const departure = new Date(trip.departureAt);
   const dayLabel = formatShortDay(departure);
+  const dropoff = trip.match ? new Date(trip.match.plannedDropoffTime) : null;
+  const dropoffTime =
+    dropoff && Number.isFinite(dropoff.getTime())
+      ? dropoff.toLocaleTimeString('vi-VN', {
+          timeZone: 'Asia/Ho_Chi_Minh',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        })
+      : null;
   const isOtherDay = !isSameDay(departure, requestedAt);
   const driverRating = displayRating(trip.driver.rating, trip.driver.reviewCount);
 
@@ -42,21 +63,32 @@ export const TripResultCard = React.memo(function TripResultCard({
       {/* Driver */}
       <View className="flex-row items-center">
         <View className="w-12 h-12 rounded-full bg-brand-50 items-center justify-center mr-3">
-          <Text className="text-brand-900 font-bold text-base">{trip.driver.initials}</Text>
+          {showAvatar && avatarUrl ? (
+            <Image
+              source={{ uri: avatarUrl }}
+              className="h-12 w-12 rounded-full"
+              onError={() => setFailedAvatarUrl(avatarUrl)}
+            />
+          ) : (
+            <Text className="text-brand-900 font-bold text-base">{trip.driver.initials}</Text>
+          )}
         </View>
         <View className="flex-1">
-          <View className="flex-row items-center flex-wrap">
+          <View className="flex-row items-center flex-wrap gap-y-1">
             <Text className="font-bold text-lg text-ink mr-1.5">{trip.driver.name}</Text>
             {trip.recurringTemplateId && (
-              <Text className="text-xs font-bold text-brand-700 mr-2">Định kỳ</Text>
+              <View className="mr-2 flex-row items-center gap-1 rounded-full bg-indigo-50 px-2 py-1">
+                <Repeat2 size={12} color="#4338ca" />
+                <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
+              </View>
+            )}
+            {trip.isBestMatch && (
+              <View className="bg-accent px-2 py-0.5 rounded-full mr-2">
+                <Text className="text-xs font-bold text-brand-900">Phù hợp nhất</Text>
+              </View>
             )}
             {trip.driver.isVerified && (
               <BadgeCheck size={16} color={colors.info} fill={colors.infoSoft} />
-            )}
-            {trip.isBestMatch && (
-              <View className="bg-accent px-2 py-0.5 rounded-full ml-2">
-                <Text className="text-xs font-bold text-brand-900">Phù hợp nhất</Text>
-              </View>
             )}
           </View>
           <View className="flex-row items-center mt-0.5">
@@ -78,90 +110,67 @@ export const TripResultCard = React.memo(function TripResultCard({
             <Car size={13} color={colors.textMuted} />
             <Text className="text-xs text-muted ml-1.5">
               {trip.driver.vehicleName} ·{' '}
-              <Text className="text-brand-700 font-semibold">
-                Còn {trip.availableSeats} chỗ trên chặng này
-              </Text>
+              <Text className="text-brand-700 font-semibold">Còn {trip.availableSeats} chỗ</Text>
             </Text>
           </View>
         </View>
       </View>
 
-      {/* Departure + nearest pickup */}
-      <View className="bg-canvas rounded-xl p-3 mt-3 flex-row">
-        <View className="mr-4">
-          <View className="flex-row items-center">
-            <Clock size={12} color={colors.primary} />
-            <Text className="text-xs text-muted font-semibold ml-1">Đón bạn dự kiến</Text>
-          </View>
-          <Text className="text-sm font-bold text-ink mt-0.5">
-            {trip.departureTime}
-            <Text className={isOtherDay ? 'text-amber-600' : 'text-ink'}> · {dayLabel}</Text>
-          </Text>
-          <Text className="text-xs text-muted">{trip.timeFlexibility}</Text>
-        </View>
-        <View className="flex-1">
-          <View className="flex-row items-center">
-            <MapPin size={12} color={colors.primary} />
-            <Text className="text-xs text-muted font-semibold ml-1">Đón gần bạn nhất</Text>
-          </View>
-          <Text className="text-sm font-bold text-ink mt-0.5" numberOfLines={1}>
-            {nearestPickup.label}
-          </Text>
-          <Text className={`text-xs ${isFar ? 'text-amber-600' : 'text-muted'}`}>
-            {nearestPickup.time} · cách bạn {formatKm(nearestPickup.distanceKm)}
-          </Text>
-        </View>
-      </View>
-
-      {trip.match && (
-        <Text className="text-sm text-ink mt-3">
-          Trả bạn dự kiến: {formatVietnamTimestamp(trip.match.plannedDropoffTime)} ·{' '}
-          {trip.dropoffPoint}
-        </Text>
-      )}
-
-      {Boolean(trip.scheduledRestStops?.length) && (
-        <View className="mt-3">
-          <Text className="text-xs font-bold text-ink">
-            Điểm nghỉ trong chặng · {trip.scheduledRestStops?.length} điểm
-          </Text>
-          {trip.scheduledRestStops?.map((stop, i) => (
-            <View key={stop.id} className="mt-1">
-              <Text className="text-xs text-ink">
-                {i + 1}. {stop.stopName || stop.stopAddress}
-              </Text>
-              <Text className="text-xs text-muted">
-                Đến{' '}
-                {stop.plannedArrivalTime
-                  ? formatVietnamTimestamp(stop.plannedArrivalTime)
-                  : 'chưa có giờ'}{' '}
-                · Rời{' '}
-                {stop.plannedDepartureTime
-                  ? formatVietnamTimestamp(stop.plannedDepartureTime)
-                  : 'chưa có giờ'}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
-      {trip.fareEstimate && (
-        <View className="mt-3">
-          <Text className="text-xs text-muted">Tạm tính cho {trip.fareEstimate.seats} ghế</Text>
-          <View className="flex-row items-center flex-wrap gap-2">
-            {trip.fareEstimate.discountPercent > 0 && (
-              <Text className="text-muted line-through">
-                {formatVnd(Number(trip.fareEstimate.original))}
+      <View className="mt-3 gap-1.5 rounded-xl bg-canvas px-3 py-2">
+        <View className="flex-row items-center gap-2">
+          <Clock size={14} color={colors.primary} />
+          <Text className="font-bold text-ink">
+            Đón {trip.departureTime}
+            <Text className={isOtherDay ? 'text-amber-700' : 'text-muted'}> · {dayLabel}</Text>
+            {dropoffTime && dropoff && (
+              <Text className="text-muted">
+                {' · Trả '}
+                {dropoffTime}
+                {!isSameDay(departure, dropoff) && ` · ${formatShortDay(dropoff)}`}
               </Text>
             )}
-            <Text className="text-brand-700 font-bold">
-              {formatVnd(Number(trip.fareEstimate.payable))}
-            </Text>
-          </View>
+          </Text>
         </View>
-      )}
-      <View className="flex-row items-center justify-end mt-3">
-        <Text className="text-sm font-bold text-brand-700 mr-0.5">Xem giá & chi tiết</Text>
-        <ChevronRight size={16} color={colors.primaryDark} />
+        <View className="flex-row items-center gap-2">
+          <MapPin size={14} color={colors.primary} />
+          <Text className="flex-1 text-xs text-muted" numberOfLines={1}>
+            {nearestPickup.label}
+          </Text>
+          {nearestPickup.distanceKm > 0 && (
+            <Text className={isFar ? 'text-xs text-amber-700' : 'text-xs text-muted'}>
+              {formatKm(nearestPickup.distanceKm)}
+            </Text>
+          )}
+        </View>
+      </View>
+      <View className="mt-3 flex-row flex-wrap items-end justify-between gap-2">
+        {trip.fareEstimate && (
+          <View className="gap-1">
+            {trip.fareEstimate.discountPercent > 0 && (
+              <View className="self-start flex-row items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5">
+                <Tag size={12} color="#047857" />
+                <Text className="text-xs font-semibold text-emerald-800">
+                  Khách quen −{trip.fareEstimate.discountPercent}%
+                </Text>
+              </View>
+            )}
+            <Text className="text-xs text-muted">Tạm tính cho {trip.fareEstimate.seats} ghế</Text>
+            <View className="flex-row flex-wrap items-center gap-2">
+              {trip.fareEstimate.discountPercent > 0 && (
+                <Text className="text-xs text-muted line-through">
+                  {formatVnd(Number(trip.fareEstimate.original))}
+                </Text>
+              )}
+              <Text className="font-bold text-brand-700">
+                {formatVnd(Number(trip.fareEstimate.payable))}
+              </Text>
+            </View>
+          </View>
+        )}
+        <View className="ml-auto flex-row items-center gap-0.5">
+          <Text className="text-sm font-bold text-brand-700">Xem chi tiết</Text>
+          <ChevronRight size={16} color={colors.primaryDark} />
+        </View>
       </View>
     </TouchableOpacity>
   );
