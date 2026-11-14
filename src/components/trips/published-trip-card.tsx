@@ -92,6 +92,9 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
           <Text className="text-[11px] font-semibold text-brand-900 ml-1">Bạn là tài xế</Text>
         </View>
 
+        {trip.recurringTemplateId && (
+          <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
+        )}
         <View
           className={`px-2.5 py-0.5 rounded-full border ${statusBadge.bg} ${statusBadge.border}`}
         >

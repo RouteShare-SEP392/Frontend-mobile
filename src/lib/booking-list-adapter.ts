@@ -13,6 +13,7 @@ export function toMyBooking(booking: BookingApi): MyBooking {
       : name.slice(0, 2).toUpperCase();
   return {
     id: booking.id,
+    isRecurringTrip: booking.isRecurringTrip,
     tripCode: booking.bookingCode,
     status: booking.status as BookingStatus,
     departureAt: booking.plannedPickupTime,

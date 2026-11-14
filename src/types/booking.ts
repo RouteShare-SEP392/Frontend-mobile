@@ -11,6 +11,7 @@ export interface BookingDriver {
 
 /** A passenger's booking as shown in "Chuyến đi" (upcoming + history). */
 export interface MyBooking {
+  isRecurringTrip?: boolean | null;
   id: string;
   tripCode: string;
   status: BookingStatus;

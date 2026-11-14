@@ -11,6 +11,7 @@ export const MY_PUBLISHED_TRIPS_QUERY = gql`
       totalDistanceKm
       totalDurationMinutes
       status
+      recurringTemplateId
       vehicle {
         id
         make

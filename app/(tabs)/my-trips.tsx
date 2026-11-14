@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useMyTrips, type MyTripsTab } from '@/hooks/use-my-trips';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
@@ -8,6 +9,7 @@ import { MyTripList } from '@/components/trips/my-trip-list';
 import { colors } from '@/theme/colors';
 
 export default function MyTripsScreen() {
+  const router = useRouter();
   const trips = useMyTrips();
   const isDriverApproved = useIsDriverApproved();
   const tabs: { key: MyTripsTab; label: string; count: number }[] = [
@@ -37,6 +39,13 @@ export default function MyTripsScreen() {
             </Pressable>
           )}
         </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/recurring-trips')}
+          className="min-h-11 justify-center"
+        >
+          <Text className="font-semibold text-brand-700">Chuyến định kỳ</Text>
+        </Pressable>
         <View style={styles.tabs}>
           {tabs.map((tab) => (
             <Pressable
