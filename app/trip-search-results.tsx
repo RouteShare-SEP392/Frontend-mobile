@@ -141,11 +141,21 @@ export default function TripSearchResultsScreen() {
           ) : (
             <EmptyState
               art="calendar"
-              title="Chưa có chuyến đi phù hợp"
-              body="Hiện chưa có tài xế nào đăng chuyến quanh khung giờ này. Bạn có thể mở rộng thời gian hoặc thử đổi điểm đón/trả."
+              title={
+                r.vehicleFilterLabel
+                  ? `Chưa có chuyến ${r.vehicleFilterLabel.toLowerCase()} phù hợp`
+                  : 'Chưa có chuyến đi phù hợp'
+              }
+              body={
+                r.vehicleFilterLabel
+                  ? `Hiện chưa có tài xế ${r.vehicleFilterLabel.toLowerCase()} nào đăng chuyến quanh khung giờ này. Bạn có thể chọn loại xe "Tất cả" hoặc đổi thời gian, điểm đón/trả.`
+                  : 'Hiện chưa có tài xế nào đăng chuyến quanh khung giờ này. Bạn có thể mở rộng thời gian hoặc thử đổi điểm đón/trả.'
+              }
               action={
-                <Button onPress={r.editSearch} accessibilityLabel="Đổi thời gian hoặc điểm đón">
-                  Đổi thời gian hoặc điểm đón
+                <Button onPress={r.editSearch} accessibilityLabel="Đổi tìm kiếm">
+                  {r.vehicleFilterLabel
+                    ? 'Đổi loại xe hoặc thời gian'
+                    : 'Đổi thời gian hoặc điểm đón'}
                 </Button>
               }
             />

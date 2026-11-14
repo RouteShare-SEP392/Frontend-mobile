@@ -9,10 +9,6 @@ function keyExtractor(preview: ConversationPreview) {
   return preview.id;
 }
 
-function Separator() {
-  return <View className="h-px bg-border ml-20" />;
-}
-
 export default function MessagesScreen() {
   const { previews, openChat } = useConversations();
 
@@ -23,10 +19,10 @@ export default function MessagesScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
-      <View className="px-5 pt-4 pb-3 border-b border-border">
-        <Text className="text-2xl font-bold text-ink">Tin nhắn</Text>
-        <Text className="text-xs text-muted mt-0.5">
-          Trao đổi điểm đón và thời gian với người đi cùng chuyến
+      <View className="px-5 pt-4 pb-2">
+        <Text className="text-2xl font-bold text-ink mb-2">Tin nhắn</Text>
+        <Text className="text-xs text-muted">
+          Chỉ nhắn được với người cùng chuyến, đến 24 giờ sau khi chuyến kết thúc.
         </Text>
       </View>
 
@@ -34,7 +30,7 @@ export default function MessagesScreen() {
         data={previews}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
-        ItemSeparatorComponent={Separator}
+        contentContainerClassName="px-5"
         ListEmptyComponent={
           <View className="items-center justify-center py-20 px-6">
             <View className="mb-3">

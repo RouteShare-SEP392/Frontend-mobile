@@ -41,6 +41,15 @@ export function formatMessageTime(iso: string): string {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
 }
 
+/** Chat day separator pill: "Hôm nay", "Hôm qua", else "T7, 26/09". */
+export function formatChatDay(iso: string): string {
+  const date = new Date(iso);
+  const offset = dayOffset(date);
+  if (offset === 0) return 'Hôm nay';
+  if (offset === -1) return 'Hôm qua';
+  return `${WEEK_DAYS[date.getDay()]}, ${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
+}
+
 /** Bubble timestamp: always the clock time, prefixed with the day when not today. */
 export function formatBubbleTime(iso: string): string {
   const date = new Date(iso);

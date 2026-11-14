@@ -5,7 +5,7 @@ import { useAuth } from '@/context/auth.context';
 import { useQuery } from '@apollo/client/react';
 import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
 import { SavedPlace } from '@/constants/saved-places';
-import { useTripSearchStore, RecentSearch } from '@/stores/use-search-store';
+import { useTripSearchStore, RecentSearch, type VehicleFilter } from '@/stores/use-search-store';
 import { FixedSchedule, useFixedSchedulesStore } from '@/stores/use-fixed-schedules-store';
 
 /** Home shows only the latest few; the full list lives on the search screen. */
@@ -40,6 +40,7 @@ export function useHomeScreen() {
   const recentSearches = useTripSearchStore((state) => state.recentSearches);
   const setOrigin = useTripSearchStore((state) => state.setOrigin);
   const setFixedTime = useTripSearchStore((state) => state.setFixedTime);
+  const setVehicleFilter = useTripSearchStore((state) => state.setVehicleFilter);
   const schedules = useFixedSchedulesStore((state) => state.schedules);
 
   // Home's header is dark moss: light status bar text while Home is focused,
@@ -63,27 +64,34 @@ export function useHomeScreen() {
 
   const navigate = useCallback((href: Href) => router.push(href), [router]);
 
-  const openSearch = useCallback(
-    () => router.push({ pathname: '/search', params: { focus: 'destination' } }),
-    [router],
+  // Every Home entry into search starts as "Tất cả"; only the Ô tô / Xe máy tiles preselect a type.
+  const searchWithVehicle = useCallback(
+    (vehicle: VehicleFilter) => {
+      setVehicleFilter(vehicle);
+      router.push({ pathname: '/search', params: { focus: 'destination' } });
+    },
+    [setVehicleFilter, router],
   );
+  const openSearch = useCallback(() => searchWithVehicle('ALL'), [searchWithVehicle]);
 
   // Saved-place chips ("Nhà", "Công ty") prefill the destination.
   const openSearchToPlace = useCallback(
     (place: SavedPlace) => {
       setDestination(place.location);
+      setVehicleFilter('ALL');
       router.push('/search');
     },
-    [setDestination, router],
+    [setDestination, setVehicleFilter, router],
   );
 
   // Recent routes open the form prefilled so date/time can still be adjusted.
   const openRecentSearch = useCallback(
     (recent: RecentSearch) => {
       applyRecentSearch(recent);
+      setVehicleFilter('ALL');
       router.push('/search');
     },
-    [applyRecentSearch, router],
+    [applyRecentSearch, setVehicleFilter, router],
   );
 
   // Route + time go to the store; the search screen restores the recurring days from scheduleId.
@@ -92,9 +100,10 @@ export function useHomeScreen() {
       if (schedule.origin) setOrigin(schedule.origin);
       if (schedule.destination) setDestination(schedule.destination);
       setFixedTime(schedule.time);
+      setVehicleFilter('ALL');
       router.push({ pathname: '/search', params: { scheduleId: schedule.id } });
     },
-    [setOrigin, setDestination, setFixedTime, router],
+    [setOrigin, setDestination, setFixedTime, setVehicleFilter, router],
   );
 
   const openProfile = useCallback(() => router.push('/(tabs)/profile'), [router]);
@@ -115,6 +124,7 @@ export function useHomeScreen() {
     frequentRoutes,
     openFrequentRoute,
     navigate,
+    searchWithVehicle,
     openSearch,
     openSearchToPlace,
     openRecentSearch,

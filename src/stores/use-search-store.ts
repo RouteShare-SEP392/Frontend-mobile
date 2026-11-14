@@ -34,12 +34,19 @@ function isSameLocation(a: MapLocation, b: MapLocation): boolean {
   return a.latitude === b.latitude && a.longitude === b.longitude;
 }
 
+/** Vehicle filter for a passenger search — CAR covers both 4- and 7-seat cars. */
+export type VehicleFilter = 'ALL' | 'CAR' | 'MOTORBIKE';
+
+/** A motorbike trip carries exactly one passenger. */
+export const MOTORBIKE_MAX_SEATS = 1;
+
 export interface TripSearchState {
   origin: MapLocation | null;
   destination: MapLocation | null;
   departureDate: string;
   fixedTime: string;
   seatsNeeded: number;
+  vehicleFilter: VehicleFilter;
   // In-memory only (no persistent storage package yet) — cleared on app restart.
   recentSearches: RecentSearch[];
   setOrigin: (origin: MapLocation) => void;
@@ -48,6 +55,7 @@ export interface TripSearchState {
   setDepartureDate: (date: string) => void;
   setFixedTime: (time: string) => void;
   setSeatsNeeded: (seats: number) => void;
+  setVehicleFilter: (filter: VehicleFilter) => void;
   addRecentSearch: () => void;
   applyRecentSearch: (recent: RecentSearch) => void;
   reset: () => void;
@@ -59,6 +67,7 @@ export const useTripSearchStore = create<TripSearchState>((set) => ({
   departureDate: getLocalDateString(new Date()),
   fixedTime: getNextQuarterHour(new Date()),
   seatsNeeded: 1,
+  vehicleFilter: 'ALL',
   recentSearches: [],
   setOrigin: (origin) => set({ origin }),
   setDestination: (destination) => set({ destination }),
@@ -70,6 +79,14 @@ export const useTripSearchStore = create<TripSearchState>((set) => ({
   setDepartureDate: (departureDate) => set({ departureDate }),
   setFixedTime: (fixedTime) => set({ fixedTime }),
   setSeatsNeeded: (seatsNeeded) => set({ seatsNeeded }),
+  setVehicleFilter: (vehicleFilter) =>
+    set((state) => ({
+      vehicleFilter,
+      seatsNeeded:
+        vehicleFilter === 'MOTORBIKE'
+          ? Math.min(state.seatsNeeded, MOTORBIKE_MAX_SEATS)
+          : state.seatsNeeded,
+    })),
   addRecentSearch: () =>
     set((state) => {
       if (!state.origin || !state.destination) return state;
@@ -99,5 +116,6 @@ export const useTripSearchStore = create<TripSearchState>((set) => ({
       departureDate: getLocalDateString(new Date()),
       fixedTime: getNextQuarterHour(new Date()),
       seatsNeeded: 1,
+      vehicleFilter: 'ALL',
     }),
 }));

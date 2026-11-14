@@ -1152,7 +1152,10 @@ input, no network images. Sections, top to bottom:
 
     1. Header (greeting, avatar)
     2. Search prompt "Bạn muốn đi đâu?" and saved-place chips ("Nhà", "Công ty")
-    3. Service grid: "Đi chung", "Lịch cố định", "Ví"
+    3. Service grid (one row of 4): "Ô tô", "Xe máy", "Định kỳ", "An toàn".
+       "Ô tô" / "Xe máy" open /search (destination focused) with that vehicle type
+       preselected; every other Home entry into search resets it to "Tất cả".
+       "Lịch sử" lives in Tài khoản, "Lịch cố định" inside "Định kỳ".
     4. Upcoming trip card (only when one exists)
     5. Pending actions (e.g. phone verification)
     6. Recent searches ("Đi gần đây")
@@ -1178,6 +1181,14 @@ Booked trips: "Chuyến đi" cards and the Home upcoming-trip card open
 /booking/[id] (pickup note, driver, chat, cancel for PENDING/CONFIRMED,
 rating for COMPLETED). Chat header opens the same booking screen.
 
+Chat UI follows prototype #30 / B20: list rows (avatar, name, time, last message, unread
+badge) under "Chỉ nhắn được với người cùng chuyến, đến 24 giờ sau khi chuyến kết thúc.";
+chat header shows avatar, name, vehicle label (fallback trip code · route) and a call button
+only when a phone is known; day pills separate messages; the bottom sheet holds a
+collapsible "Gợi ý trả lời" list (tapping fills the input, never auto-sends) and a
+rounded input + send. No attachment button until attachments exist. Conversations
+still come from an empty local store — no chat API is wired yet.
+
 Fixed schedules ("Lịch cố định") store the route as well as time/days, so
 choosing one fills the whole search form. Home shows them as "Tuyến bạn hay đi".
 
@@ -1188,8 +1199,11 @@ the destination; picking the destination returns to the full form.
 
 Search fields: "Điểm đón", "Điểm đến", "Ngày đi" / "Giờ", and the "Định kỳ" switch
 (when enabled: weekdays, default Monday-Friday, and end date, default 4 weeks), passenger count
-(max 4). No vehicle-type field (filter on results instead) and no route map
-preview on the form. Recurring search no longer auto-creates a fixed
+(max 4), and a "Loại xe" segmented control ("Tất cả" / "Ô tô" / "Xe máy"; Ô tô covers
+4- and 7-seat cars). Choosing "Xe máy" caps passengers at 1. The vehicle type is
+applied client-side to results via `trip.vehicle.vehicleType` and appended to the
+results summary (e.g. "07:30 · T7, 26/09 · 1 người · Xe máy"); the empty state names
+the chosen type. No route map preview on the form. Recurring search no longer auto-creates a fixed
 schedule; the star header button saves the route to "Lịch cố định" with an
 auto-generated title.
 

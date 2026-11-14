@@ -46,7 +46,7 @@ export default function HomeScreen() {
         {home.isPhoneUnverified && <PhoneVerificationBanner onPressVerify={home.openVerifyPhone} />}
 
         {/* ── 4. Shortcuts not already in the tab bar (Uber-style 3D tiles) ── */}
-        <HomeServiceGrid onNavigate={home.navigate} />
+        <HomeServiceGrid onNavigate={home.navigate} onSearchVehicle={home.searchWithVehicle} />
 
         <ActiveTripsHome />
         {/* ── 5. Upcoming trip ── */}

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InteractionManager } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
-import { useTripSearchStore } from '@/stores/use-search-store';
+import { useTripSearchStore, type VehicleFilter } from '@/stores/use-search-store';
 import { TripResult } from '@/types/trip-result';
 import { formatShortDay, toLocalDateTime } from '@/lib/format-date';
 import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
@@ -26,6 +26,18 @@ const SORTERS: Record<ResultsFilter, (a: TripResult, b: TripResult) => number> =
   soonest: byDeparture,
 };
 
+const VEHICLE_FILTER_LABEL: Record<VehicleFilter, string | null> = {
+  ALL: null,
+  CAR: 'Ô tô',
+  MOTORBIKE: 'Xe máy',
+};
+
+function matchesVehicle(trip: TripResult, filter: VehicleFilter): boolean {
+  if (filter === 'ALL') return true;
+  if (filter === 'MOTORBIKE') return trip.vehicleType === 'MOTORBIKE';
+  return !!trip.vehicleType?.startsWith('CAR');
+}
+
 function formatHHMM(date: Date): string {
   const h = String(date.getHours()).padStart(2, '0');
   const m = String(date.getMinutes()).padStart(2, '0');
@@ -45,6 +57,7 @@ export function useTripResults() {
   const departureDate = useTripSearchStore((state) => state.departureDate);
   const fixedTime = useTripSearchStore((state) => state.fixedTime);
   const seatsNeeded = useTripSearchStore((state) => state.seatsNeeded);
+  const vehicleFilter = useTripSearchStore((state) => state.vehicleFilter);
 
   const [filter, setFilter] = useState<ResultsFilter>('best');
   // Let the map paint first before firing trip search (reduces jank on mount).
@@ -98,7 +111,14 @@ export function useTripResults() {
       const driverName = trip.driver?.fullName || 'Tài xế RouteShare';
       const vehicleMake = trip.vehicle?.make || '';
       const vehicleModel = trip.vehicle?.model || '';
-      const vehicleName = `${vehicleMake} ${vehicleModel}`.trim() || 'Xe 4 chỗ';
+      const vehicleType: string | undefined = trip.vehicle?.vehicleType ?? undefined;
+      const vehicleName =
+        `${vehicleMake} ${vehicleModel}`.trim() ||
+        (vehicleType === 'MOTORBIKE'
+          ? 'Xe máy'
+          : vehicleType === 'CAR_7_SEATS'
+            ? 'Xe 7 chỗ'
+            : 'Xe 4 chỗ');
 
       return {
         id: trip.id,
@@ -141,6 +161,7 @@ export function useTripResults() {
         match: adaptBookingMatch(match),
         totalDistanceKm: trip.totalDistanceKm,
         isBestMatch: match.isBestMatch,
+        vehicleType,
         nearestPickup: {
           label: match.nearestPickupLabel || origin?.label,
           time: formatHHMM(new Date(match.plannedPickupTime)),
@@ -150,18 +171,21 @@ export function useTripResults() {
     });
   }, [data, destination, origin, validDate, seatsNeeded]);
 
-  const sortedResults = useMemo(() => [...results].sort(SORTERS[filter]), [results, filter]);
+  const sortedResults = useMemo(
+    () => results.filter((t) => matchesVehicle(t, vehicleFilter)).sort(SORTERS[filter]),
+    [results, vehicleFilter, filter],
+  );
 
   // Honest about time: if nothing leaves near the requested time, say so
   // instead of silently showing trips from another day.
   const hasTripNearRequestedTime = useMemo(
     () =>
-      results.some(
+      sortedResults.some(
         (t) =>
           Math.abs(new Date(t.departureAt).getTime() - requestedAt.getTime()) <=
           MATCH_WINDOW_MIN * 60 * 1000,
       ),
-    [results, requestedAt],
+    [sortedResults, requestedAt],
   );
 
   const openTrip = useCallback(
@@ -183,7 +207,10 @@ export function useTripResults() {
     origin,
     destination,
     routeLabel: `${origin?.label} → ${destination?.label}`,
-    whenLabel: `${requestedLabel} · ${seatsNeeded} người`,
+    whenLabel: [requestedLabel, `${seatsNeeded} người`, VEHICLE_FILTER_LABEL[vehicleFilter]]
+      .filter(Boolean)
+      .join(' · '),
+    vehicleFilterLabel: VEHICLE_FILTER_LABEL[vehicleFilter],
     requestedAt,
     requestedLabel,
     hasTripNearRequestedTime,

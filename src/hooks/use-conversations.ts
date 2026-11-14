@@ -7,6 +7,7 @@ export interface ConversationPreview {
   id: string;
   name: string;
   initials: string;
+  avatarUrl?: string | null;
   tripCode: string;
   routeLabel: string;
   lastMessage: string;
@@ -21,6 +22,7 @@ function toPreview(c: Conversation): ConversationPreview {
     id: c.id,
     name: c.participant.name,
     initials: c.participant.initials,
+    avatarUrl: c.participant.avatarUrl,
     tripCode: c.tripCode,
     routeLabel: c.routeLabel,
     lastMessage: last?.content ?? '',

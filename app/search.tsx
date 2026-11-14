@@ -3,13 +3,14 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Star } from 'lucide-react-native';
 import { Search } from '@/components/ui/solid-icons';
-import { useTripSearch, MAX_SEATS } from '@/hooks/use-trip-search';
+import { useTripSearch } from '@/hooks/use-trip-search';
 import { useLocationSearch } from '@/hooks/use-location-search';
 import { SearchLocationFields } from '@/components/search/search-location-fields';
 import { RouteSearchHeader } from '@/components/search/route-search-header';
 import { PlaceSearchPanel } from '@/components/search/place-search-panel';
 import { SearchScheduleFields } from '@/components/search/search-schedule-fields';
 import { SeatsStepper } from '@/components/search/seats-stepper';
+import { VehicleTypePicker } from '@/components/search/vehicle-type-picker';
 import { SearchQuickPicks } from '@/components/search/search-quick-picks';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
@@ -133,9 +134,11 @@ export default function SearchScreen() {
               onPressEndDate={s.openEndDatePicker}
             />
 
+            <VehicleTypePicker value={s.vehicleFilter} onChange={s.setVehicleFilter} />
+
             <SeatsStepper
               seats={s.seatsNeeded}
-              max={MAX_SEATS}
+              max={s.maxSeats}
               onDecrement={s.handleDecrement}
               onIncrement={s.handleIncrement}
             />

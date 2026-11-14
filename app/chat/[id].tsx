@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -10,19 +10,19 @@ import {
   type ListRenderItem,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { Icon } from '@/components/ui/icon';
+import { ArrowLeft } from 'lucide-react-native';
+import { Phone } from '@/components/ui/solid-icons';
+import { IconButton } from '@/components/ui/icon-button';
+import { Avatar } from '@/components/ui/primitives';
 import { useChat } from '@/hooks/use-chat';
 import { MessageBubble } from '@/components/messages/message-bubble';
-import { ChatInput } from '@/components/messages/chat-input';
-import { QuickReplies } from '@/components/messages/quick-replies';
+import { ChatComposer } from '@/components/messages/chat-composer';
+import { isSameDay } from '@/lib/format-date';
 import { ChatMessage } from '@/types/message';
 
 function keyExtractor(message: ChatMessage) {
   return message.id;
 }
-
-const renderItem: ListRenderItem<ChatMessage> = ({ item }) => <MessageBubble message={item} />;
 
 export default function ChatScreen() {
   const {
@@ -32,46 +32,63 @@ export default function ChatScreen() {
     setDraft,
     canSend,
     send,
-    sendQuickReply,
+    canCall,
+    callParticipant,
     openBooking,
     goBack,
   } = useChat();
 
+  // `messages` is newest-first (inverted list): the chronologically previous message is index + 1.
+  const renderItem = useCallback<ListRenderItem<ChatMessage>>(
+    ({ item, index }) => {
+      const previous = messages[index + 1];
+      const showDay =
+        !previous || !isSameDay(new Date(previous.createdAt), new Date(item.createdAt));
+      return <MessageBubble message={item} showDay={showDay} />;
+    },
+    [messages],
+  );
+
   return (
-    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-surface-muted" edges={['top']}>
       {/* ── Header ── */}
-      <View className="flex-row items-center px-2 py-2 border-b border-border">
-        <TouchableOpacity
-          onPress={goBack}
-          className="w-11 h-11 items-center justify-center"
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-        >
-          <Icon icon={ChevronLeft} size="lg" tone="ink" />
-        </TouchableOpacity>
+      <View className="flex-row items-center px-2 py-2">
+        <IconButton icon={ArrowLeft} accessibilityLabel="Quay lại" onPress={goBack} tone="ink" />
         {conversation && (
-          // Tapping the header opens the booking this conversation is about.
-          <TouchableOpacity
-            onPress={openBooking}
-            className="flex-1 flex-row items-center"
-            accessibilityRole="button"
-            accessibilityLabel={`Xem chuyến ${conversation.tripCode}`}
-          >
-            <View className="w-9 h-9 rounded-full bg-primary-soft items-center justify-center mr-2.5">
-              <Text className="text-primary font-bold text-xs">
-                {conversation.participant.initials}
-              </Text>
-            </View>
-            <View className="flex-1">
-              <Text className="text-[15px] font-bold text-ink" numberOfLines={1}>
-                {conversation.participant.name}
-              </Text>
-              <Text className="text-xs text-muted" numberOfLines={1}>
-                {conversation.tripCode} · {conversation.routeLabel}
-              </Text>
-            </View>
-            <Icon icon={ChevronRight} size="md" tone="subtle" style={styles.headerChevron} />
-          </TouchableOpacity>
+          <>
+            {/* Tapping the person opens the booking this conversation is about. */}
+            <Pressable
+              onPress={openBooking}
+              className="flex-1 flex-row items-center"
+              accessibilityRole="button"
+              accessibilityLabel={`${conversation.participant.name}, xem chuyến ${conversation.tripCode}`}
+            >
+              <Avatar
+                name={conversation.participant.name}
+                uri={conversation.participant.avatarUrl}
+                size={40}
+              />
+              <View className="flex-1 ml-2">
+                <Text className="text-[15px] font-bold text-ink" numberOfLines={1}>
+                  {conversation.participant.name}
+                </Text>
+                <Text className="text-xs text-muted" numberOfLines={1}>
+                  {conversation.vehicleLabel ||
+                    `${conversation.tripCode} · ${conversation.routeLabel}`}
+                </Text>
+              </View>
+            </Pressable>
+            {canCall && (
+              <IconButton
+                icon={Phone}
+                accessibilityLabel={`Gọi ${conversation.participant.name}`}
+                variant="outline"
+                tone="ink"
+                onPress={callParticipant}
+                className="mr-2"
+              />
+            )}
+          </>
         )}
       </View>
 
@@ -85,16 +102,23 @@ export default function ChatScreen() {
             keyExtractor={keyExtractor}
             renderItem={renderItem}
             inverted
-            className="flex-1 bg-canvas"
+            className="flex-1"
             contentContainerStyle={styles.listContent}
             keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              // Inverted list flips its children; flip back so the hint reads upright.
+              <View style={styles.flip} className="items-center px-8 py-10">
+                <Text className="text-sm text-muted text-center">
+                  Hãy chào {conversation.participant.name} và hẹn điểm đón nhé.
+                </Text>
+              </View>
+            }
           />
-          <QuickReplies onSend={sendQuickReply} />
-          <ChatInput value={draft} onChangeText={setDraft} canSend={canSend} onSend={send} />
+          <ChatComposer value={draft} onChangeText={setDraft} canSend={canSend} onSend={send} />
         </KeyboardAvoidingView>
       ) : (
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-sm text-muted">Không tìm thấy cuộc trò chuyện.</Text>
+        <View className="flex-1 items-center justify-center px-8">
+          <Text className="text-sm text-muted text-center">Không tìm thấy cuộc trò chuyện.</Text>
         </View>
       )}
     </SafeAreaView>
@@ -102,6 +126,6 @@ export default function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
-  listContent: { paddingVertical: 12 },
-  headerChevron: { marginRight: 8 },
+  listContent: { paddingHorizontal: 16, paddingVertical: 8, flexGrow: 1 },
+  flip: { transform: [{ scaleY: -1 }] },
 });

@@ -4,14 +4,14 @@ import { useApolloClient } from '@apollo/client/react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { COMPUTE_ROUTE } from '@/graphql/queries/routing.queries';
 import { preloadGoongPreviewStyle } from '@/utils/goong-style-cache';
-import { useTripSearchStore, RecentSearch } from '@/stores/use-search-store';
+import { useTripSearchStore, RecentSearch, MOTORBIKE_MAX_SEATS } from '@/stores/use-search-store';
 import { useFixedSchedulesStore, FixedSchedule } from '@/stores/use-fixed-schedules-store';
 import { WEEKDAYS, WEEK_DAYS } from '@/lib/format-days';
 import { MapLocation } from '@/constants/map-locations';
 import { calendarDayInHorizon, isWithinTripHorizon, tripDayOptions } from '@/lib/trip-calendar';
 import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
 
-/** Seat cap for a passenger search — no vehicle filter on the form, results screen filters by free seats. */
+/** Seat cap for a passenger search; a motorbike search is capped at MOTORBIKE_MAX_SEATS. */
 export const MAX_SEATS = 4;
 const DAY_MS = 1000 * 60 * 60 * 24;
 
@@ -59,6 +59,7 @@ export function useTripSearch() {
     departureDate,
     fixedTime,
     seatsNeeded,
+    vehicleFilter,
     recentSearches,
     setOrigin,
     setDestination,
@@ -66,9 +67,11 @@ export function useTripSearch() {
     setFixedTime,
     swapLocations,
     setSeatsNeeded,
+    setVehicleFilter,
     addRecentSearch,
     applyRecentSearch,
   } = useTripSearchStore();
+  const maxSeats = vehicleFilter === 'MOTORBIKE' ? MOTORBIKE_MAX_SEATS : MAX_SEATS;
   const fixedSchedules = useFixedSchedulesStore((state) => state.schedules);
   const addFixedSchedule = useFixedSchedulesStore((state) => state.addSchedule);
 
@@ -190,8 +193,8 @@ export function useTripSearch() {
   }, [seatsNeeded, setSeatsNeeded]);
 
   const handleIncrement = useCallback(() => {
-    if (seatsNeeded < MAX_SEATS) setSeatsNeeded(seatsNeeded + 1);
-  }, [seatsNeeded, setSeatsNeeded]);
+    if (seatsNeeded < maxSeats) setSeatsNeeded(seatsNeeded + 1);
+  }, [seatsNeeded, maxSeats, setSeatsNeeded]);
 
   // ── Quick picks below the form ──
   const selectRecentSearch = useCallback(
@@ -343,6 +346,9 @@ export function useTripSearch() {
     closeTimePicker,
     confirmTime,
     seatsNeeded,
+    maxSeats,
+    vehicleFilter,
+    setVehicleFilter,
     handleDecrement,
     handleIncrement,
     recentSearches,
