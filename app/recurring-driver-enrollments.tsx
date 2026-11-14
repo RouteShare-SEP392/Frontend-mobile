@@ -59,7 +59,13 @@ function List({ templateId }: { templateId: string }) {
   };
   function confirm(item: RecurringEnrollment, choice: keyof typeof choices) {
     const { title, document, field, message } = choices[choice];
-    Alert.alert(title, message, [
+    const dates = item.retainedUpcomingDates ?? [];
+    const retained = dates.map((date) => date.split('-').reverse().join('/')).join(', ');
+    const confirmation =
+      choice === 'stop' && dates.length
+        ? `Các đặt chỗ định kỳ đã tạo vẫn được giữ: ${retained}.`
+        : message;
+    Alert.alert(title, confirmation, [
       { text: 'Quay lại', style: 'cancel' },
       {
         text: 'Xác nhận',
@@ -102,13 +108,22 @@ function List({ templateId }: { templateId: string }) {
           <Text className="font-bold">{item.passengerName || 'Khách'}</Text>
           <Text>
             {enrollmentStatusLabel[item.status]} ·{' '}
-            {item.mode === 'AUTO_BOOK' ? 'Follow' : 'Nhắc sớm'}
+            {item.mode === 'AUTO_BOOK' ? 'Tự động đặt chỗ' : 'Nhắc xác nhận'}
           </Text>
           <Text>
             {item.scope.pickupLabel} → {item.scope.dropoffLabel} · {item.scope.seatsBooked} chỗ
           </Text>
-          <Text>
-            {item.scope.weekdays.map((day) => recurringWeekdays[day]).join(', ')} ·{' '}
+          <View className="flex-row flex-wrap gap-2">
+            {item.scope.weekdays.map((day) => (
+              <Text
+                key={day}
+                className="rounded-full bg-indigo-50 px-3 py-1 font-semibold text-indigo-700"
+              >
+                {recurringWeekdays[day]}
+              </Text>
+            ))}
+          </View>
+          <Text className="text-muted">
             {item.scope.pickupWindowStart}–{item.scope.pickupWindowEnd}
           </Text>
           <Text>Tối đa {item.scope.maxCostPerKm} đồng/km</Text>

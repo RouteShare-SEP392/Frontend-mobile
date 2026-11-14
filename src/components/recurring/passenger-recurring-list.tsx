@@ -49,7 +49,11 @@ export function PassengerRecurringList() {
           </View>
           <View className="flex-row flex-wrap items-center gap-2">
             <Text className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-              {enrollmentStatusLabel[item.status]}
+              {item.stoppedByDriver && item.status === 'STOPPED'
+                ? 'Tài xế đã dừng'
+                : item.waitingForTrips && item.status === 'APPROVED'
+                  ? 'Đã duyệt · Chờ chuyến mới'
+                  : enrollmentStatusLabel[item.status]}
             </Text>
             <Text className="text-xs text-muted">
               {item.mode === 'AUTO_BOOK' ? 'Tự đặt' : 'Nhắc sớm'}
