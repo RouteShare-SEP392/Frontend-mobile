@@ -64,32 +64,19 @@ export default function BookingReviewScreen() {
             </TouchableOpacity>
           </View>
         )}
-        {r.preview && r.trip && (
-          <>
-            <BookingJourneyMap trip={r.trip} preview={r.preview} />
-            <BookingJourneyTimeline preview={r.preview} stops={r.trip.stops} />
-          </>
-        )}
-        {r.trip?.recurringTemplateId && (
-          <TouchableOpacity
-            accessibilityRole="button"
-            className="min-h-11 mb-3 justify-center"
-            onPress={() =>
-              r.router.push({
-                pathname: '/recurring-schedule',
-                params: { templateId: r.trip!.recurringTemplateId! },
-              })
-            }
-          >
-            <Text className="font-bold text-brand-700">Xem lịch định kỳ của tài xế</Text>
-          </TouchableOpacity>
-        )}
         {r.trip?.recurringTemplateId && r.preview && (
           <RequestRecurringEnrollment
             key={r.trip.id}
             templateId={r.trip.recurringTemplateId}
             preview={r.preview}
+            onContinue={() => void r.refetch().catch(() => undefined)}
           />
+        )}
+        {r.preview && r.trip && (
+          <>
+            <BookingJourneyMap trip={r.trip} preview={r.preview} />
+            <BookingJourneyTimeline preview={r.preview} stops={r.trip.stops} />
+          </>
         )}
         {r.error && (
           <View className="p-4 bg-red-50 rounded-2xl mb-4">

@@ -14,6 +14,9 @@ export interface RecurringScope {
   maxCostPerKm: string;
 }
 export interface RecurringEnrollment {
+  retainedUpcomingDates?: string[] | null;
+  stoppedByDriver?: boolean | null;
+  waitingForTrips?: boolean | null;
   id: string;
   templateId: string;
   passengerId: string;
@@ -74,6 +77,7 @@ export interface PublicRecurringTemplate {
   costPerKm: string;
   totalSeatsOffered: number;
   vehicleType: string;
+  registrationStatus: 'OPEN' | 'WAITING' | 'ARCHIVED';
 }
 export interface RecurringCalendarDate {
   id: string;

@@ -30,6 +30,9 @@ export const enrollmentFields = gql`
     createdAt
     approvedAt
     stoppedAt
+    retainedUpcomingDates
+    stoppedByDriver
+    waitingForTrips
     passengerName
     originName
     destinationName
@@ -128,6 +131,7 @@ export const RECURRING_SCHEDULE = gql`
         costPerKm
         totalSeatsOffered
         vehicleType
+        registrationStatus
       }
       items {
         id
