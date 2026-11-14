@@ -1,5 +1,6 @@
 export interface GoongMapMarker {
   variant?: 'pin' | 'user' | 'vehicle' | 'navigation' | 'itinerary';
+  compact?: boolean;
   bearing?: number;
   accuracyMeters?: number;
   id?: string;

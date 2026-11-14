@@ -546,6 +546,7 @@ function GoongMapLibreMapInner({
                   <AndroidRouteMarker
                     role={marker.role ?? 'waypoint'}
                     variant={marker.variant}
+                    compact={marker.compact}
                     bearing={marker.bearing}
                     mapBearing={markerMapBearing}
                     title={marker.title}

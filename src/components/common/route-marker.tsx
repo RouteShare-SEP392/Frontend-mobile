@@ -6,22 +6,30 @@ import { colors } from '@/theme/colors';
 export function RouteMarker({
   kind,
   index,
+  compact = false,
   surfaceColor = colors.white,
 }: {
-  kind: 'origin' | 'destination' | 'rest' | 'pickup';
+  kind: 'origin' | 'destination' | 'rest' | 'pickup' | 'rest-pin';
+  compact?: boolean;
   index?: number;
   surfaceColor?: string;
 }) {
+  const isPin = kind === 'destination' || kind === 'pickup' || kind === 'rest-pin';
+  const pinColor =
+    kind === 'rest-pin' ? colors.warning : kind === 'pickup' ? colors.primary : colors.danger;
   return (
-    <View cssInterop={false} style={[styles.marker, { backgroundColor: surfaceColor }]}>
+    <View
+      cssInterop={false}
+      style={[styles.marker, compact && styles.compactMarker, { backgroundColor: surfaceColor }]}
+    >
       {kind === 'origin' ? (
-        <View cssInterop={false} style={styles.origin} />
-      ) : kind === 'destination' || kind === 'pickup' ? (
+        <View cssInterop={false} style={[styles.origin, compact && styles.compactOrigin]} />
+      ) : isPin ? (
         <MapPin
-          size={22}
-          color={kind === 'pickup' ? colors.primary : colors.danger}
-          fill={kind === 'pickup' ? colors.primary : colors.danger}
-          stroke={kind === 'pickup' ? colors.primary : colors.danger}
+          size={compact ? 18 : 22}
+          color={pinColor}
+          fill={pinColor}
+          stroke={pinColor}
           strokeWidth={1.5}
         />
       ) : (
@@ -31,13 +39,23 @@ export function RouteMarker({
           </Text>
         </View>
       )}
-      {(kind === 'destination' || kind === 'pickup') && (
-        <View cssInterop={false} style={styles.pinCenter} />
+      {kind === 'rest-pin' ? (
+        <Text cssInterop={false} style={styles.pinNumber}>
+          {index}
+        </Text>
+      ) : (
+        isPin && (
+          <View cssInterop={false} style={[styles.pinCenter, compact && styles.compactPinCenter]} />
+        )
       )}
     </View>
   );
 }
 const styles = StyleSheet.create({
+  compactMarker: { width: 18, height: 18 },
+  compactOrigin: { width: 8, height: 8, borderRadius: 4 },
+  compactPinCenter: { top: 5, left: 7 },
+  pinNumber: { position: 'absolute', top: 1, color: colors.white, fontSize: 9, fontWeight: '700' },
   origin: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.primary },
   pinCenter: {
     position: 'absolute',

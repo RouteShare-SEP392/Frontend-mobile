@@ -39,13 +39,6 @@ export default function BookingReviewScreen() {
           <Text className="text-ink mt-2">
             {r.pickup.label} → {r.dropoff.label}
           </Text>
-          <TouchableOpacity
-            onPress={() => r.router.navigate('/search')}
-            accessibilityRole="button"
-            className="min-h-11 justify-center"
-          >
-            <Text className="text-brand-700">Quay lại để đổi số chỗ hoặc tìm chuyến khác</Text>
-          </TouchableOpacity>
         </View>
         {(r.loading || r.tripLoading) && (
           <View className="p-4 flex-row">
