@@ -11,6 +11,7 @@ export const MY_NOTIFICATIONS_QUERY = gql`
         recurringEnrollmentId
         title
         body
+        expiresAt
         createdAt
         readAt
       }
@@ -30,6 +31,7 @@ export const MARK_NOTIFICATION_READ_MUTATION = gql`
       recurringEnrollmentId
       title
       body
+      expiresAt
       createdAt
       readAt
     }

@@ -7,6 +7,7 @@ export interface InboxItem {
   title: string;
   body: string;
   createdAt: string;
+  expiresAt?: string | null;
   readAt: string | null;
 }
 export interface InboxPage {
