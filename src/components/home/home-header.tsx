@@ -25,7 +25,7 @@ export const HomeHeader = React.memo(function HomeHeader({
       <View className="flex-1">
         <Text className="text-primary-soft text-xs">{greeting}</Text>
         <Text className="text-on-primary text-xl font-bold mt-0.5" numberOfLines={1}>
-          {displayName} 👋
+          {displayName}
         </Text>
       </View>
 

@@ -42,8 +42,8 @@ module.exports = defineConfig([
     files: SOURCE,
     ignores: NOT_PRODUCT_UI,
     rules: {
-      'routeshare/design-tokens': 'warn',
-      'no-restricted-imports': ['warn', { paths: [TOUCHABLE_OPACITY] }],
+      'routeshare/design-tokens': 'error',
+      'no-restricted-imports': ['error', { paths: [TOUCHABLE_OPACITY] }],
     },
   },
   // Brand artwork (Google, RouteShare logo) must keep its exact source colours.
@@ -55,7 +55,7 @@ module.exports = defineConfig([
   {
     files: ['app/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['warn', { paths: [TOUCHABLE_OPACITY, ...APOLLO_IN_SCREENS] }],
+      'no-restricted-imports': ['error', { paths: [TOUCHABLE_OPACITY, ...APOLLO_IN_SCREENS] }],
     },
   },
 ]);
