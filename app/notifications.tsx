@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { LoadingState } from '@/components/ui/states';
 import { useNotificationInbox } from '@/hooks/use-notification-inbox';
 import { notificationSections } from '@/lib/notification-inbox';
 import { NotificationCard } from '@/components/notifications/notification-card';
@@ -23,7 +24,7 @@ export default function NotificationsScreen() {
           <Text className="text-danger">Không tải được thông báo. Chạm để thử lại.</Text>
         </Pressable>
       )}
-      {inbox.initialLoading && <ActivityIndicator className="mt-6" color={colors.primary} />}
+      {inbox.initialLoading && <LoadingState />}
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.id}

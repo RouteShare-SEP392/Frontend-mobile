@@ -4,9 +4,10 @@ import { clearBoardingCodes } from '@/lib/boarding-code-cache';
 import { PassengerBoardingCode } from '@/components/active-trip/passenger-boarding-code';
 import { PassengerJourneyExit } from '@/components/active-trip/passenger-journey-exit';
 import React, { useEffect, useMemo, useRef } from 'react';
-import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LoadingState } from '@/components/ui/states';
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import { ActiveTripMap } from '@/components/active-trip/active-trip-map';
 import { ActiveTripSheet } from '@/components/active-trip/active-trip-sheet';
@@ -73,7 +74,7 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
       {!r.view ? (
         <View className="flex-1 items-center justify-center px-5 bg-canvas">
           {r.loading || completion.pending ? (
-            <ActivityIndicator />
+            <LoadingState />
           ) : (
             <>
               <Text className="text-ink">

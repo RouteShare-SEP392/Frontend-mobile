@@ -1,9 +1,10 @@
 import { vietnamDayKey } from '@/lib/trip-calendar';
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Check, ChevronRight } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
+import { LoadingState } from '@/components/ui/states';
 import { useRouter } from 'expo-router';
 import { useRecurringTrips } from '@/hooks/use-recurring-trips';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
@@ -49,9 +50,7 @@ export function PublishRecurringConfirmation({
         };
   const review = (
     <View cssInterop={false} style={styles.review}>
-      {(batch.loading || (!template && !w.submissionError)) && (
-        <ActivityIndicator color={colors.primary} />
-      )}
+      {(batch.loading || (!template && !w.submissionError)) && <LoadingState />}
       {!template && (
         <Text cssInterop={false} style={w.submissionError ? styles.error : styles.hint}>
           {w.submissionError ?? 'Đang chuẩn bị và kiểm tra lịch đã chọn…'}

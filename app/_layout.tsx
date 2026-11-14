@@ -4,11 +4,13 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+// eslint-disable-next-line no-restricted-imports -- Root ApolloProvider setup
 import { ApolloProvider } from '@apollo/client/react';
 import { apolloClient } from '@/graphql/apollo-client';
 import { AuthProvider, useAuth } from '@/context/auth.context';
-import { ActivityIndicator, View, Text, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
+import { LoadingState } from '@/components/ui/states';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 import * as WebBrowser from 'expo-web-browser';
@@ -86,11 +88,10 @@ function NavigationGuard() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-white items-center justify-center">
+      <View className="flex-1 bg-surface items-center justify-center">
         <View className="items-center">
           <RouteShareLogo size={80} />
-          <ActivityIndicator size="large" color="#1F5C45" className="mt-6" />
-          <Text className="text-muted text-xs mt-3 font-medium">Đang tải RouteShare...</Text>
+          <LoadingState message="Đang tải RouteShare..." />
         </View>
       </View>
     );

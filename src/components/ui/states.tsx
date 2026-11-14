@@ -6,6 +6,7 @@ import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { colors } from '@/theme/colors';
 import { Button } from './button';
+import { RouteLoadingGraphic } from './route-loading-graphic';
 import { UberTileIcon, type UberTileName } from './uber-tile-icon';
 
 interface LoadingStateProps {
@@ -26,8 +27,8 @@ export function LoadingState({ message, variant = 'block' }: LoadingStateProps) 
   }
   return (
     <View className="items-center justify-center py-12 px-6" accessibilityRole="progressbar">
-      <ActivityIndicator size="large" color={colors.primary} />
-      {message ? <Text className="text-xs text-muted text-center mt-3">{message}</Text> : null}
+      <RouteLoadingGraphic />
+      {message ? <Text className="text-xs text-muted text-center mt-4">{message}</Text> : null}
     </View>
   );
 }

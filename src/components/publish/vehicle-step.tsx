@@ -1,6 +1,7 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
+import { LoadingState } from '@/components/ui/states';
 import { colors } from '@/theme/colors';
 
 interface Props {
@@ -24,7 +25,7 @@ export function VehicleStep({ wizard: w, onAddVehicle }: Props) {
         1. Chọn phương tiện cho chuyến đi
       </Text>
       {w.loadingVehicles ? (
-        <ActivityIndicator cssInterop={false} color={colors.primary} />
+        <LoadingState />
       ) : w.approvedVehicles.length === 0 ? (
         <View cssInterop={false} style={styles.card}>
           <Text cssInterop={false} style={styles.title}>

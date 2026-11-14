@@ -1,13 +1,5 @@
 import React, { useCallback } from 'react';
-import {
-  SectionList,
-  Text,
-  View,
-  Pressable,
-  StyleSheet,
-  ActivityIndicator,
-  RefreshControl,
-} from 'react-native';
+import { SectionList, Text, View, Pressable, StyleSheet, RefreshControl } from 'react-native';
 import type { SectionListRenderItem } from 'react-native';
 import type { useMyTrips } from '@/hooks/use-my-trips';
 import type { MyTripEntry, MyTripSection } from '@/lib/my-trip-list';
@@ -15,6 +7,7 @@ import { BookingCard } from './booking-card';
 import { PublishedTripCard } from './published-trip-card';
 import { colors } from '@/theme/colors';
 import { EmptyState } from '@/components/ui/primitives';
+import { LoadingState } from '@/components/ui/states';
 import { Button } from '@/components/ui/button';
 
 interface Props {
@@ -77,7 +70,7 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
       }
       ListEmptyComponent={
         trips.loading ? (
-          <ActivityIndicator color={colors.primary} style={styles.empty} />
+          <LoadingState />
         ) : (
           <EmptyState
             art={history ? 'history' : 'car'}
