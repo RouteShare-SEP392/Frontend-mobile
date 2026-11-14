@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Car, ChevronRight, Coffee } from 'lucide-react-native';
+import { Car, ChevronRight, Coffee, ShieldCheck } from 'lucide-react-native';
 import { PublishedTrip } from '@/types/published-trip';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
 import { colors } from '@/theme/colors';
@@ -64,11 +64,11 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
           <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
         )}
         {trip.status !== 'PUBLISHED' && (
-          <View
-            className={`px-2.5 py-0.5 rounded-full border ${statusBadge.bg} ${statusBadge.border}`}
+          <Text
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusBadge.className}`}
           >
-            <Text className={`text-[10px] font-bold ${statusBadge.text}`}>{statusBadge.label}</Text>
-          </View>
+            {statusBadge.label}
+          </Text>
         )}
       </View>
 

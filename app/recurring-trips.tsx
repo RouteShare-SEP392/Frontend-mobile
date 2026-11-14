@@ -42,7 +42,7 @@ export default function RecurringTripsScreen() {
   const { templateId } = useLocalSearchParams<{ templateId?: string }>();
   const { user } = useAuth();
   const router = useRouter();
-  const [mode, setMode] = useState<RecurringMode | null>(null);
+  const [mode, setMode] = useState<'driver' | 'passenger' | null>(null);
   if (!user)
     return (
       <RecurringPage title="Chuyến định kỳ">

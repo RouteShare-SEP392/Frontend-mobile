@@ -7,27 +7,24 @@ import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
 import {
   Receipt,
-  Heart,
   Calendar,
-  CalendarDays,
   ShieldCheck,
   LogOut,
   ChevronRight,
-  Wallet,
   Car,
   Phone,
   Star,
   Heart,
 } from 'lucide-react-native';
 import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
-import { ProfileMenuRow, ProfileMenuSection } from '@/components/profile/profile-menu';
 import { useProfile } from '@/hooks/use-profile';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
+import { colors } from '@/theme/colors';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
-  const { user, fullName, phone, avatarUrl, initials, roleLabel, handleSignOut } = useProfile();
+  const { user, fullName, phone, avatarUrl, initials, handleSignOut } = useProfile();
   const isDriverApproved = useIsDriverApproved();
   const visible = useScreenVisible();
   const ratings = useQuery<MeQueryResult>(ME_QUERY, {

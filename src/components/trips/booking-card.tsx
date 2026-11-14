@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { ChevronRight, MessageSquare, Star } from 'lucide-react-native';
+import { ChevronRight, MessageSquare, Star, Users } from 'lucide-react-native';
 import { BookingStatus } from '@/types';
 import { MyBooking } from '@/types/booking';
 import { tripDepartureLabel } from '@/lib/trip-calendar';

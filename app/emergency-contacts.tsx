@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pencil, Phone, Plus, Trash2 } from 'lucide-react-native';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ContactFormModal } from '@/components/emergency-contacts/contact-form-modal';
@@ -14,7 +13,6 @@ import {
 type FormState = { contact: EmergencyContact | null } | null;
 
 export default function EmergencyContactsScreen() {
-  const router = useRouter();
   const { contacts, addContact, updateContact, removeContact } = useEmergencyContactsStore();
   const [form, setForm] = useState<FormState>(null);
 

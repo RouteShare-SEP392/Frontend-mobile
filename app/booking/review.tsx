@@ -7,7 +7,6 @@ import { RequestRecurringEnrollment } from '@/components/recurring/request-recur
 import { BookingJourneyTimeline } from '@/components/booking/booking-journey-timeline';
 import { useBookingReview } from '@/hooks/use-booking-review';
 import { BookingDriverCard } from '@/components/booking/booking-driver-card';
-import { ScreenHeader } from '@/components/ui/screen-header';
 import { formatVnd } from '@/lib/cost-estimate';
 import { ChevronLeft, Tag } from 'lucide-react-native';
 import { colors } from '@/theme/colors';

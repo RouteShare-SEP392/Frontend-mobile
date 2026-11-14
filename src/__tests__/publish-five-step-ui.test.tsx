@@ -4,9 +4,11 @@ import { PublishCostFields } from '@/components/publish/publish-cost-fields';
 import { PublishRoutePreview } from '@/components/publish/publish-route-preview';
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
-  SafeAreaView: require('react-native').View,
+  SafeAreaView: jest.requireActual('react-native').View,
 }));
-jest.mock('@gorhom/bottom-sheet', () => ({ BottomSheetScrollView: require('react-native').View }));
+jest.mock('@gorhom/bottom-sheet', () => ({
+  BottomSheetScrollView: jest.requireActual('react-native').View,
+}));
 jest.mock('@/components/map/map-sheet-layout', () => ({
   MapSheetLayout: ({ children }: { children: React.ReactNode }) => children,
 }));

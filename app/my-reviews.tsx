@@ -1,10 +1,9 @@
-import { ChevronLeft } from 'lucide-react-native';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
-import { ScreenHeader } from '@/components/ui/screen-header';
 import { MY_REVIEWS } from '@/graphql/queries/review.queries';
 import { useAuth } from '@/context/auth.context';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
@@ -59,17 +58,7 @@ function Content({ bookingId }: { bookingId?: string }) {
   };
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="flex-row items-center bg-white px-4 py-2 gap-4">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
-          onPress={() => router.back()}
-        >
-          <ChevronLeft size={24} color="#16634b" />
-        </Pressable>
-        <Text className="font-bold text-lg text-ink">Đánh giá của tôi</Text>
-      </View>
+      <ScreenHeader title="Đánh giá của tôi" />
       <FlatList
         data={page?.items ?? []}
         keyExtractor={(item) => item.id}

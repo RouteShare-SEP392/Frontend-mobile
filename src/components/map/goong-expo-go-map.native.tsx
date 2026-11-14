@@ -67,7 +67,10 @@ export function GoongExpoGoMap({
       return;
     }
 
-    mapRef.current.animateToRegion(regionFromCenter(center, zoom), 0);
+    mapRef.current.animateToRegion(
+      regionFromCenter({ latitude: center.latitude, longitude: center.longitude }, zoom),
+      0,
+    );
   }, [fitPoints, center.latitude, center.longitude, zoom]);
 
   useEffect(() => {
