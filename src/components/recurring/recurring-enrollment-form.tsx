@@ -9,6 +9,8 @@ interface Props {
   onSubmit: (value: { mode: EnrollmentMode; scope: RecurringScope }) => Promise<unknown>;
   busy: boolean;
   renewal?: boolean;
+  initialMode?: EnrollmentMode;
+  editing?: boolean;
 }
 export function RecurringEnrollmentForm({
   initialScope,
@@ -16,9 +18,11 @@ export function RecurringEnrollmentForm({
   onSubmit,
   busy,
   renewal = false,
+  initialMode = 'AUTO_BOOK',
+  editing = false,
 }: Props) {
   const [scope, setScope] = useState(initialScope),
-    [mode, setMode] = useState<EnrollmentMode>('REMIND_TO_BOOK'),
+    [mode, setMode] = useState<EnrollmentMode>(initialMode),
     [consent, setConsent] = useState(false),
     [error, setError] = useState<string | null>(null);
   const submit = async () => {
@@ -55,7 +59,7 @@ export function RecurringEnrollmentForm({
             accessibilityRole="checkbox"
             accessibilityLabel={recurringWeekdays[day]}
             accessibilityState={{ checked: scope.weekdays.includes(day) }}
-            className="min-w-11 min-h-11 p-3 border rounded-xl"
+            className={`min-w-11 min-h-11 p-3 border rounded-xl ${scope.weekdays.includes(day) ? 'border-brand-700' : ''}`}
             onPress={() =>
               setScope((s) => ({
                 ...s,
@@ -88,14 +92,14 @@ export function RecurringEnrollmentForm({
       </View>
       {!renewal && <Text>Chế độ sau khi tài xế duyệt một lần</Text>}
       {!renewal &&
-        (['REMIND_TO_BOOK', 'AUTO_BOOK'] as const).map((value) => (
+        (['AUTO_BOOK', 'REMIND_TO_BOOK'] as const).map((value) => (
           <Pressable
             key={value}
             disabled={busy}
             accessibilityRole="radio"
-            accessibilityState={{ selected: mode === value }}
+            accessibilityState={{ checked: mode === value }}
             onPress={() => setMode(value)}
-            className="min-h-11 p-3 border rounded-xl"
+            className={`min-h-11 p-3 border rounded-xl ${mode === value ? 'border-brand-700' : ''}`}
           >
             <Text>
               {mode === value ? '● ' : '○ '}
@@ -117,13 +121,15 @@ export function RecurringEnrollmentForm({
       {error && <Text className="text-red-700">{error}</Text>}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={renewal ? 'Xác nhận phạm vi mới' : 'Gửi đăng ký định kỳ'}
+        accessibilityLabel={
+          renewal ? 'Xác nhận phạm vi mới' : editing ? 'Cập nhật yêu cầu' : 'Gửi đăng ký định kỳ'
+        }
         disabled={!consent || busy}
         onPress={() => void submit()}
         className={`min-h-12 p-4 rounded-xl ${consent && !busy ? 'bg-brand-700' : 'bg-gray-300'}`}
       >
         <Text className="text-white font-bold">
-          {renewal ? 'Xác nhận phạm vi mới' : 'Gửi đăng ký định kỳ'}
+          {renewal ? 'Xác nhận phạm vi mới' : editing ? 'Cập nhật yêu cầu' : 'Gửi đăng ký định kỳ'}
         </Text>
       </Pressable>
     </View>

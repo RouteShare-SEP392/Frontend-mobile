@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
-import { CalendarDays, ChevronRight, X } from 'lucide-react-native';
+import { CalendarDays, ChevronRight, Clock3, X } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   RECURRING_SCHEDULE,
@@ -12,6 +14,34 @@ import type { BookingPreviewApi } from '@/types/booking-api';
 import type { RecurringCalendarPage, RecurringEnrollment } from '@/types/recurring-enrollment';
 import { RecurringEnrollmentForm } from './recurring-enrollment-form';
 import { RecurringActionFeedback } from './recurring-action-feedback';
+
+const ACTIVE_ENROLLMENT = gql`
+  query ActiveEnrollmentForTemplate($templateId: ID!) {
+    myActiveRecurringEnrollment(templateId: $templateId) {
+      id
+      version
+      status
+      mode
+      scope {
+        weekdays
+        seatsBooked
+        pickup {
+          latitude
+          longitude
+        }
+        dropoff {
+          latitude
+          longitude
+        }
+        pickupLabel
+        dropoffLabel
+        pickupWindowStart
+        pickupWindowEnd
+        maxCostPerKm
+      }
+    }
+  }
+`;
 
 export function RequestRecurringEnrollment({
   templateId,
@@ -24,6 +54,14 @@ export function RequestRecurringEnrollment({
 }) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const router = useRouter();
+  const activeQuery = useQuery<{ myActiveRecurringEnrollment: RecurringEnrollment | null }>(
+    ACTIVE_ENROLLMENT,
+    { variables: { templateId }, skip: !open, fetchPolicy: 'no-cache' },
+  );
+  const active = activeQuery.data?.myActiveRecurringEnrollment;
+  const pending = active?.status === 'PENDING_APPROVAL';
   const action = useRecurringAction('request:' + templateId);
   const query = useQuery<{ recurringSchedule: RecurringCalendarPage }>(RECURRING_SCHEDULE, {
     variables: { templateId, first: 1 },
@@ -41,7 +79,11 @@ export function RequestRecurringEnrollment({
     <View className="mb-4">
       <Pressable
         accessibilityRole="button"
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          setEditing(false);
+          setSent(false);
+          setOpen(true);
+        }}
         className="min-h-11 flex-row items-center gap-2 self-start"
       >
         <CalendarDays size={17} color="#16634b" />
@@ -58,7 +100,7 @@ export function RequestRecurringEnrollment({
       >
         <View className="flex-1 justify-end bg-black/40">
           <SafeAreaView edges={['bottom']} className="max-h-[88%] rounded-t-3xl bg-white">
-            <View className="flex-row items-center justify-between px-5 pt-3">
+            <View className="flex-row items-center justify-between border-b border-gray-100 pl-5 pr-3 py-2">
               <Text className="text-lg font-bold text-ink">Lịch định kỳ</Text>
               <Pressable
                 accessibilityRole="button"
@@ -75,10 +117,19 @@ export function RequestRecurringEnrollment({
               keyboardShouldPersistTaps="handled"
             >
               {sent ? (
-                <View className="gap-3">
-                  <Text accessibilityRole="alert" className="font-bold text-ink">
-                    Đã gửi yêu cầu · Chờ tài xế duyệt
-                  </Text>
+                <View className="gap-4">
+                  <View
+                    accessibilityRole="alert"
+                    className="flex-row items-center gap-3 rounded-xl bg-amber-50 p-3"
+                  >
+                    <View className="h-9 w-9 items-center justify-center rounded-full bg-amber-100">
+                      <Clock3 size={17} color="#92400e" />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="font-semibold text-ink">Đã gửi yêu cầu</Text>
+                      <Text className="text-sm text-amber-800">Chờ tài xế duyệt</Text>
+                    </View>
+                  </View>
                   <Pressable
                     accessibilityRole="button"
                     className="min-h-12 items-center justify-center rounded-xl bg-brand-700"
@@ -109,38 +160,100 @@ export function RequestRecurringEnrollment({
                         : 'Chưa có chuyến mới'}
                     </Text>
                   )}
-                  {open && template?.registrationStatus === 'OPEN' && (
-                    <RecurringEnrollmentForm
-                      availableWeekdays={template.weekdays}
-                      busy={action.busy || action.uncertain}
-                      initialScope={{
-                        weekdays: [],
-                        seatsBooked: preview.seatsBooked,
-                        pickup: {
-                          latitude: preview.pickupLatitude,
-                          longitude: preview.pickupLongitude,
-                        },
-                        dropoff: {
-                          latitude: preview.dropoffLatitude,
-                          longitude: preview.dropoffLongitude,
-                        },
-                        pickupLabel: preview.pickupLabel,
-                        dropoffLabel: preview.dropoffLabel,
-                        pickupWindowStart: pickup,
-                        pickupWindowEnd: pickup,
-                        maxCostPerKm: template.costPerKm,
-                      }}
-                      onSubmit={async (value) =>
-                        showEnrollment(
-                          await action.run<RecurringEnrollment>(
-                            REQUEST_RECURRING_ENROLLMENT,
-                            'requestRecurringEnrollment',
-                            { ...value, templateId, expectedVersion: template.version },
-                          ),
-                        )
-                      }
-                    />
+                  {activeQuery.loading && <Text>Đang kiểm tra đăng ký…</Text>}
+                  {activeQuery.error && (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => void activeQuery.refetch().catch(() => {})}
+                    >
+                      <Text>Không tải được đăng ký. Thử lại</Text>
+                    </Pressable>
                   )}
+                  {!activeQuery.loading && !activeQuery.error && active && !editing && (
+                    <View className="gap-3">
+                      <Text className="font-semibold text-ink">
+                        {pending
+                          ? 'Chờ tài xế duyệt'
+                          : active.status === 'APPROVED'
+                            ? 'Đã duyệt định kỳ'
+                            : 'Cần xác nhận lại'}
+                      </Text>
+                      {pending && template?.registrationStatus === 'OPEN' && (
+                        <Pressable
+                          accessibilityRole="button"
+                          className="min-h-11 justify-center"
+                          onPress={() => setEditing(true)}
+                        >
+                          <Text className="font-semibold text-brand-700">Chỉnh sửa yêu cầu</Text>
+                        </Pressable>
+                      )}
+                      <Pressable
+                        accessibilityRole="button"
+                        className="min-h-11 justify-center"
+                        onPress={() => {
+                          setOpen(false);
+                          router.push({
+                            pathname: '/recurring-enrollment',
+                            params: { enrollmentId: active.id },
+                          });
+                        }}
+                      >
+                        <Text className="font-semibold text-brand-700">Xem đăng ký</Text>
+                      </Pressable>
+                    </View>
+                  )}
+                  {!activeQuery.loading &&
+                    !activeQuery.error &&
+                    activeQuery.data &&
+                    (!active || (pending && editing)) &&
+                    template?.registrationStatus === 'OPEN' && (
+                      <RecurringEnrollmentForm
+                        availableWeekdays={template.weekdays}
+                        busy={action.busy || action.uncertain}
+                        editing={editing}
+                        initialMode={editing ? active?.mode : undefined}
+                        initialScope={
+                          editing && active
+                            ? {
+                                ...active.scope,
+                                weekdays: active.scope.weekdays.filter((day) =>
+                                  template.weekdays.includes(day),
+                                ),
+                              }
+                            : {
+                                weekdays: [],
+                                seatsBooked: preview.seatsBooked,
+                                pickup: {
+                                  latitude: preview.pickupLatitude,
+                                  longitude: preview.pickupLongitude,
+                                },
+                                dropoff: {
+                                  latitude: preview.dropoffLatitude,
+                                  longitude: preview.dropoffLongitude,
+                                },
+                                pickupLabel: preview.pickupLabel,
+                                dropoffLabel: preview.dropoffLabel,
+                                pickupWindowStart: pickup,
+                                pickupWindowEnd: pickup,
+                                maxCostPerKm: template.costPerKm,
+                              }
+                        }
+                        onSubmit={async (value) =>
+                          showEnrollment(
+                            await action.run<RecurringEnrollment>(
+                              REQUEST_RECURRING_ENROLLMENT,
+                              'requestRecurringEnrollment',
+                              {
+                                ...value,
+                                templateId,
+                                expectedVersion: template.version,
+                                expectedEnrollmentVersion: editing ? active?.version : undefined,
+                              },
+                            ),
+                          )
+                        }
+                      />
+                    )}
                   <RecurringActionFeedback
                     {...action}
                     onRetry={async () => showEnrollment(await action.retry<RecurringEnrollment>())}
