@@ -1,6 +1,5 @@
-import { RecurringScheduleEditor } from '@/components/publish/recurring-schedule-editor';
-import React, { useCallback, useRef, useState } from 'react';
 import {
+  Modal,
   View,
   Text,
   Pressable,
@@ -9,12 +8,29 @@ import {
   BackHandler,
   StyleSheet,
 } from 'react-native';
+import {
+  ChevronDown,
+  ChevronUp,
+  ChevronRight,
+  Clock,
+  Coffee,
+  Users,
+  Ellipsis,
+  Pencil,
+  Plus,
+  X,
+} from 'lucide-react-native';
+import { DriverEnrollmentList } from '@/components/recurring/driver-enrollment-list';
+import { RouteConnector } from '@/components/recurring/route-connector';
+import { RecurringScheduleEditor } from '@/components/publish/recurring-schedule-editor';
+import React, { useCallback, useRef, useState } from 'react';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import { RECURRING_TEMPLATES, type RecurringTemplate } from '@/graphql/recurring/recurring-trips';
 import { useRecurringTrips } from '@/hooks/use-recurring-trips';
-import { CalendarDays, ChevronRight, Clock, Ellipsis, Pencil, Plus, X } from 'lucide-react-native';
+
 import { colors } from '@/theme/colors';
 import { useAuth } from '@/context/auth.context';
 import { RecurringPage } from '@/components/recurring/recurring-page';
@@ -68,7 +84,22 @@ export default function RecurringTripsScreen() {
     </RecurringPage>
   );
 }
+function estimatedArrival(template: RecurringTemplate) {
+  const duration = template.estimatedDurationMinutes;
+  if (duration == null || !Number.isFinite(duration) || duration <= 0) return null;
+  const [hours, minutes] = template.localTime.split(':').map(Number);
+  const arrival = hours * 60 + minutes + Math.round(duration);
+  if (!Number.isFinite(arrival)) return null;
+  const time = [Math.floor(arrival / 60) % 24, arrival % 60]
+    .map((part) => String(part).padStart(2, '0'))
+    .join(':');
+  const daysLater = Math.floor(arrival / 1440);
+  return daysLater ? `${time} (+${daysLater} ngày)` : time;
+}
+
 function TemplateList() {
+  const [approvedId, setApprovedId] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<RecurringTemplate | null>(null);
   const router = useRouter();
@@ -117,21 +148,7 @@ function TemplateList() {
         )}
         {data?.myRecurringTripTemplates.map((t) => (
           <View key={t.id} className="rounded-2xl border border-gray-100 bg-white p-4">
-            <View className="flex-row items-start gap-3">
-              <View className="rounded-xl bg-brand-50 p-2.5">
-                <CalendarDays size={20} color={colors.primary} />
-              </View>
-              <View className="flex-1 gap-1">
-                <Text className="font-bold text-ink" numberOfLines={2}>
-                  {t.originName} → {t.destinationName}
-                </Text>
-                <Text className="text-sm font-semibold text-ink">{t.localTime}</Text>
-                <Text className="text-xs text-muted">
-                  {t.weekdays.map((d) => days[d]).join('  ·  ')}
-                </Text>
-              </View>
-            </View>
-            <View className="mt-3 flex-row items-center justify-between gap-2">
+            <View className="flex-row items-center justify-between gap-2">
               <Text
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${t.publicationMode === 'AUTOMATIC' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}
               >
@@ -149,17 +166,149 @@ function TemplateList() {
             </View>
             <Pressable
               accessibilityRole="button"
-              className="mt-2 min-h-11 flex-row items-center justify-between rounded-xl bg-brand-50 px-3"
+              accessibilityLabel={`Xem đợt tiếp theo: ${t.originName} đến ${t.destinationName}`}
+              className="mt-2 min-h-11 flex-row items-center gap-2"
               onPress={() =>
                 router.push({ pathname: '/recurring-trips', params: { templateId: t.id } })
               }
             >
-              <Text className="font-semibold text-brand-700">Xem đợt tiếp theo</Text>
+              <View className="flex-1 gap-3">
+                <View>
+                  {[
+                    { label: 'Xuất phát', name: t.originName, time: t.localTime },
+                    ...(t.restStopNames ?? []).map((name) => ({
+                      label: 'Điểm nghỉ',
+                      name,
+                      time: null,
+                    })),
+                    { label: 'Điểm đến', name: t.destinationName, time: estimatedArrival(t) },
+                  ].map(({ label, name, time }, index) => (
+                    <View key={index} className="flex-row items-start gap-2">
+                      <View className="w-14">
+                        {time && (
+                          <>
+                            <Text className="font-bold text-ink">{time}</Text>
+                            {label === 'Điểm đến' && (
+                              <Text className="text-xs text-muted">Dự kiến</Text>
+                            )}
+                          </>
+                        )}
+                      </View>
+                      <RouteConnector
+                        continues={label !== 'Điểm đến'}
+                        fullRoute
+                        rest={label === 'Điểm nghỉ'}
+                      />
+                      <View className={label !== 'Điểm đến' ? 'flex-1 pb-3' : 'flex-1'}>
+                        {label === 'Điểm nghỉ' ? (
+                          <View className="flex-row items-center gap-1.5 rounded-lg bg-amber-50 px-2 py-1">
+                            <Coffee size={12} color="#b45309" />
+                            <Text className="flex-1 text-xs font-semibold text-amber-900">
+                              {name}
+                            </Text>
+                          </View>
+                        ) : (
+                          <>
+                            <Text className="text-xs text-muted">{label}</Text>
+                            <Text className="font-semibold text-ink">{name}</Text>
+                          </>
+                        )}
+                      </View>
+                    </View>
+                  ))}
+                </View>
+                <View className="flex-row flex-wrap gap-2">
+                  {t.weekdays.map((day) => (
+                    <Text
+                      key={day}
+                      className="rounded-full bg-indigo-50 px-3 py-1 font-semibold text-indigo-700"
+                    >
+                      {days[day]}
+                    </Text>
+                  ))}
+                </View>
+              </View>
               <ChevronRight size={18} color={colors.primary} />
             </Pressable>
+            <View className="mt-3 flex-row items-center gap-2 border-t border-gray-100 pt-2">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: approvedId === t.id }}
+                className="min-h-11 flex-1 flex-row items-center gap-2"
+                onPress={() => setApprovedId(approvedId === t.id ? null : t.id)}
+              >
+                {t.approvedEnrollmentCount != null && (
+                  <Text
+                    accessibilityLabel={`${t.approvedEnrollmentCount} khách đã duyệt`}
+                    className="font-bold text-brand-700"
+                  >
+                    {t.approvedEnrollmentCount}
+                  </Text>
+                )}
+                <Users size={17} color={colors.primary} />
+                <Text className="flex-1 font-semibold text-brand-700">Khách định kỳ</Text>
+                {approvedId === t.id ? (
+                  <ChevronUp size={16} color={colors.primary} />
+                ) : (
+                  <ChevronDown size={16} color={colors.primary} />
+                )}
+              </Pressable>
+              {t.pendingEnrollmentCount != null && (
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={!t.pendingEnrollmentCount}
+                  className="min-h-11 justify-center"
+                  onPress={() => {
+                    setApprovedId(null);
+                    setPendingId(t.id);
+                  }}
+                >
+                  <Text
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${t.pendingEnrollmentCount ? 'bg-amber-100 text-amber-900' : 'text-muted'}`}
+                  >
+                    {t.pendingEnrollmentCount} chờ duyệt
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+            {approvedId === t.id && (
+              <DriverEnrollmentList
+                templateId={t.id}
+                filter="APPROVED"
+                onChanged={() => void refetch().catch(() => {})}
+              />
+            )}
           </View>
         ))}
       </ScrollView>
+      {pendingId && (
+        <Modal transparent animationType="slide" onRequestClose={() => setPendingId(null)}>
+          <View className="flex-1 justify-end bg-black/40">
+            <SafeAreaView
+              edges={['bottom']}
+              accessibilityViewIsModal
+              className="h-[80%] rounded-t-3xl bg-white"
+            >
+              <View className="flex-row items-center justify-between px-5 pt-2">
+                <Text className="text-lg font-bold text-ink">Yêu cầu chờ duyệt</Text>
+                <Pressable
+                  accessibilityLabel="Đóng"
+                  accessibilityRole="button"
+                  className="h-11 w-11 items-center justify-center"
+                  onPress={() => setPendingId(null)}
+                >
+                  <X size={20} color={colors.primary} />
+                </Pressable>
+              </View>
+              <DriverEnrollmentList
+                templateId={pendingId}
+                filter="PENDING_APPROVAL"
+                onChanged={() => void refetch().catch(() => {})}
+              />
+            </SafeAreaView>
+          </View>
+        </Modal>
+      )}
       {selectedTemplate && (
         <View style={StyleSheet.absoluteFill} className="z-10 justify-end bg-black/40">
           <Pressable

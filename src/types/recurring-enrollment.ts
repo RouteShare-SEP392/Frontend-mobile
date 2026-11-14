@@ -14,6 +14,10 @@ export interface RecurringScope {
   maxCostPerKm: string;
 }
 export interface RecurringEnrollment {
+  nextBookedDropoffAt?: string | null;
+  driverName?: string | null;
+  driverAvatarUrl?: string | null;
+  vehicleModel?: string | null;
   retainedUpcomingDates?: string[] | null;
   stoppedByDriver?: boolean | null;
   waitingForTrips?: boolean | null;
@@ -29,6 +33,7 @@ export interface RecurringEnrollment {
   createdAt: string;
   approvedAt: string | null;
   stoppedAt: string | null;
+  passengerAvatarUrl?: string | null;
   passengerName?: string | null;
   originName?: string | null;
   destinationName?: string | null;
@@ -51,6 +56,7 @@ export interface RecurringEnrollmentDate {
   replacementTripId: string | null;
   bookingStatus: string | null;
   plannedPickupTime: string | null;
+  plannedDropoffTime?: string | null;
   acceptedScope: RecurringScope;
 }
 export interface RecurringCancellationPreview {

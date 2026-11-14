@@ -30,6 +30,7 @@ export const enrollmentFields = gql`
     createdAt
     approvedAt
     stoppedAt
+    nextBookedDropoffAt
     retainedUpcomingDates
     stoppedByDriver
     waitingForTrips
@@ -61,6 +62,7 @@ export const DRIVER_RECURRING_ENROLLMENTS = gql`
   query DriverRecurringEnrollments($templateId: ID!, $first: Int = 20, $after: String) {
     driverRecurringEnrollments(templateId: $templateId, first: $first, after: $after) {
       items {
+        passengerAvatarUrl
         ...RecurringEnrollmentFields
       }
       hasNextPage
@@ -72,6 +74,9 @@ export const DRIVER_RECURRING_ENROLLMENTS = gql`
 export const RECURRING_ENROLLMENT = gql`
   query RecurringEnrollment($enrollmentId: ID!) {
     recurringEnrollment(enrollmentId: $enrollmentId) {
+      driverName
+      driverAvatarUrl
+      vehicleModel
       ...RecurringEnrollmentFields
     }
   }
@@ -98,6 +103,7 @@ export const RECURRING_ENROLLMENT_DATES = gql`
         replacementTripId
         bookingStatus
         plannedPickupTime
+        plannedDropoffTime
         acceptedScope {
           ...RecurringScopeFields
         }

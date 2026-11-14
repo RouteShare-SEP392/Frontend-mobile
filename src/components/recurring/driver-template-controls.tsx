@@ -1,5 +1,5 @@
 import { Alert, Pressable, Text, View } from 'react-native';
-import { Bell, Trash2, Users } from 'lucide-react-native';
+import { Power, PowerOff, Trash2, Users } from 'lucide-react-native';
 import { gql } from '@apollo/client';
 import { useRouter } from 'expo-router';
 import {
@@ -83,7 +83,7 @@ export function DriverTemplateControls({
           );
         }}
       >
-        <Bell size={18} color="#334155" />
+        {automatic ? <PowerOff size={18} color="#334155" /> : <Power size={18} color="#16634b" />}
         <Text className="text-ink">
           {needsInitialBatch
             ? 'Xem và đăng đợt đầu'

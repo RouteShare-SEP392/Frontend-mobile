@@ -1,3 +1,4 @@
+import { EnrollmentStatusBadge } from '@/components/recurring/enrollment-status-badge';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
@@ -6,7 +7,7 @@ import { MY_RECURRING_ENROLLMENTS } from '@/graphql/recurring/recurring-enrollme
 import { useRecurringPageQuery } from '@/hooks/use-recurring-page-query';
 import { useRecurringRefresh } from '@/hooks/use-recurring-refresh';
 import type { RecurringEnrollment } from '@/types/recurring-enrollment';
-import { enrollmentStatusLabel, recurringWeekdays } from '@/lib/recurring-enrollment-labels';
+import { recurringWeekdays } from '@/lib/recurring-enrollment-labels';
 export function PassengerRecurringList() {
   const query = useRecurringPageQuery<RecurringEnrollment>(
       MY_RECURRING_ENROLLMENTS,
@@ -48,15 +49,9 @@ export function PassengerRecurringList() {
             <ChevronRight size={18} color={colors.primary} />
           </View>
           <View className="flex-row flex-wrap items-center gap-2">
-            <Text className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-              {item.stoppedByDriver && item.status === 'STOPPED'
-                ? 'Tài xế đã dừng'
-                : item.waitingForTrips && item.status === 'APPROVED'
-                  ? 'Đã duyệt · Chờ chuyến mới'
-                  : enrollmentStatusLabel[item.status]}
-            </Text>
+            <EnrollmentStatusBadge enrollment={item} />
             <Text className="text-xs text-muted">
-              {item.mode === 'AUTO_BOOK' ? 'Tự đặt' : 'Nhắc sớm'}
+              {item.mode === 'AUTO_BOOK' ? 'Tự động đặt chỗ' : 'Nhắc tôi xác nhận'}
             </Text>
           </View>
           <Text className="text-xs text-muted">
