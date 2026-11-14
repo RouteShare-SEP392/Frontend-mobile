@@ -11,7 +11,7 @@ import {
   Tag,
 } from 'lucide-react-native';
 import { TripResult } from '@/types/trip-result';
-import { formatKm, formatVnd } from '@/lib/cost-estimate';
+import { formatKm, formatEstimatedVnd } from '@/lib/cost-estimate';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
 import { colors } from '@/theme/colors';
@@ -158,11 +158,11 @@ export const TripResultCard = React.memo(function TripResultCard({
             <View className="flex-row flex-wrap items-center gap-2">
               {trip.fareEstimate.discountPercent > 0 && (
                 <Text className="text-xs text-muted line-through">
-                  {formatVnd(Number(trip.fareEstimate.original))}
+                  {formatEstimatedVnd(Number(trip.fareEstimate.original))}
                 </Text>
               )}
               <Text className="font-bold text-brand-700">
-                {formatVnd(Number(trip.fareEstimate.payable))}
+                {formatEstimatedVnd(Number(trip.fareEstimate.payable))}
               </Text>
             </View>
           </View>
