@@ -13,6 +13,7 @@ export interface UpcomingTrip {
   seats: number;
   driverName?: string;
   pendingCount?: number;
+  isRecurring: boolean;
 }
 export function selectUpcomingTrips(
   bookings: BookingApi[],
@@ -30,6 +31,7 @@ export function selectUpcomingTrips(
     .map((b) => ({
       id: b.id,
       kind: 'passenger',
+      isRecurring: b.isRecurringTrip === true,
       departureAt: b.plannedPickupTime,
       originLabel: b.pickupLabel,
       destinationLabel: b.dropoffLabel,
@@ -44,6 +46,7 @@ export function selectUpcomingTrips(
       return {
         id: t.id,
         kind: 'driver',
+        isRecurring: Boolean(t.recurringTemplateId),
         departureAt: t.departureTime,
         originLabel: stops[0]?.stopName || stops[0]?.stopAddress || 'Điểm xuất phát',
         destinationLabel:

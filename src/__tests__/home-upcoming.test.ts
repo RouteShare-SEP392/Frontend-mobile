@@ -50,3 +50,18 @@ it('excludes expired pending requests and cancelled trips', () => {
     ),
   ).toEqual([]);
 });
+
+it('keeps the server recurring flag on upcoming passenger and driver cards', () => {
+  const at = '2026-10-21T16:00:00+07:00';
+  const trips = selectUpcomingTrips(
+    [{ ...passenger('recurring-passenger', at), isRecurringTrip: true }, passenger('single', at)],
+    [{ ...driver('recurring-driver', at), recurringTemplateId: 'template' }],
+    undefined,
+    Date.parse('2026-10-21T14:00:00+07:00'),
+  );
+  expect(trips.map(({ id, isRecurring }) => [id, isRecurring])).toEqual([
+    ['recurring-driver', true],
+    ['recurring-passenger', true],
+    ['single', false],
+  ]);
+});
