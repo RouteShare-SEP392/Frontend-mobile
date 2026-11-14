@@ -80,7 +80,7 @@ export function NotificationDetail({
                 {item?.recurringEnrollmentId
                   ? 'Xem đăng ký định kỳ'
                   : item?.recurringTemplateId
-                    ? 'Xem lịch định kỳ'
+                    ? 'Xem lịch mới nhất'
                     : item?.bookingId
                       ? 'Xem đặt chỗ'
                       : 'Xem chuyến đi'}
