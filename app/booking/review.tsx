@@ -1,3 +1,4 @@
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import React from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -92,7 +93,12 @@ export default function BookingReviewScreen() {
         )}
         {r.error && (
           <View className="p-4 bg-red-50 rounded-2xl mb-4">
-            <Text className="text-red-700">Chưa tải được giá mới nhất</Text>
+            <Text className="text-red-700">
+              {CombinedGraphQLErrors.is(r.error)
+                ? (r.error.errors.find(({ message }) => message.startsWith('Trùng lịch đặt chỗ:'))
+                    ?.message ?? 'Chưa tải được giá mới nhất')
+                : 'Chưa tải được giá mới nhất'}
+            </Text>
             <TouchableOpacity
               onPress={() => void r.refetch().catch(() => undefined)}
               className="min-h-11 justify-center"

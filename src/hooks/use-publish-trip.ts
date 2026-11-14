@@ -2,6 +2,7 @@ import { recurringCalendar } from '@/lib/recurring-calendar';
 import { randomUUID } from 'expo-crypto';
 import { useTripEditWindow } from './use-trip-edit-window';
 import { useDriverTripChange } from './use-driver-trip-change';
+import { gql } from '@apollo/client';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import type { TripDetail } from '@/types/trip-detail';
 import {
@@ -198,6 +199,40 @@ export function usePublishTrip(
       ),
     [departureIso, routeData, waypoints, maxStopWaitMinutes],
   );
+  const scheduleVariables = {
+    vehicleId: (selectedVehicle ?? approvedVehicles[0])?.id ?? '',
+    departureTime: departureIso ?? '',
+    arrivalTime: schedule.estimatedArrivalIso ?? '',
+  };
+  const scheduleCheck = useQuery<{ tripScheduleConflict: string | null }>(
+    gql`
+      query TripScheduleConflict(
+        $vehicleId: ID!
+        $departureTime: DateTime!
+        $arrivalTime: DateTime!
+      ) {
+        tripScheduleConflict(
+          vehicleId: $vehicleId
+          departureTime: $departureTime
+          arrivalTime: $arrivalTime
+        )
+      }
+    `,
+    {
+      variables: scheduleVariables,
+      skip:
+        recurring ||
+        editingTrip ||
+        !schedule.isValid ||
+        !scheduleVariables.vehicleId ||
+        !scheduleVariables.arrivalTime,
+      fetchPolicy: 'network-only',
+    },
+  );
+  const scheduleConflict =
+    !recurring && !editingTrip && schedule.isValid && !scheduleCheck.loading
+      ? (scheduleCheck.data?.tripScheduleConflict ?? null)
+      : null;
   const settingsError = settingsQuery.error
     ? 'Không thể tải cấu hình hệ thống. Vui lòng thử lại.'
     : null;
@@ -545,6 +580,7 @@ export function usePublishTrip(
     void settingsQuery.refetch().catch(() => {});
   };
   const handleSubmitTrip = async () => {
+    if (scheduleCheck.loading || scheduleConflict) return;
     if (submitInFlight.current) return;
     setSubmissionError(null);
     const retry = templateSaveRequest.current;
@@ -793,6 +829,8 @@ export function usePublishTrip(
     refreshSettings: settingsQuery.refetch,
     maxStopWaitMinutes,
     schedule,
+    scheduleConflict,
+    checkingSchedule: scheduleCheck.loading,
     departureIso,
     origin,
     setOrigin,

@@ -70,6 +70,11 @@ export function PublishLocationStep({ wizard: w }: Props) {
               onTime={w.setDepartureTimeStr}
               disabled={w.previewLoading}
             />
+            {w.scheduleConflict && (
+              <Text accessibilityRole="alert" cssInterop={false} style={styles.error}>
+                {w.scheduleConflict}
+              </Text>
+            )}
             {w.recurring && (
               <>
                 <View cssInterop={false} style={styles.weekdayHeader}>
