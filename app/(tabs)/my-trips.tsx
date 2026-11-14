@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useMyTrips, type MyTripsTab } from '@/hooks/use-my-trips';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
@@ -9,7 +8,6 @@ import { MyTripList } from '@/components/trips/my-trip-list';
 import { colors } from '@/theme/colors';
 
 export default function MyTripsScreen() {
-  const router = useRouter();
   const trips = useMyTrips();
   const isDriverApproved = useIsDriverApproved();
   const tabs: { key: MyTripsTab; label: string; count: number }[] = [
@@ -39,13 +37,6 @@ export default function MyTripsScreen() {
             </Pressable>
           )}
         </View>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/recurring-trips')}
-          className="min-h-11 justify-center"
-        >
-          <Text className="font-semibold text-brand-700">Chuyến định kỳ</Text>
-        </Pressable>
         <View style={styles.tabs}>
           {tabs.map((tab) => (
             <Pressable
@@ -68,18 +59,26 @@ export default function MyTripsScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.dayRow}
           >
-            {[{ key: '', shortLabel: 'Tất cả' }, ...trips.days.slice(1)].map((day) => (
-              <Pressable
-                key={day.key}
-                accessibilityRole="button"
-                accessibilityLabel={`Lọc ngày ${day.shortLabel}`}
-                accessibilityState={{ selected: (trips.selectedDay ?? '') === day.key }}
-                onPress={() => trips.setSelectedDay(day.key || null)}
-                style={[styles.day, (trips.selectedDay ?? '') === day.key && styles.selectedDay]}
-              >
-                <Text style={styles.dayText}>{day.shortLabel}</Text>
-              </Pressable>
-            ))}
+            {[{ key: '', shortLabel: 'Tất cả' }, ...trips.days.slice(1)].map((day) => {
+              const count = trips.upcomingCounts?.get(day.key) ?? 0;
+              return (
+                <Pressable
+                  key={day.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Lọc ngày ${day.shortLabel}${count ? `, ${count} chuyến` : ''}`}
+                  accessibilityState={{ selected: (trips.selectedDay ?? '') === day.key }}
+                  onPress={() => trips.setSelectedDay(day.key || null)}
+                  style={[styles.day, (trips.selectedDay ?? '') === day.key && styles.selectedDay]}
+                >
+                  <Text style={styles.dayText}>{day.shortLabel}</Text>
+                  {count > 0 && (
+                    <View style={styles.dayCountBadge}>
+                      <Text style={styles.dayCountText}>{count}</Text>
+                    </View>
+                  )}
+                </Pressable>
+              );
+            })}
           </ScrollView>
         )}
       </View>
@@ -128,6 +127,9 @@ const styles = StyleSheet.create({
   activeText: { color: colors.white },
   dayRow: { gap: 8 },
   day: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
@@ -136,5 +138,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   selectedDay: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  dayCountBadge: {
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayCountText: { fontSize: 11, fontWeight: '700', color: colors.white },
   dayText: { fontSize: 12, color: colors.text, fontWeight: '600' },
 });

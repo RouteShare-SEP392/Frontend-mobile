@@ -95,11 +95,13 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
         {trip.recurringTemplateId && (
           <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
         )}
-        <View
-          className={`px-2.5 py-0.5 rounded-full border ${statusBadge.bg} ${statusBadge.border}`}
-        >
-          <Text className={`text-[10px] font-bold ${statusBadge.text}`}>{statusBadge.label}</Text>
-        </View>
+        {trip.status !== 'PUBLISHED' && (
+          <View
+            className={`px-2.5 py-0.5 rounded-full border ${statusBadge.bg} ${statusBadge.border}`}
+          >
+            <Text className={`text-[10px] font-bold ${statusBadge.text}`}>{statusBadge.label}</Text>
+          </View>
+        )}
       </View>
 
       {/* Departure Time & Distance */}
