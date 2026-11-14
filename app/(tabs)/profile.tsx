@@ -9,6 +9,7 @@ import {
   Receipt,
   Heart,
   Calendar,
+  CalendarDays,
   ShieldCheck,
   LogOut,
   ChevronRight,
@@ -16,8 +17,10 @@ import {
   Car,
   Phone,
   Star,
+  Heart,
 } from 'lucide-react-native';
 import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
+import { ProfileMenuRow, ProfileMenuSection } from '@/components/profile/profile-menu';
 import { useProfile } from '@/hooks/use-profile';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
 
@@ -36,66 +39,40 @@ export default function ProfileScreen() {
   const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-100" edges={['top']}>
-      <ScrollView className="flex-1 px-4 pt-4 pb-8" showsVerticalScrollIndicator={false}>
-        {/* ── 1. Hero Card ── */}
-        <View className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm">
-          {/* Top User Info (Click to view detailed me profile) */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => router.push('/profile-detail')}
-            className="flex-row items-center"
-          >
-            {avatarUrl && !isImageFailed ? (
-              <Image
-                key={avatarUrl}
-                source={{ uri: avatarUrl }}
-                onError={() => setFailedAvatarUrl(avatarUrl)}
-                className="w-16 h-16 rounded-full bg-gray-100"
-              />
-            ) : (
-              <View className="w-16 h-16 rounded-full bg-brand-50 items-center justify-center">
-                <Text className="text-brand-900 text-xl font-bold">{initials}</Text>
-              </View>
-            )}
-
-            <View className="ml-3.5 flex-1">
-              <View className="flex-row items-center flex-wrap">
-                <Text className="text-xl font-bold text-ink mr-2">{fullName}</Text>
-                <View className="bg-brand-50 px-2.5 py-0.5 rounded-full">
-                  <Text className="text-brand-700 text-xs font-semibold">{roleLabel}</Text>
-                </View>
-              </View>
-
-              <Text className="text-sm text-muted mt-0.5">{phone}</Text>
-
-              <ProfileRatingSummary user={ratingUser} showDriver={isDriverApproved} />
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* ── Profile summary ── */}
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => router.push('/profile-detail')}
+          accessibilityRole="button"
+          accessibilityLabel="Xem hồ sơ cá nhân"
+          className="bg-white rounded-2xl p-4 border border-gray-100 flex-row items-center"
+        >
+          {avatarUrl && !isImageFailed ? (
+            <Image
+              key={avatarUrl}
+              source={{ uri: avatarUrl }}
+              onError={() => setFailedAvatarUrl(avatarUrl)}
+              className="w-16 h-16 rounded-full bg-gray-100"
+            />
+          ) : (
+            <View className="w-16 h-16 rounded-full bg-brand-50 items-center justify-center">
+              <Text className="text-brand-900 text-xl font-bold">{initials}</Text>
             </View>
-
-            <ChevronRight size={18} color="#9ca3af" />
-          </TouchableOpacity>
-
-          {/* Divider */}
-          <View className="h-[1px] bg-gray-100 my-4" />
-
-          {/* Wallet summary row */}
-          <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center">
-              <Wallet size={18} color="#1F5C45" />
-              <Text className="text-xs text-muted ml-2">Số dư ví: </Text>
-              <Text className="text-sm font-bold text-ink">450.000 đ</Text>
-            </View>
-
-            <TouchableOpacity
-              onPress={() => router.push('/wallet-detail')}
-              className="flex-row items-center"
-              activeOpacity={0.7}
-            >
-              <Text className="text-xs font-semibold text-brand-700 mr-0.5">Chi tiết ví</Text>
-              <ChevronRight size={14} color="#1F5C45" />
-            </TouchableOpacity>
+          )}
+          <View className="ml-3.5 flex-1">
+            <Text className="text-xl font-bold text-ink" numberOfLines={1}>
+              {fullName}
+            </Text>
+            <Text className="text-sm text-muted mt-0.5">{phone}</Text>
+            <ProfileRatingSummary user={ratingUser} showDriver={isDriverApproved} />
           </View>
-        </View>
+          <ChevronRight size={18} color={colors.textSubtle} />
+        </TouchableOpacity>
 
         {/* ── 2. Menu Card ── */}
         <View className="bg-white rounded-3xl mt-4 border border-gray-100 overflow-hidden shadow-sm">
@@ -248,7 +225,9 @@ export default function ProfileScreen() {
         <TouchableOpacity
           onPress={handleSignOut}
           activeOpacity={0.7}
-          className="bg-white rounded-2xl mt-4 py-3.5 flex-row items-center justify-center border border-gray-100 shadow-sm active:bg-canvas mb-8"
+          accessibilityRole="button"
+          accessibilityLabel="Đăng xuất"
+          className="mt-6 min-h-12 flex-row items-center justify-center rounded-2xl active:bg-red-50"
         >
           <LogOut size={18} color="#dc2626" />
           <Text className="text-red-600 font-bold text-sm ml-2">Đăng xuất</Text>

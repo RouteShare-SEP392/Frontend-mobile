@@ -1,32 +1,18 @@
 import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { Bell, ChevronLeft } from 'lucide-react-native';
+import { Bell } from 'lucide-react-native';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { useNotificationInbox } from '@/hooks/use-notification-inbox';
 import { notificationSections } from '@/lib/notification-inbox';
 import { NotificationCard } from '@/components/notifications/notification-card';
 import { NotificationDetail } from '@/components/notifications/notification-detail';
 
 export default function NotificationsScreen() {
-  const router = useRouter();
   const inbox = useNotificationInbox();
   const sections = notificationSections(inbox.page?.items ?? []);
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="bg-white px-4 py-3 border-b border-gray-100 flex-row items-center gap-2">
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-          className="w-11 h-11 items-center justify-center"
-        >
-          <ChevronLeft size={24} color="#1E614D" />
-        </Pressable>
-        <View>
-          <Text className="text-lg font-bold text-ink">Thông báo</Text>
-          <Text className="text-xs text-muted mt-0.5">Cập nhật chuyến đi và đặt chỗ</Text>
-        </View>
-      </View>
+      <ScreenHeader title="Thông báo" subtitle="Cập nhật chuyến đi và đặt chỗ" />
       {inbox.error && (
         <Pressable
           onPress={() => void inbox.refresh()}

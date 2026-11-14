@@ -59,7 +59,15 @@ export default function PublishScreen() {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <PublishWizardPage wizard={wizard} onAddVehicle={() => router.push('/add-vehicle')} />
+          <PublishWizardPage
+            wizard={wizard}
+            onAddVehicle={() =>
+              router.push({
+                pathname: '/driver-onboarding',
+                params: { step: 'vehicle', mode: 'add' },
+              })
+            }
+          />
         </View>
         <PublishSuspensionModal
           visible={focused}
@@ -152,7 +160,7 @@ export default function PublishScreen() {
             </View>
 
             <TouchableOpacity
-              onPress={() => router.push('/driver-profile')}
+              onPress={() => router.push('/driver-onboarding')}
               className="w-full bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200 active:bg-emerald-600 mb-3"
             >
               <Text className="text-white font-bold text-sm">Xem chi tiết hồ sơ tài xế</Text>
@@ -191,7 +199,7 @@ export default function PublishScreen() {
                 'Vui lòng kiểm tra lý do và nộp lại giấy tờ để hoàn tất đăng ký.'}
             </Text>
             <TouchableOpacity
-              onPress={() => router.push('/driver-profile')}
+              onPress={() => router.push('/driver-onboarding')}
               className="w-full bg-emerald-500 py-3.5 rounded-xl items-center justify-center shadow-md shadow-emerald-200"
             >
               <Text className="text-white font-bold text-sm">Xem và nộp lại giấy tờ</Text>
@@ -249,7 +257,7 @@ export default function PublishScreen() {
               </TouchableOpacity>
 
               <TouchableOpacity
-                onPress={() => router.push('/vehicles')}
+                onPress={() => router.push('/driver-onboarding')}
                 className="flex-row items-center justify-between py-2"
               >
                 <View className="flex-row items-center flex-1">
@@ -274,7 +282,7 @@ export default function PublishScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => router.push('/driver-profile')}
+              onPress={() => router.push('/driver-onboarding')}
               className="w-full bg-gray-100 py-3.5 rounded-xl items-center justify-center active:bg-gray-200"
             >
               <Text className="text-gray-700 font-semibold text-sm">Xem trạng thái hồ sơ</Text>
@@ -368,5 +376,12 @@ export default function PublishScreen() {
     );
   }
 
-  return <PublishWizardPage wizard={wizard} onAddVehicle={() => router.push('/add-vehicle')} />;
+  return (
+    <PublishWizardPage
+      wizard={wizard}
+      onAddVehicle={() =>
+        router.push({ pathname: '/driver-onboarding', params: { step: 'vehicle', mode: 'add' } })
+      }
+    />
+  );
 }

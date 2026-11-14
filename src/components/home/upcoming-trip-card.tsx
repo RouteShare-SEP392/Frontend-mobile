@@ -63,7 +63,7 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
         destinationHint={trip.destinationHint}
         smallOriginDot
       />
-      <View className="flex-row items-center justify-between gap-2 mt-3 pt-3 border-t border-gray-100">
+      <View className="flex-row items-center justify-between gap-2 mt-3">
         <View className="flex-row items-center gap-1.5 flex-1">
           <Users size={13} color={colors.textSecondary} />
           <Text className="text-xs text-muted flex-1" numberOfLines={1}>
@@ -73,10 +73,7 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
         {driver && trip.pendingCount != null && trip.pendingCount > 0 && (
           <PendingRequestBadge count={trip.pendingCount} />
         )}
-        <View className="flex-row items-center gap-0.5">
-          <Text className="text-xs font-semibold text-brand-700">Chi tiết</Text>
-          <ChevronRight size={15} color={colors.primary} />
-        </View>
+        <ChevronRight size={16} color={colors.textSubtle} />
       </View>
     </TouchableOpacity>
   );

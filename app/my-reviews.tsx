@@ -2,8 +2,9 @@ import { ChevronLeft } from 'lucide-react-native';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { MY_REVIEWS } from '@/graphql/queries/review.queries';
 import { useAuth } from '@/context/auth.context';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
@@ -13,7 +14,6 @@ import type { CursorPage } from '@/types/booking-api';
 import { appendPage } from '@/lib/booking-pagination';
 
 function Content({ bookingId }: { bookingId?: string }) {
-  const router = useRouter();
   const visible = useScreenVisible();
   const query = useQuery<{ myReviews: CursorPage<SubmittedReview> }>(MY_REVIEWS, {
     variables: { first: 20, bookingId },

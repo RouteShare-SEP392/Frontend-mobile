@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { RefreshCw } from 'lucide-react-native';
 import { useAuth } from '@/context/auth.context';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { getStepAfter, type OnboardingStep } from '@/lib/driver-kyc';
@@ -11,17 +11,23 @@ import { OnboardingIntro } from '@/components/driver-kyc/onboarding-intro';
 import { ProfileStep } from '@/components/driver-kyc/profile-step';
 import { DocumentStep } from '@/components/driver-kyc/document-step';
 import { VehicleStep } from '@/components/driver-kyc/vehicle-step';
-import { OnboardingDone } from '@/components/driver-kyc/onboarding-done';
+import { DriverKycHub } from '@/components/driver-kyc/driver-kyc-hub';
 import { PhoneRequired } from '@/components/driver-kyc/phone-required';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { colors } from '@/theme/colors';
 
+type StepTarget = {
+  step: OnboardingStep;
+  vehicleId?: string;
+  licenseId?: string;
+  mode?: 'add';
+  single?: boolean;
+};
+
 /**
- * "Trở thành tài xế" wizard: intro → profile → CCCD → GPLX → vehicle → done.
- *
- * Without params it resumes at the first step the backend has nothing for.
- * `?step=identity|license|profile|vehicle` opens a single step to (re)submit it
- * from the status screen; `?step=vehicle&vehicleId=…` resubmits that vehicle's
- * registration paper. Single-step mode returns to the caller when done.
+ * Unified Driver KYC & Vehicle screen:
+ * - New users run through the 4-step wizard (intro → profile → CCCD → GPLX → vehicle).
+ * - Once submitted (or when editing/adding items), renders the status & vehicle hub inline.
  */
 export default function DriverOnboardingScreen() {
   const router = useRouter();
@@ -32,21 +38,19 @@ export default function DriverOnboardingScreen() {
     mode?: 'add';
   }>();
   const { user } = useAuth();
-  const { profile, summary, initialLoading } = useDriverKyc();
+  const { profile, summary, initialLoading, refreshing, refetch } = useDriverKyc();
 
-  const isSingleStep = !!params.step;
-  const [chosenStep, setChosenStep] = useState<OnboardingStep | null>(params.step ?? null);
-  const step = chosenStep ?? summary.nextStep;
-
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/driver-profile'));
-
-  const advance = (current: OnboardingStep) => {
-    if (isSingleStep) {
-      goBack();
-      return;
-    }
-    setChosenStep(getStepAfter(current, summary));
-  };
+  const [activeTarget, setActiveTarget] = useState<StepTarget | null>(() =>
+    params.step
+      ? {
+          step: params.step,
+          vehicleId: params.vehicleId,
+          licenseId: params.licenseId,
+          mode: params.mode,
+          single: true,
+        }
+      : null,
+  );
 
   if (initialLoading) {
     return (
@@ -57,91 +61,137 @@ export default function DriverOnboardingScreen() {
     );
   }
 
-  // Everything already submitted — the status screen is the right place.
-  if (!step) return <Redirect href="/driver-profile" />;
+  // Determine current view: either a specific step or the overview hub
+  const currentStep: OnboardingStep | null = activeTarget
+    ? activeTarget.step
+    : !summary.hasProfile
+      ? 'intro'
+      : summary.nextStep;
 
-  const resubmitVehicle = params.vehicleId
-    ? (summary.vehicles.find((v) => v.id === params.vehicleId) ?? null)
-    : !isSingleStep
+  const isSingleStep = Boolean(activeTarget?.single);
+  const showHub = currentStep === null || currentStep === 'done';
+
+  const handleBack = () => {
+    if (!showHub && activeTarget && !params.step) {
+      setActiveTarget(null);
+      return;
+    }
+    if (typeof router.canGoBack === 'function' && router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)');
+    }
+  };
+
+  const advance = (completed: OnboardingStep) => {
+    if (isSingleStep) {
+      if (params.step && router.canGoBack()) {
+        router.back();
+      } else {
+        setActiveTarget(null);
+      }
+      return;
+    }
+    const next = getStepAfter(completed, summary);
+    if (next === 'done') {
+      setActiveTarget(null);
+    } else {
+      setActiveTarget({ step: next });
+    }
+  };
+
+  const resubmitVehicle = activeTarget?.vehicleId
+    ? (summary.vehicles.find((v) => v.id === activeTarget.vehicleId) ?? null)
+    : !isSingleStep && activeTarget?.mode !== 'add'
       ? (summary.vehicles.find((v) => v.verificationStatus === 'NOT_SUBMITTED') ?? null)
       : null;
 
   const targetLicense =
-    params.mode === 'add'
+    activeTarget?.mode === 'add'
       ? null
-      : params.licenseId
-        ? (summary.licenses.find((l) => l.id === params.licenseId) ?? null)
+      : activeTarget?.licenseId
+        ? (summary.licenses.find((l) => l.id === activeTarget.licenseId) ?? null)
         : summary.license;
 
-  const renderStep = () => {
-    if (!user?.isPhoneVerified) {
-      return <PhoneRequired onVerify={() => router.push('/verify-phone')} />;
-    }
-
-    switch (step) {
-      case 'intro':
-        return <OnboardingIntro onStart={() => setChosenStep('profile')} />;
-      case 'profile':
-        return <ProfileStep profile={profile} onDone={() => advance('profile')} />;
-      case 'identity':
-        return (
-          <DocumentStep
-            key="identity"
-            type="IDENTITY_CARD"
-            previous={summary.identity}
-            onDone={() => advance('identity')}
-          />
-        );
-      case 'license':
-        return (
-          <DocumentStep
-            key={`license-${targetLicense?.id ?? 'new'}`}
-            type="DRIVER_LICENSE"
-            previous={targetLicense}
-            onDone={() => advance('license')}
-          />
-        );
-      case 'vehicle':
-        return (
-          <VehicleStep
-            licenseClass={summary.license?.licenseClass}
-            licenseClasses={summary.licenses}
-            existingVehicle={resubmitVehicle}
-            onDone={() => advance('vehicle')}
-            onSkip={isSingleStep ? undefined : () => setChosenStep('done')}
-          />
-        );
-      case 'done':
-        return (
-          <OnboardingDone
-            isApproved={summary.isDriverApproved}
-            hasVehicle={summary.vehicles.length > 0}
-            onViewStatus={() => router.replace('/driver-profile')}
-            onGoHome={() => router.replace('/(tabs)')}
-          />
-        );
-    }
-  };
-
-  const title = isSingleStep ? 'Cập nhật hồ sơ tài xế' : 'Đăng ký tài xế';
+  const headerTitle = showHub
+    ? 'Hồ sơ tài xế & Phương tiện'
+    : isSingleStep
+      ? 'Cập nhật hồ sơ tài xế'
+      : 'Đăng ký tài xế';
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="flex-row items-center px-4 py-3 bg-white">
-        {step !== 'done' && (
-          <TouchableOpacity
-            onPress={goBack}
-            className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-2 active:bg-gray-100"
-            accessibilityRole="button"
-            accessibilityLabel="Quay lại"
-          >
-            <ChevronLeft size={22} color={colors.text} />
-          </TouchableOpacity>
-        )}
-        <Text className="text-lg font-bold text-ink flex-1">{title}</Text>
-      </View>
-      {!isSingleStep && user?.isPhoneVerified && <OnboardingStepper step={step} />}
-      {renderStep()}
+      <ScreenHeader
+        title={headerTitle}
+        onBack={handleBack}
+        right={
+          showHub ? (
+            <TouchableOpacity
+              onPress={() => void refetch()}
+              accessibilityRole="button"
+              accessibilityLabel="Làm mới hồ sơ"
+              className="w-11 h-11 items-center justify-center"
+            >
+              <RefreshCw size={18} color={colors.primary} />
+            </TouchableOpacity>
+          ) : undefined
+        }
+      />
+
+      {!user?.isPhoneVerified ? (
+        <PhoneRequired onVerify={() => router.push('/verify-phone')} />
+      ) : showHub ? (
+        <DriverKycHub
+          profile={profile}
+          summary={summary}
+          refreshing={refreshing && !initialLoading}
+          onRefresh={() => void refetch()}
+          onOpenStep={(step, options) =>
+            setActiveTarget({
+              step,
+              vehicleId: options?.vehicleId,
+              licenseId: options?.licenseId,
+              mode: options?.mode,
+              single: true,
+            })
+          }
+        />
+      ) : (
+        <>
+          {!isSingleStep && <OnboardingStepper step={currentStep} />}
+          {currentStep === 'intro' && (
+            <OnboardingIntro onStart={() => setActiveTarget({ step: 'profile' })} />
+          )}
+          {currentStep === 'profile' && (
+            <ProfileStep profile={profile} onDone={() => advance('profile')} />
+          )}
+          {currentStep === 'identity' && (
+            <DocumentStep
+              key="identity"
+              type="IDENTITY_CARD"
+              previous={summary.identity}
+              onDone={() => advance('identity')}
+            />
+          )}
+          {currentStep === 'license' && (
+            <DocumentStep
+              key={`license-${targetLicense?.id ?? 'new'}`}
+              type="DRIVER_LICENSE"
+              previous={targetLicense}
+              onDone={() => advance('license')}
+            />
+          )}
+          {currentStep === 'vehicle' && (
+            <VehicleStep
+              licenseClass={summary.license?.licenseClass}
+              licenseClasses={summary.licenses}
+              existingVehicle={resubmitVehicle}
+              onDone={() => advance('vehicle')}
+              onSkip={isSingleStep ? undefined : () => setActiveTarget(null)}
+            />
+          )}
+        </>
+      )}
     </SafeAreaView>
   );
 }

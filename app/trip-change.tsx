@@ -6,6 +6,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { randomUUID } from 'expo-crypto';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import {
   CANCEL_DRIVER_TRIP,

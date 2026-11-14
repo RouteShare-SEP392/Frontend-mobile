@@ -42,11 +42,11 @@ export default function RecurringTripsScreen() {
   const { templateId } = useLocalSearchParams<{ templateId?: string }>();
   const { user } = useAuth();
   const router = useRouter();
-  const [mode, setMode] = useState<'driver' | 'passenger' | null>(null);
+  const [mode, setMode] = useState<RecurringMode | null>(null);
   if (!user)
     return (
       <RecurringPage title="Chuyến định kỳ">
-        <Text>Đăng nhập để xem lịch.</Text>
+        <Text className="p-5 text-muted">Đăng nhập để xem lịch.</Text>
       </RecurringPage>
     );
   if (templateId) return <BatchScreen key={user.id + ':' + templateId} templateId={templateId} />;
@@ -370,6 +370,7 @@ function TemplateList() {
     </>
   );
 }
+
 function BatchScreen({ templateId }: { templateId: string }) {
   const router = useRouter();
   const batch = useRecurringTrips(templateId);

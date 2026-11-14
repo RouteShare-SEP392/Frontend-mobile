@@ -1,10 +1,10 @@
 import { ChevronLeft } from 'lucide-react-native';
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { ScreenHeader } from '@/components/ui/screen-header';
+
 export default function WalletDetailScreen() {
-  const router = useRouter();
   return (
     <SafeAreaView className="flex-1 bg-canvas px-5">
       <Pressable

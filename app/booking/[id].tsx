@@ -25,6 +25,7 @@ import type { TripDetail } from '@/types/trip-detail';
 import { BookingDetailSummary } from '@/components/booking/booking-detail-summary';
 import { BookingHistorySummary } from '@/components/booking/booking-history-summary';
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
 
 export default function BookingDetailScreen() {

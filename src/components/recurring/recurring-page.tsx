@@ -1,10 +1,9 @@
 import { ChevronLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { ScreenHeader } from '@/components/ui/screen-header';
+
 export function RecurringPage({ title, children }: { title: string; children: ReactNode }) {
-  const router = useRouter();
   return (
     <SafeAreaView className="flex-1 bg-canvas">
       <View className="flex-row items-center px-4 py-2 gap-4">

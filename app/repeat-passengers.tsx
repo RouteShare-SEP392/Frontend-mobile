@@ -6,6 +6,7 @@ import { ArrowLeft, Tag } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import {
   RepeatPassengerAction,
   type RepeatPreference,

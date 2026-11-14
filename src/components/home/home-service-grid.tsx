@@ -32,15 +32,15 @@ const SERVICES: Service[] = [
   {
     key: 'publish',
     label: 'Đăng chuyến',
-    href: '/driver-profile',
+    href: '/driver-onboarding',
     Icon: PlusCircle,
     iconColor: '#d97706',
     bgClassName: 'bg-amber-50',
   },
   {
     key: 'schedules',
-    label: 'Lịch cố định',
-    href: '/fixed-schedules',
+    label: 'Chuyến định kỳ',
+    href: '/recurring-trips',
     Icon: CalendarDays,
     iconColor: colors.serviceBlue,
     bgClassName: 'bg-blue-50',
@@ -65,14 +65,7 @@ export const HomeServiceGrid = React.memo(function HomeServiceGrid({
         <ServiceTile
           key={key}
           {...service}
-          label={key === 'schedules' ? 'Chuyến định kỳ' : service.label}
-          href={
-            key === 'publish' && isDriverApproved
-              ? '/(tabs)/publish'
-              : key === 'schedules'
-                ? '/recurring-trips'
-                : service.href
-          }
+          href={key === 'publish' && isDriverApproved ? '/(tabs)/publish' : service.href}
           onNavigate={onNavigate}
         />
       ))}
