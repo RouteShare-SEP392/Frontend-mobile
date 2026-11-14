@@ -44,7 +44,24 @@ export type SemanticToken =
   | 'service-violet';
 
 export type MapToken =
-  'user' | 'pickup' | 'dropoff' | 'rest' | 'vehicle' | 'vehicle-outline' | 'land' | 'road';
+  | 'user'
+  | 'pickup'
+  | 'dropoff'
+  | 'rest'
+  | 'vehicle'
+  | 'vehicle-outline'
+  | 'land'
+  | 'road'
+  | 'origin-pin'
+  | 'dest-pin'
+  | 'route'
+  | 'route-estimated'
+  | 'route-context'
+  | 'passenger-pickup'
+  | 'passenger-dropoff'
+  | 'passenger-mixed'
+  | 'territory'
+  | 'territory-text';
 
 export declare const semantic: Readonly<Record<SemanticToken, string>>;
 export declare const map: Readonly<Record<MapToken, string>>;

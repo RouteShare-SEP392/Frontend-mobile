@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Platform,
   Modal,
-  TouchableOpacity,
+  Pressable,
   StyleProp,
   ViewStyle,
 } from 'react-native';
@@ -23,6 +23,7 @@ import { MapboxTileLayer } from '@/components/map/mapbox-tile-layer';
 import { VietnamTerritoryMarkers } from '@/components/map/vietnam-territory-markers';
 import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
 import { getNativeMapAttribution } from '@/utils/runtime-app';
+import { colors, mapColors } from '@/theme/colors';
 import { RouteMap as SavedRouteMap, type RouteMapProps } from './route-map.shared';
 
 interface Props {
@@ -118,7 +119,7 @@ function NativeRouteMapView({
       <VietnamTerritoryMarkers />
       <Polyline
         coordinates={polyline}
-        strokeColor="#1F5C45"
+        strokeColor={mapColors.pickup}
         strokeWidth={5}
         lineCap="round"
         lineJoin="round"
@@ -189,7 +190,7 @@ function RouteMapInner({
       {
         latitude: origin.latitude,
         longitude: origin.longitude,
-        color: '#1F5C45',
+        color: mapColors.pickup,
         role: 'origin' as const,
         variant: 'itinerary' as const,
         label: origin.label,
@@ -197,7 +198,7 @@ function RouteMapInner({
       {
         latitude: destination.latitude,
         longitude: destination.longitude,
-        color: '#ef4444',
+        color: mapColors.dropoff,
         role: 'destination' as const,
         variant: 'itinerary' as const,
         label: destination.label,
@@ -300,7 +301,7 @@ function RouteMapInner({
 
       {loading && !useGoongNativeMap && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator color="#1F5C45" />
+          <ActivityIndicator color={colors.primary} />
         </View>
       )}
 
@@ -317,14 +318,14 @@ function RouteMapInner({
       )}
 
       {allowFullscreen && interactive && (
-        <TouchableOpacity
+        <Pressable
           style={styles.expandBtn}
           onPress={() => setIsFullscreen(true)}
-          activeOpacity={0.8}
+          accessibilityRole="button"
           accessibilityLabel="Xem toàn màn hình"
         >
-          <Maximize2 size={16} color="#1F5C45" />
-        </TouchableOpacity>
+          <Maximize2 size={16} color={colors.primary} />
+        </Pressable>
       )}
 
       <Text style={styles.attribution}>
@@ -343,13 +344,14 @@ function RouteMapInner({
         >
           <SafeAreaView style={styles.fullscreenModal} edges={['top', 'bottom']}>
             <View style={styles.fullscreenHeader}>
-              <TouchableOpacity
+              <Pressable
                 style={styles.fullscreenBackBtn}
                 onPress={() => setIsFullscreen(false)}
-                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Đóng toàn màn hình"
               >
-                <ChevronLeft size={24} color="#1A1F1C" />
-              </TouchableOpacity>
+                <ChevronLeft size={24} color={colors.text} />
+              </Pressable>
               <View style={{ flex: 1 }}>
                 <Text style={styles.fullscreenTitle} numberOfLines={1}>
                   {origin.label || 'Điểm đón'} → {destination.label || 'Điểm đến'}

@@ -21,6 +21,5 @@ adb reverse tcp:8081 tcp:8081 | Out-Null
 adb reverse tcp:3000 tcp:3000 | Out-Null
 adb shell settings put global private_dns_mode off | Out-Null
 
-$env:REACT_NATIVE_PACKAGER_HOSTNAME = "localhost"
-$env:EXPO_PACKAGER_HOSTNAME = "localhost"
-npx expo start --android --clear --localhost
+$env:REACT_NATIVE_PACKAGER_HOSTNAME = "10.0.2.2"
+npx expo start --android --clear --lan

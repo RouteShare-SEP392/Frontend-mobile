@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
 import { GoongMapMarker } from '@/components/map/goong-map.types';
+import { colors, mapColors } from '@/theme/colors';
 
 type EmbedConfig = {
   center: { latitude: number; longitude: number };
@@ -56,12 +57,12 @@ export default function MapEmbedScreen() {
       <View
         style={{
           flex: 1,
-          backgroundColor: '#e5e7eb',
+          backgroundColor: colors.border,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <ActivityIndicator color="#059669" />
+        <ActivityIndicator color={mapColors.route} />
       </View>
     );
   }

@@ -1,5 +1,6 @@
 import type { DriverMapBooking } from '@/types/driver-trip-summary';
 import type { GoongMapMarker } from '@/components/map/goong-map.types';
+import { mapColors } from '@/theme/colors';
 
 const time = (value: string) =>
   new Date(value).toLocaleString('vi-VN', {
@@ -53,7 +54,11 @@ export function driverPassengerMarkers(bookings: readonly DriverMapBooking[]) {
       id: `passenger:${key}`,
       latitude: group.latitude,
       longitude: group.longitude,
-      color: mixed ? '#4f46e5' : pickups ? '#2563eb' : '#7c3aed',
+      color: mixed
+        ? mapColors.passengerMixed
+        : pickups
+          ? mapColors.passengerPickup
+          : mapColors.passengerDropoff,
       label: '',
       role: 'waypoint',
       title: `${mixed ? 'Đón / trả khách' : pickups ? 'Đón khách' : 'Trả khách'} · ${group.entries.length} lượt`,

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Marker } from 'react-native-maps';
 import { VIETNAM_TERRITORY_ISLANDS } from '@/constants/map-locations';
+import { colors, mapColors } from '@/theme/colors';
 
 /** Nhãn Hoàng Sa / Trường Sa trên bản đồ (chuẩn bản đồ Việt Nam) */
 export function VietnamTerritoryMarkers() {
@@ -34,8 +35,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 3,
     borderWidth: 1,
-    borderColor: '#dc2626',
-    shadowColor: '#000',
+    borderColor: mapColors.territory,
+    shadowColor: colors.black,
     shadowOpacity: 0.15,
     shadowRadius: 2,
     shadowOffset: { width: 0, height: 1 },
@@ -45,13 +46,13 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#dc2626',
+    backgroundColor: mapColors.territory,
     marginRight: 4,
   },
   text: {
     fontSize: 9,
     fontWeight: '700',
-    color: '#b91c1c',
+    color: mapColors.territoryText,
     maxWidth: 120,
   },
 });

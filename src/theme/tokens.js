@@ -98,6 +98,16 @@ const map = {
   'vehicle-outline': palette.neutral[900],
   land: '#E8EFE9',
   road: palette.white,
+  'origin-pin': '#059669',
+  'dest-pin': '#EA580C',
+  route: '#059669',
+  'route-estimated': '#f97316',
+  'route-context': '#94a3b8',
+  'passenger-pickup': palette.blue[600],
+  'passenger-dropoff': palette.violet[600],
+  'passenger-mixed': '#4f46e5',
+  territory: palette.red[600],
+  'territory-text': palette.red[700],
 };
 
 // Multi-colour shades for 2.5D illustrated icons (src/components/ui/art-icon).
