@@ -7,10 +7,12 @@ export function RouteMarker({
   kind,
   index,
   compact = false,
+  smallDot = false,
   surfaceColor = colors.white,
 }: {
   kind: 'origin' | 'destination' | 'rest' | 'pickup' | 'rest-pin';
   compact?: boolean;
+  smallDot?: boolean;
   index?: number;
   surfaceColor?: string;
 }) {
@@ -23,7 +25,10 @@ export function RouteMarker({
       style={[styles.marker, compact && styles.compactMarker, { backgroundColor: surfaceColor }]}
     >
       {kind === 'origin' ? (
-        <View cssInterop={false} style={[styles.origin, compact && styles.compactOrigin]} />
+        <View
+          cssInterop={false}
+          style={[styles.origin, (compact || smallDot) && styles.compactOrigin]}
+        />
       ) : isPin ? (
         <MapPin
           size={compact ? 18 : 22}

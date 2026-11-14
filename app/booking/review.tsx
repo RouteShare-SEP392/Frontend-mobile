@@ -1,5 +1,5 @@
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BookingJourneyMap } from '@/components/booking/booking-journey-map';
@@ -11,8 +11,18 @@ import { formatVnd } from '@/lib/cost-estimate';
 import { ChevronLeft, Tag } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 
+const vietnamDate = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
 export default function BookingReviewScreen() {
   const r = useBookingReview();
+  const [today] = useState(() => vietnamDate.format(Date.now()));
+  const pickupTime = Date.parse(r.preview?.plannedPickupTime ?? '');
+  const pickupDate = Number.isFinite(pickupTime) ? vietnamDate.format(pickupTime) : null;
   if (!r.validTrip)
     return (
       <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
@@ -34,7 +44,14 @@ export default function BookingReviewScreen() {
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
         <View className="bg-white rounded-3xl p-4 mb-4 border border-gray-100">
-          <Text className="font-bold text-lg text-ink">Chặng của bạn</Text>
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
+            <Text className="font-bold text-lg text-ink">Chặng của bạn</Text>
+            {pickupDate && (
+              <Text className="text-sm font-semibold text-muted">
+                {pickupDate === today ? 'Hôm nay' : pickupDate}
+              </Text>
+            )}
+          </View>
           <Text className="font-semibold text-brand-700 mt-2">Bạn đang đặt: {r.seats} chỗ</Text>
           <Text className="text-ink mt-2">
             {r.pickup.label} → {r.dropoff.label}

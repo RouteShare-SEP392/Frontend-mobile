@@ -3,7 +3,17 @@ import { Text, View } from 'react-native';
 import { bookingRests } from '@/lib/booking-rests';
 import type { BookingPreviewApi } from '@/types/booking-api';
 import type { TripDetailStop } from '@/types/trip-detail';
-import { formatVietnamTimestamp as journeyTime } from '@/lib/publish-trip-schedule';
+const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function journeyTime(iso: string) {
+  const time = Date.parse(iso);
+  return Number.isFinite(time) ? vietnamTime.format(time) : '—';
+}
 
 export function BookingJourneyTimeline({
   preview,

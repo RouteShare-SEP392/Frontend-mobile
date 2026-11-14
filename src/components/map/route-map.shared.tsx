@@ -21,6 +21,7 @@ export interface RouteMapProps {
   itineraryMarkers?: boolean;
   locationEnabled?: boolean;
   onMarkerPress?: (marker: GoongMapMarker) => void;
+  showMapControls?: boolean;
   controlsTopInset?: number;
   waypointMarkers?: GoongMapMarker[];
   height?: number;
@@ -52,6 +53,7 @@ function SelectedRouteMap({
   height,
   onMarkerPress,
   controlsTopInset,
+  showMapControls,
   waypointMarkers = EMPTY_WAYPOINT_MARKERS,
   style,
   origin,
@@ -110,6 +112,7 @@ function SelectedRouteMap({
     <GoongInteractiveMap
       center={center}
       controlsTopInset={controlsTopInset}
+      showMapControls={showMapControls}
       locationEnabled={locationEnabled && (!fullscreen || expanded)}
       markers={markers}
       onMarkerPress={onMarkerPress}

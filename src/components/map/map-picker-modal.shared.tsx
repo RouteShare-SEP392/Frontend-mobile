@@ -57,7 +57,7 @@ export function PickerContent({
       renderMap={(frame) => (
         <GoongInteractiveMap
           center={picker.center}
-          controlsTopInset={inset.top + 76}
+          controlsTopInset={inset.top + 52}
           polyline={routeContext?.points}
           markers={[
             ...(routeContext?.markers ?? []),

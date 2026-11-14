@@ -78,8 +78,8 @@ it('keeps the searched seat count and presents passenger ETA without a second se
     expect(view.queryByLabelText('Chỉnh điểm trả')).toBeNull();
     expect(view.getByText('Không có điểm nghỉ trong chặng')).toBeTruthy();
     expect(view.getByText(/Đón bạn ·/)).toBeTruthy();
-    expect(view.getByText('Chi phí dự kiến cho 2 chỗ')).toBeTruthy();
-    expect(view.getByText('Ưu đãi khách quen −20%')).toBeTruthy();
+    expect(view.getByText('Dự kiến · 2 chỗ')).toBeTruthy();
+    expect(view.getByText('Khách quen −20%')).toBeTruthy();
   } finally {
     mockSearchStore.setState({ seatsNeeded: 1 });
   }

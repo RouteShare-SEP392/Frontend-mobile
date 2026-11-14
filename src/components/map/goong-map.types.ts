@@ -33,6 +33,7 @@ export interface GoongRoutePreview {
   durationSeconds: number;
 }
 export interface GoongMapProps {
+  showMapControls?: boolean;
   controlsTopInset?: number;
   allowedArea?: import('geojson').Feature<
     import('geojson').Polygon | import('geojson').MultiPolygon
