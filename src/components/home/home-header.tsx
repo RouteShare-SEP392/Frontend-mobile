@@ -33,7 +33,7 @@ export const HomeHeader = React.memo(function HomeHeader({
           onPress={onPressNotification}
           className="w-11 h-11 rounded-full bg-brand-800/60 border border-brand-500/40 items-center justify-center mr-3 relative"
           accessibilityRole="button"
-          accessibilityLabel="Bắn thông báo thử nghiệm"
+          accessibilityLabel="Mở thông báo"
         >
           <Bell size={20} color="#FFFFFF" />
           <View className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-emerald-400" />

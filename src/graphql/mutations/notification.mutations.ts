@@ -11,9 +11,3 @@ export const UNREGISTER_PUSH_TOKEN = gql`
     unregisterPushToken(token: $token)
   }
 `;
-
-export const SEND_TEST_NOTIFICATION = gql`
-  mutation SendTestNotification($title: String, $body: String) {
-    sendTestNotification(title: $title, body: $body)
-  }
-`;
