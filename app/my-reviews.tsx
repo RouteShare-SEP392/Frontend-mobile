@@ -6,56 +6,11 @@ import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import { MY_REVIEWS } from '@/graphql/queries/review.queries';
 import { useAuth } from '@/context/auth.context';
-import { useScreenVisible } from '@/hooks/use-screen-visible';
+import { useMyReviews } from '@/hooks/use-my-reviews';
 import { SubmittedReviewCard } from '@/components/reviews/submitted-review-card';
-import type { SubmittedReview } from '@/types/review';
-import type { CursorPage } from '@/types/booking-api';
-import { appendPage } from '@/lib/booking-pagination';
 
 function Content({ bookingId }: { bookingId?: string }) {
-  const visible = useScreenVisible();
-  const query = useQuery<{ myReviews: CursorPage<SubmittedReview> }>(MY_REVIEWS, {
-    variables: { first: 20, bookingId },
-    skip: !visible,
-    fetchPolicy: 'no-cache',
-  });
-  const page = query.data?.myReviews;
-  const moreLock = useRef(false);
-  const [moreBusy, setMoreBusy] = useState(false);
-  const [moreError, setMoreError] = useState(false);
-  const refresh = async () => {
-    if (!visible || moreLock.current || query.loading) return;
-    moreLock.current = true;
-    setMoreError(false);
-    try {
-      await query.refetch();
-    } catch {
-      /* Query error is rendered below. */
-    } finally {
-      moreLock.current = false;
-    }
-  };
-  const loadMore = async () => {
-    if (!visible || query.loading || !page?.hasNextPage || !page.endCursor || moreLock.current)
-      return;
-    moreLock.current = true;
-    setMoreBusy(true);
-    setMoreError(false);
-    try {
-      await query.fetchMore({
-        variables: { after: page.endCursor },
-        updateQuery: (previous, { fetchMoreResult }) =>
-          fetchMoreResult
-            ? { myReviews: appendPage(previous.myReviews, fetchMoreResult.myReviews) }
-            : previous,
-      });
-    } catch {
-      setMoreError(true);
-    } finally {
-      moreLock.current = false;
-      setMoreBusy(false);
-    }
-  };
+  const { page, loading, error, refresh, loadMore, moreBusy, moreError } = useMyReviews(bookingId);
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
       <ScreenHeader title="Đánh giá của tôi" />
@@ -64,7 +19,7 @@ function Content({ bookingId }: { bookingId?: string }) {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <SubmittedReviewCard item={item} />}
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
-        refreshing={query.loading && !!page}
+        refreshing={loading && !!page}
         onRefresh={() => {
           void refresh();
         }}
@@ -76,30 +31,25 @@ function Content({ bookingId }: { bookingId?: string }) {
                 : 'Sao và nhận xét bạn đã gửi sau mỗi hành trình.'}
             </Text>
             <Text className="text-xs text-muted mt-1">Đánh giá đã gửi không thể chỉnh sửa.</Text>
-            {query.error && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Tải lại đánh giá"
-                onPress={() => {
-                  void refresh();
-                }}
-                className="min-h-11 justify-center mt-3"
-              >
-                <Text className="text-danger">Không tải được đánh giá. Chạm để thử lại.</Text>
-              </Pressable>
+            {error && (
+              <ErrorState
+                variant="inline"
+                message="Không tải được đánh giá."
+                retryAccessibilityLabel="Tải lại đánh giá"
+                onRetry={() => void refresh()}
+              />
             )}
           </View>
         }
         ListEmptyComponent={
-          query.loading ? (
-            <ActivityIndicator />
-          ) : query.error ? null : (
-            <View className="bg-surface border border-border rounded-2xl p-6">
-              <Text className="text-ink font-semibold">Chưa có đánh giá đã gửi</Text>
-              <Text className="text-sm text-muted mt-2">
-                Sau khi bạn gửi đánh giá, nội dung sẽ được lưu tại đây.
-              </Text>
-            </View>
+          loading ? (
+            <LoadingState />
+          ) : error ? null : (
+            <EmptyState
+              art="star"
+              title="Chưa có đánh giá đã gửi"
+              body="Sau khi bạn gửi đánh giá, nội dung sẽ được lưu tại đây."
+            />
           )
         }
         ListFooterComponent={

@@ -47,6 +47,8 @@
 - Primary/secondary actions use `<Button>` / `<IconButton>` (`src/components/ui/`); do not hand-build `Pressable` + `ActivityIndicator` buttons. Need a new variant or token? Extend the shared component or `tokens.js`, never a local copy.
 - Service tiles, empty states, and onboarding illustrations use `<UberTileIcon name=… size=… />` (`src/components/ui/uber-tile-icon/`), and tab bar / menu rows use `<UberGlyph name=… size=… tone=… />` (`src/components/ui/uber-glyph.tsx`). Artwork is RouteShare's own SVG; never trace or embed other apps' icons. UI controls keep `<Icon>`.
 - Primary colour direction is pending team sign-off; token names are stable, so use them now.
+- Screen building blocks: `<Screen header footer scroll keyboardAvoiding>` (`ui/screen.tsx`) for the safe-area frame and sticky footer, `<ScreenHeader>` (supports `leading`, `onPressTitle` and `variant="plain"`) for every stack header, `<LoadingState>`, `<ErrorState>` (`ui/states.tsx`) and `<EmptyState>` for the loading, error and empty states, and `Card` / `Segmented` / `ListRow` from `ui/primitives.tsx` instead of copying their class strings.
+- `eslint-rules/routeshare.js` enforces these rules. `routeshare/no-active-on-view` is an error: an `active:` class on View/Text makes NativeWind create its own Pressable that swallows the parent's tap; use the parent Pressable's `({ pressed })`. The following are warnings to fix when a file is touched: `routeshare/design-tokens` (hex or white/black classes), `TouchableOpacity` imports, and Apollo imports in `app/`. Never add new warnings.
 
 ## Maps and location
 

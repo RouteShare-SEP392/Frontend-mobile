@@ -1,5 +1,5 @@
 import React, { useCallback, useRef } from 'react';
-import { View, Text, Pressable, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, Text, Pressable, StyleSheet, RefreshControl } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { CalendarClock } from '@/components/ui/solid-icons';
@@ -16,6 +16,7 @@ import { colors } from '@/theme/colors';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/primitives';
+import { ErrorState, LoadingState } from '@/components/ui/states';
 
 /** Height of the summary bar overlay below the status bar. */
 const OVERLAY_HEIGHT = 80;
@@ -122,22 +123,17 @@ export default function TripSearchResultsScreen() {
         }
         ListEmptyComponent={
           r.loading ? (
-            <View className="py-12 items-center justify-center">
-              <ActivityIndicator size="large" color={colors.primary} />
-              <Text className="text-xs text-muted mt-3">Đang tìm các chuyến đi phù hợp...</Text>
-            </View>
+            <LoadingState message="Đang tìm các chuyến đi phù hợp..." />
           ) : r.error ? (
-            <View className="py-8 px-4 items-center justify-center">
-              <Text className="text-base font-bold text-ink text-center">Không thể tìm chuyến</Text>
-              <Text className="text-xs text-muted text-center mt-1.5 leading-relaxed px-4 mb-4">
-                {r.error.message.includes('Network')
+            <ErrorState
+              title="Không thể tìm chuyến"
+              message={
+                r.error.message.includes('Network')
                   ? 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.'
-                  : 'Không thể tải danh sách chuyến. Vui lòng thử lại.'}
-              </Text>
-              <Button onPress={() => r.refetch()} accessibilityLabel="Thử tìm lại">
-                Thử lại
-              </Button>
-            </View>
+                  : 'Không thể tải danh sách chuyến. Vui lòng thử lại.'
+              }
+              onRetry={() => void r.refetch()}
+            />
           ) : (
             <EmptyState
               art="calendar"

@@ -292,35 +292,65 @@ export function EmptyState({
   );
 }
 
-export function Segmented({
+export interface SegmentedOption<T extends string> {
+  value: T;
+  label: string;
+  icon?: LucideIcon;
+}
+
+/**
+ * Pill segmented control. Options are plain strings (value = label) or
+ * `{ value, label, icon }` when the stored value differs from the Vietnamese label.
+ */
+export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  accessibilityLabel,
+  className = '',
 }: {
-  options: string[];
-  value: string;
-  onChange: (value: string) => void;
+  options: readonly (T | SegmentedOption<T>)[];
+  value: T;
+  onChange: (value: T) => void;
+  /** Group label read before each option, e.g. "Loại xe". */
+  accessibilityLabel?: string;
+  /** Layout-only classes (margins). */
+  className?: string;
 }) {
+  const items = options.map((o) =>
+    typeof o === 'string' ? { value: o, label: o as string, icon: undefined } : o,
+  );
   return (
-    <View className="flex-row bg-neutral-100 rounded-xl p-1">
-      {options.map((option) => (
-        <Pressable
-          key={option}
-          onPress={() => onChange(option)}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: option === value }}
-          className={`flex-1 min-h-[40px] items-center justify-center rounded-lg ${
-            option === value ? 'bg-surface' : ''
-          }`}
-        >
-          <Text
-            className={`text-sm ${option === value ? 'font-bold text-primary' : 'text-muted'}`}
-            numberOfLines={1}
+    <View className={`flex-row bg-neutral-100 rounded-xl p-1 ${className}`}>
+      {items.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            onPress={() => onChange(option.value)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            accessibilityLabel={
+              accessibilityLabel ? `${accessibilityLabel}: ${option.label}` : option.label
+            }
+            className={`flex-1 flex-row min-h-[40px] items-center justify-center rounded-lg ${
+              selected ? 'bg-surface' : ''
+            }`}
           >
-            {option}
-          </Text>
-        </Pressable>
-      ))}
+            {option.icon ? (
+              <Icon icon={option.icon} size="sm" tone={selected ? 'primary' : 'muted'} />
+            ) : null}
+            <Text
+              className={`text-sm ${option.icon ? 'ml-1.5' : ''} ${
+                selected ? 'font-bold text-primary' : 'text-muted'
+              }`}
+              numberOfLines={1}
+            >
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

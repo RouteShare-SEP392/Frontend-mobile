@@ -1,8 +1,10 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { Card } from '@/components/ui/primitives';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function WalletDetailScreen() {
   return (
@@ -20,12 +22,12 @@ export default function WalletDetailScreen() {
         </View>
         <UberTileIcon name="wallet" size={52} />
       </View>
-      <View className="bg-surface rounded-2xl p-5 m-4 gap-2 border border-border">
+      <Card className="m-4">
         <Text className="text-base font-bold text-ink">Ví chưa khả dụng</Text>
-        <Text className="text-sm text-muted">
+        <Text className="text-sm text-muted mt-2">
           Hiện chưa có dữ liệu số dư hoặc giao dịch để hiển thị.
         </Text>
-      </View>
+      </Card>
     </SafeAreaView>
   );
 }

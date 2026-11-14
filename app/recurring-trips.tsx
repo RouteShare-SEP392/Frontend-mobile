@@ -28,9 +28,9 @@ import { RecurringScheduleEditor } from '@/components/publish/recurring-schedule
 import React, { useCallback, useRef, useState } from 'react';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useQuery } from '@apollo/client/react';
-import { RECURRING_TEMPLATES, type RecurringTemplate } from '@/graphql/recurring/recurring-trips';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { type RecurringTemplate } from '@/graphql/recurring/recurring-trips';
+import { useRecurringTemplates } from '@/hooks/use-recurring-templates';
 import { useRecurringTrips } from '@/hooks/use-recurring-trips';
 
 import { colors } from '@/theme/colors';
@@ -140,12 +140,18 @@ function TemplateList() {
         </Pressable>
         {loading && <ActivityIndicator color={colors.primary} />}
         {error && (
-          <Pressable accessibilityRole="button" onPress={() => void refetch()} className="p-4">
-            <Text className="text-danger">Không tải được lịch. Chạm để thử lại.</Text>
-          </Pressable>
+          <ErrorState
+            variant="inline"
+            message="Không tải được lịch."
+            onRetry={() => void refetch()}
+          />
         )}
-        {!loading && !error && !data?.myRecurringTripTemplates.length && (
-          <Text className="text-muted">Chưa có lịch định kỳ.</Text>
+        {!loading && !error && !templates?.length && (
+          <EmptyState
+            art="calendar"
+            title="Chưa có lịch định kỳ"
+            body="Tạo lịch cho tuyến bạn thường đi để đăng chuyến nhanh mỗi tuần."
+          />
         )}
         {data?.myRecurringTripTemplates.map((t) => (
           <View key={t.id} className="rounded-2xl border border-gray-100 bg-white p-4">
@@ -398,15 +404,13 @@ function BatchScreen({ templateId }: { templateId: string }) {
         </Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
-        {batch.loading && <ActivityIndicator color={colors.primary} />}
+        {batch.loading && <LoadingState variant="inline" />}
         {batch.loadError && (
-          <Pressable
-            accessibilityRole="button"
-            className="p-4"
-            onPress={() => void batch.refresh()}
-          >
-            <Text className="text-danger">Không tải được lịch. Chạm để thử lại.</Text>
-          </Pressable>
+          <ErrorState
+            variant="inline"
+            message="Không tải được lịch."
+            onRetry={() => void batch.refresh()}
+          />
         )}
         {batch.preview && (
           <>
