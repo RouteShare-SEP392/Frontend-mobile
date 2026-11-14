@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import {
   View,
@@ -152,12 +153,13 @@ function SelectedRouteMap({
           <View cssInterop={false} style={styles.fill}>
             {map(true)}
             <Pressable
+              accessibilityRole="button"
               cssInterop={false}
               style={styles.expand}
               onPress={() => setFullscreen(false)}
               accessibilityLabel="Đóng bản đồ toàn màn hình"
             >
-              <Text cssInterop={false}>‹ Quay lại</Text>
+              <ChevronLeft size={24} color="#16634b" />
             </Pressable>
           </View>
         </Modal>

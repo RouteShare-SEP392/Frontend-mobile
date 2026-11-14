@@ -9,6 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import {
+  ChevronLeft,
   ChevronDown,
   ChevronUp,
   ChevronRight,
@@ -392,8 +393,13 @@ function BatchScreen({ templateId }: { templateId: string }) {
   return (
     <SafeAreaView className="flex-1 bg-canvas">
       <View className="px-5 py-3">
-        <Pressable accessibilityRole="button" onPress={() => router.back()} className="py-3">
-          <Text className="text-brand-700">Quay lại</Text>
+        <Pressable
+          accessibilityLabel="Quay lại"
+          accessibilityRole="button"
+          onPress={() => router.back()}
+          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
+        >
+          <ChevronLeft size={24} color="#16634b" />
         </Pressable>
         <Text className="font-bold text-xl">
           {posted ? 'Đã đăng lịch chuyến' : 'Xác nhận lịch định kỳ'}

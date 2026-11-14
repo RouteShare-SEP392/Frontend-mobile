@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import { useTripSearchStore } from '@/stores/use-search-store';
 import { BookingCancelModal } from '@/components/booking/booking-cancel-modal';
 import { BookingReviewAction } from '@/components/reviews/booking-review-action';
@@ -117,11 +118,11 @@ export default function BookingDetailScreen() {
       <View className="bg-white px-4 py-3 border-b border-gray-100 flex-row items-center">
         <TouchableOpacity
           onPress={() => (router.canGoBack() ? router.back() : router.dismissTo('/(tabs)'))}
-          className="min-w-11 min-h-11 justify-center"
+          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
         >
-          <Text className="text-brand-700 font-bold">Quay lại</Text>
+          <ChevronLeft size={24} color="#16634b" />
         </TouchableOpacity>
         <Text className="text-lg font-bold text-ink ml-3 flex-1">Chi tiết đặt chỗ</Text>
         <TouchableOpacity

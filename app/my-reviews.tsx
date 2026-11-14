@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -62,10 +63,10 @@ function Content({ bookingId }: { bookingId?: string }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
-          className="min-h-11 justify-center"
+          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
           onPress={() => router.back()}
         >
-          <Text className="font-semibold text-brand-700">Quay lại</Text>
+          <ChevronLeft size={24} color="#16634b" />
         </Pressable>
         <Text className="font-bold text-lg text-ink">Đánh giá của tôi</Text>
       </View>

@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import { useTripEditWindow } from '@/hooks/use-trip-edit-window';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, Alert, ScrollView } from 'react-native';
@@ -82,8 +83,13 @@ export default function TripChangeScreen() {
   }
   return (
     <SafeAreaView className="flex-1 bg-canvas px-5">
-      <Pressable accessibilityRole="button" onPress={() => router.back()} className="py-4">
-        <Text className="text-brand-700">Quay lại</Text>
+      <Pressable
+        accessibilityLabel="Quay lại"
+        accessibilityRole="button"
+        onPress={() => router.back()}
+        className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
+      >
+        <ChevronLeft size={24} color="#16634b" />
       </Pressable>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
         <Text className="text-xl font-bold mb-4">Quản lý chuyến đã đăng</Text>

@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import { useWaypointMapPicker } from '@/hooks/use-waypoint-map-picker';
 import type { WaypointRouteContext } from './goong-map.types';
 import React, { useRef } from 'react';
@@ -98,8 +99,9 @@ export function PickerContent({
             accessibilityLabel="Đóng bản đồ"
             onPress={onClose}
             style={styles.smallButton}
+            accessibilityRole="button"
           >
-            <Text cssInterop={false}>‹ Quay lại</Text>
+            <ChevronLeft size={24} color="#16634b" />
           </Pressable>
           <Text cssInterop={false} style={styles.title}>
             {title}

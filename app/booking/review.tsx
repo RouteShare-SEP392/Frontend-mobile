@@ -8,7 +8,7 @@ import { BookingJourneyTimeline } from '@/components/booking/booking-journey-tim
 import { useBookingReview } from '@/hooks/use-booking-review';
 import { BookingDriverCard } from '@/components/booking/booking-driver-card';
 import { formatVnd } from '@/lib/cost-estimate';
-import { Tag } from 'lucide-react-native';
+import { ChevronLeft, Tag } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 
 export default function BookingReviewScreen() {
@@ -26,9 +26,9 @@ export default function BookingReviewScreen() {
           onPress={() => r.router.back()}
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
-          className="min-w-11 min-h-11 justify-center"
+          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
         >
-          <Text className="text-brand-700 font-bold">Quay lại</Text>
+          <ChevronLeft size={24} color="#16634b" />
         </TouchableOpacity>
         <Text className="text-lg font-bold text-ink ml-3">Xác nhận chặng đi</Text>
       </View>

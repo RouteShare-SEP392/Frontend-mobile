@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,10 +11,10 @@ export function RecurringPage({ title, children }: { title: string; children: Re
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
-          className="min-h-11 min-w-11 justify-center"
+          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
           onPress={() => router.back()}
         >
-          <Text className="text-brand-700">Quay lại</Text>
+          <ChevronLeft size={24} color="#16634b" />
         </Pressable>
         <Text className="font-bold text-lg flex-1">{title}</Text>
       </View>
