@@ -96,6 +96,7 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       try {
         if (
           typeof data?.recurringEnrollmentId === 'string' ||
+          typeof data?.recurringManagementId === 'string' ||
           typeof data?.recurringTemplateId === 'string'
         ) {
           router.push('/notifications');
@@ -168,6 +169,7 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       const data = notification?.request.content.data;
       const tripChanged = typeof data?.tripId === 'string' || typeof data?.bookingId === 'string';
       const recurringChanged =
+        typeof data?.recurringManagementId === 'string' ||
         typeof data?.recurringTemplateId === 'string' ||
         typeof data?.recurringEnrollmentId === 'string';
       void client

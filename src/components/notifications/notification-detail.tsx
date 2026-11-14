@@ -80,6 +80,7 @@ export function NotificationDetail({
           </ScrollView>
           {(item?.bookingId ||
             item?.tripId ||
+            item?.recurringManagementId ||
             item?.recurringTemplateId ||
             item?.recurringEnrollmentId) && (
             <Pressable
@@ -90,7 +91,7 @@ export function NotificationDetail({
               <Text className="font-bold text-white">
                 {item?.recurringEnrollmentId
                   ? 'Xem đăng ký định kỳ'
-                  : item?.recurringTemplateId
+                  : item?.recurringManagementId || item?.recurringTemplateId
                     ? 'Xem lịch mới nhất'
                     : item?.bookingId
                       ? 'Xem đặt chỗ'

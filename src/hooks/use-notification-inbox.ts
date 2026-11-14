@@ -89,6 +89,7 @@ export function useNotificationInbox() {
         pathname: '/recurring-enrollment',
         params: { enrollmentId: item.recurringEnrollmentId },
       });
+    else if (item.recurringManagementId) router.push('/recurring-trips');
     else if (item.recurringTemplateId)
       router.push({
         pathname: '/recurring-trips',
