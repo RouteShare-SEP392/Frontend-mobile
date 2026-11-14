@@ -1,7 +1,7 @@
 // SRS #23 Driver Registration — status of each document; submit / resubmit (3.2.5).
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Car, FileText, IdCard } from 'lucide-react-native';
+import { Car, FileText, IdCard } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

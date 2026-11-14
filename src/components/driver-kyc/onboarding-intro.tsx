@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView } from 'react-native';
-import { Car, FileText, IdCard, UserRound } from 'lucide-react-native';
+import { Car, FileText, IdCard, UserRound } from '@/components/ui/solid-icons';
 import { Icon as UiIcon } from '@/components/ui/icon';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { StepFooter } from './step-footer';

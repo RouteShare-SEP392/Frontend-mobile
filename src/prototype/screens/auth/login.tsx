@@ -1,7 +1,7 @@
 // SRS #4 Login — Function 3.2.2 (email/phone + password, Google, admin & suspended errors).
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { CircleAlert } from 'lucide-react-native';
+import { CircleAlert } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { GoogleIcon } from '@/components/icons/google-icon';

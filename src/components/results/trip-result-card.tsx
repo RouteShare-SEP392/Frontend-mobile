@@ -1,16 +1,8 @@
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
-import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
-import {
-  BadgeCheck,
-  Car,
-  ChevronRight,
-  Clock,
-  MapPin,
-  Repeat2,
-  Star,
-  Tag,
-} from 'lucide-react-native';
+import React, { useCallback } from 'react';
+import { View, Text, Pressable } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { BadgeCheck, Car, Clock, MapPin, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
 import { formatKm, formatEstimatedVnd } from '@/lib/cost-estimate';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';

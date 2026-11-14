@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, TextInput, TouchableOpacity } from 'react-native';
-import { Send } from 'lucide-react-native';
+import { Send } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 

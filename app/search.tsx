@@ -1,18 +1,20 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, Search, Star } from 'lucide-react-native';
+import { ChevronLeft, Star } from 'lucide-react-native';
+import { Search } from '@/components/ui/solid-icons';
 import { useTripSearch, MAX_SEATS } from '@/hooks/use-trip-search';
 import { useLocationSearch } from '@/hooks/use-location-search';
 import { SearchLocationFields } from '@/components/search/search-location-fields';
-import { LocationSuggestionList } from '@/components/search/location-suggestion-list';
+import { RouteSearchHeader } from '@/components/search/route-search-header';
+import { PlaceSearchPanel } from '@/components/search/place-search-panel';
 import { SearchScheduleFields } from '@/components/search/search-schedule-fields';
 import { SeatsStepper } from '@/components/search/seats-stepper';
 import { SearchQuickPicks } from '@/components/search/search-quick-picks';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
 import { MapPickerModal } from '@/components/map/map-picker-modal';
-import { useIsFocused } from 'expo-router';
+import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useForegroundLocation } from '@/hooks/use-foreground-location.android';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
@@ -22,6 +24,26 @@ export default function SearchScreen() {
   const loc = useLocationSearch();
   const focused = useIsFocused();
   useForegroundLocation({ enabled: focused && loc.isMapOpen, requestOnEntry: focused });
+
+  // Home's "Bạn muốn đi đâu?" opens straight into the destination input (Grab-style).
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const openedFromEntry = focus === 'destination';
+  const autoFocused = useRef(false);
+  const { editDestination } = loc;
+  useEffect(() => {
+    if (!openedFromEntry || autoFocused.current) return;
+    autoFocused.current = true;
+    editDestination();
+  }, [openedFromEntry, editDestination]);
+
+  // Backing out of that first destination pick returns to Home, like Grab.
+  const [entryEditing, setEntryEditing] = useState(openedFromEntry);
+  const sawEntryEdit = useRef(false);
+  useEffect(() => {
+    if (loc.isEditing) sawEntryEdit.current = true;
+    else if (sawEntryEdit.current) setEntryEditing(false);
+  }, [loc.isEditing]);
+  const leaveEditing = entryEditing ? s.goBack : loc.stopEditing;
 
   const locationFields = (
     <SearchLocationFields
@@ -39,19 +61,17 @@ export default function SearchScreen() {
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
       {/* ── Header ── */}
-      <View className="flex-row items-center px-3 pt-1 pb-2 bg-surface border-b border-neutral-100">
-        <Pressable
-          onPress={loc.isEditing ? loc.stopEditing : s.goBack}
-          className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-        >
-          <Icon icon={ChevronLeft} size="lg" tone="ink" />
-        </Pressable>
-        <Text className="flex-1 text-lg font-bold text-ink ml-1">
-          {loc.isEditing ? loc.editingTitle : 'Tìm chuyến'}
-        </Text>
-        {!loc.isEditing && (
+      {!loc.isEditing && (
+        <View className="flex-row items-center px-3 pt-1 pb-2 bg-surface border-b border-neutral-100">
+          <Pressable
+            onPress={s.goBack}
+            className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
+            accessibilityRole="button"
+            accessibilityLabel="Quay lại"
+          >
+            <Icon icon={ChevronLeft} size="lg" tone="ink" />
+          </Pressable>
+          <Text className="flex-1 text-lg font-bold text-ink ml-1">Tìm chuyến</Text>
           <Pressable
             onPress={s.saveAsFixedSchedule}
             className="w-11 h-11 rounded-full bg-surface border border-neutral-200 items-center justify-center mr-2 active:bg-surface-muted"
@@ -67,14 +87,24 @@ export default function SearchScreen() {
               filled={s.isSavedSchedule}
             />
           </Pressable>
-        )}
-      </View>
+        </View>
+      )}
 
-      {loc.isEditing ? (
+      {loc.isEditing && loc.editingTarget ? (
         <>
-          <View className="mx-5 mt-3">{locationFields}</View>
-          <LocationSuggestionList
+          <RouteSearchHeader
+            origin={s.origin}
+            destination={s.destination}
+            editingTarget={loc.editingTarget}
+            query={loc.query}
+            onChangeQuery={loc.setQuery}
+            onEditOrigin={loc.editOrigin}
+            onEditDestination={loc.editDestination}
+            onBack={leaveEditing}
+          />
+          <PlaceSearchPanel
             rows={loc.rows}
+            query={loc.query}
             loading={loc.loading}
             isTyping={loc.isTyping}
             isPartialQuery={loc.isPartialQuery}

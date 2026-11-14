@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { Calendar, Clock, ChevronDown } from 'lucide-react-native';
+import { ChevronDown } from 'lucide-react-native';
+import { Calendar, Clock } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
 import { TimePickerModal } from '@/components/home/time-picker-modal';

@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { Car, ChevronRight, Coffee, ShieldCheck } from 'lucide-react-native';
+import { View, Text, Pressable } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { Car, Coffee } from '@/components/ui/solid-icons';
 import { PublishedTrip } from '@/types/published-trip';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';

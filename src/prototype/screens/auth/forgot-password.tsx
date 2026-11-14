@@ -1,7 +1,7 @@
 // SRS #5 Forgot Password — request an OTP by email (Function 3.2.2 AF-2).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { KeyRound } from 'lucide-react-native';
+import { KeyRound } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

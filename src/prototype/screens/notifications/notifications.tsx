@@ -1,7 +1,7 @@
 // SRS #27 Notifications — grouped by Vietnam calendar day; each opens its subject.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Bell } from 'lucide-react-native';
+import { Bell } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

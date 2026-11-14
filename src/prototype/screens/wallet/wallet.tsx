@@ -4,7 +4,8 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { ArrowDownToLine, ArrowLeft, History, Landmark, Plus, Settings } from 'lucide-react-native';
+import { ArrowLeft, Plus } from 'lucide-react-native';
+import { ArrowDownToLine, History, Landmark, Settings } from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 

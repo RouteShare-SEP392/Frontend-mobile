@@ -5,7 +5,7 @@ import type { MapPadding } from '@/lib/map-viewport';
 import { decodePolyline } from '@/utils/decode-polyline';
 import { activeTripCamera, buildActiveTripMarkers } from '@/lib/active-trip-markers';
 import type { ActiveTripView, ActivePosition } from '@/types/active-trip';
-import { LocateFixed } from 'lucide-react-native';
+import { LocateFixed } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { useActiveMapRoute } from '@/hooks/use-active-map-route';
 import { colors } from '@/theme/colors';

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, Switch } from 'react-native';
-import { Calendar, ChevronRight } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { Calendar } from '@/components/ui/solid-icons';
 import { ALL_DAYS } from '@/lib/format-days';
 import { DayChip } from './day-chip';
 import { colors } from '@/theme/colors';

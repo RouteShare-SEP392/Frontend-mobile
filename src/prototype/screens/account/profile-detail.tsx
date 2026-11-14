@@ -1,7 +1,7 @@
 // B10 Profile Detail ("Thông tin cá nhân") — read-only profile, role, verification, Trust Score (3.2.3).
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { BadgeCheck, ShieldCheck } from 'lucide-react-native';
+import { BadgeCheck, ShieldCheck } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

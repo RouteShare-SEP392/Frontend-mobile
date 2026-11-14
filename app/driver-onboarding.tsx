@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { RefreshCw } from 'lucide-react-native';
+import { RefreshCw } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { useAuth } from '@/context/auth.context';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';

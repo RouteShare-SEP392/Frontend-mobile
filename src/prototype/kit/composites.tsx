@@ -1,14 +1,14 @@
 /** Composite blocks reused across prototype screens (trip cards, timelines, people rows). */
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { ArrowRight } from 'lucide-react-native';
 import {
-  ArrowRight,
   Footprints,
   MessageSquare,
   Phone,
   ShieldCheck,
   Users,
-} from 'lucide-react-native';
+} from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 import { mapColors } from '@/theme/colors';

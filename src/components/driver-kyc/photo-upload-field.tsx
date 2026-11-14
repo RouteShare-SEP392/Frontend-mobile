@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
-import { Camera, CloudUpload } from 'lucide-react-native';
+import { CloudUpload } from 'lucide-react-native';
+import { Camera } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 interface Props {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, Modal, ScrollView } from 'react-native';
-import { ChevronLeft, ChevronRight, X, Calendar as CalendarIcon } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
+import { Calendar as CalendarIcon } from '@/components/ui/solid-icons';
 import {
   calendarDayInHorizon,
   calendarDayKey,

@@ -1,7 +1,8 @@
 // B7 Confirm Departure Time Change — passenger accepts/declines within Y hours (UC-16, 3.2.17).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { ArrowRight, Clock } from 'lucide-react-native';
+import { ArrowRight } from 'lucide-react-native';
+import { Clock } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

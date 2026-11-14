@@ -1,7 +1,7 @@
 // SRS #49 My Vehicles — type, plate, approval status, active toggle (3.2.6).
 import React, { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
-import { Bike, CarFront } from 'lucide-react-native';
+import { Bike, CarFront } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 import { ProtoScreen } from '../../kit/layout';

@@ -1,7 +1,7 @@
 // SRS #13 Booking Detail — status, trip info, co-riders, pickup/dropoff, current cost.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Navigation } from 'lucide-react-native';
+import { Navigation } from '@/prototype/icon-styles/solid-icons';
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
 import { Avatar, Card, KeyValue, ListRow, SectionTitle } from '../../kit/primitives';

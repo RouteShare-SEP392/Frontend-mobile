@@ -1,7 +1,7 @@
 // B22 Driver Trip Detail — confirmed passengers, requests, edit/cancel/start (3.2.11).
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Play } from 'lucide-react-native';
+import { Play } from '@/prototype/icon-styles/solid-icons';
 import { ProtoScreen } from '../../kit/layout';
 import { MapMock } from '../../kit/map-mock';
 import { Badge, Card, ListRow, SectionTitle } from '../../kit/primitives';

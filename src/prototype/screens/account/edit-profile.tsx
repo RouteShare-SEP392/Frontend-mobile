@@ -1,7 +1,7 @@
 // SRS #20 Edit Profile — avatar, name, gender (locked after first trip), DOB, bio, workplace.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Camera, Lock } from 'lucide-react-native';
+import { Camera, Lock } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

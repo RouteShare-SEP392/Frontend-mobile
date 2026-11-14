@@ -17,16 +17,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import {
-  ChevronLeft,
-  Star,
-  Phone,
-  Car,
-  ShieldCheck,
-  ArrowRight,
-  Share2,
-  CircleAlert,
-} from 'lucide-react-native';
+import { ChevronLeft, ArrowRight } from 'lucide-react-native';
+import { Star, Phone, Car, ShieldCheck, Share2, CircleAlert } from '@/components/ui/solid-icons';
 import { RouteMap } from '@/components/map/route-map';
 import { useAuth } from '@/context/auth.context';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';

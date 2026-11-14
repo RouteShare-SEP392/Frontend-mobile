@@ -1,7 +1,8 @@
 // SRS #42 Active Trip — passenger list with status; next stop; overflow for breakdown (3.2.24–3.2.26).
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Coffee, EllipsisVertical, Navigation, ShieldAlert } from 'lucide-react-native';
+import { EllipsisVertical } from 'lucide-react-native';
+import { Coffee, Navigation, ShieldAlert } from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 
 import { ProtoScreen } from '../../kit/layout';

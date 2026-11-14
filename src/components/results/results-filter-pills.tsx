@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { Clock, MapPin, Sparkles, type LucideIcon } from 'lucide-react-native';
+import { type LucideIcon } from 'lucide-react-native';
+import { Clock, MapPin, Sparkles } from '@/components/ui/solid-icons';
 import { ResultsFilter } from '@/hooks/use-trip-results';
 import { colors } from '@/theme/colors';
 import { Icon } from '@/components/ui/icon';

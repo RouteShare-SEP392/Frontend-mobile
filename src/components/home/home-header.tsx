@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
-import { Bell } from 'lucide-react-native';
+import { Bell } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 interface Props {

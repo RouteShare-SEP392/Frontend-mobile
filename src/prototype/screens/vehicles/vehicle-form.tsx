@@ -1,7 +1,7 @@
 // B28 Add / Edit Vehicle — details + registration photos; resubmit after rejection (3.2.6).
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Camera } from 'lucide-react-native';
+import { Camera } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

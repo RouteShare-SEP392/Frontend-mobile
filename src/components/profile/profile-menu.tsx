@@ -3,7 +3,6 @@ import { Pressable, Text, View } from 'react-native';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { Icon as UiIcon } from '@/components/ui/icon';
 import { UberGlyph, type UberGlyphName } from '@/components/ui/uber-glyph';
-import { colors } from '@/theme/colors';
 
 interface RowProps {
   Icon?: LucideIcon;

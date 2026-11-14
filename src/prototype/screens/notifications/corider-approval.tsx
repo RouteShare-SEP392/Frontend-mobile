@@ -1,7 +1,7 @@
 // SRS #28 Co-rider Approval — accept/decline a new passenger on a shared segment (3.2.16).
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Timer } from 'lucide-react-native';
+import { Timer } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

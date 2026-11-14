@@ -1,7 +1,7 @@
 // SRS #17 Fare Breakdown — per-segment cost split by actual co-riders (3.2.20).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Info } from 'lucide-react-native';
+import { Info } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

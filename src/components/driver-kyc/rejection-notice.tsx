@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { CircleAlert } from 'lucide-react-native';
+import { CircleAlert } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 export function RejectionNotice({ reason }: { reason?: string | null }) {

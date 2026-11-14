@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Car, MapPin } from 'lucide-react-native';
+import { Car, MapPin } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { mapColors } from '@/theme/colors';
 

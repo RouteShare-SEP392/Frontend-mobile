@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Modal, Pressable, Text, View } from 'react-native';
 import { gql } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { Pencil, UserPlus } from 'lucide-react-native';
+import { Pencil, UserPlus } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 const fields = gql`

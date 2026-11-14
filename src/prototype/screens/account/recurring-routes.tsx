@@ -1,7 +1,7 @@
 // SRS #21 Recurring Routes — saved regular routes (3.2.4).
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { CalendarClock, Trash2 } from 'lucide-react-native';
+import { CalendarClock, Trash2 } from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 

@@ -1,7 +1,7 @@
 // B19 Receipt Detail — electronic receipt for one booking (UC-20).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Download } from 'lucide-react-native';
+import { Download } from '@/prototype/icon-styles/solid-icons';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { ProtoScreen } from '../../kit/layout';
 import { Card, Divider, KeyValue } from '../../kit/primitives';

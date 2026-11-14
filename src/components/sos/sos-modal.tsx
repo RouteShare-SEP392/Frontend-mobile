@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert, Linking, Modal, Text, TouchableOpacity, View } from 'react-native';
-import { Phone } from 'lucide-react-native';
+import { Phone } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 const EMERGENCY_NUMBER = '113';

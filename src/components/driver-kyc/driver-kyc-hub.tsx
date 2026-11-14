@@ -9,15 +9,15 @@ import {
   Alert,
 } from 'react-native';
 import { useMutation } from '@apollo/client/react';
+import { Plus } from 'lucide-react-native';
 import {
   CircleCheck,
   Clock,
   FileText,
   IdCard,
-  Plus,
   UserRound,
   CircleX,
-} from 'lucide-react-native';
+} from '@/components/ui/solid-icons';
 import { Icon as UiIcon } from '@/components/ui/icon';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import type { DriverProfileData, VerificationStatus } from '@/graphql/queries/driver.queries';

@@ -5,17 +5,16 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { ArrowLeft, EllipsisVertical } from 'lucide-react-native';
 import {
-  ArrowLeft,
   Clock,
-  EllipsisVertical,
   LocateFixed,
   Map as MapIcon,
   MapPin,
   Star,
   Users,
   Zap,
-} from 'lucide-react-native';
+} from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 import { colors, mapColors } from '@/theme/colors';

@@ -2,7 +2,7 @@ import { recurringCalendar } from '@/lib/recurring-calendar';
 import { RouteMarker } from '@/components/common/route-marker';
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, Switch, StyleSheet } from 'react-native';
-import { ChevronDown, ChevronUp, Info } from 'lucide-react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';

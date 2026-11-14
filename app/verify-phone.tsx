@@ -4,14 +4,13 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Phone, CircleAlert, CircleCheck, RefreshCw } from 'lucide-react-native';
+import { Phone, CircleAlert, CircleCheck, RefreshCw } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { OtpInput } from '@/components/ui/otp-input';

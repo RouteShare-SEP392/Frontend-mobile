@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { recurringCalendar } from '@/lib/recurring-calendar';
-import { Info } from 'lucide-react-native';
+import { Info } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 

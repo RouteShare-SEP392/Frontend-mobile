@@ -63,7 +63,10 @@ export function useHomeScreen() {
 
   const navigate = useCallback((href: Href) => router.push(href), [router]);
 
-  const openSearch = useCallback(() => router.push('/search'), [router]);
+  const openSearch = useCallback(
+    () => router.push({ pathname: '/search', params: { focus: 'destination' } }),
+    [router],
+  );
 
   // Saved-place chips ("Nhà", "Công ty") prefill the destination.
   const openSearchToPlace = useCallback(

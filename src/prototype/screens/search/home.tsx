@@ -3,7 +3,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CalendarClock, Search } from 'lucide-react-native';
+import { CalendarClock, Search } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { MockBanner } from '../../kit/layout';

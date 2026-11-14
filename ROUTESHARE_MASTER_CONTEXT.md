@@ -77,6 +77,7 @@ Commit convention (confirmed 29/10/2026): use natural English Conventional Commi
 - **Independent Auth**: RouteShare uses a native NestJS + Passport JWT authentication system (NO Clerk dependency).
 - **Primary Identifier**: Email (`email varchar [unique, nullable]`) or Phone (`phone varchar [unique, nullable]`). Phone verification is deferred to later milestones when SMS gateway is integrated.
 - **Direct App Access**: Both Google OAuth and Form Registration/Login navigate directly into the app upon completion without blocking onboarding modals.
+- **Signed-out Entry**: Unauthenticated users (cold start, guard redirect, sign-out) land on `app/(auth)/welcome.tsx` — a full-bleed hero using the team-owned road photo `assets/images/welcome.jpg` (cover crop + dark scrim) with the RouteShare logo, tagline and two actions ("Đăng ký" → sign-up, "Đăng nhập" → sign-in). Third-party brand photos or logos must not be used.
 - **Flexible Sign-in**: Users can sign in using either `Email OR Phone` + `Password`.
 - **Password Security**: Bcrypt hashed password (`password_hash varchar [not null]`). Minimum 8 characters (`minLength >= 8`), no restrictive complexity rules needed.
 - **Google OAuth 2.0 Integration**:
@@ -1400,7 +1401,7 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 
 - BR-07: a user with no Emergency Contact cannot enter the publish wizard or send a booking request; the flow opens "Liên hệ khẩn cấp" and returns after the first contact is added. Drafts are kept.
 - BR-50/BR-51: during an IN_PROGRESS trip, the driver or passenger holds SOS for 3 seconds on the active-trip screen; early release sends nothing. "Gọi 113" opens the real phone dialer.
-- Contacts live in an in-memory seeded store and reset on reload or sign-out. SMS, GPS link, audio recording, CRITICAL marking and log freezing are simulated, and the SOS dialog must keep saying "Bản mô phỏng" until they are real.
+- Contacts are persisted on the device (SecureStore; localStorage on web) so a reload keeps them, and they are cleared on sign-out. A backend emergency-contacts API is still required for cross-device sync and real SOS alerts. SMS, GPS link, audio recording, CRITICAL marking and log freezing are simulated, and the SOS dialog must keep saying "Bản mô phỏng" until they are real.
 
 ### Trip history and real fare presentation (confirmed 04/11/2026)
 
@@ -1465,7 +1466,7 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - `tripScheduleChangeToleranceMinutes` uses `trip.schedule_change_tolerance_minutes`, default 30, a nonnegative integer. Exactly the tolerance keeps bookings; greater changes or actual route/rest changes atomically cancel and replace. Vehicle, seats, rate and approval mode remain fixed. Unchanged route submissions reuse the saved itinerary and do not force replacement.
 - Before shifting appointments, expire PENDING requests already due at their old authoritative deadline. Terminal booking times remain unchanged. Revision-aware reminder jobs ignore stale schedules; existing deadline checks and bounded lifecycle recovery cover missed enqueue.
 - Driver cancellation requires a reason and no historical BOARD, even on an active trip. Both parties' inbox and push outbox commit with booking/trip state. Post-commit Redis cleanup is best effort; canceled state immediately revokes GPS/code access. Cancellation and editing do not automatically assign fault.
-- Mobile supports recurring preview/publication, template weekday/time editing, impact confirmation, booking appointment deltas and replacement links. Replacement bookings require a fresh capacity/appointment preview and new request key. Admin oversight is read-only. SOS provides dialer assistance only; emergency contacts are user-entered and session-local. Onboard cancellation remains deferred.
+- Mobile supports recurring preview/publication, template weekday/time editing, impact confirmation, booking appointment deltas and replacement links. Replacement bookings require a fresh capacity/appointment preview and new request key. Admin oversight is read-only. SOS provides dialer assistance only; emergency contacts are user-entered and stored on the device only (SecureStore; localStorage on web), cleared on sign-out, until a backend emergency-contacts API exists. Onboard cancellation remains deferred.
 - Runtime schema comes from Backend migrations `1793836800000-AddRecurringTripPublication` and `1793836801000-AddPublishedTripChanges`, not exported DBML. Applying migrations to an application/cloud database and successful two-device acceptance must be verified separately; implementation alone does not establish either.
 
 - Driver active sheets place breakdown and eligible pre-boarding cancellation in a compact upper-right overflow menu; keep next-stop and boarding/alighting actions primary. Opening the menu performs no mutation; retain explicit confirmations and existing server eligibility.

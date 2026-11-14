@@ -1,7 +1,7 @@
 // SRS #32 Report an Issue — category, description, evidence (UC-25).
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { ImagePlus } from 'lucide-react-native';
+import { ImagePlus } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

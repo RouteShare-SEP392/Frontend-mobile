@@ -2,7 +2,7 @@
 // info card on top, dark pill toggle (Tiền vào / Tiền ra), plain rows with amount on the right.
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Info } from 'lucide-react-native';
+import { Info } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

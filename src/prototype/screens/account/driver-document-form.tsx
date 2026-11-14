@@ -1,7 +1,7 @@
 // B15 Driver Document Form ("Nộp ngay" / "Nộp lại") — info + front/back photos (3.2.5).
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Camera } from 'lucide-react-native';
+import { Camera } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

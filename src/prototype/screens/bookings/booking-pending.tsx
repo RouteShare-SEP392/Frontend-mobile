@@ -1,7 +1,7 @@
 // B6 Booking Pending — approval countdown after sending a request (UC-11).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Hourglass } from 'lucide-react-native';
+import { Hourglass } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

@@ -6,16 +6,16 @@ import { View, Text, TouchableOpacity, ScrollView, RefreshControl } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useIsFocused } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
+import { ChevronRight } from 'lucide-react-native';
 import {
   Car,
-  ChevronRight,
   ShieldCheck,
   Sparkles,
   CircleCheck,
   Clock,
   CircleX,
   RefreshCw,
-} from 'lucide-react-native';
+} from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { colors } from '@/theme/colors';

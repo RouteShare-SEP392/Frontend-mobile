@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { CircleCheck, Clock, CircleX } from 'lucide-react-native';
+import { CircleCheck, Clock, CircleX } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import type { VerificationStatus } from '@/graphql/queries/driver.queries';
 

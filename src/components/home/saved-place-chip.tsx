@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { Text, Pressable } from 'react-native';
-import { Briefcase, House } from 'lucide-react-native';
+import { Briefcase, House } from '@/components/ui/solid-icons';
 import { SavedPlace } from '@/constants/saved-places';
 import { Icon } from '@/components/ui/icon';
 

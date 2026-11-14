@@ -20,7 +20,18 @@ function gear() {
   return `M${pts.join('L')}z${circ(12, 12, 3.2)}`;
 }
 
-const GLYPHS = {
+/** Scalloped verification badge outline (24-point star, shallow notches). */
+function badge() {
+  const pts: string[] = [];
+  for (let i = 0; i < 24; i++) {
+    const r = i % 2 === 0 ? 10.4 : 8.8;
+    const a = (i / 24) * Math.PI * 2;
+    pts.push(`${(12 + r * Math.cos(a)).toFixed(2)} ${(12 + r * Math.sin(a)).toFixed(2)}`);
+  }
+  return `M${pts.join('L')}z`;
+}
+
+export const UBER_GLYPH_PATHS = {
   home: 'M12 2.8l9.2 7.6V20a1 1 0 0 1-1 1h-5.6v-6.2H9.4V21H3.8a1 1 0 0 1-1-1v-9.6z',
   services: [4, 12, 20].flatMap((x) => [4, 12, 20].map((y) => circ(x, y, 2.4))).join(''),
   activity:
@@ -64,10 +75,72 @@ const GLYPHS = {
   smartphone:
     'M7 1.4h10a2 2 0 0 1 2 2v17.2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3.4a2 2 0 0 1 2-2zM10 18.4h4v1.6h-4z',
   share: `${circ(18, 5, 2.8)}${circ(6, 12, 2.8)}${circ(18, 19, 2.8)}M8.6 10.2l6.5-3.8 1 1.7-6.5 3.8zM9.6 13.9l6.5 3.8-1 1.7-6.5-3.8z`,
+
+  // Status
+  alert: `${circ(12, 12, 10)}M10.8 6.2h2.4v7.4h-2.4z${circ(12, 16.9, 1.4)}`,
+  warning: `M12 2.2l10.6 18.6H1.4zM10.8 9h2.4v5.8h-2.4z${circ(12, 17.4, 1.3)}`,
+  'check-circle': `${circ(12, 12, 10)}M10.4 16.6l-4.3-4.3 1.7-1.7 2.6 2.6 5.8-5.8 1.7 1.7z`,
+  verified: `${badge()}M10.6 15.8l-3.7-3.7 1.6-1.6 2.1 2.1 4.9-4.9 1.6 1.6z`,
+  'shield-alert': `M12 1.8l8.4 3.2v6.6c0 5.3-3.6 9.7-8.4 10.9-4.8-1.2-8.4-5.6-8.4-10.9V5zM10.8 6.2h2.4v6.6h-2.4z${circ(12, 16, 1.4)}`,
+  help: `${circ(12, 12, 10)}M9 9.2A3 3 0 1 1 13.5 11.8L13.1 12.2V14.4H10.9V12.4L12.5 10.07A1 1 0 1 0 11 9.2z${circ(12, 17.2, 1.4)}`,
+  sos: 'M7 9a5 5 0 0 1 10 0v8.2H7zM4.6 18.4h14.8V22H4.6zM11 .8h2v2.4h-2zM3 5.2l1.4-1.4 2.1 2.1-1.4 1.4zM19.6 3.8L21 5.2l-2.1 2.1-1.4-1.4zM9.4 9.4h2v6.2h-2z',
+
+  // Time
+  clock: `${circ(12, 12, 10)}M10.8 5.6h2.4v5.7l4 2.4-1.2 2-5.2-3.1z`,
+  'calendar-clock': `M7 2h2.2v2h5.6V2H17v2h2.2A1.8 1.8 0 0 1 21 5.8v6.73A6.05 6.05 0 0 0 12.53 21H4.8A1.8 1.8 0 0 1 3 19.2V5.8A1.8 1.8 0 0 1 4.8 4H7zM6 10h2.4v2.4H6zM10.2 10h2.4v2.4h-2.4zM6 14.4h2.4v2.4H6z${circ(17, 17, 4.8)}M16.2 14.2h1.6v2.5l1.9 1.1-.8 1.4-2.7-1.6z`,
+
+  // Places & navigation
+  search: `${circ(10.4, 10.4, 7.6)}${circ(10.4, 10.4, 5)}M16.7 14.9L22 20.2 20.2 22 14.9 16.7z`,
+  locate: `${circ(12, 12, 7)}${circ(12, 12, 4.8)}${circ(12, 12, 2.6)}M10.9 1.5h2.2v3.4h-2.2zM10.9 19.1h2.2v3.4h-2.2zM1.5 10.9h3.4v2.2H1.5zM19.1 10.9h3.4v2.2h-3.4z`,
+  navigation: 'M21 3l-7.4 18-2.4-7.8-7.8-2.6z',
+  'turn-right': 'M4 21v-8.4A4.6 4.6 0 0 1 8.6 8h7V4l6 6-6 6v-4h-7a2.2 2.2 0 0 0-2.2 2.2V21z',
+  route: `${circ(4.4, 18.6, 2.8)}${circ(19.6, 5.4, 2.8)}M7.2 17.5H15.8A2.2 2.2 0 0 0 15.8 13.1H8.2A4.4 4.4 0 0 1 8.2 4.3H16.8V6.5H8.2A2.2 2.2 0 0 0 8.2 10.9H15.8A4.4 4.4 0 0 1 15.8 19.7H7.2z`,
+  map: 'M2 5l6-2.4 8 2.4 6-2.4v16.4l-6 2.4-8-2.4-6 2.4zM7.4 4.6h1.2v13.2H7.4zM15.4 6.6h1.2v13.2h-1.2z',
+  walk: `${circ(13.6, 3.8, 2.2)}M11.6 7.2h3.6l2 4.2 3 .9-.6 2-3.8-1.2-.8-1.6-1 4.2 2.8 3V22h-2.2v-2.4l-2.6-2.6-1.2 5H8.4l2-8.6-1.6.9V17H6.6v-4.4z`,
+  'car-front':
+    'M5.2 9.6l1.6-4.4A2 2 0 0 1 8.7 3.8h6.6a2 2 0 0 1 1.9 1.4l1.6 4.4h.4A1.8 1.8 0 0 1 21 11.4v5.2a1 1 0 0 1-1 1h-.6V20a1.2 1.2 0 0 1-1.2 1.2h-1.6A1.2 1.2 0 0 1 15.4 20v-2.4H8.6V20a1.2 1.2 0 0 1-1.2 1.2H5.8A1.2 1.2 0 0 1 4.6 20v-2.4H4a1 1 0 0 1-1-1v-5.2a1.8 1.8 0 0 1 1.8-1.8zM7.4 9.6h9.2l-1.1-3.4h-7zM9.6 14.2h4.8v1.6H9.6z' +
+    `${circ(6.6, 13.4, 1.4)}${circ(17.4, 13.4, 1.4)}`,
+  door: `M5 3.4l9-1.4v17.8H5z${circ(11.6, 11.4, 1.1)}M15.6 3.6h3.4a1 1 0 0 1 1 1v15.2h-2.2V5.8h-2.2zM2 19.8h20V22H2z`,
+  coffee:
+    'M3 8h14v6.4A5.6 5.6 0 0 1 11.4 20H8.6A5.6 5.6 0 0 1 3 14.4zM17 9.2h1.6a3 3 0 0 1 0 6H17V13h1.6a.8.8 0 0 0 0-1.6H17zM2 21h16v1.6H2zM7 2.4h1.8v3.8H7zM10.8 2.4h1.8v3.8h-1.8z',
+  wrench:
+    'M20.82 5.72A6 6 0 0 1 12.82 13.86L7.29 19.39A1.9 1.9 0 0 1 4.61 16.71L10.14 11.18A6 6 0 0 1 18.28 3.18L15.36 6.1 17.9 8.64z',
+
+  // Actions
+  refresh: 'M18.5 5.5A9.2 9.2 0 1 1 12 2.8V1.1l4 3-4 3V5.4A6.6 6.6 0 1 0 16.67 7.33z',
+  swap: 'M7 2.4l4.6 4.6H8.2v13.6H5.8V7H2.4zM17 21.6L12.4 17h3.4V3.4h2.4V17h3.4z',
+  filter: `M2 5.6h3V8H2z${circ(8, 6.8, 3)}M11 5.6h11V8H11zM2 16h9.4v2.4H2z${circ(14.4, 17.2, 3)}M17.4 16H22v2.4h-4.6z`,
+  trash:
+    'M9 2h6v1.8h5v2.4H4V3.8h5zM5.4 7.6h13.2l-1 13a1.6 1.6 0 0 1-1.6 1.4H8a1.6 1.6 0 0 1-1.6-1.4zM9.2 10H11v8.6H9.2zM13 10h1.8v8.6H13z',
+  send: 'M2.4 3.2L22 12 2.4 20.8 5 12zM6.4 11h7v2h-7z',
+  download:
+    'M10.8 2h2.4v10.2l3.6-3.6 1.7 1.7-6.5 6.5-6.5-6.5 1.7-1.7 3.6 3.6zM3 15h2.4v4.4h13.2V15H21v6.8H3z',
+  upload:
+    'M6.5 19.5A4.5 4.5 0 0 1 5.8 10.6 6.4 6.4 0 0 1 18.2 9.4 5.1 5.1 0 0 1 17.6 19.5zM12 9.6l4 4h-2.8V18h-2.4v-4.4H8z',
+  camera: `M8.4 3.6h7.2l1.6 2.6H20a2 2 0 0 1 2 2v10.2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.2a2 2 0 0 1 2-2h2.8z${circ(12, 13.2, 5)}${circ(12, 13.2, 3)}`,
+  image: `M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4.4 5.4v13.2h15.2V5.4zM5.6 17.4l4.6-6 3.4 4.2 2.2-2.6 2.6 4.4z${circ(15.6, 8.8, 1.8)}`,
+  play: 'M7 3.6l13.4 8.4L7 20.4z',
+  bolt: 'M13.4 1.6L4 13.6h6.4l-1.8 8.8 9.4-12h-6.4z',
+  'user-plus': `${circ(9, 7.2, 4.2)}M1.6 21c.4-4.4 3.6-7.2 7.4-7.2s7 2.8 7.4 7.2zM18.4 7h2v3h3v2h-3v3h-2v-3h-3v-2h3z`,
+
+  // Documents, money & security
+  mail: 'M2 4.6h20v14.8H2zM3.6 6.4l8.4 6.2 8.4-6.2V9l-8.4 6.2L3.6 9z',
+  document:
+    'M5 1.6h9.6l4.8 4.8V21a1.4 1.4 0 0 1-1.4 1.4H5A1.4 1.4 0 0 1 3.6 21V3A1.4 1.4 0 0 1 5 1.6zM7.2 7h4.8v2H7.2zM7.2 11h9.6v2H7.2zM7.2 15h9.6v2H7.2z',
+  receipt:
+    'M5.5 2h13a1 1 0 0 1 1 1v19l-3-2-2.2 2-2.3-2-2.3 2-2.2-2-3 2V3a1 1 0 0 1 1-1zM8 7h8v2H8zM8 11h8v2H8zM13 15h3v2h-3z',
+  qr: 'M2 2h8v8H2zM4 4v4h4V4zM5 5h2v2H5zM14 2h8v8h-8zM16 4v4h4V4zM17 5h2v2h-2zM2 14h8v8H2zM4 16v4h4v-4zM5 17h2v2H5zM14 14h3v3h-3zM19 14h3v3h-3zM17 17h2v2.5h-2zM14 19.5h2.5V22H14zM19.5 19.5H22V22h-2.5z',
+  scan: 'M2 2h7v2.4H4.4V9H2zM15 2h7v7h-2.4V4.4H15zM2 15h2.4v4.6H9V22H2zM19.6 15H22v7h-7v-2.4h4.6zM2 10.8h20v2.4H2z',
+  lock: 'M7 10V7.4a5 5 0 0 1 10 0V10h-2.4V7.4a2.6 2.6 0 0 0-5.2 0V10zM4.4 10h15.2a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4.4a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zM12 13.2a1.8 1.8 0 0 1 .8 3.4V19h-1.6v-2.4a1.8 1.8 0 0 1 .8-3.4z',
+  award: `${circ(12, 9, 6.6)}${circ(12, 9, 3.4)}M8.4 15.2L6.2 22l2.8-.8 1.6 2.2 1.1-6.4zM15.6 15.2l2.2 6.8-2.8-.8-1.6 2.2-1.1-6.4z`,
+  heart:
+    'M12 21.2l-1.4-1.3C5.4 15.2 2 12.1 2 8.3 2 5.2 4.4 2.8 7.5 2.8c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.8-3.4 6.9-8.6 11.6z',
+  sparkles:
+    'M10 2l1.9 6.1L18 10l-6.1 1.9L10 18l-1.9-6.1L2 10l6.1-1.9zM18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z',
 } as const;
 
-export type UberGlyphName = keyof typeof GLYPHS;
-export const UBER_GLYPH_NAMES = Object.keys(GLYPHS) as UberGlyphName[];
+export type UberGlyphName = keyof typeof UBER_GLYPH_PATHS;
+export const UBER_GLYPH_NAMES = Object.keys(UBER_GLYPH_PATHS) as UberGlyphName[];
 
 export function UberGlyph({
   name,
@@ -80,7 +153,7 @@ export function UberGlyph({
 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d={GLYPHS[name]} fill={resolveTone(tone)} fillRule="evenodd" />
+      <Path d={UBER_GLYPH_PATHS[name]} fill={resolveTone(tone)} fillRule="evenodd" />
     </Svg>
   );
 }

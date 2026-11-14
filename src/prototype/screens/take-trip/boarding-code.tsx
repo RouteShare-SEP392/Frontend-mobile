@@ -1,7 +1,7 @@
 // SRS #16 Boarding Code (PIN / QR) — one-time 4-digit code for the driver.
 import React from 'react';
 import { Text, View } from 'react-native';
-import { QrCode } from 'lucide-react-native';
+import { QrCode } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

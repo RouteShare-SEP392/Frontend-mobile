@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
-import { Clock, X, Minus, Plus, Check } from 'lucide-react-native';
+import { X, Minus, Plus, Check } from 'lucide-react-native';
+import { Clock } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 

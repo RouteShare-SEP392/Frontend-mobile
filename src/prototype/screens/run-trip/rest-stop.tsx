@@ -1,7 +1,7 @@
 // B25 Rest Stop Check-in / Check-out (3.2.25 AF-3).
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Coffee } from 'lucide-react-native';
+import { Coffee } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ModalFrame } from '../../kit/layout';

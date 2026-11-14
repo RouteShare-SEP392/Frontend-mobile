@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
-import { Clock } from 'lucide-react-native';
+import { Clock } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { colors } from '@/theme/colors';

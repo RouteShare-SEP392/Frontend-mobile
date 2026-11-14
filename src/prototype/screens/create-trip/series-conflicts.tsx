@@ -1,7 +1,7 @@
 // B21 Recurring Series Conflicts / Stop Series — modal (3.2.8 AF-1, AF-2).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { TriangleAlert } from 'lucide-react-native';
+import { TriangleAlert } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ModalFrame } from '../../kit/layout';

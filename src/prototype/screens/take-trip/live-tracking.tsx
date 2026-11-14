@@ -3,18 +3,17 @@
 // driver card with chat pill + call, compliment badges, safety banner, route and cost.
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ChevronDown, X } from 'lucide-react-native';
 import {
   Award,
   CarFront,
-  ChevronDown,
   DoorOpen,
   KeyRound,
   MessageSquare,
   Phone,
   ShieldCheck,
   Sparkles,
-  X,
-} from 'lucide-react-native';
+} from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';

@@ -1,7 +1,7 @@
 // SRS #41 Cancel Trip — reason + confirmation; booked passengers are notified (3.2.10).
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { TriangleAlert } from 'lucide-react-native';
+import { TriangleAlert } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

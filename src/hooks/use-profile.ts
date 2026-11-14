@@ -56,7 +56,7 @@ export function useProfile() {
 
   const handleSignOut = async () => {
     await signOut();
-    router.replace('/(auth)/sign-in');
+    router.replace('/(auth)/welcome');
   };
 
   return {

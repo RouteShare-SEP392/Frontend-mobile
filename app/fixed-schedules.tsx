@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Clock, Pencil, Trash, Plus, X, Check } from 'lucide-react-native';
+import { Plus, X, Check } from 'lucide-react-native';
+import { Clock, Pencil, Trash } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { ScreenHeader } from '@/components/ui/screen-header';

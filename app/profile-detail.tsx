@@ -2,16 +2,8 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Image, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import {
-  Mail,
-  Phone,
-  UserRound,
-  Calendar,
-  Info,
-  RefreshCw,
-  Sparkles,
-  PenLine,
-} from 'lucide-react-native';
+import { PenLine } from 'lucide-react-native';
+import { Mail, Phone, Calendar, Info, RefreshCw, Sparkles } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { useProfile } from '@/hooks/use-profile';
@@ -27,19 +19,8 @@ const GENDER_LABELS: Record<string, string> = {
 export default function ProfileDetailScreen() {
   const router = useRouter();
   const [failedAvatarUrl, setFailedAvatarUrl] = React.useState<string | null>(null);
-  const {
-    dbUser,
-    profile,
-    fullName,
-    email,
-    phone,
-    avatarUrl,
-    initials,
-    roleLabel,
-    statusLabel,
-    loading,
-    refetch,
-  } = useProfile();
+  const { dbUser, profile, fullName, email, phone, avatarUrl, initials, loading, refetch } =
+    useProfile();
 
   const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
 
@@ -114,13 +95,21 @@ export default function ProfileDetailScreen() {
 
           <Text className="text-xl font-bold text-ink text-center">{fullName}</Text>
 
-          <View className="flex-row items-center mt-2 space-x-2">
-            <View className="bg-primary-soft px-3 py-1 rounded-full">
-              <Text className="text-primary text-xs font-semibold">{roleLabel}</Text>
-            </View>
-            <View className="bg-info-soft px-3 py-1 rounded-full ml-2">
-              <Text className="text-info text-xs font-semibold">{statusLabel}</Text>
-            </View>
+          <View className="flex-row flex-wrap items-center justify-center mt-2 gap-2">
+            {dbUser?.isPhoneVerified ? (
+              <View className="bg-success-soft px-3 py-1 rounded-full">
+                <Text className="text-success text-xs font-semibold">Đã xác minh SĐT</Text>
+              </View>
+            ) : (
+              <View className="bg-warning-soft px-3 py-1 rounded-full">
+                <Text className="text-warning-strong text-xs font-semibold">Chưa xác minh SĐT</Text>
+              </View>
+            )}
+            {dbUser?.isDriverApproved && (
+              <View className="bg-primary-soft px-3 py-1 rounded-full">
+                <Text className="text-primary text-xs font-semibold">Tài xế đã duyệt</Text>
+              </View>
+            )}
           </View>
 
           <TouchableOpacity
@@ -147,23 +136,13 @@ export default function ProfileDetailScreen() {
             </View>
           </View>
 
-          <View className="flex-row items-center p-4 border-b border-border">
+          <View className="flex-row items-center p-4">
             <View className="w-9 h-9 rounded-xl bg-surface-muted items-center justify-center mr-3">
               <Icon icon={Phone} size="md" tone="muted" />
             </View>
             <View className="flex-1">
               <Text className="text-xs text-muted">Số điện thoại</Text>
               <Text className="text-sm font-semibold text-ink mt-0.5">{phone}</Text>
-            </View>
-          </View>
-
-          <View className="flex-row items-center p-4">
-            <View className="w-9 h-9 rounded-xl bg-surface-muted items-center justify-center mr-3">
-              <Icon icon={UserRound} size="md" tone="muted" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-xs text-muted">Vai trò trong hệ thống</Text>
-              <Text className="text-sm font-semibold text-ink mt-0.5">{roleLabel}</Text>
             </View>
           </View>
         </View>

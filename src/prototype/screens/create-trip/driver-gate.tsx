@@ -1,7 +1,7 @@
 // B30 Driver Required Gate — "Đăng chuyến" without approved driver rights (3.2.5 trigger).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { IdCard } from 'lucide-react-native';
+import { IdCard } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ModalFrame } from '../../kit/layout';

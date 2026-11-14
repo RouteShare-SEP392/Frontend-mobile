@@ -1,7 +1,7 @@
 // SRS #19 Account — personal settings hub ("Tài khoản" tab).
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { ShieldCheck, Star } from 'lucide-react-native';
+import { ShieldCheck, Star } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

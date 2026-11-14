@@ -120,16 +120,120 @@ const SHAPES = {
     </>
   ),
 
+  // Side-on step-through scooter: bulbous rear cowl, footboard, tall leg shield,
+  // front mudguard, dark seat and a handlebar head with headlight.
   bike: () => (
     <>
-      <Box at={[-5.6, -1, 2]} size={[3.8, 2, 2.4]} hue="green" />
-      <Box at={[-5, -0.7, 1.2]} size={[7.6, 1.4, 0.8]} hue="green" />
-      <Box at={[-5.3, -0.8, 4.4]} size={[3.2, 1.6, 0.6]} hue="mono" top={art['mono-dark']} />
-      <Box at={[2.2, -0.5, 1.2]} size={[1.1, 1, 6.2]} hue="green" />
-      <Box at={[1.9, -2.2, 7.3]} size={[1, 4.4, 0.5]} hue="mono" top={art['mono-dark']} />
-      <Polygon points={circle('x', [3.35, 0, 6.2], 0.5)} fill={art.lime} />
-      <Wheel x={-4.2} y={0.75} />
-      <Wheel x={3} y={0.75} />
+      {/* Far handlebar grip sits behind everything. */}
+      <Box at={[2.9, -2.2, 8.5]} size={[0.5, 1.6, 0.4]} hue="mono" top={art['mono-dark']} />
+      <Wheel x={-4} y={-0.4} z={1.45} r={1.5} />
+      <Wheel x={4.5} y={-0.4} z={1.45} r={1.5} />
+      <Wheel x={-4} y={0.4} z={1.45} r={1.5} />
+      <Wheel x={4.5} y={0.4} z={1.45} r={1.5} />
+      {/* Steering column + headset */}
+      <Solid
+        outline={[
+          [3, 6.4],
+          [3.7, 6.4],
+          [3.6, 8.1],
+          [3, 8.1],
+        ]}
+        y={-0.35}
+        depth={0.7}
+        front={art.green}
+        side={art['green-lo']}
+      />
+      {/* Body: rear cowl → footboard → leg shield */}
+      <Solid
+        outline={[
+          [-6.3, 3.1],
+          [-6.4, 3.9],
+          [-5.8, 4.7],
+          [-4.2, 5.05],
+          [-1.6, 4.95],
+          [-1, 4.3],
+          [-1.1, 2.7],
+          [2, 2.7],
+          [2.5, 3.6],
+          [2.8, 6],
+          [3, 6.8],
+          [3.9, 6.8],
+          [4, 5.4],
+          [4.1, 3.6],
+          [3.6, 2.4],
+          [3, 1.9],
+          [-1.6, 1.9],
+          [-2.6, 2.3],
+          [-5.6, 2.5],
+        ]}
+        y={-0.8}
+        depth={1.6}
+        front={art.green}
+        side={art['green-lo']}
+        top={art['green-hi']}
+      />
+      {/* Lime RouteShare stripe along the cowl */}
+      <Stroke
+        pts={[
+          [-5.6, 3.7],
+          [-1.8, 3.9],
+        ]}
+        y={0.82}
+        color={art.lime}
+        width={1.6}
+      />
+      {/* Front mudguard over the front wheel */}
+      <Solid
+        outline={[
+          [3.3, 2.5],
+          [3.8, 3.2],
+          [4.6, 3.4],
+          [5.5, 3.1],
+          [6.1, 2.2],
+          [5.6, 2],
+          [4.6, 2.75],
+          [3.7, 2.4],
+        ]}
+        y={-0.55}
+        depth={1.1}
+        front={art.green}
+        side={art['green-lo']}
+        top={art['green-hi']}
+      />
+      {/* Seat */}
+      <Solid
+        outline={[
+          [-5.3, 4.95],
+          [-1.5, 4.9],
+          [-1.2, 5.5],
+          [-1.8, 5.95],
+          [-4.8, 5.95],
+          [-5.5, 5.5],
+        ]}
+        y={-0.7}
+        depth={1.4}
+        front={art['mono-dark']}
+        side={art.ink}
+      />
+      {/* Handlebar head with headlight */}
+      <Solid
+        outline={[
+          [2.5, 7.9],
+          [4.2, 7.8],
+          [4.5, 8.5],
+          [4.2, 9],
+          [2.6, 9],
+        ]}
+        y={-0.6}
+        depth={1.2}
+        front={art.green}
+        side={art['green-lo']}
+        top={art['green-hi']}
+      />
+      <Polygon points={circle('x', [4.5, 0, 8.4], 0.42)} fill={art['mono-top']} />
+      <Polygon points={circle('x', [4.52, 0, 8.4], 0.24)} fill={art.lime} />
+      {/* Near handlebar grip */}
+      <Box at={[2.9, 0.6, 8.5]} size={[0.5, 1.6, 0.4]} hue="mono" top={art['mono-dark']} />
     </>
   ),
 

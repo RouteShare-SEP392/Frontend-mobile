@@ -1,7 +1,7 @@
 // SRS #1 Onboarding — first screen for guests.
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Car, Route, Wallet } from 'lucide-react-native';
+import { Car, Route, Wallet } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 

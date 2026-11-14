@@ -40,9 +40,10 @@ export default function MessagesScreen() {
             <View className="mb-3">
               <UberTileIcon name="chat" size={56} />
             </View>
-            <Text className="text-sm font-semibold text-ink">Hộp thư trống</Text>
+            <Text className="text-sm font-semibold text-ink">Nhắn tin sắp ra mắt</Text>
             <Text className="text-xs text-muted mt-1 text-center max-w-[240px]">
-              Khi bạn đặt chỗ một chuyến đi, bạn có thể nhắn tin với tài xế tại đây.
+              Tính năng nhắn tin với người đi cùng chuyến đang được hoàn thiện. Thông báo về đặt chỗ
+              và chuyến đi vẫn được gửi đầy đủ trong mục Thông báo.
             </Text>
           </View>
         }

@@ -1,7 +1,7 @@
 // SRS #10 Trip Detail — route, stops, seats, vehicle, driver, Trust Score (3.2.14).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Share2, ShieldCheck } from 'lucide-react-native';
+import { Share2, ShieldCheck } from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 

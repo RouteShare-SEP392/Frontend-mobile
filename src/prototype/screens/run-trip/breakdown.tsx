@@ -1,7 +1,7 @@
 // B26 Vehicle Breakdown Report — onboard bookings waived; finalized debts kept (3.2.26 AF-2).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Wrench } from 'lucide-react-native';
+import { Wrench } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

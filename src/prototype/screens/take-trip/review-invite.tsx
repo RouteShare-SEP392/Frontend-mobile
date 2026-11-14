@@ -1,7 +1,7 @@
 // B9 Review Invitation — shown after verified alighting; "Để sau" keeps it in booking detail (3.2.29 AF-1).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { CircleCheckBig } from 'lucide-react-native';
+import { CircleCheckBig } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ModalFrame } from '../../kit/layout';

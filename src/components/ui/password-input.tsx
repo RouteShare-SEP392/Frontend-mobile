@@ -1,6 +1,7 @@
 import React, { useState, forwardRef } from 'react';
 import { View, TextInput, Pressable, type TextInputProps } from 'react-native';
-import { Lock, Eye, EyeOff } from 'lucide-react-native';
+import { Eye, EyeOff } from 'lucide-react-native';
+import { Lock } from '@/components/ui/solid-icons';
 import { colors } from '@/theme/colors';
 import { Icon } from '@/components/ui/icon';
 

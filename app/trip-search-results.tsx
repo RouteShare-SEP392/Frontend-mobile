@@ -2,7 +2,7 @@ import React, { useCallback, useRef } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
-import { CalendarClock } from 'lucide-react-native';
+import { CalendarClock } from '@/components/ui/solid-icons';
 import { RouteMap } from '@/components/map/route-map';
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import type { MapPadding } from '@/lib/map-viewport';

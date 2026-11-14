@@ -1,7 +1,8 @@
 // SRS #33 Create Trip — step 1: single/recurring mode, vehicle, seats (3.2.7).
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Bike, CarFront, Minus, Plus } from 'lucide-react-native';
+import { Minus, Plus } from 'lucide-react-native';
+import { Bike, CarFront } from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 

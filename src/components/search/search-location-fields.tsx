@@ -1,7 +1,7 @@
 import { RouteMarker } from '@/components/common/route-marker';
 import React from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
-import { ArrowUpDown } from 'lucide-react-native';
+import { ArrowUpDown } from '@/components/ui/solid-icons';
 import type { MapLocation } from '@/constants/map-locations';
 import type { LocationTarget } from '@/hooks/use-location-search';
 import { colors } from '@/theme/colors';

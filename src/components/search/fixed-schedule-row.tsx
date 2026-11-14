@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Repeat } from 'lucide-react-native';
+import { Repeat } from '@/components/ui/solid-icons';
 import { FixedSchedule, formatScheduleRoute } from '@/stores/use-fixed-schedules-store';
 import { formatDays } from '@/lib/format-days';
 import { Icon } from '@/components/ui/icon';

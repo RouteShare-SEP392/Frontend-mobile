@@ -7,7 +7,7 @@ import {
   ActivityIndicator,
   type ListRenderItem,
 } from 'react-native';
-import { Map } from 'lucide-react-native';
+import { Map } from '@/components/ui/solid-icons';
 import { MapLocation } from '@/constants/map-locations';
 import { LocationPickerRow } from '@/hooks/use-location-search';
 import { LocationOptionRow } from './location-option-row';

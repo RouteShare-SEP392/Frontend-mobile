@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Clock3, MapPin, Phone } from 'lucide-react-native';
+import { Clock3, MapPin, Phone } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import type { ActiveTripView } from '@/types/active-trip';
 import { activeTime } from '@/lib/active-trip-presentation';

@@ -1,7 +1,7 @@
 // SRS #47 Trip Summary — distance, passengers, total shared cost, payment status; Complete trip.
 import React from 'react';
 import { Text, View } from 'react-native';
-import { CircleCheckBig } from 'lucide-react-native';
+import { CircleCheckBig } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

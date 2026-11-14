@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { TripChangeConfirmation } from '@/components/trip-detail/trip-change-confirmation';
 import { ScrollView, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CircleAlert } from 'lucide-react-native';
+import { CircleAlert } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { PublishStepHeader } from './publish-step-header';
 import { PublishLocationStep } from './publish-location-step';

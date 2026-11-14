@@ -1,7 +1,7 @@
 // B29 Emergency Contact Gate — at least one contact before creating/joining a trip (BR-07, 3.2.32 AF-3).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Phone } from 'lucide-react-native';
+import { Phone } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ModalFrame } from '../../kit/layout';

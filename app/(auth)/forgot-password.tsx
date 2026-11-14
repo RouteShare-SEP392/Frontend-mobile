@@ -4,14 +4,14 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from 'react-native';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
-import { Mail, CircleAlert, ArrowLeft, X, CircleCheck } from 'lucide-react-native';
+import { ArrowLeft, X } from 'lucide-react-native';
+import { Mail, CircleAlert, CircleCheck } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';

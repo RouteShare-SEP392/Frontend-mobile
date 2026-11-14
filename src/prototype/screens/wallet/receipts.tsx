@@ -1,7 +1,7 @@
 // B18 Receipts & Settlement History ("Lịch sử chi phí") — UC-20, 3.2.23.
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Receipt } from 'lucide-react-native';
+import { Receipt } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

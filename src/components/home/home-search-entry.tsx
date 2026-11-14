@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Search } from 'lucide-react-native';
+import { Search } from '@/components/ui/solid-icons';
 import { SAVED_PLACES, SavedPlace } from '@/constants/saved-places';
 import { SavedPlaceChip } from './saved-place-chip';
 import { Icon } from '@/components/ui/icon';

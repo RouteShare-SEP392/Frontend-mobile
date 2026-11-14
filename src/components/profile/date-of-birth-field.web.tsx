@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Calendar } from 'lucide-react-native';
+import { Calendar } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { DATE_OF_BIRTH_MIN, dateToIsoDate } from '@/lib/profile-form';
 

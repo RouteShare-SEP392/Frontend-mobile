@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { Plus, Trash, ArrowUp, ArrowDown } from 'lucide-react-native';
+import { Plus, ArrowUp, ArrowDown } from 'lucide-react-native';
+import { Trash } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import type { PublishWaypointDraft } from '@/types/publish-trip';
 import { colors } from '@/theme/colors';

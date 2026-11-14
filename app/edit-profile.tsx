@@ -11,7 +11,8 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Camera, UserRound, Check } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
+import { Camera, UserRound } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { DateOfBirthField } from '@/components/profile/date-of-birth-field';

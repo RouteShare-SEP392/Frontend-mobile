@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Star } from 'lucide-react-native';
+import { Star } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 

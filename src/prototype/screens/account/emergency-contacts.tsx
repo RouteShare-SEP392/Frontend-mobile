@@ -3,7 +3,8 @@
 // fixed bottom "Thêm" button.
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { ChevronRight, CircleHelp, Siren } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { CircleHelp, Siren } from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 

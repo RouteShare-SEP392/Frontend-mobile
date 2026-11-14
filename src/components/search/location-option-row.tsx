@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Briefcase, Clock, House, MapPin } from 'lucide-react-native';
+import { Briefcase, Clock, House, MapPin } from '@/components/ui/solid-icons';
 import { MapLocation } from '@/constants/map-locations';
 import { LocationOptionIcon } from '@/hooks/use-location-search';
 import { Icon } from '@/components/ui/icon';

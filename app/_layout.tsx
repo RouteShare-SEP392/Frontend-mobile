@@ -51,10 +51,17 @@ function NavigationGuard() {
     }
   }, []);
 
-  // This store is in memory only; do not leave it for the next account on this device.
+  // Contacts are saved on this device; never leave them for the next account.
+  // Wait for the async rehydration first, or it could restore them after the reset.
   useEffect(() => {
     if (isLoading || isAuthenticated) return;
-    useEmergencyContactsStore.getState().resetContacts();
+    const { persist } = useEmergencyContactsStore;
+    const reset = () => useEmergencyContactsStore.getState().resetContacts();
+    if (persist.hasHydrated()) {
+      reset();
+      return;
+    }
+    return persist.onFinishHydration(reset);
   }, [isLoading, isAuthenticated]);
 
   useEffect(() => {
@@ -63,7 +70,7 @@ function NavigationGuard() {
     const inAuthGroup = segments[0] === '(auth)';
 
     if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/(auth)/sign-in');
+      router.replace('/(auth)/welcome');
     } else if (isAuthenticated && inAuthGroup) {
       router.replace('/(tabs)');
     }

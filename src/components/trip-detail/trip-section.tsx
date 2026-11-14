@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
-import { ChevronDown, ChevronUp, Clock3, Users, Car, MapPin, Wallet } from 'lucide-react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { Clock3, Users, Car, MapPin, Wallet } from '@/components/ui/solid-icons';
 import { Icon, type IconTone } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';

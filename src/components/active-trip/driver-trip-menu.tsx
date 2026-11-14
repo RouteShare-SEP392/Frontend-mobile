@@ -8,7 +8,8 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { CircleX, Ellipsis, TriangleAlert } from 'lucide-react-native';
+import { Ellipsis } from 'lucide-react-native';
+import { CircleX, TriangleAlert } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
 import { TripInterruptionDialog } from './trip-interruption-dialog';

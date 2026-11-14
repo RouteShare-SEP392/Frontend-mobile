@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { ShieldAlert } from 'lucide-react-native';
+import { ShieldAlert } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 interface Props {

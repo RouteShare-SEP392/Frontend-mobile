@@ -6,7 +6,6 @@ import { ServiceTile } from './service-tile';
 
 interface Props {
   onNavigate: (href: Href) => void;
-  isDriverApproved: boolean;
 }
 
 interface Service {
@@ -14,51 +13,22 @@ interface Service {
   label: string;
   href: Href;
   tile: UberTileName;
-  tag?: string;
 }
 
-// Fixed list with Uber-style 3D isometric tiles.
+// Shortcuts that are NOT already in the tab bar (search box covers "Đi chung",
+// the tab bar covers "Đăng chuyến" / "Tin nhắn"), with Uber-style 3D tiles.
 const SERVICES: Service[] = [
-  {
-    key: 'search',
-    label: 'Đi chung',
-    href: '/search',
-    tile: 'car',
-    tag: 'Tiết kiệm',
-  },
-  {
-    key: 'publish',
-    label: 'Đăng chuyến',
-    href: '/driver-onboarding',
-    tile: 'publish',
-  },
-  {
-    key: 'schedules',
-    label: 'Chuyến định kỳ',
-    href: '/recurring-trips',
-    tile: 'calendar',
-  },
-  {
-    key: 'wallet',
-    label: 'Ví',
-    href: '/wallet-detail',
-    tile: 'wallet',
-  },
+  { key: 'recurring', label: 'Định kỳ', href: '/recurring-trips', tile: 'calendar' },
+  { key: 'fixed', label: 'Lịch cố định', href: '/fixed-schedules', tile: 'repeat' },
+  { key: 'history', label: 'Lịch sử', href: '/trip-history', tile: 'history' },
+  { key: 'safety', label: 'An toàn', href: '/emergency-contacts', tile: 'shield' },
 ];
 
-export const HomeServiceGrid = React.memo(function HomeServiceGrid({
-  onNavigate,
-  isDriverApproved,
-}: Props) {
+export const HomeServiceGrid = React.memo(function HomeServiceGrid({ onNavigate }: Props) {
   return (
     <View className="mx-5 mt-3 bg-surface rounded-2xl p-1.5 border border-neutral-100 flex-row">
       {SERVICES.map(({ key, ...service }) => (
-        <ServiceTile
-          key={key}
-          {...service}
-          href={key === 'publish' && isDriverApproved ? '/(tabs)/publish' : service.href}
-          onNavigate={onNavigate}
-        />
+        <ServiceTile key={key} {...service} onNavigate={onNavigate} />
       ))}
     </View>
   );

@@ -1,7 +1,8 @@
 // SRS #43 Navigation Map — turn-by-turn through all pickups/dropoffs; broadcasts live location.
 import React from 'react';
 import { Text, View } from 'react-native';
-import { CornerUpRight, Radio as Broadcast, X } from 'lucide-react-native';
+import { Radio as Broadcast, X } from 'lucide-react-native';
+import { CornerUpRight } from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 

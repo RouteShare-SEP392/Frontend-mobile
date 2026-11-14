@@ -2,7 +2,8 @@
 // then a plain list of amounts (amount left, amount charged right), gateway, result.
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { ArrowRight, CircleCheckBig, Wallet } from 'lucide-react-native';
+import { ArrowRight } from 'lucide-react-native';
+import { CircleCheckBig, Wallet } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

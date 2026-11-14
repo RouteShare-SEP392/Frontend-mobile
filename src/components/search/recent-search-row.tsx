@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { Text, Pressable } from 'react-native';
-import { RotateCcw } from 'lucide-react-native';
+import { RotateCcw } from '@/components/ui/solid-icons';
 import { RecentSearch } from '@/stores/use-search-store';
 import { Icon } from '@/components/ui/icon';
 

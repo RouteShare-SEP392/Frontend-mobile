@@ -1,5 +1,6 @@
 import { View, Text, Pressable } from 'react-native';
-import { Bell, CircleAlert, Clock3, CircleCheck, ChevronRight } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { Bell, CircleAlert, Clock3, CircleCheck } from '@/components/ui/solid-icons';
 import { Icon as UiIcon } from '@/components/ui/icon';
 import { notificationAccent, notificationTime } from '@/lib/notification-inbox';
 import type { InboxItem } from '@/types/notification-inbox';

@@ -13,7 +13,7 @@ export default function WalletDetailScreen() {
           <Text className="text-xs font-semibold text-on-primary/80 uppercase tracking-wider">
             Ví RouteShare
           </Text>
-          <Text className="text-2xl font-bold text-on-primary mt-1">0 đ</Text>
+          <Text className="text-lg font-bold text-on-primary mt-1">Sắp ra mắt</Text>
           <Text className="text-xs text-on-primary/80 mt-1">
             Thanh toán chuyến đi và nhận chi phí chia sẻ
           </Text>

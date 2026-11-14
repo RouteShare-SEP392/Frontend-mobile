@@ -1,7 +1,7 @@
 // B2 Verify Phone — required before booking or publishing (3.2.15 AF-2).
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Smartphone } from 'lucide-react-native';
+import { Smartphone } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

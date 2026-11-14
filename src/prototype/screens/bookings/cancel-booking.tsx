@@ -1,7 +1,7 @@
 // SRS #14 Cancel Booking — reason + applicable cancellation policy (3.2.18).
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { TriangleAlert } from 'lucide-react-native';
+import { TriangleAlert } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

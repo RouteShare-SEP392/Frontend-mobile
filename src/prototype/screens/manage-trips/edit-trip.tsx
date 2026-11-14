@@ -1,7 +1,7 @@
 // SRS #40 Edit Trip — limits for trips with bookings; time change beyond ±X needs passenger confirmation (3.2.9).
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Lock } from 'lucide-react-native';
+import { Lock } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

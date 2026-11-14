@@ -3,7 +3,7 @@
 // hold-to-activate circle kept from the SRS requirement.
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text } from 'react-native';
-import { ShieldAlert } from 'lucide-react-native';
+import { ShieldAlert } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 import { ProtoScreen } from '../../kit/layout';

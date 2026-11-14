@@ -1,7 +1,7 @@
 // SRS #44 Pick-up Check-in — enter passenger PIN or scan QR (5 wrong tries / 5 min).
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { ScanLine } from 'lucide-react-native';
+import { ScanLine } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { ProtoScreen } from '../../kit/layout';
 import { Card, Segmented } from '../../kit/primitives';

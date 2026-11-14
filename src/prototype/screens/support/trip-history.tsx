@@ -3,7 +3,8 @@
 // "Đặt lại →" links, category chips and a red "Đã hủy" label.
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { ArrowRight, CarFront, History } from 'lucide-react-native';
+import { ArrowRight } from 'lucide-react-native';
+import { CarFront, History } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

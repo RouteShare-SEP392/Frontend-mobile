@@ -1,7 +1,7 @@
 // SRS #45 Mark No-show — after ≥ 5 minutes waiting within range of the pickup (3.2.25 AF-1).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Timer } from 'lucide-react-native';
+import { Timer } from '@/prototype/icon-styles/solid-icons';
 import { Icon } from '@/components/ui/icon';
 
 import { ProtoScreen } from '../../kit/layout';

@@ -1,7 +1,8 @@
 // SRS #34 Route & Stops — endpoints, departure, intermediate stops, max detour (3.2.7).
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Clock, MapPin, Plus, X } from 'lucide-react-native';
+import { Plus, X } from 'lucide-react-native';
+import { Clock, MapPin } from '@/prototype/icon-styles/solid-icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Icon } from '@/components/ui/icon';
 import { mapColors } from '@/theme/colors';
