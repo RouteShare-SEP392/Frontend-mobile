@@ -10,7 +10,7 @@ export default function Index() {
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-surface">
-        <LoadingState />
+        <LoadingState message="Đang tải RouteShare..." />
       </View>
     );
   }
@@ -19,5 +19,5 @@ export default function Index() {
     return <Redirect href="/(tabs)" />;
   }
 
-  return <Redirect href="/(auth)/welcome" />;
+  return <Redirect href="/(auth)/sign-in" />;
 }

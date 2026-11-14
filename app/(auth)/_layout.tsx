@@ -9,7 +9,6 @@ export default function AuthLayout() {
         contentStyle: { backgroundColor: colors.surface },
       }}
     >
-      <Stack.Screen name="welcome" options={{ title: 'Chào mừng' }} />
       <Stack.Screen name="sign-in" options={{ title: 'Đăng nhập' }} />
       <Stack.Screen name="sign-up" options={{ title: 'Đăng ký' }} />
       <Stack.Screen name="forgot-password" options={{ title: 'Quên mật khẩu' }} />

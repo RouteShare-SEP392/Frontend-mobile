@@ -1,5 +1,5 @@
 import '../global.css';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -29,11 +29,19 @@ if (Platform.OS === 'android') {
  */
 function NavigationGuard() {
   const { isLoading, isAuthenticated } = useAuth();
+  const [splashDone, setSplashDone] = useState(false);
   const segments = useSegments();
   const router = useRouter();
   const isMapEmbed = segments[0] === 'map-embed';
   // Dev-only mock-data UI prototype (app/prototype) is browsable without signing in.
   const isPrototype = __DEV__ && segments[0] === 'prototype';
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSplashDone(true), 1800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const showLoading = isLoading || (!isMapEmbed && !isPrototype && !splashDone);
 
   // Kích hoạt lắng nghe & đăng ký Push Notifications tự động
   usePushNotifications();
@@ -67,16 +75,16 @@ function NavigationGuard() {
   }, [isLoading, isAuthenticated]);
 
   useEffect(() => {
-    if (isLoading || isMapEmbed || isPrototype) return;
+    if (showLoading || isMapEmbed || isPrototype) return;
 
     const inAuthGroup = segments[0] === '(auth)';
 
     if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/(auth)/welcome');
+      router.replace('/(auth)/sign-in');
     } else if (isAuthenticated && inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [isLoading, isAuthenticated, isMapEmbed, isPrototype, segments, router]);
+  }, [showLoading, isAuthenticated, isMapEmbed, isPrototype, segments, router]);
 
   if (isMapEmbed) {
     return (
@@ -86,7 +94,7 @@ function NavigationGuard() {
     );
   }
 
-  if (isLoading) {
+  if (showLoading) {
     return (
       <View className="flex-1 bg-surface items-center justify-center">
         <View className="items-center">
