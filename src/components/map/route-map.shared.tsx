@@ -162,7 +162,7 @@ function SelectedRouteMap({
               onPress={() => setFullscreen(false)}
               accessibilityLabel="Đóng bản đồ toàn màn hình"
             >
-              <ChevronLeft size={24} color="#16634b" />
+              <ChevronLeft size={24} color={colors.primary} />
             </Pressable>
           </View>
         </Modal>

@@ -4,6 +4,7 @@ import { gql } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { Pencil, UserPlus } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
+import { colors } from '@/theme/colors';
 
 const fields = gql`
   fragment RepeatPreferenceFields on RepeatPassengerPreference {
@@ -160,7 +161,7 @@ export function RepeatPassengerAction({
           setOpen(true);
         }}
       >
-        <Icon size={16} color={colors.primaryDark} />
+        <ActionIcon size={16} color={colors.primaryDark} />
         <Text className="text-brand-700 font-semibold">
           {preference
             ? initialPreference

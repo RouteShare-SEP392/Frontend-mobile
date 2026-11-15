@@ -41,7 +41,8 @@ export type SemanticToken =
   | 'info-strong'
   | 'info-soft'
   | 'star'
-  | 'service-violet';
+  | 'service-violet'
+  | 'recurring';
 
 export type MapToken =
   | 'user'

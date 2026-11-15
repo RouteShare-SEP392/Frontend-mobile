@@ -49,6 +49,7 @@ const palette = {
   green: { 50: '#F0FDF4', 100: '#DCFCE7', 600: '#16A34A', 700: '#15803D' },
   blue: { 50: '#EFF6FF', 200: '#bfdbfe', 600: '#2563eb', 700: '#1D4ED8' },
   violet: { 600: '#7c3aed' },
+  indigo: { 700: '#4338ca' },
   white: '#ffffff',
   black: '#000000',
 };
@@ -87,6 +88,7 @@ const semantic = {
 
   star: palette.amber[500],
   'service-violet': palette.violet[600],
+  recurring: palette.indigo[700], // "Định kỳ" badge/icon
 };
 
 const map = {

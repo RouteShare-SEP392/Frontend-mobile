@@ -1,10 +1,10 @@
 import { ScreenHeader } from '@/components/ui/screen-header';
-import React, { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { ErrorState, LoadingState } from '@/components/ui/states';
+import { EmptyState } from '@/components/ui/primitives';
+import React from 'react';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
-import { useQuery } from '@apollo/client/react';
-import { MY_REVIEWS } from '@/graphql/queries/review.queries';
 import { useAuth } from '@/context/auth.context';
 import { useMyReviews } from '@/hooks/use-my-reviews';
 import { SubmittedReviewCard } from '@/components/reviews/submitted-review-card';

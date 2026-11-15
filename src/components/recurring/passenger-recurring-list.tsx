@@ -93,7 +93,7 @@ function PassengerRecurringItems({ userId }: { userId: string }) {
         )
       }
       renderItem={({ item }) => (
-        <View className="relative rounded-2xl bg-white">
+        <View className="relative rounded-2xl bg-surface">
           <Pressable
             accessibilityRole="button"
             className="min-h-11 gap-2 p-4 pr-14"

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { useQuery } from '@apollo/client/react';
+import { useMutation, useQuery } from '@apollo/client/react';
+import { CANCEL_BOOKING_MUTATION } from '@/graphql/mutations/booking.mutations';
 import {
   RECURRING_ENROLLMENT,
   RECURRING_ENROLLMENT_DATES,
@@ -173,5 +174,23 @@ export function useRecurringEnrollment(enrollmentId: string) {
       if (result) await refresh();
       return result;
     },
+  };
+}
+
+/** The template's weekday/time schedule, used to edit weekdays or renew consent. */
+export function useRecurringSchedule(templateId: string | undefined) {
+  return useQuery<{ recurringSchedule: RecurringCalendarPage }>(RECURRING_SCHEDULE, {
+    variables: { templateId, first: 1 },
+    skip: !templateId,
+    fetchPolicy: 'no-cache',
+  });
+}
+
+/** Cancels one booking created from a recurring enrollment. */
+export function useCancelRecurringBooking() {
+  const [cancelBooking, { loading }] = useMutation(CANCEL_BOOKING_MUTATION);
+  return {
+    loading,
+    cancel: (bookingId: string) => cancelBooking({ variables: { id: bookingId } }),
   };
 }

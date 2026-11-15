@@ -1,7 +1,8 @@
 import React, { useCallback } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
-import { MessageSquare, Star } from '@/components/ui/solid-icons';
+import { MessageSquare, Star, Users } from '@/components/ui/solid-icons';
+import { colors } from '@/theme/colors';
 import { BookingStatus } from '@/types';
 import { MyBooking } from '@/types/booking';
 import { tripDepartureLabel } from '@/lib/trip-calendar';

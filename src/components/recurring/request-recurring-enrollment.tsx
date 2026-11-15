@@ -16,6 +16,7 @@ import type { RecurringCalendarPage, RecurringEnrollment } from '@/types/recurri
 import { EnrollmentStatusBadge } from './enrollment-status-badge';
 import { RecurringEnrollmentForm } from './recurring-enrollment-form';
 import { RecurringActionFeedback } from './recurring-action-feedback';
+import { colors } from '@/theme/colors';
 
 const ACTIVE_ENROLLMENT = gql`
   query ActiveEnrollmentForTemplate($templateId: ID!) {
@@ -89,9 +90,9 @@ export function RequestRecurringEnrollment({
           setOpen(true);
           void activeQuery.refetch().catch(() => {});
         }}
-        className="min-h-12 flex-row items-center gap-2 rounded-xl border border-gray-100 bg-white px-3 py-2"
+        className="min-h-12 flex-row items-center gap-2 rounded-xl border border-gray-100 bg-surface px-3 py-2"
       >
-        <CalendarDays size={17} color="#16634b" />
+        <CalendarDays size={17} color={colors.primary} />
         <Text className="flex-1 font-semibold text-brand-700">
           {active ? 'Lịch định kỳ' : 'Chọn lịch định kỳ'}
         </Text>
@@ -102,7 +103,7 @@ export function RequestRecurringEnrollment({
         ) : sent ? (
           <Text className="text-xs font-semibold text-amber-900">Chờ tài xế duyệt</Text>
         ) : null}
-        <ChevronRight size={16} color="#16634b" />
+        <ChevronRight size={16} color={colors.primary} />
       </Pressable>
       <Modal
         visible={open}
@@ -112,8 +113,8 @@ export function RequestRecurringEnrollment({
           if (!action.busy) setOpen(false);
         }}
       >
-        <View className="flex-1 justify-end bg-black/40">
-          <SafeAreaView edges={['bottom']} className="max-h-[88%] rounded-t-3xl bg-white">
+        <View className="flex-1 justify-end bg-ink/40">
+          <SafeAreaView edges={['bottom']} className="max-h-[88%] rounded-t-3xl bg-surface">
             <View
               style={{ paddingLeft: 20, paddingRight: 12, paddingVertical: 8 }}
               className="flex-row items-center justify-between border-b border-gray-100"
@@ -126,7 +127,7 @@ export function RequestRecurringEnrollment({
                 className="h-11 w-11 items-center justify-center"
                 onPress={() => setOpen(false)}
               >
-                <X size={20} color="#334155" />
+                <X size={20} color={colors.text} />
               </Pressable>
             </View>
             <ScrollView
@@ -140,7 +141,7 @@ export function RequestRecurringEnrollment({
                     className="flex-row items-center gap-3 rounded-xl bg-amber-50 p-3"
                   >
                     <View className="h-9 w-9 items-center justify-center rounded-full bg-amber-100">
-                      <Clock3 size={17} color="#92400e" />
+                      <Clock3 size={17} color={colors.warningStrong} />
                     </View>
                     <View className="flex-1">
                       <Text className="font-semibold text-ink">Đã gửi yêu cầu</Text>
@@ -155,7 +156,7 @@ export function RequestRecurringEnrollment({
                       onContinue();
                     }}
                   >
-                    <Text className="font-bold text-white">Tiếp tục đặt chuyến này</Text>
+                    <Text className="font-bold text-on-primary">Tiếp tục đặt chuyến này</Text>
                   </Pressable>
                 </View>
               ) : (
@@ -217,7 +218,7 @@ export function RequestRecurringEnrollment({
                       {!pending && (
                         <Pressable
                           accessibilityRole="button"
-                          className="min-h-11 items-center justify-center rounded-xl border border-gray-200 bg-white px-3"
+                          className="min-h-11 items-center justify-center rounded-xl border border-gray-200 bg-surface px-3"
                           onPress={() => {
                             setOpen(false);
                             router.push({

@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   fullRouteColumn: { width: 24, paddingTop: 0 },
-  fullRouteLine: { top: 12, bottom: -12, width: 1, backgroundColor: '#cbd5e1' },
+  fullRouteLine: { top: 12, bottom: -12, width: 1, backgroundColor: colors.borderStrong },
   restMarker: { height: 20, justifyContent: 'center', alignItems: 'center' },
   restDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.warning },
   dot: {
@@ -47,6 +47,6 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     borderWidth: 2,
     borderColor: colors.primary,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
 });

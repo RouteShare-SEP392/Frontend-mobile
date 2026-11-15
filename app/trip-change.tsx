@@ -1,23 +1,13 @@
-import { ChevronLeft } from 'lucide-react-native';
-import { useTripEditWindow } from '@/hooks/use-trip-edit-window';
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, Alert, ScrollView } from 'react-native';
+import React from 'react';
+import { View, Text, TextInput, Pressable } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useMutation, useQuery } from '@apollo/client/react';
-import { randomUUID } from 'expo-crypto';
-import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
-import {
-  CANCEL_DRIVER_TRIP,
-  type TripChangeResult,
-} from '@/graphql/mutations/trip-change.mutations';
-import { useDriverTripChange } from '@/hooks/use-driver-trip-change';
 import { TripChangeConfirmation } from '@/components/trip-detail/trip-change-confirmation';
-import type { TripDetail } from '@/types/trip-detail';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Screen } from '@/components/ui/screen';
 import { ErrorState, LoadingState } from '@/components/ui/states';
-import { Button, Card } from '@/components/ui/primitives';
+import { Card } from '@/components/ui/primitives';
+import { Button } from '@/components/ui/button';
+import { useTripChange } from '@/hooks/use-trip-change';
 export default function TripChangeScreen() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
   const router = useRouter();
@@ -39,7 +29,6 @@ export default function TripChangeScreen() {
   } = useTripChange(tripId);
 
   return (
-    // eslint-disable-next-line react/jsx-no-undef
     <Screen
       scroll
       keyboardAvoiding
@@ -137,7 +126,3 @@ export default function TripChangeScreen() {
     </Screen>
   );
 }
-function useTripChange(tripId: string): { trip: any; loading: any; error: any; refetch: any; flow: any; editWindow: any; departure: any; setDeparture: any; reason: any; setReason: any; message: any; cancellingState: any; submitDepartureChange: any; confirmCancelTrip: any; } {
-  throw new Error('Function not implemented.');
-}
-

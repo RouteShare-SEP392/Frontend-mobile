@@ -8,6 +8,14 @@ const REPEAT_PASSENGERS_QUERY = gql`
     repeatPassengers(after: $after) {
       maxPercent
       nextCursor
+      recent {
+        passengerId
+        bookingId
+        name
+        avatarUrl
+        latestRideAt
+        sharedRideCount
+      }
       items {
         passengerId
         discountPercent
@@ -16,29 +24,29 @@ const REPEAT_PASSENGERS_QUERY = gql`
         avatarUrl
         bookingId
         latestRideAt
-        pickupTime
-        pickupLabel
-        dropoffLabel
+        sharedRideCount
       }
     }
   }
 `;
 
-export type RepeatPassengerRow = RepeatPreference & {
+export type RecentPassenger = {
+  passengerId: string;
   name: string;
   bookingId: string;
   latestRideAt: string;
-  pickupTime: string;
-  pickupLabel: string;
-  dropoffLabel: string;
+  sharedRideCount: number;
   avatarUrl?: string | null;
 };
+
+export type RepeatPassengerRow = RecentPassenger & RepeatPreference;
 
 type RepeatPassengersResult = {
   repeatPassengers: {
     maxPercent: number;
     nextCursor: string | null;
     items: RepeatPassengerRow[];
+    recent: RecentPassenger[];
   };
 };
 
@@ -64,6 +72,7 @@ export function useRepeatPassengers() {
             ? {
                 repeatPassengers: {
                   ...fetchMoreResult.repeatPassengers,
+                  recent: previous.repeatPassengers.recent,
                   items: [
                     ...previous.repeatPassengers.items,
                     ...fetchMoreResult.repeatPassengers.items,

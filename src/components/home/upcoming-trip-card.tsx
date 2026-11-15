@@ -1,12 +1,13 @@
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { Car, ChevronRight, Repeat2, Users } from 'lucide-react-native';
 import type { UpcomingTrip } from '@/lib/home-upcoming';
 import { formatTripDateTime } from '@/lib/format-date';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
 import { Icon } from '@/components/ui/icon';
 import { Badge } from '@/components/ui/primitives';
+import { colors } from '@/theme/colors';
 
 export const UpcomingTripCard = React.memo(function UpcomingTripCard({
   trip,
@@ -38,7 +39,7 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
         <View className="ml-auto flex-row flex-wrap items-center justify-end gap-2">
           {trip.isRecurring && (
             <View className="flex-row items-center gap-1 rounded-full bg-indigo-50 px-2 py-1">
-              <Repeat2 size={12} color="#4338ca" />
+              <Repeat2 size={12} color={colors.recurring} />
               <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
             </View>
           )}

@@ -85,8 +85,8 @@ export default function EmergencyContactsScreen() {
           accessibilityRole="button"
           onPress={() => setForm({ contact: null })}
         >
-          <Icon icon={Plus} size="md" tone="inverse" />
-          <Text className="ml-2 text-base font-semibold text-white">Thêm liên hệ</Text>
+          <Icon icon={Plus} size="md" tone="on-primary" />
+          <Text className="ml-2 text-base font-semibold text-on-primary">Thêm liên hệ</Text>
         </Pressable>
       </ScrollView>
 

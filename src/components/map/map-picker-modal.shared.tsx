@@ -101,7 +101,7 @@ export function PickerContent({
             style={styles.smallButton}
             accessibilityRole="button"
           >
-            <ChevronLeft size={24} color="#16634b" />
+            <ChevronLeft size={24} color={colors.primary} />
           </Pressable>
           <Text cssInterop={false} style={styles.title}>
             {title}

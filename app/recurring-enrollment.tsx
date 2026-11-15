@@ -12,19 +12,22 @@ import {
 } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 import { Alert, Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { RecurringPage } from '@/components/recurring/recurring-page';
+import { RecurringActionFeedback } from '@/components/recurring/recurring-action-feedback';
+import { useRecurringRefresh } from '@/hooks/use-recurring-refresh';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useMutation, useQuery } from '@apollo/client/react';
 import {
-  RECURRING_SCHEDULE,
   RENEW_RECURRING_CONSENT,
   UPDATE_RECURRING_WEEKDAYS,
 } from '@/graphql/recurring/recurring-enrollments';
 import { RecurringEnrollmentForm } from '@/components/recurring/recurring-enrollment-form';
-import { CANCEL_BOOKING_MUTATION } from '@/graphql/mutations/booking.mutations';
-import type { RecurringCalendarPage } from '@/types/recurring-enrollment';
 import { useAuth } from '@/context/auth.context';
-import { useRecurringEnrollment } from '@/hooks/use-recurring-enrollment';
+import {
+  useCancelRecurringBooking,
+  useRecurringEnrollment,
+  useRecurringSchedule,
+} from '@/hooks/use-recurring-enrollment';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import {
   recurringDateState,
@@ -73,12 +76,8 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
     return r.refresh();
   });
   const e = r.enrollment;
-  const schedule = useQuery<{ recurringSchedule: RecurringCalendarPage }>(RECURRING_SCHEDULE, {
-    variables: { templateId: e?.templateId, first: 1 },
-    skip: !e,
-    fetchPolicy: 'no-cache',
-  });
-  if (r.query.error || !e)
+  const schedule = useRecurringSchedule(e?.templateId);
+  if (r.query.error || !e) {
     return (
       <RecurringPage title="Đăng ký định kỳ">
         <Pressable accessibilityRole="button" className="p-4" onPress={() => void r.refresh()}>
@@ -96,11 +95,11 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
   return (
     <RecurringPage title="Đăng ký định kỳ">
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-        <View className="gap-3 rounded-2xl border border-gray-100 bg-white p-4">
+        <View className="gap-3 rounded-2xl border border-gray-100 bg-surface p-4">
           <View className="flex-row items-start gap-2">
             <View className="flex-1 flex-row flex-wrap items-center gap-2">
               <View className="flex-row items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1">
-                <Repeat2 size={14} color="#4338ca" />
+                <Repeat2 size={14} color={colors.recurring} />
                 <Text className="text-xs font-semibold text-indigo-700">Hằng tuần</Text>
               </View>
               <EnrollmentStatusBadge enrollment={e} />
@@ -224,8 +223,8 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
                 if (!busy) setWeekdayDraft(null);
               }}
             >
-              <View className="flex-1 justify-end bg-black/40">
-                <View className="gap-3 rounded-t-3xl bg-white p-5 pb-10">
+              <View className="flex-1 justify-end bg-ink/40">
+                <View className="gap-3 rounded-t-3xl bg-surface p-5 pb-10">
                   <Text className="font-semibold">Chọn thứ tài xế đang chạy</Text>
                   <View className="flex-row flex-wrap gap-2">
                     {schedule.data?.recurringSchedule.template.weekdays.map((day) => (
@@ -333,7 +332,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
         <View className="gap-3">
           {mine && e.status === 'APPROVED' && (
             <>
-              <View className="gap-2 rounded-2xl bg-white p-4">
+              <View className="gap-2 rounded-2xl bg-surface p-4">
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ expanded: showModes }}
@@ -379,7 +378,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
         </View>
         {showDates && <Text className="mt-2 font-bold text-ink">Chuyến sắp tới</Text>}
         {showDates && dates?.length === 0 && (
-          <View className="items-center gap-1 rounded-xl border border-gray-100 bg-white px-4 py-3">
+          <View className="items-center gap-1 rounded-xl border border-gray-100 bg-surface px-4 py-3">
             <CalendarDays size={18} color={colors.primary} />
             <Text className="font-semibold text-ink">Chưa có chuyến</Text>
             <Text className="text-center text-sm text-muted">
@@ -393,7 +392,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
         {r.dates.data?.recurringEnrollmentOccurrences.items.map((date) => (
           <View
             key={date.id}
-            className={`relative gap-2 rounded-2xl border border-gray-100 bg-white p-4 ${date.bookingId ? 'pr-14' : ''}`}
+            className={`relative gap-2 rounded-2xl border border-gray-100 bg-surface p-4 ${date.bookingId ? 'pr-14' : ''}`}
           >
             <View className="flex-row items-start justify-between gap-2">
               <View className="flex-1 gap-1">
@@ -487,11 +486,11 @@ function Cancellation({
   disabled: boolean;
   refresh: () => Promise<void>;
 }) {
-  const [cancelBooking, { loading }] = useMutation(CANCEL_BOOKING_MUTATION);
+  const { cancel: cancelBooking, loading } = useCancelRecurringBooking();
 
   async function cancel() {
     try {
-      await cancelBooking({ variables: { id: bookingId } });
+      await cancelBooking(bookingId);
     } catch {
       Alert.alert('Không thể hủy đặt chỗ', 'Vui lòng xem lại trạng thái đặt chỗ.');
     }
@@ -511,7 +510,7 @@ function Cancellation({
         ])
       }
     >
-      <CircleX size={15} color="#b91c1c" />
+      <CircleX size={15} color={colors.dangerStrong} />
     </Pressable>
   );
 }

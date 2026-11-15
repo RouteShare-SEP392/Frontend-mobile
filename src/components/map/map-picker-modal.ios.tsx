@@ -273,10 +273,8 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
           />
         </View>
 
-        <TouchableOpacity
+        <Pressable
           style={[styles.locateBtn, { top: insets.top + 76, left: 16, right: undefined }]}
-          accessibilityRole="button"
-          accessibilityLabel="Định vị"
           onPress={handleMyLocation}
           accessibilityRole="button"
           accessibilityLabel="Vị trí hiện tại"

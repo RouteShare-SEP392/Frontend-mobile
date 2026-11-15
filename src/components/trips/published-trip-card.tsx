@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
-import { Car, Coffee } from '@/components/ui/solid-icons';
+import { Car, Coffee, ShieldCheck } from '@/components/ui/solid-icons';
+import { colors } from '@/theme/colors';
 import { PublishedTrip } from '@/types/published-trip';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
@@ -64,13 +65,7 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
         {trip.recurringTemplateId && (
           <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
         )}
-        {trip.status !== 'PUBLISHED' && (
-          <Text
-            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusBadge.className}`}
-          >
-            {statusBadge.label}
-          </Text>
-        )}
+        {trip.status !== 'PUBLISHED' && <Badge label={statusBadge.label} tone={statusBadge.tone} />}
       </View>
 
       {/* Departure Time & Pending Requests */}

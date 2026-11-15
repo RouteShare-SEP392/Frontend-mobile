@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import * as Notifications from 'expo-notifications';
 import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useLazyQuery, useQuery } from '@apollo/client/react';
@@ -22,7 +23,19 @@ export function useProfile() {
   const { user, signOut, updateUserData } = useAuth();
   const router = useRouter();
   const visible = useScreenVisible();
-  const { sendTestNotification, isSendingTest } = usePushNotifications({ listen: false });
+  usePushNotifications({ listen: false });
+  const [isSendingTest, setIsSendingTest] = useState(false);
+  const sendTestNotification = async (title: string, body: string) => {
+    setIsSendingTest(true);
+    try {
+      await Notifications.scheduleNotificationAsync({ content: { title, body }, trigger: null });
+      return { success: true };
+    } catch {
+      return { success: false };
+    } finally {
+      setIsSendingTest(false);
+    }
+  };
 
   const [fetchMe, { loading }] = useLazyQuery<MeQueryResult>(ME_QUERY, {
     fetchPolicy: 'network-only',

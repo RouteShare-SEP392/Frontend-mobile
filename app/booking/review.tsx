@@ -1,4 +1,4 @@
-import { ScrollView, Text, Pressable, View, TouchableOpacity } from 'react-native';
+import { ScrollView, Text, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoadingState } from '@/components/ui/states';
 import { BookingJourneyMap } from '@/components/booking/booking-journey-map';
@@ -29,15 +29,15 @@ export default function BookingReviewScreen() {
     );
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="px-4 py-3 bg-white border-b border-gray-100 flex-row items-center">
-        <TouchableOpacity
+      <View className="px-4 py-3 bg-surface border-b border-gray-100 flex-row items-center">
+        <Pressable
           onPress={() => r.router.back()}
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
-          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
+          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start active:opacity-70"
         >
-          <ChevronLeft size={24} color="#16634b" />
-        </TouchableOpacity>
+          <ChevronLeft size={24} color={colors.primary} />
+        </Pressable>
         <Text className="text-lg font-bold text-ink ml-3">Xác nhận chặng đi</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
@@ -88,12 +88,6 @@ export default function BookingReviewScreen() {
             onContinue={() => void r.refetch().catch(() => undefined)}
           />
         )}
-        {r.preview && r.trip && (
-          <>
-            <BookingJourneyMap trip={r.trip} preview={r.preview} />
-            <BookingJourneyTimeline preview={r.preview} stops={r.trip.stops} />
-          </>
-        )}
         {r.error && (
           <View className="p-4 bg-danger-soft rounded-2xl mb-4 border border-danger/40">
             <Text className="text-danger">Chưa tải được giá mới nhất</Text>
@@ -122,7 +116,7 @@ export default function BookingReviewScreen() {
           </>
         )}
       </ScrollView>
-      <View className="gap-3 border-t border-gray-100 bg-white px-4 pb-2 pt-3">
+      <View className="gap-3 border-t border-gray-100 bg-surface px-4 pb-2 pt-3">
         {r.preview && (
           <>
             <View className="flex-row items-end justify-between gap-3">
@@ -176,4 +170,3 @@ export default function BookingReviewScreen() {
     </SafeAreaView>
   );
 }
-

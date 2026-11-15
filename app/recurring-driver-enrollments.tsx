@@ -1,13 +1,16 @@
-import { Alert, FlatList, Text } from 'react-native';
+import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@/context/auth.context';
 import { RecurringPage } from '@/components/recurring/recurring-page';
 import { DriverEnrollmentList } from '@/components/recurring/driver-enrollment-list';
-import { View } from 'lucide-react-native';
-import Pressable from 'react-native-gesture-handler/lib/typescript/components/Pressable';
 import { enrollmentStatusLabel, recurringWeekdays } from '@/lib/recurring-enrollment-labels';
 import { RecurringActionFeedback } from '@/components/recurring/recurring-action-feedback';
-import { DRIVER_RECURRING_ENROLLMENTS, APPROVE_RECURRING_ENROLLMENT, REJECT_RECURRING_ENROLLMENT, STOP_RECURRING_ENROLLMENT } from '@/graphql/recurring/recurring-enrollments';
+import {
+  DRIVER_RECURRING_ENROLLMENTS,
+  APPROVE_RECURRING_ENROLLMENT,
+  REJECT_RECURRING_ENROLLMENT,
+  STOP_RECURRING_ENROLLMENT,
+} from '@/graphql/recurring/recurring-enrollments';
 import { useRecurringAction } from '@/hooks/use-recurring-action';
 import { useRecurringPageQuery } from '@/hooks/use-recurring-page-query';
 import { useRecurringRefresh } from '@/hooks/use-recurring-refresh';
@@ -67,22 +70,22 @@ function List({ templateId }: { templateId: string }) {
               enrollmentId: item.id,
               expectedVersion: item.version,
             })
-            .then((result: any) => result && q.refetch().catch(() => { })),
+            .then((result: any) => result && q.refetch().catch(() => {})),
       },
     ]);
   }
   return (
     <FlatList
       data={q.page?.items ?? []}
-      keyExtractor={(item: { id: any; }) => item.id}
+      keyExtractor={(item: { id: any }) => item.id}
       contentContainerStyle={{ padding: 16, gap: 12 }}
       refreshing={q.loading}
-      onRefresh={() => void q.refetch().catch(() => { })}
+      onRefresh={() => void q.refetch().catch(() => {})}
       ListHeaderComponent={
         <RecurringActionFeedback
           {...action}
           onRetry={async () => {
-            if (await action.retry()) await q.refetch().catch(() => { });
+            if (await action.retry()) await q.refetch().catch(() => {});
           }}
         />
       }
@@ -106,8 +109,10 @@ function List({ templateId }: { templateId: string }) {
             {item.scope.pickupLabel} → {item.scope.dropoffLabel} · {item.scope.seatsBooked} chỗ
           </Text>
           <Text className="text-muted">
-            {item.scope.weekdays.map((day: string | number) => recurringWeekdays[day]).join(', ')} ·{' '}
-            {item.scope.pickupWindowStart}–{item.scope.pickupWindowEnd}
+            {item.scope.weekdays
+              .map((day: string | number) => recurringWeekdays[Number(day)])
+              .join(', ')}{' '}
+            · {item.scope.pickupWindowStart}–{item.scope.pickupWindowEnd}
           </Text>
           <Text className="text-muted">Tối đa {item.scope.maxCostPerKm} đồng/km</Text>
           {(item.status === 'PENDING_APPROVAL'

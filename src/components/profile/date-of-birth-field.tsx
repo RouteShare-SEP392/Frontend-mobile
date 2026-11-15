@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, Platform, Text, Pressable, View } from 'react-native';
+import { Modal, Platform, Text, TextInput, Pressable, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { X } from 'lucide-react-native';
 import { Calendar } from '@/components/ui/solid-icons';
@@ -130,8 +130,8 @@ export function DateOfBirthField({ value, onChange }: Props) {
         </View>
       </Modal>
       <Modal visible={manualDraft !== null} transparent onRequestClose={() => setManualDraft(null)}>
-        <View className="flex-1 justify-center bg-black/30 px-6">
-          <View className="gap-3 rounded-2xl bg-white p-4">
+        <View className="flex-1 justify-center bg-ink/30 px-6">
+          <View className="gap-3 rounded-2xl bg-surface p-4">
             <Text className="font-semibold">Nhập ngày sinh</Text>
             <TextInput
               accessibilityLabel="Ngày sinh"
@@ -147,20 +147,20 @@ export function DateOfBirthField({ value, onChange }: Props) {
               </Text>
             )}
             <View className="flex-row justify-end gap-3">
-              <TouchableOpacity
+              <Pressable
                 accessibilityRole="button"
                 className="min-h-11 justify-center px-3"
                 onPress={() => setManualDraft(null)}
               >
                 <Text>Hủy</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 accessibilityRole="button"
                 className="min-h-11 justify-center px-3"
                 onPress={confirmManualDate}
               >
                 <Text className="font-bold text-brand-700">Xong</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         </View>

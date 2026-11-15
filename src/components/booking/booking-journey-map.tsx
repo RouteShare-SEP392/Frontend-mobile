@@ -10,6 +10,7 @@ import { colors } from '@/theme/colors';
 import { Maximize2, Minimize2, X } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
+import { bookingRests } from '@/lib/booking-rests';
 
 export function BookingJourneyMap({
   trip,
@@ -38,6 +39,7 @@ export function BookingJourneyMap({
     }
   }, [preview.segmentPolyline]);
   const markers = useMemo(() => {
+    const rests = bookingRests(trip.stops, preview.plannedPickupTime, preview.plannedDropoffTime);
     const displayed = [...trip.stops]
       .sort((a, b) => a.sequenceOrder - b.sequenceOrder)
       .filter((s) => s.stopType === 'INTERMEDIATE_STOP');
@@ -53,22 +55,25 @@ export function BookingJourneyMap({
         title: 'Đón bạn',
         detail: preview.pickupLabel + '\n' + formatVietnamTimestamp(preview.plannedPickupTime),
       },
-      ...displayed.map((s, index) => ({
-        id: s.id,
-        latitude: Number(s.latitude),
-        longitude: Number(s.longitude),
-        color: rests.some((rest) => rest.id === s.id) ? colors.warning : colors.textSecondary,
-        role: 'waypoint' as const,
-        variant: 'pin' as const,
-        label: String(index + 1),
-        compact: true,
-        title: 'Nghỉ: ' + (s.stopName || s.stopAddress),
-        detail:
-          'Đến ' +
-          formatVietnamTimestamp(s.plannedArrivalTime) +
-          ' · Rời ' +
-          formatVietnamTimestamp(s.plannedDepartureTime),
-      })),
+      ...displayed.map((s) => {
+        const restIndex = rests.findIndex((rest) => rest.id === s.id);
+        return {
+          id: s.id,
+          latitude: Number(s.latitude),
+          longitude: Number(s.longitude),
+          color: restIndex >= 0 ? colors.warning : colors.textSecondary,
+          role: 'waypoint' as const,
+          variant: 'pin' as const,
+          label: restIndex >= 0 ? String(restIndex + 1) : '',
+          compact: true,
+          title: 'Nghỉ: ' + (s.stopName || s.stopAddress),
+          detail:
+            'Đến ' +
+            formatVietnamTimestamp(s.plannedArrivalTime) +
+            ' · Rời ' +
+            formatVietnamTimestamp(s.plannedDepartureTime),
+        };
+      }),
       {
         id: 'dropoff',
         latitude: preview.dropoffLatitude,

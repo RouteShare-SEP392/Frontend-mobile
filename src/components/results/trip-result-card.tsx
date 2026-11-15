@@ -1,7 +1,8 @@
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
-import React, { useCallback } from 'react';
-import { View, Text, Pressable } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import React, { useCallback, useState } from 'react';
+import { View, Text, Pressable, Image } from 'react-native';
+import { colors } from '@/theme/colors';
+import { ChevronRight, Repeat2, Tag } from 'lucide-react-native';
 import { BadgeCheck, Car, Clock, MapPin, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
 import { formatKm, formatEstimatedVnd } from '@/lib/cost-estimate';
@@ -71,7 +72,7 @@ export const TripResultCard = React.memo(function TripResultCard({
             <Text className="font-bold text-lg text-ink mr-1.5">{trip.driver.name}</Text>
             {trip.recurringTemplateId && (
               <View className="mr-2 flex-row items-center gap-1 rounded-full bg-indigo-50 px-2 py-1">
-                <Repeat2 size={12} color="#4338ca" />
+                <Repeat2 size={12} color={colors.recurring} />
                 <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
               </View>
             )}
@@ -165,7 +166,7 @@ export const TripResultCard = React.memo(function TripResultCard({
           <View className="gap-1">
             {trip.fareEstimate.discountPercent > 0 && (
               <View className="self-start flex-row items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5">
-                <Tag size={12} color="#047857" />
+                <Tag size={12} color={colors.success} />
                 <Text className="text-xs font-semibold text-emerald-800">
                   Khách quen −{trip.fareEstimate.discountPercent}%
                 </Text>
@@ -189,6 +190,6 @@ export const TripResultCard = React.memo(function TripResultCard({
           <ChevronRight size={16} color={colors.primaryDark} />
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 });
