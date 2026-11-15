@@ -59,6 +59,10 @@ export default function RepeatPassengers() {
         </Pressable>
         <Text className="text-xl font-bold text-ink">Khách quen</Text>
       </View>
+      <Text className="px-4 pb-1 text-sm text-muted">
+        Khách đã đi cùng bạn sẽ được giảm theo mức bạn đặt ở các lượt đặt mới trong chuyến của bạn.
+        Phần giảm do bạn chi trả.
+      </Text>
       <FlatList
         data={page?.items ?? []}
         keyExtractor={(row) => row.passengerId}
@@ -101,24 +105,15 @@ export default function RepeatPassengers() {
         }
         renderItem={({ item }) => {
           const maxPercent = page?.maxPercent ?? item.discountPercent;
-          const effective = Math.min(item.discountPercent, maxPercent);
           return (
-            <View className="p-4 bg-surface rounded-xl gap-3">
-              <View className="flex-row items-center gap-3">
-                <PassengerIdentity item={item} />
-                <View className="items-end">
-                  <Text className="text-brand-700 font-semibold">
-                    {item.active ? `−${effective}%` : 'Đã tắt'}
-                  </Text>
-                  {item.active && item.discountPercent !== effective && (
-                    <Text className="text-xs text-muted">Mức đã đặt {item.discountPercent}%</Text>
-                  )}
-                </View>
-              </View>
+            <View className="p-4 bg-surface rounded-xl flex-row items-center gap-3">
+              <PassengerIdentity item={item} />
               <RepeatPassengerAction
                 bookingId={item.bookingId}
                 initialPreference={{ maxPercent, preference: item }}
                 onChange={() => void refresh()}
+                trigger="pill"
+                passengerName={item.name}
               />
             </View>
           );

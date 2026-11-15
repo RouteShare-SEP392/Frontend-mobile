@@ -88,6 +88,12 @@ export interface DriverVerificationItem {
   status: VerificationStatus;
   rejectReason?: string | null;
   createdAt?: string;
+  /**
+   * Not requested from the backend yet (no API field). Kept optional so the UI can show
+   * issue/expiry dates and the "Sắp hết hạn" pill as soon as the API provides them.
+   */
+  issuedAt?: string | null;
+  expiresAt?: string | null;
 }
 
 export interface DriverProfileData {

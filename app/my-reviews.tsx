@@ -1,23 +1,31 @@
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { EmptyState } from '@/components/ui/primitives';
-import React from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@/context/auth.context';
 import { useMyReviews } from '@/hooks/use-my-reviews';
 import { SubmittedReviewCard } from '@/components/reviews/submitted-review-card';
+import { groupReviewsByMonth } from '@/lib/review-display';
 
 function Content({ bookingId }: { bookingId?: string }) {
   const { page, loading, error, refresh, loadMore, moreBusy, moreError } = useMyReviews(bookingId);
+  const sections = useMemo(() => groupReviewsByMonth(page?.items ?? []), [page?.items]);
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
       <ScreenHeader title="Đánh giá của tôi" />
-      <FlatList
-        data={page?.items ?? []}
+      <SectionList
+        sections={sections}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <SubmittedReviewCard item={item} />}
+        renderSectionHeader={({ section }) => (
+          <Text className="mb-2 mt-1 px-1 text-xs font-bold uppercase tracking-wider text-muted">
+            {section.title}
+          </Text>
+        )}
+        stickySectionHeadersEnabled={false}
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
         refreshing={loading && !!page}
         onRefresh={() => {

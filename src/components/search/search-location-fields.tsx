@@ -41,7 +41,10 @@ function LocationField({
   return (
     <Pressable cssInterop={false} style={styles.field} onPress={onPress} accessibilityLabel={label}>
       <View cssInterop={false} style={styles.markerContainer}>
-        <RouteMarker kind={destination ? 'destination' : driver ? 'origin' : 'pickup'} />
+        <RouteMarker
+          kind={destination ? 'destination' : driver ? 'origin' : 'pickup'}
+          surfaceColor="transparent"
+        />
       </View>
       <View cssInterop={false} style={styles.flex}>
         <Text cssInterop={false} style={[styles.label, editing && styles.activeLabel]}>

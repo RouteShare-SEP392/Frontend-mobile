@@ -1145,6 +1145,25 @@ Driver onboarding (app/driver-onboarding.tsx), one wizard:
   (?step=identity|license|profile|vehicle[&vehicleId=…]) and return when done.
 - Resubmitting creates a new verification row; the app always shows the newest
   one (by createdAt).
+- Driver hub list (15/11/2026): banner "Tài khoản tài xế đang hoạt động · Bạn có thể
+  đăng và nhận chuyến" when approved. Groups: "Giới thiệu" (Kinh nghiệm N năm + bio →
+  profile step), "Giấy tờ tài xế", "Phương tiện". Each document row shows one secondary
+  line (CCCD → "•••• 1234"; GPLX · <hạng> → "Hết hạn MM/YYYY" when expiry is known,
+  else the masked number) and only a chevron. A pill appears only when attention is
+  needed: "Chưa nộp" (grey), "Chờ duyệt" (yellow), "Bị từ chối" (red), "Sắp hết hạn"
+  (orange, ≤60 days), "Đã hết hạn" (red); approved documents show nothing. No "Sửa" /
+  "Cập nhật" in the list.
+- Tapping a submitted document opens /driver-document (photos, full number, submitted
+  date; GPLX also shows class, issue date and expiry — CCCD shows no dates). Its footer is "Nộp lại" when rejected, otherwise
+  "Cập nhật CCCD/GPLX" → confirm → wizard single step with `mode=update` (number
+  pre-filled, both photos retaken, "Gửi cập nhật" calls the existing
+  submitDriverVerification as a new review row). A not-yet-submitted document opens
+  the submit step directly. Documents cannot be deleted.
+- Issue/expiry dates: the backend does not return them yet (`issuedAt`/`expiresAt`
+  are optional, not queried). Until then the detail page shows "Chưa cập nhật" and the
+  expiry pill never appears. Whether the backend accepts an update while a document is
+  PENDING/APPROVED, and whether an approved driver keeps publishing rights during
+  re-review, is not confirmed; a failed update shows a Vietnamese error.
 - /add-vehicle reuses the same vehicle step.
 
 Home (app/(tabs)/index.tsx) is intentionally light — no map, no address
@@ -1485,6 +1504,7 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 
 - Driver active sheets place breakdown and eligible pre-boarding cancellation in a compact upper-right overflow menu; keep next-stop and boarding/alighting actions primary. Opening the menu performs no mutation; retain explicit confirmations and existing server eligibility.
 - “Khách quen” shows up to five recent eligible passengers who have no saved preference with the current driver, ordered by their latest verified ALIGHT. Show avatar, name, verified shared ride count and latest shared date for suggestions and saved passengers. Show the effective discount once with a tag icon for saved passengers and reuse the discount form for direct addition or editing. Keep saved preferences, including disabled ones, in the saved list.
+- “Khách quen” list layout (15/11/2026): a one-line explanation under the header ("Khách đã đi cùng bạn sẽ được giảm theo mức bạn đặt ở các lượt đặt mới trong chuyến của bạn. Phần giảm do bạn chi trả."). Each saved passenger is one row: identity on the left, a tappable pill on the right — "Giảm X%" (tag icon, effective rate) or "Đã tắt" — that opens the discount bottom sheet. No separate "Sửa" row and no bare "−X%". Other screens keep the plain "Sửa"/"Thêm" button.
 
 - Recurring template deletion archives the owner's template, stops future publication and reminders, and sends each affected passenger one notice. Preserve existing trips and bookings.
 

@@ -27,12 +27,14 @@ const COPY: Record<
 interface Props {
   type: DriverDocumentType;
   previous: DriverVerificationItem | null;
+  /** Replace a pending/approved document instead of a first or rejected submission. */
+  update?: boolean;
   onDone: () => void;
   onBack?: () => void;
 }
 
-export function DocumentStep({ type, previous, onDone, onBack }: Props) {
-  const form = useDriverDocumentForm(type, previous);
+export function DocumentStep({ type, previous, update = false, onDone, onBack }: Props) {
+  const form = useDriverDocumentForm(type, previous, { update });
   const copy = COPY[type];
 
   const handleNext = async () => {
@@ -47,7 +49,18 @@ export function DocumentStep({ type, previous, onDone, onBack }: Props) {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {previous?.status === 'REJECTED' && (
+        {update && (
+          <View className="mb-3 rounded-2xl border border-info-soft bg-info-soft px-4 py-3">
+            <Text className="text-sm font-bold text-info-strong">
+              Cập nhật {type === 'IDENTITY_CARD' ? 'căn cước công dân' : 'giấy phép lái xe'}
+            </Text>
+            <Text className="mt-1 text-xs text-ink">
+              Sửa số nếu bạn đã đổi thẻ mới và chụp lại cả hai mặt. Bản cập nhật sẽ được gửi để
+              duyệt lại.
+            </Text>
+          </View>
+        )}
+        {!update && previous?.status === 'REJECTED' && (
           <View className="mb-3">
             <RejectionNotice reason={previous.rejectReason} />
           </View>
@@ -103,7 +116,9 @@ export function DocumentStep({ type, previous, onDone, onBack }: Props) {
         </View>
       </ScrollView>
       <StepFooter
-        primaryLabel={previous?.status === 'REJECTED' ? 'Nộp lại' : 'Nộp & tiếp tục'}
+        primaryLabel={
+          update ? 'Gửi cập nhật' : previous?.status === 'REJECTED' ? 'Nộp lại' : 'Nộp & tiếp tục'
+        }
         onPrimary={handleNext}
         loading={form.submitting}
         disabled={form.isUploading}

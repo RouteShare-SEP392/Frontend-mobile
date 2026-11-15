@@ -49,13 +49,18 @@ jest.setTimeout(20000);
 it('shows submitted stars and reason read-only, uses private no-cache data and opens the booking', async () => {
   const ui = await render(<MyReviewsScreen />);
   expect(ui.getByText('Xe đến trễ')).toBeTruthy();
-  expect(ui.getByText('2/5 sao')).toBeTruthy();
+  expect(ui.getByText('Tài xế')).toBeTruthy();
+  expect(ui.getByText('FPT → Thủ Đức')).toBeTruthy();
+  expect(ui.getByText(' · 03/11/2026')).toBeTruthy();
+  expect(ui.getByText('Tháng 11/2026')).toBeTruthy();
+  expect(ui.queryByText(/Đã gửi/)).toBeNull();
+  expect(ui.queryByText('Xem chuyến đi →')).toBeNull();
   expect(ui.queryByText('Gửi đánh giá')).toBeNull();
   expect(mockUseQuery).toHaveBeenCalledWith(
     MY_REVIEWS,
     expect.objectContaining({ fetchPolicy: 'no-cache' }),
   );
-  await fireEvent.press(ui.getByLabelText('Xem chuyến đã đánh giá Tài xế A'));
+  await fireEvent.press(ui.getByLabelText('Xem chuyến đã đánh giá Tài xế A, 2 trên 5 sao'));
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/booking/[id]',
     params: { id: item.bookingId },
@@ -68,15 +73,25 @@ it('shows submitted stars and reason read-only, uses private no-cache data and o
 it('takes a driver back to their trip rather than the passenger booking screen', async () => {
   mockData = {
     myReviews: {
-      items: [{ ...item, role: 'DRIVER', revieweeName: 'Khách B', feedbackCodes: ['ON_TIME'] }],
+      items: [
+        {
+          ...item,
+          role: 'DRIVER',
+          revieweeName: 'Khách B',
+          feedbackCodes: ['ON_TIME'],
+          comment: null,
+        },
+      ],
       hasNextPage: false,
       endCursor: null,
     },
   };
   const ui = await render(<MyReviewsScreen />);
-  expect(ui.getByText('Bạn đánh giá hành khách')).toBeTruthy();
+  expect(ui.getByText('Hành khách')).toBeTruthy();
+  expect(ui.queryByText('Bạn đánh giá hành khách')).toBeNull();
+  expect(ui.queryByText('Không có nhận xét bổ sung.')).toBeNull();
   expect(ui.getByText('Đúng giờ')).toBeTruthy();
-  await fireEvent.press(ui.getByLabelText('Xem chuyến đã đánh giá Khách B'));
+  await fireEvent.press(ui.getByLabelText('Xem chuyến đã đánh giá Khách B, 2 trên 5 sao'));
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/published-trip-detail',
     params: { id: item.tripId },
@@ -93,4 +108,27 @@ it('keeps errors distinct from an empty history and retries without sending a re
   mockData = { myReviews: { items: [], hasNextPage: false, endCursor: null } };
   await ui.rerender(<MyReviewsScreen />);
   expect(ui.getByText('Chưa có đánh giá đã gửi')).toBeTruthy();
+});
+
+it('groups reviews by trip month and shortens long place names the same way', async () => {
+  mockData = {
+    myReviews: {
+      items: [
+        { ...item, id: 'a', plannedPickupTime: '2026-11-03T01:00:00Z' },
+        {
+          ...item,
+          id: 'b',
+          pickupLabel: 'Chợ, Tân Thới Hiệp, Quận 12, Hồ Chí Minh',
+          dropoffLabel: 'Trường Đại học FPT, Khu Công nghệ cao, Thủ Đức',
+          plannedPickupTime: '2026-10-20T01:00:00Z',
+        },
+      ],
+      hasNextPage: false,
+      endCursor: null,
+    },
+  };
+  const ui = await render(<MyReviewsScreen />);
+  expect(ui.getByText('Tháng 11/2026')).toBeTruthy();
+  expect(ui.getByText('Tháng 10/2026')).toBeTruthy();
+  expect(ui.getByText('Chợ, Tân Thới Hiệp → Trường Đại học FPT')).toBeTruthy();
 });

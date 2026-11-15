@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView, RefreshControl, Switch, Alert } from 'react-native';
+import { View, Text, Pressable, ScrollView, RefreshControl, Switch } from 'react-native';
 import { useMutation } from '@apollo/client/react';
 import { Plus } from 'lucide-react-native';
 import {
@@ -12,24 +12,29 @@ import {
 } from '@/components/ui/solid-icons';
 import { Icon as UiIcon } from '@/components/ui/icon';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
-import type { DriverProfileData, VerificationStatus } from '@/graphql/queries/driver.queries';
+import type {
+  DriverProfileData,
+  DriverVerificationItem,
+  VerificationStatus,
+} from '@/graphql/queries/driver.queries';
+import { documentAttention, documentSubtitle, documentTitle } from '@/lib/driver-document';
+import { DocumentRow } from './document-row';
 import { TOGGLE_VEHICLE_ACTIVE } from '@/graphql/mutations/driver.mutations';
 import type { DriverKycSummary, OnboardingStep } from '@/lib/driver-kyc';
 import { KycStatusBadge } from './kyc-status-badge';
 import { RejectionNotice } from './rejection-notice';
 import { colors } from '@/theme/colors';
-
-function maskNumber(value?: string | null): string {
-  if (!value) return '';
-  return value.length > 4 ? `•••• ${value.slice(-4)}` : value;
-}
+import { notifyDialog } from '@/lib/dialog';
 
 function StatusBanner({ status }: { status: VerificationStatus }) {
   if (status === 'APPROVED') {
     return (
       <View className="bg-primary-soft border border-primary-border rounded-2xl px-4 py-3 mb-4 flex-row items-center">
         <UiIcon icon={CircleCheck} size="md" tone="primary" />
-        <Text className="text-sm font-bold text-primary ml-2">Đã kích hoạt tài xế</Text>
+        <View className="ml-2.5 flex-1">
+          <Text className="text-sm font-bold text-primary">Tài khoản tài xế đang hoạt động</Text>
+          <Text className="mt-0.5 text-xs text-ink">Bạn có thể đăng và nhận chuyến</Text>
+        </View>
       </View>
     );
   }
@@ -58,11 +63,22 @@ interface Props {
   onRefresh: () => void;
   onOpenStep: (
     step: OnboardingStep,
-    options?: { vehicleId?: string; licenseId?: string; mode?: 'add' },
+    options?: { vehicleId?: string; licenseId?: string; mode?: 'add' | 'update' },
   ) => void;
+  /** Opens the detail page of a submitted CCCD or GPLX. */
+  onOpenDocument: (doc: DriverVerificationItem) => void;
 }
 
-export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenStep }: Props) {
+export function DriverKycHub({
+  profile,
+  summary,
+  refreshing,
+  onRefresh,
+  onOpenStep,
+  onOpenDocument,
+}: Props) {
+  // Read once per render of the list; only used to flag documents close to expiry.
+  const [now] = React.useState(() => Date.now());
   const [toggleVehicleActive] = useMutation(TOGGLE_VEHICLE_ACTIVE);
 
   const handleToggleVehicle = async (vehicleId: string) => {
@@ -70,7 +86,7 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
       await toggleVehicleActive({ variables: { vehicleId } });
       onRefresh();
     } catch {
-      Alert.alert(
+      notifyDialog(
         'Lỗi trạng thái xe',
         'Không thể thay đổi trạng thái kích hoạt xe. Vui lòng thử lại.',
       );
@@ -88,128 +104,56 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
     >
       <StatusBanner status={summary.profileStatus} />
 
-      {/* ── Section 1: Driver Documents ── */}
+      {/* ── Section 1: About the driver ── */}
+      <Text className="text-xs font-semibold uppercase text-muted tracking-wider mb-2 px-1">
+        Giới thiệu
+      </Text>
+      <View className="bg-surface rounded-2xl border border-border overflow-hidden mb-5">
+        <DocumentRow
+          icon={UserRound}
+          title={`Kinh nghiệm ${profile?.experienceYears ?? 0} năm`}
+          subtitle={profile?.bio || 'Thêm vài dòng giới thiệu về bạn'}
+          onPress={() => onOpenStep('profile')}
+          last
+        />
+      </View>
+
+      {/* ── Section 2: Driver documents ── */}
       <Text className="text-xs font-semibold uppercase text-muted tracking-wider mb-2 px-1">
         Giấy tờ tài xế
       </Text>
       <View className="bg-surface rounded-2xl border border-border overflow-hidden mb-2.5">
-        {/* Experience & Bio */}
-        <View className="flex-row items-center px-4 py-3.5 border-b border-border">
-          <UiIcon icon={UserRound} size="md" tone="primary" />
-          <View className="flex-1 ml-3 mr-2">
-            <Text className="text-sm font-semibold text-ink">
-              Kinh nghiệm: {profile?.experienceYears ?? 0} năm
-            </Text>
-            {profile?.bio ? (
-              <Text className="text-xs text-muted mt-0.5" numberOfLines={1}>
-                {profile.bio}
-              </Text>
-            ) : null}
-          </View>
-          <Pressable
-            onPress={() => onOpenStep('profile')}
-            accessibilityRole="button"
-            className="min-h-9 justify-center px-2"
-          >
-            <Text className="text-xs font-bold text-primary">Sửa</Text>
-          </Pressable>
-        </View>
-
-        {/* CCCD */}
-        <View className="px-4 py-3.5 border-b border-border">
-          <View className="flex-row items-center">
-            <UiIcon icon={IdCard} size="md" tone="primary" />
-            <View className="flex-1 ml-3 mr-2">
-              <Text className="text-sm font-semibold text-ink">Căn cước công dân</Text>
-              {summary.identity?.documentNumber ? (
-                <Text className="text-xs text-muted mt-0.5">
-                  {maskNumber(summary.identity.documentNumber)}
-                </Text>
-              ) : null}
-            </View>
-            {summary.identityStatus === 'NOT_SUBMITTED' || summary.identityStatus === 'REJECTED' ? (
-              <Pressable
-                onPress={() => onOpenStep('identity')}
-                accessibilityRole="button"
-                className={`px-3 py-1.5 rounded-lg ${
-                  summary.identityStatus === 'REJECTED' ? 'bg-danger' : 'bg-primary'
-                }`}
-              >
-                <Text className="text-xs font-bold text-on-primary">
-                  {summary.identityStatus === 'REJECTED' ? 'Nộp lại' : 'Nộp ngay'}
-                </Text>
-              </Pressable>
-            ) : (
-              <KycStatusBadge status={summary.identityStatus} />
-            )}
-          </View>
-          {summary.identityStatus === 'REJECTED' && (
-            <View className="mt-2">
-              <RejectionNotice reason={summary.identity?.rejectReason} />
-            </View>
-          )}
-        </View>
-
-        {/* GPLX */}
+        <DocumentRow
+          icon={IdCard}
+          title="Căn cước công dân"
+          subtitle={documentSubtitle(summary.identity)}
+          attention={documentAttention(summary.identity, now)}
+          onPress={() =>
+            summary.identity ? onOpenDocument(summary.identity) : onOpenStep('identity')
+          }
+          last={false}
+        />
         {summary.licenses.length > 0 ? (
-          summary.licenses.map((lic, index) => {
-            const isLast = index === summary.licenses.length - 1;
-            const needsAction = lic.status === 'NOT_SUBMITTED' || lic.status === 'REJECTED';
-            return (
-              <View
-                key={lic.id}
-                className={`px-4 py-3.5 ${isLast ? '' : 'border-b border-border'}`}
-              >
-                <View className="flex-row items-center">
-                  <UiIcon icon={FileText} size="md" tone="primary" />
-                  <View className="flex-1 ml-3 mr-2">
-                    <Text className="text-sm font-semibold text-ink">
-                      {lic.licenseClass ? `GPLX · Hạng ${lic.licenseClass}` : 'Giấy phép lái xe'}
-                    </Text>
-                    {lic.documentNumber ? (
-                      <Text className="text-xs text-muted mt-0.5">
-                        {maskNumber(lic.documentNumber)}
-                      </Text>
-                    ) : null}
-                  </View>
-                  {needsAction ? (
-                    <Pressable
-                      onPress={() => onOpenStep('license', { licenseId: lic.id })}
-                      accessibilityRole="button"
-                      className={`px-3 py-1.5 rounded-lg ${
-                        lic.status === 'REJECTED' ? 'bg-danger' : 'bg-primary'
-                      }`}
-                    >
-                      <Text className="text-xs font-bold text-on-primary">
-                        {lic.status === 'REJECTED' ? 'Nộp lại' : 'Nộp ngay'}
-                      </Text>
-                    </Pressable>
-                  ) : (
-                    <KycStatusBadge status={lic.status} />
-                  )}
-                </View>
-                {lic.status === 'REJECTED' && (
-                  <View className="mt-2">
-                    <RejectionNotice reason={lic.rejectReason} />
-                  </View>
-                )}
-              </View>
-            );
-          })
+          summary.licenses.map((lic, index) => (
+            <DocumentRow
+              key={lic.id}
+              icon={FileText}
+              title={documentTitle(lic)}
+              subtitle={documentSubtitle(lic)}
+              attention={documentAttention(lic, now)}
+              onPress={() => onOpenDocument(lic)}
+              last={index === summary.licenses.length - 1}
+            />
+          ))
         ) : (
-          <View className="px-4 py-3.5 flex-row items-center">
-            <UiIcon icon={FileText} size="md" tone="primary" />
-            <Text className="text-sm font-semibold text-ink flex-1 ml-3 mr-2">
-              Giấy phép lái xe
-            </Text>
-            <Pressable
-              onPress={() => onOpenStep('license')}
-              accessibilityRole="button"
-              className="px-3 py-1.5 rounded-lg bg-primary"
-            >
-              <Text className="text-xs font-bold text-on-primary">Nộp ngay</Text>
-            </Pressable>
-          </View>
+          <DocumentRow
+            icon={FileText}
+            title="Giấy phép lái xe"
+            subtitle={documentSubtitle(null)}
+            attention="NOT_SUBMITTED"
+            onPress={() => onOpenStep('license')}
+            last
+          />
         )}
       </View>
 
@@ -224,7 +168,7 @@ export function DriverKycHub({ profile, summary, refreshing, onRefresh, onOpenSt
         </Pressable>
       )}
 
-      {/* ── Section 2: Vehicles ── */}
+      {/* ── Section 3: Vehicles ── */}
       <Text className="text-xs font-semibold uppercase text-muted tracking-wider mb-2 px-1">
         Phương tiện
       </Text>

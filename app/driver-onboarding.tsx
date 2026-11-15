@@ -21,7 +21,7 @@ type StepTarget = {
   step: OnboardingStep;
   vehicleId?: string;
   licenseId?: string;
-  mode?: 'add';
+  mode?: 'add' | 'update';
   single?: boolean;
 };
 
@@ -36,7 +36,7 @@ export default function DriverOnboardingScreen() {
     step?: OnboardingStep;
     vehicleId?: string;
     licenseId?: string;
-    mode?: 'add';
+    mode?: 'add' | 'update';
   }>();
   const { user } = useAuth();
   const { profile, summary, initialLoading, refreshing, refetch } = useDriverKyc();
@@ -155,6 +155,16 @@ export default function DriverOnboardingScreen() {
               single: true,
             })
           }
+          onOpenDocument={(doc) =>
+            router.push({
+              pathname: '/driver-document',
+              params: {
+                type: doc.type === 'IDENTITY_CARD' ? 'identity' : 'license',
+                id: doc.id,
+                ...(doc.licenseClass ? { licenseClass: doc.licenseClass } : {}),
+              },
+            })
+          }
         />
       ) : (
         <>
@@ -170,6 +180,7 @@ export default function DriverOnboardingScreen() {
               key="identity"
               type="IDENTITY_CARD"
               previous={summary.identity}
+              update={activeTarget?.mode === 'update'}
               onDone={() => advance('identity')}
             />
           )}
@@ -178,6 +189,7 @@ export default function DriverOnboardingScreen() {
               key={`license-${targetLicense?.id ?? 'new'}`}
               type="DRIVER_LICENSE"
               previous={targetLicense}
+              update={activeTarget?.mode === 'update'}
               onDone={() => advance('license')}
             />
           )}

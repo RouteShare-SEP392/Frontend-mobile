@@ -45,6 +45,7 @@ const palette = {
     900: '#1A1F1C',
   },
   red: { 50: '#FEF2F2', 100: '#FEE2E2', 500: '#ef4444', 600: '#DC2626', 700: '#B91C1C' },
+  orange: { 50: '#FFF7ED', 700: '#C2410C' },
   amber: { 50: '#FFFBEB', 100: '#FEF3C7', 500: '#f59e0b', 600: '#d97706', 700: '#B45309' },
   green: { 50: '#F0FDF4', 100: '#DCFCE7', 600: '#16A34A', 700: '#15803D' },
   blue: { 50: '#EFF6FF', 200: '#bfdbfe', 600: '#2563eb', 700: '#1D4ED8' },
@@ -89,6 +90,8 @@ const semantic = {
   star: palette.amber[500],
   'service-violet': palette.violet[600],
   'service-violet-soft': palette.violet[50],
+  expiring: palette.orange[700], // "Sắp hết hạn" pill text
+  'expiring-soft': palette.orange[50],
   recurring: palette.indigo[700], // "Định kỳ" badge/icon
 };
 
