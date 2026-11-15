@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import Svg, { Circle, G, Polygon, Polyline } from 'react-native-svg';
-import { art } from '@/theme/tokens';
+import { art, semantic } from '@/theme/tokens';
 import { box, circle, extrude, poly, project, radial, type P3 } from './iso';
 import { UberCar } from './uber-car';
 
@@ -94,31 +94,52 @@ const Car = UberCar;
 const SHAPES = {
   car: () => <Car />,
 
-  publish: () => (
-    <>
-      <Car dx={-0.6} />
-      <Polygon points={circle('y', [5.6, -0.4, 8], 2.6)} fill={art['lime-lo']} />
-      <Polygon points={circle('y', [5.6, 0.2, 8], 2.6)} fill={art.lime} />
-      <Polygon
-        points={poly([
-          [4.2, 0.25, 7.65],
-          [7, 0.25, 7.65],
-          [7, 0.25, 8.35],
-          [4.2, 0.25, 8.35],
-        ])}
-        fill={art.ink}
-      />
-      <Polygon
-        points={poly([
-          [5.25, 0.25, 6.6],
-          [5.95, 0.25, 6.6],
-          [5.95, 0.25, 9.4],
-          [5.25, 0.25, 9.4],
-        ])}
-        fill={art.ink}
-      />
-    </>
-  ),
+  'car-empty': () => <Car openDoor />,
+
+  publish: () => {
+    const ringPts = (y: number) =>
+      `${circle('y', [0, y, 4.2], 3.7)} ${project([3.7, y, 4.2]).join(',')}`;
+    return (
+      <>
+        <Polyline
+          points={ringPts(-0.5)}
+          fill="none"
+          stroke={art['green-lo']}
+          strokeWidth={5.5}
+          strokeLinejoin="round"
+        />
+        <Polyline
+          points={ringPts(0.35)}
+          fill="none"
+          stroke={art.green}
+          strokeWidth={5.5}
+          strokeLinejoin="round"
+        />
+        <Stroke
+          pts={[
+            [-3.4, 4.4],
+            [0, 3.9],
+            [3.4, 4.4],
+          ]}
+          y={0.35}
+          color={art['mono-dark']}
+          width={3}
+        />
+        <Stroke
+          pts={[
+            [0, 7.6],
+            [0, 0.7],
+          ]}
+          y={0.35}
+          color={art['mono-dark']}
+          width={3}
+        />
+        <Polygon points={circle('y', [0, 0.2, 4.0], 1.55)} fill={art['mono-dark']} />
+        <Polygon points={circle('y', [0, 0.65, 4.0], 1.55)} fill={art['mono-right']} />
+        <Polygon points={circle('y', [0, 0.7, 4.0], 0.72)} fill={art.lime} />
+      </>
+    );
+  },
 
   // Side-on step-through scooter: bulbous rear cowl, footboard, tall leg shield,
   // front mudguard, dark seat and a handlebar head with headlight.
@@ -373,6 +394,30 @@ const SHAPES = {
       </>
     );
   },
+
+  phone: () => (
+    <Solid
+      outline={[
+        [-3.8, 9.4],
+        [-1.5, 9.4],
+        [-1.0, 7.2],
+        [-2.1, 6.6],
+        [-0.3, 4.6],
+        [1.7, 3.6],
+        [2.3, 4.6],
+        [4.5, 3.5],
+        [4.5, 1.5],
+        [1.8, 1.2],
+        [-1.0, 2.3],
+        [-3.1, 4.5],
+        [-4.2, 7.1],
+      ]}
+      y={-0.8}
+      depth={1.6}
+      front={semantic.danger}
+      side={semantic['danger-strong']}
+    />
+  ),
 
   shield: () => (
     <>

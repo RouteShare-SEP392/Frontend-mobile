@@ -270,19 +270,26 @@ export function KeyValue({
 
 export function EmptyState({
   art,
+  artSurface = true,
   title,
   body,
   action,
 }: {
   /** Uber-style 3/4 render shown large above the message. */
   art: UberTileName;
+  /** Wrap the illustration in a soft rounded tile; set false for transparent background. */
+  artSurface?: boolean;
   title: string;
   body: string;
   action?: ReactNode;
 }) {
   return (
     <View className="items-center py-12 px-6">
-      <View className="w-28 h-28 rounded-3xl bg-surface-muted items-center justify-center mb-4">
+      <View
+        className={`w-28 h-28 items-center justify-center mb-4 ${
+          artSurface ? 'rounded-3xl bg-surface-muted' : ''
+        }`}
+      >
         <UberTileIcon name={art} size={96} />
       </View>
       <Text className="text-base font-bold text-ink text-center">{title}</Text>

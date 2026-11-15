@@ -44,7 +44,29 @@ const WHEEL_Z = 1.25;
 const WHEEL_R = 1.3;
 const WHEELS = [-3.9, 3.9];
 
-export function UberCar({ dx = 0 }: { dx?: number }) {
+// Near-side door hinges & swing angles when shown open.
+const DOOR_HINGE_X = 2.55;
+const DOOR_REAR_X = -0.3;
+const REAR_HINGE_X = -0.38;
+const REAR_BACK_X = -3.35;
+const DOOR_ANGLE = (54 * Math.PI) / 180;
+const REAR_DOOR_ANGLE = (48 * Math.PI) / 180;
+
+/** Rotate a point on the near-side plane (y = W) outward around a door hinge. */
+function swingAt(hingeX: number, angle: number, x: number, z: number, offset = 0): P3 {
+  const d = x - hingeX;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return [hingeX + d * cos + offset * sin, W - d * sin + offset * cos, z];
+}
+
+const swingDoor = (x: number, z: number, offset = 0) =>
+  swingAt(DOOR_HINGE_X, DOOR_ANGLE, x, z, offset);
+
+const swingRearDoor = (x: number, z: number, offset = 0) =>
+  swingAt(REAR_HINGE_X, REAR_DOOR_ANGLE, x, z, offset);
+
+export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: boolean }) {
   const uid = `car${useId().replace(/[^A-Za-z0-9]/g, '')}`;
   const at = (pts: P3[]) => poly(pts.map(([x, y, z]) => [x + dx, y, z] as P3));
   const body = extrude(
@@ -109,34 +131,38 @@ export function UberCar({ dx = 0 }: { dx?: number }) {
         fill={art['mono-glass']}
       />
       {/* side glass with B-pillar and a reflection */}
-      <Polygon
-        points={at([
-          [2.95, W, 3.7],
-          [1.6, W, 4.75],
-          [-0.05, W, 4.9],
-          [-0.05, W, 3.7],
-        ])}
-        fill={art['mono-glass']}
-      />
-      <Polygon
-        points={at([
-          [-0.55, W, 3.7],
-          [-0.55, W, 4.88],
-          [-2.2, W, 4.8],
-          [-3.75, W, 3.7],
-        ])}
-        fill={art['mono-glass']}
-      />
-      <Polygon
-        points={at([
-          [1.9, W, 3.7],
-          [2.6, W, 3.7],
-          [1.3, W, 4.8],
-          [0.7, W, 4.82],
-        ])}
-        fill={art['mono-top']}
-        fillOpacity={0.28}
-      />
+      {!openDoor && (
+        <>
+          <Polygon
+            points={at([
+              [2.95, W, 3.7],
+              [1.6, W, 4.75],
+              [-0.05, W, 4.9],
+              [-0.05, W, 3.7],
+            ])}
+            fill={art['mono-glass']}
+          />
+          <Polygon
+            points={at([
+              [-0.55, W, 3.7],
+              [-0.55, W, 4.88],
+              [-2.2, W, 4.8],
+              [-3.75, W, 3.7],
+            ])}
+            fill={art['mono-glass']}
+          />
+          <Polygon
+            points={at([
+              [1.9, W, 3.7],
+              [2.6, W, 3.7],
+              [1.3, W, 4.8],
+              [0.7, W, 4.82],
+            ])}
+            fill={art['mono-top']}
+            fillOpacity={0.28}
+          />
+        </>
+      )}
       {/* door line, handles, mirror */}
       <Polyline
         points={at([
@@ -146,24 +172,28 @@ export function UberCar({ dx = 0 }: { dx?: number }) {
         stroke={art['mono-right']}
         strokeWidth={0.8}
       />
-      <Polygon
-        points={at([
-          [0.3, W, 3.0],
-          [1.0, W, 3.0],
-          [1.0, W, 3.18],
-          [0.3, W, 3.18],
-        ])}
-        fill={art['mono-right']}
-      />
-      <Polygon
-        points={at([
-          [-1.6, W, 3.0],
-          [-0.9, W, 3.0],
-          [-0.9, W, 3.18],
-          [-1.6, W, 3.18],
-        ])}
-        fill={art['mono-right']}
-      />
+      {!openDoor && (
+        <>
+          <Polygon
+            points={at([
+              [0.3, W, 3.0],
+              [1.0, W, 3.0],
+              [1.0, W, 3.18],
+              [0.3, W, 3.18],
+            ])}
+            fill={art['mono-right']}
+          />
+          <Polygon
+            points={at([
+              [-1.6, W, 3.0],
+              [-0.9, W, 3.0],
+              [-0.9, W, 3.18],
+              [-1.6, W, 3.18],
+            ])}
+            fill={art['mono-right']}
+          />
+        </>
+      )}
       <Polygon
         points={at([
           [2.7, W, 3.55],
@@ -174,15 +204,38 @@ export function UberCar({ dx = 0 }: { dx?: number }) {
         fill={art['mono-glass']}
       />
       {/* RouteShare stripe */}
-      <Polygon
-        points={at([
-          [-6.6, W, 2.05],
-          [6.65, W, 2.05],
-          [6.65, W, 2.4],
-          [-6.6, W, 2.4],
-        ])}
-        fill={art.green}
-      />
+      {openDoor ? (
+        <>
+          <Polygon
+            points={at([
+              [-6.6, W, 2.05],
+              [REAR_BACK_X, W, 2.05],
+              [REAR_BACK_X, W, 2.4],
+              [-6.6, W, 2.4],
+            ])}
+            fill={art.green}
+          />
+          <Polygon
+            points={at([
+              [DOOR_HINGE_X, W, 2.05],
+              [6.65, W, 2.05],
+              [6.65, W, 2.4],
+              [DOOR_HINGE_X, W, 2.4],
+            ])}
+            fill={art.green}
+          />
+        </>
+      ) : (
+        <Polygon
+          points={at([
+            [-6.6, W, 2.05],
+            [6.65, W, 2.05],
+            [6.65, W, 2.4],
+            [-6.6, W, 2.4],
+          ])}
+          fill={art.green}
+        />
+      )}
       {/* grille and headlights on the nose */}
       <Polygon
         points={at([
@@ -240,6 +293,233 @@ export function UberCar({ dx = 0 }: { dx?: number }) {
           />
         </React.Fragment>
       ))}
+
+      {openDoor && (
+        <>
+          {/* Rear empty cabin cutout */}
+          <Polygon
+            points={at([
+              [-2.5, W + 0.04, 1.35],
+              [REAR_HINGE_X, W + 0.04, 1.35],
+              [REAR_HINGE_X, W + 0.04, 4.86],
+              [-2.2, W + 0.04, 4.78],
+              [REAR_BACK_X, W + 0.04, 3.68],
+              [REAR_BACK_X, W + 0.04, 2.4],
+            ])}
+            fill={art['mono-dark']}
+          />
+          {/* Empty rear bench seat */}
+          <Polygon
+            points={at([
+              [-2.5, W + 0.06, 1.85],
+              [-1.15, W + 0.06, 1.85],
+              [-1.15, W + 0.06, 2.25],
+              [-2.5, W + 0.06, 2.25],
+            ])}
+            fill={art['mono-right']}
+          />
+          <Polygon
+            points={at([
+              [-2.6, W + 0.06, 2.25],
+              [-2.18, W + 0.06, 2.25],
+              [-2.35, W + 0.06, 3.8],
+              [-2.7, W + 0.06, 3.8],
+            ])}
+            fill={art['mono-left']}
+          />
+          <Polygon
+            points={at([
+              [-2.62, W + 0.06, 3.88],
+              [-2.32, W + 0.06, 3.88],
+              [-2.34, W + 0.06, 4.32],
+              [-2.65, W + 0.06, 4.32],
+            ])}
+            fill={art['mono-right']}
+          />
+
+          {/* Swung-open rear door thickness (trailing edge) */}
+          <Polygon
+            points={at([
+              swingRearDoor(REAR_BACK_X, 2.4, 0),
+              swingRearDoor(REAR_BACK_X, 2.4, -0.22),
+              swingRearDoor(REAR_BACK_X, 3.7, -0.22),
+              swingRearDoor(REAR_BACK_X, 3.7, 0),
+            ])}
+            fill={art['mono-right']}
+          />
+          {/* Swung-open rear door upper window frame */}
+          <Polygon
+            points={at([
+              swingRearDoor(REAR_BACK_X, 3.62),
+              swingRearDoor(REAR_HINGE_X, 3.62),
+              swingRearDoor(REAR_HINGE_X, 4.86),
+              swingRearDoor(-2.2, 4.78),
+            ])}
+            fill={art['mono-top']}
+            stroke={art['mono-right']}
+            strokeWidth={0.5}
+            strokeLinejoin="round"
+          />
+          <Polygon
+            points={at([
+              swingRearDoor(REAR_BACK_X + 0.26, 3.74),
+              swingRearDoor(REAR_HINGE_X - 0.16, 3.74),
+              swingRearDoor(REAR_HINGE_X - 0.16, 4.68),
+              swingRearDoor(-2.15, 4.62),
+            ])}
+            fill={art['mono-glass']}
+          />
+          {/* Swung-open rear door lower body */}
+          <Polygon
+            points={at([
+              swingRearDoor(-2.5, 1.35),
+              swingRearDoor(REAR_HINGE_X, 1.35),
+              swingRearDoor(REAR_HINGE_X, 3.65),
+              swingRearDoor(REAR_BACK_X, 3.65),
+              swingRearDoor(REAR_BACK_X, 2.4),
+            ])}
+            fill={art['mono-top']}
+            stroke={art['mono-right']}
+            strokeWidth={0.5}
+            strokeLinejoin="round"
+          />
+          {/* RouteShare stripe on open rear door */}
+          <Polygon
+            points={at([
+              swingRearDoor(-3.07, 2.05, 0.02),
+              swingRearDoor(REAR_HINGE_X, 2.05, 0.02),
+              swingRearDoor(REAR_HINGE_X, 2.4, 0.02),
+              swingRearDoor(REAR_BACK_X, 2.4, 0.02),
+            ])}
+            fill={art.green}
+          />
+          {/* Door handle on open rear door */}
+          <Polygon
+            points={at([
+              swingRearDoor(-1.6, 3.0, 0.02),
+              swingRearDoor(-0.9, 3.0, 0.02),
+              swingRearDoor(-0.9, 3.18, 0.02),
+              swingRearDoor(-1.6, 3.18, 0.02),
+            ])}
+            fill={art['mono-right']}
+          />
+
+          {/* Front empty cabin cutout */}
+          <Polygon
+            points={at([
+              [DOOR_REAR_X, W + 0.04, 1.35],
+              [DOOR_HINGE_X, W + 0.04, 1.35],
+              [DOOR_HINGE_X, W + 0.04, 3.65],
+              [1.6, W + 0.04, 4.78],
+              [DOOR_REAR_X, W + 0.04, 4.88],
+            ])}
+            fill={art['mono-dark']}
+          />
+          {/* Empty front seat (cushion, backrest, headrest) */}
+          <Polygon
+            points={at([
+              [-0.1, W + 0.06, 1.85],
+              [1.15, W + 0.06, 1.85],
+              [1.15, W + 0.06, 2.25],
+              [-0.1, W + 0.06, 2.25],
+            ])}
+            fill={art['mono-right']}
+          />
+          <Polygon
+            points={at([
+              [-0.1, W + 0.06, 2.25],
+              [0.32, W + 0.06, 2.25],
+              [0.12, W + 0.06, 3.8],
+              [-0.22, W + 0.06, 3.8],
+            ])}
+            fill={art['mono-left']}
+          />
+          <Polygon
+            points={at([
+              [-0.15, W + 0.06, 3.88],
+              [0.16, W + 0.06, 3.88],
+              [0.14, W + 0.06, 4.35],
+              [-0.18, W + 0.06, 4.35],
+            ])}
+            fill={art['mono-right']}
+          />
+          {/* Steering wheel */}
+          <Polyline
+            points={at([
+              [1.65, W + 0.06, 2.75],
+              [1.95, W + 0.06, 3.35],
+            ])}
+            stroke={art.steel}
+            strokeWidth={1.6}
+          />
+
+          {/* Swung-open door thickness (trailing edge) */}
+          <Polygon
+            points={at([
+              swingDoor(DOOR_REAR_X, 1.35, 0),
+              swingDoor(DOOR_REAR_X, 1.35, -0.22),
+              swingDoor(DOOR_REAR_X, 4.85, -0.22),
+              swingDoor(DOOR_REAR_X, 4.85, 0),
+            ])}
+            fill={art['mono-right']}
+          />
+          {/* Swung-open door upper window frame */}
+          <Polygon
+            points={at([
+              swingDoor(DOOR_REAR_X, 3.62),
+              swingDoor(DOOR_HINGE_X, 3.62),
+              swingDoor(1.6, 4.78),
+              swingDoor(DOOR_REAR_X, 4.85),
+            ])}
+            fill={art['mono-top']}
+            stroke={art['mono-right']}
+            strokeWidth={0.5}
+            strokeLinejoin="round"
+          />
+          <Polygon
+            points={at([
+              swingDoor(DOOR_REAR_X + 0.22, 3.74),
+              swingDoor(DOOR_HINGE_X - 0.15, 3.74),
+              swingDoor(1.55, 4.62),
+              swingDoor(DOOR_REAR_X + 0.22, 4.68),
+            ])}
+            fill={art['mono-glass']}
+          />
+          {/* Swung-open door lower body */}
+          <Polygon
+            points={at([
+              swingDoor(DOOR_REAR_X, 1.35),
+              swingDoor(DOOR_HINGE_X, 1.35),
+              swingDoor(DOOR_HINGE_X, 3.65),
+              swingDoor(DOOR_REAR_X, 3.65),
+            ])}
+            fill={art['mono-top']}
+            stroke={art['mono-right']}
+            strokeWidth={0.5}
+            strokeLinejoin="round"
+          />
+          {/* RouteShare stripe on open door */}
+          <Polygon
+            points={at([
+              swingDoor(DOOR_REAR_X, 2.05, 0.02),
+              swingDoor(DOOR_HINGE_X, 2.05, 0.02),
+              swingDoor(DOOR_HINGE_X, 2.4, 0.02),
+              swingDoor(DOOR_REAR_X, 2.4, 0.02),
+            ])}
+            fill={art.green}
+          />
+          {/* Door handle on open door */}
+          <Polygon
+            points={at([
+              swingDoor(0.25, 3.0, 0.02),
+              swingDoor(0.95, 3.0, 0.02),
+              swingDoor(0.95, 3.18, 0.02),
+              swingDoor(0.25, 3.18, 0.02),
+            ])}
+            fill={art['mono-right']}
+          />
+        </>
+      )}
     </>
   );
 }

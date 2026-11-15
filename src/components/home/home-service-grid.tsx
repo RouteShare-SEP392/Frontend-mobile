@@ -1,8 +1,7 @@
 import React, { useCallback } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { Href } from 'expo-router';
-import { CalendarDays, Car, CirclePlus, Wallet, type LucideIcon } from 'lucide-react-native';
-import { Icon, type IconTone } from '@/components/ui/icon';
+import { UberTileIcon, type UberTileName } from '@/components/ui/uber-tile-icon';
 import type { VehicleFilter } from '@/stores/use-search-store';
 
 interface Props {
@@ -15,46 +14,15 @@ type ServiceAction = { href: Href } | { vehicle: VehicleFilter };
 type Service = {
   key: string;
   label: string;
-  icon: LucideIcon;
-  tone: IconTone;
-  /** Soft background class for the icon square. */
-  bg: string;
+  tile: UberTileName;
 } & ServiceAction;
 
 // "Đi chung" opens search with every vehicle type; the rest jump straight to their screen.
 const SERVICES: Service[] = [
-  {
-    key: 'ride',
-    label: 'Đi chung',
-    icon: Car,
-    tone: 'primary',
-    bg: 'bg-primary-soft',
-    vehicle: 'ALL',
-  },
-  {
-    key: 'publish',
-    label: 'Đăng chuyến',
-    icon: CirclePlus,
-    tone: 'warning',
-    bg: 'bg-warning-soft',
-    href: '/(tabs)/publish',
-  },
-  {
-    key: 'recurring',
-    label: 'Chuyến định kỳ',
-    icon: CalendarDays,
-    tone: 'info',
-    bg: 'bg-info-soft',
-    href: '/recurring-trips',
-  },
-  {
-    key: 'wallet',
-    label: 'Ví',
-    icon: Wallet,
-    tone: 'service-violet',
-    bg: 'bg-service-violet-soft',
-    href: '/wallet-detail',
-  },
+  { key: 'ride', label: 'Đi chung', tile: 'car', vehicle: 'ALL' },
+  { key: 'publish', label: 'Đăng chuyến', tile: 'publish', href: '/(tabs)/publish' },
+  { key: 'recurring', label: 'Chuyến định kỳ', tile: 'calendar', href: '/recurring-trips' },
+  { key: 'wallet', label: 'Ví', tile: 'wallet', href: '/wallet-detail' },
 ];
 
 const SERVICE_BY_KEY = new Map(SERVICES.map((s) => [s.key, s]));
@@ -70,25 +38,25 @@ const ServiceShortcut = React.memo(function ServiceShortcut({
   return (
     <Pressable
       onPress={handlePress}
-      className="flex-1 items-center px-1"
+      className="flex-1 p-1"
       accessibilityRole="button"
       accessibilityLabel={service.label}
     >
       {({ pressed }) => (
-        <>
-          {/* Pressed tint comes from the Pressable: an `active:` class on this View would make
-              NativeWind upgrade it to its own Pressable and swallow the tap. */}
-          <View
-            className={`h-14 w-14 items-center justify-center rounded-2xl ${service.bg} ${
-              pressed ? 'opacity-70' : ''
-            }`}
-          >
-            <Icon icon={service.icon} size="lg" tone={service.tone} />
+        /* Pressed tint comes from the Pressable: an `active:` class on this View would make
+           NativeWind upgrade it to its own Pressable and swallow the tap. */
+        <View
+          className={`min-h-[96px] items-center justify-center rounded-2xl px-1 pt-1 pb-2 ${
+            pressed ? 'bg-neutral-200' : 'bg-surface-muted'
+          }`}
+        >
+          <View className={service.key !== 'ride' ? 'translate-y-1' : undefined}>
+            <UberTileIcon name={service.tile} size={62} />
           </View>
-          <Text className="mt-2 text-center text-sm font-semibold text-ink" numberOfLines={2}>
+          <Text className="mt-0.5 text-center text-xs font-semibold text-ink" numberOfLines={2}>
             {service.label}
           </Text>
-        </>
+        </View>
       )}
     </Pressable>
   );
@@ -109,7 +77,7 @@ export const HomeServiceGrid = React.memo(function HomeServiceGrid({
   );
 
   return (
-    <View className="mx-5 mt-3 flex-row items-start rounded-3xl border border-neutral-100 bg-surface px-2 py-5">
+    <View className="mx-5 mt-3 flex-row items-stretch rounded-3xl border border-neutral-100 bg-surface p-2">
       {SERVICES.map((service) => (
         <ServiceShortcut key={service.key} service={service} onPress={handlePress} />
       ))}
