@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { Icon as UiIcon, type IconTone } from '@/components/ui/icon';
 import { UberGlyph, type UberGlyphName } from '@/components/ui/uber-glyph';
+import { UberTileIcon, type UberTileName } from '@/components/ui/uber-tile-icon';
 
 /** Icon colour per row, so the list is not a wall of the same green. */
 export type MenuColor = 'green' | 'blue' | 'amber' | 'violet' | 'orange' | 'red';
@@ -19,6 +20,7 @@ const MENU_COLORS: Record<MenuColor, IconTone> = {
 interface RowProps {
   Icon?: LucideIcon;
   glyph?: UberGlyphName;
+  tile?: UberTileName;
   label: string;
   hint?: string;
   onPress: () => void;
@@ -32,6 +34,7 @@ interface RowProps {
 export function ProfileMenuRow({
   Icon,
   glyph,
+  tile,
   label,
   hint,
   onPress,
@@ -48,7 +51,9 @@ export function ProfileMenuRow({
       className={`flex-row items-center px-4 min-h-14 py-3 active:bg-canvas ${last ? '' : 'border-b border-border'}`}
     >
       <View className="w-9 h-9 items-center justify-center">
-        {glyph ? (
+        {tile ? (
+          <UberTileIcon name={tile} size={32} />
+        ) : glyph ? (
           <UberGlyph name={glyph} size={20} tone={iconTone} />
         ) : Icon ? (
           <UiIcon icon={Icon} size="md" tone={iconTone} />

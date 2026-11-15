@@ -1,30 +1,20 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { ProfileMenuRow, ProfileMenuSection } from '@/components/profile/profile-menu';
 import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
 import { Icon } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
-import { Heart, Star } from '@/components/ui/solid-icons';
+import { Star } from '@/components/ui/solid-icons';
 import { UberGlyph } from '@/components/ui/uber-glyph';
 import { useProfile } from '@/hooks/use-profile';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
-import { colors } from '@/theme/colors';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
-  const {
-    ratingUser,
-    fullName,
-    phone,
-    avatarUrl,
-    initials,
-    isSendingTest,
-    handleSignOut,
-    handleTestNotification,
-  } = useProfile();
+  const { ratingUser, fullName, phone, avatarUrl, initials, handleSignOut } = useProfile();
   const isDriverApproved = useIsDriverApproved();
 
   const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
@@ -92,18 +82,13 @@ export default function ProfileScreen() {
           glyph="idcard"
           color="orange"
           label={isDriverApproved ? 'Hồ sơ tài xế' : 'Trở thành tài xế'}
-          hint={
-            isDriverApproved
-              ? 'Giấy tờ, phương tiện và trạng thái duyệt'
-              : 'Chia sẻ ghế trống, san sẻ chi phí xăng xe'
-          }
           onPress={() => router.push('/driver-onboarding')}
           last={!isDriverApproved}
         />
         {isDriverApproved ? (
           <ProfileMenuRow
-            Icon={Heart}
-            color="red"
+            glyph="users"
+            color="blue"
             label="Khách quen"
             onPress={() => router.push('/repeat-passengers')}
             last
@@ -116,38 +101,10 @@ export default function ProfileScreen() {
         <ProfileMenuRow
           glyph="phone"
           label="Liên hệ khẩn cấp"
-          hint="Người được gọi khi bạn bấm SOS"
           tone="danger"
           onPress={() => router.push('/emergency-contacts')}
-          last={!__DEV__}
+          last
         />
-        {/* Dev-only: push-notification smoke test, never shown to real users. */}
-        {__DEV__ && (
-          <Pressable
-            onPress={handleTestNotification}
-            disabled={isSendingTest}
-            className="flex-row items-center px-4 min-h-14 py-3 active:bg-canvas"
-          >
-            <View className="w-9 h-9 items-center justify-center">
-              <UberGlyph name="bell" size={20} tone="info" />
-            </View>
-            <View className="flex-1 ml-3">
-              <Text className="text-sm font-semibold text-ink">Thử nghiệm thông báo FCM</Text>
-              <Text className="text-xs text-muted mt-0.5">
-                {isSendingTest
-                  ? 'Đang gửi thông báo...'
-                  : 'Bắn thông báo thử nghiệm về máy ảo/thiết bị này'}
-              </Text>
-            </View>
-            {isSendingTest ? (
-              <ActivityIndicator size="small" color={colors.primary} />
-            ) : (
-              <View className="bg-primary-soft px-2.5 py-1 rounded-full border border-primary-border">
-                <Text className="text-primary text-xs font-bold">Bắn test 🚀</Text>
-              </View>
-            )}
-          </Pressable>
-        )}
       </ProfileMenuSection>
 
       <Pressable

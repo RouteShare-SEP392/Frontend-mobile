@@ -184,19 +184,6 @@ export function PublishOnboardingGateView({ onOpenOnboarding }: { onOpenOnboardi
             Xem trạng thái hồ sơ
           </Button>
         </View>
-
-        <View className="bg-primary-soft border border-primary-border rounded-2xl p-4 mb-8 flex-row items-start">
-          <View className="mt-0.5">
-            <Icon icon={Sparkles} size="md" tone="primary" />
-          </View>
-          <View className="ml-3 flex-1">
-            <Text className="text-xs font-bold text-primary-dark">Xét duyệt nhanh chóng</Text>
-            <Text className="text-[11px] text-primary mt-0.5 leading-4">
-              Đội ngũ kiểm duyệt RouteShare hỗ trợ xác minh thông tin trong vòng vài giờ làm việc.
-              Bạn sẽ nhận được thông báo ngay khi hồ sơ được duyệt.
-            </Text>
-          </View>
-        </View>
       </ScrollView>
     </SafeAreaView>
   );

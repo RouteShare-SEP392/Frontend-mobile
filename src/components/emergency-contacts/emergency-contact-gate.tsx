@@ -10,12 +10,12 @@ export function EmergencyContactGate() {
   return (
     <SafeAreaView className="flex-1 bg-canvas px-5 justify-center">
       <View className="bg-surface rounded-3xl p-6 border border-border items-center">
-        <UberTileIcon name="shield" size={56} />
+        <UberTileIcon name="phone" size={56} />
         <Text accessibilityRole="header" className="text-lg font-bold text-ink text-center mt-3">
-          Cần thêm liên hệ khẩn cấp
+          Liên hệ khẩn cấp
         </Text>
         <Text className="text-sm text-muted text-center mt-2 mb-5">
-          Bạn cần có ít nhất 1 liên hệ khẩn cấp trước khi đăng chuyến.
+          Yêu cầu ít nhất 1 liên hệ khẩn cấp trước khi đăng chuyến.
         </Text>
         <Pressable
           onPress={() =>

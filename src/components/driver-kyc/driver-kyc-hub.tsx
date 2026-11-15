@@ -33,7 +33,6 @@ function StatusBanner({ status }: { status: VerificationStatus }) {
         <UiIcon icon={CircleCheck} size="md" tone="primary" />
         <View className="ml-2.5 flex-1">
           <Text className="text-sm font-bold text-primary">Tài khoản tài xế đang hoạt động</Text>
-          <Text className="mt-0.5 text-xs text-ink">Bạn có thể đăng và nhận chuyến</Text>
         </View>
       </View>
     );

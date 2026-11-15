@@ -1,6 +1,4 @@
-import { useMemo, useState } from 'react';
-import * as Notifications from 'expo-notifications';
-import { Alert } from 'react-native';
+import { useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { useLazyQuery, useQuery } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
@@ -24,18 +22,6 @@ export function useProfile() {
   const router = useRouter();
   const visible = useScreenVisible();
   usePushNotifications({ listen: false });
-  const [isSendingTest, setIsSendingTest] = useState(false);
-  const sendTestNotification = async (title: string, body: string) => {
-    setIsSendingTest(true);
-    try {
-      await Notifications.scheduleNotificationAsync({ content: { title, body }, trigger: null });
-      return { success: true };
-    } catch {
-      return { success: false };
-    } finally {
-      setIsSendingTest(false);
-    }
-  };
 
   const [fetchMe, { loading }] = useLazyQuery<MeQueryResult>(ME_QUERY, {
     fetchPolicy: 'network-only',
@@ -82,38 +68,6 @@ export function useProfile() {
     router.replace('/(auth)/sign-in');
   };
 
-  const handleTestNotification = () => {
-    if (isSendingTest) return;
-
-    Alert.alert(
-      'Thử nghiệm thông báo FCM 🔔',
-      'Bạn có muốn gửi ngay một thông báo đẩy thử nghiệm tới thiết bị này không?',
-      [
-        { text: 'Hủy', style: 'cancel' },
-        {
-          text: 'Bắn ngay 🚀',
-          onPress: async () => {
-            const res = await sendTestNotification(
-              'RouteShare: Kiểm tra thông báo',
-              'Đây là thông báo kiểm tra kết nối, không phải cập nhật chuyến đi.',
-            );
-            if (res.success) {
-              Alert.alert(
-                'Thành công! 🚀',
-                'Thông báo FCM đã được bắn thành công. Vui lòng kéo thanh thông báo từ đỉnh màn hình xuống để xem!',
-              );
-            } else {
-              Alert.alert(
-                'Lỗi gửi thông báo',
-                'Không thể gửi thông báo. Hãy kiểm tra kết nối mạng và đảm bảo đã đăng nhập.',
-              );
-            }
-          },
-        },
-      ],
-    );
-  };
-
   return {
     user,
     dbUser: user,
@@ -129,9 +83,7 @@ export function useProfile() {
     rating,
     totalRides,
     loading,
-    isSendingTest,
     refetch,
     handleSignOut,
-    handleTestNotification,
   };
 }

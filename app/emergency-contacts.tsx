@@ -43,7 +43,7 @@ export default function EmergencyContactsScreen() {
         </Text>
         {contacts.length === 0 && (
           <View className="items-center py-12">
-            <UberTileIcon name="shield" size={48} />
+            <UberTileIcon name="phone" size={48} />
             <Text className="text-sm text-muted mt-3">Chưa có liên hệ khẩn cấp nào.</Text>
           </View>
         )}
