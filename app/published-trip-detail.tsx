@@ -162,16 +162,16 @@ export default function TripDetailScreen() {
         >
           <View className="flex-row items-center justify-between pb-2.5 px-1">
             <Text className="text-xs font-bold text-muted uppercase tracking-wider">
-              {isDriver ? 'Thông tin chuyến lái' : 'Thông tin chi tiết'}
+              {isDriver ? 'Thông tin chuyến đi' : 'Thông tin chi tiết'}
             </Text>
             {sheetIndex === 1 ? (
               <Pressable onPress={() => sheetRef.current?.snapToIndex(2)} hitSlop={8}>
-                <Text className="text-xs font-bold text-primary">Xem toàn bộ ▲</Text>
+                <Text className="text-xs font-bold text-primary">Mở rộng ▲</Text>
               </Pressable>
             ) : null}
             {sheetIndex === 2 ? (
               <Pressable onPress={() => sheetRef.current?.snapToIndex(0)} hitSlop={8}>
-                <Text className="text-xs font-bold text-primary">Xem bản đồ ▼</Text>
+                <Text className="text-xs font-bold text-primary">Thu gọn ▼</Text>
               </Pressable>
             ) : null}
           </View>

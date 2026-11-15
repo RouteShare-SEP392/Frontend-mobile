@@ -96,14 +96,13 @@ export function RouteSearchHeader(p: Props) {
         <Icon icon={ArrowLeft} size="lg" tone="ink" />
       </Pressable>
 
-      <View className="w-7 items-center pt-[15px]">
-        <View className="w-3.5 h-3.5 rounded-full bg-map-pickup border-[3px] border-primary-soft" />
-        <View className="py-1 gap-[3px]">
-          {[0, 1, 2, 3].map((i) => (
-            <View key={i} className="w-[3px] h-[3px] rounded-full bg-neutral-300" />
-          ))}
+      <View className="w-7 items-center gap-2">
+        <View className="h-11 items-center justify-center">
+          <View className="w-3.5 h-3.5 rounded-full bg-map-pickup border-[3px] border-primary-soft" />
         </View>
-        <UberGlyph name="pin" size={18} tone="map-dropoff" />
+        <View className="h-11 items-center justify-center">
+          <UberGlyph name="pin" size={18} tone="map-dropoff" />
+        </View>
       </View>
 
       <View className="flex-1 ml-1 mr-2 gap-2">

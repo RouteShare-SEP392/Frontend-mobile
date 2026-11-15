@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, RefreshControl } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
@@ -55,6 +55,7 @@ export default function TripSearchResultsScreen() {
   const r = useTripResults();
 
   const sheetRef = useRef<BottomSheet>(null);
+  const [sheetIndex, setSheetIndex] = useState(1);
   const renderItem = useCallback(
     ({ item }: { item: TripResult }) => (
       <TripResultCard trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
@@ -66,6 +67,7 @@ export default function TripSearchResultsScreen() {
     <MapSheetLayout
       animateOnMount
       sheetRef={sheetRef}
+      onIndexChange={setSheetIndex}
       topInset={insets.top + OVERLAY_HEIGHT + 24}
       renderMap={(frame) => (
         <SearchResultsRouteMap fitPadding={frame.padding} height={frame.height} />
@@ -89,11 +91,13 @@ export default function TripSearchResultsScreen() {
           {r.hasTripNearRequestedTime ? ' gần giờ bạn chọn' : ' gần nhất'}
         </Text>
         <Pressable
-          onPress={() => sheetRef.current?.snapToIndex(2)}
+          onPress={() => sheetRef.current?.snapToIndex(sheetIndex === 2 ? 1 : 2)}
           hitSlop={8}
           accessibilityRole="button"
         >
-          <Text className="text-xs font-bold text-primary">Xem tất cả ▲</Text>
+          <Text className="text-xs font-bold text-primary">
+            {sheetIndex === 2 ? 'Thu gọn ▼' : 'Mở rộng ▲'}
+          </Text>
         </Pressable>
       </View>
       {/* Nothing near the requested time — say it instead of silently showing other days */}
@@ -136,7 +140,8 @@ export default function TripSearchResultsScreen() {
             />
           ) : (
             <EmptyState
-              art="calendar"
+              art="car-empty"
+              artSurface={false}
               title={
                 r.vehicleFilterLabel
                   ? `Chưa có chuyến ${r.vehicleFilterLabel.toLowerCase()} phù hợp`

@@ -1,10 +1,11 @@
-import { RouteMarker } from '@/components/common/route-marker';
 import React from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { ArrowUpDown } from '@/components/ui/solid-icons';
+import { UberGlyph } from '@/components/ui/uber-glyph';
 import type { MapLocation } from '@/constants/map-locations';
 import type { LocationTarget } from '@/hooks/use-location-search';
 import { colors } from '@/theme/colors';
+import { map, semantic } from '@/theme/tokens';
 import { Icon } from '@/components/ui/icon';
 
 interface Props {
@@ -22,7 +23,6 @@ interface FieldProps {
   label: string;
   value: string;
   destination?: boolean;
-  driver?: boolean;
   editing: boolean;
   query: string;
   onChangeQuery: (text: string) => void;
@@ -32,7 +32,6 @@ function LocationField({
   label,
   value,
   destination,
-  driver,
   editing,
   query,
   onChangeQuery,
@@ -41,10 +40,11 @@ function LocationField({
   return (
     <Pressable cssInterop={false} style={styles.field} onPress={onPress} accessibilityLabel={label}>
       <View cssInterop={false} style={styles.markerContainer}>
-        <RouteMarker
-          kind={destination ? 'destination' : driver ? 'origin' : 'pickup'}
-          surfaceColor="transparent"
-        />
+        {destination ? (
+          <UberGlyph name="pin" size={18} tone="map-dropoff" />
+        ) : (
+          <View cssInterop={false} style={styles.pickupDot} />
+        )}
       </View>
       <View cssInterop={false} style={styles.flex}>
         <Text cssInterop={false} style={[styles.label, editing && styles.activeLabel]}>
@@ -83,7 +83,6 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
         {driver && <View cssInterop={false} pointerEvents="none" style={styles.connector} />}
         <LocationField
           label={originLabel}
-          driver={driver}
           value={p.origin?.label ?? `Chọn ${originLabel.toLowerCase()}`}
           editing={p.editingTarget === 'origin'}
           query={p.query}
@@ -93,7 +92,6 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
         {!driver && <View cssInterop={false} style={styles.divider} />}
         <LocationField
           label="Điểm đến"
-          driver={driver}
           value={p.destination?.label ?? 'Chọn điểm đến'}
           destination
           editing={p.editingTarget === 'destination'}
@@ -119,7 +117,15 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
   );
 });
 const styles = StyleSheet.create({
-  markerContainer: { marginRight: 12 },
+  markerContainer: { width: 24, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  pickupDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: map.pickup,
+    borderWidth: 3,
+    borderColor: semantic['primary-soft'],
+  },
   connector: {
     position: 'absolute',
     left: 11.5,
