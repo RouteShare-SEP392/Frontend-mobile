@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Card } from '@/components/ui/primitives';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';

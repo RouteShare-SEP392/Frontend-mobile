@@ -6,7 +6,6 @@ import { ActivityIndicator, Alert, FlatList, Pressable, Text, View } from 'react
 import { ChevronRight, Ellipsis } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 import { useRouter } from 'expo-router';
-import { LoadingState } from '@/components/ui/states';
 
 import { MY_RECURRING_ENROLLMENTS } from '@/graphql/recurring/recurring-enrollments';
 import { useRecurringPageQuery } from '@/hooks/use-recurring-page-query';

@@ -77,6 +77,7 @@ export default function NotificationsScreen() {
       />
       <NotificationDetail
         item={inbox.selected}
+        openedAt={inbox.openedAt}
         onClose={inbox.close}
         onOpenSubject={inbox.openSubject}
         readError={inbox.readError}

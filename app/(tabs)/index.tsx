@@ -45,7 +45,7 @@ export default function HomeScreen() {
         {/* ── 3. Blocking action: booking/publishing requires a verified phone ── */}
         {home.isPhoneUnverified && <PhoneVerificationBanner onPressVerify={home.openVerifyPhone} />}
 
-        {/* ── 4. Shortcuts not already in the tab bar (Uber-style 3D tiles) ── */}
+        {/* ── 4. Shortcuts: Đi chung, Đăng chuyến, Chuyến định kỳ, Ví ── */}
         <HomeServiceGrid onNavigate={home.navigate} onSearchVehicle={home.searchWithVehicle} />
 
         <ActiveTripsHome />

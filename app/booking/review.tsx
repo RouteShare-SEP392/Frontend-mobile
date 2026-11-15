@@ -10,17 +10,8 @@ import { formatVnd } from '@/lib/cost-estimate';
 import { ChevronLeft, Tag } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 
-const vietnamDate = new Intl.DateTimeFormat('vi-VN', {
-  timeZone: 'Asia/Ho_Chi_Minh',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-});
-
 export default function BookingReviewScreen() {
   const r = useBookingReview();
-  const pickupTime = Date.parse(r.preview?.plannedPickupTime ?? '');
-  const pickupDate = Number.isFinite(pickupTime) ? vietnamDate.format(pickupTime) : null;
   if (!r.validTrip)
     return (
       <SafeAreaView className="flex-1 bg-canvas items-center justify-center">

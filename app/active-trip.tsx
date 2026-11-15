@@ -1,4 +1,3 @@
-import { ChevronLeft } from 'lucide-react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { clearBoardingCodes } from '@/lib/boarding-code-cache';
 import { PassengerBoardingCode } from '@/components/active-trip/passenger-boarding-code';

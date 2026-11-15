@@ -21,6 +21,8 @@ export function useNotificationInbox() {
     MARK_NOTIFICATION_READ_MUTATION,
   );
   const [selected, setSelected] = useState<InboxItem | null>(null);
+  // When the open notification was tapped; decides whether its reminder has expired.
+  const [openedAt, setOpenedAt] = useState(0);
   const selectedRef = useRef<InboxItem | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [moreError, setMoreError] = useState<string | null>(null);
@@ -71,6 +73,7 @@ export function useNotificationInbox() {
   const open = (item: InboxItem) => {
     selectedRef.current = item;
     setSelected(item);
+    setOpenedAt(Date.now());
     setReadError(null);
     void read(item);
   };
@@ -143,6 +146,7 @@ export function useNotificationInbox() {
   return {
     page,
     selected,
+    openedAt,
     open,
     close,
     openSubject,

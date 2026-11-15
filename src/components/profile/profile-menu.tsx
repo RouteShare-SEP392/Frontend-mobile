@@ -1,8 +1,20 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
-import { Icon as UiIcon } from '@/components/ui/icon';
+import { Icon as UiIcon, type IconTone } from '@/components/ui/icon';
 import { UberGlyph, type UberGlyphName } from '@/components/ui/uber-glyph';
+
+/** Icon colour per row, so the list is not a wall of the same green. */
+export type MenuColor = 'green' | 'blue' | 'amber' | 'violet' | 'orange' | 'red';
+
+const MENU_COLORS: Record<MenuColor, IconTone> = {
+  green: 'primary',
+  blue: 'info',
+  amber: 'star',
+  violet: 'service-violet',
+  orange: 'warning',
+  red: 'danger',
+};
 
 interface RowProps {
   Icon?: LucideIcon;
@@ -12,6 +24,8 @@ interface RowProps {
   onPress: () => void;
   /** Visual tone for destructive/safety entries. */
   tone?: 'default' | 'danger';
+  /** Icon colour; defaults to red for danger rows, green otherwise. */
+  color?: MenuColor;
   last?: boolean;
 }
 
@@ -22,9 +36,10 @@ export function ProfileMenuRow({
   hint,
   onPress,
   tone = 'default',
+  color = tone === 'danger' ? 'red' : 'green',
   last,
 }: RowProps) {
-  const iconTone = tone === 'danger' ? 'danger' : 'primary';
+  const iconTone = MENU_COLORS[color];
   return (
     <Pressable
       onPress={onPress}
@@ -32,11 +47,7 @@ export function ProfileMenuRow({
       accessibilityLabel={label}
       className={`flex-row items-center px-4 min-h-14 py-3 active:bg-canvas ${last ? '' : 'border-b border-border'}`}
     >
-      <View
-        className={`w-9 h-9 rounded-xl items-center justify-center ${
-          tone === 'danger' ? 'bg-danger-soft' : 'bg-surface-muted'
-        }`}
-      >
+      <View className="w-9 h-9 items-center justify-center">
         {glyph ? (
           <UberGlyph name={glyph} size={20} tone={iconTone} />
         ) : Icon ? (

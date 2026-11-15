@@ -9,7 +9,6 @@ import { formatKm, formatEstimatedVnd } from '@/lib/cost-estimate';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
 import { Icon } from '@/components/ui/icon';
-import { Badge } from '@/components/ui/primitives';
 
 interface Props {
   trip: TripResult;

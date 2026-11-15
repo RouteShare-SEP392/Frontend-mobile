@@ -62,21 +62,25 @@ export default function ProfileScreen() {
       <ProfileMenuSection title="Hoạt động">
         <ProfileMenuRow
           glyph="history"
+          color="green"
           label="Lịch sử chuyến đi"
           onPress={() => router.push('/trip-history')}
         />
         <ProfileMenuRow
           glyph="calendar"
+          color="blue"
           label="Chuyến định kỳ"
           onPress={() => router.push('/recurring-trips')}
         />
         <ProfileMenuRow
           Icon={Star}
+          color="amber"
           label="Đánh giá của tôi"
           onPress={() => router.push('/my-reviews')}
         />
         <ProfileMenuRow
           glyph="wallet"
+          color="violet"
           label="Ví"
           onPress={() => router.push('/wallet-detail')}
           last
@@ -86,6 +90,7 @@ export default function ProfileScreen() {
       <ProfileMenuSection title="Tài xế">
         <ProfileMenuRow
           glyph="idcard"
+          color="orange"
           label={isDriverApproved ? 'Hồ sơ tài xế' : 'Trở thành tài xế'}
           hint={
             isDriverApproved
@@ -98,6 +103,7 @@ export default function ProfileScreen() {
         {isDriverApproved ? (
           <ProfileMenuRow
             Icon={Heart}
+            color="red"
             label="Khách quen"
             onPress={() => router.push('/repeat-passengers')}
             last
@@ -122,8 +128,8 @@ export default function ProfileScreen() {
             disabled={isSendingTest}
             className="flex-row items-center px-4 min-h-14 py-3 active:bg-canvas"
           >
-            <View className="w-9 h-9 rounded-xl bg-surface-muted items-center justify-center">
-              <UberGlyph name="bell" size={20} tone="primary" />
+            <View className="w-9 h-9 items-center justify-center">
+              <UberGlyph name="bell" size={20} tone="info" />
             </View>
             <View className="flex-1 ml-3">
               <Text className="text-sm font-semibold text-ink">Thử nghiệm thông báo FCM</Text>

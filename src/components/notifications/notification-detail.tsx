@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, ArrowUpRight } from 'lucide-react-native';
@@ -8,6 +7,8 @@ import type { InboxItem } from '@/types/notification-inbox';
 
 interface Props {
   item: InboxItem | null;
+  /** When the user opened this notification (ms epoch). */
+  openedAt: number;
   onClose: () => void;
   onOpenSubject: () => void;
   readError: string | null;
@@ -15,13 +16,13 @@ interface Props {
 }
 export function NotificationDetail({
   item,
+  openedAt,
   onClose,
   onOpenSubject,
   readError,
   onRetryRead,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const [openedAt, setOpenedAt] = useState(0);
   return (
     <Modal visible={!!item} transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-ink/40">

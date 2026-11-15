@@ -25,7 +25,7 @@ import {
 import { DriverEnrollmentList } from '@/components/recurring/driver-enrollment-list';
 import { RouteConnector } from '@/components/recurring/route-connector';
 import { RecurringScheduleEditor } from '@/components/publish/recurring-schedule-editor';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';

@@ -6,7 +6,6 @@ import type { UpcomingTrip } from '@/lib/home-upcoming';
 import { formatTripDateTime } from '@/lib/format-date';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
 import { Icon } from '@/components/ui/icon';
-import { Badge } from '@/components/ui/primitives';
 import { colors } from '@/theme/colors';
 
 export const UpcomingTripCard = React.memo(function UpcomingTripCard({

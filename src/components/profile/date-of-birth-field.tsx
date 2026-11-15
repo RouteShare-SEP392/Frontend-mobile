@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Modal, Platform, Text, TextInput, Pressable, View } from 'react-native';
-import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { X } from 'lucide-react-native';
 import { Calendar } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';

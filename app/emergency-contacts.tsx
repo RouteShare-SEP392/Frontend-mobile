@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pencil, Phone, Plus, Trash2 } from 'lucide-react-native';
+import { Pencil, Plus } from 'lucide-react-native';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ContactFormModal } from '@/components/emergency-contacts/contact-form-modal';
 import type { EmergencyContactFormValues } from '@/lib/validation/emergency-contact.schema';
