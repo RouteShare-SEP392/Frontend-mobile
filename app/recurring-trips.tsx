@@ -150,7 +150,7 @@ function TemplateList() {
               <Text
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${t.publicationMode === 'AUTOMATIC' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}
               >
-                {t.publicationMode === 'AUTOMATIC' ? 'Tự động đăng' : 'Nhắc đăng'}
+                {t.publicationMode === 'AUTOMATIC' ? 'TỰ ĐỘNG' : 'THỦ CÔNG'}
               </Text>
               <Pressable
                 accessibilityRole="button"

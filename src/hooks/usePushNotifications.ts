@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { FARE_UPDATED_NOTIFICATION_TITLE } from '@/lib/fare-breakdown';
+import { resolveBookingNotificationTarget } from '@/lib/notification-navigation';
 import { useApolloClient, useMutation } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import {
@@ -14,7 +15,6 @@ import {
   REGISTER_PUSH_TOKEN,
   UNREGISTER_PUSH_TOKEN,
 } from '@/graphql/mutations/notification.mutations';
-import { BOOKING_QUERY } from '@/graphql/queries/booking.queries';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 
 let Notifications: typeof import('expo-notifications') | null = null;
@@ -98,45 +98,23 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
           router.push('/notifications');
           return;
         }
-        if (
-          response.notification.request.content.title === FARE_UPDATED_NOTIFICATION_TITLE &&
-          (typeof data?.bookingId === 'string' || typeof data?.tripId === 'string')
-        ) {
-          router.push({
-            pathname: '/fare-breakdown',
-            params:
-              typeof data?.bookingId === 'string'
-                ? { bookingId: data.bookingId }
-                : { tripId: data?.tripId as string },
+        const isFareNotice =
+          response.notification.request.content.title === FARE_UPDATED_NOTIFICATION_TITLE;
+        if (typeof data?.bookingId === 'string') {
+          const target = await resolveBookingNotificationTarget({
+            client,
+            bookingId: data.bookingId,
+            currentUserId: user?.id,
+            fare: isFareNotice,
+            checkActiveTrip: true,
+            fetchPolicy: 'network-only',
           });
-        } else if (typeof data?.bookingId === 'string') {
-          const bookingResult = await client.query<{ booking: { tripId: string; status: string } }>(
-            {
-              query: BOOKING_QUERY,
-              variables: { id: data.bookingId },
-              fetchPolicy: 'network-only',
-            },
-          );
-          if (bookingResult.data?.booking.status === 'CONFIRMED') {
-            try {
-              const active = await client.query({
-                query: ACTIVE_TRIP_QUERY,
-                variables: { tripId: bookingResult.data.booking.tripId, bookingId: data.bookingId },
-                fetchPolicy: 'no-cache',
-              });
-              if (active.data) {
-                router.push({
-                  pathname: '/active-trip',
-                  params: { tripId: bookingResult.data.booking.tripId, bookingId: data.bookingId },
-                });
-                return;
-              }
-            } catch {
-              /* Booking detail remains available when trip is not active. */
-            }
-          }
-          router.push({ pathname: '/booking/[id]', params: { id: data.bookingId } });
+          router.push(target);
         } else if (typeof data?.tripId === 'string') {
+          if (isFareNotice) {
+            router.push({ pathname: '/fare-breakdown', params: { tripId: data.tripId } });
+            return;
+          }
           const tripResult = await client.query<{ tripDetail: { status: string } }>({
             query: TRIP_DETAIL_QUERY,
             variables: { id: data.tripId },

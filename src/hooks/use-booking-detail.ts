@@ -43,6 +43,16 @@ export function useBookingDetail(id?: string) {
     fetchPolicy: 'cache-and-network',
   });
 
+  const isDriverOfTrip =
+    !!user?.id && !!tripData?.tripDetail?.driver?.id && tripData.tripDetail.driver.id === user.id;
+
+  // Drivers must never view the passenger booking detail screen; redirect to their published trip.
+  useEffect(() => {
+    if (isDriverOfTrip && booking?.tripId) {
+      router.replace({ pathname: '/published-trip-detail', params: { id: booking.tripId } });
+    }
+  }, [isDriverOfTrip, booking?.tripId, router]);
+
   useFocusEffect(
     useCallback(() => {
       if (id && visible) void refetch().catch(() => {});
@@ -147,6 +157,7 @@ export function useBookingDetail(id?: string) {
   return {
     booking,
     trip: tripData?.tripDetail,
+    isDriverOfTrip,
     loading,
     error,
     refetch,

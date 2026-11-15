@@ -18,6 +18,7 @@ export default function BookingDetailScreen() {
   const {
     booking,
     trip,
+    isDriverOfTrip,
     loading,
     error,
     refetch,
@@ -52,22 +53,22 @@ export default function BookingDetailScreen() {
         />
       }
     >
-      {loading && !booking ? <LoadingState /> : null}
-      {error || (!loading && !booking) ? (
+      {(loading && !booking) || isDriverOfTrip ? <LoadingState /> : null}
+      {!isDriverOfTrip && (error || (!loading && !booking)) ? (
         <ErrorState
           message="Không xem được đặt chỗ này. Vui lòng kiểm tra tài khoản hoặc thử lại."
           retryLabel="Tải lại"
           onRetry={() => void refetch()}
         />
       ) : null}
-      {showCancel && booking && !booking.boardedAt ? (
+      {!isDriverOfTrip && showCancel && booking && !booking.boardedAt ? (
         <BookingCancelModal
           busy={cancelling}
           onClose={() => setShowCancel(false)}
           onConfirm={confirmCancel}
         />
       ) : null}
-      {booking ? (
+      {booking && !isDriverOfTrip ? (
         <>
           {booking.replacementTripId ? (
             <Pressable
