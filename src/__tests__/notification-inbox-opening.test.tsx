@@ -18,6 +18,7 @@ jest.mock('@apollo/client/react', () => ({
     fetchMore: mockFetchMore,
   }),
   useMutation: () => [mockMark],
+  useApolloClient: () => ({}),
 }));
 beforeEach(() => {
   jest.clearAllMocks();

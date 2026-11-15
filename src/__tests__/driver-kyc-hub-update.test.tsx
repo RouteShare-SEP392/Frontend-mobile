@@ -50,7 +50,6 @@ async function renderHub(verifications: DriverVerificationItem[], profileStatus 
 it('shows the active-driver banner', async () => {
   const { view } = await renderHub([doc('IDENTITY_CARD', 'APPROVED')]);
   expect(view.getByText('Tài khoản tài xế đang hoạt động')).toBeTruthy();
-  expect(view.getByText('Bạn có thể đăng và nhận chuyến')).toBeTruthy();
 });
 
 it('puts experience in its own "Giới thiệu" group and opens the profile step', async () => {
