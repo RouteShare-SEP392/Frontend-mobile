@@ -15,6 +15,7 @@ import {
   STOP_RECURRING_ENROLLMENT,
 } from '@/graphql/recurring/recurring-enrollments';
 import type { RecurringEnrollment } from '@/types/recurring-enrollment';
+import { colors } from '@/theme/colors';
 
 function PassengerAvatar({ item }: { item: RecurringEnrollment }) {
   const [failedUrl, setFailedUrl] = useState<string>();
@@ -151,7 +152,7 @@ export function DriverEnrollmentList({
           </Text>
         }
         renderItem={({ item }) => (
-          <View className="gap-2 rounded-2xl border border-gray-100 bg-white p-3">
+          <View className="gap-2 rounded-2xl border border-gray-100 bg-surface p-3">
             <View className="flex-row items-start justify-between gap-2">
               <View className="flex-1 flex-row items-center gap-2">
                 <PassengerAvatar item={item} />
@@ -169,7 +170,7 @@ export function DriverEnrollmentList({
                   className="h-11 w-11 items-center justify-center"
                   onPress={() => confirm(item, 'stop')}
                 >
-                  <CircleStop size={20} color="#b91c1c" />
+                  <CircleStop size={20} color={colors.dangerStrong} />
                 </Pressable>
               ) : (
                 <EnrollmentStatusBadge enrollment={item} />
@@ -285,8 +286,8 @@ export function DriverEnrollmentList({
         animationType="fade"
         onRequestClose={() => setRejecting(null)}
       >
-        <View className="flex-1 justify-center bg-black/40 p-5">
-          <View accessibilityViewIsModal className="gap-3 rounded-2xl bg-white p-4">
+        <View className="flex-1 justify-center bg-ink/40 p-5">
+          <View accessibilityViewIsModal className="gap-3 rounded-2xl bg-surface p-4">
             <Text className="text-lg font-bold text-ink">Từ chối đăng ký</Text>
             <TextInput
               accessibilityLabel="Lý do (không bắt buộc)"

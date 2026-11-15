@@ -27,12 +27,14 @@ const COPY: Record<
 interface Props {
   type: DriverDocumentType;
   previous: DriverVerificationItem | null;
+  /** Replace a pending/approved document instead of a first or rejected submission. */
+  update?: boolean;
   onDone: () => void;
   onBack?: () => void;
 }
 
-export function DocumentStep({ type, previous, onDone, onBack }: Props) {
-  const form = useDriverDocumentForm(type, previous);
+export function DocumentStep({ type, previous, update = false, onDone, onBack }: Props) {
+  const form = useDriverDocumentForm(type, previous, { update });
   const copy = COPY[type];
 
   const handleNext = async () => {
@@ -47,13 +49,24 @@ export function DocumentStep({ type, previous, onDone, onBack }: Props) {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {previous?.status === 'REJECTED' && (
+        {update && (
+          <View className="mb-3 rounded-2xl border border-info-soft bg-info-soft px-4 py-3">
+            <Text className="text-sm font-bold text-info-strong">
+              Cập nhật {type === 'IDENTITY_CARD' ? 'căn cước công dân' : 'giấy phép lái xe'}
+            </Text>
+            <Text className="mt-1 text-xs text-ink">
+              Sửa số nếu bạn đã đổi thẻ mới và chụp lại cả hai mặt. Bản cập nhật sẽ được gửi để
+              duyệt lại.
+            </Text>
+          </View>
+        )}
+        {!update && previous?.status === 'REJECTED' && (
           <View className="mb-3">
             <RejectionNotice reason={previous.rejectReason} />
           </View>
         )}
 
-        <View className="bg-white rounded-2xl p-4 border border-gray-100 mb-6">
+        <View className="bg-surface rounded-2xl p-4 border border-border mb-6">
           {type === 'DRIVER_LICENSE' && (
             <View className="mb-4">
               <Text className="text-xs font-bold text-ink mb-1.5">Hạng bằng lái *</Text>
@@ -72,14 +85,14 @@ export function DocumentStep({ type, previous, onDone, onBack }: Props) {
             placeholder={copy.placeholder}
             className={`bg-canvas border rounded-xl px-4 py-3 text-sm text-ink ${
               form.validation.error
-                ? 'border-red-400'
+                ? 'border-danger'
                 : form.validation.isValid
-                  ? 'border-brand-700'
-                  : 'border-gray-200'
+                  ? 'border-primary'
+                  : 'border-border'
             }`}
           />
           {form.validation.error ? (
-            <Text className="text-[11px] text-red-500 mt-1 mb-3">{form.validation.error}</Text>
+            <Text className="text-[11px] text-danger mt-1 mb-3">{form.validation.error}</Text>
           ) : (
             <View className="mb-4" />
           )}
@@ -103,7 +116,9 @@ export function DocumentStep({ type, previous, onDone, onBack }: Props) {
         </View>
       </ScrollView>
       <StepFooter
-        primaryLabel={previous?.status === 'REJECTED' ? 'Nộp lại' : 'Nộp & tiếp tục'}
+        primaryLabel={
+          update ? 'Gửi cập nhật' : previous?.status === 'REJECTED' ? 'Nộp lại' : 'Nộp & tiếp tục'
+        }
         onPrimary={handleNext}
         loading={form.submitting}
         disabled={form.isUploading}

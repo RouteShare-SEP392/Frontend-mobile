@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Pencil, Phone, Plus, Trash2 } from 'lucide-react-native';
+import { Pencil, Plus } from 'lucide-react-native';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ContactFormModal } from '@/components/emergency-contacts/contact-form-modal';
 import type { EmergencyContactFormValues } from '@/lib/validation/emergency-contact.schema';
@@ -9,6 +9,9 @@ import {
   useEmergencyContactsStore,
   type EmergencyContact,
 } from '@/stores/use-emergency-contacts-store';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
+import { Icon } from '@/components/ui/icon';
+import { Trash } from '@/components/ui/solid-icons';
 
 type FormState = { contact: EmergencyContact | null } | null;
 
@@ -40,14 +43,14 @@ export default function EmergencyContactsScreen() {
         </Text>
         {contacts.length === 0 && (
           <View className="items-center py-12">
-            <Phone size={40} color="#d1d5db" />
+            <UberTileIcon name="phone" size={48} />
             <Text className="text-sm text-muted mt-3">Chưa có liên hệ khẩn cấp nào.</Text>
           </View>
         )}
         {contacts.map((contact) => (
           <View
             key={contact.id}
-            className="bg-white rounded-2xl p-4 border border-gray-100 mb-3 flex-row items-center"
+            className="bg-surface rounded-2xl p-4 border border-border mb-3 flex-row items-center"
           >
             <View className="flex-1 mr-2">
               <Text className="text-sm font-bold text-ink" numberOfLines={1}>
@@ -57,33 +60,33 @@ export default function EmergencyContactsScreen() {
                 {contact.relationship} · {contact.phone}
               </Text>
             </View>
-            <TouchableOpacity
+            <Pressable
               onPress={() => setForm({ contact })}
               accessibilityRole="button"
               accessibilityLabel={`Sửa liên hệ ${contact.name}`}
               className="w-11 h-11 items-center justify-center"
             >
-              <Pencil size={18} color="#1F5C45" />
-            </TouchableOpacity>
-            <TouchableOpacity
+              <Icon icon={Pencil} size="md" tone="primary" />
+            </Pressable>
+            <Pressable
               onPress={() => confirmRemove(contact)}
               accessibilityRole="button"
               accessibilityLabel={`Xoá liên hệ ${contact.name}`}
               className="w-11 h-11 items-center justify-center"
             >
-              <Trash2 size={18} color="#dc2626" />
-            </TouchableOpacity>
+              <Icon icon={Trash} size="md" tone="danger" />
+            </Pressable>
           </View>
         ))}
-        <TouchableOpacity
-          onPress={() => setForm({ contact: null })}
-          accessibilityRole="button"
+        <Pressable
+          className="mt-1 flex-row items-center justify-center rounded-xl bg-primary px-4 py-3"
           accessibilityLabel="Thêm liên hệ"
-          className="min-h-12 rounded-2xl bg-brand-700 flex-row items-center justify-center mt-1"
+          accessibilityRole="button"
+          onPress={() => setForm({ contact: null })}
         >
-          <Plus size={18} color="#ffffff" />
-          <Text className="text-white font-bold ml-2">Thêm liên hệ</Text>
-        </TouchableOpacity>
+          <Icon icon={Plus} size="md" tone="on-primary" />
+          <Text className="ml-2 text-base font-semibold text-on-primary">Thêm liên hệ</Text>
+        </Pressable>
       </ScrollView>
 
       {form && (

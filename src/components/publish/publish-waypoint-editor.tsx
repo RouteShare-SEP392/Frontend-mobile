@@ -135,7 +135,7 @@ export function PublishWaypointEditor({
               accessibilityLabel="Quay lại"
               accessibilityRole="button"
             >
-              <ChevronLeft size={24} color="#16634b" />
+              <ChevronLeft size={24} color={colors.primary} />
             </Pressable>
             <TextInput
               cssInterop={false}

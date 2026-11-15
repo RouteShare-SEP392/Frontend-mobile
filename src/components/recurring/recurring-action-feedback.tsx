@@ -9,9 +9,9 @@ export function RecurringActionFeedback({ error, uncertain, busy, onRetry }: Pro
   if (!error && !busy) return null;
   return (
     <View className="gap-2 py-3">
-      {busy && <Text>Đang xử lý…</Text>}
+      {busy && <Text className="text-muted">Đang xử lý…</Text>}
       {error && (
-        <Text accessibilityRole="alert" className="text-red-700">
+        <Text accessibilityRole="alert" className="text-danger">
           {error}
         </Text>
       )}
@@ -19,10 +19,10 @@ export function RecurringActionFeedback({ error, uncertain, busy, onRetry }: Pro
         <Pressable
           accessibilityRole="button"
           disabled={busy}
-          className="min-h-11 p-3 border rounded-xl"
+          className="min-h-11 p-3 border border-border rounded-xl bg-surface"
           onPress={() => void onRetry()}
         >
-          <Text>Thử lại yêu cầu đang chờ</Text>
+          <Text className="text-ink font-semibold">Thử lại yêu cầu đang chờ</Text>
         </Pressable>
       )}
     </View>

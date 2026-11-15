@@ -1,187 +1,127 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  AppState,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
-import { useApolloClient, useQuery } from '@apollo/client/react';
-import {
-  ACK_REVIEW_INVITATION,
-  SUBMIT_DRIVER_REVIEWS,
-  TRIP_REVIEW_CANDIDATES,
-} from '@/graphql/queries/review.queries';
-import { EMPTY_REVIEW, type ReviewDraft, type ReviewOpportunity } from '@/types/review';
+import React, { useCallback } from 'react';
+import { FlatList, Pressable, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { DriverReviewRow } from '@/components/reviews/driver-review-row';
-import { journeyError } from '@/lib/journey-errors';
-import { needsReviewReason } from '@/lib/review-rules';
-import { refreshReviewViews } from '@/lib/refresh-review-views';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/primitives';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { ErrorState, LoadingState } from '@/components/ui/states';
 import { useAuth } from '@/context/auth.context';
+import { useTripReviews } from '@/hooks/use-trip-reviews';
+import type { ReviewOpportunity } from '@/types/review';
+
 function Content({ tripId }: { tripId: string }) {
-  const router = useRouter(),
-    client = useApolloClient(),
-    focused = useIsFocused();
-  const query = useQuery<{ tripReviewCandidates: ReviewOpportunity[] }>(TRIP_REVIEW_CANDIDATES, {
-    variables: { tripId },
-    fetchPolicy: 'no-cache',
-  });
-  const [drafts, setDrafts] = useState<Record<string, ReviewDraft>>({}),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState<string | null>(null);
-  const lock = useRef(false),
-    acknowledged = useRef(new Set<string>());
-  const items = query.data?.tripReviewCandidates;
-  useEffect(() => {
-    if (!focused || AppState.currentState !== 'active') return;
-    for (const i of items ?? []) {
-      if (!i.invitationId || acknowledged.current.has(i.invitationId)) continue;
-      acknowledged.current.add(i.invitationId);
-      void client
-        .mutate({ mutation: ACK_REVIEW_INVITATION, variables: { invitationId: i.invitationId } })
-        .catch(() => {});
-    }
-  }, [items, focused, client]);
+  const router = useRouter();
+  const {
+    items,
+    loading,
+    queryError,
+    refetch,
+    getDraft,
+    setDraft,
+    busy,
+    error,
+    missingReason,
+    entriesCount,
+    hasReviewable,
+    submit,
+  } = useTripReviews(tripId);
+
   const renderItem = useCallback(
     ({ item }: { item: ReviewOpportunity }) => (
       <DriverReviewRow
         item={item}
-        value={drafts[item.bookingId] ?? EMPTY_REVIEW}
+        value={getDraft(item.bookingId)}
         disabled={busy}
-        onChange={(v) => setDrafts((old) => ({ ...old, [item.bookingId]: v }))}
+        onChange={(v) => setDraft(item.bookingId, v)}
       />
     ),
-    [drafts, busy],
+    [getDraft, setDraft, busy],
   );
-  const eligible = (items ?? []).filter((i) => i.canReview);
-  const missingReason = eligible.filter(
-    (i) => drafts[i.bookingId] && needsReviewReason(drafts[i.bookingId]),
-  );
-  const entries = eligible
-    .filter((i) => drafts[i.bookingId]?.rating)
-    .map((i) => ({
-      bookingId: i.bookingId,
-      ...drafts[i.bookingId],
-      comment: drafts[i.bookingId].comment.trim() || undefined,
-    }));
-  const submit = async () => {
-    if (lock.current || !entries.length || missingReason.length) return;
-    if (entries.length > 50) {
-      setError('Mỗi lần gửi tối đa 50 đánh giá. Hãy bỏ bớt lựa chọn rồi gửi phần còn lại sau.');
-      return;
-    }
-    lock.current = true;
-    setBusy(true);
-    setError(null);
-    try {
-      await client.mutate({
-        mutation: SUBMIT_DRIVER_REVIEWS,
-        variables: { input: { tripId, entries } },
-      });
-      setDrafts({});
-      void refreshReviewViews(client);
-      await query.refetch();
-    } catch (e) {
-      setError(journeyError(e));
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
-  };
+
   return (
-    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="px-5 py-3 bg-white flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-ink">Đánh giá khách</Text>
-        <Pressable
-          accessibilityRole="button"
-          disabled={busy}
-          className="min-h-11 justify-center pl-4"
-          onPress={() => router.replace('/(tabs)')}
-        >
-          <Text className="text-brand-700 font-semibold">Để sau</Text>
-        </Pressable>
-      </View>
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        {query.loading && !items ? (
-          <ActivityIndicator className="mt-8" />
-        ) : query.error ? (
-          <View className="p-5">
-            <Text>Chưa tải được danh sách khách.</Text>
+    <Screen
+      keyboardAvoiding
+      header={
+        <ScreenHeader
+          title="Đánh giá khách"
+          right={
             <Pressable
               accessibilityRole="button"
-              className="min-h-11 justify-center"
-              onPress={() => void query.refetch().catch(() => {})}
+              disabled={busy}
+              className="min-h-11 justify-center pl-4"
+              onPress={() => router.replace('/(tabs)')}
             >
-              <Text className="text-brand-700">Thử lại</Text>
+              <Text className="text-primary font-semibold">Để sau</Text>
             </Pressable>
-          </View>
-        ) : (
-          <FlatList
-            data={items ?? []}
-            renderItem={renderItem}
-            keyExtractor={(i) => i.bookingId}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: 16 }}
-            ListHeaderComponent={
-              <Text className="text-muted mb-4">
-                Đánh giá riêng từng người đặt chỗ. Khách chưa chọn sao sẽ được bỏ qua.
-              </Text>
-            }
-            ListEmptyComponent={
-              <Text className="text-muted">Chưa có hành trình đủ điều kiện đánh giá.</Text>
-            }
-          />
-        )}
-        <View className="bg-white px-5 py-3 border-t border-gray-100">
-          {error && (
-            <Text accessibilityRole="alert" className="text-red-700 mb-2">
+          }
+        />
+      }
+      footer={
+        <View className="gap-2">
+          {error ? (
+            <Text accessibilityRole="alert" className="text-danger">
               {error}
             </Text>
-          )}
-          {missingReason.length > 0 && (
-            <Text className="text-red-700 mb-2">
+          ) : null}
+          {missingReason.length > 0 ? (
+            <Text className="text-danger">
               Cần nhập lý do đánh giá thấp cho:{' '}
               {missingReason.map((i) => i.revieweeName).join(', ')}
             </Text>
-          )}
-          <Pressable
-            accessibilityRole="button"
-            disabled={!entries.length || missingReason.length > 0 || busy}
+          ) : null}
+          <Button
+            size="lg"
+            fullWidth
+            loading={busy}
+            disabled={!entriesCount || missingReason.length > 0 || busy}
             onPress={() => void submit()}
-            className="min-h-11 bg-brand-700 rounded-xl items-center justify-center p-3 disabled:opacity-40"
           >
-            {busy ? (
-              <ActivityIndicator color="white" />
-            ) : (
-              <Text className="text-white font-bold">Gửi {entries.length || ''} đánh giá</Text>
-            )}
-          </Pressable>
-          {!items?.some((i) => i.canReview) && (
-            <Pressable
-              accessibilityRole="button"
-              className="min-h-11 items-center justify-center"
-              onPress={() => router.replace('/(tabs)')}
-            >
-              <Text className="text-brand-700">Về trang chủ</Text>
-            </Pressable>
-          )}
+            Gửi {entriesCount || ''} đánh giá
+          </Button>
+          {!hasReviewable ? (
+            <Button variant="ghost" fullWidth onPress={() => router.replace('/(tabs)')}>
+              Về trang chủ
+            </Button>
+          ) : null}
         </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      }
+    >
+      {loading && !items ? (
+        <LoadingState />
+      ) : queryError ? (
+        <ErrorState message="Chưa tải được danh sách khách." onRetry={() => void refetch()} />
+      ) : (
+        <FlatList
+          data={items ?? []}
+          renderItem={renderItem}
+          keyExtractor={(i) => i.bookingId}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ padding: 16 }}
+          ListHeaderComponent={
+            <Text className="text-muted mb-4">
+              Đánh giá riêng từng người đặt chỗ. Khách chưa chọn sao sẽ được bỏ qua.
+            </Text>
+          }
+          ListEmptyComponent={
+            <EmptyState
+              art="star"
+              title="Chưa có hành trình đủ điều kiện đánh giá"
+              body="Khi có hành khách hoàn thành chuyến, bạn có thể gửi đánh giá tại đây."
+            />
+          }
+        />
+      )}
+    </Screen>
   );
 }
+
 export default function TripReviewsScreen() {
   const { tripId } = useLocalSearchParams<{ tripId?: string }>();
   const { user } = useAuth();
-  if (!user || !tripId || !/^[-0-9a-f]{36}$/i.test(tripId))
+  if (!user || !tripId || !/^[-0-9a-f]{36}$/i.test(tripId)) {
     return <Text>Thông tin chuyến không hợp lệ.</Text>;
+  }
   return <Content key={`${user.id}:${tripId}`} tripId={tripId} />;
 }

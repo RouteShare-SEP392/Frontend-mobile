@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Modal, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Calendar, X } from 'lucide-react-native';
+import { Modal, Platform, Text, TextInput, Pressable, View } from 'react-native';
+import { X } from 'lucide-react-native';
+import { Calendar } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
 import {
   DATE_OF_BIRTH_MIN,
   DATE_OF_BIRTH_PICKER_DEFAULT,
@@ -69,47 +71,46 @@ export function DateOfBirthField({ value, onChange }: Props) {
   };
 
   return (
-    <View className="flex-row items-center bg-white rounded-2xl border border-gray-100 px-4 py-3.5 shadow-sm">
-      <TouchableOpacity
+    <View className="flex-row items-center bg-surface rounded-2xl border border-border px-4 py-3.5 shadow-sm">
+      <Pressable
         onPress={openPicker}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="Chọn ngày sinh"
         className="flex-1 flex-row items-center"
       >
-        <Calendar size={18} color="#5B6660" />
-        <Text className={`flex-1 ml-3 text-sm font-medium ${shown ? 'text-ink' : 'text-gray-400'}`}>
+        <Icon icon={Calendar} size="md" tone="muted" />
+        <Text className={`flex-1 ml-3 text-sm font-medium ${shown ? 'text-ink' : 'text-subtle'}`}>
           {shown ?? 'Chọn ngày sinh'}
         </Text>
-      </TouchableOpacity>
+      </Pressable>
 
       {shown ? (
-        <TouchableOpacity
+        <Pressable
           onPress={() => onChange('')}
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel="Xóa ngày sinh"
         >
-          <X size={18} color="#5B6660" />
-        </TouchableOpacity>
+          <Icon icon={X} size="md" tone="muted" />
+        </Pressable>
       ) : null}
 
       <Modal visible={iosDraft !== null} transparent animationType="slide">
-        <View className="flex-1 justify-end bg-black/30">
-          <View className="bg-white rounded-t-3xl px-4 pt-4 pb-8">
+        <View className="flex-1 justify-end bg-ink/30">
+          <View className="bg-surface rounded-t-3xl px-4 pt-4 pb-8">
             <View className="flex-row justify-between">
-              <TouchableOpacity onPress={() => setIosDraft(null)} className="p-2">
+              <Pressable onPress={() => setIosDraft(null)} className="p-2">
                 <Text className="text-sm font-semibold text-muted">Hủy</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 onPress={() => {
                   if (iosDraft) onChange(dateToIsoDate(iosDraft));
                   setIosDraft(null);
                 }}
                 className="p-2"
               >
-                <Text className="text-sm font-bold text-brand-700">Xong</Text>
-              </TouchableOpacity>
+                <Text className="text-sm font-bold text-primary">Xong</Text>
+              </Pressable>
             </View>
             {iosDraft && DateTimePicker ? (
               <DateTimePicker
@@ -128,8 +129,8 @@ export function DateOfBirthField({ value, onChange }: Props) {
         </View>
       </Modal>
       <Modal visible={manualDraft !== null} transparent onRequestClose={() => setManualDraft(null)}>
-        <View className="flex-1 justify-center bg-black/30 px-6">
-          <View className="gap-3 rounded-2xl bg-white p-4">
+        <View className="flex-1 justify-center bg-ink/30 px-6">
+          <View className="gap-3 rounded-2xl bg-surface p-4">
             <Text className="font-semibold">Nhập ngày sinh</Text>
             <TextInput
               accessibilityLabel="Ngày sinh"
@@ -145,20 +146,20 @@ export function DateOfBirthField({ value, onChange }: Props) {
               </Text>
             )}
             <View className="flex-row justify-end gap-3">
-              <TouchableOpacity
+              <Pressable
                 accessibilityRole="button"
                 className="min-h-11 justify-center px-3"
                 onPress={() => setManualDraft(null)}
               >
                 <Text>Hủy</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 accessibilityRole="button"
                 className="min-h-11 justify-center px-3"
                 onPress={confirmManualDate}
               >
                 <Text className="font-bold text-brand-700">Xong</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         </View>

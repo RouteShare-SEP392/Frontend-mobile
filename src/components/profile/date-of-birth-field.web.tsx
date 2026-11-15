@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Calendar } from 'lucide-react-native';
+import { Calendar } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
 import { DATE_OF_BIRTH_MIN, dateToIsoDate } from '@/lib/profile-form';
 
 type Props = {
@@ -10,8 +11,8 @@ type Props = {
 
 export function DateOfBirthField({ value, onChange }: Props) {
   return (
-    <View className="flex-row items-center bg-white rounded-2xl border border-gray-100 px-4 py-3.5 shadow-sm">
-      <Calendar size={18} color="#5B6660" />
+    <View className="flex-row items-center bg-surface rounded-2xl border border-border px-4 py-3.5 shadow-sm">
+      <Icon icon={Calendar} size="md" tone="muted" />
       <input
         type="date"
         aria-label="Chọn ngày sinh"

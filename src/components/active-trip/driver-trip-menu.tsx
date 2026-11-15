@@ -8,7 +8,9 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { Ellipsis, TriangleAlert, XCircle } from 'lucide-react-native';
+import { Ellipsis } from 'lucide-react-native';
+import { CircleX, TriangleAlert } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
 import { TripInterruptionDialog } from './trip-interruption-dialog';
 import { colors } from '@/theme/colors';
@@ -50,7 +52,7 @@ export function DriverTripMenu({
         onPress={openMenu}
         style={s.trigger}
       >
-        <Ellipsis size={22} color={colors.textMuted} />
+        <Icon icon={Ellipsis} size="md" tone="muted" />
       </Pressable>
       <Modal
         visible={expanded}
@@ -83,7 +85,7 @@ export function DriverTripMenu({
                   else openBreakdown?.();
                 }}
               >
-                <TriangleAlert size={18} color="#b45309" />
+                <Icon icon={TriangleAlert} size="md" tone="warning" />
                 <Text style={s.label}>Báo xe hỏng</Text>
               </Pressable>
             )}
@@ -96,8 +98,8 @@ export function DriverTripMenu({
                   router.push({ pathname: '/trip-change', params: { tripId } });
                 }}
               >
-                <XCircle size={18} color="#b91c1c" />
-                <Text style={[s.label, { color: '#b91c1c' }]}>Hủy chuyến</Text>
+                <Icon icon={CircleX} size="md" tone="danger" />
+                <Text style={[s.label, { color: colors.danger }]}>Hủy chuyến</Text>
               </Pressable>
             )}
           </View>
@@ -131,7 +133,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     elevation: 8,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.12,
     shadowRadius: 10,

@@ -49,7 +49,7 @@ export function BookingPaymentCard({
         ? 'Cần thu'
         : 'Cần trả';
   return (
-    <View className="bg-white rounded-2xl p-4 mt-3 border border-gray-100">
+    <View className="bg-surface rounded-2xl p-4 mt-3 border border-border">
       <Text className="text-sm text-muted">{amountLabel}</Text>
       <Text className="text-xl font-bold text-ink mt-1">{formatVnd(amount)}</Text>
       {isOwnerDriver && hasDiscount && (
@@ -59,7 +59,7 @@ export function BookingPaymentCard({
           onPress={() => setExpanded(!expanded)}
           className="min-h-11 justify-center"
         >
-          <Text className="text-brand-700 font-semibold">Chi tiết giá</Text>
+          <Text className="text-primary font-semibold">Chi tiết giá</Text>
         </Pressable>
       )}
       {hasDiscount && (!isOwnerDriver || expanded) && (
@@ -97,9 +97,9 @@ export function BookingPaymentCard({
             accessibilityLabel="Đã thanh toán"
             disabled={pending}
             onPress={() => void onReceived().catch(() => {})}
-            className="min-h-11 justify-center rounded-xl px-4 bg-brand-700"
+            className="min-h-11 justify-center rounded-xl px-4 bg-primary"
           >
-            <Text className="text-white font-semibold">
+            <Text className="text-on-primary font-semibold">
               {pending ? 'Đang lưu…' : 'Đã thanh toán'}
             </Text>
           </Pressable>
@@ -116,7 +116,7 @@ export function BookingPaymentCard({
         </Pressable>
       )}
       {!!error && (
-        <Text accessibilityRole="alert" className="text-red-700 mt-2">
+        <Text accessibilityRole="alert" className="text-danger mt-2">
           {error}
         </Text>
       )}

@@ -1,43 +1,55 @@
 import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import type { LucideIcon } from 'lucide-react-native';
-import type { Href } from 'expo-router';
+import { View, Text, Pressable } from 'react-native';
+import { UberTileIcon, type UberTileName } from '@/components/ui/uber-tile-icon';
 
 interface Props {
+  id: string;
   label: string;
-  href: Href;
-  Icon: LucideIcon;
-  iconColor: string;
-  bgClassName: string;
-  onNavigate: (href: Href) => void;
+  tile: UberTileName;
+  tag?: string;
+  onPress: (id: string) => void;
 }
 
 export const ServiceTile = React.memo(function ServiceTile({
+  id,
   label,
-  href,
-  Icon,
-  iconColor,
-  bgClassName,
-  onNavigate,
+  tile,
+  tag,
+  onPress,
 }: Props) {
-  const handlePress = useCallback(() => onNavigate(href), [onNavigate, href]);
+  const handlePress = useCallback(() => onPress(id), [onPress, id]);
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePress}
-      className="flex-1 items-center py-1"
+      className="flex-1 p-1"
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <View className={`w-14 h-14 rounded-2xl items-center justify-center ${bgClassName}`}>
-        <Icon size={24} color={iconColor} />
-      </View>
-      <Text
-        className="text-xs font-semibold text-ink mt-1.5 text-center leading-4 min-h-8"
-        numberOfLines={2}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
+      {({ pressed }) => (
+        <>
+          {/* Pressed tint comes from the Pressable: an `active:` class on this View would make
+              NativeWind upgrade it to its own Pressable and swallow the tap. */}
+          <View
+            className={`rounded-xl items-center pt-1.5 pb-2 ${
+              pressed ? 'bg-neutral-200' : 'bg-surface-muted'
+            }`}
+          >
+            <UberTileIcon name={tile} size={52} />
+            <Text
+              className="text-[11px] font-semibold text-ink mt-0.5 text-center"
+              numberOfLines={1}
+            >
+              {label}
+            </Text>
+          </View>
+          {tag ? (
+            <View className="absolute top-0 left-1/2 -ml-7 w-14 items-center bg-primary rounded-full py-0.5">
+              <Text className="text-[9px] font-bold text-on-primary">{tag}</Text>
+            </View>
+          ) : null}
+        </>
+      )}
+    </Pressable>
   );
 });

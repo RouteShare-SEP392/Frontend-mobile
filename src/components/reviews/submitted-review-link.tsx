@@ -9,7 +9,7 @@ export function SubmittedReviewLink({ bookingId }: { bookingId: string }) {
       className="min-h-11 justify-center"
       onPress={() => router.push({ pathname: '/my-reviews', params: { bookingId } })}
     >
-      <Text className="text-brand-700 font-semibold">Xem đánh giá đã gửi →</Text>
+      <Text className="text-primary font-semibold">Xem đánh giá đã gửi →</Text>
     </Pressable>
   );
 }

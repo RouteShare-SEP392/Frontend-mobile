@@ -1,8 +1,10 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { Clock, MapPin, Sparkles, type LucideIcon } from 'lucide-react-native';
+import { type LucideIcon } from 'lucide-react-native';
+import { Clock, MapPin, Sparkles } from '@/components/ui/solid-icons';
 import { ResultsFilter } from '@/hooks/use-trip-results';
 import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 const FILTERS: { key: ResultsFilter; label: string; Icon: LucideIcon }[] = [
   { key: 'best', label: 'Phù hợp nhất', Icon: Sparkles },
@@ -15,12 +17,10 @@ interface Props {
   onChange: (filter: ResultsFilter) => void;
 }
 
-// Three equal-width pills: always fit the row (no clipped last pill).
-// Icons are drawn in the text color — emoji (✨) disappeared on the lime pill.
 export function ResultsFilterPills({ value, onChange }: Props) {
   return (
     <View style={styles.row}>
-      {FILTERS.map(({ key, label, Icon }) => {
+      {FILTERS.map(({ key, label, Icon: FilterIcon }) => {
         const active = value === key;
         return (
           <Pressable
@@ -31,7 +31,7 @@ export function ResultsFilterPills({ value, onChange }: Props) {
             accessibilityState={{ selected: active }}
             accessibilityLabel={label}
           >
-            <Icon size={14} color={active ? colors.onAccent : colors.textMuted} />
+            <Icon icon={FilterIcon} size="xs" tone={active ? 'on-accent' : 'muted'} />
             <Text
               style={[styles.label, active && styles.labelActive]}
               numberOfLines={1}

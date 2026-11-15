@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Modal } from 'react-native';
-import { Clock, X, Minus, Plus, Check } from 'lucide-react-native';
+import { View, Text, Pressable, Modal } from 'react-native';
+import { X, Minus, Plus, Check } from 'lucide-react-native';
+import { Clock } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 
 interface TimePickerModalProps {
   visible: boolean;
@@ -39,9 +42,6 @@ export const TimePickerModal = React.memo(function TimePickerModal({
     return () => clearTimeout(timeoutId);
   }, [visible, value]);
 
-  // A RN <Modal visible={false}> still mounts and re-renders its subtree —
-  // bail out (after the hooks above, per rules-of-hooks) so closed modals
-  // don't re-render on every unrelated re-render of the parent screen.
   if (!visible) return null;
 
   const adjustHour = (delta: number) => setHour((h) => (h + delta + 24) % 24);
@@ -49,79 +49,79 @@ export const TimePickerModal = React.memo(function TimePickerModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/50 justify-center items-center px-8">
-        <View className="bg-white rounded-3xl p-5 w-full max-w-xs shadow-2xl">
-          <View className="flex-row items-center justify-between pb-3 border-b border-gray-100 mb-4">
+      <View className="flex-1 bg-ink/50 justify-center items-center px-8">
+        <View className="bg-surface rounded-3xl p-5 w-full max-w-xs shadow-2xl">
+          <View className="flex-row items-center justify-between pb-3 border-b border-neutral-100 mb-4">
             <View className="flex-row items-center">
-              <Clock size={18} color="#1F5C45" />
+              <Icon icon={Clock} size="md" tone="primary" />
               <Text className="text-base font-bold text-ink ml-2">Chọn giờ đón</Text>
             </View>
-            <TouchableOpacity
+            <Pressable
               onPress={onClose}
-              className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center"
+              className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center active:bg-neutral-200"
               accessibilityRole="button"
               accessibilityLabel="Đóng"
             >
-              <X size={16} color="#5B6660" />
-            </TouchableOpacity>
+              <Icon icon={X} size="sm" tone="muted" />
+            </Pressable>
           </View>
 
           <View className="flex-row items-center justify-center mb-5">
             {/* Hour */}
             <View className="items-center">
-              <TouchableOpacity
+              <Pressable
                 onPress={() => adjustHour(1)}
-                className="w-9 h-9 rounded-full bg-gray-100 items-center justify-center"
+                className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center active:bg-neutral-200"
                 accessibilityRole="button"
                 accessibilityLabel="Tăng giờ"
               >
-                <Plus size={16} color="#1A1F1C" />
-              </TouchableOpacity>
+                <Icon icon={Plus} size="sm" tone="ink" />
+              </Pressable>
               <Text className="text-3xl font-bold text-ink my-2 w-14 text-center">{pad(hour)}</Text>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => adjustHour(-1)}
-                className="w-9 h-9 rounded-full bg-gray-100 items-center justify-center"
+                className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center active:bg-neutral-200"
                 accessibilityRole="button"
                 accessibilityLabel="Giảm giờ"
               >
-                <Minus size={16} color="#1A1F1C" />
-              </TouchableOpacity>
+                <Icon icon={Minus} size="sm" tone="ink" />
+              </Pressable>
             </View>
 
             <Text className="text-3xl font-bold text-ink mx-2">:</Text>
 
             {/* Minute (5-minute steps) */}
             <View className="items-center">
-              <TouchableOpacity
+              <Pressable
                 onPress={() => adjustMinute(5)}
-                className="w-9 h-9 rounded-full bg-gray-100 items-center justify-center"
+                className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center active:bg-neutral-200"
                 accessibilityRole="button"
                 accessibilityLabel="Tăng phút"
               >
-                <Plus size={16} color="#1A1F1C" />
-              </TouchableOpacity>
+                <Icon icon={Plus} size="sm" tone="ink" />
+              </Pressable>
               <Text className="text-3xl font-bold text-ink my-2 w-14 text-center">
                 {pad(minute)}
               </Text>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => adjustMinute(-5)}
-                className="w-9 h-9 rounded-full bg-gray-100 items-center justify-center"
+                className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center active:bg-neutral-200"
                 accessibilityRole="button"
                 accessibilityLabel="Giảm phút"
               >
-                <Minus size={16} color="#1A1F1C" />
-              </TouchableOpacity>
+                <Icon icon={Minus} size="sm" tone="ink" />
+              </Pressable>
             </View>
           </View>
 
-          <TouchableOpacity
+          <Button
+            leftIcon={Check}
+            fullWidth
+            size="lg"
             onPress={() => onConfirm(`${pad(hour)}:${pad(minute)}`)}
-            activeOpacity={0.8}
-            className="bg-brand-700 py-3.5 rounded-2xl items-center justify-center shadow-md shadow-brand-700/20 flex-row"
           >
-            <Check size={18} color="#ffffff" />
-            <Text className="text-white font-bold text-sm ml-1.5">Xác nhận giờ đón</Text>
-          </TouchableOpacity>
+            Xác nhận giờ đón
+          </Button>
         </View>
       </View>
     </Modal>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Clock3, MapPin, Phone } from 'lucide-react-native';
+import { Clock3, MapPin, Phone } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
 import type { ActiveTripView } from '@/types/active-trip';
 import { activeTime } from '@/lib/active-trip-presentation';
 import { colors } from '@/theme/colors';
@@ -21,7 +22,7 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
   return (
     <View>
       <View style={s.typeRow}>
-        <MapPin size={16} color={colors.primary} />
+        <Icon icon={MapPin} size="sm" tone="primary" />
         <Text style={s.type}>{labels[next.type] ?? 'Điểm tiếp theo'}</Text>
         {fresh && view.distanceToNextMeters != null && (
           <Text style={s.distance}>{(view.distanceToNextMeters / 1000).toFixed(1)} km</Text>
@@ -29,7 +30,7 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
       </View>
       <Text style={s.place}>{next.label}</Text>
       <View style={s.times}>
-        <Clock3 size={14} color={colors.textMuted} />
+        <Icon icon={Clock3} size="xs" tone="muted" />
         {!!next.appointment && (
           <Text style={s.muted}>
             Hẹn <Text style={s.time}>{activeTime(next.appointment)}</Text> ·{' '}
@@ -80,7 +81,7 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
                 );
               }}
             >
-              <Phone size={20} color={colors.primary} />
+              <Icon icon={Phone} size="md" tone="primary" />
             </Pressable>
           )}
         </View>

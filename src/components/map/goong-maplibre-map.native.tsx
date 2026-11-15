@@ -27,7 +27,7 @@ import {
 import { useIsFocused, useFocusEffect } from 'expo-router';
 import { useForegroundLocation } from '@/hooks/use-foreground-location.android';
 import { AndroidRouteMarker } from './android-route-marker';
-import { colors } from '@/theme/colors';
+import { colors, mapColors } from '@/theme/colors';
 import { getVisibleMapAnchor } from '@/lib/map-viewport';
 import type { GoongMapProps } from './goong-map.types';
 import { getGoongMaptilesKey } from '@/constants/map-tiles';
@@ -497,7 +497,7 @@ function GoongMapLibreMapInner({
               <Layer
                 id="route-context-line"
                 type="line"
-                paint={{ 'line-color': '#64748b', 'line-width': 3 }}
+                paint={{ 'line-color': mapColors.routeContext, 'line-width': 3 }}
                 layout={{ 'line-cap': 'round', 'line-join': 'round' }}
               />
             </GeoJSONSource>
@@ -509,7 +509,9 @@ function GoongMapLibreMapInner({
                 afterId={contextFeature ? 'route-context-line' : undefined}
                 type="line"
                 paint={{
-                  'line-color': isEstimatedRoute ? '#f97316' : (routeColor ?? '#059669'),
+                  'line-color': isEstimatedRoute
+                    ? mapColors.routeEstimated
+                    : (routeColor ?? mapColors.route),
                   'line-width': isEstimatedRoute ? 4 : 5,
                   'line-opacity': isEstimatedRoute ? 0.75 : 0.9,
                 }}
@@ -661,7 +663,7 @@ function GoongMapLibreMapInner({
 
       {!mapReady && !mapError && (
         <View style={[styles.overlay, styles.centered]}>
-          <ActivityIndicator color="#059669" />
+          <ActivityIndicator color={mapColors.route} />
         </View>
       )}
 
@@ -688,7 +690,7 @@ const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
     overflow: 'hidden',
-    backgroundColor: '#e5e7eb',
+    backgroundColor: colors.border,
     position: 'relative',
   },
   map: {
@@ -704,7 +706,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 12,
-    color: '#b91c1c',
+    color: mapColors.territoryText,
     textAlign: 'center',
     paddingHorizontal: 16,
   },
@@ -737,7 +739,7 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderWidth: 2,
-    borderColor: '#fff',
+    borderColor: colors.surface,
   },
 });
 

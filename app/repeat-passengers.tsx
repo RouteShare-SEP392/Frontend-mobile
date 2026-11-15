@@ -1,62 +1,17 @@
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, Text, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, Tag } from 'lucide-react-native';
+import { ArrowLeft } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
-import { gql } from '@apollo/client';
-import { useQuery } from '@apollo/client/react';
-import {
-  RepeatPassengerAction,
-  type RepeatPreference,
-} from '@/components/booking/repeat-passenger-action';
+import { Button } from '@/components/ui/button';
+import { LoadingState } from '@/components/ui/states';
+import { RepeatPassengerAction } from '@/components/booking/repeat-passenger-action';
+import { useRepeatPassengers, type RecentPassenger } from '@/hooks/use-repeat-passengers';
 
-const query = gql`
-  query RepeatPassengers($after: ID) {
-    repeatPassengers(after: $after) {
-      maxPercent
-      nextCursor
-      recent {
-        passengerId
-        bookingId
-        name
-        avatarUrl
-        latestRideAt
-        sharedRideCount
-      }
-      items {
-        passengerId
-        discountPercent
-        active
-        name
-        avatarUrl
-        bookingId
-        latestRideAt
-        sharedRideCount
-      }
-    }
-  }
-`;
-type Recent = {
-  passengerId: string;
-  name: string;
-  bookingId: string;
-  latestRideAt: string;
-  sharedRideCount: number;
-  avatarUrl?: string | null;
-};
-type Row = Recent & RepeatPreference;
-type Result = {
-  repeatPassengers: {
-    maxPercent: number;
-    nextCursor: string | null;
-    items: Row[];
-    recent: Recent[];
-  };
-};
 const day = (at: string) =>
   new Date(at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-function PassengerIdentity({ item }: { item: Recent }) {
+function PassengerIdentity({ item }: { item: RecentPassenger }) {
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const initials = item.name
     .trim()
@@ -89,39 +44,7 @@ function PassengerIdentity({ item }: { item: Recent }) {
 
 export default function RepeatPassengers() {
   const router = useRouter();
-  const [paging, setPaging] = useState(false);
-  const [pageError, setPageError] = useState(false);
-  const { data, loading, error, fetchMore, refetch } = useQuery<Result>(query, {
-    fetchPolicy: 'network-only',
-  });
-  const page = data?.repeatPassengers;
-  async function more() {
-    if (paging || !page?.nextCursor) return;
-    setPaging(true);
-    setPageError(false);
-    try {
-      await fetchMore({
-        variables: { after: page.nextCursor },
-        updateQuery: (previous, { fetchMoreResult }) =>
-          fetchMoreResult
-            ? {
-                repeatPassengers: {
-                  ...fetchMoreResult.repeatPassengers,
-                  recent: previous.repeatPassengers.recent,
-                  items: [
-                    ...previous.repeatPassengers.items,
-                    ...fetchMoreResult.repeatPassengers.items,
-                  ],
-                },
-              }
-            : previous,
-      });
-    } catch {
-      setPageError(true);
-    } finally {
-      setPaging(false);
-    }
-  }
+  const { page, loading, error, paging, pageError, loadMore, refresh } = useRepeatPassengers();
   return (
     <SafeAreaView className="flex-1 bg-canvas">
       <Stack.Screen options={{ headerShown: false }} />
@@ -136,46 +59,25 @@ export default function RepeatPassengers() {
         </Pressable>
         <Text className="text-xl font-bold text-ink">Khách quen</Text>
       </View>
+      <Text className="px-4 pb-1 text-sm text-muted">
+        Khách đã đi cùng bạn sẽ được giảm theo mức bạn đặt ở các lượt đặt mới trong chuyến của bạn.
+        Phần giảm do bạn chi trả.
+      </Text>
       <FlatList
         data={page?.items ?? []}
         keyExtractor={(row) => row.passengerId}
         contentContainerStyle={{ padding: 16, gap: 12 }}
         refreshing={loading}
-        onRefresh={() => void refetch().catch(() => undefined)}
-        ListHeaderComponent={
-          page?.recent.length ? (
-            <View className="gap-3">
-              <Text className="text-lg font-bold text-ink">Khách vừa đi cùng</Text>
-              <View className="rounded-2xl bg-white px-4">
-                {page.recent.map((item, index) => (
-                  <View
-                    key={item.passengerId}
-                    className={`flex-row items-center gap-3 py-3 ${index ? 'border-t border-gray-100' : ''}`}
-                  >
-                    <PassengerIdentity item={item} />
-                    <RepeatPassengerAction
-                      bookingId={item.bookingId}
-                      initialPreference={{ maxPercent: page.maxPercent, preference: null }}
-                      onChange={() => void refetch().catch(() => undefined)}
-                    />
-                  </View>
-                ))}
-              </View>
-              {!!page.items.length && (
-                <Text className="mt-2 text-lg font-bold text-ink">Đã lưu</Text>
-              )}
-            </View>
-          ) : null
-        }
+        onRefresh={() => void refresh()}
         ListEmptyComponent={
           loading ? (
-            <ActivityIndicator />
+            <LoadingState />
           ) : error ? (
-            <Pressable onPress={() => void refetch().catch(() => undefined)}>
-              <Text className="text-brand-700">Chưa tải được danh sách. Thử lại.</Text>
+            <Pressable onPress={() => void refresh()}>
+              <Text className="text-primary font-semibold">Chưa tải được danh sách. Thử lại.</Text>
             </Pressable>
-          ) : page?.recent.length ? null : (
-            <View className="p-4 bg-white rounded-xl gap-2">
+          ) : (
+            <View className="p-4 bg-surface rounded-xl gap-2">
               <Text className="font-bold text-ink">Chưa có khách quen</Text>
               <Text className="text-muted">
                 Khách đã trả sẽ xuất hiện ở đây để bạn thêm ưu đãi.
@@ -184,47 +86,35 @@ export default function RepeatPassengers() {
                 onPress={() => router.push('/trip-history')}
                 className="min-h-11 justify-center"
               >
-                <Text className="text-brand-700 font-semibold">Xem lịch sử chuyến</Text>
+                <Text className="text-primary font-semibold">Xem lịch sử chuyến</Text>
               </Pressable>
             </View>
           )
         }
         ListFooterComponent={
           page?.nextCursor ? (
-            <Pressable
+            <Button
+              variant="ghost"
+              loading={paging}
               disabled={paging}
-              onPress={() => void more()}
-              className="min-h-11 justify-center"
+              onPress={() => void loadMore()}
             >
-              <Text className="text-brand-700">
-                {paging ? 'Đang tải…' : pageError ? 'Thử lại' : 'Xem thêm'}
-              </Text>
-            </Pressable>
+              {pageError ? 'Thử lại' : 'Xem thêm'}
+            </Button>
           ) : null
         }
         renderItem={({ item }) => {
           const maxPercent = page?.maxPercent ?? item.discountPercent;
-          const effective = Math.min(item.discountPercent, maxPercent);
           return (
-            <View className="flex-row items-center gap-3 rounded-2xl bg-white px-4 py-3">
+            <View className="p-4 bg-surface rounded-xl flex-row items-center gap-3">
               <PassengerIdentity item={item} />
-              <View className="items-end">
-                <View
-                  className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${item.active ? 'bg-emerald-100' : 'bg-gray-100'}`}
-                >
-                  <Tag size={14} color={item.active ? '#047857' : '#4b5563'} />
-                  <Text
-                    className={`text-sm font-bold ${item.active ? 'text-emerald-800' : 'text-gray-600'}`}
-                  >
-                    {item.active ? `−${effective}%` : 'Đã tắt'}
-                  </Text>
-                </View>
-                <RepeatPassengerAction
-                  bookingId={item.bookingId}
-                  initialPreference={{ maxPercent, preference: item }}
-                  onChange={() => void refetch().catch(() => undefined)}
-                />
-              </View>
+              <RepeatPassengerAction
+                bookingId={item.bookingId}
+                initialPreference={{ maxPercent, preference: item }}
+                onChange={() => void refresh()}
+                trigger="pill"
+                passengerName={item.name}
+              />
             </View>
           );
         }}

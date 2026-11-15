@@ -10,7 +10,7 @@ import '@goongmaps/goong-js/dist/goong-js.css';
 import type { GoongMapProps } from './goong-map.types';
 import { getGoongMaptilesKey, getGoongStyleUrl } from '@/constants/map-tiles';
 import { getVisibleMapAnchor } from '@/lib/map-viewport';
-import { colors } from '@/theme/colors';
+import { colors, mapColors } from '@/theme/colors';
 
 const EMPTY_POINTS: NonNullable<GoongMapProps['polyline']> = [];
 const EMPTY_MARKERS: NonNullable<GoongMapProps['markers']> = [];
@@ -138,7 +138,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
             id: 'route-context-line',
             type: 'line',
             source: 'route-context',
-            paint: { 'line-color': '#94a3b8', 'line-width': 4 },
+            paint: { 'line-color': mapColors.routeContext, 'line-width': 4 },
           },
           map.getLayer('route-line') ? 'route-line' : undefined,
         );

@@ -6,6 +6,7 @@ import { useMyTrips, type MyTripsTab } from '@/hooks/use-my-trips';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
 import { MyTripList } from '@/components/trips/my-trip-list';
 import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 export default function MyTripsScreen() {
   const trips = useMyTrips();
@@ -33,7 +34,7 @@ export default function MyTripsScreen() {
               accessibilityLabel="Đăng chuyến mới"
               style={styles.add}
             >
-              <Plus size={22} color={colors.primary} />
+              <Icon icon={Plus} size="md" tone="primary" />
             </Pressable>
           )}
         </View>
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 16,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     gap: 16,
   },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -121,10 +122,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
     padding: 4,
   },
-  tab: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 10 },
-  activeTab: { backgroundColor: colors.primary },
+  tab: { flex: 1, minHeight: 40, justifyContent: 'center', alignItems: 'center', borderRadius: 10 },
+  activeTab: { backgroundColor: colors.surface },
   tabText: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
-  activeText: { color: colors.white },
+  activeText: { color: colors.primary, fontWeight: '700' },
   dayRow: { gap: 8 },
   day: {
     flexDirection: 'row',
@@ -132,10 +133,11 @@ const styles = StyleSheet.create({
     gap: 6,
     minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: 999,
+    backgroundColor: colors.surface,
   },
   selectedDay: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   dayCountBadge: {

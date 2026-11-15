@@ -27,13 +27,13 @@ export function BookingJourneyTimeline({
     (Date.parse(preview.plannedDropoffTime) - Date.parse(preview.plannedPickupTime)) / 60000,
   );
   return (
-    <View className="bg-white rounded-3xl p-4 mb-4 border border-gray-100">
+    <View className="bg-surface rounded-3xl p-4 mb-4 border border-border">
       <Text className="font-bold text-lg text-ink">Lịch trình của bạn</Text>
       <Text className="text-xs text-muted mt-1 mb-4">
         Dự kiến {duration} phút trên xe · Đã gồm thời gian nghỉ trong chặng
       </Text>
-      <View className="border-l-2 border-brand-700 pl-4 pb-4">
-        <Text className="font-bold text-brand-700">
+      <View className="border-l-2 border-primary pl-4 pb-4">
+        <Text className="font-bold text-primary">
           Đón bạn · {journeyTime(preview.plannedPickupTime)}
         </Text>
         <Text className="text-ink mt-1">{preview.pickupLabel}</Text>
@@ -49,7 +49,7 @@ export function BookingJourneyTimeline({
         );
         const wait = Math.max(0, Math.round((departure - arrival) / 60000));
         return (
-          <View key={stop.id} className="border-l-2 border-amber-500 pl-4 pb-4">
+          <View key={stop.id} className="border-l-2 border-warning pl-4 pb-4">
             <Text className="font-bold text-ink">
               Nghỉ {index + 1} · {stop.stopName || stop.stopAddress}
             </Text>
@@ -64,8 +64,8 @@ export function BookingJourneyTimeline({
       {!rests.length && (
         <Text className="text-muted pl-4 pb-4">Không có điểm nghỉ trong chặng</Text>
       )}
-      <View className="border-l-2 border-red-500 pl-4">
-        <Text className="font-bold text-red-700">
+      <View className="border-l-2 border-danger pl-4">
+        <Text className="font-bold text-danger">
           Trả bạn · {journeyTime(preview.plannedDropoffTime)}
         </Text>
         <Text className="text-ink mt-1">{preview.dropoffLabel}</Text>

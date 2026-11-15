@@ -11,6 +11,7 @@ import MapView, {
 } from 'react-native-maps';
 
 import { GoongMapMarker } from '@/components/map/goong-map.types';
+import { colors, mapColors } from '@/theme/colors';
 
 interface Props {
   height?: number;
@@ -108,7 +109,7 @@ export function GoongExpoGoMap({
         {polyline.length > 1 && (
           <Polyline
             coordinates={polyline}
-            strokeColor="#059669"
+            strokeColor={mapColors.route}
             strokeWidth={5}
             lineCap="round"
             lineJoin="round"
@@ -145,6 +146,6 @@ const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
     overflow: 'hidden',
-    backgroundColor: '#e5e7eb',
+    backgroundColor: colors.border,
   },
 });

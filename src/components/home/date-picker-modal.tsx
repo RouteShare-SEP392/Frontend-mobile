@@ -1,12 +1,14 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
-import { ChevronLeft, ChevronRight, X, Calendar as CalendarIcon } from 'lucide-react-native';
+import { View, Text, Pressable, Modal, ScrollView } from 'react-native';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
+import { Calendar as CalendarIcon } from '@/components/ui/solid-icons';
 import {
   calendarDayInHorizon,
   calendarDayKey,
   tripDayOptions,
   vietnamDayKey,
 } from '@/lib/trip-calendar';
+import { Icon } from '@/components/ui/icon';
 
 interface DatePickerModalProps {
   visible: boolean;
@@ -19,11 +21,6 @@ interface DatePickerModalProps {
   limitToTripHorizon?: boolean;
 }
 
-/**
- * Single-day picker for "Ngày đi" — a pure RN Modal + grid (same pattern as
- * DurationCalendarModal), unlike @react-native-community/datetimepicker this
- * has no native dependency, so it renders identically on web too.
- */
 export const DatePickerModal = React.memo(function DatePickerModal({
   visible,
   selectedDate,
@@ -34,9 +31,6 @@ export const DatePickerModal = React.memo(function DatePickerModal({
   onClose,
   limitToTripHorizon = false,
 }: DatePickerModalProps) {
-  // A RN <Modal visible={false}> still mounts and re-renders its subtree —
-  // bail out before rebuilding the day grid so closed modals don't do work
-  // on every unrelated re-render of the parent screen.
   if (!visible) return null;
 
   const year = calendarViewDate.getFullYear();
@@ -64,23 +58,23 @@ export const DatePickerModal = React.memo(function DatePickerModal({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/50 justify-end">
-        <TouchableOpacity activeOpacity={1} onPress={onClose} className="flex-1" />
+      <View className="flex-1 bg-ink/50 justify-end">
+        <Pressable onPress={onClose} className="flex-1" />
 
-        <View className="bg-white rounded-t-3xl p-5 pb-8 shadow-2xl max-h-[85%]">
-          <View className="flex-row items-center justify-between pb-3 border-b border-gray-100 mb-3">
+        <View className="bg-surface rounded-t-3xl p-5 pb-8 shadow-2xl max-h-[85%]">
+          <View className="flex-row items-center justify-between pb-3 border-b border-neutral-100 mb-3">
             <View className="flex-row items-center">
-              <CalendarIcon size={18} color="#1F5C45" />
+              <Icon icon={CalendarIcon} size="md" tone="primary" />
               <Text className="text-base font-bold text-ink ml-2">Chọn ngày khởi hành</Text>
             </View>
-            <TouchableOpacity
+            <Pressable
               onPress={onClose}
-              className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center"
+              className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center active:bg-neutral-200"
               accessibilityRole="button"
               accessibilityLabel="Đóng"
             >
-              <X size={16} color="#5B6660" />
-            </TouchableOpacity>
+              <Icon icon={X} size="sm" tone="muted" />
+            </Pressable>
           </View>
 
           {limitToTripHorizon && (
@@ -90,27 +84,27 @@ export const DatePickerModal = React.memo(function DatePickerModal({
           )}
           <ScrollView showsVerticalScrollIndicator={false}>
             <View className="flex-row items-center justify-between mb-3 px-2">
-              <TouchableOpacity
+              <Pressable
                 onPress={onPrevMonth}
                 disabled={prevDisabled}
                 accessibilityState={{ disabled: prevDisabled }}
-                className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center active:bg-gray-200"
+                className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center active:bg-neutral-200"
                 accessibilityRole="button"
                 accessibilityLabel="Tháng trước"
               >
-                <ChevronLeft size={16} color="#1A1F1C" />
-              </TouchableOpacity>
+                <Icon icon={ChevronLeft} size="sm" tone="ink" />
+              </Pressable>
               <Text className="text-sm font-bold text-ink">{monthLabel}</Text>
-              <TouchableOpacity
+              <Pressable
                 onPress={onNextMonth}
                 disabled={nextDisabled}
                 accessibilityState={{ disabled: nextDisabled }}
-                className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center active:bg-gray-200"
+                className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center active:bg-neutral-200"
                 accessibilityRole="button"
                 accessibilityLabel="Tháng sau"
               >
-                <ChevronRight size={16} color="#1A1F1C" />
-              </TouchableOpacity>
+                <Icon icon={ChevronRight} size="sm" tone="ink" />
+              </Pressable>
             </View>
 
             <View className="flex-row justify-between mb-2 px-1">
@@ -135,14 +129,14 @@ export const DatePickerModal = React.memo(function DatePickerModal({
                 let cellStyle = 'w-[14.28%] h-10 items-center justify-center my-0.5';
                 let textStyle = 'text-xs font-medium text-ink';
                 if (isSelected && !isPast) {
-                  cellStyle += ' bg-brand-700 rounded-full';
-                  textStyle = 'text-xs font-bold text-white';
+                  cellStyle += ' bg-primary rounded-full';
+                  textStyle = 'text-xs font-bold text-on-primary';
                 } else if (isPast) {
-                  textStyle = 'text-xs font-medium text-gray-300';
+                  textStyle = 'text-xs font-medium text-neutral-300';
                 }
 
                 return (
-                  <TouchableOpacity
+                  <Pressable
                     key={dateObj.toISOString()}
                     onPress={() => !isPast && onSelectDay(dateObj)}
                     disabled={isPast}
@@ -153,7 +147,7 @@ export const DatePickerModal = React.memo(function DatePickerModal({
                     accessibilityState={{ disabled: isPast, selected: isSelected && !isPast }}
                   >
                     <Text className={textStyle}>{dateObj.getDate()}</Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 );
               })}
             </View>

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { RefreshCw } from 'lucide-react-native';
+import { RefreshCw } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
+import { LoadingState } from '@/components/ui/states';
 import { useAuth } from '@/context/auth.context';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { getStepAfter, type OnboardingStep } from '@/lib/driver-kyc';
@@ -14,13 +16,12 @@ import { VehicleStep } from '@/components/driver-kyc/vehicle-step';
 import { DriverKycHub } from '@/components/driver-kyc/driver-kyc-hub';
 import { PhoneRequired } from '@/components/driver-kyc/phone-required';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { colors } from '@/theme/colors';
 
 type StepTarget = {
   step: OnboardingStep;
   vehicleId?: string;
   licenseId?: string;
-  mode?: 'add';
+  mode?: 'add' | 'update';
   single?: boolean;
 };
 
@@ -35,7 +36,7 @@ export default function DriverOnboardingScreen() {
     step?: OnboardingStep;
     vehicleId?: string;
     licenseId?: string;
-    mode?: 'add';
+    mode?: 'add' | 'update';
   }>();
   const { user } = useAuth();
   const { profile, summary, initialLoading, refreshing, refetch } = useDriverKyc();
@@ -55,8 +56,7 @@ export default function DriverOnboardingScreen() {
   if (initialLoading) {
     return (
       <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text className="text-xs text-muted mt-2">Đang tải hồ sơ tài xế...</Text>
+        <LoadingState message="Đang tải hồ sơ tài xế..." />
       </SafeAreaView>
     );
   }
@@ -126,14 +126,14 @@ export default function DriverOnboardingScreen() {
         onBack={handleBack}
         right={
           showHub ? (
-            <TouchableOpacity
+            <Pressable
               onPress={() => void refetch()}
               accessibilityRole="button"
               accessibilityLabel="Làm mới hồ sơ"
               className="w-11 h-11 items-center justify-center"
             >
-              <RefreshCw size={18} color={colors.primary} />
-            </TouchableOpacity>
+              <Icon icon={RefreshCw} size="md" tone="primary" />
+            </Pressable>
           ) : undefined
         }
       />
@@ -155,6 +155,16 @@ export default function DriverOnboardingScreen() {
               single: true,
             })
           }
+          onOpenDocument={(doc) =>
+            router.push({
+              pathname: '/driver-document',
+              params: {
+                type: doc.type === 'IDENTITY_CARD' ? 'identity' : 'license',
+                id: doc.id,
+                ...(doc.licenseClass ? { licenseClass: doc.licenseClass } : {}),
+              },
+            })
+          }
         />
       ) : (
         <>
@@ -170,6 +180,7 @@ export default function DriverOnboardingScreen() {
               key="identity"
               type="IDENTITY_CARD"
               previous={summary.identity}
+              update={activeTarget?.mode === 'update'}
               onDone={() => advance('identity')}
             />
           )}
@@ -178,6 +189,7 @@ export default function DriverOnboardingScreen() {
               key={`license-${targetLicense?.id ?? 'new'}`}
               type="DRIVER_LICENSE"
               previous={targetLicense}
+              update={activeTarget?.mode === 'update'}
               onDone={() => advance('license')}
             />
           )}

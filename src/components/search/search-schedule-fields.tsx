@@ -1,9 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Switch } from 'react-native';
-import { Calendar, ChevronRight } from 'lucide-react-native';
+import { View, Text, Pressable, Switch } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { Calendar } from '@/components/ui/solid-icons';
 import { ALL_DAYS } from '@/lib/format-days';
 import { DayChip } from './day-chip';
 import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   dateLabel: string;
@@ -34,10 +36,10 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
   onPressEndDate,
 }: Props) {
   return (
-    <View className="bg-canvas rounded-2xl px-4 py-3 mt-2.5">
+    <View className="bg-surface-muted rounded-2xl px-4 py-3 mt-2.5">
       <View className="flex-row items-center">
-        <Calendar size={18} color={colors.primary} />
-        <TouchableOpacity
+        <Icon icon={Calendar} size="md" tone="primary" />
+        <Pressable
           onPress={onPressDate}
           className="ml-2.5 py-1"
           accessibilityRole="button"
@@ -46,30 +48,30 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
           <Text className="text-[15px] font-bold text-ink">
             {isRecurring ? `Từ ${dateLabel}` : dateLabel}
           </Text>
-        </TouchableOpacity>
-        <Text className="text-[15px] font-bold text-gray-300 mx-1.5">·</Text>
-        <TouchableOpacity
+        </Pressable>
+        <Text className="text-[15px] font-bold text-neutral-300 mx-1.5">·</Text>
+        <Pressable
           onPress={onPressTime}
           className="py-1"
           accessibilityRole="button"
           accessibilityLabel={`Giờ đón: ${time}`}
         >
           <Text className="text-[15px] font-bold text-ink">{time}</Text>
-        </TouchableOpacity>
+        </Pressable>
 
         <View className="flex-1" />
         <Text className="text-sm text-muted mr-2">Định kỳ</Text>
         <Switch
           value={isRecurring}
           onValueChange={onToggleRecurring}
-          trackColor={{ false: colors.border, true: colors.primaryBright }}
+          trackColor={{ false: colors.border, true: colors.primary }}
           thumbColor={colors.white}
           accessibilityLabel="Đi định kỳ"
         />
       </View>
 
       {isRecurring && (
-        <View className="mt-3 pt-3 border-t border-gray-200">
+        <View className="mt-3 pt-3 border-t border-neutral-200">
           <View className="flex-row justify-between">
             {ALL_DAYS.map((day) => (
               <DayChip
@@ -81,7 +83,7 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
             ))}
           </View>
 
-          <TouchableOpacity
+          <Pressable
             onPress={onPressEndDate}
             className="flex-row items-center mt-3 py-1"
             accessibilityRole="button"
@@ -89,10 +91,10 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
           >
             <Text className="text-sm text-muted">Đến ngày</Text>
             <Text className="text-sm font-bold text-ink ml-1.5">{endDateLabel}</Text>
-            <Text className="text-xs text-brand-700 ml-1.5">({weeks} tuần)</Text>
+            <Text className="text-xs text-primary ml-1.5">({weeks} tuần)</Text>
             <View className="flex-1" />
-            <ChevronRight size={16} color={colors.textSubtle} />
-          </TouchableOpacity>
+            <Icon icon={ChevronRight} size="sm" tone="subtle" />
+          </Pressable>
         </View>
       )}
     </View>

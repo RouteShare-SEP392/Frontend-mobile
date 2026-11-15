@@ -1,4 +1,5 @@
 import { Alert, Linking, Platform } from 'react-native';
+import { colors } from '@/theme/colors';
 import * as Device from 'expo-device';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { authStorage } from './storage';
@@ -119,7 +120,7 @@ export async function getDevicePushToken(
       name: 'Thông báo RouteShare',
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#10B981',
+      lightColor: colors.primary,
       enableVibrate: true,
       enableLights: true,
     });

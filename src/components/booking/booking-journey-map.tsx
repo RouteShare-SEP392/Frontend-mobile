@@ -8,7 +8,9 @@ import { storedTripMap } from '@/lib/stored-trip-itinerary';
 import { decodePolyline } from '@/utils/decode-polyline';
 import { colors } from '@/theme/colors';
 import { Maximize2, Minimize2, X } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
+import { bookingRests } from '@/lib/booking-rests';
 
 export function BookingJourneyMap({
   trip,
@@ -37,6 +39,7 @@ export function BookingJourneyMap({
     }
   }, [preview.segmentPolyline]);
   const markers = useMemo(() => {
+    const rests = bookingRests(trip.stops, preview.plannedPickupTime, preview.plannedDropoffTime);
     const displayed = [...trip.stops]
       .sort((a, b) => a.sequenceOrder - b.sequenceOrder)
       .filter((s) => s.stopType === 'INTERMEDIATE_STOP');
@@ -52,22 +55,25 @@ export function BookingJourneyMap({
         title: 'Đón bạn',
         detail: preview.pickupLabel + '\n' + formatVietnamTimestamp(preview.plannedPickupTime),
       },
-      ...displayed.map((s, index) => ({
-        id: s.id,
-        latitude: Number(s.latitude),
-        longitude: Number(s.longitude),
-        color: colors.warning,
-        role: 'waypoint' as const,
-        variant: 'pin' as const,
-        label: String(index + 1),
-        compact: true,
-        title: 'Nghỉ: ' + (s.stopName || s.stopAddress),
-        detail:
-          'Đến ' +
-          formatVietnamTimestamp(s.plannedArrivalTime) +
-          ' · Rời ' +
-          formatVietnamTimestamp(s.plannedDepartureTime),
-      })),
+      ...displayed.map((s) => {
+        const restIndex = rests.findIndex((rest) => rest.id === s.id);
+        return {
+          id: s.id,
+          latitude: Number(s.latitude),
+          longitude: Number(s.longitude),
+          color: restIndex >= 0 ? colors.warning : colors.textSecondary,
+          role: 'waypoint' as const,
+          variant: 'pin' as const,
+          label: restIndex >= 0 ? String(restIndex + 1) : '',
+          compact: true,
+          title: 'Nghỉ: ' + (s.stopName || s.stopAddress),
+          detail:
+            'Đến ' +
+            formatVietnamTimestamp(s.plannedArrivalTime) +
+            ' · Rời ' +
+            formatVietnamTimestamp(s.plannedDepartureTime),
+        };
+      }),
       {
         id: 'dropoff',
         latitude: preview.dropoffLatitude,
@@ -93,7 +99,7 @@ export function BookingJourneyMap({
   );
   const selected = markers.find((marker) => marker.id === selectedId);
   return (
-    <View className="bg-white rounded-3xl overflow-hidden mb-4 border border-gray-100">
+    <View className="bg-surface rounded-3xl overflow-hidden mb-4 border border-border">
       <View className="px-4 flex-row items-center justify-between">
         <Text className="font-bold text-ink">Lộ trình dự kiến</Text>
         <Pressable
@@ -102,11 +108,7 @@ export function BookingJourneyMap({
           accessibilityLabel={overview ? 'Tập trung chặng của bạn' : 'Xem toàn bộ lộ trình'}
           className="min-w-11 min-h-11 items-center justify-center"
         >
-          {overview ? (
-            <Minimize2 size={20} color={colors.primary} />
-          ) : (
-            <Maximize2 size={20} color={colors.primary} />
-          )}
+          <Icon icon={overview ? Minimize2 : Maximize2} size="md" tone="primary" />
         </Pressable>
       </View>
       <GoongInteractiveMap
@@ -132,7 +134,7 @@ export function BookingJourneyMap({
             accessibilityLabel="Đóng thông tin điểm"
             className="min-w-11 min-h-11 items-center justify-center"
           >
-            <X size={18} color={colors.textMuted} />
+            <Icon icon={X} size="md" tone="muted" />
           </Pressable>
         </View>
       )}

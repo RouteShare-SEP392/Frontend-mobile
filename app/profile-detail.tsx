@@ -1,11 +1,14 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Image, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, Image, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Mail, Phone, User, Calendar, Info, RefreshCw, Sparkles, Edit3 } from 'lucide-react-native';
+import { PenLine } from 'lucide-react-native';
+import { Mail, Phone, Calendar, Info, RefreshCw, Sparkles } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { useProfile } from '@/hooks/use-profile';
 import { formatDateOfBirth } from '@/lib/profile-form';
+import { colors } from '@/theme/colors';
 
 const GENDER_LABELS: Record<string, string> = {
   MALE: 'Nam',
@@ -16,19 +19,8 @@ const GENDER_LABELS: Record<string, string> = {
 export default function ProfileDetailScreen() {
   const router = useRouter();
   const [failedAvatarUrl, setFailedAvatarUrl] = React.useState<string | null>(null);
-  const {
-    dbUser,
-    profile,
-    fullName,
-    email,
-    phone,
-    avatarUrl,
-    initials,
-    roleLabel,
-    statusLabel,
-    loading,
-    refetch,
-  } = useProfile();
+  const { dbUser, profile, fullName, email, phone, avatarUrl, initials, loading, refetch } =
+    useProfile();
 
   const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
 
@@ -52,83 +44,87 @@ export default function ProfileDetailScreen() {
         title="Thông tin cá nhân"
         right={
           <View className="flex-row items-center">
-            <TouchableOpacity
+            <Pressable
               onPress={() => router.push('/edit-profile')}
               accessibilityRole="button"
               accessibilityLabel="Chỉnh sửa hồ sơ"
-              className="w-10 h-10 rounded-full bg-canvas items-center justify-center mr-1 active:bg-gray-100"
+              className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center mr-1 active:opacity-80"
             >
-              <Edit3 size={18} color="#1F5C45" />
-            </TouchableOpacity>
-            <TouchableOpacity
+              <Icon icon={PenLine} size="md" tone="primary" />
+            </Pressable>
+            <Pressable
               onPress={() => {
                 setFailedAvatarUrl(null);
                 refetch();
               }}
               accessibilityRole="button"
               accessibilityLabel="Làm mới"
-              className="w-10 h-10 rounded-full bg-canvas items-center justify-center active:bg-gray-100"
+              className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center active:opacity-80"
             >
               {loading ? (
-                <ActivityIndicator size="small" color="#1F5C45" />
+                <ActivityIndicator size="small" color={colors.primary} />
               ) : (
-                <RefreshCw size={18} color="#1F5C45" />
+                <Icon icon={RefreshCw} size="md" tone="primary" />
               )}
-            </TouchableOpacity>
+            </Pressable>
           </View>
         }
       />
 
       <ScrollView className="flex-1 px-5 pt-5" showsVerticalScrollIndicator={false}>
         {/* Avatar & Core Identity */}
-        <View className="bg-white rounded-3xl p-6 items-center border border-gray-100 shadow-sm mb-4">
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => router.push('/edit-profile')}
-            className="items-center"
-          >
+        <View className="bg-surface rounded-3xl p-6 items-center border border-border shadow-sm mb-4">
+          <Pressable onPress={() => router.push('/edit-profile')} className="items-center">
             {avatarUrl && !isImageFailed ? (
               <Image
                 key={avatarUrl}
                 source={{ uri: avatarUrl }}
                 onError={() => setFailedAvatarUrl(avatarUrl)}
-                className="w-24 h-24 rounded-full border-4 border-brand-50 mb-3 bg-gray-100"
+                className="w-24 h-24 rounded-full border-4 border-primary-soft mb-3 bg-surface-muted"
               />
             ) : (
-              <View className="w-24 h-24 rounded-full bg-brand-50 items-center justify-center border-4 border-brand-50 mb-3">
-                <Text className="text-brand-900 text-3xl font-bold">{initials}</Text>
+              <View className="w-24 h-24 rounded-full bg-primary-soft items-center justify-center border-4 border-primary-soft mb-3">
+                <Text className="text-primary text-3xl font-bold">{initials}</Text>
               </View>
             )}
-          </TouchableOpacity>
+          </Pressable>
 
           <Text className="text-xl font-bold text-ink text-center">{fullName}</Text>
 
-          <View className="flex-row items-center mt-2 space-x-2">
-            <View className="bg-brand-50 px-3 py-1 rounded-full">
-              <Text className="text-brand-700 text-xs font-semibold">{roleLabel}</Text>
-            </View>
-            <View className="bg-blue-50 px-3 py-1 rounded-full ml-2">
-              <Text className="text-blue-700 text-xs font-semibold">{statusLabel}</Text>
-            </View>
+          <View className="flex-row flex-wrap items-center justify-center mt-2 gap-2">
+            {dbUser?.isPhoneVerified ? (
+              <View className="bg-success-soft px-3 py-1 rounded-full">
+                <Text className="text-success text-xs font-semibold">Đã xác minh SĐT</Text>
+              </View>
+            ) : (
+              <View className="bg-warning-soft px-3 py-1 rounded-full">
+                <Text className="text-warning-strong text-xs font-semibold">Chưa xác minh SĐT</Text>
+              </View>
+            )}
+            {dbUser?.isDriverApproved && (
+              <View className="bg-primary-soft px-3 py-1 rounded-full">
+                <Text className="text-primary text-xs font-semibold">Tài xế đã duyệt</Text>
+              </View>
+            )}
           </View>
 
-          <TouchableOpacity
+          <Pressable
             onPress={() => router.push('/edit-profile')}
-            className="mt-4 px-4 py-2 bg-brand-50 rounded-full flex-row items-center active:bg-brand-100"
+            className="mt-4 px-4 py-2 bg-primary-soft rounded-full flex-row items-center active:opacity-80"
           >
-            <Edit3 size={14} color="#1F5C45" />
-            <Text className="text-xs font-semibold text-brand-800 ml-1.5">Chỉnh sửa hồ sơ</Text>
-          </TouchableOpacity>
+            <Icon icon={PenLine} size="xs" tone="primary" />
+            <Text className="text-xs font-semibold text-primary ml-1.5">Chỉnh sửa hồ sơ</Text>
+          </Pressable>
         </View>
 
         {/* Section 1: Thông tin liên hệ */}
         <Text className="text-xs font-bold uppercase text-muted mb-2 ml-1">
           Thông tin liên hệ & Đăng nhập
         </Text>
-        <View className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm mb-4">
-          <View className="flex-row items-center p-4 border-b border-gray-100">
-            <View className="w-9 h-9 rounded-xl bg-canvas items-center justify-center mr-3">
-              <Mail size={18} color="#5B6660" />
+        <View className="bg-surface rounded-2xl border border-border overflow-hidden shadow-sm mb-4">
+          <View className="flex-row items-center p-4 border-b border-border">
+            <View className="w-9 h-9 rounded-xl bg-surface-muted items-center justify-center mr-3">
+              <Icon icon={Mail} size="md" tone="muted" />
             </View>
             <View className="flex-1">
               <Text className="text-xs text-muted">Địa chỉ Email</Text>
@@ -136,33 +132,23 @@ export default function ProfileDetailScreen() {
             </View>
           </View>
 
-          <View className="flex-row items-center p-4 border-b border-gray-100">
-            <View className="w-9 h-9 rounded-xl bg-canvas items-center justify-center mr-3">
-              <Phone size={18} color="#5B6660" />
+          <View className="flex-row items-center p-4">
+            <View className="w-9 h-9 rounded-xl bg-surface-muted items-center justify-center mr-3">
+              <Icon icon={Phone} size="md" tone="muted" />
             </View>
             <View className="flex-1">
               <Text className="text-xs text-muted">Số điện thoại</Text>
               <Text className="text-sm font-semibold text-ink mt-0.5">{phone}</Text>
             </View>
           </View>
-
-          <View className="flex-row items-center p-4">
-            <View className="w-9 h-9 rounded-xl bg-canvas items-center justify-center mr-3">
-              <User size={18} color="#5B6660" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-xs text-muted">Vai trò trong hệ thống</Text>
-              <Text className="text-sm font-semibold text-ink mt-0.5">{roleLabel}</Text>
-            </View>
-          </View>
         </View>
 
         {/* Section 2: Hồ sơ chi tiết từ PostgreSQL */}
         <Text className="text-xs font-bold uppercase text-muted mb-2 ml-1">Hồ sơ cá nhân</Text>
-        <View className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm mb-4">
-          <View className="flex-row items-center p-4 border-b border-gray-100">
-            <View className="w-9 h-9 rounded-xl bg-canvas items-center justify-center mr-3">
-              <Calendar size={18} color="#5B6660" />
+        <View className="bg-surface rounded-2xl border border-border overflow-hidden shadow-sm mb-4">
+          <View className="flex-row items-center p-4 border-b border-border">
+            <View className="w-9 h-9 rounded-xl bg-surface-muted items-center justify-center mr-3">
+              <Icon icon={Calendar} size="md" tone="muted" />
             </View>
             <View className="flex-1">
               <Text className="text-xs text-muted">Ngày sinh</Text>
@@ -170,9 +156,9 @@ export default function ProfileDetailScreen() {
             </View>
           </View>
 
-          <View className="flex-row items-center p-4 border-b border-gray-100">
-            <View className="w-9 h-9 rounded-xl bg-canvas items-center justify-center mr-3">
-              <Sparkles size={18} color="#5B6660" />
+          <View className="flex-row items-center p-4 border-b border-border">
+            <View className="w-9 h-9 rounded-xl bg-surface-muted items-center justify-center mr-3">
+              <Icon icon={Sparkles} size="md" tone="muted" />
             </View>
             <View className="flex-1">
               <Text className="text-xs text-muted">Giới tính</Text>
@@ -182,7 +168,7 @@ export default function ProfileDetailScreen() {
 
           <View className="p-4">
             <View className="flex-row items-center mb-1">
-              <Info size={16} color="#5B6660" />
+              <Icon icon={Info} size="sm" tone="muted" />
               <Text className="text-xs text-muted ml-1.5">Tiểu sử</Text>
             </View>
             <Text className="text-sm text-ink leading-5 mt-1">
@@ -192,7 +178,7 @@ export default function ProfileDetailScreen() {
         </View>
 
         {/* Section 3: Tài khoản */}
-        <View className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm mb-10">
+        <View className="bg-surface rounded-2xl border border-border p-4 shadow-sm mb-10">
           <View className="flex-row justify-between items-center py-1">
             <Text className="text-xs text-muted">Ngày tham gia</Text>
             <Text className="text-xs font-semibold text-ink">{formattedCreatedAt}</Text>

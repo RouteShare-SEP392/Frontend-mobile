@@ -1,23 +1,20 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
-import {
-  ChevronDown,
-  ChevronUp,
-  Clock3,
-  Users,
-  Armchair,
-  MapPin,
-  Wallet,
-} from 'lucide-react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { Clock3, Users, Car, MapPin, Wallet } from '@/components/ui/solid-icons';
+import { Icon, type IconTone } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
 
-const accents = {
-  pending: { icon: Clock3, color: '#92400e', background: '#fffbeb' },
-  confirmed: { icon: Users, color: '#1d4ed8', background: '#eff6ff' },
-  seats: { icon: Armchair, color: colors.primary, background: colors.primarySoft },
-  route: { icon: MapPin, color: colors.textSecondary, background: colors.surfaceMuted },
-  cost: { icon: Wallet, color: '#6d28d9', background: '#f5f3ff' },
+const accents: Record<
+  'pending' | 'confirmed' | 'seats' | 'route' | 'cost',
+  { icon: typeof Clock3; tone: IconTone; background: string }
+> = {
+  pending: { icon: Clock3, tone: 'warning', background: colors.warningSoft },
+  confirmed: { icon: Users, tone: 'info', background: colors.infoSoft },
+  seats: { icon: Car, tone: 'primary', background: colors.primarySoft },
+  route: { icon: MapPin, tone: 'muted', background: colors.surfaceMuted },
+  cost: { icon: Wallet, tone: 'primary', background: colors.primarySoft },
 };
 
 export function TripSection({
@@ -45,7 +42,6 @@ export function TripSection({
   else if (ready && expanded === null) setExpanded(defaultExpanded);
   const open = expanded ?? defaultExpanded;
   const accent = tone ? accents[tone] : undefined;
-  const Icon = accent?.icon;
   return (
     <View style={styles.card}>
       <Pressable
@@ -56,9 +52,9 @@ export function TripSection({
         accessibilityState={collapsible ? { expanded: open } : undefined}
         style={styles.header}
       >
-        {Icon && accent && (
+        {accent && (
           <View style={[styles.icon, { backgroundColor: accent.background }]}>
-            <Icon size={16} color={accent.color} />
+            <Icon icon={accent.icon} size="sm" tone={accent.tone} />
           </View>
         )}
         <View style={styles.text}>
@@ -70,12 +66,7 @@ export function TripSection({
             {summary}
           </Text>
         </View>
-        {collapsible &&
-          (open ? (
-            <ChevronUp size={18} color={colors.textSecondary} />
-          ) : (
-            <ChevronDown size={18} color={colors.textSecondary} />
-          ))}
+        {collapsible && <Icon icon={open ? ChevronUp : ChevronDown} size="md" tone="muted" />}
       </Pressable>
       {collapsible && open && <View style={styles.body}>{children}</View>}
     </View>

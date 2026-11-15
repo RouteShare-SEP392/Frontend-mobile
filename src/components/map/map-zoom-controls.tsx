@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
-import { Plus, Minus } from 'lucide-react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Minus, Plus } from 'lucide-react-native';
 import MapView from 'react-native-maps';
+import { colors } from '@/theme/colors';
 
 interface Props {
   mapRef?: React.RefObject<MapView | null>;
@@ -34,16 +35,22 @@ export function MapZoomControls({ mapRef, onZoomIn, onZoomOut }: Props) {
 
   return (
     <View style={styles.container} pointerEvents="box-none">
-      <TouchableOpacity style={styles.btn} onPress={() => adjustZoom(1)} activeOpacity={0.8}>
-        <Plus size={18} color="#1A1F1C" />
-      </TouchableOpacity>
-      <TouchableOpacity
+      <Pressable
+        style={styles.btn}
+        onPress={() => adjustZoom(1)}
+        accessibilityRole="button"
+        accessibilityLabel="Phóng to bản đồ"
+      >
+        <Plus size={18} color={colors.text} />
+      </Pressable>
+      <Pressable
         style={[styles.btn, styles.btnBottom]}
         onPress={() => adjustZoom(-1)}
-        activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel="Thu nhỏ bản đồ"
       >
-        <Minus size={18} color="#1A1F1C" />
-      </TouchableOpacity>
+        <Minus size={18} color={colors.text} />
+      </Pressable>
     </View>
   );
 }
@@ -59,12 +66,12 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-    shadowColor: '#000',
+    borderColor: colors.border,
+    shadowColor: colors.black,
     shadowOpacity: 0.1,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },

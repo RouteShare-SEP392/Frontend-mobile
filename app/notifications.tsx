@@ -1,11 +1,13 @@
 import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Bell } from 'lucide-react-native';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { LoadingState } from '@/components/ui/states';
 import { useNotificationInbox } from '@/hooks/use-notification-inbox';
 import { notificationSections } from '@/lib/notification-inbox';
 import { NotificationCard } from '@/components/notifications/notification-card';
 import { NotificationDetail } from '@/components/notifications/notification-detail';
+import { colors } from '@/theme/colors';
 
 export default function NotificationsScreen() {
   const inbox = useNotificationInbox();
@@ -17,12 +19,12 @@ export default function NotificationsScreen() {
         <Pressable
           onPress={() => void inbox.refresh()}
           accessibilityRole="button"
-          className="min-h-11 mx-4 mt-3 p-3 rounded-xl bg-red-50"
+          className="min-h-11 mx-4 mt-3 p-3 rounded-xl bg-danger-soft"
         >
-          <Text className="text-red-700">Không tải được thông báo. Chạm để thử lại.</Text>
+          <Text className="text-danger">Không tải được thông báo. Chạm để thử lại.</Text>
         </Pressable>
       )}
-      {inbox.initialLoading && <ActivityIndicator className="mt-6" color="#1E614D" />}
+      {inbox.initialLoading && <LoadingState />}
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.id}
@@ -33,16 +35,14 @@ export default function NotificationsScreen() {
         renderSectionHeader={({ section }) => (
           <View className="flex-row items-center gap-3 bg-canvas py-4">
             <Text className="text-sm font-bold text-ink">{section.title}</Text>
-            <View className="h-px flex-1 bg-gray-200" />
+            <View className="h-px flex-1 bg-border" />
           </View>
         )}
         renderItem={({ item }) => <NotificationCard item={item} onOpen={inbox.open} />}
         ListEmptyComponent={
           !inbox.initialLoading && !inbox.error ? (
             <View className="flex-1 items-center justify-center py-16 gap-3">
-              <View className="w-16 h-16 rounded-full bg-white items-center justify-center">
-                <Bell size={26} color="#86988F" />
-              </View>
+              <UberTileIcon name="bell" size={56} />
               <Text className="font-semibold text-ink">Chưa có thông báo</Text>
               <Text className="text-muted text-center">
                 Các cập nhật chuyến đi sẽ xuất hiện tại đây.
@@ -57,14 +57,14 @@ export default function NotificationsScreen() {
                 onPress={() => void inbox.loadMore()}
                 disabled={inbox.loadingMore || inbox.refreshing}
                 accessibilityRole="button"
-                className="min-h-12 rounded-xl border border-gray-200 bg-white items-center justify-center p-3"
+                className="min-h-12 rounded-xl border border-border bg-surface items-center justify-center p-3"
               >
                 {inbox.loadingMore ? (
-                  <ActivityIndicator color="#1E614D" />
+                  <ActivityIndicator color={colors.primary} />
                 ) : (
                   <Text
                     className={
-                      inbox.moreError ? 'text-red-700 text-center' : 'text-brand-700 font-semibold'
+                      inbox.moreError ? 'text-danger text-center' : 'text-primary font-semibold'
                     }
                   >
                     {inbox.moreError ?? 'Xem thêm thông báo'}
@@ -77,6 +77,7 @@ export default function NotificationsScreen() {
       />
       <NotificationDetail
         item={inbox.selected}
+        openedAt={inbox.openedAt}
         onClose={inbox.close}
         onOpenSubject={inbox.openSubject}
         readError={inbox.readError}

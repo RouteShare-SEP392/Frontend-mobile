@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
+import { Avatar } from '@/components/ui/primitives';
 import { ConversationPreview } from '@/hooks/use-conversations';
 import { formatMessageTime } from '@/lib/format-date';
 
@@ -13,44 +14,38 @@ export const ConversationRow = React.memo(function ConversationRow({ preview, on
   const hasUnread = preview.unreadCount > 0;
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePress}
-      className="flex-row items-center px-5 py-3.5 bg-white active:bg-canvas"
+      className="flex-row items-center py-3 border-b border-neutral-100 min-h-[64px] active:opacity-70"
       accessibilityRole="button"
       accessibilityLabel={`Tin nhắn với ${preview.name}${
         hasUnread ? `, ${preview.unreadCount} tin chưa đọc` : ''
       }`}
     >
-      <View className="w-12 h-12 rounded-full bg-brand-50 items-center justify-center mr-3">
-        <Text className="text-brand-900 font-bold text-sm">{preview.initials}</Text>
-      </View>
-
-      <View className="flex-1">
-        <View className="flex-row items-center">
-          <Text className="flex-1 text-[15px] font-bold text-ink" numberOfLines={1}>
+      <Avatar name={preview.name} uri={preview.avatarUrl} size={48} />
+      <View className="flex-1 ml-3">
+        <View className="flex-row justify-between items-center">
+          <Text className="flex-1 text-[15px] font-semibold text-ink" numberOfLines={1}>
             {preview.name}
           </Text>
-          <Text className={`text-xs ml-2 ${hasUnread ? 'text-brand-700 font-bold' : 'text-muted'}`}>
+          <Text className="text-xs text-muted ml-2">
             {formatMessageTime(preview.lastMessageAt)}
           </Text>
         </View>
-        <Text className="text-xs text-muted mt-0.5" numberOfLines={1}>
-          {preview.tripCode} · {preview.routeLabel}
-        </Text>
-        <View className="flex-row items-center mt-1">
+        <View className="flex-row items-center mt-0.5">
           <Text
-            className={`flex-1 text-sm ${hasUnread ? 'text-ink font-semibold' : 'text-muted'}`}
+            className={`flex-1 text-sm ${hasUnread ? 'text-ink font-medium' : 'text-muted'}`}
             numberOfLines={1}
           >
             {preview.lastMessageFromMe ? `Bạn: ${preview.lastMessage}` : preview.lastMessage}
           </Text>
           {hasUnread && (
-            <View className="min-w-[20px] h-5 px-1.5 rounded-full bg-brand-700 items-center justify-center ml-2">
-              <Text className="text-white text-xs font-bold">{preview.unreadCount}</Text>
+            <View className="min-w-[20px] h-5 rounded-full bg-primary items-center justify-center px-1.5 ml-2">
+              <Text className="text-[11px] font-bold text-on-primary">{preview.unreadCount}</Text>
             </View>
           )}
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 });

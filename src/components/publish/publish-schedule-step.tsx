@@ -2,7 +2,8 @@ import { recurringCalendar } from '@/lib/recurring-calendar';
 import { RouteMarker } from '@/components/common/route-marker';
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, Switch, StyleSheet } from 'react-native';
-import { ChevronDown, ChevronUp, Info } from 'lucide-react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { PublishItinerarySummary } from './publish-itinerary-summary';
@@ -145,7 +146,7 @@ export function PublishScheduleStep({
               {w.driverNotes || (w.editingTrip ? 'Không có ghi chú' : 'Thêm ghi chú (tùy chọn)')}
             </Text>
           </View>
-          <NotesChevron size={18} color={colors.textSecondary} />
+          <Icon icon={NotesChevron} size="md" tone="muted" />
         </Pressable>
         {notesOpen && (
           <TextInput
@@ -177,24 +178,13 @@ export function PublishScheduleStep({
                 : 'Không có điểm nghỉ · Xem lịch trình'}
             </Text>
           </View>
-          <RouteChevron size={18} color={colors.textSecondary} />
+          <Icon icon={RouteChevron} size="md" tone="muted" />
         </Pressable>
         {itineraryOpen && (
           <View cssInterop={false} style={styles.detail}>
             <PublishItinerarySummary wizard={w} embedded />
           </View>
         )}
-      </View>
-      <View cssInterop={false} style={styles.notice}>
-        <Info size={17} color={colors.primary} />
-        <View cssInterop={false} style={styles.flex}>
-          <Text cssInterop={false} style={styles.noticeTitle}>
-            Lưu ý khi đón/trả
-          </Text>
-          <Text cssInterop={false} style={styles.hint}>
-            Chỉ dừng tại nơi an toàn, được phép dừng xe.
-          </Text>
-        </View>
       </View>
       {!w.schedule.isValid && (
         <Text cssInterop={false} accessibilityRole="alert" style={styles.error}>

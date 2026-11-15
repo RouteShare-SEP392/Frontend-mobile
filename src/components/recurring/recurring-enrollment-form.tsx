@@ -69,7 +69,7 @@ export function RecurringEnrollmentForm({
               }))
             }
           >
-            <Text>
+            <Text className="text-ink">
               {scope.weekdays.includes(day) ? '✓ ' : ''}
               {recurringWeekdays[day]}
             </Text>
@@ -101,7 +101,7 @@ export function RecurringEnrollmentForm({
             onPress={() => setMode(value)}
             className={`min-h-11 p-3 border rounded-xl ${mode === value ? 'border-brand-700' : ''}`}
           >
-            <Text>
+            <Text className="text-ink">
               {mode === value ? '● ' : '○ '}
               {value === 'AUTO_BOOK' ? 'Tự đặt khi đủ điều kiện' : 'Nhắc để tôi tự đặt'}
             </Text>
@@ -120,9 +120,11 @@ export function RecurringEnrollmentForm({
         className="min-h-11 p-3"
         onPress={() => setConsent((v) => !v)}
       >
-        <Text>{consent ? '☑' : '☐'} Tôi đồng ý đăng ký định kỳ trong phạm vi trên</Text>
+        <Text className="text-ink">
+          {consent ? '☑' : '☐'} Tôi đồng ý đăng ký định kỳ trong phạm vi trên
+        </Text>
       </Pressable>
-      {error && <Text className="text-red-700">{error}</Text>}
+      {error && <Text className="text-danger">{error}</Text>}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
@@ -130,10 +132,10 @@ export function RecurringEnrollmentForm({
         }
         disabled={!consent || busy}
         onPress={() => void submit()}
-        className={`min-h-12 p-4 rounded-xl ${consent && !busy ? 'bg-brand-700' : 'bg-gray-300'}`}
+        className={`min-h-12 p-4 rounded-xl ${consent && !busy ? 'bg-primary' : 'bg-border-strong'}`}
       >
-        <Text className="text-white font-bold">
-          {renewal ? 'Xác nhận phạm vi mới' : editing ? 'Cập nhật yêu cầu' : 'Gửi đăng ký định kỳ'}
+        <Text className="text-on-primary font-bold">
+          {renewal ? 'Xác nhận phạm vi mới' : 'Gửi đăng ký định kỳ'}
         </Text>
       </Pressable>
     </View>

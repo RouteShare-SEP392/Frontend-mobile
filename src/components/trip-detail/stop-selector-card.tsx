@@ -1,11 +1,11 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { StopOption } from '@/types/trip-fare';
 import { formatVnd } from '@/lib/cost-estimate';
 import { TripStop } from '@/types/trip';
 import { StopOptionRow } from './stop-option-row';
-import { colors } from '@/theme/colors';
 
 interface Props {
   pickup: TripStop;
@@ -30,7 +30,7 @@ interface SummaryRowProps {
 function SummaryRow({ label, stop, dotClassName, expanded, onPress }: SummaryRowProps) {
   const Chevron = expanded ? ChevronUp : ChevronDown;
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
       className="flex-row items-center py-3"
       accessibilityRole="button"
@@ -46,9 +46,9 @@ function SummaryRow({ label, stop, dotClassName, expanded, onPress }: SummaryRow
           {stop.label}
         </Text>
       </View>
-      <Text className="text-xs font-bold text-brand-700 mr-1">Đổi</Text>
-      <Chevron size={16} color={colors.primaryDark} />
-    </TouchableOpacity>
+      <Text className="text-xs font-bold text-primary mr-1">Đổi</Text>
+      <Icon icon={Chevron} size="sm" tone="primary" />
+    </Pressable>
   );
 }
 
@@ -93,12 +93,12 @@ export const StopSelectorCard = React.memo(function StopSelectorCard({
   );
 
   return (
-    <View className="bg-white rounded-3xl px-5 pt-4 pb-3 border border-gray-100 shadow-sm mb-3">
+    <View className="bg-surface rounded-3xl px-5 pt-4 pb-3 border border-border shadow-sm mb-3">
       <View className="flex-row items-center justify-between">
         <Text className="text-xs uppercase font-bold text-muted tracking-wider">
           Điểm đón & điểm trả
         </Text>
-        <Text className="text-sm font-bold text-brand-700">{formatVnd(pricePerSeat)}/chỗ</Text>
+        <Text className="text-sm font-bold text-primary">{formatVnd(pricePerSeat)}/chỗ</Text>
       </View>
       <Text className="text-xs text-muted mt-0.5">
         Chọn trong các điểm dừng trên tuyến của tài xế — giá thay đổi theo điểm bạn chọn
@@ -107,7 +107,7 @@ export const StopSelectorCard = React.memo(function StopSelectorCard({
       <SummaryRow
         label="Điểm đón"
         stop={pickup}
-        dotClassName="rounded-full bg-brand-700"
+        dotClassName="rounded-full bg-primary"
         expanded={expanded === 'pickup'}
         onPress={togglePickup}
       />
@@ -122,7 +122,7 @@ export const StopSelectorCard = React.memo(function StopSelectorCard({
           />
         ))}
 
-      <View className="h-px bg-gray-100 ml-6" />
+      <View className="h-px bg-border ml-6" />
 
       <SummaryRow
         label="Điểm trả"

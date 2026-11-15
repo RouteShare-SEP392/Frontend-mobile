@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
 import { useRouter } from 'expo-router';
-import { useLazyQuery } from '@apollo/client/react';
+import { useLazyQuery, useQuery } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import { ME_QUERY, MeQueryResult } from '@/graphql/queries/user.queries';
+import { useScreenVisible } from '@/hooks/use-screen-visible';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -18,10 +20,17 @@ function getInitials(name: string): string {
 export function useProfile() {
   const { user, signOut, updateUserData } = useAuth();
   const router = useRouter();
+  const visible = useScreenVisible();
+  usePushNotifications({ listen: false });
 
   const [fetchMe, { loading }] = useLazyQuery<MeQueryResult>(ME_QUERY, {
     fetchPolicy: 'network-only',
   });
+  const ratings = useQuery<MeQueryResult>(ME_QUERY, {
+    skip: !visible || !user?.id,
+    fetchPolicy: 'cache-and-network',
+  });
+  const ratingUser = ratings.data?.me?.id === user?.id ? ratings.data?.me : user;
 
   const fullName = user?.fullName || 'Người dùng RouteShare';
   const email = user?.email || 'Chưa cập nhật email';
@@ -63,6 +72,7 @@ export function useProfile() {
     user,
     dbUser: user,
     profile: user,
+    ratingUser,
     fullName,
     email,
     phone,

@@ -1,28 +1,19 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  type ListRenderItem,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import React, { useCallback } from 'react';
+import { View, Text, FlatList, StyleSheet, type ListRenderItem } from 'react-native';
+import { Phone } from '@/components/ui/solid-icons';
+import { IconButton } from '@/components/ui/icon-button';
+import { Avatar } from '@/components/ui/primitives';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { useChat } from '@/hooks/use-chat';
 import { MessageBubble } from '@/components/messages/message-bubble';
-import { ChatInput } from '@/components/messages/chat-input';
-import { QuickReplies } from '@/components/messages/quick-replies';
+import { ChatComposer } from '@/components/messages/chat-composer';
+import { isSameDay } from '@/lib/format-date';
 import { ChatMessage } from '@/types/message';
-import { colors } from '@/theme/colors';
 
 function keyExtractor(message: ChatMessage) {
   return message.id;
 }
-
-const renderItem: ListRenderItem<ChatMessage> = ({ item }) => <MessageBubble message={item} />;
 
 export default function ChatScreen() {
   const {
@@ -32,76 +23,96 @@ export default function ChatScreen() {
     setDraft,
     canSend,
     send,
-    sendQuickReply,
+    canCall,
+    callParticipant,
     openBooking,
     goBack,
   } = useChat();
 
-  return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
-      {/* ── Header ── */}
-      <View className="flex-row items-center px-2 py-2 border-b border-gray-100">
-        <TouchableOpacity
-          onPress={goBack}
-          className="w-11 h-11 items-center justify-center"
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-        >
-          <ChevronLeft size={24} color={colors.text} />
-        </TouchableOpacity>
-        {conversation && (
-          // Tapping the header opens the booking this conversation is about.
-          <TouchableOpacity
-            onPress={openBooking}
-            className="flex-1 flex-row items-center"
-            accessibilityRole="button"
-            accessibilityLabel={`Xem chuyến ${conversation.tripCode}`}
-          >
-            <View className="w-9 h-9 rounded-full bg-brand-50 items-center justify-center mr-2.5">
-              <Text className="text-brand-900 font-bold text-xs">
-                {conversation.participant.initials}
-              </Text>
-            </View>
-            <View className="flex-1">
-              <Text className="text-[15px] font-bold text-ink" numberOfLines={1}>
-                {conversation.participant.name}
-              </Text>
-              <Text className="text-xs text-muted" numberOfLines={1}>
-                {conversation.tripCode} · {conversation.routeLabel}
-              </Text>
-            </View>
-            <ChevronRight size={18} color={colors.textSubtle} style={styles.headerChevron} />
-          </TouchableOpacity>
-        )}
-      </View>
+  // `messages` is newest-first (inverted list): the chronologically previous message is index + 1.
+  const renderItem = useCallback<ListRenderItem<ChatMessage>>(
+    ({ item, index }) => {
+      const previous = messages[index + 1];
+      const showDay =
+        !previous || !isSameDay(new Date(previous.createdAt), new Date(item.createdAt));
+      return <MessageBubble message={item} showDay={showDay} />;
+    },
+    [messages],
+  );
 
+  const header = conversation ? (
+    <ScreenHeader
+      variant="plain"
+      title={conversation.participant.name}
+      subtitle={
+        conversation.vehicleLabel || `${conversation.tripCode} · ${conversation.routeLabel}`
+      }
+      leading={
+        <Avatar
+          name={conversation.participant.name}
+          uri={conversation.participant.avatarUrl}
+          size={40}
+        />
+      }
+      // Tapping the person opens the booking this conversation is about.
+      onPressTitle={openBooking}
+      titleAccessibilityLabel={`${conversation.participant.name}, xem chuyến ${conversation.tripCode}`}
+      onBack={goBack}
+      right={
+        canCall ? (
+          <IconButton
+            icon={Phone}
+            accessibilityLabel={`Gọi ${conversation.participant.name}`}
+            variant="outline"
+            tone="ink"
+            onPress={callParticipant}
+          />
+        ) : null
+      }
+    />
+  ) : (
+    <ScreenHeader variant="plain" title="Tin nhắn" onBack={goBack} />
+  );
+
+  return (
+    <Screen
+      header={header}
+      background="surface-muted"
+      keyboardAvoiding={!!conversation}
+      bottomInset={!conversation}
+    >
       {conversation ? (
-        <KeyboardAvoidingView
-          className="flex-1"
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
+        <>
           <FlatList
             data={messages}
             keyExtractor={keyExtractor}
             renderItem={renderItem}
             inverted
-            className="flex-1 bg-canvas"
+            className="flex-1"
             contentContainerStyle={styles.listContent}
             keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              // Inverted list flips its children; flip back so the hint reads upright.
+              <View style={styles.flip} className="items-center px-8 py-10">
+                <Text className="text-sm text-muted text-center">
+                  Hãy chào {conversation.participant.name} và hẹn điểm đón nhé.
+                </Text>
+              </View>
+            }
           />
-          <QuickReplies onSend={sendQuickReply} />
-          <ChatInput value={draft} onChangeText={setDraft} canSend={canSend} onSend={send} />
-        </KeyboardAvoidingView>
+          {/* The composer pads itself for the home indicator. */}
+          <ChatComposer value={draft} onChangeText={setDraft} canSend={canSend} onSend={send} />
+        </>
       ) : (
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-sm text-muted">Không tìm thấy cuộc trò chuyện.</Text>
+        <View className="flex-1 items-center justify-center px-8">
+          <Text className="text-sm text-muted text-center">Không tìm thấy cuộc trò chuyện.</Text>
         </View>
       )}
-    </SafeAreaView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  listContent: { paddingVertical: 12 },
-  headerChevron: { marginRight: 8 },
+  listContent: { paddingHorizontal: 16, paddingVertical: 8, flexGrow: 1 },
+  flip: { transform: [{ scaleY: -1 }] },
 });

@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
-import { Camera, UploadCloud } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { View, Text, Pressable, Image } from 'react-native';
+import { CloudUpload } from 'lucide-react-native';
+import { Camera } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   label: string;
@@ -22,11 +23,11 @@ export function PhotoUploadField({ label, uri, onPress, disabled, locked, height
           <Image
             source={{ uri }}
             style={{ height }}
-            className="w-full rounded-xl bg-gray-100 border border-gray-200"
+            className="w-full rounded-xl bg-surface-muted border border-border"
             resizeMode="cover"
           />
           {!locked && (
-            <TouchableOpacity
+            <Pressable
               onPress={onPress}
               disabled={disabled}
               style={{ backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
@@ -34,23 +35,23 @@ export function PhotoUploadField({ label, uri, onPress, disabled, locked, height
               accessibilityRole="button"
               accessibilityLabel={`Đổi ${label.toLowerCase()}`}
             >
-              <Camera size={11} color={colors.white} />
-              <Text className="text-[10px] text-white ml-1 font-semibold">Đổi ảnh</Text>
-            </TouchableOpacity>
+              <Icon icon={Camera} size="xs" tone="on-primary" />
+              <Text className="text-[10px] text-on-primary ml-1 font-semibold">Đổi ảnh</Text>
+            </Pressable>
           )}
         </View>
       ) : (
-        <TouchableOpacity
+        <Pressable
           onPress={onPress}
           disabled={disabled}
           style={{ height }}
-          className="w-full rounded-xl border border-dashed border-gray-300 bg-canvas items-center justify-center active:bg-gray-100"
+          className="w-full rounded-xl border border-dashed border-border-strong bg-canvas items-center justify-center active:bg-surface-muted"
           accessibilityRole="button"
           accessibilityLabel={`Tải ${label.toLowerCase()}`}
         >
-          <UploadCloud size={22} color={colors.textSubtle} />
+          <Icon icon={CloudUpload} size="lg" tone="subtle" />
           <Text className="text-[11px] text-muted mt-1 font-medium">Tải ảnh lên</Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
     </View>
   );

@@ -1,11 +1,11 @@
 import React from 'react';
-import { ActivityIndicator, Alert } from 'react-native';
+import { Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { LoadingState } from '@/components/ui/states';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
 import { VehicleStep } from '@/components/driver-kyc/vehicle-step';
-import { colors } from '@/theme/colors';
 
 /** Add another vehicle later on — same form as the onboarding vehicle step. */
 export default function AddVehicleScreen() {
@@ -15,7 +15,7 @@ export default function AddVehicleScreen() {
   if (initialLoading) {
     return (
       <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
-        <ActivityIndicator size="large" color={colors.primary} />
+        <LoadingState />
       </SafeAreaView>
     );
   }

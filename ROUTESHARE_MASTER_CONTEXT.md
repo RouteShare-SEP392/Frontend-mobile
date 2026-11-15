@@ -77,6 +77,7 @@ Commit convention (confirmed 29/10/2026): use natural English Conventional Commi
 - **Independent Auth**: RouteShare uses a native NestJS + Passport JWT authentication system (NO Clerk dependency).
 - **Primary Identifier**: Email (`email varchar [unique, nullable]`) or Phone (`phone varchar [unique, nullable]`). Phone verification is deferred to later milestones when SMS gateway is integrated.
 - **Direct App Access**: Both Google OAuth and Form Registration/Login navigate directly into the app upon completion without blocking onboarding modals.
+- **Signed-out Entry**: Unauthenticated users (cold start, guard redirect, sign-out) land on `app/(auth)/welcome.tsx` — a full-bleed hero using the team-owned road photo `assets/images/welcome.jpg` (cover crop + dark scrim) with the RouteShare logo, tagline and two actions ("Đăng ký" → sign-up, "Đăng nhập" → sign-in). Third-party brand photos or logos must not be used.
 - **Flexible Sign-in**: Users can sign in using either `Email OR Phone` + `Password`.
 - **Password Security**: Bcrypt hashed password (`password_hash varchar [not null]`). Minimum 8 characters (`minLength >= 8`), no restrictive complexity rules needed.
 - **Google OAuth 2.0 Integration**:
@@ -1144,6 +1145,25 @@ Driver onboarding (app/driver-onboarding.tsx), one wizard:
   (?step=identity|license|profile|vehicle[&vehicleId=…]) and return when done.
 - Resubmitting creates a new verification row; the app always shows the newest
   one (by createdAt).
+- Driver hub list (15/11/2026): banner "Tài khoản tài xế đang hoạt động · Bạn có thể
+  đăng và nhận chuyến" when approved. Groups: "Giới thiệu" (Kinh nghiệm N năm + bio →
+  profile step), "Giấy tờ tài xế", "Phương tiện". Each document row shows one secondary
+  line (CCCD → "•••• 1234"; GPLX · <hạng> → "Hết hạn MM/YYYY" when expiry is known,
+  else the masked number) and only a chevron. A pill appears only when attention is
+  needed: "Chưa nộp" (grey), "Chờ duyệt" (yellow), "Bị từ chối" (red), "Sắp hết hạn"
+  (orange, ≤60 days), "Đã hết hạn" (red); approved documents show nothing. No "Sửa" /
+  "Cập nhật" in the list.
+- Tapping a submitted document opens /driver-document (photos, full number, submitted
+  date; GPLX also shows class, issue date and expiry — CCCD shows no dates). Its footer is "Nộp lại" when rejected, otherwise
+  "Cập nhật CCCD/GPLX" → confirm → wizard single step with `mode=update` (number
+  pre-filled, both photos retaken, "Gửi cập nhật" calls the existing
+  submitDriverVerification as a new review row). A not-yet-submitted document opens
+  the submit step directly. Documents cannot be deleted.
+- Issue/expiry dates: the backend does not return them yet (`issuedAt`/`expiresAt`
+  are optional, not queried). Until then the detail page shows "Chưa cập nhật" and the
+  expiry pill never appears. Whether the backend accepts an update while a document is
+  PENDING/APPROVED, and whether an approved driver keeps publishing rights during
+  re-review, is not confirmed; a failed update shows a Vietnamese error.
 - /add-vehicle reuses the same vehicle step.
 
 Home (app/(tabs)/index.tsx) is intentionally light — no map, no address
@@ -1151,7 +1171,10 @@ input, no network images. Sections, top to bottom:
 
     1. Header (greeting, avatar)
     2. Search prompt "Bạn muốn đi đâu?" and saved-place chips ("Nhà", "Công ty")
-    3. Service grid: "Đi chung", "Lịch cố định", "Ví"
+    3. Service grid (one row of 4): "Ô tô", "Xe máy", "Định kỳ", "An toàn".
+       "Ô tô" / "Xe máy" open /search (destination focused) with that vehicle type
+       preselected; every other Home entry into search resets it to "Tất cả".
+       "Lịch sử" lives in Tài khoản, "Lịch cố định" inside "Định kỳ".
     4. Upcoming trip card (only when one exists)
     5. Pending actions (e.g. phone verification)
     6. Recent searches ("Đi gần đây")
@@ -1177,6 +1200,14 @@ Booked trips: "Chuyến đi" cards and the Home upcoming-trip card open
 /booking/[id] (pickup note, driver, chat, cancel for PENDING/CONFIRMED,
 rating for COMPLETED). Chat header opens the same booking screen.
 
+Chat UI follows prototype #30 / B20: list rows (avatar, name, time, last message, unread
+badge) under "Chỉ nhắn được với người cùng chuyến, đến 24 giờ sau khi chuyến kết thúc.";
+chat header shows avatar, name, vehicle label (fallback trip code · route) and a call button
+only when a phone is known; day pills separate messages; the bottom sheet holds a
+collapsible "Gợi ý trả lời" list (tapping fills the input, never auto-sends) and a
+rounded input + send. No attachment button until attachments exist. Conversations
+still come from an empty local store — no chat API is wired yet.
+
 Fixed schedules ("Lịch cố định") store the route as well as time/days, so
 choosing one fills the whole search form. Home shows them as "Tuyến bạn hay đi".
 
@@ -1187,8 +1218,11 @@ the destination; picking the destination returns to the full form.
 
 Search fields: "Điểm đón", "Điểm đến", "Ngày đi" / "Giờ", and the "Định kỳ" switch
 (when enabled: weekdays, default Monday-Friday, and end date, default 4 weeks), passenger count
-(max 4). No vehicle-type field (filter on results instead) and no route map
-preview on the form. Recurring search no longer auto-creates a fixed
+(max 4), and a "Loại xe" segmented control ("Tất cả" / "Ô tô" / "Xe máy"; Ô tô covers
+4- and 7-seat cars). Choosing "Xe máy" caps passengers at 1. The vehicle type is
+applied client-side to results via `trip.vehicle.vehicleType` and appended to the
+results summary (e.g. "07:30 · T7, 26/09 · 1 người · Xe máy"); the empty state names
+the chosen type. No route map preview on the form. Recurring search no longer auto-creates a fixed
 schedule; the star header button saves the route to "Lịch cố định" with an
 auto-generated title.
 
@@ -1400,7 +1434,7 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 
 - BR-07: a user with no Emergency Contact cannot enter the publish wizard or send a booking request; the flow opens "Liên hệ khẩn cấp" and returns after the first contact is added. Drafts are kept.
 - BR-50/BR-51: during an IN_PROGRESS trip, the driver or passenger holds SOS for 3 seconds on the active-trip screen; early release sends nothing. "Gọi 113" opens the real phone dialer.
-- Contacts live in an in-memory seeded store and reset on reload or sign-out. SMS, GPS link, audio recording, CRITICAL marking and log freezing are simulated, and the SOS dialog must keep saying "Bản mô phỏng" until they are real.
+- Contacts are persisted on the device (SecureStore; localStorage on web) so a reload keeps them, and they are cleared on sign-out. A backend emergency-contacts API is still required for cross-device sync and real SOS alerts. SMS, GPS link, audio recording, CRITICAL marking and log freezing are simulated, and the SOS dialog must keep saying "Bản mô phỏng" until they are real.
 
 ### Trip history and real fare presentation (confirmed 04/11/2026)
 
@@ -1465,11 +1499,12 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - `tripScheduleChangeToleranceMinutes` uses `trip.schedule_change_tolerance_minutes`, default 30, a nonnegative integer. Exactly the tolerance keeps bookings; greater changes or actual route/rest changes atomically cancel and replace. Vehicle, seats, rate and approval mode remain fixed. Unchanged route submissions reuse the saved itinerary and do not force replacement.
 - Before shifting appointments, expire PENDING requests already due at their old authoritative deadline. Terminal booking times remain unchanged. Revision-aware reminder jobs ignore stale schedules; existing deadline checks and bounded lifecycle recovery cover missed enqueue.
 - Driver cancellation requires a reason and no historical BOARD, even on an active trip. Both parties' inbox and push outbox commit with booking/trip state. Post-commit Redis cleanup is best effort; canceled state immediately revokes GPS/code access. Cancellation and editing do not automatically assign fault.
-- Mobile supports recurring preview/publication, template weekday/time editing, impact confirmation, booking appointment deltas and replacement links. Replacement bookings require a fresh capacity/appointment preview and new request key. Admin oversight is read-only. SOS provides dialer assistance only; emergency contacts are user-entered and session-local. Onboard cancellation remains deferred.
+- Mobile supports recurring preview/publication, template weekday/time editing, impact confirmation, booking appointment deltas and replacement links. Replacement bookings require a fresh capacity/appointment preview and new request key. Admin oversight is read-only. SOS provides dialer assistance only; emergency contacts are user-entered and stored on the device only (SecureStore; localStorage on web), cleared on sign-out, until a backend emergency-contacts API exists. Onboard cancellation remains deferred.
 - Runtime schema comes from Backend migrations `1793836800000-AddRecurringTripPublication` and `1793836801000-AddPublishedTripChanges`, not exported DBML. Applying migrations to an application/cloud database and successful two-device acceptance must be verified separately; implementation alone does not establish either.
 
 - Driver active sheets place breakdown and eligible pre-boarding cancellation in a compact upper-right overflow menu; keep next-stop and boarding/alighting actions primary. Opening the menu performs no mutation; retain explicit confirmations and existing server eligibility.
 - “Khách quen” shows up to five recent eligible passengers who have no saved preference with the current driver, ordered by their latest verified ALIGHT. Show avatar, name, verified shared ride count and latest shared date for suggestions and saved passengers. Show the effective discount once with a tag icon for saved passengers and reuse the discount form for direct addition or editing. Keep saved preferences, including disabled ones, in the saved list.
+- “Khách quen” list layout (15/11/2026): a one-line explanation under the header ("Khách đã đi cùng bạn sẽ được giảm theo mức bạn đặt ở các lượt đặt mới trong chuyến của bạn. Phần giảm do bạn chi trả."). Each saved passenger is one row: identity on the left, a tappable pill on the right — "Giảm X%" (tag icon, effective rate) or "Đã tắt" — that opens the discount bottom sheet. No separate "Sửa" row and no bare "−X%". Other screens keep the plain "Sửa"/"Thêm" button.
 
 - Recurring template deletion archives the owner's template, stops future publication and reminders, and sends each affected passenger one notice. Preserve existing trips and bookings.
 

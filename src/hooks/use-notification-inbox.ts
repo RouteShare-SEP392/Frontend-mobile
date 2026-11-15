@@ -1,17 +1,21 @@
 import { NetworkStatus } from '@apollo/client';
-import { useMutation, useQuery } from '@apollo/client/react';
+import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
+import { useOptionalAuth } from '@/context/auth.context';
 import {
   MY_NOTIFICATIONS_QUERY,
   MARK_NOTIFICATION_READ_MUTATION,
 } from '@/graphql/queries/notification.queries';
 import { appendPage } from '@/lib/booking-pagination';
 import { FARE_UPDATED_NOTIFICATION_TITLE } from '@/lib/fare-breakdown';
+import { resolveBookingNotificationTarget } from '@/lib/notification-navigation';
 import type { InboxItem, InboxPage } from '@/types/notification-inbox';
 
 export function useNotificationInbox() {
   const router = useRouter();
+  const client = useApolloClient();
+  const auth = useOptionalAuth();
   const query = useQuery<{ myNotifications: InboxPage }>(MY_NOTIFICATIONS_QUERY, {
     variables: { first: 20 },
     fetchPolicy: 'cache-and-network',
@@ -21,6 +25,8 @@ export function useNotificationInbox() {
     MARK_NOTIFICATION_READ_MUTATION,
   );
   const [selected, setSelected] = useState<InboxItem | null>(null);
+  // When the open notification was tapped; decides whether its reminder has expired.
+  const [openedAt, setOpenedAt] = useState(0);
   const selectedRef = useRef<InboxItem | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [moreError, setMoreError] = useState<string | null>(null);
@@ -71,6 +77,7 @@ export function useNotificationInbox() {
   const open = (item: InboxItem) => {
     selectedRef.current = item;
     setSelected(item);
+    setOpenedAt(Date.now());
     setReadError(null);
     void read(item);
   };
@@ -79,7 +86,7 @@ export function useNotificationInbox() {
     setSelected(null);
     setReadError(null);
   };
-  const openSubject = () => {
+  const openSubject = async () => {
     const item = selectedRef.current;
     if (!item) return;
     const fare = item.title === FARE_UPDATED_NOTIFICATION_TITLE;
@@ -95,13 +102,15 @@ export function useNotificationInbox() {
         pathname: '/recurring-trips',
         params: { templateId: item.recurringTemplateId },
       });
-    else if (item.bookingId)
-      router.push(
-        fare
-          ? { pathname: '/fare-breakdown', params: { bookingId: item.bookingId } }
-          : { pathname: '/booking/[id]', params: { id: item.bookingId } },
-      );
-    else if (item.tripId)
+    else if (item.bookingId) {
+      const target = await resolveBookingNotificationTarget({
+        client,
+        bookingId: item.bookingId,
+        currentUserId: auth?.user?.id,
+        fare,
+      });
+      router.push(target);
+    } else if (item.tripId)
       router.push(
         fare
           ? { pathname: '/fare-breakdown', params: { tripId: item.tripId } }
@@ -143,6 +152,7 @@ export function useNotificationInbox() {
   return {
     page,
     selected,
+    openedAt,
     open,
     close,
     openSubject,

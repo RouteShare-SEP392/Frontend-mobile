@@ -26,9 +26,9 @@ export function ActiveTripsHome() {
                 params: { tripId: t.tripId, ...(t.bookingId ? { bookingId: t.bookingId } : {}) },
               })
             }
-            className="mt-3 p-4 rounded-2xl bg-brand-50 border border-emerald-200"
+            className="mt-3 p-4 rounded-2xl bg-primary-soft border border-primary-border"
           >
-            <Text className="text-brand-700 font-bold">
+            <Text className="text-primary font-bold">
               {t.role === 'DRIVER' ? 'Bạn đang lái chuyến này' : 'Xe đang tới đón bạn'} · Đang diễn
               ra
             </Text>
@@ -36,12 +36,12 @@ export function ActiveTripsHome() {
               {next?.label ?? 'Theo dõi hành trình'}
             </Text>
             {next?.appointment && (
-              <Text className="mt-1">
+              <Text className="mt-1 text-ink">
                 Hẹn {activeTime(next.appointment)} · Xe tới{' '}
                 {fresh ? activeTime(next.eta) : 'Đang cập nhật'}
               </Text>
             )}
-            <Text className="text-brand-700 mt-2">
+            <Text className="text-primary font-semibold mt-2">
               Mở bản đồ
               {t.role === 'DRIVER' && t.pendingCount ? ` · ${t.pendingCount} yêu cầu chờ` : ''} →
             </Text>
@@ -54,7 +54,7 @@ export function ActiveTripsHome() {
           onPress={() => void refetch().catch(() => {})}
           className="min-h-11 justify-center"
         >
-          <Text className="text-red-700">Chưa tải được chuyến đang diễn ra. Chạm để thử lại.</Text>
+          <Text className="text-danger">Chưa tải được chuyến đang diễn ra. Chạm để thử lại.</Text>
         </Pressable>
       )}
     </View>

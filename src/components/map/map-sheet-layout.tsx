@@ -29,6 +29,7 @@ interface Props {
   initialIndex?: number;
   ratios?: readonly number[];
   nativePanel?: boolean;
+  onIndexChange?: (index: number) => void;
 }
 const HandleContext = createContext<MapPanelHandleProps | null>(null);
 function SharedHandle() {
@@ -47,6 +48,7 @@ export function MapSheetLayout({
   initialIndex = 1,
   ratios = MAP_SHEET_RATIOS,
   nativePanel = false,
+  onIndexChange,
 }: Props) {
   const window = useWindowDimensions();
   const [size, setSize] = useState({ width: window.width, height: window.height });
@@ -114,6 +116,7 @@ export function MapSheetLayout({
           onChange={(index, nextPosition) => {
             setSheetIndex(index);
             setPosition(nextPosition);
+            onIndexChange?.(index);
           }}
         >
           {children}
@@ -138,6 +141,7 @@ export function MapSheetLayout({
               if (index >= 0 && index < ratios.length) {
                 setSheetIndex(index);
                 setPosition(Number.isFinite(nextPosition) ? nextPosition : null);
+                onIndexChange?.(index);
               }
             }}
           >

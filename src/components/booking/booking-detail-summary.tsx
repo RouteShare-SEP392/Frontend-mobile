@@ -6,14 +6,18 @@ import type { TripDetailStop } from '@/types/trip-detail';
 import { bookingStatusCopy } from '@/lib/booking-status-copy';
 import { bookingRests } from '@/lib/booking-rests';
 import { formatVnd } from '@/lib/cost-estimate';
-import { colors } from '@/theme/colors';
+import { colors, semanticColors } from '@/theme/colors';
 import { BookingDriverCard } from './booking-driver-card';
 
 const status: Record<BookingApi['status'], { label: string; color: string; background: string }> = {
-  PENDING: { label: 'Chờ tài xế duyệt', color: '#92400e', background: '#fef3c7' },
+  PENDING: {
+    label: 'Chờ tài xế duyệt',
+    color: semanticColors['warning-strong'],
+    background: colors.warningSoft,
+  },
   CONFIRMED: { label: 'Đã xác nhận', color: colors.primary, background: colors.primarySoft },
   COMPLETED: { label: 'Hoàn thành', color: colors.primary, background: colors.primarySoft },
-  REJECTED: { label: 'Bị từ chối', color: '#b91c1c', background: '#fef2f2' },
+  REJECTED: { label: 'Bị từ chối', color: colors.danger, background: colors.dangerSoft },
   CANCELLED: { label: 'Đã hủy', color: colors.textSecondary, background: colors.surfaceMuted },
   EXPIRED: { label: 'Hết hạn', color: colors.textSecondary, background: colors.surfaceMuted },
 };
@@ -149,7 +153,7 @@ export function BookingDetailSummary({
             title="Điểm nghỉ"
             address={stop.stopName || stop.stopAddress}
             detail={`Đến ${time(stop.plannedArrivalTime)} · Rời ${time(stop.plannedDepartureTime)}${day(stop.plannedDepartureTime) !== day(stop.plannedArrivalTime) ? ` · ${day(stop.plannedDepartureTime)}` : ''}`}
-            color="#92400e"
+            color={semanticColors['warning-strong']}
           />
         ))}
         <JourneyRow
@@ -157,7 +161,7 @@ export function BookingDetailSummary({
           startDay={pickupDay}
           title="Dự kiến trả bạn"
           address={booking.dropoffLabel}
-          color="#b91c1c"
+          color={colors.danger}
           last
         />
         <Text style={styles.note}>Thời gian dự kiến đã tính các điểm nghỉ trong lịch trình.</Text>
@@ -199,7 +203,7 @@ const styles = StyleSheet.create({
     padding: 18,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#edf0ed',
+    borderColor: colors.border,
   },
   badge: {
     alignSelf: 'flex-start',
@@ -213,9 +217,19 @@ const styles = StyleSheet.create({
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   badgeText: { fontSize: 15, fontWeight: '700' },
   statusCopy: { fontSize: 15, lineHeight: 22, color: colors.text, marginTop: 12 },
-  deadline: { backgroundColor: '#fffbeb', borderRadius: 12, padding: 12, marginTop: 14 },
-  deadlineTitle: { color: '#92400e', fontSize: 13, lineHeight: 20, fontWeight: '600' },
-  deadlineCopy: { color: '#92400e', fontSize: 12, lineHeight: 18, marginTop: 3 },
+  deadline: { backgroundColor: colors.warningSoft, borderRadius: 12, padding: 12, marginTop: 14 },
+  deadlineTitle: {
+    color: semanticColors['warning-strong'],
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: '600',
+  },
+  deadlineCopy: {
+    color: semanticColors['warning-strong'],
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 3,
+  },
   code: { fontSize: 11, lineHeight: 17, color: colors.textSecondary, marginTop: 14 },
   headingRow: {
     flexDirection: 'row',

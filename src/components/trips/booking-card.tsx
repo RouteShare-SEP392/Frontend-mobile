@@ -1,6 +1,8 @@
 import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { ChevronRight, MessageSquare, Star, Users } from 'lucide-react-native';
+import { View, Text, Pressable } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { MessageSquare, Star, Users } from '@/components/ui/solid-icons';
+import { colors } from '@/theme/colors';
 import { BookingStatus } from '@/types';
 import { MyBooking } from '@/types/booking';
 import { tripDepartureLabel } from '@/lib/trip-calendar';
@@ -8,7 +10,7 @@ import { formatVnd } from '@/lib/cost-estimate';
 import { moneyLabel } from '@/lib/fare-breakdown';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { BookingStatusBadge } from './booking-status-badge';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   booking: MyBooking;
@@ -21,12 +23,12 @@ function RatingLine({ rating }: { rating?: number }) {
     return (
       <View className="flex-row items-center">
         <Text className="text-xs text-muted mr-1">Bạn đã đánh giá</Text>
-        <Star size={12} color={colors.star} fill={colors.star} />
+        <Icon icon={Star} size="xs" tone="star" filled />
         <Text className="text-xs font-bold text-ink ml-0.5">{rating}</Text>
       </View>
     );
   }
-  return <Text className="text-xs font-semibold text-brand-700">Xem chi tiết & đánh giá</Text>;
+  return <Text className="text-xs font-semibold text-primary">Xem chi tiết & đánh giá</Text>;
 }
 
 /** A passenger booking in "Chuyến đi" — flat layout: status, time/fare, route, driver. */
@@ -46,10 +48,9 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
     .join(' · ');
 
   return (
-    <View className="bg-white rounded-[20px] p-4 mb-3 border border-gray-100">
-      <TouchableOpacity
+    <View className="bg-surface rounded-2xl p-4 mb-3 border border-neutral-100">
+      <Pressable
         onPress={handleOpen}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel={`Chuyến ${tripDepartureLabel(booking.departureAt)}, ${booking.originLabel} đến ${booking.destinationLabel}`}
       >
@@ -73,7 +74,7 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
           </View>
           <View className="items-end shrink">
             <Text
-              className={`text-base font-bold ${isEnded && !booking.fareFinalized ? 'text-muted line-through' : 'text-brand-700'}`}
+              className={`text-base font-bold ${isEnded && !booking.fareFinalized ? 'text-muted line-through' : 'text-primary'}`}
             >
               {booking.fareAmount !== undefined
                 ? moneyLabel(booking.fareAmount)
@@ -96,8 +97,8 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
         </View>
 
         <View className="flex-row items-center mt-3">
-          <View className="w-8 h-8 rounded-full bg-brand-50 items-center justify-center mr-2.5">
-            <Text className="text-brand-900 font-bold text-xs">{booking.driver.initials}</Text>
+          <View className="w-8 h-8 rounded-full bg-primary-soft items-center justify-center mr-2.5">
+            <Text className="text-primary font-bold text-xs">{booking.driver.initials}</Text>
           </View>
           <View className="flex-1 mr-2">
             <View className="flex-row items-center">
@@ -106,12 +107,7 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
               </Text>
               {booking.driver.rating > 0 && (
                 <>
-                  <Star
-                    size={11}
-                    color={colors.star}
-                    fill={colors.star}
-                    style={{ marginLeft: 6 }}
-                  />
+                  <Icon icon={Star} size="xs" tone="star" filled style={{ marginLeft: 6 }} />
                   <Text className="text-xs text-muted ml-0.5">{booking.driver.rating}</Text>
                 </>
               )}
@@ -122,16 +118,15 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
               </Text>
             )}
           </View>
-          {!showFooter && <ChevronRight size={16} color={colors.textSubtle} />}
+          {!showFooter && <Icon icon={ChevronRight} size="sm" tone="subtle" />}
         </View>
-      </TouchableOpacity>
+      </Pressable>
 
       {/* Footer: chat for active trips, rating / reason for history */}
       {showFooter && (
-        <View className="flex-row items-center justify-between mt-3 pt-3 border-t border-gray-100">
-          <TouchableOpacity
+        <View className="flex-row items-center justify-between mt-3 pt-3 border-t border-neutral-100">
+          <Pressable
             onPress={handleOpen}
-            activeOpacity={0.85}
             className="flex-1 mr-2 min-h-11 justify-center"
             accessibilityRole="button"
             accessibilityLabel="Xem chi tiết đặt chỗ"
@@ -141,20 +136,20 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
             ) : isEnded ? (
               <Text className="text-xs text-muted">{booking.endedReason}</Text>
             ) : (
-              <Text className="text-xs font-semibold text-brand-700">Xem chi tiết</Text>
+              <Text className="text-xs font-semibold text-primary">Xem chi tiết</Text>
             )}
-          </TouchableOpacity>
+          </Pressable>
 
           {showChat && (
-            <TouchableOpacity
+            <Pressable
               onPress={handleChat}
-              className="flex-row items-center bg-gray-100 px-3 h-11 rounded-xl active:bg-gray-200"
+              className="flex-row items-center bg-surface-muted px-3 h-11 rounded-xl active:bg-neutral-200"
               accessibilityRole="button"
               accessibilityLabel={`Nhắn tin với ${booking.driver.name}`}
             >
-              <MessageSquare size={14} color={colors.textSecondary} />
-              <Text className="text-xs font-semibold text-gray-700 ml-1.5">Nhắn tin</Text>
-            </TouchableOpacity>
+              <Icon icon={MessageSquare} size="xs" tone="muted" />
+              <Text className="text-xs font-semibold text-ink ml-1.5">Nhắn tin</Text>
+            </Pressable>
           )}
         </View>
       )}

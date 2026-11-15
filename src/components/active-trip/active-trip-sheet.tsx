@@ -15,6 +15,7 @@ import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel'
 import { EarlyDropoffDialog } from './early-dropoff-dialog';
 import { DriverTripMenu } from './driver-trip-menu';
 import { RepeatPassengerAction } from '@/components/booking/repeat-passenger-action';
+import { colors } from '@/theme/colors';
 export function ActiveTripSheet({
   view,
   now,
@@ -53,7 +54,7 @@ export function ActiveTripSheet({
       )}
 
       {!fresh && (
-        <Text className="text-amber-800 mt-3">
+        <Text className="text-warning-text mt-3">
           {view.positionQuality === 'OFF_ROUTE'
             ? 'Xe đang ngoài tuyến dự kiến.'
             : 'Vị trí xe chưa cập nhật.'}{' '}
@@ -79,8 +80,8 @@ export function ActiveTripSheet({
         </View>
       )}
       {next && view.role === 'PASSENGER' && (
-        <View className="bg-brand-50 rounded-2xl p-4 mt-4">
-          <Text className="font-bold text-brand-700">
+        <View className="bg-primary-soft rounded-2xl p-4 mt-4 border border-primary-border">
+          <Text className="font-bold text-primary">
             Điểm tiếp theo ·{' '}
             {next.type === 'PICKUP'
               ? 'Đón khách'
@@ -97,11 +98,13 @@ export function ActiveTripSheet({
           )}
           <Text className="text-ink mt-1">{next.label}</Text>
           {!!next.appointment && (
-            <Text className="mt-1">Giờ hẹn: {activeTime(next.appointment)}</Text>
+            <Text className="mt-1 text-ink">Giờ hẹn: {activeTime(next.appointment)}</Text>
           )}
-          <Text>Xe dự kiến tới: {fresh ? activeTime(next.eta) : 'Đang cập nhật'}</Text>
+          <Text className="text-ink">
+            Xe dự kiến tới: {fresh ? activeTime(next.eta) : 'Đang cập nhật'}
+          </Text>
           {fresh && view.distanceToNextMeters != null && (
-            <Text>{(view.distanceToNextMeters / 1000).toFixed(1)} km</Text>
+            <Text className="text-muted">{(view.distanceToNextMeters / 1000).toFixed(1)} km</Text>
           )}
         </View>
       )}
@@ -120,10 +123,10 @@ export function ActiveTripSheet({
           }}
           className="min-h-11 flex-row items-center gap-2 mt-1"
         >
-          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#ef4444' }} />
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.danger }} />
           <Text className="text-sm text-muted">Yêu cầu chờ duyệt</Text>
-          <Text className="text-sm font-semibold text-brand-700">{view.pendingCount}</Text>
-          <Text className="text-sm font-semibold text-brand-700 ml-auto">Xem ›</Text>
+          <Text className="text-sm font-semibold text-primary">{view.pendingCount}</Text>
+          <Text className="text-sm font-semibold text-primary ml-auto">Xem ›</Text>
         </Pressable>
       )}
       {view.role === 'DRIVER' && (
@@ -200,13 +203,13 @@ export function ActiveTripSheet({
             onChanged={onRefresh}
           />
         ) : (
-          <Text className="text-amber-800">Cần cập nhật vị trí xe trước khi duyệt.</Text>
+          <Text className="text-warning-text">Cần cập nhật vị trí xe trước khi duyệt.</Text>
         ))}
       <Text className="font-bold text-ink mt-5 mb-2">Các điểm tiếp theo</Text>
       {groupMilestones(
         view.milestones.filter((m) => view.role !== 'DRIVER' || m.id !== next?.id),
       ).map((g) => (
-        <View key={g.id} className="border-b border-gray-100 py-3">
+        <View key={g.id} className="border-b border-border py-3">
           {g.items.map((m) => (
             <View key={m.id} className="mb-2 flex-row gap-3">
               <View
@@ -215,13 +218,13 @@ export function ActiveTripSheet({
                   height: 20,
                   borderRadius: 10,
                   borderWidth: 1,
-                  borderColor: '#d1d5db',
+                  borderColor: colors.borderStrong,
                   alignItems: 'center',
                   justifyContent: 'center',
                   marginTop: 2,
                 }}
               >
-                <Text style={{ fontSize: 10, color: '#5B6660' }}>
+                <Text style={{ fontSize: 10, color: colors.textSecondary }}>
                   {m.type === 'REST'
                     ? 'Ⅱ'
                     : m.type === 'PICKUP'
@@ -243,7 +246,7 @@ export function ActiveTripSheet({
                   · {m.label}
                 </Text>
                 {m.passengerName && (
-                  <Text>
+                  <Text className="text-ink">
                     {m.passengerName} · {m.seats} chỗ
                   </Text>
                 )}

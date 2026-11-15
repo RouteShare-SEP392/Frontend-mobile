@@ -1,21 +1,14 @@
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
-import {
-  BadgeCheck,
-  Car,
-  ChevronRight,
-  Clock,
-  MapPin,
-  Repeat2,
-  Star,
-  Tag,
-} from 'lucide-react-native';
+import { View, Text, Pressable, Image } from 'react-native';
+import { colors } from '@/theme/colors';
+import { ChevronRight, Repeat2, Tag } from 'lucide-react-native';
+import { BadgeCheck, Car, Clock, MapPin, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
 import { formatKm, formatEstimatedVnd } from '@/lib/cost-estimate';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
 
 interface Props {
   trip: TripResult;
@@ -54,10 +47,9 @@ export const TripResultCard = React.memo(function TripResultCard({
   const driverRating = displayRating(trip.driver.rating, trip.driver.reviewCount);
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handleOpen}
-      activeOpacity={0.85}
-      className="bg-white rounded-2xl p-4 mb-3.5 border border-gray-200"
+      className="bg-surface rounded-2xl p-4 mb-3.5 border border-neutral-100 active:bg-surface-muted"
       accessibilityRole="button"
       accessibilityLabel={`Chuyến của ${trip.driver.name}, khởi hành ${trip.departureTime} ${dayLabel}, đón gần bạn nhất tại ${nearestPickup.label}`}
     >
@@ -79,7 +71,7 @@ export const TripResultCard = React.memo(function TripResultCard({
             <Text className="font-bold text-lg text-ink mr-1.5">{trip.driver.name}</Text>
             {trip.recurringTemplateId && (
               <View className="mr-2 flex-row items-center gap-1 rounded-full bg-indigo-50 px-2 py-1">
-                <Repeat2 size={12} color="#4338ca" />
+                <Repeat2 size={12} color={colors.recurring} />
                 <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
               </View>
             )}
@@ -95,7 +87,7 @@ export const TripResultCard = React.memo(function TripResultCard({
           <View className="flex-row items-center mt-0.5">
             {driverRating ? (
               <>
-                <Star size={12} color={colors.star} fill={colors.star} />
+                <Icon icon={Star} size="xs" tone="star" filled />
                 <Text className="text-xs font-bold text-ink ml-1">{driverRating}</Text>
                 <Text className="text-xs text-muted ml-0.5">
                   ({trip.driver.reviewCount} đánh giá)
@@ -108,7 +100,7 @@ export const TripResultCard = React.memo(function TripResultCard({
             )}
           </View>
           <View className="flex-row items-center mt-1">
-            <Car size={13} color={colors.textMuted} />
+            <Icon icon={Car} size="xs" tone="muted" />
             <Text className="text-xs text-muted ml-1.5">
               {trip.driver.vehicleName} ·{' '}
               <Text className="text-brand-700 font-semibold">Còn {trip.availableSeats} chỗ</Text>
@@ -173,7 +165,7 @@ export const TripResultCard = React.memo(function TripResultCard({
           <View className="gap-1">
             {trip.fareEstimate.discountPercent > 0 && (
               <View className="self-start flex-row items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5">
-                <Tag size={12} color="#047857" />
+                <Tag size={12} color={colors.success} />
                 <Text className="text-xs font-semibold text-emerald-800">
                   Khách quen −{trip.fareEstimate.discountPercent}%
                 </Text>
@@ -197,6 +189,6 @@ export const TripResultCard = React.memo(function TripResultCard({
           <ChevronRight size={16} color={colors.primaryDark} />
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 });

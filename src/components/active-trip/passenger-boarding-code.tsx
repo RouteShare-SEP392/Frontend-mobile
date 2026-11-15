@@ -45,16 +45,16 @@ export function PassengerBoardingCode({ bookingId }: { bookingId: string }) {
     };
   }, [userId, bookingId, revision, client]);
   return (
-    <View className="bg-white rounded-2xl border border-gray-100 p-4 mt-4">
+    <View className="bg-surface rounded-2xl border border-border p-4 mt-4">
       <Text className="font-bold text-ink">Mã xác nhận đón</Text>
-      <Text className="text-3xl font-bold tracking-widest text-brand-700 my-2">
+      <Text className="text-3xl font-bold tracking-widest text-primary my-2">
         {state.code ?? '— — — —'}
       </Text>
       <Text className="text-muted text-xs">
         Chỉ cung cấp mã khi bạn lên đúng xe. Mã dùng cho toàn bộ đặt chỗ.
       </Text>
       {state.offline && (
-        <Text className="text-amber-900 mt-2">
+        <Text className="text-warning-text mt-2">
           {state.code
             ? 'Đang hiển thị mã đã lưu. Nếu mã không còn đúng, kết nối lại để làm mới.'
             : 'Chưa lấy được mã. Kiểm tra kết nối rồi thử lại.'}
@@ -69,7 +69,7 @@ export function PassengerBoardingCode({ bookingId }: { bookingId: string }) {
         {state.loading ? (
           <ActivityIndicator />
         ) : (
-          <Text className="font-semibold text-brand-700">Làm mới mã</Text>
+          <Text className="font-semibold text-primary">Làm mới mã</Text>
         )}
       </Pressable>
     </View>

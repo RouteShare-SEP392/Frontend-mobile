@@ -1,4 +1,5 @@
 import type { InboxItem } from '@/types/notification-inbox';
+import { colors, semanticColors } from '@/theme/colors';
 
 function vietnamDay(value: string | Date): string {
   const time = new Date(value).getTime();
@@ -40,10 +41,26 @@ export function notificationSections(items: InboxItem[], now = new Date()) {
 }
 export function notificationAccent(title: string) {
   if (/hủy|từ chối|không khởi hành|tạm khóa/i.test(title))
-    return { icon: 'alert' as const, color: '#DC2626', background: '#FEF2F2' };
+    return {
+      icon: 'alert' as const,
+      color: semanticColors['danger-strong'],
+      background: semanticColors['danger-soft'],
+    };
   if (/sắp|hết hạn|thay đổi/i.test(title))
-    return { icon: 'clock' as const, color: '#B45309', background: '#FFFBEB' };
+    return {
+      icon: 'clock' as const,
+      color: semanticColors['warning-strong'],
+      background: semanticColors['warning-soft'],
+    };
   if (/xác nhận|thành công|hoàn tất|kết thúc/i.test(title))
-    return { icon: 'check' as const, color: '#1E614D', background: '#EAF4EF' };
-  return { icon: 'bell' as const, color: '#475569', background: '#F1F5F9' };
+    return {
+      icon: 'check' as const,
+      color: colors.primary,
+      background: colors.primarySoft,
+    };
+  return {
+    icon: 'bell' as const,
+    color: colors.textMuted,
+    background: colors.surfaceMuted,
+  };
 }

@@ -3,7 +3,7 @@ import {
   Modal,
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   ActivityIndicator,
   Platform,
@@ -23,6 +23,7 @@ import { REVERSE_GEOCODE } from '@/graphql/queries/geocoding.queries';
 import { MapZoomControls } from '@/components/map/map-zoom-controls';
 import { MapboxTileLayer } from '@/components/map/mapbox-tile-layer';
 import { VietnamTerritoryMarkers } from '@/components/map/vietnam-territory-markers';
+import { colors } from '@/theme/colors';
 import { generatePickerMapHtml } from '@/components/map/leaflet-html';
 
 interface Props {
@@ -231,14 +232,14 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
 
         {/* ── FLOATING TOP HEADER ── */}
         <View style={[styles.floatingHeader, { top: insets.top + 8 }]}>
-          <TouchableOpacity
+          <Pressable
             onPress={onClose}
             style={styles.backBtn}
             accessibilityRole="button"
             accessibilityLabel="Quay lại"
           >
-            <ChevronLeft size={24} color="#1A1F1C" />
-          </TouchableOpacity>
+            <ChevronLeft size={24} color={colors.text} />
+          </Pressable>
 
           <View style={styles.headerTitlePill}>
             <Text style={styles.headerTitleText} numberOfLines={1}>
@@ -272,15 +273,14 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
           />
         </View>
 
-        <TouchableOpacity
+        <Pressable
           style={[styles.locateBtn, { top: insets.top + 76, left: 16, right: undefined }]}
-          accessibilityRole="button"
-          accessibilityLabel="Định vị"
           onPress={handleMyLocation}
-          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel="Vị trí hiện tại"
         >
-          <LocateFixed size={22} color="#1F5C45" />
-        </TouchableOpacity>
+          <LocateFixed size={22} color={colors.primary} />
+        </Pressable>
 
         {/* ── GRAB DRAGGABLE / COLLAPSIBLE BOTTOM SHEET ── */}
         <View
@@ -291,30 +291,31 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
           ]}
         >
           {/* Drag Handle Bar */}
-          <TouchableOpacity
+          <Pressable
             style={styles.handleContainer}
             onPress={() => setIsCollapsed((prev) => !prev)}
-            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Thu gọn hoặc mở rộng bảng chọn điểm"
           >
             <View style={styles.handleBar} />
-          </TouchableOpacity>
+          </Pressable>
 
           {isCollapsed ? (
             /* Collapsed State: 1 Compact Line */
-            <TouchableOpacity
+            <Pressable
               style={styles.collapsedRow}
               onPress={() => setIsCollapsed(false)}
-              activeOpacity={0.8}
+              accessibilityRole="button"
             >
-              <MapPin size={18} color="#1F5C45" />
+              <MapPin size={18} color={colors.primary} />
               <Text style={styles.collapsedAddressText} numberOfLines={1}>
                 {pin.label}
               </Text>
               <View style={styles.expandPrompt}>
                 <Text style={styles.expandPromptText}>Chi tiết</Text>
-                <ChevronUp size={16} color="#1F5C45" />
+                <ChevronUp size={16} color={colors.primary} />
               </View>
-            </TouchableOpacity>
+            </Pressable>
           ) : (
             /* Expanded Default State: Full Address Card + Big CTA */
             <View style={styles.sheetContent}>
@@ -331,19 +332,19 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
                         : `${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}`}
                     </Text>
                   </View>
-                  {resolving && <ActivityIndicator size="small" color="#1F5C45" />}
+                  {resolving && <ActivityIndicator size="small" color={colors.primary} />}
                 </View>
               </View>
 
               {/* Big Grab Confirmation Button */}
-              <TouchableOpacity
+              <Pressable
                 style={styles.confirmBtn}
                 onPress={handleConfirm}
-                activeOpacity={0.85}
+                accessibilityRole="button"
               >
-                <Navigation size={18} color="#ffffff" style={styles.confirmIcon} />
+                <Navigation size={18} color={colors.onPrimary} style={styles.confirmIcon} />
                 <Text style={styles.confirmBtnText}>{confirmText}</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           )}
         </View>
@@ -355,7 +356,7 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: colors.surfaceMuted,
   },
   /* Floating Header */
   floatingHeader: {
@@ -371,21 +372,21 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOpacity: 0.14,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 4,
   },
   headerTitlePill: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 22,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOpacity: 0.12,
     shadowRadius: 5,
     shadowOffset: { width: 0, height: 2 },
@@ -395,7 +396,7 @@ const styles = StyleSheet.create({
   headerTitleText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1A1F1C',
+    color: colors.text,
     textAlign: 'center',
   },
   headerPlaceholder: {
@@ -419,18 +420,18 @@ const styles = StyleSheet.create({
     zIndex: 15,
   },
   tooltipPill: {
-    backgroundColor: '#111827',
+    backgroundColor: colors.text,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOpacity: 0.25,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
     elevation: 4,
   },
   tooltipText: {
-    color: '#ffffff',
+    color: colors.onPrimary,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -442,7 +443,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 6,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: '#111827',
+    borderTopColor: colors.text,
     marginBottom: 4,
   },
   pinIconContainer: {
@@ -452,12 +453,12 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#1F5C45',
+    backgroundColor: colors.primary,
     borderWidth: 3,
-    borderColor: '#ffffff',
+    borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOpacity: 0.3,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
@@ -467,12 +468,12 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
   },
   pinNeedle: {
     width: 3,
     height: 12,
-    backgroundColor: '#1F5C45',
+    backgroundColor: colors.primary,
     marginTop: -2,
     borderRadius: 1.5,
   },
@@ -490,10 +491,10 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOpacity: 0.16,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
@@ -506,11 +507,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOpacity: 0.12,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: -4 },
@@ -530,7 +531,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4.5,
     borderRadius: 2.5,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: colors.borderStrong,
   },
   sheetContent: {
     paddingTop: 4,
@@ -546,11 +547,11 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#1F5C45',
+    backgroundColor: colors.primary,
     marginRight: 12,
   },
   targetDotDest: {
-    backgroundColor: '#111827',
+    backgroundColor: colors.text,
   },
   addressTextContainer: {
     flex: 1,
@@ -559,21 +560,21 @@ const styles = StyleSheet.create({
   addressMainTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1A1F1C',
+    color: colors.text,
     marginBottom: 2,
   },
   addressSubtitle: {
     fontSize: 12,
-    color: '#6B7280',
+    color: colors.textMuted,
   },
   confirmBtn: {
-    backgroundColor: '#1F5C45',
+    backgroundColor: colors.primary,
     height: 48,
     borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#1F5C45',
+    shadowColor: colors.primary,
     shadowOpacity: 0.3,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
@@ -583,7 +584,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   confirmBtnText: {
-    color: '#ffffff',
+    color: colors.onPrimary,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -597,14 +598,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     fontWeight: '600',
-    color: '#1A1F1C',
+    color: colors.text,
     marginLeft: 8,
     marginRight: 12,
   },
   expandPrompt: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E6F4EA',
+    backgroundColor: colors.primarySoft,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
@@ -612,7 +613,7 @@ const styles = StyleSheet.create({
   expandPromptText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#1F5C45',
+    color: colors.primary,
     marginRight: 2,
   },
 });

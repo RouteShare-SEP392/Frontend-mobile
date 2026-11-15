@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, Pressable } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { colors, semanticColors } from '@/theme/colors';
 export function RecurringWeekdays({
   value,
   onChange,
@@ -52,7 +52,7 @@ export function RecurringWeekdays({
             <Text
               style={{
                 color: selectedToday
-                  ? '#92400E'
+                  ? semanticColors['warning-strong']
                   : value.includes(day)
                     ? colors.primary
                     : colors.textSecondary,
@@ -73,7 +73,7 @@ export function RecurringWeekdays({
                 style={{
                   fontSize: 8,
                   fontWeight: '600',
-                  color: selectedToday ? '#92400E' : colors.textSecondary,
+                  color: selectedToday ? semanticColors['warning-strong'] : colors.textSecondary,
                   marginTop: 3,
                 }}
               >

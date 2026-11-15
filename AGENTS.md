@@ -39,6 +39,17 @@
 - Provide accessibility roles/labels, at least 44x44 touch targets, safe-area handling, and keyboard avoidance.
 - Preserve Husky/lint-staged checks. Run lint, typecheck, and focused Jest/React Native Testing Library tests; validate important native interactions on Android and report when device testing was not performed.
 
+## Design system (colours, icons, buttons)
+
+- Colours come only from `src/theme/tokens.js` (feeds `tailwind.config.js` and `src/theme/colors.ts`). Never hard-code hex in screens/components and never add colours directly to those two files; add or change a token instead.
+- New code uses semantic tokens (`bg-primary`, `text-ink`, `text-muted`, `bg-surface`, `border-border`, `bg-danger-soft`, `text-warning-strong`, `colors.*`) and `neutral-*` instead of Tailwind defaults (`gray-*`, `red-*`, `amber-*`, `emerald-*`, `white`/`black`). Legacy `brand-*` classes remain valid until migrated.
+- Render icons through `<Icon icon={X} size="md" tone="primary" />` (`src/components/ui/icon.tsx`); no free numeric icon sizes or raw colour props. Map markers may use `map-*` tones.
+- Primary/secondary actions use `<Button>` / `<IconButton>` (`src/components/ui/`); do not hand-build `Pressable` + `ActivityIndicator` buttons. Need a new variant or token? Extend the shared component or `tokens.js`, never a local copy.
+- Service tiles, empty states, and onboarding illustrations use `<UberTileIcon name=… size=… />` (`src/components/ui/uber-tile-icon/`), and tab bar / menu rows use `<UberGlyph name=… size=… tone=… />` (`src/components/ui/uber-glyph.tsx`). Artwork is RouteShare's own SVG; never trace or embed other apps' icons. UI controls keep `<Icon>`.
+- Primary colour direction is pending team sign-off; token names are stable, so use them now.
+- Screen building blocks: `<Screen header footer scroll keyboardAvoiding>` (`ui/screen.tsx`) for the safe-area frame and sticky footer, `<ScreenHeader>` (supports `leading`, `onPressTitle` and `variant="plain"`) for every stack header, `<LoadingState>`, `<ErrorState>` (`ui/states.tsx`) and `<EmptyState>` for the loading, error and empty states, and `Card` / `Segmented` / `ListRow` from `ui/primitives.tsx` instead of copying their class strings.
+- `eslint-rules/routeshare.js` enforces these rules. `routeshare/no-active-on-view` is an error: an `active:` class on View/Text makes NativeWind create its own Pressable that swallows the parent's tap; use the parent Pressable's `({ pressed })`. The following are warnings to fix when a file is touched: `routeshare/design-tokens` (hex or white/black classes), `TouchableOpacity` imports, and Apollo imports in `app/`. Never add new warnings.
+
 ## Maps and location
 
 - Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Driver origins use green circles; passenger pickups use green pins; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Keep GPS/navigation distinct and anchor circles at center, pins at tip.

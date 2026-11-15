@@ -9,6 +9,7 @@ import {
 import { useRecurringAction } from '@/hooks/use-recurring-action';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { RecurringActionFeedback } from './recurring-action-feedback';
+import { colors } from '@/theme/colors';
 
 const ARCHIVE_TEMPLATE = gql`
   mutation ArchiveRecurringTripTemplate($input: ArchiveRecurringTemplateInput!) {
@@ -83,7 +84,11 @@ export function DriverTemplateControls({
           );
         }}
       >
-        {automatic ? <PowerOff size={18} color="#334155" /> : <Power size={18} color="#16634b" />}
+        {automatic ? (
+          <PowerOff size={18} color={colors.text} />
+        ) : (
+          <Power size={18} color={colors.primary} />
+        )}
         <Text className="text-ink">
           {needsInitialBatch
             ? 'Xem và đăng đợt đầu'
@@ -106,7 +111,7 @@ export function DriverTemplateControls({
           });
         }}
       >
-        <Users size={18} color="#334155" />
+        <Users size={18} color={colors.text} />
         <Text className="text-ink">Quản lý khách định kỳ</Text>
       </Pressable>
       <RecurringActionFeedback
@@ -139,7 +144,7 @@ export function DriverTemplateControls({
           )
         }
       >
-        <Trash2 size={18} color="#b91c1c" />
+        <Trash2 size={18} color={colors.dangerStrong} />
         <Text className="font-semibold text-red-700">Xóa mẫu</Text>
       </Pressable>
       <RecurringActionFeedback

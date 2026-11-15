@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
-import { Clock } from 'lucide-react-native';
+import { Clock } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { colors } from '@/theme/colors';
 import {
@@ -87,7 +88,7 @@ export function PublishScheduleWaypointRow({
           cssInterop={false}
           style={[inputStyles.timeBox, message && inputStyles.invalid, disabled && styles.disabled]}
         >
-          <Clock size={20} color={message ? colors.danger : colors.primary} />
+          <Icon icon={Clock} size="md" tone={message ? 'danger' : 'primary'} />
           <BottomSheetTextInput
             accessibilityLabel={`Giờ xuất phát từ điểm dừng ${index + 1}`}
             accessibilityHint="Nhập giờ và phút, ví dụ 19:00"

@@ -1,11 +1,12 @@
 import { Stack } from 'expo-router';
+import { colors } from '@/theme/colors';
 
 export default function AuthLayout() {
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: '#ffffff' },
+        contentStyle: { backgroundColor: colors.surface },
       }}
     >
       <Stack.Screen name="sign-in" options={{ title: 'Đăng nhập' }} />

@@ -57,8 +57,8 @@ function Content({ userId, bookingId }: { userId: string; bookingId?: string }) 
     );
   return (
     <Modal visible transparent animationType="fade" onShow={markShown} onRequestClose={close}>
-      <View className="flex-1 justify-center bg-black/40 px-5">
-        <View className="bg-white rounded-3xl p-5">
+      <View className="flex-1 justify-center bg-ink/40 px-5">
+        <View className="bg-surface rounded-3xl p-5">
           <Text className="text-xl font-bold text-ink">Đánh giá khách sau chuyến đi</Text>
           <Text className="text-muted mt-3">
             Bạn có thể đánh giá riêng từng người đặt chỗ, hoặc để sau.
@@ -69,9 +69,9 @@ function Content({ userId, bookingId }: { userId: string; bookingId?: string }) 
               close();
               router.push({ pathname: '/trip-reviews', params: { tripId: next.tripId } });
             }}
-            className="min-h-11 justify-center items-center bg-brand-700 rounded-xl mt-4 p-3"
+            className="min-h-11 justify-center items-center bg-primary rounded-xl mt-4 p-3"
           >
-            <Text className="text-white font-bold">Đánh giá khách</Text>
+            <Text className="text-on-primary font-bold">Đánh giá khách</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"

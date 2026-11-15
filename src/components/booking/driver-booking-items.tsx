@@ -130,13 +130,13 @@ export function ConfirmedPassengerItem({
           label="Đón"
           address={booking.pickupLabel}
           at={booking.plannedPickupTime}
-          accent="#2563eb"
+          accent={colors.info}
         />
         <Point
           label="Trả"
           address={booking.dropoffLabel}
           at={booking.plannedDropoffTime}
-          accent="#2563eb"
+          accent={colors.info}
           last
         />
       </View>
@@ -176,7 +176,7 @@ export function SeatIntervalItem({
 const styles = StyleSheet.create({
   item: {
     borderTopWidth: 1,
-    borderTopColor: '#edf0ed',
+    borderTopColor: colors.border,
     paddingTop: 16,
     marginTop: 12,
     paddingBottom: 4,
@@ -186,8 +186,8 @@ const styles = StyleSheet.create({
   seats: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#1d4ed8',
-    backgroundColor: '#eff6ff',
+    color: colors.info,
+    backgroundColor: colors.infoSoft,
     borderRadius: 8,
     paddingHorizontal: 9,
     paddingVertical: 5,
@@ -238,6 +238,6 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   capacityCaption: { fontSize: 10, color: colors.primary, marginTop: 3 },
-  full: { backgroundColor: '#fef2f2' },
-  fullText: { fontSize: 13, color: '#b91c1c' },
+  full: { backgroundColor: colors.dangerSoft },
+  fullText: { fontSize: 13, color: colors.danger },
 });

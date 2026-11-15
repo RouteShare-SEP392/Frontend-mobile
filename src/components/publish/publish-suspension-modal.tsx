@@ -1,5 +1,5 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ShieldAlert } from 'lucide-react-native';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { colors } from '@/theme/colors';
 
 interface Props {
@@ -34,7 +34,7 @@ export function PublishSuspensionModal({ visible, suspendedUntil, onAcknowledge 
       <View cssInterop={false} style={styles.overlay}>
         <View cssInterop={false} style={styles.card} accessibilityViewIsModal>
           <View cssInterop={false} style={styles.icon}>
-            <ShieldAlert size={32} color={colors.warning} />
+            <UberTileIcon name="shield" size={44} />
           </View>
           <Text cssInterop={false} accessibilityRole="header" style={styles.title}>
             Tạm khóa quyền đăng chuyến
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#FFF7ED',
+    backgroundColor: colors.warningSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

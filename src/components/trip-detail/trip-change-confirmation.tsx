@@ -7,28 +7,30 @@ export function TripChangeConfirmation({ flow }: { flow: ReturnType<typeof useDr
   const preview = flow.preview;
   return (
     <Modal visible={!!preview} transparent animationType="slide" onRequestClose={flow.dismiss}>
-      <View className="flex-1 justify-end bg-black/40">
+      <View className="flex-1 justify-end bg-ink/40">
         <ScrollView
           contentContainerStyle={{ padding: 24, gap: 14 }}
-          className="bg-white rounded-t-3xl max-h-[80%]"
+          className="bg-surface rounded-t-3xl max-h-[80%]"
         >
-          <Text className="text-xl font-bold">
+          <Text className="text-xl font-bold text-ink">
             {preview?.requiresReplacement ? 'Tạo chuyến thay thế?' : 'Xác nhận đổi giờ'}
           </Text>
           {preview && (
             <>
-              <Text>Giờ cũ: {formatVietnamTimestamp(preview.previousDepartureTime)}</Text>
-              <Text className="font-bold text-brand-700">
+              <Text className="text-ink">
+                Giờ cũ: {formatVietnamTimestamp(preview.previousDepartureTime)}
+              </Text>
+              <Text className="font-bold text-primary">
                 Giờ mới: {formatVietnamTimestamp(preview.proposedDepartureTime)}
               </Text>
               <Text className="text-muted">
                 Giờ đăng gốc: {formatVietnamTimestamp(preview.originalDepartureTime)} · Ngưỡng giữ
                 booking: {preview.toleranceMinutes} phút.
               </Text>
-              <Text>
+              <Text className="text-ink">
                 {preview.pendingCount} yêu cầu chờ · {preview.confirmedCount} đặt chỗ đã xác nhận
               </Text>
-              <Text className={preview.requiresReplacement ? 'text-amber-800' : 'text-muted'}>
+              <Text className={preview.requiresReplacement ? 'text-warning-text' : 'text-muted'}>
                 {preview.requiresReplacement
                   ? 'Chuyến cũ và tất cả đặt chỗ hiện tại sẽ bị hủy. Khách được thông báo để xem và đặt lại chuyến mới.'
                   : 'Giữ các đặt chỗ; giờ hẹn đón/trả thay đổi cùng khoảng thời gian. Khách sẽ được thông báo.'}
@@ -43,16 +45,16 @@ export function TripChangeConfirmation({ flow }: { flow: ReturnType<typeof useDr
             maxLength={200}
             value={explanation}
             onChangeText={setExplanation}
-            className="border border-gray-200 rounded-xl p-3 min-h-20"
+            className="border border-border rounded-xl p-3 min-h-20 text-ink bg-surface-muted"
           />
-          {flow.error && <Text className="text-red-600">{flow.error}</Text>}
+          {flow.error && <Text className="text-danger">{flow.error}</Text>}
           <Pressable
             accessibilityRole="button"
             disabled={flow.loading}
             onPress={() => void flow.confirm(explanation.trim() || undefined)}
-            className="bg-brand-700 rounded-xl p-4 items-center"
+            className="bg-primary rounded-xl p-4 items-center"
           >
-            <Text className="text-white font-bold">
+            <Text className="text-on-primary font-bold">
               {flow.loading ? 'Đang cập nhật…' : 'Xác nhận thay đổi'}
             </Text>
           </Pressable>
@@ -62,7 +64,7 @@ export function TripChangeConfirmation({ flow }: { flow: ReturnType<typeof useDr
             onPress={flow.dismiss}
             className="p-4 items-center"
           >
-            <Text>Quay lại kiểm tra</Text>
+            <Text className="text-ink font-semibold">Quay lại kiểm tra</Text>
           </Pressable>
         </ScrollView>
       </View>

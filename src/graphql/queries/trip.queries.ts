@@ -145,6 +145,7 @@ export const SEARCH_TRIPS_QUERY = gql`
         vehicle {
           id
           make
+          vehicleType
           model
           color
           plateNumber

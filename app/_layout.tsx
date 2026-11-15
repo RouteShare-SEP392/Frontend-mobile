@@ -1,14 +1,16 @@
 import '../global.css';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+// eslint-disable-next-line no-restricted-imports -- Root ApolloProvider setup
 import { ApolloProvider } from '@apollo/client/react';
 import { apolloClient } from '@/graphql/apollo-client';
 import { AuthProvider, useAuth } from '@/context/auth.context';
-import { ActivityIndicator, View, Text, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
+import { LoadingState } from '@/components/ui/states';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 import * as WebBrowser from 'expo-web-browser';
@@ -27,9 +29,19 @@ if (Platform.OS === 'android') {
  */
 function NavigationGuard() {
   const { isLoading, isAuthenticated } = useAuth();
+  const [splashDone, setSplashDone] = useState(false);
   const segments = useSegments();
   const router = useRouter();
   const isMapEmbed = segments[0] === 'map-embed';
+  // Dev-only mock-data UI prototype (app/prototype) is browsable without signing in.
+  const isPrototype = __DEV__ && segments[0] === 'prototype';
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSplashDone(true), 1800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const showLoading = isLoading || (!isMapEmbed && !isPrototype && !splashDone);
 
   // Kích hoạt lắng nghe & đăng ký Push Notifications tự động
   usePushNotifications();
@@ -49,14 +61,21 @@ function NavigationGuard() {
     }
   }, []);
 
-  // This store is in memory only; do not leave it for the next account on this device.
+  // Contacts are saved on this device; never leave them for the next account.
+  // Wait for the async rehydration first, or it could restore them after the reset.
   useEffect(() => {
     if (isLoading || isAuthenticated) return;
-    useEmergencyContactsStore.getState().resetContacts();
+    const { persist } = useEmergencyContactsStore;
+    const reset = () => useEmergencyContactsStore.getState().resetContacts();
+    if (persist.hasHydrated()) {
+      reset();
+      return;
+    }
+    return persist.onFinishHydration(reset);
   }, [isLoading, isAuthenticated]);
 
   useEffect(() => {
-    if (isLoading || isMapEmbed) return;
+    if (showLoading || isMapEmbed || isPrototype) return;
 
     const inAuthGroup = segments[0] === '(auth)';
 
@@ -65,7 +84,7 @@ function NavigationGuard() {
     } else if (isAuthenticated && inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [isLoading, isAuthenticated, isMapEmbed, segments, router]);
+  }, [showLoading, isAuthenticated, isMapEmbed, isPrototype, segments, router]);
 
   if (isMapEmbed) {
     return (
@@ -75,13 +94,12 @@ function NavigationGuard() {
     );
   }
 
-  if (isLoading) {
+  if (showLoading) {
     return (
-      <View className="flex-1 bg-white items-center justify-center">
+      <View className="flex-1 bg-surface items-center justify-center">
         <View className="items-center">
           <RouteShareLogo size={80} />
-          <ActivityIndicator size="large" color="#1F5C45" className="mt-6" />
-          <Text className="text-muted text-xs mt-3 font-medium">Đang tải RouteShare...</Text>
+          <LoadingState message="Đang tải RouteShare..." />
         </View>
       </View>
     );
@@ -107,10 +125,12 @@ function NavigationGuard() {
       <Stack.Screen name="trip-history" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="my-reviews" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="driver-onboarding" />
+      <Stack.Screen name="driver-document" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="emergency-contacts" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="add-vehicle" />
       <Stack.Screen name="profile-detail" />
       <Stack.Screen name="verify-phone" />
+      <Stack.Screen name="prototype" />
     </Stack>
   );
 }

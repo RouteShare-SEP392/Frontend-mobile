@@ -1,11 +1,14 @@
 import React, { useCallback } from 'react';
-import { SectionList, Text, View, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import { SectionList, Text, View, Pressable, StyleSheet, RefreshControl } from 'react-native';
 import type { SectionListRenderItem } from 'react-native';
 import type { useMyTrips } from '@/hooks/use-my-trips';
 import type { MyTripEntry, MyTripSection } from '@/lib/my-trip-list';
 import { BookingCard } from './booking-card';
 import { PublishedTripCard } from './published-trip-card';
 import { colors } from '@/theme/colors';
+import { EmptyState } from '@/components/ui/primitives';
+import { LoadingState } from '@/components/ui/states';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   trips: ReturnType<typeof useMyTrips>;
@@ -32,10 +35,16 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
       sections={trips.sections}
       renderItem={renderItem}
       keyExtractor={(item) => item.id}
-      refreshing={trips.loading}
-      onRefresh={() => {
-        void trips.refresh().catch(() => {});
-      }}
+      refreshControl={
+        <RefreshControl
+          refreshing={trips.loading && trips.sections.length > 0}
+          onRefresh={() => {
+            void trips.refresh().catch(() => {});
+          }}
+          colors={[colors.primary]}
+          tintColor={colors.primary}
+        />
+      }
       onEndReached={() => {
         void trips.loadMoreBookings().catch(() => {});
       }}
@@ -61,23 +70,14 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
       }
       ListEmptyComponent={
         trips.loading ? (
-          <ActivityIndicator color={colors.primary} style={styles.empty} />
+          <LoadingState />
         ) : (
-          <View style={styles.empty}>
-            <Text style={styles.emptyTitle}>
-              {history ? 'Chưa có lịch sử chuyến đi' : 'Chưa có chuyến đi'}
-            </Text>
-            <Text style={styles.hint}>{emptyMessage}</Text>
-            {!history && (
-              <Pressable
-                onPress={trips.openSearch}
-                accessibilityRole="button"
-                style={styles.button}
-              >
-                <Text style={styles.link}>Tìm chuyến</Text>
-              </Pressable>
-            )}
-          </View>
+          <EmptyState
+            art={history ? 'history' : 'car'}
+            title={history ? 'Chưa có lịch sử chuyến đi' : 'Chưa có chuyến đi'}
+            body={emptyMessage}
+            action={!history ? <Button onPress={trips.openSearch}>Tìm chuyến</Button> : undefined}
+          />
         )
       }
     />
@@ -93,8 +93,6 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   empty: { alignItems: 'center', gap: 8, paddingVertical: 60 },
-  emptyTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
-  hint: { color: colors.textSecondary, fontSize: 13, textAlign: 'center' },
   error: { padding: 12, borderRadius: 12, backgroundColor: colors.surfaceMuted, marginTop: 16 },
   errorText: { color: colors.danger, fontSize: 13 },
   button: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },

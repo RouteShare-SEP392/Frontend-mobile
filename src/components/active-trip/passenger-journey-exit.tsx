@@ -21,7 +21,7 @@ export function PassengerJourneyExit({ bookingId }: { bookingId: string }) {
       onPress={() => router.replace({ pathname: '/booking/[id]', params: { id: bookingId } })}
       className="min-h-11 items-center justify-center mt-3"
     >
-      <Text className="text-brand-700 font-semibold">Xem chi tiết đặt chỗ</Text>
+      <Text className="text-primary font-semibold">Xem chi tiết đặt chỗ</Text>
     </Pressable>
   );
 }

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Alert, Linking, Modal, Text, TouchableOpacity, View } from 'react-native';
-import { Phone } from 'lucide-react-native';
+import { Alert, Linking, Modal, Pressable, Text, View } from 'react-native';
+import { Button } from '@/components/ui/button';
+import { Phone } from '@/components/ui/solid-icons';
 
 const EMERGENCY_NUMBER = '113';
 
@@ -20,33 +21,35 @@ interface Props {
 export function SosModal({ visible, onClose }: Props) {
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 justify-center bg-black/50 px-5">
-        <View className="bg-white rounded-3xl p-5">
-          <Text accessibilityRole="header" className="text-xl font-bold text-red-700">
+      <View className="flex-1 justify-center bg-ink/50 px-5">
+        <View className="bg-surface rounded-3xl p-5">
+          <Text accessibilityRole="header" className="text-xl font-bold text-danger">
             Hỗ trợ khẩn cấp
           </Text>
-          <View className="bg-amber-50 rounded-xl p-3 mt-3">
-            <Text accessibilityRole="alert" className="text-sm font-semibold text-amber-900">
+          <View className="bg-warning-soft rounded-xl p-3 mt-3">
+            <Text accessibilityRole="alert" className="text-sm font-semibold text-warning-text">
               Ứng dụng chưa hỗ trợ gửi SMS, ghi âm hoặc báo khẩn cấp cho quản trị viên. Nếu nguy
               cấp, hãy gọi {EMERGENCY_NUMBER}.
             </Text>
           </View>
-          <TouchableOpacity
-            onPress={() => void dialEmergency()}
-            accessibilityRole="button"
+          <Button
+            variant="danger"
+            size="lg"
+            fullWidth
+            leftIcon={Phone}
+            className="mt-5"
             accessibilityLabel={`Gọi ${EMERGENCY_NUMBER}`}
-            className="min-h-14 rounded-2xl bg-red-600 flex-row items-center justify-center mt-5"
+            onPress={() => void dialEmergency()}
           >
-            <Phone size={20} color="#ffffff" />
-            <Text className="text-white font-bold text-lg ml-2">Gọi {EMERGENCY_NUMBER}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+            Gọi {EMERGENCY_NUMBER}
+          </Button>
+          <Pressable
             onPress={onClose}
             accessibilityRole="button"
             className="min-h-11 items-center justify-center mt-2"
           >
             <Text className="text-ink font-semibold">Đóng</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     </Modal>

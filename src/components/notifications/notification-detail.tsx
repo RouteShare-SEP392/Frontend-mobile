@@ -1,12 +1,14 @@
-import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, ArrowUpRight } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { notificationDate, notificationTime } from '@/lib/notification-inbox';
 import type { InboxItem } from '@/types/notification-inbox';
 
 interface Props {
   item: InboxItem | null;
+  /** When the user opened this notification (ms epoch). */
+  openedAt: number;
   onClose: () => void;
   onOpenSubject: () => void;
   readError: string | null;
@@ -14,22 +16,16 @@ interface Props {
 }
 export function NotificationDetail({
   item,
+  openedAt,
   onClose,
   onOpenSubject,
   readError,
   onRetryRead,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const [openedAt, setOpenedAt] = useState(0);
   return (
-    <Modal
-      visible={!!item}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-      onShow={() => setOpenedAt(Date.now())}
-    >
-      <View className="flex-1 justify-end bg-black/40">
+    <Modal visible={!!item} transparent animationType="slide" onRequestClose={onClose}>
+      <View className="flex-1 justify-end bg-ink/40">
         <Pressable
           className="absolute inset-0"
           onPress={onClose}
@@ -38,10 +34,10 @@ export function NotificationDetail({
         />
         <View
           accessibilityViewIsModal
-          className="rounded-t-3xl bg-white px-5 pt-3"
+          className="rounded-t-3xl bg-surface px-5 pt-3"
           style={{ maxHeight: '85%', paddingBottom: Math.max(20, insets.bottom) }}
         >
-          <View className="w-10 h-1 rounded-full bg-gray-200 self-center mb-2" />
+          <View className="w-10 h-1 rounded-full bg-border-strong self-center mb-2" />
           <View className="flex-row items-center justify-between">
             <Text className="text-xs font-semibold text-muted uppercase tracking-wider">
               Chi tiết thông báo
@@ -52,7 +48,7 @@ export function NotificationDetail({
               accessibilityLabel="Đóng"
               className="w-11 h-11 items-center justify-center"
             >
-              <X size={21} color="#64746E" />
+              <Icon icon={X} size="lg" tone="muted" />
             </Pressable>
           </View>
           <ScrollView
@@ -72,9 +68,9 @@ export function NotificationDetail({
               <Pressable
                 onPress={onRetryRead}
                 accessibilityRole="button"
-                className="min-h-11 bg-amber-50 rounded-xl p-3 mt-5"
+                className="min-h-11 bg-warning-soft rounded-xl p-3 mt-5"
               >
-                <Text className="text-amber-800 text-sm">{readError} Chạm để thử lại.</Text>
+                <Text className="text-warning-text text-sm">{readError} Chạm để thử lại.</Text>
               </Pressable>
             )}
           </ScrollView>
@@ -86,9 +82,9 @@ export function NotificationDetail({
             <Pressable
               onPress={onOpenSubject}
               accessibilityRole="button"
-              className="bg-brand-700 rounded-xl min-h-12 flex-row items-center justify-center gap-2 px-4 py-3"
+              className="bg-primary rounded-xl min-h-12 flex-row items-center justify-center gap-2 px-4 py-3"
             >
-              <Text className="font-bold text-white">
+              <Text className="font-bold text-on-primary">
                 {item?.recurringEnrollmentId
                   ? 'Xem đăng ký định kỳ'
                   : item?.recurringManagementId || item?.recurringTemplateId
@@ -97,7 +93,7 @@ export function NotificationDetail({
                       ? 'Xem đặt chỗ'
                       : 'Xem chuyến đi'}
               </Text>
-              <ArrowUpRight size={18} color="white" />
+              <Icon icon={ArrowUpRight} size="md" tone="on-primary" />
             </Pressable>
           )}
         </View>

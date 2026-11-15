@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { recurringCalendar } from '@/lib/recurring-calendar';
-import { Info } from 'lucide-react-native';
+import { Info } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
 
 export function RecurringCalendarPreview({
@@ -37,7 +38,7 @@ export function RecurringCalendarPreview({
         </Text>
       )}
       <View cssInterop={false} style={styles.notice}>
-        <Info size={16} color={colors.textSecondary} />
+        <Icon icon={Info} size="sm" tone="muted" />
         <Text cssInterop={false} style={[styles.hint, styles.noticeBody]}>
           Mỗi thứ lấy một lần chạy gần nhất. Giờ hôm nay đã qua hoặc quá sát sẽ lấy tuần sau.
         </Text>

@@ -1,31 +1,50 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, Search, Star } from 'lucide-react-native';
-import { useTripSearch, MAX_SEATS } from '@/hooks/use-trip-search';
+import { ChevronLeft, Star } from 'lucide-react-native';
+import { Search } from '@/components/ui/solid-icons';
+import { useTripSearch } from '@/hooks/use-trip-search';
 import { useLocationSearch } from '@/hooks/use-location-search';
 import { SearchLocationFields } from '@/components/search/search-location-fields';
-import { LocationSuggestionList } from '@/components/search/location-suggestion-list';
+import { RouteSearchHeader } from '@/components/search/route-search-header';
+import { PlaceSearchPanel } from '@/components/search/place-search-panel';
 import { SearchScheduleFields } from '@/components/search/search-schedule-fields';
 import { SeatsStepper } from '@/components/search/seats-stepper';
+import { VehicleTypePicker } from '@/components/search/vehicle-type-picker';
 import { SearchQuickPicks } from '@/components/search/search-quick-picks';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
 import { TimePickerModal } from '@/components/home/time-picker-modal';
 import { MapPickerModal } from '@/components/map/map-picker-modal';
-import { useIsFocused } from 'expo-router';
+import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useForegroundLocation } from '@/hooks/use-foreground-location.android';
-import { colors } from '@/theme/colors';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 
-/**
- * Trip search form — opened from Home. Origin/destination are edited inline
- * (the rest of the form is swapped for suggestions while typing). No map here
- * except the map picker, which mounts only when opened.
- */
 export default function SearchScreen() {
   const s = useTripSearch();
   const loc = useLocationSearch();
   const focused = useIsFocused();
   useForegroundLocation({ enabled: focused && loc.isMapOpen, requestOnEntry: focused });
+
+  // Home's "Bạn muốn đi đâu?" opens straight into the destination input (Grab-style).
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const openedFromEntry = focus === 'destination';
+  const autoFocused = useRef(false);
+  const { editDestination } = loc;
+  useEffect(() => {
+    if (!openedFromEntry || autoFocused.current) return;
+    autoFocused.current = true;
+    editDestination();
+  }, [openedFromEntry, editDestination]);
+
+  // Backing out of that first destination pick returns to Home, like Grab.
+  const [entryEditing, setEntryEditing] = useState(openedFromEntry);
+  const sawEntryEdit = useRef(false);
+  useEffect(() => {
+    if (loc.isEditing) sawEntryEdit.current = true;
+    else if (sawEntryEdit.current) setEntryEditing(false);
+  }, [loc.isEditing]);
+  const leaveEditing = entryEditing ? s.goBack : loc.stopEditing;
 
   const locationFields = (
     <SearchLocationFields
@@ -43,41 +62,50 @@ export default function SearchScreen() {
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
       {/* ── Header ── */}
-      <View className="flex-row items-center px-3 pt-1 pb-2">
-        <TouchableOpacity
-          onPress={loc.isEditing ? loc.stopEditing : s.goBack}
-          className="w-11 h-11 items-center justify-center"
-          accessibilityRole="button"
-          accessibilityLabel="Quay lại"
-        >
-          <ChevronLeft size={24} color={colors.text} />
-        </TouchableOpacity>
-        <Text className="flex-1 text-lg font-bold text-ink ml-1">
-          {loc.isEditing ? loc.editingTitle : 'Tìm chuyến'}
-        </Text>
-        {!loc.isEditing && (
-          <TouchableOpacity
+      {!loc.isEditing && (
+        <View className="flex-row items-center px-3 pt-1 pb-2 bg-surface border-b border-neutral-100">
+          <Pressable
+            onPress={s.goBack}
+            className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
+            accessibilityRole="button"
+            accessibilityLabel="Quay lại"
+          >
+            <Icon icon={ChevronLeft} size="lg" tone="ink" />
+          </Pressable>
+          <Text className="flex-1 text-lg font-bold text-ink ml-1">Tìm chuyến</Text>
+          <Pressable
             onPress={s.saveAsFixedSchedule}
-            className="w-11 h-11 rounded-full bg-white border border-gray-200 items-center justify-center mr-2"
+            className="w-11 h-11 rounded-full bg-surface border border-neutral-200 items-center justify-center mr-2 active:bg-surface-muted"
             accessibilityRole="button"
             accessibilityLabel={
               s.isSavedSchedule ? 'Đã lưu vào Lịch cố định' : 'Lưu vào Lịch cố định'
             }
           >
-            <Star
-              size={18}
-              color={s.isSavedSchedule ? colors.star : colors.textBody}
-              fill={s.isSavedSchedule ? colors.star : 'transparent'}
+            <Icon
+              icon={Star}
+              size="md"
+              tone={s.isSavedSchedule ? 'star' : 'muted'}
+              filled={s.isSavedSchedule}
             />
-          </TouchableOpacity>
-        )}
-      </View>
+          </Pressable>
+        </View>
+      )}
 
-      {loc.isEditing ? (
+      {loc.isEditing && loc.editingTarget ? (
         <>
-          <View className="mx-5 mt-2">{locationFields}</View>
-          <LocationSuggestionList
+          <RouteSearchHeader
+            origin={s.origin}
+            destination={s.destination}
+            editingTarget={loc.editingTarget}
+            query={loc.query}
+            onChangeQuery={loc.setQuery}
+            onEditOrigin={loc.editOrigin}
+            onEditDestination={loc.editDestination}
+            onBack={leaveEditing}
+          />
+          <PlaceSearchPanel
             rows={loc.rows}
+            query={loc.query}
             loading={loc.loading}
             isTyping={loc.isTyping}
             isPartialQuery={loc.isPartialQuery}
@@ -89,7 +117,7 @@ export default function SearchScreen() {
       ) : (
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
           {/* ── Form ── */}
-          <View className="mx-5 mt-2 bg-white rounded-3xl p-4 border border-gray-100 shadow-sm">
+          <View className="mx-5 mt-4 bg-surface rounded-2xl p-4 border border-neutral-100">
             {locationFields}
 
             <SearchScheduleFields
@@ -106,25 +134,25 @@ export default function SearchScreen() {
               onPressEndDate={s.openEndDatePicker}
             />
 
+            <VehicleTypePicker value={s.vehicleFilter} onChange={s.setVehicleFilter} />
+
             <SeatsStepper
               seats={s.seatsNeeded}
-              max={MAX_SEATS}
+              max={s.maxSeats}
               onDecrement={s.handleDecrement}
               onIncrement={s.handleIncrement}
             />
 
-            <TouchableOpacity
+            <Button
+              leftIcon={Search}
+              size="lg"
+              fullWidth
+              disabled={!s.canSearch}
               onPress={() => s.handleSearch({ isEditingLocation: loc.isEditing })}
-              activeOpacity={0.8}
-              className={`mt-4 py-3.5 rounded-2xl flex-row items-center justify-center ${
-                s.canSearch ? 'bg-brand-700 active:bg-brand-900' : 'bg-gray-300'
-              }`}
-              accessibilityRole="button"
-              accessibilityLabel="Tìm chuyến"
+              className="mt-4"
             >
-              <Search size={18} color={colors.white} />
-              <Text className="text-white font-bold text-base ml-2">Tìm chuyến</Text>
-            </TouchableOpacity>
+              Tìm chuyến
+            </Button>
           </View>
 
           <SearchQuickPicks

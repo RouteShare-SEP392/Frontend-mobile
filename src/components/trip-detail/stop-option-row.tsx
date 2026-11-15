@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { StopOption } from '@/types/trip-fare';
 import { formatKm, formatVnd } from '@/lib/cost-estimate';
 
@@ -29,11 +29,10 @@ export const StopOptionRow = React.memo(function StopOptionRow({
       : `Cách điểm đến của bạn ${formatKm(distanceFromYouKm)}`;
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePress}
-      activeOpacity={0.7}
       className={`flex-row items-center rounded-2xl px-3 py-2.5 mb-2 border ${
-        selected ? 'bg-brand-50 border-brand-200' : 'bg-white border-gray-200'
+        selected ? 'bg-primary-soft border-primary-border' : 'bg-surface border-border'
       }`}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
@@ -42,10 +41,10 @@ export const StopOptionRow = React.memo(function StopOptionRow({
       {/* Radio */}
       <View
         className={`w-5 h-5 rounded-full border-2 items-center justify-center mr-3 ${
-          selected ? 'border-brand-700' : 'border-gray-300'
+          selected ? 'border-primary' : 'border-border-strong'
         }`}
       >
-        {selected && <View className="w-2.5 h-2.5 rounded-full bg-brand-700" />}
+        {selected && <View className="w-2.5 h-2.5 rounded-full bg-primary" />}
       </View>
 
       <View className="flex-1 mr-2">
@@ -55,12 +54,14 @@ export const StopOptionRow = React.memo(function StopOptionRow({
             {stop.label}
           </Text>
         </View>
-        <Text className={`text-xs mt-0.5 ${isFar ? 'text-amber-600' : 'text-muted'}`}>{hint}</Text>
+        <Text className={`text-xs mt-0.5 ${isFar ? 'text-warning-text' : 'text-muted'}`}>
+          {hint}
+        </Text>
       </View>
 
-      <Text className={`text-sm font-bold ${selected ? 'text-brand-700' : 'text-ink'}`}>
+      <Text className={`text-sm font-bold ${selected ? 'text-primary' : 'text-ink'}`}>
         {formatVnd(pricePerSeat)}
       </Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 });

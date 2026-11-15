@@ -5,7 +5,8 @@ import { useRouter } from 'expo-router';
 import { TripChangeConfirmation } from '@/components/trip-detail/trip-change-confirmation';
 import { ScrollView, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AlertCircle } from 'lucide-react-native';
+import { CircleAlert } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
 import { PublishStepHeader } from './publish-step-header';
 import { PublishLocationStep } from './publish-location-step';
 import { PublishRoutePreview } from './publish-route-preview';
@@ -23,21 +24,21 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
   if (wizard.editingTrip && wizard.editWindow.blocked)
     return (
       <SafeAreaView className="flex-1 bg-canvas px-5 justify-center gap-4">
-        <Text className="text-xl font-bold">Không thể chỉnh sửa chuyến</Text>
+        <Text className="text-xl font-bold text-ink">Không thể chỉnh sửa chuyến</Text>
         <Text className="text-muted">{wizard.editWindow.message}</Text>
-        <Pressable onPress={() => router.back()} className="bg-brand-700 rounded-xl p-4">
-          <Text className="text-white text-center font-bold">Giữ chuyến</Text>
+        <Pressable onPress={() => router.back()} className="bg-primary rounded-xl p-4">
+          <Text className="text-on-primary text-center font-bold">Giữ chuyến</Text>
         </Pressable>
         <Pressable
           onPress={() =>
             router.replace({ pathname: '/trip-change', params: { tripId: wizard.editTripId } })
           }
-          className="border border-red-200 rounded-xl p-4"
+          className="border border-danger/40 rounded-xl p-4"
         >
-          <Text className="text-red-700 text-center font-semibold">Quản lý / hủy chuyến</Text>
+          <Text className="text-danger text-center font-semibold">Quản lý / hủy chuyến</Text>
         </Pressable>
         <Pressable onPress={wizard.editWindow.retry} className="p-3">
-          <Text className="text-brand-700 text-center">Kiểm tra lại</Text>
+          <Text className="text-primary text-center font-semibold">Kiểm tra lại</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -80,24 +81,24 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
           </Text>
         )}
         {wizard.submissionError && (
-          <View className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 flex-row items-center">
-            <AlertCircle size={18} color="#ef4444" />
-            <Text className="text-xs text-red-700 ml-2 flex-1">{wizard.submissionError}</Text>
+          <View className="bg-danger-soft border border-danger/40 rounded-xl p-3 mb-4 flex-row items-center">
+            <Icon icon={CircleAlert} size="md" tone="danger" />
+            <Text className="text-xs text-danger ml-2 flex-1">{wizard.submissionError}</Text>
           </View>
         )}
         {wizard.currentStep === 1 &&
           (wizard.editingTrip ? (
-            <View className="bg-white p-4 rounded-2xl gap-3">
-              <Text className="font-bold">Cập nhật lộ trình</Text>
+            <View className="bg-surface p-4 rounded-2xl gap-3 border border-border">
+              <Text className="font-bold text-ink">Cập nhật lộ trình</Text>
               <Text className="text-muted">
                 Giữ nguyên xe, số ghế, đơn giá và chế độ duyệt. Đổi tuyến sẽ tạo chuyến thay thế và
                 hủy các đặt chỗ cũ sau khi bạn xác nhận.
               </Text>
               <Pressable
                 onPress={() => wizard.setCurrentStep(2)}
-                className="bg-brand-700 p-4 rounded-xl"
+                className="bg-primary p-4 rounded-xl"
               >
-                <Text className="text-white text-center font-bold">Kiểm tra lộ trình</Text>
+                <Text className="text-on-primary text-center font-bold">Kiểm tra lộ trình</Text>
               </Pressable>
             </View>
           ) : (

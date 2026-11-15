@@ -1,14 +1,16 @@
 import { vietnamDayKey } from '@/lib/trip-calendar';
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Check, ChevronRight } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { LoadingState } from '@/components/ui/states';
 import { useRouter } from 'expo-router';
 import { useRecurringTrips } from '@/hooks/use-recurring-trips';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import type { RecurringTemplate } from '@/graphql/recurring/recurring-trips';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
-import { colors } from '@/theme/colors';
+import { colors, semanticColors } from '@/theme/colors';
 import { PublishStepHeader } from './publish-step-header';
 import { PublishScheduleStep } from './publish-schedule-step';
 import { PublishSubmitFooter } from './publish-submit-footer';
@@ -48,9 +50,7 @@ export function PublishRecurringConfirmation({
         };
   const review = (
     <View cssInterop={false} style={styles.review}>
-      {(batch.loading || (!template && !w.submissionError)) && (
-        <ActivityIndicator color={colors.primary} />
-      )}
+      {(batch.loading || (!template && !w.submissionError)) && <LoadingState />}
       {!template && (
         <Text cssInterop={false} style={w.submissionError ? styles.error : styles.hint}>
           {w.submissionError ?? 'Đang chuẩn bị và kiểm tra lịch đã chọn…'}
@@ -106,7 +106,7 @@ export function PublishRecurringConfirmation({
           >
             {eligible && (
               <View cssInterop={false} style={[styles.checkbox, checked && styles.checked]}>
-                {checked && <Check size={14} color={colors.white} />}
+                {checked && <Icon icon={Check} size="xs" tone="on-primary" />}
               </View>
             )}
             <View cssInterop={false} style={styles.dateBody}>
@@ -127,7 +127,7 @@ export function PublishRecurringConfirmation({
                 {reason}
               </Text>
             </View>
-            {!eligible && row.tripId && <ChevronRight size={16} color={colors.textSecondary} />}
+            {!eligible && row.tripId && <Icon icon={ChevronRight} size="sm" tone="muted" />}
           </Pressable>
         );
       })}
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   today: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#92400E',
+    color: semanticColors['warning-strong'],
     borderWidth: 1,
     borderColor: colors.warning,
     borderRadius: 6,

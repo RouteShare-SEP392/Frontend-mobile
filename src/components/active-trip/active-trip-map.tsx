@@ -5,7 +5,8 @@ import type { MapPadding } from '@/lib/map-viewport';
 import { decodePolyline } from '@/utils/decode-polyline';
 import { activeTripCamera, buildActiveTripMarkers } from '@/lib/active-trip-markers';
 import type { ActiveTripView, ActivePosition } from '@/types/active-trip';
-import { LocateFixed } from 'lucide-react-native';
+import { LocateFixed } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
 import { useActiveMapRoute } from '@/hooks/use-active-map-route';
 import { colors } from '@/theme/colors';
 export function ActiveTripMap({
@@ -43,8 +44,8 @@ export function ActiveTripMap({
   );
   if (!center)
     return (
-      <View className="flex-1 items-center justify-center bg-gray-100">
-        <Text>Chưa có vị trí hoặc lộ trình để hiển thị.</Text>
+      <View className="flex-1 items-center justify-center bg-surface-muted">
+        <Text className="text-ink">Chưa có vị trí hoặc lộ trình để hiển thị.</Text>
       </View>
     );
   return (
@@ -93,7 +94,7 @@ export function ActiveTripMap({
           borderRadius: 12,
         }}
       >
-        <LocateFixed size={20} color={colors.primary} />
+        <Icon icon={LocateFixed} size="md" tone="primary" />
       </Pressable>
     </View>
   );

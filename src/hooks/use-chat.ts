@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, Linking } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMessagesStore } from '@/stores/use-messages-store';
 
@@ -30,23 +31,28 @@ export function useChat() {
     setDraft('');
   }, [draft, id, sendMessage]);
 
-  // Quick replies send as-is, except templates with "…" which go to the input to finish.
-  const sendQuickReply = useCallback(
-    (text: string) => {
-      if (!id) return;
-      if (text.includes('…')) setDraft(text);
-      else sendMessage(id, text);
-    },
-    [id, sendMessage],
-  );
-
   const openBooking = useCallback(() => {
     if (conversation) {
       router.push({ pathname: '/booking/[id]', params: { id: conversation.bookingId } });
     }
   }, [conversation, router]);
 
-  const goBack = useCallback(() => router.back(), [router]);
+  const phone = conversation?.participant.phone || null;
+  const callParticipant = useCallback(() => {
+    if (!phone) return;
+    Linking.openURL(`tel:${phone}`).catch(() =>
+      Alert.alert(
+        'Không thể gọi điện',
+        'Thiết bị không hỗ trợ gọi điện. Vui lòng gọi số ' + phone + '.',
+      ),
+    );
+  }, [phone]);
+
+  // Deep links can open a chat with nothing behind it — fall back to the Tin nhắn tab.
+  const goBack = useCallback(
+    () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/messages')),
+    [router],
+  );
 
   return {
     conversation,
@@ -55,7 +61,8 @@ export function useChat() {
     setDraft,
     canSend,
     send,
-    sendQuickReply,
+    canCall: !!phone,
+    callParticipant,
     openBooking,
     goBack,
   };

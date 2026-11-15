@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useEarlyDropoff } from '@/hooks/use-early-dropoff';
 import { formatVnd } from '@/lib/cost-estimate';
+import { colors } from '@/theme/colors';
 const PointMap = React.lazy(() =>
   import('@/components/map/goong-interactive-map').then((m) => ({
     default: m.GoongInteractiveMap,
@@ -50,7 +51,7 @@ export function EarlyDropoffDialog({
         }}
         className="min-h-11 justify-center"
       >
-        <Text className="text-brand-700 font-semibold">
+        <Text className="text-primary font-semibold">
           {quote ? 'Yêu cầu xuống sớm' : 'Xuống sớm'}
         </Text>
       </Pressable>
@@ -62,13 +63,16 @@ export function EarlyDropoffDialog({
           if (!busy) setOpen(false);
         }}
       >
-        <View className="flex-1 justify-center bg-black/40 px-5">
-          <View className="bg-white rounded-3xl" style={{ maxHeight: '90%' }}>
+        <View className="flex-1 justify-center bg-ink/40 px-5">
+          <View
+            className="bg-surface rounded-3xl border border-border"
+            style={{ maxHeight: '90%' }}
+          >
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20 }}>
               <Text className="text-xl font-bold text-ink">Xuống sớm</Text>
               <Text className="text-muted mt-3">Điểm xuống: vị trí xe khi gửi yêu cầu.</Text>
               {open && quote?.latitude != null && quote.longitude != null && (
-                <React.Suspense fallback={<Text>Đang tải bản đồ…</Text>}>
+                <React.Suspense fallback={<Text className="text-muted">Đang tải bản đồ…</Text>}>
                   <PointMap
                     height={160}
                     zoom={16}
@@ -80,7 +84,7 @@ export function EarlyDropoffDialog({
                         id: 'early-exit',
                         latitude: quote.latitude,
                         longitude: quote.longitude,
-                        color: '#dc2626',
+                        color: colors.danger,
                         variant: 'pin',
                         title: 'Điểm xuống',
                       },
@@ -89,17 +93,17 @@ export function EarlyDropoffDialog({
                 </React.Suspense>
               )}
               {loading && !quote ? (
-                <Text className="mt-3">Đang kiểm tra…</Text>
+                <Text className="mt-3 text-muted">Đang kiểm tra…</Text>
               ) : quote ? (
                 <>
-                  <Text className="text-xl font-bold mt-3">
+                  <Text className="text-xl font-bold text-ink mt-3">
                     Cần trả: {formatVnd(Number(quote.totalAmount))}
                   </Text>
                   <Text className="text-muted mt-2">
                     Vẫn chịu phần chặng đã đặt còn lại. Tiền chốt không đổi khi có khách lên sau.
                   </Text>
                   {isDriver && !quote.passengerAccepted && (
-                    <Text className="text-amber-800 mt-2">Chờ khách đồng ý.</Text>
+                    <Text className="text-warning-text mt-2">Chờ khách đồng ý.</Text>
                   )}
                 </>
               ) : (
@@ -109,16 +113,16 @@ export function EarlyDropoffDialog({
                   value={reason}
                   onChangeText={setReason}
                   maxLength={200}
-                  className="border border-gray-200 rounded-xl p-3 mt-3"
+                  className="border border-border rounded-xl p-3 mt-3 text-ink bg-surface-muted"
                 />
               )}
               {!!error && (
-                <Text accessibilityRole="alert" className="text-red-700 mt-3">
+                <Text accessibilityRole="alert" className="text-danger mt-3">
                   {error}
                 </Text>
               )}
               {queryError && (
-                <Text className="text-red-700 mt-2">Chưa kiểm tra được yêu cầu. Thử lại.</Text>
+                <Text className="text-danger mt-2">Chưa kiểm tra được yêu cầu. Thử lại.</Text>
               )}
               {quote && (
                 <Pressable
@@ -127,7 +131,7 @@ export function EarlyDropoffDialog({
                   onPress={() => void refreshQuote()}
                   className="min-h-11 justify-center"
                 >
-                  <Text className="text-brand-700">Cập nhật yêu cầu</Text>
+                  <Text className="text-primary font-semibold">Cập nhật yêu cầu</Text>
                 </Pressable>
               )}
               <Pressable
@@ -139,9 +143,9 @@ export function EarlyDropoffDialog({
                   (!!quote && isDriver && !quote.passengerAccepted)
                 }
                 onPress={() => void run()}
-                className="min-h-11 items-center justify-center bg-brand-700 rounded-xl p-3 mt-4 disabled:opacity-40"
+                className="min-h-11 items-center justify-center bg-primary rounded-xl p-3 mt-4 disabled:opacity-40"
               >
-                <Text className="text-white font-bold">
+                <Text className="text-on-primary font-bold">
                   {busy ? 'Đang lưu…' : !quote ? 'Gửi yêu cầu' : isDriver ? 'Trả khách' : 'Đồng ý'}
                 </Text>
               </Pressable>
@@ -151,7 +155,7 @@ export function EarlyDropoffDialog({
                 onPress={() => setOpen(false)}
                 className="min-h-11 items-center justify-center"
               >
-                <Text>Để sau</Text>
+                <Text className="text-ink">Để sau</Text>
               </Pressable>
             </ScrollView>
           </View>

@@ -1,44 +1,73 @@
 /**
- * Color tokens for StyleSheet / icon `color` props — palette "Rêu / Chanh".
- * NativeWind classNames use the same values via tailwind.config.js
- * (brand-*, accent, ink, muted, canvas). Change a brand color here AND there.
+ * Colour values for JS props (icon `color`, StyleSheet, maps).
+ * Values come from src/theme/tokens.js — the single source shared with
+ * tailwind.config.js. Never add hex values here; add or change tokens instead.
+ *
+ * Export names are kept from the previous file so existing imports keep
+ * working; prefer the semantic names (see `semanticColors`) in new code.
  */
+import { map, palette, semantic } from './tokens';
+
 export const colors = {
-  primary: '#1F5C45', // Rêu 700
-  primaryDark: '#143D2E', // Rêu 900 — pressed, text on lime
-  primaryDeep: '#143D2E', // Rêu 900
-  primaryBright: '#1F5C45', // Rêu 700
-  primarySoft: '#EAF4EE', // Rêu 50
-  primaryBorder: '#C7D6D0', // light moss
-  accent: '#C8F25A', // Chanh 400 — selected chip, destination marker, highlight badge
-  onAccent: '#143D2E', // text/icons on lime
-  serviceBlue: '#2563eb', // "Lịch cố định" tile
-  serviceViolet: '#7c3aed', // "Ví" tile
-  star: '#f59e0b',
-  warning: '#d97706',
-  danger: '#ef4444',
-  info: '#2563eb',
-  infoSoft: '#bfdbfe',
-  white: '#ffffff',
-  black: '#000000',
-  text: '#1A1F1C', // main text
-  textStrong: '#1A1F1C',
-  textBody: '#1A1F1C',
-  textSecondary: '#5B6660', // secondary text
-  textMuted: '#5B6660',
-  textSubtle: '#9ca3af', // placeholders / inactive icons only
-  border: '#e5e7eb',
-  borderStrong: '#d1d5db',
-  surfaceMuted: '#f3f4f6',
-  canvas: '#F6F8F6', // page background
+  primary: semantic.primary,
+  primaryDark: semantic['primary-strong'],
+  primaryDeep: semantic['primary-strong'],
+  primaryBright: semantic.primary,
+  primarySoft: semantic['primary-soft'],
+  primaryBorder: semantic['primary-border'],
+  onPrimary: semantic['on-primary'],
+  accent: semantic.accent,
+  onAccent: semantic['on-accent'],
+  serviceBlue: semantic.info, // "Lịch cố định" tile
+  serviceViolet: semantic['service-violet'], // "Ví" tile
+  star: semantic.star,
+  success: semantic.success,
+  successSoft: semantic['success-soft'],
+  warning: semantic.warning,
+  warningSoft: semantic['warning-soft'],
+  danger: semantic.danger,
+  dangerSoft: semantic['danger-soft'],
+  dangerStrong: semantic['danger-strong'],
+  warningStrong: semantic['warning-strong'],
+  recurring: semantic.recurring,
+  info: semantic.info,
+  infoSoft: palette.blue[200],
+  white: palette.white,
+  black: palette.black,
+  text: semantic.ink,
+  textStrong: semantic.ink,
+  textBody: semantic.ink,
+  textSecondary: semantic.muted,
+  textMuted: semantic.muted,
+  textSubtle: semantic.subtle, // placeholders / inactive icons only
+  surface: semantic.surface,
+  border: semantic.border,
+  borderStrong: semantic['border-strong'],
+  surfaceMuted: semantic['surface-muted'],
+  canvas: semantic.canvas, // page background
 } as const;
+
+/** Semantic tokens keyed by their className name (e.g. 'primary-soft'). */
+export const semanticColors = semantic;
 
 /** Shared semantic map roles; do not reuse service-category colors for GPS. */
 export const mapColors = {
-  user: colors.info,
-  pickup: colors.primary,
-  dropoff: colors.danger,
-  rest: colors.warning,
-  vehicle: colors.white,
-  vehicleOutline: colors.textStrong,
+  user: map.user,
+  pickup: map.pickup,
+  dropoff: map.dropoff,
+  rest: map.rest,
+  vehicle: map.vehicle,
+  vehicleOutline: map['vehicle-outline'],
+  land: map.land,
+  road: map.road,
+  originPin: map['origin-pin'],
+  destPin: map['dest-pin'],
+  route: map.route,
+  routeEstimated: map['route-estimated'],
+  routeContext: map['route-context'],
+  passengerPickup: map['passenger-pickup'],
+  passengerDropoff: map['passenger-dropoff'],
+  passengerMixed: map['passenger-mixed'],
+  territory: map.territory,
+  territoryText: map['territory-text'],
 } as const;

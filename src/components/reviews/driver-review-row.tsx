@@ -16,10 +16,10 @@ export function DriverReviewRow({
   disabled: boolean;
 }) {
   return (
-    <View className="bg-white rounded-2xl border border-gray-100 p-4 mb-3">
+    <View className="bg-surface rounded-2xl border border-border p-4 mb-3">
       <View className="flex-row justify-between items-center">
         <Text className="font-bold text-ink flex-1">{item.revieweeName}</Text>
-        <Text className="text-brand-700 font-semibold">{item.seats} chỗ</Text>
+        <Text className="text-primary font-semibold">{item.seats} chỗ</Text>
       </View>
       <Text className="text-xs text-muted mt-2" numberOfLines={2}>
         {item.pickupLabel} → {item.dropoffLabel}

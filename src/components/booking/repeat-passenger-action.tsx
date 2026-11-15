@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Alert, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { gql } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { Pencil, UserPlus } from 'lucide-react-native';
+import { ChevronRight, Tag } from 'lucide-react-native';
+import { Pencil, UserPlus } from '@/components/ui/solid-icons';
+import { Icon } from '@/components/ui/icon';
+import { confirmDialog } from '@/lib/dialog';
 import { colors } from '@/theme/colors';
 
 const fields = gql`
@@ -50,10 +53,16 @@ export function RepeatPassengerAction({
   bookingId,
   onChange,
   initialPreference,
+  trigger = 'button',
+  passengerName,
 }: {
   bookingId: string;
   onChange?: () => void;
   initialPreference?: PreferenceResult;
+  /** "pill" shows the current discount ("Giảm 10%") as the tappable control (Khách quen list). */
+  trigger?: 'button' | 'pill';
+  /** Used in the pill's accessibility label. */
+  passengerName?: string;
 }) {
   const {
     data,
@@ -88,13 +97,13 @@ export function RepeatPassengerAction({
         className="min-h-11 justify-center px-2"
         onPress={() => void refetch().catch(() => undefined)}
       >
-        <Text className="text-brand-700">Tải lại ưu đãi</Text>
+        <Text className="text-primary">Tải lại ưu đãi</Text>
       </Pressable>
     ) : null;
   const { maxPercent, preference } = current;
   const effective = preference?.active ? Math.min(maxPercent, preference.discountPercent) : 0;
-  const Icon = preference ? Pencil : UserPlus;
-  const title = preference ? 'Sửa ưu đãi' : 'Thêm khách quen';
+  const ActionIcon = preference ? Pencil : UserPlus;
+  const title = preference ? 'Sửa mức giảm' : 'Thêm khách quen';
 
   async function submit() {
     if (busy || selected == null) return;
@@ -144,42 +153,81 @@ export function RepeatPassengerAction({
     }
   }
 
+  const openSheet = () => {
+    setSelected(
+      preference && preference.discountPercent <= maxPercent
+        ? preference.discountPercent
+        : undefined,
+    );
+    setError('');
+    setOpen(true);
+  };
+
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={title}
-        className="min-h-11 flex-row items-center gap-1 px-2"
-        onPress={() => {
-          setSelected(
-            preference && preference.discountPercent <= maxPercent
-              ? preference.discountPercent
-              : undefined,
-          );
-          setError('');
-          setOpen(true);
-        }}
-      >
-        <Icon size={16} color={colors.primaryDark} />
-        <Text className="text-brand-700 font-semibold">
-          {preference
-            ? initialPreference
-              ? 'Sửa'
-              : effective
-                ? `−${effective}%`
-                : 'Đã tắt'
-            : 'Thêm'}
-        </Text>
-      </Pressable>
+      {trigger === 'pill' ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Sửa mức giảm${passengerName ? ` cho ${passengerName}` : ''}, ${
+            effective ? `đang giảm ${effective}%` : 'đang tắt'
+          }`}
+          hitSlop={8}
+          className="min-h-11 justify-center"
+          onPress={openSheet}
+        >
+          {({ pressed }) => (
+            <View
+              className={`flex-row items-center gap-1 rounded-full py-1.5 pl-2.5 pr-1.5 ${
+                effective ? 'bg-primary-soft' : 'bg-surface-muted'
+              } ${pressed ? 'opacity-70' : ''}`}
+            >
+              {effective ? <Icon icon={Tag} size="xs" tone="primary" /> : null}
+              <Text className={`text-xs font-bold ${effective ? 'text-primary' : 'text-muted'}`}>
+                {effective ? `Giảm ${effective}%` : 'Đã tắt'}
+              </Text>
+              <Icon icon={ChevronRight} size="xs" tone={effective ? 'primary' : 'muted'} />
+            </View>
+          )}
+        </Pressable>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={title}
+          className="min-h-11 flex-row items-center gap-1 px-2"
+          onPress={openSheet}
+        >
+          <ActionIcon size={16} color={colors.primaryDark} />
+          <Text className="text-brand-700 font-semibold">
+            {preference
+              ? initialPreference
+                ? 'Sửa'
+                : effective
+                  ? `−${effective}%`
+                  : 'Đã tắt'
+              : 'Thêm'}
+          </Text>
+        </Pressable>
+      )}
       <Modal
         transparent
-        animationType="fade"
+        animationType="slide"
         visible={open}
         onRequestClose={() => !busy && setOpen(false)}
       >
-        <View className="flex-1 justify-center px-5 bg-black/40">
-          <View accessibilityViewIsModal className="bg-white rounded-2xl p-4 gap-3">
+        <View className="flex-1 justify-end bg-ink/40">
+          <Pressable
+            className="absolute inset-0"
+            accessibilityRole="button"
+            accessibilityLabel="Đóng"
+            disabled={busy}
+            onPress={() => setOpen(false)}
+          />
+          <View accessibilityViewIsModal className="bg-surface rounded-t-3xl px-5 pt-3 pb-8 gap-3">
+            <View className="w-10 h-1 rounded-full bg-border-strong self-center mb-1" />
             <Text className="text-lg font-bold text-ink">{title}</Text>
+            <Text className="text-sm text-muted">
+              Áp dụng cho các lượt đặt mới của khách này. Lượt đặt đã tạo giữ nguyên mức cũ.
+            </Text>
             {preference?.active && preference.discountPercent !== effective && (
               <Text className="text-muted">
                 Đang áp dụng {effective}% · Mức đã đặt {preference.discountPercent}%
@@ -193,14 +241,16 @@ export function RepeatPassengerAction({
                   accessibilityState={{ selected: selected === rate }}
                   disabled={busy}
                   onPress={() => setSelected(rate)}
-                  className={`px-3 min-h-11 justify-center rounded-xl ${selected === rate ? 'bg-brand-700' : 'bg-gray-100'}`}
+                  className={`px-3 min-h-11 justify-center rounded-xl ${selected === rate ? 'bg-primary' : 'bg-surface-muted'}`}
                 >
-                  <Text className={selected === rate ? 'text-white' : 'text-ink'}>{rate}%</Text>
+                  <Text className={selected === rate ? 'text-on-primary' : 'text-ink'}>
+                    {rate}%
+                  </Text>
                 </Pressable>
               ))}
             </View>
             {!!error && (
-              <Text accessibilityRole="alert" className="text-red-700">
+              <Text accessibilityRole="alert" className="text-danger">
                 {error}
               </Text>
             )}
@@ -215,10 +265,10 @@ export function RepeatPassengerAction({
               <Pressable
                 disabled={busy || selected == null}
                 accessibilityRole="button"
-                className={`min-h-11 justify-center px-4 rounded-xl ${selected == null || busy ? 'bg-gray-400' : 'bg-brand-700'}`}
+                className={`min-h-11 justify-center px-4 rounded-xl ${selected == null || busy ? 'bg-border-strong' : 'bg-primary'}`}
                 onPress={() => void submit()}
               >
-                <Text className="text-white font-semibold">{busy ? 'Đang lưu…' : 'Lưu'}</Text>
+                <Text className="text-on-primary font-semibold">{busy ? 'Đang lưu…' : 'Lưu'}</Text>
               </Pressable>
             </View>
             {preference?.active && (
@@ -226,17 +276,15 @@ export function RepeatPassengerAction({
                 disabled={busy}
                 className="min-h-11 justify-center"
                 onPress={() =>
-                  Alert.alert(
-                    'Tắt ưu đãi cho các lượt đặt mới?',
-                    'Các lượt đặt đã tạo vẫn giữ mức giảm.',
-                    [
-                      { text: 'Hủy', style: 'cancel' },
-                      { text: 'Tắt ưu đãi', style: 'destructive', onPress: () => void turnOff() },
-                    ],
-                  )
+                  confirmDialog({
+                    title: 'Tắt ưu đãi cho các lượt đặt mới?',
+                    message: 'Các lượt đặt đã tạo vẫn giữ mức giảm.',
+                    confirmText: 'Tắt ưu đãi',
+                    onConfirm: () => void turnOff(),
+                  })
                 }
               >
-                <Text className="text-red-700">Tắt ưu đãi</Text>
+                <Text className="text-danger">Tắt ưu đãi</Text>
               </Pressable>
             )}
           </View>

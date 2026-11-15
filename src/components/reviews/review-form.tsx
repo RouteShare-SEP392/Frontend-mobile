@@ -49,11 +49,11 @@ export function ReviewForm({
                     : [...value.feedbackCodes, code],
                 })
               }
-              className={`min-h-11 rounded-full px-3 justify-center border ${value.feedbackCodes.includes(code) ? 'bg-brand-50 border-brand-700' : 'bg-white border-gray-200'}`}
+              className={`min-h-11 rounded-full px-3 justify-center border ${value.feedbackCodes.includes(code) ? 'bg-primary-soft border-primary' : 'bg-surface border-border'}`}
             >
               <Text
                 className={
-                  value.feedbackCodes.includes(code) ? 'text-brand-700 font-semibold' : 'text-muted'
+                  value.feedbackCodes.includes(code) ? 'text-primary font-semibold' : 'text-muted'
                 }
               >
                 {label}
@@ -71,10 +71,10 @@ export function ReviewForm({
         maxLength={500}
         multiline
         textAlignVertical="top"
-        className="border border-gray-200 rounded-xl p-3 min-h-20 mt-4 text-ink"
+        className="border border-border bg-canvas rounded-xl p-3 min-h-20 mt-4 text-ink"
       />
       {needsReviewReason(value) && (
-        <Text className="text-xs text-red-700 mt-2">
+        <Text className="text-xs text-danger mt-2">
           Vui lòng cho biết lý do khi đánh giá từ 2 sao trở xuống.
         </Text>
       )}
