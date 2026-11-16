@@ -5,11 +5,7 @@ import { MessageSquare, Star } from '@/components/ui/solid-icons';
 import { colors } from '@/theme/colors';
 import { BookingStatus } from '@/types';
 import { MyBooking } from '@/types/booking';
-import {
-  formatVietnamTimeHm,
-  tripDateWeekdayLabel,
-  tripDepartureLabel,
-} from '@/lib/trip-calendar';
+import { formatVietnamTimeHm, tripDateWeekdayLabel, tripDepartureLabel } from '@/lib/trip-calendar';
 import { formatVnd } from '@/lib/cost-estimate';
 import { moneyLabel } from '@/lib/fare-breakdown';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
@@ -66,9 +62,7 @@ export const BookingCard = React.memo(function BookingCard({
   return (
     <View
       className={
-        flat
-          ? 'bg-surface px-5 py-4'
-          : 'bg-surface rounded-2xl p-4 mb-3 border border-neutral-100'
+        flat ? 'bg-surface px-5 py-4' : 'bg-surface rounded-2xl p-4 mb-3 border border-neutral-100'
       }
     >
       <Pressable

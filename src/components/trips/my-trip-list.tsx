@@ -55,14 +55,14 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
         <RefreshControl
           refreshing={trips.loading && trips.sections.length > 0}
           onRefresh={() => {
-            void trips.refresh().catch(() => { });
+            void trips.refresh().catch(() => {});
           }}
           colors={[colors.primary]}
           tintColor={colors.primary}
         />
       }
       onEndReached={() => {
-        void trips.loadMoreBookings().catch(() => { });
+        void trips.loadMoreBookings().catch(() => {});
       }}
       onEndReachedThreshold={0.3}
       stickySectionHeadersEnabled={false}
@@ -79,7 +79,7 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
             <Text style={styles.errorText}>Không thể tải đầy đủ chuyến đi. Vui lòng thử lại.</Text>
             <Pressable
               onPress={() => {
-                void trips.refresh().catch(() => { });
+                void trips.refresh().catch(() => {});
               }}
               accessibilityRole="button"
               style={styles.button}

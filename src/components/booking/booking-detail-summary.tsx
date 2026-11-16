@@ -103,8 +103,7 @@ export function BookingDetailSummary({
   const rawAmount = finalized ? booking.totalAmount : booking.estimatedTotalAmount;
   const amount = rawAmount == null ? null : Number(rawAmount);
   const deadline = booking.expiresAt;
-  const showStatusCopy =
-    booking.status !== 'CONFIRMED' || !!booking.alightedAt;
+  const showStatusCopy = booking.status !== 'CONFIRMED' || !!booking.alightedAt;
   const statusNote =
     booking.alightedAt && booking.status === 'CONFIRMED'
       ? booking.supportsDropoffSettlement

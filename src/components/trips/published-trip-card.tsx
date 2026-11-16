@@ -4,11 +4,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Bike, Car, Coffee } from '@/components/ui/solid-icons';
 import { colors } from '@/theme/colors';
 import { PublishedTrip } from '@/types/published-trip';
-import {
-  formatVietnamTimeHm,
-  tripDateWeekdayLabel,
-  tripDepartureLabel,
-} from '@/lib/trip-calendar';
+import { formatVietnamTimeHm, tripDateWeekdayLabel, tripDepartureLabel } from '@/lib/trip-calendar';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { stopArea } from '@/lib/stop-label';
