@@ -1,12 +1,12 @@
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Car, ChevronRight, Repeat2, Users } from 'lucide-react-native';
+import { ChevronRight, Users } from 'lucide-react-native';
 import type { UpcomingTrip } from '@/lib/home-upcoming';
 import { formatTripDateTime } from '@/lib/format-date';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
 import { Icon } from '@/components/ui/icon';
-import { colors } from '@/theme/colors';
+import { Badge, RecurringBadge, TripRoleLabel } from '@/components/ui/primitives';
 
 export const UpcomingTripCard = React.memo(function UpcomingTripCard({
   trip,
@@ -29,24 +29,14 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
       accessibilityLabel={`${driver ? 'Chuyến bạn lái' : 'Chuyến bạn đi'}, ${formatTripDateTime(trip.departureAt)}, ${status}${trip.isRecurring ? ', Định kỳ' : ''}`}
     >
       <View className="flex-row flex-wrap items-center justify-between gap-2">
-        <View className="flex-row items-center gap-1.5">
-          <Icon icon={driver ? Car : Users} size="xs" tone="muted" />
-          <Text className="text-xs font-medium text-muted">
-            {driver ? 'Bạn là tài xế' : 'Bạn là hành khách'}
-          </Text>
-        </View>
+        <TripRoleLabel isDriver={driver} />
         <View className="ml-auto flex-row flex-wrap items-center justify-end gap-2">
-          {trip.isRecurring && (
-            <View className="flex-row items-center gap-1 rounded-full bg-indigo-50 px-2 py-1">
-              <Repeat2 size={12} color={colors.recurring} />
-              <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
-            </View>
-          )}
-          <Text
-            className={`text-xs font-semibold ${trip.status === 'PENDING' ? 'rounded-lg bg-amber-50 px-2 py-1 text-amber-800' : driver ? 'rounded-lg bg-brand-50 px-2 py-1 text-brand-700' : 'rounded-lg border border-brand-700 px-2 py-1 text-brand-700'}`}
-          >
-            {status}
-          </Text>
+          {trip.isRecurring && <RecurringBadge />}
+          <Badge
+            label={status}
+            tone={!driver && trip.status === 'PENDING' ? 'warning' : 'brand'}
+            variant="outline"
+          />
         </View>
       </View>
       <Text className="mt-3 mb-3 text-xl font-bold text-ink">

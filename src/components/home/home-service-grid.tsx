@@ -30,7 +30,7 @@ type Service = {
 const SERVICES: Service[] = [
   { key: 'ride', label: 'Đi chung', tile: 'carpool', vehicle: 'ALL' },
   { key: 'publish', label: 'Đăng chuyến', tile: 'publish', href: '/(tabs)/publish' },
-  { key: 'recurring', label: 'Chuyến định kỳ', tile: 'calendar', href: '/recurring-trips' },
+  { key: 'recurring', label: 'Định kỳ', tile: 'calendar', href: '/recurring-trips' },
   { key: 'wallet', label: 'Ví', tile: 'wallet', href: '/wallet-detail' },
 ];
 
@@ -49,26 +49,17 @@ const ServiceShortcut = React.memo(function ServiceShortcut({
   return (
     <Pressable
       onPress={handlePress}
-      className="flex-1 p-1"
+      className="flex-1 items-center px-1 py-3"
+      style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
       accessibilityRole="button"
       accessibilityLabel={service.label}
     >
-      {({ pressed }) => (
-        /* Pressed tint comes from the Pressable: an `active:` class on this View would make
-           NativeWind upgrade it to its own Pressable and swallow the tap. */
-        <View
-          className={`items-center justify-center rounded-2xl px-1 pt-1 pb-2.5 ${
-            pressed ? 'bg-neutral-200' : 'bg-surface-muted'
-          }`}
-        >
-          <View className={service.key !== 'ride' ? 'translate-y-1' : undefined}>
-            <UberTileIcon name={service.tile} size={iconSize} />
-          </View>
-          <Text className="-mt-1 text-center text-xs font-semibold text-ink" numberOfLines={2}>
-            {service.label}
-          </Text>
-        </View>
-      )}
+      <View className={service.key !== 'ride' ? 'translate-y-1' : undefined}>
+        <UberTileIcon name={service.tile} size={iconSize} />
+      </View>
+      <Text className="mt-1.5 text-center text-[13px] font-semibold text-ink" numberOfLines={2}>
+        {service.label}
+      </Text>
     </Pressable>
   );
 });
@@ -90,7 +81,7 @@ export const HomeServiceGrid = React.memo(function HomeServiceGrid({
   );
 
   return (
-    <View className="mx-5 mt-3 flex-row items-stretch rounded-3xl border border-neutral-100 bg-surface p-2">
+    <View className="px-4 pt-3 pb-2 flex-row items-start">
       {SERVICES.map((service) => (
         <ServiceShortcut
           key={service.key}

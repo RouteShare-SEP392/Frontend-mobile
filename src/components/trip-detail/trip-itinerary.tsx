@@ -52,6 +52,7 @@ export function TripItinerary({
               <RouteMarker
                 kind={rest ? 'rest' : stop.stopType === 'ORIGIN' ? 'origin' : 'destination'}
                 index={restOnly ? i + 1 : stop.sequenceOrder}
+                surfaceColor="transparent"
               />
               <View cssInterop={false} style={styles.flex}>
                 <Text cssInterop={false} style={styles.label}>
@@ -81,9 +82,6 @@ export function TripItinerary({
           );
         })}
       </View>
-      <Text cssInterop={false} style={styles.hint}>
-        Giờ dự kiến đã tính các khoảng nghỉ theo lịch tài xế.
-      </Text>
     </View>
   );
 }
@@ -102,9 +100,10 @@ const styles = StyleSheet.create({
   connector: {
     position: 'absolute',
     left: 11.5,
-    top: 12,
-    bottom: -12,
+    top: 18,
+    bottom: -4,
     width: 1,
+    zIndex: -1,
     backgroundColor: colors.primaryBorder,
   },
   flex: { flex: 1, gap: 4 },

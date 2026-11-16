@@ -1,13 +1,29 @@
-import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
 import { DriverTripOperations } from '@/components/booking/driver-trip-operations';
 import type { ScheduledTripStop } from '@/lib/stored-trip-itinerary';
 import { formatVnd } from '@/lib/cost-estimate';
-import { stopArea } from '@/lib/stop-label';
+import { tripDateWeekdayLabel } from '@/lib/trip-calendar';
 import { TripItinerary } from './trip-itinerary';
 import { TripSection } from './trip-section';
+import { Badge, type BadgeTone } from '@/components/ui/primitives';
+
+function tripStatusTone(status: string): BadgeTone {
+  switch (status) {
+    case 'CANCELLED':
+      return 'danger';
+    case 'COMPLETED':
+    case 'EXPIRED':
+      return 'neutral';
+    case 'DRAFT':
+      return 'warning';
+    case 'IN_PROGRESS':
+      return 'info';
+    default:
+      return 'brand';
+  }
+}
 
 interface Props {
   trip: {
@@ -29,10 +45,6 @@ interface Props {
 export function DriverTripPanel({ trip, statusLabel }: Props) {
   const router = useRouter();
   const stops = [...trip.stops].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
-  const label = (stop: ScheduledTripStop | undefined) =>
-    stop?.stopName || stop?.stopAddress || 'Chưa có địa điểm';
-  const route = `${label(stops[0])} → ${label(stops[stops.length - 1])}`;
-  const rests = stops.filter((s) => s.stopType === 'INTERMEDIATE_STOP').length;
   return (
     <>
       <View className="bg-surface rounded-[20px] p-4 mb-3 border border-border">
@@ -45,26 +57,14 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
                 minute: '2-digit',
               })}
             </Text>
-            <Text className="text-muted text-sm">
-              {new Date(trip.departureTime).toLocaleDateString('vi-VN', {
-                timeZone: 'Asia/Ho_Chi_Minh',
-                day: '2-digit',
-                month: '2-digit',
-              })}
+            <Text className="text-ink text-[15px] font-bold">
+              {tripDateWeekdayLabel(trip.departureTime)}
             </Text>
           </View>
-          <Text className="text-xs text-primary font-bold bg-primary-soft px-2.5 py-1.5 rounded-lg">
-            {statusLabel}
-          </Text>
+          <Badge label={statusLabel} tone={tripStatusTone(trip.status)} variant="outline" />
         </View>
         <View className="mt-3">
-          <RouteEndpoints
-            origin={label(stops[0])}
-            destination={label(stops[stops.length - 1])}
-            originHint={stopArea(stops[0])}
-            destinationHint={stopArea(stops[stops.length - 1])}
-            numberOfLines={1}
-          />
+          <TripItinerary stops={stops} embedded />
         </View>
         {trip.status === 'CANCELLED' && (
           <Text className="text-sm text-danger mt-3">
@@ -93,13 +93,6 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
         accepting={trip.status === 'PUBLISHED'}
         completed={trip.status === 'COMPLETED' || trip.status === 'CANCELLED'}
       />
-      <TripSection
-        title="Lộ trình đã đăng"
-        tone="route"
-        summary={`${route} · ${rests} điểm nghỉ · ${trip.totalDurationMinutes} phút`}
-      >
-        <TripItinerary stops={stops} embedded />
-      </TripSection>
       <TripSection
         title="Chi phí & thông tin xe"
         tone="cost"
