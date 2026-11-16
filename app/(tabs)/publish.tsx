@@ -1,7 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
-import { EmergencyContactGate } from '@/components/emergency-contacts/emergency-contact-gate';
 import { PublishEligibilityGate } from '@/components/publish/publish-eligibility-gate';
 import {
   PublishOnboardingGateView,
@@ -24,7 +23,6 @@ export default function PublishScreen() {
     refreshing,
     eligibility,
     wizard,
-    hasEmergencyContact,
     isDriverApproved,
     isPendingReview,
     isRejected,
@@ -93,8 +91,6 @@ export default function PublishScreen() {
   if (!isDriverApproved) {
     return <PublishOnboardingGateView onOpenOnboarding={openDriverOnboarding} />;
   }
-
-  if (!hasEmergencyContact && !wizard.submissionSuccess) return <EmergencyContactGate />;
 
   if (wizard.submissionSuccess) {
     return (
