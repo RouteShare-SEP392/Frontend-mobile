@@ -7,7 +7,7 @@ import React from 'react';
 import Svg, { Circle, G, Polygon, Polyline } from 'react-native-svg';
 import { art, semantic } from '@/theme/tokens';
 import { box, circle, extrude, poly, project, radial, type P3 } from './iso';
-import { UberCar } from './uber-car';
+import { UberCar, UberConvertible } from './uber-car';
 
 type Hue = 'mono' | 'green' | 'lime' | 'amber';
 const faces = (h: Hue) =>
@@ -93,6 +93,7 @@ const Car = UberCar;
 
 const SHAPES = {
   car: () => <Car />,
+  carpool: () => <UberConvertible />,
 
   'car-empty': () => <Car openDoor />,
 

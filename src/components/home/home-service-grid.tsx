@@ -19,7 +19,7 @@ type Service = {
 
 // "Đi chung" opens search with every vehicle type; the rest jump straight to their screen.
 const SERVICES: Service[] = [
-  { key: 'ride', label: 'Đi chung', tile: 'car', vehicle: 'ALL' },
+  { key: 'ride', label: 'Đi chung', tile: 'carpool', vehicle: 'ALL' },
   { key: 'publish', label: 'Đăng chuyến', tile: 'publish', href: '/(tabs)/publish' },
   { key: 'recurring', label: 'Chuyến định kỳ', tile: 'calendar', href: '/recurring-trips' },
   { key: 'wallet', label: 'Ví', tile: 'wallet', href: '/wallet-detail' },

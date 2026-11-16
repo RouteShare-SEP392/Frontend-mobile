@@ -149,6 +149,9 @@ const art = {
   'mono-right': '#AEB8B3',
   'mono-dark': palette.neutral[800],
   'mono-glass': '#3C4642',
+  // People in illustrations ("Đi chung" tile).
+  skin: '#F2C094',
+  hair: '#4A2E22',
 };
 
 module.exports = { palette, semantic, map, art };
