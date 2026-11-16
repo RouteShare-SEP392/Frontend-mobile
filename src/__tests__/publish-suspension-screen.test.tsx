@@ -101,19 +101,15 @@ it('uses the same Home exit for Android back', async () => {
   expect(mockRefetch).toHaveBeenCalledTimes(1);
 });
 
-it('blocks publishing without emergency contacts and opens with a contact', async () => {
+it('opens publishing even without emergency contacts while SOS backend is pending', async () => {
   mockDeadline = null;
   useEmergencyContactsStore.setState({ contacts: [] });
-  const blocked = await render(<PublishScreen />);
-  await waitFor(() =>
-    expect(
-      blocked.getByText('Yêu cầu ít nhất 1 liên hệ khẩn cấp trước khi đăng chuyến.'),
-    ).toBeTruthy(),
-  );
+  const withoutContact = await render(<PublishScreen />);
+  await waitFor(() => expect(withoutContact.getByText('Chọn xe để đăng chuyến')).toBeTruthy());
 
   useEmergencyContactsStore.setState({
     contacts: [{ id: 'c1', name: 'A', relationship: 'Bạn', phone: '0901234567' }],
   });
-  const allowed = await render(<PublishScreen />);
-  await waitFor(() => expect(allowed.getByText('Chọn xe để đăng chuyến')).toBeTruthy());
+  const withContact = await render(<PublishScreen />);
+  await waitFor(() => expect(withContact.getByText('Chọn xe để đăng chuyến')).toBeTruthy());
 });
