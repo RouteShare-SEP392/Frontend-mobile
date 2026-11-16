@@ -55,7 +55,7 @@ export function PublishModePicker({ recurring, disabled, onChange, onManage }: P
               style={[styles.option, selected && styles.selected, disabled && styles.disabled]}
             >
               <View cssInterop={false} style={styles.row}>
-                <UberTileIcon name={tile} size={36} />
+                <UberTileIcon name={tile} size={52} />
                 <View cssInterop={false} style={[styles.radio, selected && styles.radioSelected]}>
                   {selected && <View cssInterop={false} style={styles.radioDot} />}
                 </View>

@@ -181,7 +181,7 @@ export function DriverKycHub({
           <View key={vehicle.id} className="bg-surface rounded-2xl p-4 border border-border mb-2.5">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center flex-1 mr-2">
-                <UberTileIcon name={tileName} size={32} />
+                <UberTileIcon name={tileName} size={48} />
                 <Text className="text-sm font-bold text-ink ml-2.5 flex-1" numberOfLines={1}>
                   {vehicle.make} {vehicle.model} · {vehicle.plateNumber}
                 </Text>

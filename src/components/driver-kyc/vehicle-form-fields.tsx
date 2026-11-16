@@ -36,7 +36,7 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
                   accessibilityRole="radio"
                   accessibilityState={{ selected: isSelected }}
                 >
-                  <UberTileIcon name={tileName} size={36} />
+                  <UberTileIcon name={tileName} size={56} />
                   <Text
                     className={`text-xs font-bold mt-1.5 text-center ${
                       isSelected ? 'text-primary' : 'text-ink'
