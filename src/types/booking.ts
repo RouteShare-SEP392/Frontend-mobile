@@ -17,6 +17,9 @@ export interface MyBooking {
   status: BookingStatus;
   /** ISO datetime of pickup. */
   departureAt: string;
+  plannedDropoffTime?: string | null;
+  boardedAt?: string | null;
+  alightedAt?: string | null;
   originLabel: string;
   destinationLabel: string;
   pickupNote?: string;

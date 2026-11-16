@@ -4,7 +4,7 @@
  */
 import React, { useState, type ReactNode } from 'react';
 import { Image, Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { Star, ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { Star, ChevronRight, Repeat2, type LucideIcon } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 import { Icon, type IconSize, type IconTone } from '@/components/ui/icon';
 import { UberGlyph, type UberGlyphName } from '@/components/ui/uber-glyph';
@@ -30,6 +30,15 @@ const TONE_TEXT: Record<BadgeTone, string> = {
   info: 'text-info-strong',
   accent: 'text-primary-strong',
 };
+const TONE_BORDER_COLOR: Record<BadgeTone, string> = {
+  brand: colors.primary,
+  neutral: colors.textMuted,
+  success: colors.success,
+  warning: colors.warningStrong,
+  danger: colors.dangerStrong,
+  info: colors.info,
+  accent: colors.primaryDeep,
+};
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   const bg = /(^|\s)bg-/.test(className) ? '' : 'bg-surface';
@@ -49,10 +58,57 @@ export function SectionTitle({ title, action }: { title: string; action?: ReactN
   );
 }
 
-export function Badge({ label, tone = 'brand' }: { label: string; tone?: BadgeTone }) {
+/** Shared pill for recurring trips/passengers so every screen renders it identically. */
+export function RecurringBadge({
+  label = 'Định kỳ',
+  className = '',
+}: {
+  label?: string;
+  className?: string;
+}) {
   return (
-    <View className={`self-start px-2 py-0.5 rounded-full ${TONE_BG[tone]}`}>
-      <Text className={`text-xs font-semibold ${TONE_TEXT[tone]}`}>{label}</Text>
+    <View
+      className={`flex-row items-center gap-1 self-start rounded-full bg-indigo-50 px-2 py-1 ${className}`}
+    >
+      <Repeat2 size={12} color={colors.recurring} />
+      <Text className="text-xs font-semibold text-indigo-700">{label}</Text>
+    </View>
+  );
+}
+
+/** Consistent "Bạn là tài xế" / "Bạn là hành khách" label matching the Home card style. */
+export function TripRoleLabel({ isDriver }: { isDriver: boolean }) {
+  return (
+    <View className="flex-row items-center gap-1.5">
+      <UberGlyph name={isDriver ? 'driver' : 'account'} size={22} tone="muted" />
+      <Text className="text-xs font-medium text-muted">
+        {isDriver ? 'Bạn là tài xế' : 'Bạn là hành khách'}
+      </Text>
+    </View>
+  );
+}
+
+export function Badge({
+  label,
+  tone = 'brand',
+  variant = 'solid',
+}: {
+  label: string;
+  tone?: BadgeTone;
+  variant?: 'solid' | 'outline';
+}) {
+  const containerClass =
+    variant === 'outline'
+      ? 'self-start px-1.5 py-0.5 rounded-md bg-surface'
+      : `self-start px-2 py-0.5 rounded-full ${TONE_BG[tone]}`;
+  return (
+    <View
+      className={containerClass}
+      style={
+        variant === 'outline' ? { borderWidth: 1, borderColor: TONE_BORDER_COLOR[tone] } : undefined
+      }
+    >
+      <Text className={`text-[11px] font-semibold leading-4 ${TONE_TEXT[tone]}`}>{label}</Text>
     </View>
   );
 }
@@ -271,6 +327,8 @@ export function KeyValue({
 export function EmptyState({
   art,
   artSurface = true,
+  artSize = 96,
+  compact = false,
   title,
   body,
   action,
@@ -279,22 +337,26 @@ export function EmptyState({
   art: UberTileName;
   /** Wrap the illustration in a soft rounded tile; set false for transparent background. */
   artSurface?: boolean;
+  /** Render size of the illustration in px. */
+  artSize?: number;
+  /** Tighter vertical spacing for bottom sheets. */
+  compact?: boolean;
   title: string;
   body: string;
   action?: ReactNode;
 }) {
   return (
-    <View className="items-center py-12 px-6">
+    <View className={`items-center px-6 ${compact ? 'pt-0 pb-6' : 'py-12'}`}>
       <View
-        className={`w-28 h-28 items-center justify-center mb-4 ${
-          artSurface ? 'rounded-3xl bg-surface-muted' : ''
+        className={`items-center justify-center ${compact ? 'mb-1' : 'mb-4'} ${
+          artSurface ? 'w-28 h-28 rounded-3xl bg-surface-muted' : ''
         }`}
       >
-        <UberTileIcon name={art} size={96} />
+        <UberTileIcon name={art} size={artSize} />
       </View>
       <Text className="text-base font-bold text-ink text-center">{title}</Text>
       <Text className="text-sm text-muted text-center mt-1">{body}</Text>
-      {action ? <View className="mt-4">{action}</View> : null}
+      {action ? <View className={compact ? 'mt-3' : 'mt-4'}>{action}</View> : null}
     </View>
   );
 }

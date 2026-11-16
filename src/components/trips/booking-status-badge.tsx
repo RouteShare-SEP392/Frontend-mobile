@@ -17,5 +17,5 @@ interface Props {
 
 export function BookingStatusBadge({ status }: Props) {
   const { label, tone } = STATUS[status];
-  return <Badge label={label} tone={tone} />;
+  return <Badge label={label} tone={tone} variant="outline" />;
 }

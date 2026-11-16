@@ -1,21 +1,27 @@
 import React, { useCallback } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
-import { MessageSquare, Star, Users } from '@/components/ui/solid-icons';
+import { MessageSquare, Star } from '@/components/ui/solid-icons';
 import { colors } from '@/theme/colors';
 import { BookingStatus } from '@/types';
 import { MyBooking } from '@/types/booking';
-import { tripDepartureLabel } from '@/lib/trip-calendar';
+import {
+  formatVietnamTimeHm,
+  tripDateWeekdayLabel,
+  tripDepartureLabel,
+} from '@/lib/trip-calendar';
 import { formatVnd } from '@/lib/cost-estimate';
 import { moneyLabel } from '@/lib/fare-breakdown';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { BookingStatusBadge } from './booking-status-badge';
 import { Icon } from '@/components/ui/icon';
+import { RecurringBadge, TripRoleLabel } from '@/components/ui/primitives';
 
 interface Props {
   booking: MyBooking;
   onOpen: (bookingId: string) => void;
   onOpenChat: (conversationId: string) => void;
+  flat?: boolean;
 }
 
 function RatingLine({ rating }: { rating?: number }) {
@@ -32,45 +38,61 @@ function RatingLine({ rating }: { rating?: number }) {
 }
 
 /** A passenger booking in "Chuyến đi" — flat layout: status, time/fare, route, driver. */
-export const BookingCard = React.memo(function BookingCard({ booking, onOpen, onOpenChat }: Props) {
+export const BookingCard = React.memo(function BookingCard({
+  booking,
+  onOpen,
+  onOpenChat,
+  flat = false,
+}: Props) {
   const { conversationId, status } = booking;
+  const completed = status === BookingStatus.COMPLETED;
+  const pickupAt = completed ? booking.boardedAt || booking.departureAt : booking.departureAt;
+  const dropoffAt = completed
+    ? booking.alightedAt || booking.plannedDropoffTime
+    : booking.plannedDropoffTime;
   const handleOpen = useCallback(() => onOpen(booking.id), [onOpen, booking.id]);
   const handleChat = useCallback(() => {
     if (conversationId) onOpenChat(conversationId);
   }, [conversationId, onOpenChat]);
 
   const isActive = status === BookingStatus.PENDING || status === BookingStatus.CONFIRMED;
-  const isEnded = !isActive && status !== BookingStatus.COMPLETED;
+  const isEnded = !isActive && !completed;
   const showChat = isActive && !!conversationId;
-  const showFooter = showChat || status === BookingStatus.COMPLETED || !!booking.endedReason;
+  const showFooter = showChat || completed || !!booking.endedReason;
   const vehicle = [booking.driver.vehicleLabel, booking.driver.vehiclePlate]
     .filter(Boolean)
     .join(' · ');
 
   return (
-    <View className="bg-surface rounded-2xl p-4 mb-3 border border-neutral-100">
+    <View
+      className={
+        flat
+          ? 'bg-surface px-5 py-4'
+          : 'bg-surface rounded-2xl p-4 mb-3 border border-neutral-100'
+      }
+    >
       <Pressable
         onPress={handleOpen}
         accessibilityRole="button"
-        accessibilityLabel={`Chuyến ${tripDepartureLabel(booking.departureAt)}, ${booking.originLabel} đến ${booking.destinationLabel}`}
+        accessibilityLabel={`Chuyến ${tripDepartureLabel(pickupAt)}, ${booking.originLabel} đến ${booking.destinationLabel}`}
       >
         <View className="flex-row items-center justify-between gap-2">
-          <View className="flex-row items-center bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200/60">
-            <Users size={13} color={colors.primary} />
-            <Text className="text-[11px] font-semibold text-brand-900 ml-1">Bạn là hành khách</Text>
+          <TripRoleLabel isDriver={false} />
+          <View className="ml-auto flex-row flex-wrap items-center justify-end gap-2">
+            {booking.isRecurringTrip && <RecurringBadge />}
+            <BookingStatusBadge status={status} />
           </View>
-          {booking.isRecurringTrip && (
-            <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
-          )}
-          <BookingStatusBadge status={status} />
         </View>
 
         <View className="flex-row items-start justify-between gap-3 mt-2">
           <View className="flex-1">
             <Text className="text-lg font-bold text-ink">
-              {tripDepartureLabel(booking.departureAt)}
+              {flat ? tripDateWeekdayLabel(pickupAt) : tripDepartureLabel(pickupAt)}
             </Text>
-            <Text className="text-xs text-muted mt-0.5">Giờ đón dự kiến · {booking.seats} chỗ</Text>
+            <Text className="text-xs text-muted mt-0.5">
+              {completed && booking.boardedAt ? 'Giờ lên xe thực tế' : 'Giờ đón dự kiến'} ·{' '}
+              {booking.seats} chỗ
+            </Text>
           </View>
           <View className="items-end shrink">
             <Text
@@ -92,7 +114,9 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
             origin={booking.originLabel}
             destination={booking.destinationLabel}
             originHint={isActive ? booking.pickupNote : undefined}
-            passenger
+            originTime={flat ? formatVietnamTimeHm(pickupAt) : undefined}
+            destinationTime={flat ? formatVietnamTimeHm(dropoffAt) : undefined}
+            destinationTimeHint={flat && !completed && dropoffAt ? 'Dự kiến' : undefined}
           />
         </View>
 
@@ -124,7 +148,11 @@ export const BookingCard = React.memo(function BookingCard({ booking, onOpen, on
 
       {/* Footer: chat for active trips, rating / reason for history */}
       {showFooter && (
-        <View className="flex-row items-center justify-between mt-3 pt-3 border-t border-neutral-100">
+        <View
+          className={`flex-row items-center justify-between mt-3 pt-3 ${
+            flat ? '' : 'border-t border-neutral-100'
+          }`}
+        >
           <Pressable
             onPress={handleOpen}
             className="flex-1 mr-2 min-h-11 justify-center"

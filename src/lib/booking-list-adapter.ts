@@ -17,6 +17,9 @@ export function toMyBooking(booking: BookingApi): MyBooking {
     tripCode: booking.bookingCode,
     status: booking.status as BookingStatus,
     departureAt: booking.plannedPickupTime,
+    plannedDropoffTime: booking.plannedDropoffTime,
+    boardedAt: booking.boardedAt,
+    alightedAt: booking.alightedAt,
     originLabel: booking.pickupLabel,
     destinationLabel: booking.dropoffLabel,
     driver: {

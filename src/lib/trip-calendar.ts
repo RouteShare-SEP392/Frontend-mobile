@@ -43,6 +43,31 @@ export function tripDayOptions(now = Date.now()) {
   });
 }
 
+export function formatVietnamTimeHm(iso?: string | null): string | undefined {
+  if (!iso) return undefined;
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return undefined;
+  return new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date);
+}
+
+export function tripDateWeekdayLabel(iso: string): string {
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return 'Chưa rõ ngày';
+  const raw = new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    weekday: 'long',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(date);
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
 export function tripDepartureLabel(iso: string, now = Date.now()) {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return 'Chưa có giờ khởi hành';
