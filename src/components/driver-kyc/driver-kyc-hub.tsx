@@ -25,6 +25,7 @@ import { KycStatusBadge } from './kyc-status-badge';
 import { RejectionNotice } from './rejection-notice';
 import { colors } from '@/theme/colors';
 import { notifyDialog } from '@/lib/dialog';
+import { vehicleTile } from '@/lib/driver-kyc';
 
 function StatusBanner({ status }: { status: VerificationStatus }) {
   if (status === 'APPROVED') {
@@ -172,7 +173,7 @@ export function DriverKycHub({
         Phương tiện
       </Text>
       {summary.vehicles.map((vehicle) => {
-        const tileName = vehicle.vehicleType === 'MOTORBIKE' ? 'bike' : 'car';
+        const tileName = vehicleTile(vehicle.vehicleType);
         const needsCavet =
           vehicle.verificationStatus === 'NOT_SUBMITTED' ||
           vehicle.verificationStatus === 'REJECTED';

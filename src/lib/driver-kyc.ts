@@ -179,3 +179,12 @@ export function getVehicleTypesForLicense(licenseClass?: string | null): Vehicle
 export function normalizePlateNumber(plate: string): string {
   return plate.trim().toUpperCase().replace(/\s+/g, '');
 }
+
+/** 3D tile for a vehicle type: sedan for 4-5 seats, MPV for 7 seats, scooter for motorbikes. */
+export function vehicleTile(
+  type: VehicleType | string | null | undefined,
+): 'car' | 'car7' | 'bike' {
+  if (type === 'MOTORBIKE') return 'bike';
+  if (type === 'CAR_7_SEATS') return 'car7';
+  return 'car';
+}
