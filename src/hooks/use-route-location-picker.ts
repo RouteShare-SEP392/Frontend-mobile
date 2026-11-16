@@ -8,6 +8,8 @@ import type { RecentSearch } from '@/stores/use-search-store';
 export interface LocationPickerBindings {
   onChangeOrigin: (location: MapLocation) => void;
   onChangeDestination: (location: MapLocation) => void;
+  originLabel?: string | null;
+  destinationLabel?: string | null;
   recentSearches?: RecentSearch[];
 }
 const EMPTY_RECENT: RecentSearch[] = [];
@@ -43,6 +45,8 @@ function locationKey(location: MapLocation): string {
 export function useRouteLocationPicker({
   onChangeOrigin: setOrigin,
   onChangeDestination: setDestination,
+  originLabel,
+  destinationLabel,
   recentSearches = EMPTY_RECENT,
 }: LocationPickerBindings) {
   const selectionVersion = useRef(0);
@@ -124,9 +128,11 @@ export function useRouteLocationPicker({
     (target: LocationTarget) => {
       selectionVersion.current += 1;
       clearSuggestions();
+      const currentLabel = target === 'origin' ? originLabel : destinationLabel;
+      setQuery(currentLabel ?? '');
       setEditingTarget(target);
     },
-    [clearSuggestions],
+    [clearSuggestions, setQuery, originLabel, destinationLabel],
   );
 
   const editOrigin = useCallback(() => startEditing('origin'), [startEditing]);
@@ -164,13 +170,23 @@ export function useRouteLocationPicker({
       clearSuggestions();
       if (target === 'origin') {
         setOrigin(resolved);
+        setQuery(destinationLabel ?? '');
         setEditingTarget('destination');
       } else {
         setDestination(resolved);
         setEditingTarget(null);
       }
     },
-    [editingTarget, setOrigin, setDestination, clearSuggestions, suggestions, resolvePlace],
+    [
+      editingTarget,
+      setOrigin,
+      setDestination,
+      clearSuggestions,
+      setQuery,
+      destinationLabel,
+      suggestions,
+      resolvePlace,
+    ],
   );
 
   const openMap = useCallback(() => {

@@ -36,7 +36,7 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
   onPressEndDate,
 }: Props) {
   return (
-    <View className="bg-surface-muted rounded-2xl px-4 py-3 mt-2.5">
+    <View className="bg-surface rounded-2xl border border-neutral-200 px-4 py-3 mt-3">
       <View className="flex-row items-center">
         <Icon icon={Calendar} size="md" tone="primary" />
         <Pressable

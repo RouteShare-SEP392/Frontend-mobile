@@ -46,7 +46,6 @@ export function PublishPendingReviewView({
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />
         }
       >
-
         <View className="bg-surface rounded-3xl p-6 border border-warning/40 shadow-sm items-center mb-6">
           <View className="w-16 h-16 rounded-full bg-warning-soft items-center justify-center mb-4 border-2 border-warning/40">
             <Icon icon={Clock} size="xl" tone="warning" />
@@ -142,9 +141,7 @@ export function PublishOnboardingGateView({ onOpenOnboarding }: { onOpenOnboardi
             accessibilityLabel="Logo RouteShare"
           />
 
-          <Text className="text-xl font-bold text-ink text-center">
-            Kích hoạt tài khoản Tài xế
-          </Text>
+          <Text className="text-xl font-bold text-ink text-center">Kích hoạt tài khoản Tài xế</Text>
 
           <Text className="text-sm text-muted text-center mt-2.5 leading-5 px-2">
             Để bảo vệ an toàn cho cả hai bên và tuân thủ quy chuẩn san sẻ chi phí, RouteShare yêu
@@ -164,9 +161,7 @@ export function PublishOnboardingGateView({ onOpenOnboarding }: { onOpenOnboardi
             </View>
             <View className="flex-1 mr-2">
               <Text className="text-[15px] font-bold text-ink">1. Hồ sơ CCCD & GPLX</Text>
-              <Text className="text-xs text-muted mt-0.5">
-                Tải ảnh 2 mặt & thông tin bằng lái
-              </Text>
+              <Text className="text-xs text-muted mt-0.5">Tải ảnh 2 mặt & thông tin bằng lái</Text>
             </View>
             <Icon icon={ChevronRight} size="md" tone="muted" />
           </Pressable>

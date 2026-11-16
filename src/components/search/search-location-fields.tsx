@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { X } from 'lucide-react-native';
 import { ArrowUpDown } from '@/components/ui/solid-icons';
 import { UberGlyph } from '@/components/ui/uber-glyph';
 import type { MapLocation } from '@/constants/map-locations';
@@ -21,7 +22,7 @@ interface Props {
 }
 interface FieldProps {
   label: string;
-  value: string;
+  value?: string;
   destination?: boolean;
   editing: boolean;
   query: string;
@@ -47,24 +48,41 @@ function LocationField({
         )}
       </View>
       <View cssInterop={false} style={styles.flex}>
-        <Text cssInterop={false} style={[styles.label, editing && styles.activeLabel]}>
-          {label}
-        </Text>
         {editing ? (
-          <TextInput
-            cssInterop={false}
-            value={query}
-            onChangeText={onChangeQuery}
-            placeholder={value}
-            placeholderTextColor={colors.textSubtle}
-            autoFocus
-            returnKeyType="search"
-            style={styles.input}
-            accessibilityLabel={label}
-          />
+          <View cssInterop={false} style={styles.inputRow}>
+            <TextInput
+              cssInterop={false}
+              value={query}
+              onChangeText={onChangeQuery}
+              placeholder={label}
+              placeholderTextColor={colors.textSubtle}
+              autoFocus
+              returnKeyType="search"
+              style={styles.input}
+              accessibilityLabel={label}
+            />
+            {query.length > 0 && (
+              <Pressable
+                cssInterop={false}
+                onPress={() => onChangeQuery('')}
+                hitSlop={8}
+                style={styles.clearButton}
+                accessibilityRole="button"
+                accessibilityLabel="Xóa nội dung"
+              >
+                <View cssInterop={false} style={styles.clearBadge}>
+                  <Icon icon={X} size="xs" tone="on-primary" strokeWidth={3} />
+                </View>
+              </Pressable>
+            )}
+          </View>
         ) : (
-          <Text cssInterop={false} style={styles.value} numberOfLines={1}>
-            {value}
+          <Text
+            cssInterop={false}
+            style={[styles.value, !value && styles.placeholder]}
+            numberOfLines={1}
+          >
+            {value || label}
           </Text>
         )}
       </View>
@@ -80,10 +98,18 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
       style={[styles.root, driver && styles.driverCard, p.editingTarget && styles.editing]}
     >
       <View cssInterop={false} style={styles.flex}>
-        {driver && <View cssInterop={false} pointerEvents="none" style={styles.connector} />}
+        {driver ? (
+          <View cssInterop={false} pointerEvents="none" style={styles.connector} />
+        ) : (
+          <View cssInterop={false} pointerEvents="none" style={styles.dottedConnector}>
+            {[0, 1, 2].map((i) => (
+              <View key={i} cssInterop={false} style={styles.connectorDot} />
+            ))}
+          </View>
+        )}
         <LocationField
           label={originLabel}
-          value={p.origin?.label ?? `Chọn ${originLabel.toLowerCase()}`}
+          value={p.origin?.label}
           editing={p.editingTarget === 'origin'}
           query={p.query}
           onChangeQuery={p.onChangeQuery}
@@ -92,7 +118,7 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
         {!driver && <View cssInterop={false} style={styles.divider} />}
         <LocationField
           label="Điểm đến"
-          value={p.destination?.label ?? 'Chọn điểm đến'}
+          value={p.destination?.label}
           destination
           editing={p.editingTarget === 'destination'}
           query={p.query}
@@ -129,26 +155,53 @@ const styles = StyleSheet.create({
   connector: {
     position: 'absolute',
     left: 11.5,
-    top: 30,
-    bottom: 30,
+    top: 24,
+    bottom: 24,
     width: 1,
     backgroundColor: colors.primaryBorder,
+  },
+  dottedConnector: {
+    position: 'absolute',
+    left: 0,
+    width: 24,
+    top: 34,
+    bottom: 34,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 2,
+  },
+  connectorDot: {
+    width: 3.5,
+    height: 3.5,
+    borderRadius: 2,
+    backgroundColor: colors.textSubtle,
   },
   root: {
     borderRadius: 16,
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   driverCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
   editing: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primaryBorder },
   field: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
   flex: { flex: 1 },
-  label: { color: colors.textSecondary, fontSize: 10, fontWeight: '700' },
-  activeLabel: { color: colors.primary },
-  input: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 2, paddingVertical: 0 },
-  value: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 2 },
+  inputRow: { flexDirection: 'row', alignItems: 'center' },
+  input: { flex: 1, color: colors.text, fontSize: 15, fontWeight: '700', paddingVertical: 0 },
+  clearButton: { marginLeft: 8, justifyContent: 'center', alignItems: 'center' },
+  clearBadge: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: colors.textSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  value: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  placeholder: { color: colors.textSubtle, fontWeight: '500' },
   divider: { height: 1, backgroundColor: colors.border, marginLeft: 24 },
   swap: {
     width: 44,

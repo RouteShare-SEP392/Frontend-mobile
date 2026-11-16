@@ -264,7 +264,7 @@ function TemplateList() {
               <DriverEnrollmentList
                 templateId={t.id}
                 filter="APPROVED"
-                onChanged={() => void refetch().catch(() => { })}
+                onChanged={() => void refetch().catch(() => {})}
               />
             )}
           </View>
@@ -292,7 +292,7 @@ function TemplateList() {
               <DriverEnrollmentList
                 templateId={pendingId}
                 filter="PENDING_APPROVAL"
-                onChanged={() => void refetch().catch(() => { })}
+                onChanged={() => void refetch().catch(() => {})}
               />
             </SafeAreaView>
           </View>
@@ -435,7 +435,7 @@ function BatchScreen({ templateId }: { templateId: string }) {
                 enabled
                   ? batch.toggle(row.localDate)
                   : row.tripId &&
-                  router.push({ pathname: '/published-trip-detail', params: { id: row.tripId } })
+                    router.push({ pathname: '/published-trip-detail', params: { id: row.tripId } })
               }
               className="bg-surface rounded-2xl p-4 border border-border gap-2"
             >
