@@ -1,7 +1,14 @@
 name: Build Android APK
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      graphql_endpoint:
+        description: Optional HTTPS GraphQL endpoint for this test build
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -11,8 +18,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: android-test
+    outputs:
+      artifact_url: ${{ steps.upload.outputs.artifact-url }}
     env:
-      EXPO_PUBLIC_GRAPHQL_ENDPOINT: ${{ vars.EXPO_PUBLIC_GRAPHQL_ENDPOINT }}
+      EXPO_PUBLIC_GRAPHQL_ENDPOINT: ${{ inputs.graphql_endpoint || vars.EXPO_PUBLIC_GRAPHQL_ENDPOINT }}
       EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_CLIENT_ID }}
       EXPO_PUBLIC_GOONG_MAPTILES_KEY: ${{ vars.EXPO_PUBLIC_GOONG_MAPTILES_KEY }}
       ANDROID_VERSION_CODE: ${{ github.run_number }}
@@ -31,12 +40,39 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Validate API endpoint
         run: |
-          node -e 'const u = new URL(process.env.EXPO_PUBLIC_GRAPHQL_ENDPOINT); if (u.protocol !== "https:" || u.pathname !== "/graphql" || u.username || u.password) process.exit(1)'
+          node <<'NODE'
+          const endpoint = process.env.EXPO_PUBLIC_GRAPHQL_ENDPOINT?.trim();
+          if (!endpoint) {
+            console.error('::error::Set EXPO_PUBLIC_GRAPHQL_ENDPOINT in Settings > Environments > android-test > Environment variables, or enter graphql_endpoint when running manually.');
+            process.exit(1);
+          }
+          const url = URL.canParse(endpoint) ? new URL(endpoint) : null;
+          if (!url || url.protocol !== 'https:' || url.pathname !== '/graphql' || url.username || url.password || url.search || url.hash) {
+            console.error('::error::The GraphQL endpoint must be an HTTPS URL ending in /graphql, without credentials, a query string or a fragment.');
+            process.exit(1);
+          }
+          NODE
+      - name: Validate APK signing credentials
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_B64:?Set ANDROID_KEYSTORE_BASE64}" "${KEYSTORE_PASSWORD:?Set ANDROID_KEYSTORE_PASSWORD}"
+          : "${KEY_ALIAS:?Set ANDROID_KEY_ALIAS}" "${KEY_PASSWORD:?Set ANDROID_KEY_PASSWORD}"
+          umask 077
+          keyfile=$(mktemp)
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keyfile"
+          keytool -certreq -keystore "$keyfile" -alias "$KEY_ALIAS" \
+            -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD >/dev/null
       - run: npm ci
       - run: npx expo prebuild --platform android --clean --no-install
       - name: Build APK
         working-directory: android
-        run: bash ./gradlew :app:assembleRelease
+        run: bash ./gradlew :app:assembleRelease --build-cache
       - name: Sign and verify APK
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -59,7 +95,58 @@ jobs:
             android/app/build/outputs/apk/release/app-release.apk
           "$signer" verify --print-certs artifacts/*.apk
       - uses: actions/upload-artifact@v4
+        id: upload
         with:
           name: routeshare-android-${{ github.sha }}
           path: artifacts/*.apk
           if-no-files-found: error
+
+  notify:
+    needs: apk
+    runs-on: ubuntu-latest
+    environment: android-test
+    permissions: {}
+    env:
+      APK_URL: ${{ needs.apk.outputs.artifact_url }}
+      SMTP_HOST: ${{ vars.APK_SMTP_HOST }}
+      SMTP_USERNAME: ${{ secrets.APK_SMTP_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.APK_SMTP_PASSWORD }}
+    steps:
+      - name: Email APK download link
+        run: |
+          python3 <<'PY'
+          import os
+          import smtplib
+          import ssl
+          from email.message import EmailMessage
+
+          required = ("APK_URL", "SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD")
+          missing = [name for name in required if not os.environ.get(name)]
+          if missing:
+              raise SystemExit("Missing APK email configuration: " + ", ".join(missing))
+
+          recipients = [
+              "phamthanhqb2005@gmail.com",
+              "trancongtam613@gmail.com",
+              "nguyenduongphuochuy2k4@gmail.com",
+              "minhnhat3082001winds@gmail.com",
+          ]
+          sender = os.environ["SMTP_USERNAME"]
+          commit = os.environ["GITHUB_SHA"][:12]
+          message = EmailMessage()
+          message["From"] = sender
+          message["To"] = sender
+          message["Subject"] = f"RouteShare Android APK {commit}"
+          message.set_content(
+              f"APK RouteShare đã được ký và sẵn sàng để tải.\n\n"
+              f"Tải APK: {os.environ['APK_URL']}\n\n"
+              "Đăng nhập GitHub bằng tài khoản có quyền vào repo, "
+              "rồi giải nén tệp ZIP để lấy APK."
+          )
+          with smtplib.SMTP_SSL(os.environ["SMTP_HOST"], 465,
+                                context=ssl.create_default_context(), timeout=30) as smtp:
+              smtp.login(sender, os.environ["SMTP_PASSWORD"])
+              refused = smtp.send_message(message, to_addrs=recipients)
+              if refused:
+                  raise SystemExit("SMTP rejected one or more APK notification recipients")
+          PY
