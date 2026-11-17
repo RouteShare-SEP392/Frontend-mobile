@@ -18,6 +18,8 @@ interface Props {
   requireConsent?: boolean;
   onDone: () => void;
   onSkip?: () => void;
+  /** Back to the previous screen; takes the place of "Để sau" when given. */
+  onBack?: () => void;
 }
 
 export function VehicleStep({
@@ -27,6 +29,7 @@ export function VehicleStep({
   requireConsent = false,
   onDone,
   onSkip,
+  onBack,
 }: Props) {
   const [consented, setConsented] = useState(false);
   const allLicenses = licenseClasses ?? (licenseClass ? [licenseClass] : []);
@@ -92,8 +95,8 @@ export function VehicleStep({
         onPrimary={handleNext}
         loading={form.submitting}
         disabled={form.isUploading || (requireConsent && !consented)}
-        secondaryLabel={onSkip ? 'Để sau' : undefined}
-        onSecondary={onSkip}
+        secondaryLabel={onBack ? 'Quay lại' : onSkip ? 'Để sau' : undefined}
+        onSecondary={onBack ?? onSkip}
       />
     </>
   );

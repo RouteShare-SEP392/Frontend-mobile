@@ -49,3 +49,19 @@ it('asks for the photos first, then the details printed on the card', async () =
   );
   expect(view.getByRole('button', { name: 'Gửi duyệt' })).toBeTruthy();
 });
+
+it('offers "Quay lại" on every registration step', async () => {
+  const onBack = jest.fn();
+  const doc = await render(
+    <DocumentStep type="DRIVER_LICENSE" previous={null} onDone={jest.fn()} onBack={onBack} />,
+  );
+  await fireEvent.press(doc.getByRole('button', { name: 'Quay lại' }));
+  await doc.unmount();
+
+  const vehicle = await render(
+    <VehicleStep licenseClasses={['B2']} onDone={jest.fn()} onBack={onBack} />,
+  );
+  expect(vehicle.queryByText('Để sau')).toBeNull();
+  await fireEvent.press(vehicle.getByRole('button', { name: 'Quay lại' }));
+  expect(onBack).toHaveBeenCalledTimes(2);
+});

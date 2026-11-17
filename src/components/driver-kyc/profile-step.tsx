@@ -8,9 +8,11 @@ import { StepFooter } from './step-footer';
 interface Props {
   profile: DriverProfileData | null;
   onDone: () => void;
+  /** Back to the previous screen (the registration checklist). */
+  onBack?: () => void;
 }
 
-export function ProfileStep({ profile, onDone }: Props) {
+export function ProfileStep({ profile, onDone, onBack }: Props) {
   const form = useDriverProfileForm(profile);
 
   const handleNext = async () => {
@@ -48,6 +50,8 @@ export function ProfileStep({ profile, onDone }: Props) {
         primaryLabel={profile ? 'Lưu' : 'Tiếp tục'}
         onPrimary={handleNext}
         loading={form.submitting}
+        secondaryLabel={onBack ? 'Quay lại' : undefined}
+        onSecondary={onBack}
       />
     </>
   );

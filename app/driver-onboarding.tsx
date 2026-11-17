@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pressable } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { BackHandler, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { RefreshCw } from '@/components/ui/solid-icons';
@@ -68,6 +68,17 @@ export default function DriverOnboardingScreen() {
         }
       : null,
   );
+
+  // Android back inside a registration step returns to the checklist instead of leaving.
+  const inStep = Boolean(activeTarget) && !params.step;
+  useEffect(() => {
+    if (!inStep) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setActiveTarget(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [inStep]);
 
   if (initialLoading) {
     return (
@@ -225,7 +236,9 @@ export default function DriverOnboardingScreen() {
         />
       ) : (
         <>
-          {currentStep === 'profile' && <ProfileStep profile={profile} onDone={advance} />}
+          {currentStep === 'profile' && (
+            <ProfileStep profile={profile} onDone={advance} onBack={handleBack} />
+          )}
           {currentStep === 'identity' && (
             <DocumentStep
               key="identity"
@@ -233,6 +246,7 @@ export default function DriverOnboardingScreen() {
               previous={summary.identity}
               update={activeTarget?.mode === 'update'}
               onDone={advance}
+              onBack={handleBack}
             />
           )}
           {currentStep === 'license' && (
@@ -242,6 +256,7 @@ export default function DriverOnboardingScreen() {
               previous={targetLicense}
               update={activeTarget?.mode === 'update'}
               onDone={advance}
+              onBack={handleBack}
             />
           )}
           {currentStep === 'vehicle' && (
@@ -251,7 +266,7 @@ export default function DriverOnboardingScreen() {
               existingVehicle={resubmitVehicle}
               requireConsent={!isSingleStep && !summary.isDriverApproved && !resubmitVehicle}
               onDone={advance}
-              onSkip={isSingleStep ? undefined : () => setActiveTarget(null)}
+              onBack={handleBack}
             />
           )}
         </>
