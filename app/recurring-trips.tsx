@@ -10,7 +10,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import {
-  ChevronLeft,
   ChevronDown,
   ChevronUp,
   ChevronRight,
@@ -22,6 +21,9 @@ import {
   Plus,
   X,
 } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { CircleAlert, CircleCheck } from '@/components/ui/solid-icons';
 import { DriverEnrollmentList } from '@/components/recurring/driver-enrollment-list';
 import { RouteConnector } from '@/components/recurring/route-connector';
 import { RecurringScheduleEditor } from '@/components/publish/recurring-schedule-editor';
@@ -380,20 +382,8 @@ function BatchScreen({ templateId }: { templateId: string }) {
       month: '2-digit',
     });
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
-      <View className="px-5 py-3">
-        <Pressable
-          accessibilityLabel="Quay lại"
-          accessibilityRole="button"
-          onPress={() => router.back()}
-          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
-        >
-          <ChevronLeft size={24} color={colors.primary} />
-        </Pressable>
-        <Text className="font-bold text-xl">
-          {posted ? 'Đã đăng lịch chuyến' : 'Xác nhận lịch định kỳ'}
-        </Text>
-      </View>
+    <SafeAreaView className="flex-1 bg-surface">
+      <ScreenHeader title={posted ? 'Đã đăng lịch chuyến' : 'Xác nhận lịch định kỳ'} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
         {batch.loading && <LoadingState variant="inline" />}
         {batch.loadError && (
@@ -421,7 +411,15 @@ function BatchScreen({ templateId }: { templateId: string }) {
         )}
         {(posted ? batch.result?.outcomes : batch.preview?.dates)?.map((row) => {
           const enabled = row.state === 'ELIGIBLE' && !posted;
-          const checked = batch.dates.includes(row.localDate);
+          const checked = enabled && batch.dates.includes(row.localDate);
+          const isBlocked = row.state === 'BLOCKED';
+          const hasDetail = !enabled && Boolean(row.tripId);
+          const cardStyle =
+            enabled && checked
+              ? 'bg-primary-soft border-primary'
+              : isBlocked
+                ? 'bg-warning-soft border-warning'
+                : 'bg-surface border-border';
           return (
             <Pressable
               key={row.localDate}
@@ -437,21 +435,30 @@ function BatchScreen({ templateId }: { templateId: string }) {
                   : row.tripId &&
                     router.push({ pathname: '/published-trip-detail', params: { id: row.tripId } })
               }
-              className="bg-surface rounded-2xl p-4 border border-border gap-2"
+              className={`rounded-2xl p-4 border flex-row items-center justify-between gap-3 ${cardStyle}`}
             >
-              <Text className="font-bold text-ink">
-                {enabled ? (checked ? '✓  ' : '○  ') : ''}
-                {dateLabel(row.localDate)}
-              </Text>
-              <Text className={row.state === 'BLOCKED' ? 'text-warning-text' : 'text-muted'}>
-                {row.state === 'PUBLISHED'
-                  ? 'Đã đăng · Xem chuyến →'
-                  : row.state === 'EXISTING'
-                    ? 'Đã có chuyến · Xem →'
-                    : row.state === 'OMITTED'
-                      ? 'Không đăng ngày này'
-                      : (row.reason ?? 'Có thể đăng')}
-              </Text>
+              <View className="flex-1 gap-1.5">
+                <View className="flex-row items-center gap-2">
+                  {enabled &&
+                    (checked ? (
+                      <Icon icon={CircleCheck} size="sm" tone="primary" />
+                    ) : (
+                      <View className="w-[18px] h-[18px] rounded-full border border-border-strong bg-surface" />
+                    ))}
+                  {isBlocked && <Icon icon={CircleAlert} size="sm" tone="warning-strong" />}
+                  <Text className="font-bold text-ink">{dateLabel(row.localDate)}</Text>
+                </View>
+                <Text className={isBlocked ? 'text-warning-text' : 'text-muted'}>
+                  {row.state === 'PUBLISHED'
+                    ? 'Đã đăng · Xem chuyến'
+                    : row.state === 'EXISTING'
+                      ? 'Đã có chuyến'
+                      : row.state === 'OMITTED'
+                        ? 'Không đăng ngày này'
+                        : (row.reason ?? 'Có thể đăng')}
+                </Text>
+              </View>
+              {hasDetail && <Icon icon={ChevronRight} size="sm" tone="muted" />}
             </Pressable>
           );
         })}

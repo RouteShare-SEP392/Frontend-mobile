@@ -11,7 +11,7 @@ import {
   Marker,
 } from '@maplibre/maplibre-react-native';
 import type { Feature, LineString } from 'geojson';
-import { Plus, Minus, Maximize2, LocateFixed, Settings } from 'lucide-react-native';
+import { LocateFixed, Settings } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -94,7 +94,6 @@ function GoongMapLibreMapInner({
   const motionVersion = useRef(0);
   const cameraActionVersion = useRef(0);
   const zoomTarget = useRef<number | null>(null);
-  const zoomQueue = useRef<Promise<void> | null>(null);
   const followZoom = useRef<number | null>(null);
   useFocusEffect(
     useCallback(
@@ -117,27 +116,6 @@ function GoongMapLibreMapInner({
       mounted.current = false;
     };
   }, []);
-  const handleLocate = async () => {
-    const action = ++cameraActionVersion.current;
-    if (!gps.canAskAgain) {
-      await Linking.openSettings();
-      return;
-    }
-    const position = await gps.requestLocation();
-    if (
-      !mounted.current ||
-      !focusedRef.current ||
-      !position ||
-      action !== cameraActionVersion.current
-    )
-      return;
-    followingRef.current = true;
-    followZoom.current = null;
-    zoomTarget.current = null;
-    setFollowingUser(true);
-    onFollowingUserChange?.(true);
-    onLocateUser?.(position);
-  };
   const isPreview = mapVariant === 'preview';
   const styleVariant = cameraMode === 'picker' ? 'full' : 'preview';
   const effectiveMaxZoom = maxZoom ?? (isPreview ? ROUTE_PREVIEW_MAX_ZOOM : ROUTE_FULL_MAX_ZOOM);
@@ -264,6 +242,49 @@ function GoongMapLibreMapInner({
     cameraPadding,
   ]);
 
+  const isRouteRecenter =
+    cameraMode === 'route' &&
+    !onLocateUser &&
+    !onFollowingUserChange &&
+    (markers.length > 0 || routePoints.length > 0);
+
+  const handleLocate = async () => {
+    const action = ++cameraActionVersion.current;
+    if (isRouteRecenter) {
+      fitCamera();
+      return;
+    }
+    if (followingRef.current) {
+      followingRef.current = false;
+      followZoom.current = null;
+      zoomTarget.current = null;
+      setFollowingUser(false);
+      onFollowingUserChange?.(false);
+      if (cameraMode === 'route' || markers.length > 0 || routePoints.length > 0) {
+        fitCamera();
+      }
+      return;
+    }
+    if (!gps.canAskAgain) {
+      await Linking.openSettings();
+      return;
+    }
+    const position = await gps.requestLocation();
+    if (
+      !mounted.current ||
+      !focusedRef.current ||
+      !position ||
+      action !== cameraActionVersion.current
+    )
+      return;
+    followingRef.current = true;
+    followZoom.current = null;
+    zoomTarget.current = null;
+    setFollowingUser(true);
+    onFollowingUserChange?.(true);
+    onLocateUser?.(position);
+  };
+
   useEffect(() => {
     if (!mapReady) return;
     if (cameraMode !== 'picker' && !followingRef.current) fitCamera();
@@ -331,47 +352,6 @@ function GoongMapLibreMapInner({
       estimatedRoute: isEstimatedRoute,
     });
   }, [mapReady, polyline.length, isEstimatedRoute]);
-
-  const handleZoom = (delta: number) => {
-    const map = mapRef.current;
-    const action = cameraActionVersion.current;
-    if (!mapReady || !map || !focusedRef.current) return;
-    if (cameraRequest) onFollowingUserChange?.(false);
-    zoomQueue.current = (zoomQueue.current ?? Promise.resolve())
-      .then(async () => {
-        if (
-          !mounted.current ||
-          !focusedRef.current ||
-          mapRef.current !== map ||
-          action !== cameraActionVersion.current
-        )
-          return;
-        const currentZoom = zoomTarget.current ?? (await map.getZoom());
-        if (
-          !Number.isFinite(currentZoom) ||
-          !mounted.current ||
-          !focusedRef.current ||
-          mapRef.current !== map ||
-          action !== cameraActionVersion.current
-        )
-          return;
-        const nextZoom = Math.max(0, Math.min(effectiveMaxZoom, currentZoom + delta));
-        zoomTarget.current = nextZoom;
-        if (followingRef.current) followZoom.current = nextZoom;
-        cameraRef.current?.zoomTo(nextZoom, { duration: 0 });
-      })
-      .catch(() => {
-        // Native map may be closing; keep its last valid viewport.
-      });
-  };
-  const handleShowRoute = () => {
-    if (!mapReady) return;
-    followingRef.current = false;
-    followZoom.current = null;
-    setFollowingUser(false);
-    onFollowingUserChange?.(false);
-    fitCamera();
-  };
 
   const handlePress = (event: NativeSyntheticEvent<{ lngLat: [number, number] }>) => {
     if (!interactive || !onMapPress) return;
@@ -583,49 +563,7 @@ function GoongMapLibreMapInner({
           )}
         </Map>
       )}
-      {Platform.OS === 'android' && showMapControls && interactive && (
-        <View
-          cssInterop={false}
-          style={[styles.navigationControls, { top: (controlsTopInset ?? 0) + 8 }]}
-        >
-          <View cssInterop={false} style={styles.zoomControls}>
-            <Pressable
-              cssInterop={false}
-              accessibilityRole="button"
-              accessibilityLabel="Phóng to bản đồ"
-              disabled={!mapReady}
-              onPress={() => handleZoom(1)}
-              style={styles.zoomButton}
-            >
-              <Plus size={22} color={colors.primary} />
-            </Pressable>
-            <Pressable
-              cssInterop={false}
-              accessibilityRole="button"
-              accessibilityLabel="Thu nhỏ bản đồ"
-              disabled={!mapReady}
-              onPress={() => handleZoom(-1)}
-              style={styles.zoomButton}
-            >
-              <Minus size={22} color={colors.primary} />
-            </Pressable>
-            {(cameraMode === 'route' || allowedArea) &&
-              (markers.length > 0 || routePoints.length > 0) && (
-                <Pressable
-                  cssInterop={false}
-                  accessibilityRole="button"
-                  accessibilityLabel="Xem toàn bộ lộ trình"
-                  disabled={!mapReady}
-                  onPress={handleShowRoute}
-                  style={styles.zoomButton}
-                >
-                  <Maximize2 size={20} color={colors.primary} />
-                </Pressable>
-              )}
-          </View>
-        </View>
-      )}
-      {Platform.OS === 'android' && showMapControls && locationEnabled && (
+      {Platform.OS === 'android' && showMapControls && (locationEnabled || isRouteRecenter) && (
         <View
           cssInterop={false}
           style={[styles.locationControls, { top: (controlsTopInset ?? 0) + 8 }]}
@@ -634,23 +572,41 @@ function GoongMapLibreMapInner({
             cssInterop={false}
             accessibilityRole="button"
             accessibilityLabel={
-              !gps.canAskAgain ? 'Mở cài đặt định vị' : 'Về vị trí hiện tại của bạn'
+              isRouteRecenter
+                ? 'Về toàn bộ lộ trình'
+                : !gps.canAskAgain
+                  ? 'Mở cài đặt định vị'
+                  : 'Về vị trí hiện tại của bạn'
             }
-            accessibilityState={{ busy: gps.status === 'locating', selected: followingUser }}
+            accessibilityState={
+              isRouteRecenter
+                ? undefined
+                : { busy: gps.status === 'locating', selected: followingUser }
+            }
             onPress={() => {
               void handleLocate().catch(() => {});
             }}
-            style={[styles.zoomButton, followingUser && styles.followingButton]}
+            style={({ pressed }) => [
+              styles.zoomButton,
+              !isRouteRecenter && followingUser && styles.followingButton,
+              pressed &&
+                (!isRouteRecenter && followingUser
+                  ? styles.followingPressedButton
+                  : styles.pressedButton),
+            ]}
           >
-            {!gps.canAskAgain ? (
+            {!isRouteRecenter && !gps.canAskAgain ? (
               <Settings size={22} color={followingUser ? colors.white : colors.primary} />
-            ) : gps.status === 'locating' ? (
+            ) : !isRouteRecenter && gps.status === 'locating' ? (
               <ActivityIndicator
                 size="small"
                 color={followingUser ? colors.white : colors.primary}
               />
             ) : (
-              <LocateFixed size={22} color={followingUser ? colors.white : colors.primary} />
+              <LocateFixed
+                size={22}
+                color={!isRouteRecenter && followingUser ? colors.white : colors.primary}
+              />
             )}
           </Pressable>
           {gps.errorMessage && (
@@ -710,8 +666,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 16,
   },
-  navigationControls: { position: 'absolute', left: 12 },
-  zoomControls: { flexDirection: 'row', gap: 6 },
   zoomButton: {
     width: 44,
     height: 44,
@@ -721,6 +675,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   followingButton: { backgroundColor: colors.primary },
+  pressedButton: { backgroundColor: colors.primarySoft, transform: [{ scale: 0.94 }] },
+  followingPressedButton: { opacity: 0.85, transform: [{ scale: 0.94 }] },
   locationControls: {
     position: 'absolute',
     right: 12,
