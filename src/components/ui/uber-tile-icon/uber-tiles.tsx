@@ -4,10 +4,24 @@
  * Original artwork built from projected boxes, circles and extrusions — no external assets used.
  */
 import React from 'react';
-import Svg, { Circle, G, Polygon, Polyline } from 'react-native-svg';
+import Svg, { Circle, G, Polygon as SvgPolygon, Polyline } from 'react-native-svg';
 import { art, semantic } from '@/theme/tokens';
 import { box, circle, extrude, poly, project, radial, TileShadowContext, type P3 } from './iso';
 import { UberCar, UberConvertible, UberMpv } from './uber-car';
+
+/**
+ * Solid faces with softened corners: a same-colour round-joined outline rounds every corner
+ * and fills hairline gaps, so the 3D tiles read rounder and fuller at small sizes.
+ * Translucent faces (the floor shadow) are left unstroked.
+ */
+function Polygon(props: React.ComponentProps<typeof SvgPolygon>) {
+  const solid = props.fillOpacity === undefined && typeof props.fill === 'string';
+  return solid ? (
+    <SvgPolygon stroke={props.fill as string} strokeWidth={1.1} strokeLinejoin="round" {...props} />
+  ) : (
+    <SvgPolygon {...props} />
+  );
+}
 
 type Hue = 'mono' | 'green' | 'lime' | 'amber';
 const faces = (h: Hue) =>
@@ -99,40 +113,47 @@ const SHAPES = {
 
   'car-empty': () => <Car openDoor />,
 
-  /** "Đăng chuyến": a thick green 3D button with a raised white plus — create / publish a trip. */
   publish: () => {
-    const cz = 5.4;
-    const disc: [number, number][] = Array.from({ length: 36 }, (_, i) => {
-      const t = (i / 36) * Math.PI * 2;
-      return [5.4 * Math.cos(t), cz + 5.4 * Math.sin(t)];
-    });
-    const arm = 3.1;
-    const half = 0.62;
-    const plus: [number, number][] = [
-      [-half, cz + arm],
-      [half, cz + arm],
-      [half, cz + half],
-      [arm, cz + half],
-      [arm, cz - half],
-      [half, cz - half],
-      [half, cz - arm],
-      [-half, cz - arm],
-      [-half, cz - half],
-      [-arm, cz - half],
-      [-arm, cz + half],
-      [-half, cz + half],
-    ];
+    const ringPts = (y: number) =>
+      `${circle('y', [0, y, 4.2], 3.7)} ${project([3.7, y, 4.2]).join(',')}`;
     return (
       <>
-        <Solid outline={disc} y={-1.2} depth={2.2} front={art.green} side={art['green-lo']} />
-        <Solid
-          outline={plus}
-          y={1.0}
-          depth={0.9}
-          front={art['mono-top']}
-          side={art['mono-left']}
-          top={art['mono-top']}
+        <Polyline
+          points={ringPts(-0.5)}
+          fill="none"
+          stroke={art['green-lo']}
+          strokeWidth={5.5}
+          strokeLinejoin="round"
         />
+        <Polyline
+          points={ringPts(0.35)}
+          fill="none"
+          stroke={art.green}
+          strokeWidth={5.5}
+          strokeLinejoin="round"
+        />
+        <Stroke
+          pts={[
+            [-3.4, 4.4],
+            [0, 3.9],
+            [3.4, 4.4],
+          ]}
+          y={0.35}
+          color={art['mono-dark']}
+          width={3}
+        />
+        <Stroke
+          pts={[
+            [0, 7.6],
+            [0, 0.7],
+          ]}
+          y={0.35}
+          color={art['mono-dark']}
+          width={3}
+        />
+        <Polygon points={circle('y', [0, 0.2, 4.0], 1.55)} fill={art['mono-dark']} />
+        <Polygon points={circle('y', [0, 0.65, 4.0], 1.55)} fill={art['mono-right']} />
+        <Polygon points={circle('y', [0, 0.7, 4.0], 0.72)} fill={art.lime} />
       </>
     );
   },
@@ -562,7 +583,8 @@ const ART_BOUNDS: Record<UberTileName, [number, number, number, number]> = {
   'car-empty': [7.8, 20.8, 56.2, 47.9],
   carpool: [7.8, 15.8, 56.2, 47.9],
   car7: [7.4, 16.1, 56.9, 48.0],
-  publish: [13.9, 5.7, 50.4, 42.6],
+  // ring is a 5.5-wide stroke around these points: pad its half-width into the bounds
+  publish: [17.3, 12.9, 46.9, 42.9],
   bike: [11.1, 12.4, 51.6, 44.5],
   calendar: [17.0, 8.5, 48.6, 45.6],
   repeat: [7.7, 28.8, 56.3, 50.1],
@@ -575,7 +597,8 @@ const ART_BOUNDS: Record<UberTileName, [number, number, number, number]> = {
   star: [15.5, 7.0, 48.5, 40.3],
   chat: [15.2, 3.3, 52.4, 34.9],
 };
-const FIT_PAD = 1.5;
+// Covers the 1.1-wide rounded outline on every face plus a little air.
+const FIT_PAD = 2;
 
 /**
  * Uber-style 3D tile. Default: the art sits in a 64×64 canvas with a soft floor shadow.
