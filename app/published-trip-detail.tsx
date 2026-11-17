@@ -92,6 +92,7 @@ export default function TripDetailScreen() {
         showDetailTags={false}
         interactive
         fitPadding={fitPadding}
+        controlsTopInset={insets.top + 68}
         allowFullscreen={false}
       />
 

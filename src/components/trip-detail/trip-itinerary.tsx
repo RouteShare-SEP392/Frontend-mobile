@@ -48,7 +48,9 @@ export function TripItinerary({
               key={stop.id}
               style={[styles.row, i < ordered.length - 1 && styles.spacedRow]}
             >
-              {i < ordered.length - 1 && <View cssInterop={false} style={styles.connector} />}
+              {i < ordered.length - 1 && (
+                <View cssInterop={false} pointerEvents="none" style={styles.connector} />
+              )}
               <RouteMarker
                 kind={rest ? 'rest' : stop.stopType === 'ORIGIN' ? 'origin' : 'destination'}
                 index={restOnly ? i + 1 : stop.sequenceOrder}
@@ -103,8 +105,7 @@ const styles = StyleSheet.create({
     top: 18,
     bottom: -4,
     width: 1,
-    zIndex: -1,
-    backgroundColor: colors.primaryBorder,
+    backgroundColor: colors.borderStrong,
   },
   flex: { flex: 1, gap: 4 },
   title: { color: colors.text, fontSize: 15, fontWeight: '700' },

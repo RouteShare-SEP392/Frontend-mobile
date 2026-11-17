@@ -61,7 +61,7 @@ export default function HomeScreen() {
               className="min-h-11 justify-center"
               onPress={() => router.push('/(tabs)/my-trips')}
             >
-              <Text className="text-primary text-xs font-semibold">Xem tất cả</Text>
+              <Text className="text-primary text-sm font-semibold">Xem tất cả →</Text>
             </Pressable>
           )}
         </View>
