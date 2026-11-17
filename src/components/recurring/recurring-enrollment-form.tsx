@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { EnrollmentMode, RecurringScope } from '@/types/recurring-enrollment';
 import { recurringWeekdays } from '@/lib/recurring-enrollment-labels';
-import { formatVnd } from '@/lib/cost-estimate';
+import { formatVndRate } from '@/lib/cost-estimate';
 interface Props {
   initialScope: RecurringScope;
   availableWeekdays: number[];
@@ -87,7 +87,9 @@ export function RecurringEnrollmentForm({
         </View>
         <View className="flex-1 items-end gap-1">
           <Text className="text-xs text-muted">Đơn giá tài xế</Text>
-          <Text className="font-semibold text-ink">{formatVnd(Number(scope.maxCostPerKm))}/km</Text>
+          <Text className="font-semibold text-ink">
+            {formatVndRate(Number(scope.maxCostPerKm))}/km
+          </Text>
         </View>
       </View>
       {!renewal && <Text>Chế độ sau khi tài xế duyệt một lần</Text>}

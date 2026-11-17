@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { colors } from '@/theme/colors';
+import { formatVnd } from '@/lib/cost-estimate';
 export function PublishCostFields({ wizard: w }: { wizard: ReturnType<typeof usePublishTrip> }) {
   const [value, setValue] = useState(Number.isFinite(w.costPerKm) ? String(w.costPerKm) : '');
   const min = w.settings?.minCostPerKm,
@@ -46,8 +47,7 @@ export function PublishCostFields({ wizard: w }: { wizard: ReturnType<typeof use
         </Text>
       )}
       <Text cssInterop={false} style={styles.title}>
-        Tổng phần san sẻ dự kiến:{' '}
-        {valid ? `${w.estimatedFareTotal.toLocaleString('vi-VN')} đ` : '—'}
+        Tổng phần san sẻ dự kiến: {valid ? formatVnd(w.estimatedFareTotal) : '—'}
       </Text>
       <Text cssInterop={false} style={styles.hint}>
         Đây là tổng phần san sẻ trên tuyến, không phải giá mỗi hành khách. Quyết toán theo chặng và

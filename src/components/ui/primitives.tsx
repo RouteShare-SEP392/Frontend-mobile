@@ -9,14 +9,17 @@ import { colors } from '@/theme/colors';
 import { Icon, type IconSize, type IconTone } from '@/components/ui/icon';
 import { UberGlyph, type UberGlyphName } from '@/components/ui/uber-glyph';
 import { UberTileIcon, type UberTileName } from '@/components/ui/uber-tile-icon';
+import { CircleAlert, CircleCheck, CircleX, Clock, Info } from '@/components/ui/solid-icons';
 
-export type BadgeTone = 'brand' | 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
+export type BadgeTone =
+  'brand' | 'neutral' | 'success' | 'warning' | 'caution' | 'danger' | 'info' | 'accent';
 
 const TONE_BG: Record<BadgeTone, string> = {
   brand: 'bg-primary-soft',
   neutral: 'bg-neutral-100',
   success: 'bg-success-soft',
   warning: 'bg-warning-soft',
+  caution: 'bg-expiring-soft',
   danger: 'bg-danger-soft',
   info: 'bg-info-soft',
   accent: 'bg-accent',
@@ -26,18 +29,21 @@ const TONE_TEXT: Record<BadgeTone, string> = {
   neutral: 'text-muted',
   success: 'text-success',
   warning: 'text-warning-strong',
+  caution: 'text-expiring',
   danger: 'text-danger-strong',
   info: 'text-info-strong',
   accent: 'text-primary-strong',
 };
-const TONE_BORDER_COLOR: Record<BadgeTone, string> = {
-  brand: colors.primary,
-  neutral: colors.textMuted,
-  success: colors.success,
-  warning: colors.warningStrong,
-  danger: colors.dangerStrong,
-  info: colors.info,
-  accent: colors.primaryDeep,
+/** Icon that tells the state at a glance, in the same colour as the label. */
+const TONE_ICON: Record<BadgeTone, { icon: LucideIcon; tone: IconTone } | null> = {
+  brand: { icon: CircleCheck, tone: 'primary' },
+  neutral: null,
+  success: { icon: CircleCheck, tone: 'success' },
+  warning: { icon: Clock, tone: 'warning-strong' },
+  caution: { icon: CircleAlert, tone: 'expiring' },
+  danger: { icon: CircleX, tone: 'danger-strong' },
+  info: { icon: Info, tone: 'info-strong' },
+  accent: null,
 };
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -88,27 +94,33 @@ export function TripRoleLabel({ isDriver }: { isDriver: boolean }) {
   );
 }
 
+/**
+ * The one status pill used across the app (bookings, trips, documents, vehicles, recurring):
+ * rounded, soft tone background, bold tone text and a tone icon. `variant` is accepted for
+ * older call sites but every status renders the same way.
+ */
 export function Badge({
   label,
   tone = 'brand',
-  variant = 'solid',
+  icon = true,
 }: {
   label: string;
   tone?: BadgeTone;
+  /** @deprecated All statuses share one style; kept so existing call sites compile. */
   variant?: 'solid' | 'outline';
+  /** Show the tone icon (✓ / clock / ✕ / !). */
+  icon?: boolean;
 }) {
-  const containerClass =
-    variant === 'outline'
-      ? 'self-start px-1.5 py-0.5 rounded-md bg-surface'
-      : `self-start px-2 py-0.5 rounded-full ${TONE_BG[tone]}`;
+  const toneIcon = icon ? TONE_ICON[tone] : null;
   return (
-    <View
-      className={containerClass}
-      style={
-        variant === 'outline' ? { borderWidth: 1, borderColor: TONE_BORDER_COLOR[tone] } : undefined
-      }
-    >
-      <Text className={`text-[11px] font-semibold leading-4 ${TONE_TEXT[tone]}`}>{label}</Text>
+    <View className={`flex-row items-center self-start rounded-full px-2.5 py-1 ${TONE_BG[tone]}`}>
+      {toneIcon ? <Icon icon={toneIcon.icon} size="xs" tone={toneIcon.tone} /> : null}
+      <Text
+        className={`text-xs font-semibold ${TONE_TEXT[tone]} ${toneIcon ? 'ml-1' : ''}`}
+        numberOfLines={1}
+      >
+        {label}
+      </Text>
     </View>
   );
 }

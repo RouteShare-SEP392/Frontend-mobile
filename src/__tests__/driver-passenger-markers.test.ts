@@ -37,3 +37,8 @@ it('omits invalid coordinates without substituting the driver endpoints', () => 
   expect(missingPoints).toBe(1);
   expect(markers[0].latitude).toBe(10.1);
 });
+
+it("draws each passenger's own pickup and dropoff as a hollow ring, not an amber rest dot", () => {
+  const { markers } = driverPassengerMarkers([booking('a', 'An')]);
+  expect(markers.map((m) => m.variant)).toEqual(['ring', 'ring']);
+});

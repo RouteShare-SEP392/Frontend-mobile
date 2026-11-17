@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
-import { Bike, Car, Coffee } from '@/components/ui/solid-icons';
-import { colors } from '@/theme/colors';
+import { Bike, Car } from '@/components/ui/solid-icons';
 import { PublishedTrip } from '@/types/published-trip';
 import { formatVietnamTimeHm, tripDateWeekdayLabel, tripDepartureLabel } from '@/lib/trip-calendar';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
@@ -108,16 +107,10 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false
           originTime={flat ? formatVietnamTimeHm(startAt) : undefined}
           destinationTime={flat ? formatVietnamTimeHm(endAt) : undefined}
           destinationTimeHint={flat && !completed ? 'Dự kiến' : undefined}
+          stops={intermediateStops.map((stop) => ({
+            label: stop.stopName || stop.stopAddress || 'Điểm nghỉ',
+          }))}
         />
-        {intermediateStops.length > 0 && (
-          <View className="flex-row items-center mt-2">
-            <Icon icon={Coffee} size="xs" tone="warning-strong" />
-            <Text className="text-xs text-warning-strong ml-1.5 flex-1" numberOfLines={1}>
-              {intermediateStops.length} điểm nghỉ:{' '}
-              {intermediateStops.map((s) => s.stopName || s.stopAddress).join(' → ')}
-            </Text>
-          </View>
-        )}
       </View>
 
       {/* Vehicle Info */}

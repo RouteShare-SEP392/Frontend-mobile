@@ -40,7 +40,7 @@ export function ActiveTripMap({
   const camera = activeTripCamera(view, localPosition, now);
   const center = camera?.center ?? points[0] ?? context[0];
   const markers = buildActiveTripMarkers(view, localPosition, now).map((m) =>
-    m.variant === 'navigation' ? { ...m, bearing: frame.heading } : m,
+    m.variant === 'navigation' || m.variant === 'vehicle' ? { ...m, bearing: frame.heading } : m,
   );
   if (!center)
     return (

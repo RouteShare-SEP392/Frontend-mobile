@@ -16,6 +16,7 @@ import {
 } from '@/graphql/recurring/recurring-enrollments';
 import type { RecurringEnrollment } from '@/types/recurring-enrollment';
 import { colors } from '@/theme/colors';
+import { Badge } from '@/components/ui/primitives';
 
 function PassengerAvatar({ item }: { item: RecurringEnrollment }) {
   const [failedUrl, setFailedUrl] = useState<string>();
@@ -159,9 +160,7 @@ export function DriverEnrollmentList({
                 <Text className="flex-1 font-bold text-ink">{item.passengerName || 'Khách'}</Text>
               </View>
               {item.status === 'PENDING_APPROVAL' ? (
-                <Text className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
-                  Chờ duyệt
-                </Text>
+                <Badge label="Chờ duyệt" tone="warning" />
               ) : item.status === 'APPROVED' || item.status === 'NEEDS_CONSENT' ? (
                 <Pressable
                   accessibilityRole="button"

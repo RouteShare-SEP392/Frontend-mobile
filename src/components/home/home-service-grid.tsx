@@ -17,7 +17,8 @@ type ServiceAction = { href: Href } | { vehicle: VehicleFilter };
  */
 function tileIconSize(screenWidth: number): number {
   const tileInner = (screenWidth - 40 - 16) / 4 - 16;
-  return Math.round(Math.max(56, Math.min(96, tileInner * 1.12)));
+  // `fit` icons are cropped to their art (no floor shadow), so they can use the whole tile.
+  return Math.round(Math.max(48, Math.min(88, tileInner * 0.92)));
 }
 
 type Service = {
@@ -54,8 +55,8 @@ const ServiceShortcut = React.memo(function ServiceShortcut({
       accessibilityRole="button"
       accessibilityLabel={service.label}
     >
-      <View className={service.key !== 'ride' ? 'translate-y-1' : undefined}>
-        <UberTileIcon name={service.tile} size={iconSize} />
+      <View className="my-1">
+        <UberTileIcon name={service.tile} size={iconSize} fit />
       </View>
       <Text className="mt-1.5 text-center text-[13px] font-semibold text-ink" numberOfLines={2}>
         {service.label}

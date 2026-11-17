@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TextInput, ScrollView } from 'react-native';
 import type { DriverProfileData } from '@/graphql/queries/driver.queries';
 import { useDriverProfileForm } from '@/hooks/use-driver-profile-form';
+import { ExperiencePicker } from './experience-picker';
 import { StepFooter } from './step-footer';
 
 interface Props {
@@ -24,15 +25,12 @@ export function ProfileStep({ profile, onDone }: Props) {
         showsVerticalScrollIndicator={false}
       >
         <View className="bg-surface rounded-2xl p-4 border border-border">
-          <Text className="text-xs font-bold text-ink mb-1.5">Số năm kinh nghiệm lái xe *</Text>
-          <TextInput
+          <ExperiencePicker
+            label="Số năm kinh nghiệm lái xe *"
             value={form.experience}
-            onChangeText={form.setExperience}
-            keyboardType="number-pad"
-            maxLength={2}
-            placeholder="VD: 3"
-            className="bg-canvas border border-border rounded-xl px-4 py-3 text-sm text-ink mb-4"
+            onChange={form.setExperience}
           />
+          <View className="mb-4" />
 
           <Text className="text-xs font-bold text-ink mb-1.5">Giới thiệu ngắn (tuỳ chọn)</Text>
           <TextInput
@@ -42,7 +40,7 @@ export function ProfileStep({ profile, onDone }: Props) {
             multiline
             maxLength={300}
             textAlignVertical="top"
-            className="bg-canvas border border-border rounded-xl px-4 py-3 text-sm text-ink h-24"
+            className="bg-canvas border border-border rounded-xl px-4 py-3 text-sm text-ink h-20"
           />
         </View>
       </ScrollView>

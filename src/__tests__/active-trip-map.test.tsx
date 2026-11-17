@@ -78,7 +78,9 @@ it('keeps last reliable route on off-route updates and switches boarded markers 
     />,
   );
   expect(mockProps.polyline).toEqual(saved);
-  expect(mockProps.markers?.some((m) => m.variant === 'user' || m.id === 'pickup')).toBe(false);
+  // After BOARD the passenger's own GPS dot goes away, but their pickup pin stays on the map.
+  expect(mockProps.markers?.some((m) => m.variant === 'user')).toBe(false);
+  expect(mockProps.markers?.some((m) => m.id === 'pickup')).toBe(true);
   expect(mockProps.cameraRequest?.bounds).toBeUndefined();
   await ui.unmount();
 });

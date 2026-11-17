@@ -188,3 +188,53 @@ export function vehicleTile(
   if (type === 'CAR_7_SEATS') return 'car7';
   return 'car';
 }
+
+export type ChecklistKey = 'profile' | 'identity' | 'license' | 'vehicle';
+export type ChecklistStatus = 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'DONE';
+export interface ChecklistItem {
+  key: ChecklistKey;
+  title: string;
+  status: ChecklistStatus;
+}
+
+function aggregateVehicleStatus(vehicles: VehicleItem[]): VerificationStatus {
+  if (vehicles.some((v) => v.verificationStatus === 'APPROVED')) return 'APPROVED';
+  if (vehicles.some((v) => v.verificationStatus === 'PENDING')) return 'PENDING';
+  if (vehicles.some((v) => v.verificationStatus === 'REJECTED')) return 'REJECTED';
+  return 'NOT_SUBMITTED';
+}
+
+/** Needs the driver to do something (fill in, submit or resubmit). */
+export const checklistNeedsAction = (status: ChecklistStatus) =>
+  status === 'NOT_SUBMITTED' || status === 'REJECTED';
+
+/**
+ * The four parts of driver registration, in order, with where each one stands. Drives the
+ * registration checklist (progress, status pills and the "continue" button).
+ */
+export function registrationChecklist(summary: DriverKycSummary) {
+  const items: ChecklistItem[] = [
+    {
+      key: 'profile',
+      title: 'Thông tin tài xế',
+      status: summary.hasProfile ? 'DONE' : 'NOT_SUBMITTED',
+    },
+    { key: 'identity', title: 'Căn cước công dân', status: summary.identityStatus },
+    { key: 'license', title: 'Giấy phép lái xe', status: summary.licenseStatus },
+    {
+      key: 'vehicle',
+      title: 'Phương tiện & cà-vẹt',
+      status: aggregateVehicleStatus(summary.vehicles),
+    },
+  ];
+  const submitted = items.filter((item) => !checklistNeedsAction(item.status)).length;
+  const next = items.find((item) => checklistNeedsAction(item.status)) ?? null;
+  return {
+    items,
+    submitted,
+    total: items.length,
+    next,
+    /** Everything is in; at least one part still waits for review. */
+    underReview: !next && items.some((item) => item.status === 'PENDING'),
+  };
+}

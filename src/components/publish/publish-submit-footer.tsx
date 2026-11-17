@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { colors } from '@/theme/colors';
+import { formatVnd } from '@/lib/cost-estimate';
 
 export function PublishSubmitFooter({
   wizard: w,
@@ -52,7 +53,7 @@ export function PublishSubmitFooter({
           Tổng san sẻ dự kiến / chuyến
         </Text>
         <Text cssInterop={false} style={styles.total}>
-          {money(w.estimatedFareTotal)} đ
+          {Number.isFinite(w.estimatedFareTotal) ? formatVnd(w.estimatedFareTotal) : '—'}
         </Text>
       </View>
       <Text cssInterop={false} style={styles.hint}>

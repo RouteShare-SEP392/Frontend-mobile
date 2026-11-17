@@ -1,37 +1,36 @@
-import React from 'react';
+import React, { type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
+import { Badge, type BadgeTone } from '@/components/ui/primitives';
 import { ATTENTION_LABEL, type DocumentAttention } from '@/lib/driver-document';
 
-const PILL: Record<DocumentAttention, { box: string; text: string }> = {
-  NOT_SUBMITTED: { box: 'bg-surface-muted', text: 'text-muted' },
-  PENDING: { box: 'bg-warning-soft', text: 'text-warning-strong' },
-  REJECTED: { box: 'bg-danger-soft', text: 'text-danger-strong' },
-  EXPIRING: { box: 'bg-expiring-soft', text: 'text-expiring' },
-  EXPIRED: { box: 'bg-danger-soft', text: 'text-danger-strong' },
+const PILL_TONE: Record<DocumentAttention, BadgeTone> = {
+  NOT_SUBMITTED: 'neutral',
+  PENDING: 'warning',
+  REJECTED: 'danger',
+  EXPIRING: 'caution',
+  EXPIRED: 'danger',
 };
 
-/** Small status pill; only rendered when the driver has something to act on. */
+/** Status pill; only rendered when the driver has something to act on. */
 export function AttentionPill({ attention }: { attention: DocumentAttention }) {
-  const style = PILL[attention];
-  return (
-    <View className={`rounded-full px-2.5 py-1 ${style.box}`}>
-      <Text className={`text-[11px] font-bold ${style.text}`}>{ATTENTION_LABEL[attention]}</Text>
-    </View>
-  );
+  return <Badge label={ATTENTION_LABEL[attention]} tone={PILL_TONE[attention]} />;
 }
 
 /** One list row: icon, title, a single secondary line, optional pill and a chevron. */
 export function DocumentRow({
   icon,
+  leading,
   title,
   subtitle,
   attention,
   onPress,
   last,
 }: {
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  /** Custom leading art (e.g. a status mark or vehicle tile) instead of `icon`. */
+  leading?: ReactNode;
   title: string;
   subtitle?: string;
   attention?: DocumentAttention | null;
@@ -47,7 +46,7 @@ export function DocumentRow({
         last ? '' : 'border-b border-border'
       }`}
     >
-      <Icon icon={icon} size="md" tone="primary" />
+      {leading ?? (icon ? <Icon icon={icon} size="md" tone="primary" /> : null)}
       <View className="ml-3 mr-2 flex-1">
         <Text className="text-sm font-semibold text-ink" numberOfLines={1}>
           {title}

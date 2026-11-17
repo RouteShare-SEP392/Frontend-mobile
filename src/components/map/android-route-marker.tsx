@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { colors, mapColors } from '@/theme/colors';
 import { Car, Navigation } from 'lucide-react-native';
 interface Props {
-  variant?: 'pin' | 'user' | 'vehicle' | 'navigation' | 'itinerary';
+  variant?: 'pin' | 'user' | 'vehicle' | 'navigation' | 'itinerary' | 'ring';
   compact?: boolean;
   bearing?: number;
   mapBearing?: number;
@@ -61,6 +61,15 @@ export function AndroidRouteMarker({
       </View>
     );
   }
+  if (variant === 'ring')
+    return (
+      <View
+        cssInterop={false}
+        accessible
+        accessibilityLabel={title ?? 'Điểm đón / trả khách'}
+        style={styles.ring}
+      />
+    );
   if (role === 'user' || variant === 'user')
     return (
       <View
@@ -114,6 +123,14 @@ const styles = StyleSheet.create({
     borderColor: mapColors.vehicleOutline,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  ring: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderWidth: 2.5,
+    borderColor: colors.text,
   },
   user: {
     width: 20,

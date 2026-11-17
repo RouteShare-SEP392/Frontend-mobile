@@ -14,6 +14,8 @@ export function RouteEndpoints({
   passenger = false,
   smallOriginDot = false,
   numberOfLines = 2,
+  stops = [],
+  maxStops = 2,
 }: {
   origin: string;
   destination: string;
@@ -26,22 +28,43 @@ export function RouteEndpoints({
   passenger?: boolean;
   smallOriginDot?: boolean;
   numberOfLines?: number;
+  /** Rest stops in route order, drawn between the two endpoints on the same connector. */
+  stops?: { label: string; hint?: string | null }[];
+  /** Rest stops shown before collapsing the rest into "+N điểm nghỉ khác". */
+  maxStops?: number;
 }) {
   const hasTimeCol = Boolean(originTime || destinationTime);
-  const rows: [
-    string,
-    string | null | undefined,
-    string | null | undefined,
-    string | null | undefined,
-  ][] = [
-    [origin, originHint, originTime, undefined],
-    [destination, destinationHint, destinationTime, destinationTimeHint],
+  type Row = {
+    kind: 'start' | 'rest' | 'more' | 'end';
+    label: string;
+    hint?: string | null;
+    time?: string | null;
+    timeHint?: string | null;
+    index?: number;
+  };
+  const shown = stops.slice(0, maxStops);
+  const hidden = stops.length - shown.length;
+  const rows: Row[] = [
+    { kind: 'start', label: origin, hint: originHint, time: originTime },
+    ...shown.map((stop, i): Row => ({ kind: 'rest', ...stop, index: i + 1 })),
+    ...(hidden > 0 ? [{ kind: 'more', label: `+${hidden} điểm nghỉ khác` } as Row] : []),
+    {
+      kind: 'end',
+      label: destination,
+      hint: destinationHint,
+      time: destinationTime,
+      timeHint: destinationTimeHint,
+    },
   ];
   return (
     <View cssInterop={false}>
-      {rows.map(([label, hint, time, timeHint], index) => (
-        <View cssInterop={false} key={index} style={[styles.row, index === 0 && styles.first]}>
-          {index === 0 && (
+      {rows.map(({ kind, label, hint, time, timeHint, index: restIndex }, index) => (
+        <View
+          cssInterop={false}
+          key={index}
+          style={[styles.row, index < rows.length - 1 && styles.first]}
+        >
+          {index < rows.length - 1 && (
             <View
               cssInterop={false}
               pointerEvents="none"
@@ -64,17 +87,30 @@ export function RouteEndpoints({
           ) : null}
           <RouteMarker
             kind={
-              index === 0 ? (passenger && !smallOriginDot ? 'pickup' : 'origin') : 'destination'
+              kind === 'start'
+                ? passenger && !smallOriginDot
+                  ? 'pickup'
+                  : 'origin'
+                : kind === 'end'
+                  ? 'destination'
+                  : 'rest'
             }
-            smallDot={smallOriginDot && index === 0}
+            index={restIndex}
+            smallDot={smallOriginDot && kind === 'start'}
             surfaceColor="transparent"
           />
           <View cssInterop={false} style={styles.text}>
             <Text
               cssInterop={false}
-              accessibilityLabel={hint ? `${label}, ${hint}` : (label ?? undefined)}
-              numberOfLines={numberOfLines}
-              style={styles.label}
+              accessibilityLabel={
+                kind === 'rest'
+                  ? `Điểm nghỉ ${restIndex}: ${label}`
+                  : hint
+                    ? `${label}, ${hint}`
+                    : (label ?? undefined)
+              }
+              numberOfLines={kind === 'rest' || kind === 'more' ? 1 : numberOfLines}
+              style={kind === 'rest' || kind === 'more' ? styles.restLabel : styles.label}
             >
               {label}
             </Text>
@@ -105,6 +141,7 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, paddingTop: 2 },
   label: { color: colors.text, fontSize: 14, lineHeight: 20 },
+  restLabel: { color: colors.textSecondary, fontSize: 13, lineHeight: 20 },
   hint: { color: colors.textSecondary, fontSize: 12, lineHeight: 16 },
   timeCol: { width: 48, alignItems: 'flex-start', paddingTop: 1 },
   timeText: { color: colors.text, fontSize: 16, fontWeight: '700', lineHeight: 21 },

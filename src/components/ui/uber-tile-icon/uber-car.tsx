@@ -4,10 +4,10 @@
  * raked windshield, curved roof) and extruded across the car's width; wheels sit in
  * dark arches, and glass, mirror, door line, grille and lights add recognisable detail.
  */
-import React, { useId } from 'react';
+import React, { useContext, useId } from 'react';
 import { Defs, LinearGradient, Polygon, Polyline, Stop } from 'react-native-svg';
 import { art } from '@/theme/tokens';
-import { circle, extrude, poly, type P3 } from './iso';
+import { circle, extrude, poly, TileShadowContext, type P3 } from './iso';
 
 type Pt = [number, number];
 
@@ -68,6 +68,7 @@ const swingRearDoor = (x: number, z: number, offset = 0) =>
 
 export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: boolean }) {
   const uid = `car${useId().replace(/[^A-Za-z0-9]/g, '')}`;
+  const showShadow = useContext(TileShadowContext);
   const at = (pts: P3[]) => poly(pts.map(([x, y, z]) => [x + dx, y, z] as P3));
   const body = extrude(
     PROFILE.map(([u, v]) => [u + dx, v] as Pt),
@@ -95,7 +96,7 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
           <Stop offset="1" stopColor={art['mono-left']} />
         </LinearGradient>
       </Defs>
-      <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />
+      {showShadow && <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />}
 
       {/* far-side wheels peek out under the body */}
       {WHEELS.map((x) => (
@@ -576,6 +577,7 @@ function Rider({ x, y, shirt, wave, dx }: RiderSpec & { dx: number }) {
  */
 export function UberConvertible({ dx = 0 }: { dx?: number }) {
   const uid = `cab${useId().replace(/[^A-Za-z0-9]/g, '')}`;
+  const showShadow = useContext(TileShadowContext);
   const at = (pts: P3[]) => poly(pts.map(([x, y, z]) => [x + dx, y, z] as P3));
   const body = extrude(
     OPEN_PROFILE.map(([u, v]) => [u + dx, v] as Pt),
@@ -608,7 +610,7 @@ export function UberConvertible({ dx = 0 }: { dx?: number }) {
           <Stop offset="1" stopColor={art['mono-left']} />
         </LinearGradient>
       </Defs>
-      <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />
+      {showShadow && <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />}
       {WHEELS.map((x) => (
         <Polygon
           key={`far${x}`}
@@ -724,6 +726,7 @@ const MPV_WHEELS = [-4.2, 4.1];
  */
 export function UberMpv({ dx = 0 }: { dx?: number }) {
   const uid = `mpv${useId().replace(/[^A-Za-z0-9]/g, '')}`;
+  const showShadow = useContext(TileShadowContext);
   const at = (pts: P3[]) => poly(pts.map(([x, y, z]) => [x + dx, y, z] as P3));
   const body = extrude(
     MPV_PROFILE.map(([u, v]) => [u + dx, v] as Pt),
@@ -771,7 +774,7 @@ export function UberMpv({ dx = 0 }: { dx?: number }) {
           <Stop offset="1" stopColor={art['mono-left']} />
         </LinearGradient>
       </Defs>
-      <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />
+      {showShadow && <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />}
       {MPV_WHEELS.map((x) => (
         <Polygon
           key={`far${x}`}

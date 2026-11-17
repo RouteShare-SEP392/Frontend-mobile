@@ -60,6 +60,8 @@ export interface PublishedTripDetail {
     make: string;
     model: string;
     plateNumber: string;
+    /** CAR_4_SEATS | CAR_7_SEATS | MOTORBIKE (returned by TRIP_DETAIL). */
+    vehicleType?: string | null;
     color?: string;
     photoUrl?: string;
   };

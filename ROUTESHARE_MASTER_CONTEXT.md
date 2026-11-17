@@ -26,7 +26,7 @@ Commit convention (confirmed 29/10/2026): use natural English Conventional Commi
 
 ### Publication entry and mode selection
 
-- Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Driver origins use green circles; passenger pickups use green pins; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Keep GPS/navigation distinct and anchor circles at center, pins at tip.
+- Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Driver origins use green circles; passenger pickups use green pins; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Trip detail (17/11/2026): on the driver's map each confirmed passenger's own pickup and dropoff (their sub-segment) is a hollow white dot with a dark outline (`ring` marker), distinct from amber rest stops and the trip's filled origin dot / destination pin; the passenger's view keeps the filled origin dot and the destination pin. Keep GPS/navigation distinct and anchor circles at center, pins at tip. Passenger live-trip map (17/11/2026): always shows a car icon for the vehicle (`vehicle` marker, rotated to heading — not the navigation arrow), their pickup as a green pin ("Điểm đón của bạn") for the whole ride including after BOARD, and their dropoff/destination as a red pin ("Điểm đến của bạn"); the passenger's own GPS dot disappears after BOARD. The driver's map is unchanged (navigation arrow, pickups removed after BOARD).
 
 
 - Publishing step 5 embeds the authoritative recurring batch preview, per-date eligibility/reasons and date deselection, then explicitly publishes the selected batch in place. Do not navigate to a separate recurring-check screen from the publishing wizard. Recheck in the server transaction, retain idempotent retries and invalidate the preview when the draft changes.
@@ -1123,7 +1123,23 @@ Bottom tabs — approved drivers (5):
 not on the Home service grid. Passengers become drivers via
 Account -> "Trở thành tài xế" (becomes "Hồ sơ tài xế" after approval).
 
-Driver onboarding (app/driver-onboarding.tsx), one wizard:
+Driver onboarding redesign (17/11/2026, Grab Driver–style; supersedes the linear wizard below):
+- No profile yet → requirements check "Bạn đã có đủ những thứ sau?" (CCCD gắn chip còn hạn, GPLX
+  phù hợp, xe + cà-vẹt, SĐT đã xác thực) with "Chưa đủ" (leave) / "Tôi đã sẵn sàng" (profile step).
+- Not yet approved → one registration checklist: "Hoàn thành X/4" progress bar, rows Thông tin tài
+  xế / Căn cước công dân / Giấy phép lái xe / Phương tiện & cà-vẹt with a check or empty ring and a
+  status pill, and a sticky "Tiếp tục: <next>" / "Nộp lại: <rejected>" button. Submitting a step
+  returns to the checklist. When everything is in and something is pending, a review timeline
+  (Đã gửi hồ sơ → Đang duyệt giấy tờ → Kết quả, "báo kết quả qua thông báo") replaces the button.
+  Submitted CCCD/GPLX rows open /driver-document. Approved drivers keep the documents hub.
+- Document steps (CCCD, GPLX, cà-vẹt): capture tips first (đủ 4 góc, không loá, dùng bản gốc),
+  then full-width ID-card-shaped photo slots stacked front/back ("Chạm để chụp hoặc chọn ảnh",
+  "Chụp lại" on a photo; camera/library choice from the upload hook), then the numbers/class.
+- Vehicle step: "Loại xe", "Thông tin xe", optional vehicle photo, then "Cà-vẹt" with the same
+  photo slots. On a first registration "Gửi hồ sơ" stays disabled until the accuracy pledge
+  ("Tôi cam kết…") is ticked. No OCR/auto-capture (needs an eKYC SDK or backend support).
+
+Previous flow (kept for reference), app/driver-onboarding.tsx, one wizard:
 
     [Intro] -> 1 "Thông tin" -> 2 CCCD -> 3 GPLX -> 4 "Phương tiện" -> ["Đã gửi"]
 
@@ -1375,7 +1391,7 @@ These decisions supersede earlier published-only approval, pre-pickup cancellati
 
 ### Passenger active-map semantics (confirmed 25/10/2026; code implemented, native visual acceptance pending)
 - Current passenger GPS uses a blue dot with a white border, distinct from a fixed pointed green booked-pickup pin. Dropoff is red, scheduled rests orange, and the vehicle uses a white car icon with dark outline and usable heading. No purple passenger-position marker.
-- Preserve coordinates at overlap: use explicit pin-tip/dot-center anchors and layering rather than geographic displacement. Missing/stale vehicle GPS never becomes a fabricated car at pickup/origin. Before verified boarding show vehicle and booked pickup together; after authoritative BOARD hide redundant own dot/completed pickup. Slice 1 lacks boarding state; do not infer it from GPS proximity.
+- Preserve coordinates at overlap: use explicit pin-tip/dot-center anchors and layering rather than geographic displacement. Missing/stale vehicle GPS never becomes a fabricated car at pickup/origin. Before verified boarding show vehicle and booked pickup together; after authoritative BOARD hide the redundant own dot but keep the passenger's pickup and destination pins (changed 17/11/2026: the passenger map always shows car, pickup and destination). Slice 1 lacks boarding state; do not infer it from GPS proximity.
 - Design: Frontend-mobile/docs/superpowers/specs/2026-10-25-passenger-live-map-markers-design.md (workspace-relative). Semantic variants, native pin-tip/dot-center anchors, vehicle heading, metre-based accuracy overlay and passenger car/pickup framing are implemented. Preserve manual pan; stale car omission and overlap-role regressions are covered. BOARD-dependent presentation remains deferred.
 
 - Driver-map clarification (confirmed 25/10/2026): render the driver's fresh local GPS dot and route/milestones only; never add a separate vehicle icon or duplicate server-position marker on the driver view. The car icon is for passengers tracking the approaching vehicle.
@@ -1423,7 +1439,7 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Only verified BOARD participants share costs from their boarding position forward; keep historical occupants after their booking becomes COMPLETED. Whole-trip completion preserves finalized amounts, retains operational destination/itinerary checks and accepts uncollected fares. The owner driver can acknowledge actual receipt later in trip detail without repricing or restoring tracking. Missing acknowledgment does not establish passenger fault.
 - Voluntary early dropoff is an explicit exception to charging only traveled portions: the whole fixed booked party may leave early while retaining its originally booked-route obligation. Passenger accepts the exact point, amount and remaining obligation; driver confirms actual exit. Changed quote/allocation inputs require fresh consent. Forced exit is not voluntary consent; offline/disputed cases are not silently completed.
 - Finalize the early booking from actual historical sharing plus current already-boarded participants' relevant remaining booked intervals, excluding unboarded future pickups. Its remaining-interval base obligation offsets those same saved-route intervals even if unpaid; later boarded passengers split only uncovered cost and may owe zero. Preserve the original obligation and collection against its booking, with no refund/top-up merely because another person boards later. Physical occupancy ends at ALIGHT and is never fabricated by financial coverage.
-- Base-cost coverage precedes driver-funded discounts and snapshotted platform fees. Do not charge covered base twice. Fully covered zero bookings show "Không cần thanh toán", create no fictitious receipt and add no duplicate platform fee; actual driver-confirmed ALIGHT remains required. Monetary display preserves the finalized amount rather than silently rounding it differently from the notice.
+- Base-cost coverage precedes driver-funded discounts and snapshotted platform fees. Do not charge covered base twice. Fully covered zero bookings show "Không cần thanh toán", create no fictitious receipt and add no duplicate platform fee; actual driver-confirmed ALIGHT remains required. Money display rule (changed 17/11/2026): every amount of money in the app — estimates and finalized amounts, totals, fees, balances, discounts — is shown rounded to the nearest 100 đ (15.748,78 → 15.700 đ; 15.750 → 15.800 đ) via `formatVnd`/`roundVnd`. Unit prices (đ/km) are shown exact via `formatVndRate`. The backend should round finalized amounts the same way so push notifications, receipts and collected money match the app; until it does, server notices may show the unrounded figure.
 - Terminal vehicle breakdown exempts bookings still onboard from the entire fare; unboarded bookings owe no fare. Preserve already-alighted finalized bookings, including "Chưa thu", without refunds. Record interruption evidence/reason, notify both parties, revoke tracking and do not infer driver fault. Acknowledgment can still be recorded for prior alighted receivables after interruption.
 - Short UI labels: "Đã thu", "Chưa thu", "Phí nền tảng", "Thu nhập". Optional unpaid reporting preserves the debt, does not block trip completion and does not automatically impose penalties. Full receipt acknowledgment only; partial payments, generic corrections/disputes and automated refunds are outside this slice.
 - Migration `1793232000000-AddBookingFareReceiptsAndCoverage` must precede upgraded writers/mobile. New starts use fare policy version 2; existing already-active versionless journeys retain legacy finalization. Historical finalized records are never inferred as paid. GPS quote/interruption evidence uses the existing 30-day cleanup with dispute hold.

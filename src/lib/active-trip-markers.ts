@@ -13,34 +13,45 @@ export function buildActiveTripMarkers(
   local: ActivePosition | null,
   now: number,
 ): GoongMapMarker[] {
-  const markers: GoongMapMarker[] = groupMilestones(
-    view.milestones.filter((m) => !(view.boardedAt && m.type === 'PICKUP')),
-  ).map((g) => ({
-    ...g.items[0],
-    variant: 'pin',
-    role: 'waypoint',
-    label: '',
-    color:
-      g.items[0].type === 'PICKUP'
-        ? mapColors.pickup
-        : g.items[0].type === 'DROPOFF' || g.items[0].type === 'DESTINATION'
-          ? mapColors.dropoff
-          : mapColors.rest,
-    title: g.items
-      .map(
-        (m) =>
-          `${m.type === 'PICKUP' ? 'Đón' : m.type === 'DROPOFF' ? 'Trả' : 'Dừng'} ${m.passengerName ?? m.label}`,
-      )
-      .join(' · '),
-  }));
+  const passenger = view.role === 'PASSENGER';
+  // A passenger keeps their own pickup pin for the whole ride (car, pickup and destination are
+  // always on their map); the driver's map drops a pickup once that passenger has boarded.
+  const milestones = passenger
+    ? view.milestones
+    : view.milestones.filter((m) => !(view.boardedAt && m.type === 'PICKUP'));
+  const markers: GoongMapMarker[] = groupMilestones(milestones).map((g) => {
+    const type = g.items[0].type;
+    const isPickup = type === 'PICKUP';
+    const isEnd = type === 'DROPOFF' || type === 'DESTINATION';
+    return {
+      ...g.items[0],
+      variant: 'pin',
+      role: passenger && isPickup ? 'origin' : passenger && isEnd ? 'destination' : 'waypoint',
+      label: '',
+      color: isPickup ? mapColors.pickup : isEnd ? mapColors.dropoff : mapColors.rest,
+      title: passenger
+        ? isPickup
+          ? 'Điểm đón của bạn'
+          : isEnd
+            ? 'Điểm đến của bạn'
+            : 'Điểm dừng'
+        : g.items
+            .map(
+              (m) =>
+                `${m.type === 'PICKUP' ? 'Đón' : m.type === 'DROPOFF' ? 'Trả' : 'Dừng'} ${m.passengerName ?? m.label}`,
+            )
+            .join(' · '),
+    };
+  });
   const vehicle = currentVehiclePosition(view.position, view.gpsMaxAgeSeconds, now);
   const own = currentVehiclePosition(local, view.gpsMaxAgeSeconds, now);
-  if (vehicle && view.role === 'PASSENGER')
+  if (vehicle && passenger)
     markers.push({
       ...vehicle,
       bearing: validBearing(vehicle.bearing),
       id: 'vehicle',
-      variant: 'navigation',
+      // A car icon (not a navigation arrow) so the passenger sees which marker is their ride.
+      variant: 'vehicle',
       color: mapColors.user,
       title: 'Vị trí xe cập nhật gần nhất',
     });

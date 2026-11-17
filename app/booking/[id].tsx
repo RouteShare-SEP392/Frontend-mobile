@@ -90,6 +90,7 @@ export default function BookingDetailScreen() {
               stops={trip?.stops ?? []}
               driverAvatarUrl={trip?.driver?.avatarUrl}
               vehiclePhotoUrl={trip?.vehicle?.photoUrl}
+              vehicleType={trip?.vehicle?.vehicleType}
             />
           )}
           {booking.fareStatus === 'FINALIZED' &&

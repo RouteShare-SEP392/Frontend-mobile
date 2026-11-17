@@ -8,7 +8,6 @@ import {
   ChevronRight,
   ChevronUp,
   CircleX,
-  Repeat2,
 } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 import { Alert, Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
@@ -35,6 +34,7 @@ import {
   recurringLocalDate,
   recurringReason,
 } from '@/lib/recurring-enrollment-labels';
+import { RecurringBadge } from '@/components/ui/primitives';
 
 export default function Screen() {
   const { enrollmentId } = useLocalSearchParams<{ enrollmentId: string }>();
@@ -98,10 +98,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
         <View className="gap-3 rounded-2xl border border-gray-100 bg-surface p-4">
           <View className="flex-row items-start gap-2">
             <View className="flex-1 flex-row flex-wrap items-center gap-2">
-              <View className="flex-row items-center gap-1.5 rounded-full bg-indigo-50 px-2 py-1">
-                <Repeat2 size={12} color={colors.recurring} />
-                <Text className="text-xs font-semibold text-indigo-700">Hằng tuần</Text>
-              </View>
+              <RecurringBadge label="Hằng tuần" />
               <EnrollmentStatusBadge enrollment={e} />
             </View>
             {mine && e.status === 'APPROVED' && (

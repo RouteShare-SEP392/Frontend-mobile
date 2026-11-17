@@ -6,7 +6,7 @@
 import React from 'react';
 import Svg, { Circle, G, Polygon, Polyline } from 'react-native-svg';
 import { art, semantic } from '@/theme/tokens';
-import { box, circle, extrude, poly, project, radial, type P3 } from './iso';
+import { box, circle, extrude, poly, project, radial, TileShadowContext, type P3 } from './iso';
 import { UberCar, UberConvertible, UberMpv } from './uber-car';
 
 type Hue = 'mono' | 'green' | 'lime' | 'amber';
@@ -99,47 +99,40 @@ const SHAPES = {
 
   'car-empty': () => <Car openDoor />,
 
+  /** "Đăng chuyến": a thick green 3D button with a raised white plus — create / publish a trip. */
   publish: () => {
-    const ringPts = (y: number) =>
-      `${circle('y', [0, y, 4.2], 3.7)} ${project([3.7, y, 4.2]).join(',')}`;
+    const cz = 5.4;
+    const disc: [number, number][] = Array.from({ length: 36 }, (_, i) => {
+      const t = (i / 36) * Math.PI * 2;
+      return [5.4 * Math.cos(t), cz + 5.4 * Math.sin(t)];
+    });
+    const arm = 3.1;
+    const half = 0.62;
+    const plus: [number, number][] = [
+      [-half, cz + arm],
+      [half, cz + arm],
+      [half, cz + half],
+      [arm, cz + half],
+      [arm, cz - half],
+      [half, cz - half],
+      [half, cz - arm],
+      [-half, cz - arm],
+      [-half, cz - half],
+      [-arm, cz - half],
+      [-arm, cz + half],
+      [-half, cz + half],
+    ];
     return (
       <>
-        <Polyline
-          points={ringPts(-0.5)}
-          fill="none"
-          stroke={art['green-lo']}
-          strokeWidth={5.5}
-          strokeLinejoin="round"
+        <Solid outline={disc} y={-1.2} depth={2.2} front={art.green} side={art['green-lo']} />
+        <Solid
+          outline={plus}
+          y={1.0}
+          depth={0.9}
+          front={art['mono-top']}
+          side={art['mono-left']}
+          top={art['mono-top']}
         />
-        <Polyline
-          points={ringPts(0.35)}
-          fill="none"
-          stroke={art.green}
-          strokeWidth={5.5}
-          strokeLinejoin="round"
-        />
-        <Stroke
-          pts={[
-            [-3.4, 4.4],
-            [0, 3.9],
-            [3.4, 4.4],
-          ]}
-          y={0.35}
-          color={art['mono-dark']}
-          width={3}
-        />
-        <Stroke
-          pts={[
-            [0, 7.6],
-            [0, 0.7],
-          ]}
-          y={0.35}
-          color={art['mono-dark']}
-          width={3}
-        />
-        <Polygon points={circle('y', [0, 0.2, 4.0], 1.55)} fill={art['mono-dark']} />
-        <Polygon points={circle('y', [0, 0.65, 4.0], 1.55)} fill={art['mono-right']} />
-        <Polygon points={circle('y', [0, 0.7, 4.0], 0.72)} fill={art.lime} />
       </>
     );
   },
@@ -560,12 +553,57 @@ const SHAPES = {
 export type UberTileName = keyof typeof SHAPES;
 export const UBER_TILE_NAMES = Object.keys(SHAPES) as UberTileName[];
 
-export function UberTileIcon({ name, size = 56 }: { name: UberTileName; size?: number }) {
+/**
+ * Drawn bounds of each tile inside the 64×64 canvas (measured without the floor shadow), as
+ * [minX, minY, maxX, maxY]. `fit` crops the viewBox to these so the art fills its container.
+ */
+const ART_BOUNDS: Record<UberTileName, [number, number, number, number]> = {
+  car: [7.8, 20.8, 56.2, 47.9],
+  'car-empty': [7.8, 20.8, 56.2, 47.9],
+  carpool: [7.8, 15.8, 56.2, 47.9],
+  car7: [7.4, 16.1, 56.9, 48.0],
+  publish: [13.9, 5.7, 50.4, 42.6],
+  bike: [11.1, 12.4, 51.6, 44.5],
+  calendar: [17.0, 8.5, 48.6, 45.6],
+  repeat: [7.7, 28.8, 56.3, 50.1],
+  wallet: [14.3, 9.2, 46.6, 45.5],
+  history: [15.3, 6.8, 48.7, 40.6],
+  phone: [17.9, 8.6, 47.0, 40.1],
+  shield: [16.5, 7.0, 47.5, 40.9],
+  bell: [16.5, 8.9, 47.5, 42.1],
+  pin: [19.2, 6.4, 44.8, 44.1],
+  star: [15.5, 7.0, 48.5, 40.3],
+  chat: [15.2, 3.3, 52.4, 34.9],
+};
+const FIT_PAD = 1.5;
+
+/**
+ * Uber-style 3D tile. Default: the art sits in a 64×64 canvas with a soft floor shadow.
+ * `fit`: the viewBox is cropped to the art and the shadow dropped, so the icon fills its
+ * `size`×`size` box (wide art such as cars fills the width; tall art fills the height).
+ */
+export function UberTileIcon({
+  name,
+  size = 56,
+  fit = false,
+}: {
+  name: UberTileName;
+  size?: number;
+  fit?: boolean;
+}) {
   const Shape = SHAPES[name];
+  const [x0, y0, x1, y1] = ART_BOUNDS[name];
+  const viewBox = fit
+    ? `${x0 - FIT_PAD} ${y0 - FIT_PAD} ${x1 - x0 + FIT_PAD * 2} ${y1 - y0 + FIT_PAD * 2}`
+    : '0 0 64 64';
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64">
-      <Polygon points={circle('z', [0, 0, 0], 6.4)} fill={art.shadow} fillOpacity={0.08} />
-      <Shape />
-    </Svg>
+    <TileShadowContext.Provider value={!fit}>
+      <Svg width={size} height={size} viewBox={viewBox}>
+        {!fit && (
+          <Polygon points={circle('z', [0, 0, 0], 6.4)} fill={art.shadow} fillOpacity={0.08} />
+        )}
+        <Shape />
+      </Svg>
+    </TileShadowContext.Provider>
   );
 }

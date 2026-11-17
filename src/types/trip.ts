@@ -16,6 +16,8 @@ export interface Driver {
   vehicleName: string;
   vehiclePlate: string;
   vehicleColor?: string;
+  /** Signed URL of the vehicle photo, when the driver uploaded one. */
+  vehiclePhotoUrl?: string | null;
   isVerified: boolean;
 }
 
