@@ -1,0 +1,209 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery } from '@apollo/client/react';
+import { randomUUID } from 'expo-crypto';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View, type ViewToken } from 'react-native';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { useAuth } from '@/context/auth.context';
+import {
+  BOOKING_CHAT_HISTORY,
+  MARK_BOOKING_CHAT_READ,
+  SEND_BOOKING_CHAT_MESSAGE,
+  mergeBookingChatMessages,
+  type BookingChatMessage,
+  type BookingChatPage,
+} from '@/features/booking-chat/booking-chat-api';
+import { useBookingChatUpdates } from '@/features/booking-chat/use-booking-chat-updates';
+import { apolloClient } from '@/graphql/apollo-client';
+
+const MILESTONES: Record<string, string> = {
+  BOOKING_CONFIRMED: 'Lượt đặt đã được xác nhận',
+  TRIP_STARTED: 'Tài xế đã bắt đầu chuyến đi',
+};
+
+export default function BookingChatScreen() {
+  const { bookingId } = useLocalSearchParams<{ bookingId?: string }>();
+  const { user } = useAuth();
+  return <BookingChatContent key={`${user?.id}:${bookingId}`} bookingId={bookingId} userId={user?.id} />;
+}
+
+function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?: string }) {
+  const router = useRouter();
+  const { data, error, refetch } = useQuery<{ bookingChatHistory: BookingChatPage }>(
+    BOOKING_CHAT_HISTORY,
+    { variables: { bookingId }, skip: !bookingId || !userId, fetchPolicy: 'no-cache' },
+  );
+  const page = data?.bookingChatHistory;
+  const [messages, setMessages] = useState<BookingChatMessage[]>([]);
+  const [older, setOlder] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const [pending, setPending] = useState<{ id: string; text: string }>();
+  const [failure, setFailure] = useState('');
+  const pendingSend = useRef(false);
+  const paging = useRef(false);
+  const latest = useRef<string | undefined>(undefined);
+  const refreshing = useRef(false);
+  const refreshQueued = useRef(false);
+  const firstPage = useRef(false);
+  const [send, { loading: sending }] = useMutation(SEND_BOOKING_CHAT_MESSAGE);
+  const [mark] = useMutation(MARK_BOOKING_CHAT_READ);
+  const [visible, setVisible] = useState<BookingChatMessage>();
+  const visibleChanged = useRef(({ viewableItems }: { viewableItems: ViewToken<BookingChatMessage>[] }) => {
+    const newest = mergeBookingChatMessages([], viewableItems.map(item => item.item)).at(-1);
+    if (newest) setVisible(newest);
+  });
+  const visibility = useRef({ itemVisiblePercentThreshold: 60 });
+
+  useEffect(() => {
+    if (!page) return;
+    if (!latest.current) latest.current = page.messages[0]?.position;
+    setMessages(current => mergeBookingChatMessages(current, page.messages));
+    if (!firstPage.current) {
+      firstPage.current = true;
+      setOlder(page.nextCursor);
+    }
+  }, [page]);
+
+  const refresh = useCallback(() => {
+    if (!bookingId) return;
+    if (refreshing.current) {
+      refreshQueued.current = true;
+      return;
+    }
+    refreshing.current = true;
+    void (async () => {
+      try {
+        do {
+          refreshQueued.current = false;
+          let after = latest.current ?? '0';
+          let nextCursor: string | null;
+          do {
+            const response = await apolloClient.query<{ bookingChatHistory: BookingChatPage }>({
+              query: BOOKING_CHAT_HISTORY,
+              variables: { bookingId, after },
+              fetchPolicy: 'no-cache',
+            });
+            const batch = response.data?.bookingChatHistory;
+            if (!batch) break;
+            setMessages(current => mergeBookingChatMessages(current, batch.messages));
+            latest.current = batch.messages.at(-1)?.position ?? latest.current;
+            nextCursor = batch.nextCursor;
+            if (!nextCursor) break;
+            after = nextCursor;
+          } while (true);
+          await refetch();
+        } while (refreshQueued.current);
+      } catch {
+        await refetch().catch(() => {});
+      } finally {
+        refreshing.current = false;
+      }
+    })();
+  }, [bookingId, refetch]);
+  useBookingChatUpdates(bookingId && userId && page ? bookingId : undefined, refresh);
+
+  useEffect(() => {
+    if (!visible || !page?.conversationId || error) return;
+    void mark({ variables: { conversationId: page.conversationId, throughMessageId: visible.id } }).catch(() => {});
+  }, [visible, page?.conversationId, error, mark]);
+
+  const loadOlder = async () => {
+    if (!older || !bookingId || paging.current) return;
+    paging.current = true;
+    try {
+      const result = await apolloClient.query<{ bookingChatHistory: BookingChatPage }>({
+        query: BOOKING_CHAT_HISTORY,
+        variables: { bookingId, before: older },
+        fetchPolicy: 'no-cache',
+      });
+      const next = result.data?.bookingChatHistory;
+      if (next) {
+        setMessages(current => mergeBookingChatMessages(current, next.messages));
+        setOlder(next.nextCursor);
+      }
+    } catch {
+      setFailure('Không thể tải tin nhắn cũ.');
+    } finally {
+      paging.current = false;
+    }
+  };
+
+  const submit = async () => {
+    if (!page?.canSend || pendingSend.current) return;
+    const text = pending?.text ?? draft.trim();
+    if (!text) return;
+    const id = pending?.id ?? randomUUID();
+    pendingSend.current = true;
+    setPending({ id, text });
+    setFailure('');
+    try {
+      const result = await send({ variables: { conversationId: page.conversationId, clientRequestId: id, text } });
+      const saved = (result.data as { sendBookingChatMessage?: BookingChatMessage } | undefined)?.sendBookingChatMessage;
+      if (saved) setMessages(current => mergeBookingChatMessages(current, [saved]));
+      setPending(undefined);
+      setDraft('');
+    } catch {
+      setFailure('Không gửi được tin nhắn.');
+      refresh();
+    } finally {
+      pendingSend.current = false;
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
+      <ScreenHeader title={!error && page ? page.counterpartName : "Tin nhắn"} onBack={() => router.canGoBack() ? router.back() : router.replace('/(tabs)')} />
+      {error || !bookingId || !userId ? (
+        <Text className="p-4">Không xem được cuộc trò chuyện.</Text>
+      ) : !page ? (
+        <Text className="p-4">Đang tải tin nhắn…</Text>
+      ) : (
+        <>
+          <Text className="px-4 py-2 text-muted-foreground">
+            Chuyến {new Date(page.departureTime).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+            {' · Đón lúc '}{new Date(page.plannedPickupTime).toLocaleTimeString('vi-VN', {
+              timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit',
+            })}
+          </Text>
+          <FlatList
+            inverted
+            data={messages.slice().reverse()}
+            keyExtractor={item => item.id}
+            viewabilityConfig={visibility.current}
+            onViewableItemsChanged={visibleChanged.current}
+            onEndReached={() => void loadOlder()}
+            renderItem={({ item }) => item.milestone ? (
+              <Text className="p-3 text-center text-muted-foreground">{MILESTONES[item.milestone] ?? ''}</Text>
+            ) : (
+              <Text className={`m-2 rounded-xl p-3 ${item.senderId === userId ? 'self-end bg-primary text-white' : 'self-start bg-muted'}`}>
+                {item.body}
+              </Text>
+            )}
+          />
+          {failure ? <Text className="px-4 text-destructive">{failure}</Text> : null}
+          {page.canSend ? (
+            <View className="gap-2 p-4">
+              <Pressable disabled={!!pending} onPress={() => setDraft('Tôi đã đến điểm đón')}>
+                <Text className="text-primary">Tôi đã đến điểm đón</Text>
+              </Pressable>
+              <View className="flex-row items-center gap-3">
+                <TextInput
+                  className="flex-1 rounded-xl border border-border px-3 py-2"
+                  placeholder="Nhập tin nhắn"
+                  value={pending?.text ?? draft}
+                  onChangeText={setDraft}
+                  editable={!pending}
+                  maxLength={2000}
+                  multiline
+                />
+                <Pressable accessibilityRole="button" disabled={sending || !(pending?.text ?? draft.trim())} onPress={() => void submit()}>
+                  <Text className="font-semibold text-primary">{sending ? 'Đang gửi' : pending ? 'Thử lại' : 'Gửi'}</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : <Text className="p-4 text-center">Cuộc trò chuyện đã đóng</Text>}
+        </>
+      )}
+    </KeyboardAvoidingView>
+  );
+}

@@ -98,6 +98,10 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
           router.push('/notifications');
           return;
         }
+        if (data?.notificationType === 'booking.chat.message' && typeof data.bookingId === 'string') {
+          router.push({ pathname: '/booking-chat', params: { bookingId: data.bookingId } });
+          return;
+        }
         const isFareNotice =
           response.notification.request.content.title === FARE_UPDATED_NOTIFICATION_TITLE;
         if (typeof data?.bookingId === 'string') {

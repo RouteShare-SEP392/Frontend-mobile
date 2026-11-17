@@ -70,6 +70,15 @@ export default function BookingDetailScreen() {
       ) : null}
       {booking && !isDriverOfTrip ? (
         <>
+          {booking.status === 'CONFIRMED' ? (
+            <Pressable
+              accessibilityRole="button"
+              className="mb-3 rounded-xl border border-border p-3"
+              onPress={() => router.push({ pathname: '/booking-chat', params: { bookingId: booking.id } })}
+            >
+              <Text className="font-semibold text-primary">Nhắn tin</Text>
+            </Pressable>
+          ) : null}
           {booking.replacementTripId ? (
             <Pressable
               accessibilityRole="button"

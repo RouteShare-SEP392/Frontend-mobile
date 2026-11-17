@@ -1,6 +1,7 @@
 export interface InboxItem {
   id: string;
   bookingId: string | null;
+  notificationType?: string | null;
   tripId: string | null;
   recurringManagementId?: string | null;
   recurringTemplateId?: string | null;

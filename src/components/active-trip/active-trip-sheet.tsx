@@ -1,3 +1,4 @@
+import { BookingChatLink } from '@/features/booking-chat/booking-chat-link';
 import { ActiveTripNextStop } from './active-trip-next-stop';
 import { DriverJourneyActions } from './driver-journey-actions';
 import { PassengerBoardingCode } from './passenger-boarding-code';
@@ -70,6 +71,7 @@ export function ActiveTripSheet({
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, zIndex: 20 }}>
           <View style={{ flex: 1 }}>
             <ActiveTripNextStop view={view} fresh={fresh} />
+            {next?.bookingId && <BookingChatLink bookingId={next.bookingId} />}
           </View>
           <DriverTripMenu
             tripId={view.tripId}
@@ -138,6 +140,7 @@ export function ActiveTripSheet({
           onComplete={onComplete}
         />
       )}
+      {view.role === 'PASSENGER' && view.bookingId && <BookingChatLink bookingId={view.bookingId} />}
       {view.role === 'PASSENGER' && !view.boardedAt && view.bookingId && (
         <PassengerBoardingCode bookingId={view.bookingId} />
       )}
