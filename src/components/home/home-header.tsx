@@ -8,6 +8,7 @@ interface Props {
   initials: string;
   displayName: string;
   greeting: string;
+  hasUnreadNotifications?: boolean;
   onPressAvatar: () => void;
   onPressNotification?: () => void;
 }
@@ -17,6 +18,7 @@ export const HomeHeader = React.memo(function HomeHeader({
   initials,
   displayName,
   greeting,
+  hasUnreadNotifications,
   onPressAvatar,
   onPressNotification,
 }: Props) {
@@ -36,7 +38,15 @@ export const HomeHeader = React.memo(function HomeHeader({
           accessibilityRole="button"
           accessibilityLabel="Thông báo"
         >
-          <Icon icon={Bell} size="md" tone="on-primary" />
+          <View className="relative">
+            <Icon icon={Bell} size="md" tone="on-primary" />
+            {hasUnreadNotifications && (
+              <View
+                accessibilityLabel="Có thông báo chưa đọc"
+                className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-danger border-[1.5px] border-primary-strong"
+              />
+            )}
+          </View>
         </Pressable>
       )}
 

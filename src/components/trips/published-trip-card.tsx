@@ -1,15 +1,15 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
-import { Car, Coffee, ShieldCheck } from '@/components/ui/solid-icons';
+import { Bike, Car, Coffee } from '@/components/ui/solid-icons';
 import { colors } from '@/theme/colors';
 import { PublishedTrip } from '@/types/published-trip';
-import { tripDepartureLabel } from '@/lib/trip-calendar';
+import { formatVietnamTimeHm, tripDateWeekdayLabel, tripDepartureLabel } from '@/lib/trip-calendar';
 import { PendingRequestBadge } from '@/components/booking/pending-request-badge';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { stopArea } from '@/lib/stop-label';
 import { Icon } from '@/components/ui/icon';
-import { Badge, type BadgeTone } from '@/components/ui/primitives';
+import { Badge, RecurringBadge, TripRoleLabel, type BadgeTone } from '@/components/ui/primitives';
 
 function getStatusBadge(status: string): { label: string; tone: BadgeTone } {
   switch (status) {
@@ -22,7 +22,7 @@ function getStatusBadge(status: string): { label: string; tone: BadgeTone } {
     case 'DRAFT':
       return { label: 'Bản nháp', tone: 'warning' };
     case 'COMPLETED':
-      return { label: 'Đã hoàn tất', tone: 'neutral' };
+      return { label: 'Hoàn thành', tone: 'neutral' };
     case 'CANCELLED':
       return { label: 'Đã huỷ', tone: 'danger' };
     default:
@@ -34,11 +34,17 @@ interface Props {
   trip: PublishedTrip;
   onOpen: (tripId: string) => void;
   pendingCount?: number;
+  flat?: boolean;
 }
 
 /** A trip the current user published as a driver. */
-export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
+export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false }: Props) {
   const statusBadge = getStatusBadge(trip.status);
+  const completed = trip.status === 'COMPLETED';
+  const startAt = completed ? trip.actualStartedAt || trip.departureTime : trip.departureTime;
+  const endAt = completed
+    ? trip.actualCompletedAt || trip.estimatedArrivalTime
+    : trip.estimatedArrivalTime;
   const sortedStops = [...(trip.stops ?? [])].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
   const originStop = sortedStops.find((s) => s.stopType === 'ORIGIN') || sortedStops[0];
   const destStop =
@@ -52,27 +58,30 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
     <Pressable
       onPress={() => onOpen(trip.id)}
       accessibilityRole="button"
-      accessibilityLabel={`Chuyến bạn lái, ${tripDepartureLabel(trip.departureTime)}`}
-      className="bg-surface rounded-2xl p-4 border border-neutral-100 mb-3 active:bg-surface-muted"
+      accessibilityLabel={`Chuyến bạn lái, ${tripDepartureLabel(startAt)}`}
+      className={
+        flat
+          ? 'bg-surface px-5 py-4 active:bg-surface-muted'
+          : 'bg-surface rounded-2xl p-4 border border-neutral-100 mb-3 active:bg-surface-muted'
+      }
     >
       {/* Top Bar: Role & Status */}
       <View className="flex-row items-center justify-between gap-2">
-        <View className="flex-row items-center bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200/60">
-          <ShieldCheck size={13} color={colors.primary} />
-          <Text className="text-[11px] font-semibold text-brand-900 ml-1">Bạn là tài xế</Text>
-        </View>
+        <TripRoleLabel isDriver />
 
-        {trip.recurringTemplateId && (
-          <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
-        )}
-        {trip.status !== 'PUBLISHED' && <Badge label={statusBadge.label} tone={statusBadge.tone} />}
+        <View className="ml-auto flex-row flex-wrap items-center justify-end gap-2">
+          {trip.recurringTemplateId && <RecurringBadge />}
+          {trip.status !== 'PUBLISHED' && (
+            <Badge label={statusBadge.label} tone={statusBadge.tone} variant="outline" />
+          )}
+        </View>
       </View>
 
       {/* Departure Time & Pending Requests */}
       <View className="flex-row items-start justify-between gap-3 mt-2">
         <View className="flex-1">
           <Text className="text-lg font-bold text-ink">
-            {tripDepartureLabel(trip.departureTime)}
+            {flat ? tripDateWeekdayLabel(startAt) : tripDepartureLabel(startAt)}
           </Text>
           <Text className="text-xs text-muted mt-0.5">
             {trip.totalDistanceKm > 0
@@ -96,6 +105,9 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
           destination={destStop?.stopName || destStop?.stopAddress || 'Điểm đến'}
           originHint={stopArea(originStop)}
           destinationHint={stopArea(destStop)}
+          originTime={flat ? formatVietnamTimeHm(startAt) : undefined}
+          destinationTime={flat ? formatVietnamTimeHm(endAt) : undefined}
+          destinationTimeHint={flat && !completed ? 'Dự kiến' : undefined}
         />
         {intermediateStops.length > 0 && (
           <View className="flex-row items-center mt-2">
@@ -109,10 +121,18 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0 }: Props) {
       </View>
 
       {/* Vehicle Info */}
-      <View className="flex-row items-center justify-between gap-3 pt-3 mt-3 border-t border-neutral-100">
+      <View
+        className={`flex-row items-center justify-between gap-3 pt-3 mt-3 ${
+          flat ? '' : 'border-t border-neutral-100'
+        }`}
+      >
         <View className="flex-row items-center flex-1 mr-2">
-          <Icon icon={Car} size="xs" tone="muted" />
-          <Text className="text-xs text-muted font-medium ml-1.5 flex-1" numberOfLines={1}>
+          <Icon
+            icon={trip.vehicle?.vehicleType === 'MOTORBIKE' ? Bike : Car}
+            size="md"
+            tone="muted"
+          />
+          <Text className="text-sm text-ink font-semibold ml-2 flex-1" numberOfLines={1}>
             {vehicleSummary}
           </Text>
         </View>

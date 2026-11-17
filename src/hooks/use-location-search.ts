@@ -10,8 +10,16 @@ export type {
 export function useLocationSearch(bindings?: LocationPickerBindings) {
   const onChangeOrigin = useTripSearchStore((state) => state.setOrigin);
   const onChangeDestination = useTripSearchStore((state) => state.setDestination);
+  const originLabel = useTripSearchStore((state) => state.origin?.label);
+  const destinationLabel = useTripSearchStore((state) => state.destination?.label);
   const recentSearches = useTripSearchStore((state) => state.recentSearches);
   return useRouteLocationPicker(
-    bindings ?? { onChangeOrigin, onChangeDestination, recentSearches },
+    bindings ?? {
+      onChangeOrigin,
+      onChangeDestination,
+      originLabel,
+      destinationLabel,
+      recentSearches,
+    },
   );
 }

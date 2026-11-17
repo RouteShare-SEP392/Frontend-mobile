@@ -6,6 +6,7 @@ import {
   getVehicleTypesForLicenses,
   latestVerification,
   normalizePlateNumber,
+  vehicleTile,
 } from '@/lib/driver-kyc';
 import type {
   DriverProfileData,
@@ -146,5 +147,14 @@ describe('getVehicleTypesForLicenses (đa bằng lái)', () => {
 describe('normalizePlateNumber', () => {
   it('upper-cases and strips spaces', () => {
     expect(normalizePlateNumber(' 51g 123.45 ')).toBe('51G123.45');
+  });
+});
+
+describe('vehicleTile', () => {
+  it('uses a different 3D icon for 4-5 seat cars, 7 seat cars and motorbikes', () => {
+    expect(vehicleTile('CAR_4_SEATS')).toBe('car');
+    expect(vehicleTile('CAR_7_SEATS')).toBe('car7');
+    expect(vehicleTile('MOTORBIKE')).toBe('bike');
+    expect(vehicleTile(undefined)).toBe('car');
   });
 });

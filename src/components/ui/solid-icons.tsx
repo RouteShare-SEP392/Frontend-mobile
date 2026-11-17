@@ -40,6 +40,7 @@ export const Clock3 = solid('clock');
 export const Coffee = solid('coffee');
 export const CornerUpRight = solid('turn-right');
 export const DoorOpen = solid('door');
+export const Driver = solid('driver');
 export const Download = solid('download');
 export const ArrowDownToLine = solid('download');
 export const ArrowUpDown = solid('swap');

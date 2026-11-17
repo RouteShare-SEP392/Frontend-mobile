@@ -20,21 +20,37 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
   const renderItem = useCallback<SectionListRenderItem<MyTripEntry, MyTripSection>>(
     ({ item }) =>
       item.kind === 'booking' ? (
-        <BookingCard booking={item.booking} onOpen={openBooking} onOpenChat={openChat} />
+        <BookingCard
+          booking={item.booking}
+          onOpen={openBooking}
+          onOpenChat={openChat}
+          flat={Boolean(history)}
+        />
       ) : (
         <PublishedTripCard
           trip={item.trip}
           onOpen={openPublishedTrip}
           pendingCount={trips.pendingCountByTrip[item.trip.id] ?? 0}
+          flat={Boolean(history)}
         />
       ),
-    [openBooking, openChat, openPublishedTrip, trips.pendingCountByTrip],
+    [openBooking, openChat, openPublishedTrip, trips.pendingCountByTrip, history],
+  );
+  const sections = React.useMemo<MyTripSection[]>(
+    () =>
+      history
+        ? trips.sections.length > 0
+          ? [{ title: '', data: trips.sections.flatMap((s) => s.data) }]
+          : []
+        : trips.sections,
+    [history, trips.sections],
   );
   return (
     <SectionList<MyTripEntry, MyTripSection>
-      sections={trips.sections}
+      sections={sections}
       renderItem={renderItem}
       keyExtractor={(item) => item.id}
+      style={history ? styles.historyList : undefined}
       refreshControl={
         <RefreshControl
           refreshing={trips.loading && trips.sections.length > 0}
@@ -50,8 +66,13 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
       }}
       onEndReachedThreshold={0.3}
       stickySectionHeadersEnabled={false}
-      contentContainerStyle={styles.content}
-      renderSectionHeader={({ section }) => <Text style={styles.section}>{section.title}</Text>}
+      contentContainerStyle={history ? styles.historyContent : styles.content}
+      ItemSeparatorComponent={
+        history ? () => <View className="mx-5 my-2 h-px bg-neutral-200" /> : undefined
+      }
+      renderSectionHeader={({ section }) =>
+        history ? null : <Text style={styles.section}>{section.title}</Text>
+      }
       ListHeaderComponent={
         trips.error ? (
           <View style={styles.error}>
@@ -73,7 +94,9 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
           <LoadingState />
         ) : (
           <EmptyState
-            art={history ? 'history' : 'car'}
+            art={history ? 'history' : 'car-empty'}
+            artSurface={Boolean(history)}
+            artSize={history ? 96 : 148}
             title={history ? 'Chưa có lịch sử chuyến đi' : 'Chưa có chuyến đi'}
             body={emptyMessage}
             action={!history ? <Button onPress={trips.openSearch}>Tìm chuyến</Button> : undefined}
@@ -84,6 +107,8 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
   );
 }
 const styles = StyleSheet.create({
+  historyList: { backgroundColor: colors.surface },
+  historyContent: { paddingBottom: 32, flexGrow: 1 },
   content: { paddingHorizontal: 20, paddingBottom: 32 },
   section: {
     fontSize: 14,
@@ -91,6 +116,11 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     paddingTop: 20,
     paddingBottom: 12,
+  },
+  historySection: {
+    paddingHorizontal: 20,
+    color: colors.text,
+    backgroundColor: colors.surface,
   },
   empty: { alignItems: 'center', gap: 8, paddingVertical: 60 },
   error: { padding: 12, borderRadius: 12, backgroundColor: colors.surfaceMuted, marginTop: 16 },

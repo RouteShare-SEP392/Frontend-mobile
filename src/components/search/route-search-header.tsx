@@ -96,7 +96,15 @@ export function RouteSearchHeader(p: Props) {
         <Icon icon={ArrowLeft} size="lg" tone="ink" />
       </Pressable>
 
-      <View className="w-7 items-center gap-2">
+      <View className="w-7 items-center gap-2 relative">
+        <View
+          pointerEvents="none"
+          className="absolute top-[33px] bottom-[33px] items-center justify-between"
+        >
+          {[0, 1, 2].map((i) => (
+            <View key={i} className="w-[3.5px] h-[3.5px] rounded-full bg-subtle" />
+          ))}
+        </View>
         <View className="h-11 items-center justify-center">
           <View className="w-3.5 h-3.5 rounded-full bg-map-pickup border-[3px] border-primary-soft" />
         </View>

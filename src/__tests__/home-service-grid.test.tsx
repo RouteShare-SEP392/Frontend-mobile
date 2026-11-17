@@ -14,7 +14,7 @@ describe('HomeServiceGrid', () => {
     expect(onSearchVehicle.mock.calls).toEqual([['ALL']]);
 
     await fireEvent.press(getByLabelText('Đăng chuyến'));
-    await fireEvent.press(getByLabelText('Chuyến định kỳ'));
+    await fireEvent.press(getByLabelText('Định kỳ'));
     await fireEvent.press(getByLabelText('Ví'));
     expect(onNavigate.mock.calls).toEqual([
       ['/(tabs)/publish'],

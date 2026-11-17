@@ -21,7 +21,7 @@ export const SeatsStepper = React.memo(function SeatsStepper({
   const canIncrement = seats < max;
 
   return (
-    <View className="bg-surface-muted rounded-2xl px-4 py-2 mt-2.5 flex-row items-center">
+    <View className="bg-surface rounded-2xl border border-neutral-200 px-4 py-2.5 mt-3 flex-row items-center">
       <Icon icon={UserRound} size="md" tone="primary" />
       <Text className="text-[15px] font-bold text-ink ml-2.5 flex-1">Số người</Text>
 

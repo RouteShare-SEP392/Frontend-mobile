@@ -5,6 +5,7 @@ import { VEHICLE_TYPES } from '@/constants/driver-kyc';
 import type { VehicleForm } from '@/hooks/use-vehicle-form';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { PhotoUploadField } from './photo-upload-field';
+import { vehicleTile } from '@/lib/driver-kyc';
 
 const INPUT_CLASS = 'bg-canvas border border-border rounded-xl px-4 py-3 text-sm text-ink';
 
@@ -23,7 +24,7 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
         <>
           <View className="flex-row mb-3">
             {types.map((type, i) => {
-              const tileName = type.id === 'MOTORBIKE' ? 'bike' : 'car';
+              const tileName = vehicleTile(type.id);
               const isSelected = form.vehicleType === type.id;
               return (
                 <Pressable
@@ -35,7 +36,7 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
                   accessibilityRole="radio"
                   accessibilityState={{ selected: isSelected }}
                 >
-                  <UberTileIcon name={tileName} size={36} />
+                  <UberTileIcon name={tileName} size={56} />
                   <Text
                     className={`text-xs font-bold mt-1.5 text-center ${
                       isSelected ? 'text-primary' : 'text-ink'

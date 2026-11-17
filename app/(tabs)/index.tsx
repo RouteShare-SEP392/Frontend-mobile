@@ -13,6 +13,8 @@ import { UpcomingTripCard } from '@/components/home/upcoming-trip-card';
 import { PhoneVerificationBanner } from '@/components/home/phone-verification-banner';
 import { HomeRecentSearches } from '@/components/home/home-recent-searches';
 import { HomeFrequentRoutes } from '@/components/home/home-frequent-routes';
+import { Button } from '@/components/ui/button';
+import { Search } from '@/components/ui/solid-icons';
 
 /**
  * Home — deliberately light: no map, no address input, no network images.
@@ -26,7 +28,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView className="flex-1 bg-primary" edges={['top']}>
       <ReviewInvitationHost />
-      <ScrollView className="flex-1 bg-canvas" showsVerticalScrollIndicator={false}>
+      <ScrollView className="flex-1 bg-surface" showsVerticalScrollIndicator={false}>
         {/* ── 1. Header ── */}
         <View className="bg-primary px-5 pt-2 pb-12">
           <HomeHeader
@@ -34,6 +36,7 @@ export default function HomeScreen() {
             initials={home.initials}
             displayName={home.displayName}
             greeting={home.greeting}
+            hasUnreadNotifications={home.hasUnreadNotifications}
             onPressAvatar={home.openProfile}
             onPressNotification={() => router.push('/notifications')}
           />
@@ -50,33 +53,46 @@ export default function HomeScreen() {
 
         <ActiveTripsHome />
         {/* ── 5. Upcoming trip ── */}
-        {summary.upcomingTrips.length > 0 && (
-          <>
-            <View className="flex-row items-center justify-between mx-5 mt-5">
-              <Text className="text-base font-bold text-ink">Chuyến sắp tới</Text>
-              {summary.hasMore && (
-                <Pressable
-                  accessibilityRole="button"
-                  className="min-h-11 justify-center"
-                  onPress={() => router.push('/(tabs)/my-trips')}
-                >
-                  <Text className="text-primary text-xs font-semibold">Xem tất cả</Text>
-                </Pressable>
-              )}
-            </View>
-            {summary.upcomingTrips.map((trip) => (
-              <UpcomingTripCard
-                key={`${trip.kind}-${trip.id}`}
-                trip={trip}
-                onPress={(item) =>
-                  item.kind === 'driver'
-                    ? router.push({ pathname: '/published-trip-detail', params: { id: item.id } })
-                    : router.push({ pathname: '/booking/[id]', params: { id: item.id } })
-                }
-              />
-            ))}
-          </>
-        )}
+        <View className="flex-row items-center justify-between mx-5 mt-5">
+          <Text className="text-base font-bold text-ink">Chuyến sắp tới</Text>
+          {summary.hasMore && (
+            <Pressable
+              accessibilityRole="button"
+              className="min-h-11 justify-center"
+              onPress={() => router.push('/(tabs)/my-trips')}
+            >
+              <Text className="text-primary text-xs font-semibold">Xem tất cả</Text>
+            </Pressable>
+          )}
+        </View>
+        {summary.upcomingTrips.length > 0 ? (
+          summary.upcomingTrips.map((trip) => (
+            <UpcomingTripCard
+              key={`${trip.kind}-${trip.id}`}
+              trip={trip}
+              onPress={(item) =>
+                item.kind === 'driver'
+                  ? router.push({ pathname: '/published-trip-detail', params: { id: item.id } })
+                  : router.push({ pathname: '/booking/[id]', params: { id: item.id } })
+              }
+            />
+          ))
+        ) : !summary.error ? (
+          <View className="mx-5 mt-2.5 rounded-2xl border border-neutral-100 bg-surface-muted/60 px-4 py-4">
+            <Text className="text-sm font-semibold text-ink">Bạn chưa có chuyến nào sắp tới</Text>
+            <Text className="text-xs text-muted mt-1 leading-4">
+              Tìm chuyến đi chung phù hợp với lịch trình của bạn ngay.
+            </Text>
+            <Button
+              leftIcon={Search}
+              size="sm"
+              onPress={home.openSearch}
+              className="mt-3 self-start"
+            >
+              Tìm chuyến ngay
+            </Button>
+          </View>
+        ) : null}
         {summary.error && (
           <Pressable
             accessibilityRole="button"

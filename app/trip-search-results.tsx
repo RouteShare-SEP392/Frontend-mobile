@@ -142,6 +142,8 @@ export default function TripSearchResultsScreen() {
             <EmptyState
               art="car-empty"
               artSurface={false}
+              artSize={148}
+              compact
               title={
                 r.vehicleFilterLabel
                   ? `Chưa có chuyến ${r.vehicleFilterLabel.toLowerCase()} phù hợp`

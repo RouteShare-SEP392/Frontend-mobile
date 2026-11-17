@@ -4,6 +4,8 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useAuth } from '@/context/auth.context';
 import { useQuery } from '@apollo/client/react';
 import { ME_QUERY, type MeQueryResult } from '@/graphql/queries/user.queries';
+import { MY_NOTIFICATIONS_QUERY } from '@/graphql/queries/notification.queries';
+import type { InboxPage } from '@/types/notification-inbox';
 import { SavedPlace } from '@/constants/saved-places';
 import { useTripSearchStore, RecentSearch, type VehicleFilter } from '@/stores/use-search-store';
 import { FixedSchedule, useFixedSchedulesStore } from '@/stores/use-fixed-schedules-store';
@@ -34,6 +36,15 @@ export function useHomeScreen() {
   const { user } = useAuth();
   // Reuse the Me data already loaded by authentication/tab navigation.
   const { data: meData } = useQuery<MeQueryResult>(ME_QUERY, { fetchPolicy: 'cache-only' });
+  const { data: notifData } = useQuery<{ myNotifications: InboxPage }>(MY_NOTIFICATIONS_QUERY, {
+    variables: { first: 20 },
+    fetchPolicy: 'cache-and-network',
+    skip: !user,
+  });
+  const hasUnreadNotifications = useMemo(
+    () => (notifData?.myNotifications?.items ?? []).some((item) => !item.readAt),
+    [notifData],
+  );
   const router = useRouter();
   const setDestination = useTripSearchStore((state) => state.setDestination);
   const applyRecentSearch = useTripSearchStore((state) => state.applyRecentSearch);
@@ -120,6 +131,7 @@ export function useHomeScreen() {
     greeting: getGreeting(),
     isPhoneUnverified: !!user && !user.isPhoneVerified,
     isDriverApproved: (meData?.me?.isDriverApproved ?? user?.isDriverApproved) === true,
+    hasUnreadNotifications,
     recentSearches: homeRecentSearches,
     frequentRoutes,
     openFrequentRoute,

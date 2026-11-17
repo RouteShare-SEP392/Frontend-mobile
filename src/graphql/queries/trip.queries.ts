@@ -6,6 +6,8 @@ export const MY_PUBLISHED_TRIPS_QUERY = gql`
       id
       departureTime
       estimatedArrivalTime
+      actualStartedAt
+      actualCompletedAt
       totalSeatsOffered
       availableSeats
       totalDistanceKm
@@ -17,6 +19,7 @@ export const MY_PUBLISHED_TRIPS_QUERY = gql`
         make
         model
         plateNumber
+        vehicleType
         color
         photoUrl
       }
@@ -52,6 +55,8 @@ export const TRIP_DETAIL_QUERY = gql`
       replacementTripId
       departureTime
       estimatedArrivalTime
+      actualStartedAt
+      actualCompletedAt
       totalSeatsOffered
       availableSeats
       luggageAllowed
@@ -76,6 +81,7 @@ export const TRIP_DETAIL_QUERY = gql`
         make
         model
         plateNumber
+        vehicleType
         color
         photoUrl
       }

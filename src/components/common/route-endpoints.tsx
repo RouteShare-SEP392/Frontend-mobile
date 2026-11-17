@@ -8,6 +8,9 @@ export function RouteEndpoints({
   destination,
   originHint,
   destinationHint,
+  originTime,
+  destinationTime,
+  destinationTimeHint,
   passenger = false,
   smallOriginDot = false,
   numberOfLines = 2,
@@ -17,18 +20,48 @@ export function RouteEndpoints({
   /** Secondary line under the name, e.g. the area of a generic place name. */
   originHint?: string | null;
   destinationHint?: string | null;
+  originTime?: string | null;
+  destinationTime?: string | null;
+  destinationTimeHint?: string | null;
   passenger?: boolean;
   smallOriginDot?: boolean;
   numberOfLines?: number;
 }) {
+  const hasTimeCol = Boolean(originTime || destinationTime);
+  const rows: [
+    string,
+    string | null | undefined,
+    string | null | undefined,
+    string | null | undefined,
+  ][] = [
+    [origin, originHint, originTime, undefined],
+    [destination, destinationHint, destinationTime, destinationTimeHint],
+  ];
   return (
     <View cssInterop={false}>
-      {[
-        [origin, originHint],
-        [destination, destinationHint],
-      ].map(([label, hint], index) => (
+      {rows.map(([label, hint, time, timeHint], index) => (
         <View cssInterop={false} key={index} style={[styles.row, index === 0 && styles.first]}>
-          {index === 0 && <View cssInterop={false} pointerEvents="none" style={styles.connector} />}
+          {index === 0 && (
+            <View
+              cssInterop={false}
+              pointerEvents="none"
+              style={[styles.connector, hasTimeCol && styles.connectorWithTime]}
+            />
+          )}
+          {hasTimeCol ? (
+            <View cssInterop={false} style={styles.timeCol}>
+              {time ? (
+                <Text cssInterop={false} style={styles.timeText}>
+                  {time}
+                </Text>
+              ) : null}
+              {timeHint ? (
+                <Text cssInterop={false} style={styles.timeHint}>
+                  {timeHint}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
           <RouteMarker
             kind={
               index === 0 ? (passenger && !smallOriginDot ? 'pickup' : 'origin') : 'destination'
@@ -67,7 +100,13 @@ const styles = StyleSheet.create({
     width: 1,
     backgroundColor: colors.borderStrong,
   },
+  connectorWithTime: {
+    left: 69.5,
+  },
   text: { flex: 1, paddingTop: 2 },
   label: { color: colors.text, fontSize: 14, lineHeight: 20 },
   hint: { color: colors.textSecondary, fontSize: 12, lineHeight: 16 },
+  timeCol: { width: 48, alignItems: 'flex-start', paddingTop: 1 },
+  timeText: { color: colors.text, fontSize: 16, fontWeight: '700', lineHeight: 21 },
+  timeHint: { color: colors.textSecondary, fontSize: 11, lineHeight: 14 },
 });

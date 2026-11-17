@@ -8,6 +8,7 @@ import { BookingPaymentPanel } from './booking-payment-panel';
 import { RepeatPassengerAction } from './repeat-passenger-action';
 import { bookingFare, collectionLabel, historyTime, moneyLabel } from '@/lib/fare-breakdown';
 import { bookingStatusCopy } from '@/lib/booking-status-copy';
+import { RecurringBadge } from '@/components/ui/primitives';
 
 export function BookingEstimatedFare({ amount, seats }: { amount: string | null; seats: number }) {
   const value = amount == null ? NaN : Number(amount);
@@ -113,11 +114,7 @@ export function ConfirmedPassengerItem({
       <View style={styles.heading}>
         <Text style={styles.name}>{booking.passengerDisplayName || 'Hành khách'}</Text>
         {!!booking.alightedAt && <RepeatPassengerAction bookingId={booking.id} />}
-        {booking.recurringEnrollment && (
-          <Text className="self-start rounded-full bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700">
-            Khách định kỳ
-          </Text>
-        )}
+        {booking.recurringEnrollment && <RecurringBadge label="Khách định kỳ" />}
         <Text style={styles.seats}>{booking.seatsBooked} chỗ</Text>
       </View>
       {booking.fareStatus === 'FINALIZED' && booking.supportsDropoffSettlement ? (

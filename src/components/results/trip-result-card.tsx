@@ -2,13 +2,14 @@ import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
 import { colors } from '@/theme/colors';
-import { ChevronRight, Repeat2, Tag } from 'lucide-react-native';
+import { ChevronRight, Tag } from 'lucide-react-native';
 import { BadgeCheck, Car, Clock, MapPin, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
 import { formatKm, formatEstimatedVnd } from '@/lib/cost-estimate';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
 import { Icon } from '@/components/ui/icon';
+import { RecurringBadge } from '@/components/ui/primitives';
 
 interface Props {
   trip: TripResult;
@@ -69,12 +70,7 @@ export const TripResultCard = React.memo(function TripResultCard({
         <View className="flex-1">
           <View className="flex-row items-center flex-wrap gap-y-1">
             <Text className="font-bold text-lg text-ink mr-1.5">{trip.driver.name}</Text>
-            {trip.recurringTemplateId && (
-              <View className="mr-2 flex-row items-center gap-1 rounded-full bg-indigo-50 px-2 py-1">
-                <Repeat2 size={12} color={colors.recurring} />
-                <Text className="text-xs font-semibold text-indigo-700">Định kỳ</Text>
-              </View>
-            )}
+            {trip.recurringTemplateId && <RecurringBadge className="mr-2" />}
             {trip.isBestMatch && (
               <View className="bg-accent px-2 py-0.5 rounded-full mr-2">
                 <Text className="text-xs font-bold text-brand-900">Phù hợp nhất</Text>

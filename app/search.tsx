@@ -6,7 +6,6 @@ import { Search } from '@/components/ui/solid-icons';
 import { useTripSearch } from '@/hooks/use-trip-search';
 import { useLocationSearch } from '@/hooks/use-location-search';
 import { SearchLocationFields } from '@/components/search/search-location-fields';
-import { RouteSearchHeader } from '@/components/search/route-search-header';
 import { PlaceSearchPanel } from '@/components/search/place-search-panel';
 import { SearchScheduleFields } from '@/components/search/search-schedule-fields';
 import { SeatsStepper } from '@/components/search/seats-stepper';
@@ -60,49 +59,39 @@ export default function SearchScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       {/* ── Header ── */}
-      {!loc.isEditing && (
-        <View className="flex-row items-center px-3 pt-1 pb-2 bg-surface border-b border-neutral-100">
-          <Pressable
-            onPress={s.goBack}
-            className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
-            accessibilityRole="button"
-            accessibilityLabel="Quay lại"
-          >
-            <Icon icon={ChevronLeft} size="lg" tone="ink" />
-          </Pressable>
-          <Text className="flex-1 text-lg font-bold text-ink ml-1">Tìm chuyến</Text>
-          <Pressable
-            onPress={s.saveAsFixedSchedule}
-            className="w-11 h-11 rounded-full bg-surface border border-neutral-200 items-center justify-center mr-2 active:bg-surface-muted"
-            accessibilityRole="button"
-            accessibilityLabel={
-              s.isSavedSchedule ? 'Đã lưu vào Lịch cố định' : 'Lưu vào Lịch cố định'
-            }
-          >
-            <Icon
-              icon={Star}
-              size="md"
-              tone={s.isSavedSchedule ? 'star' : 'muted'}
-              filled={s.isSavedSchedule}
-            />
-          </Pressable>
-        </View>
-      )}
+      <View className="flex-row items-center px-3 pt-1 pb-2 bg-surface border-b border-neutral-100">
+        <Pressable
+          onPress={loc.isEditing ? leaveEditing : s.goBack}
+          className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
+          accessibilityRole="button"
+          accessibilityLabel="Quay lại"
+        >
+          <Icon icon={ChevronLeft} size="lg" tone="ink" />
+        </Pressable>
+        <Text className="flex-1 text-lg font-bold text-ink ml-1">Tìm chuyến</Text>
+        <Pressable
+          onPress={s.saveAsFixedSchedule}
+          className="w-11 h-11 rounded-full bg-surface border border-neutral-200 items-center justify-center mr-2 active:bg-surface-muted"
+          accessibilityRole="button"
+          accessibilityLabel={
+            s.isSavedSchedule ? 'Đã lưu vào Lịch cố định' : 'Lưu vào Lịch cố định'
+          }
+        >
+          <Icon
+            icon={Star}
+            size="md"
+            tone={s.isSavedSchedule ? 'star' : 'muted'}
+            filled={s.isSavedSchedule}
+          />
+        </Pressable>
+      </View>
+
+      <View className="px-5 pt-4">{locationFields}</View>
 
       {loc.isEditing && loc.editingTarget ? (
-        <>
-          <RouteSearchHeader
-            origin={s.origin}
-            destination={s.destination}
-            editingTarget={loc.editingTarget}
-            query={loc.query}
-            onChangeQuery={loc.setQuery}
-            onEditOrigin={loc.editOrigin}
-            onEditDestination={loc.editDestination}
-            onBack={leaveEditing}
-          />
+        <View className="flex-1 mt-2">
           <PlaceSearchPanel
             rows={loc.rows}
             query={loc.query}
@@ -113,13 +102,11 @@ export default function SearchScreen() {
             onSelect={loc.selectLocation}
             onOpenMap={loc.openMap}
           />
-        </>
+        </View>
       ) : (
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
           {/* ── Form ── */}
-          <View className="mx-5 mt-4 bg-surface rounded-2xl p-4 border border-neutral-100">
-            {locationFields}
-
+          <View className="px-5">
             <SearchScheduleFields
               dateLabel={s.departureDateLabel}
               time={s.fixedTime}

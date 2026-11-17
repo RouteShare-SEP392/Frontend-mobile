@@ -14,6 +14,8 @@ export interface PublishedTrip {
   id: string;
   departureTime: string;
   estimatedArrivalTime: string;
+  actualStartedAt?: string | null;
+  actualCompletedAt?: string | null;
   totalSeatsOffered: number;
   availableSeats: number;
   totalDistanceKm: number;
@@ -24,6 +26,7 @@ export interface PublishedTrip {
     make: string;
     model: string;
     plateNumber: string;
+    vehicleType?: string;
     color?: string;
     photoUrl?: string;
   };

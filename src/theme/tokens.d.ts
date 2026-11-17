@@ -99,6 +99,8 @@ export type ArtToken =
   | 'mono-left'
   | 'mono-right'
   | 'mono-dark'
-  | 'mono-glass';
+  | 'mono-glass'
+  | 'skin'
+  | 'hair';
 
 export declare const art: Readonly<Record<ArtToken, string>>;

@@ -119,6 +119,9 @@ export default function BookingDetailScreen() {
               Hủy đặt chỗ
             </Button>
           ) : null}
+          <Text selectable className="text-xs text-muted text-center mt-4">
+            Mã đặt chỗ · {booking.bookingCode}
+          </Text>
         </>
       ) : null}
     </Screen>

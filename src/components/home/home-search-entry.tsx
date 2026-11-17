@@ -22,7 +22,7 @@ export const HomeSearchEntry = React.memo(function HomeSearchEntry({
     <View className="mx-5 -mt-8 bg-surface rounded-2xl p-3 border border-neutral-100 shadow-sm">
       <Pressable
         onPress={onPressSearch}
-        className="flex-row items-center bg-surface-muted rounded-full px-4 min-h-[46px] active:bg-neutral-200"
+        className="flex-row items-center rounded-full px-4 min-h-[46px] active:bg-surface-muted"
         accessibilityRole="search"
         accessibilityLabel="Bạn muốn đi đâu? Mở tìm chuyến"
       >

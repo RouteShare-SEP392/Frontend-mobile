@@ -13,8 +13,8 @@ export default function NotificationsScreen() {
   const inbox = useNotificationInbox();
   const sections = notificationSections(inbox.page?.items ?? []);
   return (
-    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <ScreenHeader title="Thông báo" subtitle="Cập nhật chuyến đi và đặt chỗ" />
+    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+      <ScreenHeader title="Thông báo" />
       {inbox.error && (
         <Pressable
           onPress={() => void inbox.refresh()}
@@ -31,11 +31,10 @@ export default function NotificationsScreen() {
         stickySectionHeadersEnabled
         refreshing={inbox.refreshing}
         onRefresh={() => void inbox.refresh()}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, flexGrow: 1 }}
+        contentContainerStyle={{ paddingBottom: 24, flexGrow: 1 }}
         renderSectionHeader={({ section }) => (
-          <View className="flex-row items-center gap-3 bg-canvas py-4">
+          <View className="bg-surface px-4 pt-4 pb-2">
             <Text className="text-sm font-bold text-ink">{section.title}</Text>
-            <View className="h-px flex-1 bg-border" />
           </View>
         )}
         renderItem={({ item }) => <NotificationCard item={item} onOpen={inbox.open} />}
