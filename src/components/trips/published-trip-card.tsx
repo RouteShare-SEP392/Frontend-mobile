@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
-import { Bike, Car, Coffee } from '@/components/ui/solid-icons';
+import { Bike, Car } from '@/components/ui/solid-icons';
 import { colors } from '@/theme/colors';
 import { PublishedTrip } from '@/types/published-trip';
 import { formatVietnamTimeHm, tripDateWeekdayLabel, tripDepartureLabel } from '@/lib/trip-calendar';
@@ -103,21 +103,16 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false
         <RouteEndpoints
           origin={originStop?.stopName || originStop?.stopAddress || 'Điểm đón'}
           destination={destStop?.stopName || destStop?.stopAddress || 'Điểm đến'}
+          intermediateStops={intermediateStops.map((stop) => ({
+            label: stop.stopName || stop.stopAddress,
+            hint: stopArea(stop),
+          }))}
           originHint={stopArea(originStop)}
           destinationHint={stopArea(destStop)}
           originTime={flat ? formatVietnamTimeHm(startAt) : undefined}
           destinationTime={flat ? formatVietnamTimeHm(endAt) : undefined}
           destinationTimeHint={flat && !completed ? 'Dự kiến' : undefined}
         />
-        {intermediateStops.length > 0 && (
-          <View className="flex-row items-center mt-2">
-            <Icon icon={Coffee} size="xs" tone="warning-strong" />
-            <Text className="text-xs text-warning-strong ml-1.5 flex-1" numberOfLines={1}>
-              {intermediateStops.length} điểm nghỉ:{' '}
-              {intermediateStops.map((s) => s.stopName || s.stopAddress).join(' → ')}
-            </Text>
-          </View>
-        )}
       </View>
 
       {/* Vehicle Info */}

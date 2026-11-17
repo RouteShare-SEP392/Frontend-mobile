@@ -42,6 +42,7 @@ jest.mock('@/components/publish/vehicle-step', () => ({
         .createElement(jest.requireActual('react-native').Text, {}, 'Chọn xe để đăng chuyến')}
     </>
   ),
+  VehicleStepFooter: () => null,
 }));
 jest.mock('@/components/publish/publish-location-step', () => ({
   PublishLocationStep: () => null,

@@ -27,31 +27,75 @@ import { colors } from '@/theme/colors';
 import { notifyDialog } from '@/lib/dialog';
 import { vehicleTile } from '@/lib/driver-kyc';
 
-function StatusBanner({ status }: { status: VerificationStatus }) {
-  if (status === 'APPROVED') {
-    return (
-      <View className="bg-primary-soft border border-primary-border rounded-2xl px-4 py-3 mb-4 flex-row items-center">
-        <UiIcon icon={CircleCheck} size="md" tone="primary" />
-        <View className="ml-2.5 flex-1">
-          <Text className="text-sm font-bold text-primary">Tài khoản tài xế đang hoạt động</Text>
-        </View>
-      </View>
-    );
-  }
-  if (status === 'REJECTED') {
-    return (
-      <View className="bg-danger-soft border border-danger rounded-2xl px-4 py-3 mb-4 flex-row items-center">
-        <UiIcon icon={CircleX} size="md" tone="danger" />
-        <Text className="text-sm font-bold text-danger ml-2">Hồ sơ cần bổ sung lại</Text>
-      </View>
-    );
-  }
+const STATUS_TITLE: Record<VerificationStatus, string> = {
+  APPROVED: 'Tài khoản tài xế đang hoạt động',
+  REJECTED: 'Hồ sơ cần bổ sung lại',
+  PENDING: 'Hồ sơ đang được duyệt',
+  NOT_SUBMITTED: 'Chưa hoàn tất hồ sơ',
+};
+
+type StageState = 'done' | 'current' | 'error' | 'todo';
+
+/** Stage states per overall profile status: submit → review → activated. */
+const STAGES: Record<VerificationStatus, [StageState, StageState, StageState]> = {
+  NOT_SUBMITTED: ['current', 'todo', 'todo'],
+  PENDING: ['done', 'current', 'todo'],
+  REJECTED: ['done', 'error', 'todo'],
+  APPROVED: ['done', 'done', 'done'],
+};
+
+const STAGE_LABELS = ['Nộp giấy tờ', 'Duyệt hồ sơ', 'Kích hoạt tài khoản'] as const;
+
+function StageDot({ state }: { state: StageState }) {
+  if (state === 'done') return <UiIcon icon={CircleCheck} size="lg" tone="primary" />;
+  if (state === 'error') return <UiIcon icon={CircleX} size="lg" tone="danger" />;
+  if (state === 'current') return <UiIcon icon={Clock} size="lg" tone="warning" />;
   return (
-    <View className="bg-warning-soft border border-warning rounded-2xl px-4 py-3 mb-4 flex-row items-center">
-      <UiIcon icon={Clock} size="md" tone="warning" />
-      <Text className="text-sm font-bold text-warning-text ml-2">
-        {status === 'PENDING' ? 'Hồ sơ đang được duyệt' : 'Chưa hoàn tất hồ sơ'}
-      </Text>
+    <View className="w-6 h-6 items-center justify-center">
+      <View className="w-4 h-4 rounded-full bg-border-strong" />
+    </View>
+  );
+}
+
+/** Status heading + submit → review → activation timeline. */
+function StatusTimeline({ status }: { status: VerificationStatus }) {
+  const stages = STAGES[status];
+  const note: Partial<Record<VerificationStatus, string>> = {
+    NOT_SUBMITTED: 'Hoàn tất các mục bên dưới để gửi duyệt.',
+    REJECTED: 'Xem lý do ở mục bị từ chối và nộp lại.',
+  };
+  return (
+    <View className="mb-6 px-1">
+      <Text className="text-xl font-bold text-ink mb-4">{STATUS_TITLE[status]}</Text>
+      {STAGE_LABELS.map((label, i) => {
+        const state = stages[i];
+        const last = i === STAGE_LABELS.length - 1;
+        const active = state === 'current' || state === 'error';
+        return (
+          <View key={label} className="flex-row">
+            <View className="items-center mr-3">
+              <StageDot state={state} />
+              {!last && (
+                <View
+                  className={`w-0.5 flex-1 my-1 ${state === 'done' ? 'bg-primary' : 'bg-border'}`}
+                />
+              )}
+            </View>
+            <View className={`flex-1 ${last ? '' : 'pb-4'}`}>
+              <Text
+                className={`text-[15px] leading-6 ${
+                  state === 'todo' ? 'text-muted' : 'text-ink font-semibold'
+                }`}
+              >
+                {label}
+              </Text>
+              {active && note[status] ? (
+                <Text className="text-sm text-muted mt-0.5">{note[status]}</Text>
+              ) : null}
+            </View>
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -102,7 +146,7 @@ export function DriverKycHub({
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />
       }
     >
-      <StatusBanner status={summary.profileStatus} />
+      <StatusTimeline status={summary.profileStatus} />
 
       {/* ── Section 1: About the driver ── */}
       <Text className="text-xs font-semibold uppercase text-muted tracking-wider mb-2 px-1">

@@ -1139,6 +1139,13 @@ Driver onboarding (app/driver-onboarding.tsx), one wizard:
   Seat count is the registration total including the driver. Vehicle registration is required.
 - Step 4 may be skipped ("Để sau"): the driver profile is APPROVED once CCCD
   and GPLX are approved, but publishing still needs an approved vehicle.
+- Layout (17/11/2026, Grab Driver-style): intro is a numbered list where each
+  step states what to prepare (STEP_INFO in components/driver-kyc/step-heading.tsx);
+  every step opens with a large title + that same line, fields are single-column
+  with labels above; CCCD/GPLX/cà-vẹt photos use full-width ID-card-ratio frames
+  with corner guides and the tip "Chụp rõ nét, đủ 4 góc thẻ và không bị lóa sáng.";
+  the status screen opens with the status title and a 3-stage timeline
+  (Nộp giấy tờ → Duyệt hồ sơ → Kích hoạt tài khoản). No review-time promise is shown.
 - Rejected documents are never re-opened automatically. /driver-profile is the
   status screen: one card per item (information, CCCD, GPLX, each vehicle) with
   "Nộp ngay" / "Nộp lại", which open the wizard in single-step mode
@@ -1303,6 +1310,7 @@ separate from the passenger /trip-detail.
 - FE flow: 1 vehicle/seats/luggage; 2 A/B and departure date/time; 3 preview/confirm the original route, then optionally add rests with locations/departures; 4 review the actual route through rests, full schedule, and enter pricing within configured bounds; 5 booking-approval mode, notes, summary, and publication. Step 4 does not publish.
 - Show five-step progress on every step. Use consistent green A/red B in fields/maps, icon controls near the map top below the header, one primary CTA per step, and a back arrow. Picker information, muted live pin coordinates, and confirmation must be visible; explain out-of-area rejection and block confirmation.
 - Commit/push only after user review and explicit authorization.
+- Step 1 layout (17/11/2026): trip-type cards ("Chuyến lẻ"/"Chuyến định kỳ") with radio; the recurring note and "Quản lý lịch định kỳ" link appear only when "Chuyến định kỳ" is selected. "1. Chọn phương tiện" cards show the vehicle-type 3D tile, name, "<plate> · N chỗ", type label and a check-circle when selected (whole card tappable). "2. Số ghế muốn chia sẻ" is a 44px −/+ stepper showing "N / max ghế tối đa" with "Không bao gồm ghế tài xế"; max = seatCapacity − 1 and buttons disable at 1/max. "3. Hành lý hành khách được mang theo" is a two-column chip grid of the existing enum values (motorbike: NO_LUGGAGE/SMALL only). The "Tiếp tục: Chọn lộ trình" CTA is a sticky 56px footer above the tab bar, outside the scroll view.
 
 ## Agent instruction maintenance
 - Keep AGENTS.md and ROUTESHARE_MASTER_CONTEXT.md prose in English; keep agent instructions concise. Preserve exact Vietnamese UI strings and user-facing messages as quoted examples. Preserve durable security, architecture, workflow, and business constraints; keep detailed feature flows, examples, and implementation history in the master context or existing design documents.

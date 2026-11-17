@@ -6,6 +6,7 @@ import { colors } from '@/theme/colors';
 export function RouteEndpoints({
   origin,
   destination,
+  intermediateStops = [],
   originHint,
   destinationHint,
   originTime,
@@ -17,6 +18,10 @@ export function RouteEndpoints({
 }: {
   origin: string;
   destination: string;
+  intermediateStops?: {
+    label: string;
+    hint?: string | null;
+  }[];
   /** Secondary line under the name, e.g. the area of a generic place name. */
   originHint?: string | null;
   destinationHint?: string | null;
@@ -28,20 +33,22 @@ export function RouteEndpoints({
   numberOfLines?: number;
 }) {
   const hasTimeCol = Boolean(originTime || destinationTime);
-  const rows: [
+  type RouteRow = [
     string,
     string | null | undefined,
     string | null | undefined,
     string | null | undefined,
-  ][] = [
+  ];
+  const rows: RouteRow[] = [
     [origin, originHint, originTime, undefined],
+    ...intermediateStops.map((stop): RouteRow => [stop.label, stop.hint, undefined, undefined]),
     [destination, destinationHint, destinationTime, destinationTimeHint],
   ];
   return (
     <View cssInterop={false}>
       {rows.map(([label, hint, time, timeHint], index) => (
         <View cssInterop={false} key={index} style={[styles.row, index === 0 && styles.first]}>
-          {index === 0 && (
+          {index < rows.length - 1 && (
             <View
               cssInterop={false}
               pointerEvents="none"
@@ -64,8 +71,15 @@ export function RouteEndpoints({
           ) : null}
           <RouteMarker
             kind={
-              index === 0 ? (passenger && !smallOriginDot ? 'pickup' : 'origin') : 'destination'
+              index === 0
+                ? passenger && !smallOriginDot
+                  ? 'pickup'
+                  : 'origin'
+                : index === rows.length - 1
+                  ? 'destination'
+                  : 'rest'
             }
+            smallRest={index > 0 && index < rows.length - 1}
             smallDot={smallOriginDot && index === 0}
             surfaceColor="transparent"
           />

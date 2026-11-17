@@ -77,8 +77,21 @@ export function useDriverDocumentForm(
     return { isValid: true, error: null };
   })();
 
-  /** Resolves true when the document was sent for review. */
+  /**
+   * Revisiting an already-submitted (pending/approved) document via "Quay lại" without
+   * editing it: continuing must not create a duplicate review row.
+   */
+  const unchanged =
+    keepPrevious &&
+    !!previous &&
+    documentNumber.trim() === (previous.documentNumber ?? '') &&
+    (type !== 'DRIVER_LICENSE' || licenseClass === (previous.licenseClass ?? null)) &&
+    frontUrl === (previous.frontPhotoUrl ?? '') &&
+    backUrl === (previous.backPhotoUrl ?? '');
+
+  /** Resolves true when the document was sent for review (or is already under review unchanged). */
   const submit = async (): Promise<boolean> => {
+    if (unchanged) return true;
     const number = documentNumber.trim();
 
     if (type === 'IDENTITY_CARD') {
@@ -143,5 +156,6 @@ export function useDriverDocumentForm(
     uploadProgress,
     submitting,
     submit,
+    unchanged,
   };
 }

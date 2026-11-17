@@ -4,6 +4,7 @@ import type { VehicleItem, DriverVerificationItem } from '@/graphql/queries/driv
 import { getVehicleTypesForLicenses } from '@/lib/driver-kyc';
 import { useVehicleForm } from '@/hooks/use-vehicle-form';
 import { RejectionNotice } from './rejection-notice';
+import { StepHeading } from './step-heading';
 import { StepFooter } from './step-footer';
 import { UploadProgressBanner } from './upload-progress-banner';
 import { VehicleFormFields } from './vehicle-form-fields';
@@ -35,12 +36,14 @@ export function VehicleStep({
     <>
       {form.isUploading && <UploadProgressBanner message={form.uploadProgress} />}
       <ScrollView
-        className="flex-1 px-5 pt-4"
+        className="flex-1 px-5 pt-5"
+        contentContainerStyle={{ paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <StepHeading step="vehicle" />
         {existingVehicle && (
-          <Text className="text-sm font-semibold text-ink mb-3">
+          <Text className="text-base font-semibold text-ink mb-4">
             {existingVehicle.make} {existingVehicle.model} · {existingVehicle.plateNumber}
           </Text>
         )}

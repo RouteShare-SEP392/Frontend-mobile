@@ -7,9 +7,28 @@
 import React, { useId } from 'react';
 import { Defs, LinearGradient, Polygon, Polyline, Stop } from 'react-native-svg';
 import { art } from '@/theme/tokens';
-import { circle, extrude, poly, type P3 } from './iso';
+import { circle as isoCircle, extrude as isoExtrude, poly as isoPoly, type P3 } from './iso';
 
 type Pt = [number, number];
+
+/**
+ * Chunky proportions: the models below are authored long and low, then drawn shorter,
+ * taller and wider so the cars read as full, toy-like volumes at tile size.
+ */
+const SX = 0.84;
+const SY = 1.2;
+const SZ = 1.2;
+/** Uniform scale for round parts (wheels, heads) so they stay circular. */
+const SR = 1.12;
+const fit = ([x, y, z]: P3): P3 => [x * SX, y * SY, z * SZ];
+const poly = (pts: P3[]) => isoPoly(pts.map(fit));
+const extrude = (outline: Pt[], y: number, depth: number) =>
+  isoExtrude(
+    outline.map(([u, v]) => [u * SX, v * SZ] as Pt),
+    y * SY,
+    depth * SY,
+  );
+const circle = (plane: 'y', c: P3, r: number) => isoCircle(plane, fit(c), r * SR);
 
 /** Sample a quadratic Bézier from a to b with control c (excludes the end point). */
 function quad(a: Pt, c: Pt, b: Pt, steps = 6): Pt[] {
@@ -544,7 +563,7 @@ function Rider({ x, y, shirt, wave, dx }: RiderSpec & { dx: number }) {
   const torso: P3[] = [];
   for (let i = 0; i <= 14; i++) {
     const t = (i / 14) * Math.PI;
-    torso.push([x + dx + 1.2 * Math.cos(t), y, BELT_Z - 0.4 + 1.9 * Math.sin(t)]);
+    torso.push([x + dx + (1.3 / SX) * Math.cos(t), y, BELT_Z - 0.4 + 1.9 * Math.sin(t)]);
   }
   const headZ = BELT_Z + 2.25;
   const shoulder: P3 = [x + dx + (wave ?? 1) * 0.95, y + 0.05, BELT_Z + 0.95];

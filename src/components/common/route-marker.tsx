@@ -7,11 +7,13 @@ export function RouteMarker({
   kind,
   index,
   compact = false,
+  smallRest = false,
   smallDot = false,
   surfaceColor = colors.white,
 }: {
   kind: 'origin' | 'destination' | 'rest' | 'pickup' | 'rest-pin';
   compact?: boolean;
+  smallRest?: boolean;
   smallDot?: boolean;
   index?: number;
   surfaceColor?: string;
@@ -38,7 +40,7 @@ export function RouteMarker({
           strokeWidth={1.5}
         />
       ) : (
-        <View cssInterop={false} style={styles.rest}>
+        <View cssInterop={false} style={[styles.rest, smallRest && styles.compactRest]}>
           <Text cssInterop={false} style={styles.number}>
             {index}
           </Text>
@@ -86,5 +88,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.warning,
   },
+  compactRest: { width: 14, height: 14, borderRadius: 7 },
   number: { color: colors.white, fontSize: 10, fontWeight: '700' },
 });

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pressable } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { BackHandler, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { RefreshCw } from '@/components/ui/solid-icons';
@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/icon';
 import { LoadingState } from '@/components/ui/states';
 import { useAuth } from '@/context/auth.context';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
-import { getStepAfter, type OnboardingStep } from '@/lib/driver-kyc';
+import { isStepSubmitted, WIZARD_STEPS, type OnboardingStep } from '@/lib/driver-kyc';
 import { OnboardingStepper } from '@/components/driver-kyc/onboarding-stepper';
 import { OnboardingIntro } from '@/components/driver-kyc/onboarding-intro';
 import { ProfileStep } from '@/components/driver-kyc/profile-step';
@@ -53,14 +53,6 @@ export default function DriverOnboardingScreen() {
       : null,
   );
 
-  if (initialLoading) {
-    return (
-      <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
-        <LoadingState message="Đang tải hồ sơ tài xế..." />
-      </SafeAreaView>
-    );
-  }
-
   // Determine current view: either a specific step or the overview hub
   const currentStep: OnboardingStep | null = activeTarget
     ? activeTarget.step
@@ -70,17 +62,57 @@ export default function DriverOnboardingScreen() {
 
   const isSingleStep = Boolean(activeTarget?.single);
   const showHub = currentStep === null || currentStep === 'done';
+  const wizardIndex = currentStep ? WIZARD_STEPS.indexOf(currentStep) : -1;
+  /** Full wizard (not a single step opened from the hub): back walks to the previous step. */
+  const inWizard = !initialLoading && !isSingleStep && wizardIndex >= 0;
 
-  const handleBack = () => {
-    if (!showHub && activeTarget && !params.step) {
-      setActiveTarget(null);
-      return;
-    }
+  const exit = () => {
     if (typeof router.canGoBack === 'function' && router.canGoBack()) {
       router.back();
     } else {
       router.replace('/(tabs)');
     }
+  };
+
+  /** Previous wizard step; the first step goes back to the intro (no profile yet) or leaves. */
+  const goToPreviousStep = () => {
+    if (wizardIndex > 0) {
+      setActiveTarget({ step: WIZARD_STEPS[wizardIndex - 1] });
+    } else if (!summary.hasProfile) {
+      setActiveTarget({ step: 'intro' });
+    } else {
+      exit();
+    }
+  };
+
+  // Android hardware back follows the same step-by-step path as the header arrow.
+  useEffect(() => {
+    if (!inWizard) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      goToPreviousStep();
+      return true;
+    });
+    return () => sub.remove();
+  });
+
+  if (initialLoading) {
+    return (
+      <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
+        <LoadingState message="Đang tải hồ sơ tài xế..." />
+      </SafeAreaView>
+    );
+  }
+
+  const handleBack = () => {
+    if (inWizard) {
+      goToPreviousStep();
+      return;
+    }
+    if (!showHub && activeTarget && !params.step) {
+      setActiveTarget(null);
+      return;
+    }
+    exit();
   };
 
   const advance = (completed: OnboardingStep) => {
@@ -92,8 +124,10 @@ export default function DriverOnboardingScreen() {
       }
       return;
     }
-    const next = getStepAfter(completed, summary);
-    if (next === 'done') {
+    // Walk forward one step at a time so steps revisited with "Quay lại" are not skipped.
+    // A vehicle already sent for review is never re-created, so that step closes the wizard.
+    const next = WIZARD_STEPS[WIZARD_STEPS.indexOf(completed) + 1] ?? 'done';
+    if (next === 'done' || (next === 'vehicle' && isStepSubmitted('vehicle', summary))) {
       setActiveTarget(null);
     } else {
       setActiveTarget({ step: next });
@@ -173,7 +207,11 @@ export default function DriverOnboardingScreen() {
             <OnboardingIntro onStart={() => setActiveTarget({ step: 'profile' })} />
           )}
           {currentStep === 'profile' && (
-            <ProfileStep profile={profile} onDone={() => advance('profile')} />
+            <ProfileStep
+              profile={profile}
+              inWizard={!isSingleStep}
+              onDone={() => advance('profile')}
+            />
           )}
           {currentStep === 'identity' && (
             <DocumentStep
@@ -182,6 +220,7 @@ export default function DriverOnboardingScreen() {
               previous={summary.identity}
               update={activeTarget?.mode === 'update'}
               onDone={() => advance('identity')}
+              onBack={inWizard ? goToPreviousStep : undefined}
             />
           )}
           {currentStep === 'license' && (
@@ -191,6 +230,7 @@ export default function DriverOnboardingScreen() {
               previous={targetLicense}
               update={activeTarget?.mode === 'update'}
               onDone={() => advance('license')}
+              onBack={inWizard ? goToPreviousStep : undefined}
             />
           )}
           {currentStep === 'vehicle' && (
