@@ -14,6 +14,7 @@ interface Props {
   title?: string;
   color?: string;
   icon?: 'pickup' | 'dropoff' | 'rest';
+  stopKind?: 'passenger';
 }
 export function AndroidRouteMarker({
   role,
@@ -24,6 +25,7 @@ export function AndroidRouteMarker({
   bearing,
   compact,
   mapBearing = 0,
+  stopKind,
 }: Props) {
   if (variant === 'navigation') {
     return (
@@ -73,6 +75,7 @@ export function AndroidRouteMarker({
   const presentation = routeMarkerPresentation({
     role,
     variant,
+    stopKind,
     label: markerLabel,
     color:
       color ??
@@ -88,11 +91,13 @@ export function AndroidRouteMarker({
       accessible
       accessibilityLabel={
         title ??
-        (role === 'origin'
-          ? 'Điểm xuất phát'
-          : role === 'destination'
-            ? 'Điểm đến'
-            : `Điểm nghỉ ${markerLabel ?? ''}`)
+        (stopKind === 'passenger'
+          ? 'Điểm đón hoặc trả khách'
+          : role === 'origin'
+            ? 'Điểm xuất phát'
+            : role === 'destination'
+              ? 'Điểm đến'
+              : `Điểm nghỉ ${markerLabel ?? ''}`)
       }
     >
       <RouteMarker

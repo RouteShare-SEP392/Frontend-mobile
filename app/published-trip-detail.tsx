@@ -82,6 +82,8 @@ export default function TripDetailScreen() {
       <RouteMap
         locationEnabled={!!trip && !['COMPLETED', 'CANCELLED', 'EXPIRED'].includes(trip.status)}
         height={SCREEN_HEIGHT}
+        // Below the floating header, not under the status bar.
+        controlsTopInset={insets.top + 80}
         origin={mapOrigin ?? undefined}
         route={route}
         waypointMarkers={waypointMarkers}

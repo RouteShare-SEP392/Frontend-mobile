@@ -556,6 +556,7 @@ function GoongMapLibreMapInner({
                     label={marker.label}
                     color={marker.color}
                     icon={marker.icon}
+                    stopKind={marker.stopKind}
                   />
                 ) : (
                   <View

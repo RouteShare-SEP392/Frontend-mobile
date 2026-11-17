@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import type { VehicleItem, DriverVerificationItem } from '@/graphql/queries/driver.queries';
-import { getVehicleTypesForLicenses } from '@/lib/driver-kyc';
+import { getVehicleTypesForLicenses, latestVerification } from '@/lib/driver-kyc';
 import { useVehicleForm } from '@/hooks/use-vehicle-form';
 import { RejectionNotice } from './rejection-notice';
 import { StepHeading } from './step-heading';
@@ -26,7 +26,14 @@ export function VehicleStep({
 }: Props) {
   const allLicenses = licenseClasses ?? (licenseClass ? [licenseClass] : []);
   const allowedTypes = getVehicleTypesForLicenses(allLicenses);
-  const form = useVehicleForm({ allowedTypes, existingVehicleId: existingVehicle?.id });
+  const previousRegistration = latestVerification(
+    (existingVehicle?.verifications ?? []).filter((v) => v.documentType === 'VEHICLE_REGISTRATION'),
+  );
+  const form = useVehicleForm({
+    allowedTypes,
+    existingVehicleId: existingVehicle?.id,
+    previousRegistration,
+  });
 
   const handleNext = async () => {
     if (await form.submit()) onDone();
@@ -63,12 +70,17 @@ export function VehicleStep({
               : undefined
           }
         />
+        {form.registrationUnchanged && (
+          <Text className="text-sm text-muted mt-4 leading-5">
+            Đây là cà-vẹt bạn đã nộp. Sửa số hoặc chụp lại ảnh để gửi bản cập nhật.
+          </Text>
+        )}
       </ScrollView>
       <StepFooter
         primaryLabel={existingVehicle ? 'Nộp cà-vẹt' : 'Hoàn tất'}
         onPrimary={handleNext}
         loading={form.submitting}
-        disabled={form.isUploading}
+        disabled={form.isUploading || form.registrationUnchanged}
         secondaryLabel={onSkip ? 'Để sau' : undefined}
         onSecondary={onSkip}
       />

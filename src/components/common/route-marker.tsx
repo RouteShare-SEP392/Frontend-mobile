@@ -11,7 +11,8 @@ export function RouteMarker({
   smallDot = false,
   surfaceColor = colors.white,
 }: {
-  kind: 'origin' | 'destination' | 'rest' | 'pickup' | 'rest-pin';
+  /** `passenger`: a passenger's own pickup/dropoff on the driver's view (hollow dot). */
+  kind: 'origin' | 'destination' | 'rest' | 'pickup' | 'rest-pin' | 'passenger';
   compact?: boolean;
   smallRest?: boolean;
   smallDot?: boolean;
@@ -26,7 +27,9 @@ export function RouteMarker({
       cssInterop={false}
       style={[styles.marker, compact && styles.compactMarker, { backgroundColor: surfaceColor }]}
     >
-      {kind === 'origin' ? (
+      {kind === 'passenger' ? (
+        <View cssInterop={false} style={[styles.passenger, compact && styles.compactPassenger]} />
+      ) : kind === 'origin' ? (
         <View
           cssInterop={false}
           style={[styles.origin, (compact || smallDot) && styles.compactOrigin]}
@@ -64,6 +67,15 @@ const styles = StyleSheet.create({
   compactPinCenter: { top: 5, left: 7 },
   pinNumber: { position: 'absolute', top: 1, color: colors.white, fontSize: 9, fontWeight: '700' },
   origin: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.primary },
+  passenger: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 2.5,
+    borderColor: colors.black,
+    backgroundColor: colors.white,
+  },
+  compactPassenger: { width: 11, height: 11, borderRadius: 5.5, borderWidth: 2 },
   pinCenter: {
     position: 'absolute',
     top: 8,

@@ -95,17 +95,6 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
   );
   const shade = { top: art['mono-top'], right: art['mono-right'], dark: art['mono-right'] };
 
-  // Footprint shadow: rounded rectangle under the car.
-  const shadow: P3[] = [];
-  for (let i = 0; i < 24; i++) {
-    const t = (i / 24) * Math.PI * 2;
-    shadow.push([
-      dx + 7.2 * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.4,
-      3.3 * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.4,
-      0,
-    ]);
-  }
-
   return (
     <>
       <Defs>
@@ -114,7 +103,6 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
           <Stop offset="1" stopColor={art['mono-left']} />
         </LinearGradient>
       </Defs>
-      <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />
 
       {/* far-side wheels peek out under the body */}
       {WHEELS.map((x) => (
@@ -602,15 +590,6 @@ export function UberConvertible({ dx = 0 }: { dx?: number }) {
     2 * W,
   );
   const shade = { top: art['mono-top'], right: art['mono-right'], dark: art['mono-right'] };
-  const shadow: P3[] = [];
-  for (let i = 0; i < 24; i++) {
-    const t = (i / 24) * Math.PI * 2;
-    shadow.push([
-      dx + 7.2 * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.4,
-      3.3 * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.4,
-      0,
-    ]);
-  }
   // Two rows; far riders first so nearer ones overlap them.
   const riders: RiderSpec[] = [
     { x: -2.9, y: -1.05, shirt: art.blue },
@@ -627,7 +606,6 @@ export function UberConvertible({ dx = 0 }: { dx?: number }) {
           <Stop offset="1" stopColor={art['mono-left']} />
         </LinearGradient>
       </Defs>
-      <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />
       {WHEELS.map((x) => (
         <Polygon
           key={`far${x}`}
@@ -750,15 +728,6 @@ export function UberMpv({ dx = 0 }: { dx?: number }) {
     2 * W,
   );
   const shade = { top: art['mono-top'], right: art['mono-right'], dark: art['mono-right'] };
-  const shadow: P3[] = [];
-  for (let i = 0; i < 24; i++) {
-    const t = (i / 24) * Math.PI * 2;
-    shadow.push([
-      dx + 7.4 * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.4,
-      3.3 * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.4,
-      0,
-    ]);
-  }
   // Near-side glass, front to back; tops follow the roof line.
   const windows: P3[][] = [
     [
@@ -790,7 +759,6 @@ export function UberMpv({ dx = 0 }: { dx?: number }) {
           <Stop offset="1" stopColor={art['mono-left']} />
         </LinearGradient>
       </Defs>
-      <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />
       {MPV_WHEELS.map((x) => (
         <Polygon
           key={`far${x}`}

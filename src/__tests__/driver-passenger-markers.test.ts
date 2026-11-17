@@ -37,3 +37,47 @@ it('omits invalid coordinates without substituting the driver endpoints', () => 
   expect(missingPoints).toBe(1);
   expect(markers[0].latitude).toBe(10.1);
 });
+
+describe('passenger stop presentation', () => {
+  const { routeMarkerPresentation } = jest.requireActual('@/lib/route-marker-presentation');
+
+  it('marks passenger pickups/dropoffs as hollow passenger dots, centred on the point', () => {
+    const { markers } = driverPassengerMarkers([
+      {
+        passengerName: 'An',
+        seatsBooked: 1,
+        pickupLatitude: 10.8,
+        pickupLongitude: 106.7,
+        dropoffLatitude: 10.9,
+        dropoffLongitude: 106.8,
+        plannedPickupTime: '2026-11-20T00:00:00Z',
+        plannedDropoffTime: '2026-11-20T01:00:00Z',
+        pickupLabel: 'A',
+        dropoffLabel: 'B',
+      } as never,
+    ]);
+    expect(markers).toHaveLength(2);
+    for (const marker of markers) {
+      expect(marker.stopKind).toBe('passenger');
+      expect(routeMarkerPresentation({ ...marker, variant: 'itinerary' })).toMatchObject({
+        kind: 'passenger',
+        anchor: 'center',
+      });
+    }
+  });
+
+  it('keeps trip rest stops yellow and the trip ends as dot and pin', () => {
+    expect(
+      routeMarkerPresentation({
+        role: 'waypoint',
+        variant: 'itinerary',
+        label: '1',
+        color: '#d97706',
+      }).kind,
+    ).toBe('rest');
+    expect(routeMarkerPresentation({ role: 'origin', variant: 'itinerary' }).kind).toBe('origin');
+    expect(routeMarkerPresentation({ role: 'destination', variant: 'itinerary' }).kind).toBe(
+      'destination',
+    );
+  });
+});

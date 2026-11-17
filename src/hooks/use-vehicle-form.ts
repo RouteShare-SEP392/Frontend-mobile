@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useMutation } from '@apollo/client/react';
 import { CREATE_VEHICLE, SUBMIT_VEHICLE_VERIFICATION } from '@/graphql/mutations/driver.mutations';
-import type { VehicleType } from '@/graphql/queries/driver.queries';
+import type { VehicleType, VehicleVerificationItem } from '@/graphql/queries/driver.queries';
 import { DEFAULT_COMFORT_FEATURES, VEHICLE_TYPES } from '@/constants/driver-kyc';
 import { normalizePlateNumber } from '@/lib/driver-kyc';
 import { useAzureUpload } from '@/hooks/use-azure-upload';
@@ -17,10 +17,15 @@ interface Options {
    * fields are hidden and only `submitVehicleVerification` is called.
    */
   existingVehicleId?: string;
+  /**
+   * Latest registration paper already submitted for `existingVehicleId`. Its number is
+   * pre-filled; its photos too unless it was rejected (same rule as CCCD/GPLX).
+   */
+  previousRegistration?: VehicleVerificationItem | null;
 }
 
 /** Step ④ and the standalone "Thêm phương tiện" screen. */
-export function useVehicleForm({ allowedTypes, existingVehicleId }: Options) {
+export function useVehicleForm({ allowedTypes, existingVehicleId, previousRegistration }: Options) {
   const firstType = VEHICLE_TYPES.find((t) => allowedTypes.includes(t.id)) ?? VEHICLE_TYPES[0];
 
   const [vehicleType, setVehicleType] = useState<VehicleType>(firstType.id);
@@ -33,9 +38,21 @@ export function useVehicleForm({ allowedTypes, existingVehicleId }: Options) {
   const [comforts, setComforts] = useState<string[]>(DEFAULT_COMFORT_FEATURES);
   const [photoUrl, setPhotoUrl] = useState('');
 
-  const [registrationNumber, setRegistrationNumber] = useState('');
-  const [registrationFrontUrl, setRegistrationFrontUrl] = useState('');
-  const [registrationBackUrl, setRegistrationBackUrl] = useState('');
+  const previous = existingVehicleId ? (previousRegistration ?? null) : null;
+  const keepPreviousPhotos = !!previous && previous.status !== 'REJECTED';
+  const [registrationNumber, setRegistrationNumber] = useState(previous?.documentNumber ?? '');
+  const [registrationFrontUrl, setRegistrationFrontUrl] = useState(
+    keepPreviousPhotos ? (previous?.frontPhotoUrl ?? '') : '',
+  );
+  const [registrationBackUrl, setRegistrationBackUrl] = useState(
+    keepPreviousPhotos ? (previous?.backPhotoUrl ?? '') : '',
+  );
+  /** Nothing edited on an already-submitted paper: there is nothing new to send for review. */
+  const registrationUnchanged =
+    keepPreviousPhotos &&
+    registrationNumber.trim() === (previous?.documentNumber ?? '') &&
+    registrationFrontUrl === (previous?.frontPhotoUrl ?? '') &&
+    registrationBackUrl === (previous?.backPhotoUrl ?? '');
 
   const { isUploading, uploadProgress, selectAndUpload } = useAzureUpload();
   const [createVehicle, { loading: creating }] = useMutation<{ createVehicle: { id: string } }>(
@@ -156,6 +173,7 @@ export function useVehicleForm({ allowedTypes, existingVehicleId }: Options) {
 
   return {
     isDocumentOnly: !!existingVehicleId,
+    registrationUnchanged,
     vehicleType,
     selectType,
     seatCapacity,

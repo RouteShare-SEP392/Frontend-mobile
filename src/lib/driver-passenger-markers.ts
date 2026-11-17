@@ -61,6 +61,7 @@ export function driverPassengerMarkers(bookings: readonly DriverMapBooking[]) {
           : mapColors.passengerDropoff,
       label: '',
       role: 'waypoint',
+      stopKind: 'passenger',
       title: `${mixed ? 'Đón / trả khách' : pickups ? 'Đón khách' : 'Trả khách'} · ${group.entries.length} lượt`,
       detail: [...group.entries]
         .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))

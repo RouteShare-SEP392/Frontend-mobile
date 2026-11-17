@@ -12,6 +12,8 @@ export interface GoongMapMarker {
   title?: string;
   icon?: 'pickup' | 'dropoff' | 'rest';
   detail?: string;
+  /** A passenger's own pickup/dropoff on the driver's map: hollow dot, not a trip stop. */
+  stopKind?: 'passenger';
 }
 
 export interface GoongCoordinate {

@@ -1,21 +1,23 @@
 import type { GoongMapMarker } from '@/components/map/goong-map.types';
 import { mapColors } from '@/theme/colors';
 export function routeMarkerPresentation(
-  marker: Pick<GoongMapMarker, 'variant' | 'role' | 'color' | 'label'>,
+  marker: Pick<GoongMapMarker, 'variant' | 'role' | 'color' | 'label' | 'stopKind'>,
 ) {
-  const kind: 'origin' | 'destination' | 'pickup' | 'rest' | 'rest-pin' =
-    marker.role === 'origin'
-      ? marker.variant === 'pin'
-        ? 'pickup'
-        : 'origin'
-      : marker.role === 'destination' ||
-          marker.color?.toLowerCase() === mapColors.dropoff.toLowerCase()
-        ? 'destination'
-        : marker.color?.toLowerCase() === mapColors.pickup.toLowerCase()
+  const kind: 'origin' | 'destination' | 'pickup' | 'rest' | 'rest-pin' | 'passenger' =
+    marker.stopKind === 'passenger'
+      ? 'passenger'
+      : marker.role === 'origin'
+        ? marker.variant === 'pin'
           ? 'pickup'
-          : marker.variant === 'pin'
-            ? 'rest-pin'
-            : 'rest';
+          : 'origin'
+        : marker.role === 'destination' ||
+            marker.color?.toLowerCase() === mapColors.dropoff.toLowerCase()
+          ? 'destination'
+          : marker.color?.toLowerCase() === mapColors.pickup.toLowerCase()
+            ? 'pickup'
+            : marker.variant === 'pin'
+              ? 'rest-pin'
+              : 'rest';
   const value = Number(marker.label);
   const index = marker.label && Number.isInteger(value) && value > 0 ? value : undefined;
   const floating =
