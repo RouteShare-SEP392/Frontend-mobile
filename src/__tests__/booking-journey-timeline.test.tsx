@@ -38,3 +38,32 @@ it('shows saved rest arrival and departure without adding wait time to the saved
   expect(view.getByText(/Đến .*23:45.*Rời .*23:55/)).toBeTruthy();
   expect(view.getByText(/Trả bạn · .*00:30/)).toBeTruthy();
 });
+
+it('shows the rest stop address under a short stop name so the passenger knows which place', async () => {
+  const preview = {
+    pickupLabel: 'FPT, Bình Thạnh',
+    dropoffLabel: 'Takashimaya',
+    plannedPickupTime: '2030-01-01T07:25:00+07:00',
+    plannedDropoffTime: '2030-01-01T07:47:00+07:00',
+  } as BookingPreviewApi;
+  const view = await render(
+    <BookingJourneyTimeline
+      preview={preview}
+      stops={[
+        {
+          id: 'r1',
+          sequenceOrder: 1,
+          stopName: 'chợ',
+          stopAddress: 'Chợ Bà Chiểu, Bình Thạnh, Hồ Chí Minh',
+          stopType: 'INTERMEDIATE_STOP',
+          latitude: 10,
+          longitude: 106,
+          plannedArrivalTime: '2030-01-01T07:43:00+07:00',
+          plannedDepartureTime: '2030-01-01T07:43:00+07:00',
+        },
+      ]}
+    />,
+  );
+  expect(view.getByText('Nghỉ 1 · chợ')).toBeTruthy();
+  expect(view.getByText('Chợ Bà Chiểu, Bình Thạnh, Hồ Chí Minh')).toBeTruthy();
+});

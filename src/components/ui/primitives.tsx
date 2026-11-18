@@ -108,7 +108,15 @@ export function Badge({
         variant === 'outline' ? { borderWidth: 1, borderColor: TONE_BORDER_COLOR[tone] } : undefined
       }
     >
-      <Text className={`text-[11px] font-semibold leading-4 ${TONE_TEXT[tone]}`}>{label}</Text>
+      {/* Android under-measures bold Vietnamese text and wraps the last word out of the pill
+          ("Đã huỷ" → "Đã"); keep one line with the simple break strategy. */}
+      <Text
+        numberOfLines={1}
+        textBreakStrategy="simple"
+        className={`text-[11px] font-semibold leading-4 ${TONE_TEXT[tone]}`}
+      >
+        {label}
+      </Text>
     </View>
   );
 }
