@@ -41,10 +41,10 @@ const STATUS: Record<
     stages: ['done', 'error', 'todo'],
   },
   APPROVED: {
-    title: 'Tài khoản tài xế đang hoạt động',
+    title: 'Tài khoản tài xế',
     badge: 'Đang hoạt động',
     tone: 'success',
-    description: 'Hồ sơ của bạn đã được xác minh. Bạn có thể đăng chuyến và nhận yêu cầu đặt chỗ.',
+    description: 'Hồ sơ đã xác minh. Bạn có thể đăng chuyến và nhận đặt chỗ.',
     stages: ['done', 'done', 'done'],
   },
 };
@@ -75,6 +75,7 @@ export function AccountStatusCard({ status, rejectionReason, suspendedUntil, now
   const suspendedTime = suspendedUntil ? Date.parse(suspendedUntil) : NaN;
   const suspended = Number.isFinite(suspendedTime) && suspendedTime > now;
 
+  const active = status === 'APPROVED' && !suspended;
   const title = suspended ? 'Tạm ngưng đăng chuyến' : base.title;
   const badge = suspended ? 'Tạm ngưng' : base.badge;
   const tone: BadgeTone = suspended ? 'danger' : base.tone;
@@ -95,35 +96,38 @@ export function AccountStatusCard({ status, rejectionReason, suspendedUntil, now
       </View>
       <Text className="text-sm text-muted mt-1.5 leading-5">{description}</Text>
 
-      <View className="flex-row mt-4">
-        {STAGE_LABELS.map((label, i) => {
-          const state = base.stages[i];
-          return (
-            <View key={label} className="flex-1 items-center">
-              <View className="w-full flex-row items-center">
-                <View
-                  className={`flex-1 h-0.5 ${i === 0 ? 'opacity-0' : ''} ${
-                    base.stages[i - 1] === 'done' && state !== 'todo' ? 'bg-primary' : 'bg-border'
+      {/* Progress only helps while the profile is not done; an active account needs none. */}
+      {!active && (
+        <View className="flex-row mt-4">
+          {STAGE_LABELS.map((label, i) => {
+            const state = base.stages[i];
+            return (
+              <View key={label} className="flex-1 items-center">
+                <View className="w-full flex-row items-center">
+                  <View
+                    className={`flex-1 h-0.5 ${i === 0 ? 'opacity-0' : ''} ${
+                      base.stages[i - 1] === 'done' && state !== 'todo' ? 'bg-primary' : 'bg-border'
+                    }`}
+                  />
+                  <StageIcon state={state} />
+                  <View
+                    className={`flex-1 h-0.5 ${i === STAGE_LABELS.length - 1 ? 'opacity-0' : ''} ${
+                      state === 'done' && base.stages[i + 1] !== 'todo' ? 'bg-primary' : 'bg-border'
+                    }`}
+                  />
+                </View>
+                <Text
+                  className={`text-[13px] mt-1.5 text-center ${
+                    state === 'todo' ? 'text-muted' : 'text-ink font-semibold'
                   }`}
-                />
-                <StageIcon state={state} />
-                <View
-                  className={`flex-1 h-0.5 ${i === STAGE_LABELS.length - 1 ? 'opacity-0' : ''} ${
-                    state === 'done' && base.stages[i + 1] !== 'todo' ? 'bg-primary' : 'bg-border'
-                  }`}
-                />
+                >
+                  {label}
+                </Text>
               </View>
-              <Text
-                className={`text-[13px] mt-1.5 text-center ${
-                  state === 'todo' ? 'text-muted' : 'text-ink font-semibold'
-                }`}
-              >
-                {label}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }

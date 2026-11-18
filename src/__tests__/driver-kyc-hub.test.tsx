@@ -101,7 +101,12 @@ beforeEach(() => {
 
 it('shows the active account card with its badge, driver info and rating', async () => {
   const screen = await renderHub(summary());
-  expect(screen.getByText('Tài khoản tài xế đang hoạt động')).toBeTruthy();
+  expect(screen.getByText('Tài khoản tài xế')).toBeTruthy();
+  expect(
+    screen.getByText('Hồ sơ đã xác minh. Bạn có thể đăng chuyến và nhận đặt chỗ.'),
+  ).toBeTruthy();
+  // An active account needs no progress steps.
+  expect(screen.queryByText('Duyệt hồ sơ')).toBeNull();
   expect(screen.getByText('Đang hoạt động')).toBeTruthy();
   expect(screen.getByText('Kinh nghiệm 5 năm')).toBeTruthy();
   expect(screen.getByText('4.8')).toBeTruthy();
