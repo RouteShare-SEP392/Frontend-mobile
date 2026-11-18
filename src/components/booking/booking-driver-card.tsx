@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/theme/colors';
+import { VehicleThumb, vehicleTypeLabel } from '@/components/common/vehicle-summary';
 interface Props {
   name: string;
   vehicleLabel?: string | null;
   vehiclePlate?: string | null;
   avatarUrl?: string | null;
   vehiclePhotoUrl?: string | null;
+  /** CAR_4_SEATS | CAR_7_SEATS | MOTORBIKE: picks the vehicle icon and "Xe 4–5 chỗ / 7 chỗ". */
+  vehicleType?: string | null;
 }
 export function BookingDriverCard({
   name,
@@ -14,9 +17,9 @@ export function BookingDriverCard({
   vehiclePlate,
   avatarUrl,
   vehiclePhotoUrl,
+  vehicleType,
 }: Props) {
   const [failedAvatar, setFailedAvatar] = useState<string>();
-  const [failedVehicle, setFailedVehicle] = useState<string>();
   const initials = name
     .trim()
     .split(/\s+/)
@@ -43,22 +46,19 @@ export function BookingDriverCard({
         <View style={styles.info}>
           <Text style={styles.caption}>Tài xế của bạn</Text>
           <Text style={styles.name}>{name}</Text>
-          <Text style={styles.vehicle}>{[vehicle, vehiclePlate].filter(Boolean).join(' · ')}</Text>
+          <Text style={styles.vehicle}>
+            {[vehicle, vehicleTypeLabel(vehicleType), vehiclePlate].filter(Boolean).join(' · ')}
+          </Text>
         </View>
       </View>
-      {vehiclePhotoUrl && failedVehicle !== vehiclePhotoUrl ? (
-        <Image
-          source={{ uri: vehiclePhotoUrl }}
-          accessibilityLabel={`Ảnh xe ${vehicle}`}
-          style={styles.photo}
-          resizeMode="cover"
-          onError={() => setFailedVehicle(vehiclePhotoUrl)}
+      <View style={styles.media}>
+        <VehicleThumb
+          type={vehicleType}
+          photoUrl={vehiclePhotoUrl}
+          height={vehiclePhotoUrl ? 150 : 96}
+          label={vehicle}
         />
-      ) : (
-        <Text style={styles.placeholder}>
-          {vehiclePhotoUrl ? 'Chưa tải được ảnh xe' : 'Chưa có ảnh xe'}
-        </Text>
-      )}
+      </View>
     </View>
   );
 }
@@ -79,12 +79,5 @@ const styles = StyleSheet.create({
   caption: { color: colors.textSecondary, fontSize: 11 },
   name: { color: colors.text, fontWeight: '700', fontSize: 16, marginTop: 3 },
   vehicle: { color: colors.textSecondary, fontSize: 12, lineHeight: 19, marginTop: 3 },
-  photo: {
-    width: '100%',
-    height: 150,
-    borderRadius: 12,
-    marginTop: 14,
-    backgroundColor: colors.surfaceMuted,
-  },
-  placeholder: { color: colors.textSecondary, fontSize: 12, marginTop: 12 },
+  media: { marginTop: 14, alignItems: 'stretch' },
 });

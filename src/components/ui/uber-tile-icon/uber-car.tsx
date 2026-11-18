@@ -7,9 +7,28 @@
 import React, { useId } from 'react';
 import { Defs, LinearGradient, Polygon, Polyline, Stop } from 'react-native-svg';
 import { art } from '@/theme/tokens';
-import { circle, extrude, poly, type P3 } from './iso';
+import { circle as isoCircle, extrude as isoExtrude, poly as isoPoly, type P3 } from './iso';
 
 type Pt = [number, number];
+
+/**
+ * Chunky proportions: the models below are authored long and low, then drawn shorter,
+ * taller and wider so the cars read as full, toy-like volumes at tile size.
+ */
+const SX = 0.84;
+const SY = 1.2;
+const SZ = 1.2;
+/** Uniform scale for round parts (wheels, heads) so they stay circular. */
+const SR = 1.12;
+const fit = ([x, y, z]: P3): P3 => [x * SX, y * SY, z * SZ];
+const poly = (pts: P3[]) => isoPoly(pts.map(fit));
+const extrude = (outline: Pt[], y: number, depth: number) =>
+  isoExtrude(
+    outline.map(([u, v]) => [u * SX, v * SZ] as Pt),
+    y * SY,
+    depth * SY,
+  );
+const circle = (plane: 'y', c: P3, r: number) => isoCircle(plane, fit(c), r * SR);
 
 /** Sample a quadratic Bézier from a to b with control c (excludes the end point). */
 function quad(a: Pt, c: Pt, b: Pt, steps = 6): Pt[] {
@@ -76,17 +95,6 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
   );
   const shade = { top: art['mono-top'], right: art['mono-right'], dark: art['mono-right'] };
 
-  // Footprint shadow: rounded rectangle under the car.
-  const shadow: P3[] = [];
-  for (let i = 0; i < 24; i++) {
-    const t = (i / 24) * Math.PI * 2;
-    shadow.push([
-      dx + 7.2 * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.4,
-      3.3 * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.4,
-      0,
-    ]);
-  }
-
   return (
     <>
       <Defs>
@@ -95,7 +103,6 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
           <Stop offset="1" stopColor={art['mono-left']} />
         </LinearGradient>
       </Defs>
-      <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />
 
       {/* far-side wheels peek out under the body */}
       {WHEELS.map((x) => (
@@ -544,7 +551,7 @@ function Rider({ x, y, shirt, wave, dx }: RiderSpec & { dx: number }) {
   const torso: P3[] = [];
   for (let i = 0; i <= 14; i++) {
     const t = (i / 14) * Math.PI;
-    torso.push([x + dx + 1.2 * Math.cos(t), y, BELT_Z - 0.4 + 1.9 * Math.sin(t)]);
+    torso.push([x + dx + (1.3 / SX) * Math.cos(t), y, BELT_Z - 0.4 + 1.9 * Math.sin(t)]);
   }
   const headZ = BELT_Z + 2.25;
   const shoulder: P3 = [x + dx + (wave ?? 1) * 0.95, y + 0.05, BELT_Z + 0.95];
@@ -583,15 +590,6 @@ export function UberConvertible({ dx = 0 }: { dx?: number }) {
     2 * W,
   );
   const shade = { top: art['mono-top'], right: art['mono-right'], dark: art['mono-right'] };
-  const shadow: P3[] = [];
-  for (let i = 0; i < 24; i++) {
-    const t = (i / 24) * Math.PI * 2;
-    shadow.push([
-      dx + 7.2 * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.4,
-      3.3 * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.4,
-      0,
-    ]);
-  }
   // Two rows; far riders first so nearer ones overlap them.
   const riders: RiderSpec[] = [
     { x: -2.9, y: -1.05, shirt: art.blue },
@@ -608,7 +606,6 @@ export function UberConvertible({ dx = 0 }: { dx?: number }) {
           <Stop offset="1" stopColor={art['mono-left']} />
         </LinearGradient>
       </Defs>
-      <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />
       {WHEELS.map((x) => (
         <Polygon
           key={`far${x}`}
@@ -731,15 +728,6 @@ export function UberMpv({ dx = 0 }: { dx?: number }) {
     2 * W,
   );
   const shade = { top: art['mono-top'], right: art['mono-right'], dark: art['mono-right'] };
-  const shadow: P3[] = [];
-  for (let i = 0; i < 24; i++) {
-    const t = (i / 24) * Math.PI * 2;
-    shadow.push([
-      dx + 7.4 * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.4,
-      3.3 * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.4,
-      0,
-    ]);
-  }
   // Near-side glass, front to back; tops follow the roof line.
   const windows: P3[][] = [
     [
@@ -771,7 +759,6 @@ export function UberMpv({ dx = 0 }: { dx?: number }) {
           <Stop offset="1" stopColor={art['mono-left']} />
         </LinearGradient>
       </Defs>
-      <Polygon points={poly(shadow)} fill={art.shadow} fillOpacity={0.16} />
       {MPV_WHEELS.map((x) => (
         <Polygon
           key={`far${x}`}

@@ -52,7 +52,7 @@ export function ProfileMenuRow({
     >
       <View className="w-9 h-9 items-center justify-center">
         {tile ? (
-          <UberTileIcon name={tile} size={32} />
+          <UberTileIcon name={tile} size={34} fit />
         ) : glyph ? (
           <UberGlyph name={glyph} size={20} tone={iconTone} />
         ) : Icon ? (

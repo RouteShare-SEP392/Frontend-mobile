@@ -50,8 +50,11 @@ export function driverPassengerMarkers(bookings: readonly DriverMapBooking[]) {
   const markers: GoongMapMarker[] = [...groups.entries()].map(([key, group]) => {
     const pickups = group.entries.filter((entry) => entry.kind === 'pickup').length;
     const mixed = pickups > 0 && pickups < group.entries.length;
+    // Hollow dark rings keep passengers' own stops distinct from amber rest stops and
+    // from the trip's filled origin dot / destination pin.
     return {
       id: `passenger:${key}`,
+      variant: 'ring',
       latitude: group.latitude,
       longitude: group.longitude,
       color: mixed

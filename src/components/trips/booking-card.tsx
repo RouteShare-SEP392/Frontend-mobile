@@ -2,7 +2,6 @@ import React, { useCallback, useState } from 'react';
 import { Image, View, Text, Pressable } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { MessageSquare, Star } from '@/components/ui/solid-icons';
-import { colors } from '@/theme/colors';
 import { BookingStatus } from '@/types';
 import { MyBooking } from '@/types/booking';
 import { formatVietnamTimeHm, tripDateWeekdayLabel, tripDepartureLabel } from '@/lib/trip-calendar';

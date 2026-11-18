@@ -5,6 +5,7 @@ import { useDriverDocumentForm } from '@/hooks/use-driver-document-form';
 import { LicenseClassPicker } from './license-class-picker';
 import { PhotoUploadField } from './photo-upload-field';
 import { RejectionNotice } from './rejection-notice';
+import { FIELD_INPUT_CLASS, FieldLabel, StepHeading } from './step-heading';
 import { StepFooter } from './step-footer';
 import { UploadProgressBanner } from './upload-progress-banner';
 
@@ -45,10 +46,12 @@ export function DocumentStep({ type, previous, update = false, onDone, onBack }:
     <>
       {form.isUploading && <UploadProgressBanner message={form.uploadProgress} />}
       <ScrollView
-        className="flex-1 px-5 pt-4"
+        className="flex-1 px-5 pt-5"
+        contentContainerStyle={{ paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <StepHeading step={type === 'IDENTITY_CARD' ? 'identity' : 'license'} />
         {update && (
           <View className="mb-3 rounded-2xl border border-info-soft bg-info-soft px-4 py-3">
             <Text className="text-sm font-bold text-info-strong">
@@ -66,15 +69,15 @@ export function DocumentStep({ type, previous, update = false, onDone, onBack }:
           </View>
         )}
 
-        <View className="bg-surface rounded-2xl p-4 border border-border mb-6">
+        <View>
           {type === 'DRIVER_LICENSE' && (
-            <View className="mb-4">
-              <Text className="text-xs font-bold text-ink mb-1.5">Hạng bằng lái *</Text>
+            <View className="mb-5">
+              <FieldLabel>Hạng bằng lái *</FieldLabel>
               <LicenseClassPicker value={form.licenseClass} onChange={form.setLicenseClass} />
             </View>
           )}
 
-          <Text className="text-xs font-bold text-ink mb-1.5">{copy.numberLabel}</Text>
+          <FieldLabel>{copy.numberLabel}</FieldLabel>
           <TextInput
             value={form.documentNumber}
             onChangeText={form.handleDocumentNumberChange}
@@ -83,41 +86,52 @@ export function DocumentStep({ type, previous, update = false, onDone, onBack }:
             autoCorrect={false}
             maxLength={copy.maxLength}
             placeholder={copy.placeholder}
-            className={`bg-canvas border rounded-xl px-4 py-3 text-sm text-ink ${
+            className={`${FIELD_INPUT_CLASS} ${
               form.validation.error
                 ? 'border-danger'
                 : form.validation.isValid
                   ? 'border-primary'
-                  : 'border-border'
+                  : ''
             }`}
           />
           {form.validation.error ? (
-            <Text className="text-[11px] text-danger mt-1 mb-3">{form.validation.error}</Text>
+            <Text className="text-xs text-danger mt-1.5 mb-4">{form.validation.error}</Text>
           ) : (
-            <View className="mb-4" />
+            <View className="mb-6" />
           )}
 
-          <View className="flex-row">
-            <View className="flex-1 mr-3">
-              <PhotoUploadField
-                label="Mặt trước *"
-                uri={form.frontUrl}
-                onPress={form.uploadFront}
-                disabled={form.isUploading}
-              />
-            </View>
+          <View className="bg-info-soft rounded-xl px-4 py-3 mb-4">
+            <Text className="text-sm text-ink leading-5">
+              Chụp rõ nét, đủ 4 góc thẻ và không bị lóa sáng.
+            </Text>
+          </View>
+          <View className="mb-5">
             <PhotoUploadField
-              label="Mặt sau *"
-              uri={form.backUrl}
-              onPress={form.uploadBack}
+              card
+              label="Mặt trước *"
+              uri={form.frontUrl}
+              onPress={form.uploadFront}
               disabled={form.isUploading}
             />
           </View>
+          <PhotoUploadField
+            card
+            label="Mặt sau *"
+            uri={form.backUrl}
+            onPress={form.uploadBack}
+            disabled={form.isUploading}
+          />
         </View>
       </ScrollView>
       <StepFooter
         primaryLabel={
-          update ? 'Gửi cập nhật' : previous?.status === 'REJECTED' ? 'Nộp lại' : 'Nộp & tiếp tục'
+          update
+            ? 'Gửi cập nhật'
+            : form.unchanged
+              ? 'Tiếp tục'
+              : previous?.status === 'REJECTED'
+                ? 'Nộp lại'
+                : 'Nộp & tiếp tục'
         }
         onPrimary={handleNext}
         loading={form.submitting}

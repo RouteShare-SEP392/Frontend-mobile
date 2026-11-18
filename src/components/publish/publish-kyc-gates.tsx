@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { Car, CircleX, Clock, RefreshCw, ShieldCheck, Sparkles } from '@/components/ui/solid-icons';
+import { Car, CircleX, Clock, RefreshCw, ShieldCheck } from '@/components/ui/solid-icons';
 import { colors } from '@/theme/colors';
 
 function PublishGateHeader() {

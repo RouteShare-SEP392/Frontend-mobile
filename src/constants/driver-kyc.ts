@@ -32,7 +32,7 @@ export interface VehicleTypeOption {
 }
 
 export const VEHICLE_TYPES: VehicleTypeOption[] = [
-  { id: 'CAR_4_SEATS', label: 'Ô tô 4-5 chỗ', defaultSeats: 5, minSeats: 4, maxSeats: 5 },
+  { id: 'CAR_4_SEATS', label: 'Ô tô 4 chỗ', defaultSeats: 5, minSeats: 4, maxSeats: 5 },
   { id: 'CAR_7_SEATS', label: 'Ô tô 7 chỗ', defaultSeats: 7, minSeats: 6, maxSeats: 9 },
   { id: 'MOTORBIKE', label: 'Xe máy', defaultSeats: 2, minSeats: 2, maxSeats: 2 },
 ];

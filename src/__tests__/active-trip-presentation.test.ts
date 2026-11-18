@@ -35,13 +35,13 @@ const markerView = {
 };
 it('preserves distinct passenger, pickup and car roles at the same coordinates', () => {
   const markers = buildActiveTripMarkers(markerView, gps, Date.parse(at));
-  expect(markers.map((m) => m.variant).sort()).toEqual(['navigation', 'pin', 'user']);
+  expect(markers.map((m) => m.variant).sort()).toEqual(['pin', 'user', 'vehicle']);
   expect(new Set(markers.map((m) => m.id)).size).toBe(3);
   expect(markers.every((m) => m.latitude === 10 && m.longitude === 106)).toBe(true);
 });
 it('never substitutes passenger GPS for a stale vehicle and frames the fixed pickup', () => {
   const markers = buildActiveTripMarkers(markerView, gps, Date.parse(at) + 31000);
-  expect(markers.some((m) => m.variant === 'navigation')).toBe(false);
+  expect(markers.some((m) => m.variant === 'vehicle')).toBe(false);
   const camera = activeTripCamera(
     { ...markerView, position: { ...gps, longitude: 106.02 } },
     gps,
@@ -66,18 +66,38 @@ it('uses only vehicle tracking after server BOARD without inferring it from prox
     gps,
     Date.parse(at),
   );
-  expect(markers.map((m) => m.variant)).toEqual(['navigation']);
+  expect(markers.map((m) => m.variant)).toEqual(['vehicle']);
 });
 
-it('hides the pickup pin after BOARD and renders the driver destination in red', () => {
+it('shows the passenger car, pickup and destination for the whole ride; driver destination in red', () => {
   const pickup = markerView.milestones[0];
   const end = { ...pickup, id: 'end', type: 'DESTINATION' };
+  const dropoff = { ...pickup, id: 'drop', type: 'DROPOFF', latitude: 10.02, longitude: 106.02 };
   const boarded = buildActiveTripMarkers(
-    { ...markerView, boardedAt: at, milestones: [pickup] },
+    { ...markerView, boardedAt: at, milestones: [pickup, dropoff] },
     gps,
     Date.parse(at),
   );
-  expect(boarded.some((m) => m.id === 'pickup' || m.variant === 'user')).toBe(false);
+  expect(boarded.some((m) => m.variant === 'user')).toBe(false);
+  expect(boarded.find((m) => m.id === 'vehicle')?.variant).toBe('vehicle');
+  expect(boarded.find((m) => m.id === 'pickup')).toMatchObject({
+    variant: 'pin',
+    role: 'origin',
+    title: 'Điểm đón của bạn',
+  });
+  expect(boarded.find((m) => m.id === 'drop')).toMatchObject({
+    variant: 'pin',
+    role: 'destination',
+    color: '#ef4444',
+    title: 'Điểm đến của bạn',
+  });
+  // The driver still drops a pickup once that passenger has boarded.
+  const driverBoarded = buildActiveTripMarkers(
+    { ...markerView, role: 'DRIVER', boardedAt: at, milestones: [pickup] },
+    gps,
+    Date.parse(at),
+  );
+  expect(driverBoarded.some((m) => m.id === 'pickup')).toBe(false);
   const destination = buildActiveTripMarkers(
     { ...markerView, role: 'DRIVER', milestones: [end] },
     gps,

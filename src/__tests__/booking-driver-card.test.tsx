@@ -12,9 +12,17 @@ it('falls back on failed photos and accepts a refreshed signed URL', async () =>
   await fireEvent(screen.getByLabelText('Ảnh đại diện tài xế Phạm Phúc'), 'error');
   await fireEvent(screen.getByLabelText('Ảnh xe Xe đã đăng ký'), 'error');
   expect(screen.getByText('PP')).toBeTruthy();
-  expect(screen.getByText('Chưa tải được ảnh xe')).toBeTruthy();
+  // A failed vehicle photo falls back to the vehicle-type icon instead of an empty box.
+  expect(screen.queryByLabelText('Ảnh xe Xe đã đăng ký')).toBeNull();
   await screen.rerender(
-    <BookingDriverCard name="Phạm Phúc" avatarUrl="https://example.test/fresh.jpg" />,
+    <BookingDriverCard
+      name="Phạm Phúc"
+      avatarUrl="https://example.test/fresh.jpg"
+      vehiclePhotoUrl="https://example.test/fresh-car.jpg"
+      vehicleType="CAR_7_SEATS"
+    />,
   );
   expect(screen.getByLabelText('Ảnh đại diện tài xế Phạm Phúc')).toBeTruthy();
+  expect(screen.getByLabelText('Ảnh xe Xe đã đăng ký')).toBeTruthy();
+  expect(screen.getByText(/Xe 7 chỗ/)).toBeTruthy();
 });

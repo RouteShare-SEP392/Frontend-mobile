@@ -90,6 +90,7 @@ export function BookingHistorySummary({
         vehiclePlate={booking.vehiclePlate}
         avatarUrl={trip?.driver?.avatarUrl}
         vehiclePhotoUrl={trip?.vehicle?.photoUrl}
+        vehicleType={trip?.vehicle?.vehicleType}
       />
     </>
   );

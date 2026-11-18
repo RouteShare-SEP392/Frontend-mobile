@@ -3,13 +3,14 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
 import { colors } from '@/theme/colors';
 import { ChevronRight, Tag } from 'lucide-react-native';
-import { BadgeCheck, Car, Clock, MapPin, Star } from '@/components/ui/solid-icons';
+import { BadgeCheck, Clock, MapPin, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
 import { formatKm, formatEstimatedVnd } from '@/lib/cost-estimate';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
 import { Icon } from '@/components/ui/icon';
 import { RecurringBadge } from '@/components/ui/primitives';
+import { VehicleThumb, vehicleTypeLabel } from '@/components/common/vehicle-summary';
 
 interface Props {
   trip: TripResult;
@@ -95,11 +96,19 @@ export const TripResultCard = React.memo(function TripResultCard({
               </Text>
             )}
           </View>
-          <View className="flex-row items-center mt-1">
-            <Icon icon={Car} size="xs" tone="muted" />
-            <Text className="text-xs text-muted ml-1.5">
-              {trip.driver.vehicleName} ·{' '}
-              <Text className="text-brand-700 font-semibold">Còn {trip.availableSeats} chỗ</Text>
+          <View className="flex-row items-center mt-1.5">
+            <VehicleThumb
+              type={trip.vehicleType}
+              photoUrl={trip.driver.vehiclePhotoUrl}
+              width={34}
+              height={24}
+              label={trip.driver.vehicleName}
+            />
+            <Text className="text-xs text-muted ml-2 flex-1" numberOfLines={1}>
+              {[trip.driver.vehicleName, vehicleTypeLabel(trip.vehicleType)]
+                .filter(Boolean)
+                .join(' · ')}{' '}
+              · <Text className="text-brand-700 font-semibold">Còn {trip.availableSeats} chỗ</Text>
             </Text>
           </View>
         </View>
@@ -160,10 +169,10 @@ export const TripResultCard = React.memo(function TripResultCard({
         {trip.fareEstimate && (
           <View className="gap-1">
             {trip.fareEstimate.discountPercent > 0 && (
-              <View className="self-start flex-row items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5">
-                <Tag size={12} color={colors.success} />
-                <Text className="text-xs font-semibold text-emerald-800">
-                  Khách quen −{trip.fareEstimate.discountPercent}%
+              <View className="self-start flex-row items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1">
+                <Tag size={12} color={colors.primary} />
+                <Text className="text-xs font-semibold text-primary">
+                  Khách quen · Giảm {trip.fareEstimate.discountPercent}%
                 </Text>
               </View>
             )}

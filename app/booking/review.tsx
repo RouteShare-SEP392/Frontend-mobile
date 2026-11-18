@@ -98,6 +98,7 @@ export default function BookingReviewScreen() {
               vehiclePlate={r.trip.vehicle?.plateNumber}
               avatarUrl={r.trip.driver?.avatarUrl}
               vehiclePhotoUrl={r.trip.vehicle?.photoUrl}
+              vehicleType={r.trip.vehicle?.vehicleType}
             />
             <Text className="text-muted px-1 mb-4">
               {r.trip.isInstantBooking

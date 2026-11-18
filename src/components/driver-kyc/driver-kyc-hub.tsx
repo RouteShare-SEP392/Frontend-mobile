@@ -1,60 +1,31 @@
-import React from 'react';
-import { View, Text, Pressable, ScrollView, RefreshControl, Switch } from 'react-native';
-import { useMutation } from '@apollo/client/react';
-import { Plus } from 'lucide-react-native';
-import {
-  CircleCheck,
-  Clock,
-  FileText,
-  IdCard,
-  UserRound,
-  CircleX,
-} from '@/components/ui/solid-icons';
+import React, { useState } from 'react';
+import { View, Text, Pressable, ScrollView, RefreshControl } from 'react-native';
+import { ChevronRight, Plus } from 'lucide-react-native';
+import { FileText, IdCard, Star } from '@/components/ui/solid-icons';
 import { Icon as UiIcon } from '@/components/ui/icon';
-import { UberTileIcon } from '@/components/ui/uber-tile-icon';
+import { Avatar } from '@/components/ui/primitives';
+import { useAuth } from '@/context/auth.context';
 import type {
   DriverProfileData,
   DriverVerificationItem,
-  VerificationStatus,
+  VehicleItem,
 } from '@/graphql/queries/driver.queries';
-import { documentAttention, documentSubtitle, documentTitle } from '@/lib/driver-document';
-import { DocumentRow } from './document-row';
-import { TOGGLE_VEHICLE_ACTIVE } from '@/graphql/mutations/driver.mutations';
+import { useToggleVehicleActive } from '@/hooks/use-toggle-vehicle-active';
+import {
+  ATTENTION_LABEL,
+  documentAttention,
+  documentTitle,
+  formatMonthYear,
+  maskDocumentNumber,
+} from '@/lib/driver-document';
 import type { DriverKycSummary, OnboardingStep } from '@/lib/driver-kyc';
-import { KycStatusBadge } from './kyc-status-badge';
-import { RejectionNotice } from './rejection-notice';
 import { colors } from '@/theme/colors';
-import { notifyDialog } from '@/lib/dialog';
-import { vehicleTile } from '@/lib/driver-kyc';
-
-function StatusBanner({ status }: { status: VerificationStatus }) {
-  if (status === 'APPROVED') {
-    return (
-      <View className="bg-primary-soft border border-primary-border rounded-2xl px-4 py-3 mb-4 flex-row items-center">
-        <UiIcon icon={CircleCheck} size="md" tone="primary" />
-        <View className="ml-2.5 flex-1">
-          <Text className="text-sm font-bold text-primary">Tài khoản tài xế đang hoạt động</Text>
-        </View>
-      </View>
-    );
-  }
-  if (status === 'REJECTED') {
-    return (
-      <View className="bg-danger-soft border border-danger rounded-2xl px-4 py-3 mb-4 flex-row items-center">
-        <UiIcon icon={CircleX} size="md" tone="danger" />
-        <Text className="text-sm font-bold text-danger ml-2">Hồ sơ cần bổ sung lại</Text>
-      </View>
-    );
-  }
-  return (
-    <View className="bg-warning-soft border border-warning rounded-2xl px-4 py-3 mb-4 flex-row items-center">
-      <UiIcon icon={Clock} size="md" tone="warning" />
-      <Text className="text-sm font-bold text-warning-text ml-2">
-        {status === 'PENDING' ? 'Hồ sơ đang được duyệt' : 'Chưa hoàn tất hồ sơ'}
-      </Text>
-    </View>
-  );
-}
+import { AccountStatusCard } from './account-status-card';
+import { AttentionPill, DocumentRow } from './document-row';
+import { KycStatusBadge, VERIFICATION_STATUS_LABEL } from './kyc-status-badge';
+import { RejectionNotice } from './rejection-notice';
+import { VehicleActionsSheet } from './vehicle-actions-sheet';
+import { VehicleCard } from './vehicle-card';
 
 interface Props {
   profile: DriverProfileData | null;
@@ -69,6 +40,82 @@ interface Props {
   onOpenDocument: (doc: DriverVerificationItem) => void;
 }
 
+/**
+ * Expired/expiring wins over the review status. An approved, valid document is the normal
+ * state and shows no badge (the label stays for screen readers); others need attention.
+ */
+function documentBadge(doc: DriverVerificationItem | null, now: number) {
+  const attention = documentAttention(doc, now);
+  if (attention === 'EXPIRED' || attention === 'EXPIRING') {
+    return { node: <AttentionPill attention={attention} />, label: ATTENTION_LABEL[attention] };
+  }
+  const status = doc?.status ?? 'NOT_SUBMITTED';
+  return {
+    node: status === 'APPROVED' ? null : <KycStatusBadge status={status} />,
+    label: VERIFICATION_STATUS_LABEL[status],
+  };
+}
+
+function DocumentItem({
+  doc,
+  icon,
+  fallbackTitle,
+  now,
+  onPress,
+  last,
+}: {
+  doc: DriverVerificationItem | null;
+  icon: typeof IdCard;
+  fallbackTitle: string;
+  now: number;
+  onPress: () => void;
+  last?: boolean;
+}) {
+  const badge = documentBadge(doc, now);
+  const expiry = formatMonthYear(doc?.expiresAt);
+  return (
+    <DocumentRow
+      icon={icon}
+      title={doc ? documentTitle(doc) : fallbackTitle}
+      subtitle={doc ? maskDocumentNumber(doc.documentNumber) : 'Chưa nộp giấy tờ'}
+      detail={expiry ? `Hạn sử dụng: ${expiry}` : undefined}
+      badge={badge.node}
+      badgeLabel={badge.label}
+      note={doc?.status === 'REJECTED' ? <RejectionNotice reason={doc.rejectReason} /> : undefined}
+      onPress={onPress}
+      last={last}
+    />
+  );
+}
+
+/** Section heading (a plain block Text; a flex-row title clips its last word on Android). */
+function HubSection({ title }: { title: string }) {
+  return (
+    <Text accessibilityRole="header" className="text-base font-bold text-ink mt-6 mb-2.5 px-1">
+      {title}
+    </Text>
+  );
+}
+
+/** Full-width dashed "+ Thêm …" action shared by the documents and vehicles sections. */
+function AddButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      className="min-h-12 rounded-2xl border border-dashed border-primary-border bg-surface items-center justify-center flex-row active:bg-primary-soft"
+    >
+      <UiIcon icon={Plus} size="sm" tone="primary" />
+      <Text className="text-[15px] font-semibold text-primary ml-1.5">{label}</Text>
+    </Pressable>
+  );
+}
+
+/**
+ * Driver profile & vehicles: account status, driver info, documents and vehicles.
+ * Verification (badge) and usage (Đang/Ngừng sử dụng) are shown separately for vehicles;
+ * usage is changed from the vehicle sheet, approved vehicles only.
+ */
 export function DriverKycHub({
   profile,
   summary,
@@ -77,161 +124,144 @@ export function DriverKycHub({
   onOpenStep,
   onOpenDocument,
 }: Props) {
-  // Read once per render of the list; only used to flag documents close to expiry.
-  const [now] = React.useState(() => Date.now());
-  const [toggleVehicleActive] = useMutation(TOGGLE_VEHICLE_ACTIVE);
+  // Read once per render of the list; used for expiry and suspension checks.
+  const [now] = useState(() => Date.now());
+  const { user } = useAuth();
+  const { toggleVehicle, pendingId } = useToggleVehicleActive();
+  const [sheetVehicleId, setSheetVehicleId] = useState<string | null>(null);
+  // Read from the live list so the sheet shows the server state after a toggle.
+  const sheetVehicle: VehicleItem | null =
+    summary.vehicles.find((v) => v.id === sheetVehicleId) ?? null;
 
-  const handleToggleVehicle = async (vehicleId: string) => {
-    try {
-      await toggleVehicleActive({ variables: { vehicleId } });
-      onRefresh();
-    } catch {
-      notifyDialog(
-        'Lỗi trạng thái xe',
-        'Không thể thay đổi trạng thái kích hoạt xe. Vui lòng thử lại.',
-      );
-    }
+  const reviewCount = user?.reviewCountAsDriver ?? 0;
+  const rating = user?.ratingAsDriver;
+  const showRating = reviewCount > 0 && typeof rating === 'number' && rating > 0;
+
+  const openPaper = (vehicle: VehicleItem) => {
+    setSheetVehicleId(null);
+    onOpenStep('vehicle', { vehicleId: vehicle.id });
   };
 
   return (
-    <ScrollView
-      className="flex-1 px-4 pt-4"
-      contentContainerStyle={{ paddingBottom: 32 }}
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />
-      }
-    >
-      <StatusBanner status={summary.profileStatus} />
+    <>
+      <ScrollView
+        className="flex-1 px-4 pt-4"
+        // Room below the last button so nothing floating can cover it.
+        contentContainerStyle={{ paddingBottom: 96 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />
+        }
+      >
+        <AccountStatusCard
+          status={summary.profileStatus}
+          rejectionReason={profile?.rejectionReason}
+          suspendedUntil={profile?.suspendedUntil}
+          now={now}
+        />
 
-      {/* ── Section 1: About the driver ── */}
-      <Text className="text-xs font-semibold uppercase text-muted tracking-wider mb-2 px-1">
-        Giới thiệu
-      </Text>
-      <View className="bg-surface rounded-2xl border border-border overflow-hidden mb-5">
-        <DocumentRow
-          icon={UserRound}
-          title={`Kinh nghiệm ${profile?.experienceYears ?? 0} năm`}
-          subtitle={profile?.bio || 'Thêm vài dòng giới thiệu về bạn'}
+        {/* ── Driver info ── */}
+        <HubSection title="Thông tin tài xế" />
+        <Pressable
           onPress={() => onOpenStep('profile')}
-          last
-        />
-      </View>
+          accessibilityRole="button"
+          accessibilityLabel="Thông tin tài xế, xem hoặc chỉnh sửa"
+          className="bg-surface rounded-[20px] border border-border p-4 flex-row items-center active:bg-canvas"
+        >
+          {/* Same photo as the Account tab; initials when there is none or it fails to load. */}
+          <Avatar name={user?.fullName || 'Tài xế'} uri={user?.avatarUrl} size={48} />
+          <View className="flex-1 ml-3 mr-2">
+            <Text className="text-[15px] font-semibold text-ink">
+              Kinh nghiệm {profile?.experienceYears ?? 0} năm
+            </Text>
+            <Text
+              className={`text-sm mt-0.5 leading-5 ${profile?.bio ? 'text-muted' : 'text-primary'}`}
+              numberOfLines={2}
+            >
+              {profile?.bio || 'Thêm vài dòng giới thiệu về bạn'}
+            </Text>
+            {showRating ? (
+              <View className="flex-row items-center mt-1.5">
+                <UiIcon icon={Star} size="xs" tone="star" />
+                <Text className="text-sm font-semibold text-ink ml-1">{rating!.toFixed(1)}</Text>
+                <Text className="text-sm text-muted ml-1">· {reviewCount} đánh giá</Text>
+              </View>
+            ) : null}
+          </View>
+          <UiIcon icon={ChevronRight} size="sm" tone="subtle" />
+        </Pressable>
 
-      {/* ── Section 2: Driver documents ── */}
-      <Text className="text-xs font-semibold uppercase text-muted tracking-wider mb-2 px-1">
-        Giấy tờ tài xế
-      </Text>
-      <View className="bg-surface rounded-2xl border border-border overflow-hidden mb-2.5">
-        <DocumentRow
-          icon={IdCard}
-          title="Căn cước công dân"
-          subtitle={documentSubtitle(summary.identity)}
-          attention={documentAttention(summary.identity, now)}
-          onPress={() =>
-            summary.identity ? onOpenDocument(summary.identity) : onOpenStep('identity')
-          }
-          last={false}
-        />
-        {summary.licenses.length > 0 ? (
-          summary.licenses.map((lic, index) => (
-            <DocumentRow
-              key={lic.id}
+        {/* ── Driver documents ── */}
+        <HubSection title="Giấy tờ tài xế" />
+        <View className="bg-surface rounded-[20px] border border-border overflow-hidden mb-3">
+          <DocumentItem
+            doc={summary.identity}
+            icon={IdCard}
+            fallbackTitle="Căn cước công dân"
+            now={now}
+            onPress={() =>
+              summary.identity ? onOpenDocument(summary.identity) : onOpenStep('identity')
+            }
+          />
+          {summary.licenses.length > 0 ? (
+            summary.licenses.map((lic, index) => (
+              <DocumentItem
+                key={lic.id}
+                doc={lic}
+                icon={FileText}
+                fallbackTitle="Giấy phép lái xe"
+                now={now}
+                onPress={() => onOpenDocument(lic)}
+                last={index === summary.licenses.length - 1}
+              />
+            ))
+          ) : (
+            <DocumentItem
+              doc={null}
               icon={FileText}
-              title={documentTitle(lic)}
-              subtitle={documentSubtitle(lic)}
-              attention={documentAttention(lic, now)}
-              onPress={() => onOpenDocument(lic)}
-              last={index === summary.licenses.length - 1}
+              fallbackTitle="Giấy phép lái xe"
+              now={now}
+              onPress={() => onOpenStep('license')}
+              last
             />
-          ))
-        ) : (
-          <DocumentRow
-            icon={FileText}
-            title="Giấy phép lái xe"
-            subtitle={documentSubtitle(null)}
-            attention="NOT_SUBMITTED"
-            onPress={() => onOpenStep('license')}
-            last
+          )}
+        </View>
+        {summary.licenses.length > 0 && (
+          <AddButton
+            label="Thêm giấy phép lái xe"
+            onPress={() => onOpenStep('license', { mode: 'add' })}
           />
         )}
-      </View>
 
-      {summary.licenses.length > 0 && (
-        <Pressable
-          onPress={() => onOpenStep('license', { mode: 'add' })}
-          accessibilityRole="button"
-          className="py-2.5 px-4 rounded-xl border border-dashed border-primary-border bg-surface items-center justify-center flex-row mb-5"
-        >
-          <UiIcon icon={Plus} size="sm" tone="primary" />
-          <Text className="text-xs font-bold text-primary ml-1">Thêm giấy phép lái xe khác</Text>
-        </Pressable>
-      )}
+        {/* ── Vehicles ── */}
+        <HubSection title="Phương tiện" />
+        {summary.vehicles.length === 0 ? (
+          <Text className="text-sm text-muted mb-3 px-1">
+            Chưa có phương tiện. Thêm xe để đăng chuyến đi.
+          </Text>
+        ) : (
+          summary.vehicles.map((vehicle) => (
+            <VehicleCard
+              key={vehicle.id}
+              vehicle={vehicle}
+              onOpen={() => setSheetVehicleId(vehicle.id)}
+              onSubmitPaper={() => openPaper(vehicle)}
+            />
+          ))
+        )}
+        <AddButton
+          label="Thêm phương tiện mới"
+          onPress={() => onOpenStep('vehicle', { mode: 'add' })}
+        />
+      </ScrollView>
 
-      {/* ── Section 3: Vehicles ── */}
-      <Text className="text-xs font-semibold uppercase text-muted tracking-wider mb-2 px-1">
-        Phương tiện
-      </Text>
-      {summary.vehicles.map((vehicle) => {
-        const tileName = vehicleTile(vehicle.vehicleType);
-        const needsCavet =
-          vehicle.verificationStatus === 'NOT_SUBMITTED' ||
-          vehicle.verificationStatus === 'REJECTED';
-        return (
-          <View key={vehicle.id} className="bg-surface rounded-2xl p-4 border border-border mb-2.5">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center flex-1 mr-2">
-                <UberTileIcon name={tileName} size={48} />
-                <Text className="text-sm font-bold text-ink ml-2.5 flex-1" numberOfLines={1}>
-                  {vehicle.make} {vehicle.model} · {vehicle.plateNumber}
-                </Text>
-              </View>
-              <Switch
-                value={vehicle.isActive}
-                onValueChange={() => void handleToggleVehicle(vehicle.id)}
-                trackColor={{ false: colors.border, true: colors.primaryBorder }}
-                thumbColor={vehicle.isActive ? colors.primary : colors.textSubtle}
-              />
-            </View>
-
-            <View className="flex-row items-center justify-between mt-2">
-              <Text className="text-xs text-muted">
-                {vehicle.seatCapacity} chỗ · Màu {vehicle.color}
-              </Text>
-              {needsCavet ? (
-                <Pressable
-                  onPress={() => onOpenStep('vehicle', { vehicleId: vehicle.id })}
-                  accessibilityRole="button"
-                  className={`px-3 py-1 rounded-lg ${
-                    vehicle.verificationStatus === 'REJECTED' ? 'bg-danger' : 'bg-primary'
-                  }`}
-                >
-                  <Text className="text-xs font-bold text-on-primary">
-                    {vehicle.verificationStatus === 'REJECTED' ? 'Nộp lại cà-vẹt' : 'Nộp cà-vẹt'}
-                  </Text>
-                </Pressable>
-              ) : (
-                <KycStatusBadge status={vehicle.verificationStatus} />
-              )}
-            </View>
-
-            {vehicle.verificationStatus === 'REJECTED' && (
-              <View className="mt-2">
-                <RejectionNotice reason={vehicle.rejectReason} />
-              </View>
-            )}
-          </View>
-        );
-      })}
-
-      <Pressable
-        onPress={() => onOpenStep('vehicle', { mode: 'add' })}
-        accessibilityRole="button"
-        className="border border-dashed border-primary-border bg-surface rounded-2xl py-3.5 items-center flex-row justify-center"
-      >
-        <UiIcon icon={Plus} size="sm" tone="primary" />
-        <Text className="text-sm font-bold text-primary ml-1.5">Thêm phương tiện mới</Text>
-      </Pressable>
-    </ScrollView>
+      <VehicleActionsSheet
+        vehicle={sheetVehicle}
+        toggling={!!sheetVehicle && pendingId === sheetVehicle.id}
+        onClose={() => setSheetVehicleId(null)}
+        onUpdatePaper={openPaper}
+        onToggleUsage={(v) => void toggleVehicle(v.id)}
+      />
+    </>
   );
 }

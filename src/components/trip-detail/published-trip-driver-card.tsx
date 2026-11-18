@@ -2,9 +2,10 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/primitives';
-import { Car, Phone, ShieldCheck, Star } from '@/components/ui/solid-icons';
+import { Phone, ShieldCheck, Star } from '@/components/ui/solid-icons';
 import { ratingUnavailableLabel } from '@/lib/review-rules';
 import type { PublishedTripDetail } from '@/hooks/use-published-trip-detail';
+import { VehicleSummary } from '@/components/common/vehicle-summary';
 
 interface PublishedTripDriverCardProps {
   trip?: PublishedTripDetail;
@@ -54,21 +55,14 @@ export function PublishedTripDriverCard({ trip, driverRating }: PublishedTripDri
         </View>
       </View>
 
-      <View className="flex-row items-center justify-between mt-4 pt-3 border-t border-neutral-100">
-        <View className="flex-row items-center flex-1 mr-2">
-          <Icon icon={Car} size="sm" tone="muted" />
-          <Text className="text-xs font-semibold text-ink ml-2" numberOfLines={1}>
-            {trip?.vehicle ? `${trip.vehicle.make} ${trip.vehicle.model}` : 'Chưa có thông tin xe'}
-          </Text>
-        </View>
-
-        {trip?.vehicle?.plateNumber ? (
-          <View className="bg-primary-soft px-2.5 py-1 rounded-lg border border-primary-border">
-            <Text className="text-xs font-mono font-bold text-primary-strong">
-              {trip.vehicle.plateNumber}
-            </Text>
-          </View>
-        ) : null}
+      <View className="mt-4 pt-3 border-t border-neutral-100">
+        <VehicleSummary
+          type={trip?.vehicle?.vehicleType}
+          label={trip?.vehicle ? `${trip.vehicle.make} ${trip.vehicle.model}` : null}
+          plate={trip?.vehicle?.plateNumber}
+          color={trip?.vehicle?.color}
+          photoUrl={trip?.vehicle?.photoUrl}
+        />
       </View>
     </Card>
   );

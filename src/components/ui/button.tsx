@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { Icon, resolveTone, type IconTone } from './icon';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 
 /** Box and pressed-state classes per variant; pressed uses a deeper token, not ad-hoc opacity. */
 export const BUTTON_VARIANTS: Record<ButtonVariant, { box: string; text: string; tone: IconTone }> =
@@ -36,6 +36,8 @@ const SIZES: Record<ButtonSize, { box: string; text: string }> = {
   sm: { box: 'h-9 px-3 rounded-lg', text: 'text-sm' },
   md: { box: 'h-11 px-4 rounded-xl', text: 'text-[15px]' },
   lg: { box: 'h-[52px] px-5 rounded-xl', text: 'text-base' },
+  /** Sticky bottom CTAs (one-handed primary action). */
+  xl: { box: 'h-14 px-5 rounded-2xl', text: 'text-base' },
 };
 
 export interface ButtonProps {

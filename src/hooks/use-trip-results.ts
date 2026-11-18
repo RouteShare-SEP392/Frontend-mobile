@@ -144,6 +144,7 @@ export function useTripResults() {
           vehicleName,
           vehiclePlate: trip.vehicle?.plateNumber || '',
           vehicleColor: trip.vehicle?.color,
+          vehiclePhotoUrl: trip.vehicle?.photoUrl ?? null,
           isVerified: true,
         },
         departureTime: departureTimeStr,

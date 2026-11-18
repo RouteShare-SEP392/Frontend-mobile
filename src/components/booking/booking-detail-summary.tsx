@@ -86,11 +86,13 @@ export function BookingDetailSummary({
   stops,
   driverAvatarUrl,
   vehiclePhotoUrl,
+  vehicleType,
 }: {
   booking: BookingApi;
   stops: TripDetailStop[];
   driverAvatarUrl?: string | null;
   vehiclePhotoUrl?: string | null;
+  vehicleType?: string | null;
 }) {
   const finalized = booking.fareStatus === 'FINALIZED';
   const state =
@@ -191,6 +193,7 @@ export function BookingDetailSummary({
         vehiclePlate={booking.vehiclePlate}
         avatarUrl={driverAvatarUrl}
         vehiclePhotoUrl={vehiclePhotoUrl}
+        vehicleType={vehicleType}
       />
     </>
   );

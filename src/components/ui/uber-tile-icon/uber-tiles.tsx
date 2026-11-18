@@ -4,10 +4,24 @@
  * Original artwork built from projected boxes, circles and extrusions — no external assets used.
  */
 import React from 'react';
-import Svg, { Circle, G, Polygon, Polyline } from 'react-native-svg';
+import Svg, { Circle, G, Polygon as SvgPolygon, Polyline } from 'react-native-svg';
 import { art, semantic } from '@/theme/tokens';
 import { box, circle, extrude, poly, project, radial, type P3 } from './iso';
 import { UberCar, UberConvertible, UberMpv } from './uber-car';
+
+/**
+ * Solid faces with softened corners: a same-colour round-joined outline rounds every corner
+ * and fills hairline gaps, so the 3D tiles read rounder and fuller at small sizes.
+ * Translucent faces (the floor shadow) are left unstroked.
+ */
+function Polygon(props: React.ComponentProps<typeof SvgPolygon>) {
+  const solid = props.fillOpacity === undefined && typeof props.fill === 'string';
+  return solid ? (
+    <SvgPolygon stroke={props.fill as string} strokeWidth={1.1} strokeLinejoin="round" {...props} />
+  ) : (
+    <SvgPolygon {...props} />
+  );
+}
 
 type Hue = 'mono' | 'green' | 'lime' | 'amber';
 const faces = (h: Hue) =>
@@ -560,11 +574,44 @@ const SHAPES = {
 export type UberTileName = keyof typeof SHAPES;
 export const UBER_TILE_NAMES = Object.keys(SHAPES) as UberTileName[];
 
-export function UberTileIcon({ name, size = 56 }: { name: UberTileName; size?: number }) {
+/**
+ * Square crop of each artwork inside the 64×64 drawing grid, so the art fills the box it is
+ * placed in instead of floating in empty space (no ground shadows). Optically sized: a square
+ * box sized so the art covers ~72% of it, which lets wide cars span the full width while square
+ * or tall art (wheel, calendar, wallet) is trimmed to the same visual weight.
+ * Re-measure the art bounds (+1.5 margin) when a shape changes; the art must stay inside.
+ */
+export const TILE_VIEWBOX: Record<UberTileName, string> = {
+  car: '8.5 8.9 47.1 47.1',
+  carpool: '6.8 4.8 50.5 50.5',
+  car7: '6.7 4.8 50.8 50.8',
+  'car-empty': '8.5 8.9 47.1 47.1',
+  publish: '12.9 8.6 38.5 38.5',
+  bike: '8.3 5.4 46.1 46.1',
+  calendar: '10.9 5.1 44.0 44.0',
+  repeat: '6.2 13.7 51.6 51.6',
+  wallet: '8.5 5.4 43.9 43.9',
+  history: '10.4 2.2 43.2 43.2',
+  phone: '12.8 4.7 39.2 39.2',
+  shield: '11.1 3.1 41.7 41.7',
+  bell: '10.9 3.8 42.0 42.0',
+  pin: '11.6 4.9 40.8 40.8',
+  star: '10.7 2.3 42.7 42.7',
+  chat: '11.8 -2.9 44.0 44.0',
+};
+
+export function UberTileIcon({
+  name,
+  size = 56,
+}: {
+  name: UberTileName;
+  size?: number;
+  /** Kept for existing call sites: every tile is now cropped to its art with no shadow. */
+  fit?: boolean;
+}) {
   const Shape = SHAPES[name];
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64">
-      <Polygon points={circle('z', [0, 0, 0], 6.4)} fill={art.shadow} fillOpacity={0.08} />
+    <Svg width={size} height={size} viewBox={TILE_VIEWBOX[name]}>
       <Shape />
     </Svg>
   );

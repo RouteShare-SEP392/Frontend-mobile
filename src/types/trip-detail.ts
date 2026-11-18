@@ -29,6 +29,8 @@ export interface TripDetailVehicle {
   plateNumber: string;
   color: string;
   photoUrl: string | null;
+  /** CAR_4_SEATS | CAR_7_SEATS | MOTORBIKE (returned by TRIP_DETAIL). */
+  vehicleType?: string | null;
 }
 
 export interface TripDetailPricing {

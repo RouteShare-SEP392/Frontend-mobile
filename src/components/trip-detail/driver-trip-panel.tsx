@@ -3,7 +3,7 @@ import React from 'react';
 import { Text, View, Pressable } from 'react-native';
 import { DriverTripOperations } from '@/components/booking/driver-trip-operations';
 import type { ScheduledTripStop } from '@/lib/stored-trip-itinerary';
-import { formatVnd } from '@/lib/cost-estimate';
+import { formatVndRate } from '@/lib/cost-estimate';
 import { tripDateWeekdayLabel } from '@/lib/trip-calendar';
 import { TripItinerary } from './trip-itinerary';
 import { TripSection } from './trip-section';
@@ -104,7 +104,7 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
       <TripSection
         title="Chi phí & thông tin xe"
         tone="cost"
-        summary={`${trip.vehicle ? `${trip.vehicle.make} ${trip.vehicle.model}` : 'Xe đã đăng ký'}${trip.pricing ? ` · ${formatVnd(trip.pricing.baseCostPerKm)}/km` : ''}`}
+        summary={`${trip.vehicle ? `${trip.vehicle.make} ${trip.vehicle.model}` : 'Xe đã đăng ký'}${trip.pricing ? ` · ${formatVndRate(trip.pricing.baseCostPerKm)}/km` : ''}`}
       >
         <Text className="text-ink font-semibold">
           {trip.vehicle
@@ -113,7 +113,7 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
         </Text>
         {trip.pricing && (
           <Text className="text-primary font-semibold mt-3">
-            Mức chia sẻ: {formatVnd(trip.pricing.baseCostPerKm)}/km
+            Mức chia sẻ: {formatVndRate(trip.pricing.baseCostPerKm)}/km
           </Text>
         )}
         <Text className="text-muted text-xs leading-5 mt-2">
