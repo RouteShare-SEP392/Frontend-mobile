@@ -1,14 +1,5 @@
 import React, { useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, Text, View } from 'react-native';
 import { useApolloClient } from '@apollo/client/react';
 import { SUBMIT_PASSENGER_REVIEW } from '@/graphql/queries/review.queries';
 import { EMPTY_REVIEW, type ReviewOpportunity } from '@/types/review';
@@ -16,6 +7,7 @@ import { journeyError } from '@/lib/journey-errors';
 import { canSubmitReview } from '@/lib/review-rules';
 import { refreshReviewViews } from '@/lib/refresh-review-views';
 import { ReviewForm } from './review-form';
+import { Button } from '@/components/ui/button';
 export function PassengerReviewModal({
   opportunity,
   onClose,
@@ -84,26 +76,17 @@ export function PassengerReviewModal({
                 {error}
               </Text>
             )}
-            <Pressable
-              accessibilityRole="button"
+            <Button
               disabled={!canSubmitReview(draft) || busy}
+              loading={busy}
               onPress={() => void submit()}
-              className="min-h-11 bg-primary rounded-xl justify-center items-center p-3 mt-4 disabled:opacity-40"
+              className="mt-4"
             >
-              {busy ? (
-                <ActivityIndicator color="white" />
-              ) : (
-                <Text className="text-on-primary font-bold">Gửi đánh giá</Text>
-              )}
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy}
-              onPress={onClose}
-              className="min-h-11 items-center justify-center mt-1"
-            >
-              <Text className="text-muted">Để sau</Text>
-            </Pressable>
+              Gửi đánh giá
+            </Button>
+            <Button variant="ghost" disabled={busy} onPress={onClose} className="mt-1">
+              Để sau
+            </Button>
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
