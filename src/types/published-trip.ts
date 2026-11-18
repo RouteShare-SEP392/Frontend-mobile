@@ -21,6 +21,7 @@ export interface PublishedTrip {
   totalDistanceKm: number;
   totalDurationMinutes: number;
   status: PublishedTripStatus;
+  cancellationReason?: string | null;
   vehicle?: {
     id: string;
     make: string;

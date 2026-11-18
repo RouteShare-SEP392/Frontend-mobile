@@ -13,6 +13,7 @@ export const MY_PUBLISHED_TRIPS_QUERY = gql`
       totalDistanceKm
       totalDurationMinutes
       status
+      cancellationReason
       recurringTemplateId
       vehicle {
         id

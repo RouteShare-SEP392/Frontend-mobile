@@ -24,6 +24,7 @@ export interface BookingApi {
   boardedAt?: string | null;
   alightedAt?: string | null;
   cancellationReasonCode?: string | null;
+  cancellationExplanation?: string | null;
   seatsBooked: number;
   estimatedTotalAmount: string | null;
   plannedPickupTime: string;
@@ -42,6 +43,7 @@ export interface BookingApi {
   driverRejectionExplanation: string | null;
   passengerDisplayName: string | null;
   driverDisplayName: string | null;
+  driverAvatarUrl?: string | null;
   vehicleLabel: string | null;
   vehiclePlate: string | null;
 }

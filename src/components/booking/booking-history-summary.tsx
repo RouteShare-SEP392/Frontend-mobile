@@ -6,7 +6,8 @@ import { BookingFareSummary } from '@/components/fare-breakdown/fare-breakdown-c
 import { TripSection } from '@/components/trip-detail/trip-section';
 import { BookingDriverCard } from './booking-driver-card';
 import { HistoryRouteMap } from './history-route-map';
-import { bookingStatusCopy } from '@/lib/booking-status-copy';
+import { bookingStatusParts } from '@/lib/booking-status-copy';
+import { EndedReasonNote } from '@/components/trips/ended-reason-note';
 import { bookingRests } from '@/lib/booking-rests';
 import { historyTime } from '@/lib/fare-breakdown';
 
@@ -23,6 +24,7 @@ export function BookingHistorySummary({
     booking.plannedDropoffTime,
   );
   const completed = booking.status === 'COMPLETED' || !!booking.alightedAt;
+  const reason = bookingStatusParts(booking);
   return (
     <>
       <View className="bg-surface rounded-2xl border border-border p-4 mb-3">
@@ -39,7 +41,9 @@ export function BookingHistorySummary({
         <Text className="text-sm text-ink mt-3">
           {booking.pickupLabel} → {booking.dropoffLabel}
         </Text>
-        <Text className="text-sm text-muted mt-2">{bookingStatusCopy(booking)}</Text>
+        <View className="mt-2">
+          <EndedReasonNote summary={reason.summary} detail={reason.detail} />
+        </View>
         <Text selectable className="text-xs text-muted mt-3">
           Mã đặt chỗ · {booking.bookingCode}
         </Text>

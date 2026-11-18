@@ -8,6 +8,8 @@ import { tripDateWeekdayLabel } from '@/lib/trip-calendar';
 import { TripItinerary } from './trip-itinerary';
 import { TripSection } from './trip-section';
 import { Badge, type BadgeTone } from '@/components/ui/primitives';
+import { publishedTripStatusParts } from '@/lib/booking-status-copy';
+import { EndedReasonNote } from '@/components/trips/ended-reason-note';
 
 function tripStatusTone(status: string): BadgeTone {
   switch (status) {
@@ -45,6 +47,10 @@ interface Props {
 export function DriverTripPanel({ trip, statusLabel }: Props) {
   const router = useRouter();
   const stops = [...trip.stops].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
+  const endedReason = publishedTripStatusParts({
+    status: trip.status as 'CANCELLED' | 'EXPIRED',
+    cancellationReason: trip.cancellationReason,
+  });
   return (
     <>
       <View className="bg-surface rounded-[20px] p-4 mb-3 border border-border">
@@ -66,12 +72,14 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
         <View className="mt-3">
           <TripItinerary stops={stops} embedded />
         </View>
-        {trip.status === 'CANCELLED' && (
-          <Text className="text-sm text-danger mt-3">
-            {trip.cancellationReason === 'VEHICLE_BREAKDOWN'
-              ? 'Chuyến gián đoạn do xe gặp sự cố.'
-              : 'Chuyến đã hủy.'}
-          </Text>
+        {!!endedReason && (
+          <View className="mt-3">
+            <EndedReasonNote
+              summary={endedReason.summary}
+              detail={endedReason.detail}
+              summaryClassName={`text-sm font-semibold ${trip.status === 'CANCELLED' ? 'text-danger' : 'text-ink'}`}
+            />
+          </View>
         )}
         <Text className="text-xs text-muted mt-3 pt-3 border-t border-border">
           {trip.totalSeatsOffered} ghế ·{' '}
