@@ -9,6 +9,8 @@ import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { stopArea } from '@/lib/stop-label';
 import { Icon } from '@/components/ui/icon';
 import { Badge, RecurringBadge, TripRoleLabel, type BadgeTone } from '@/components/ui/primitives';
+import { publishedTripStatusParts } from '@/lib/booking-status-copy';
+import { EndedReasonNote } from './ended-reason-note';
 
 function getStatusBadge(status: string): { label: string; tone: BadgeTone } {
   switch (status) {
@@ -23,7 +25,7 @@ function getStatusBadge(status: string): { label: string; tone: BadgeTone } {
     case 'COMPLETED':
       return { label: 'Hoàn thành', tone: 'neutral' };
     case 'CANCELLED':
-      return { label: 'Đã huỷ', tone: 'danger' };
+      return { label: 'Đã hủy', tone: 'danger' };
     default:
       return { label: status, tone: 'neutral' };
   }
@@ -39,6 +41,7 @@ interface Props {
 /** A trip the current user published as a driver. */
 export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false }: Props) {
   const statusBadge = getStatusBadge(trip.status);
+  const endedReason = publishedTripStatusParts(trip);
   const completed = trip.status === 'COMPLETED';
   const startAt = completed ? trip.actualStartedAt || trip.departureTime : trip.departureTime;
   const endAt = completed
@@ -60,7 +63,7 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false
       accessibilityLabel={`Chuyến bạn lái, ${tripDepartureLabel(startAt)}`}
       className={
         flat
-          ? 'bg-surface px-5 py-4 active:bg-surface-muted'
+          ? 'bg-surface px-5 py-3 active:bg-surface-muted'
           : 'bg-surface rounded-2xl p-4 border border-neutral-100 mb-3 active:bg-surface-muted'
       }
     >
@@ -98,7 +101,7 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false
       </View>
 
       {/* Route & Rest Stops */}
-      <View className="mt-3">
+      <View className={flat ? 'mt-2' : 'mt-3'}>
         <RouteEndpoints
           origin={originStop?.stopName || originStop?.stopAddress || 'Điểm đón'}
           destination={destStop?.stopName || destStop?.stopAddress || 'Điểm đến'}
@@ -115,8 +118,8 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false
 
       {/* Vehicle Info */}
       <View
-        className={`flex-row items-center justify-between gap-3 pt-3 mt-3 ${
-          flat ? '' : 'border-t border-neutral-100'
+        className={`flex-row items-center justify-between gap-3 ${
+          flat ? 'pt-2 mt-2' : 'pt-3 mt-3 border-t border-neutral-100'
         }`}
       >
         <View className="flex-row items-center flex-1 mr-2">
@@ -129,8 +132,14 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false
             {vehicleSummary}
           </Text>
         </View>
-        <Icon icon={ChevronRight} size="sm" tone="subtle" />
+        <Icon icon={ChevronRight} size="md" strokeWidth={2.5} tone="muted" />
       </View>
+
+      {!!endedReason && (
+        <View className={flat ? 'mt-1.5' : 'mt-3 pt-3 border-t border-neutral-100'}>
+          <EndedReasonNote summary={endedReason.summary} detail={endedReason.detail} />
+        </View>
+      )}
     </Pressable>
   );
 }

@@ -136,7 +136,7 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
             driver ? 'Đổi điểm xuất phát và điểm đến' : 'Đổi điểm đón và điểm đến'
           }
         >
-          <Icon icon={ArrowUpDown} size="sm" tone="ink" />
+          <Icon icon={ArrowUpDown} size="lg" tone="ink" />
         </Pressable>
       )}
     </View>
@@ -206,10 +206,6 @@ const styles = StyleSheet.create({
   swap: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,

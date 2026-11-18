@@ -1,7 +1,7 @@
 import { BookingStatus } from '@/types';
 import type { BookingApi } from '@/types/booking-api';
 import type { MyBooking } from '@/types/booking';
-import { bookingStatusCopy } from './booking-status-copy';
+import { bookingStatusParts } from './booking-status-copy';
 import { bookingFare, collectionLabel } from './fare-breakdown';
 
 export function toMyBooking(booking: BookingApi): MyBooking {
@@ -11,6 +11,9 @@ export function toMyBooking(booking: BookingApi): MyBooking {
     parts.length > 1
       ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
       : name.slice(0, 2).toUpperCase();
+  const ended = ['REJECTED', 'EXPIRED', 'CANCELLED'].includes(booking.status)
+    ? bookingStatusParts(booking)
+    : undefined;
   return {
     id: booking.id,
     isRecurringTrip: booking.isRecurringTrip,
@@ -26,6 +29,7 @@ export function toMyBooking(booking: BookingApi): MyBooking {
       id: '',
       name,
       initials,
+      avatarUrl: booking.driverAvatarUrl ?? null,
       rating: 0,
       vehicleLabel: booking.vehicleLabel || 'Xe đã đăng ký',
       vehiclePlate: booking.vehiclePlate || '',
@@ -36,8 +40,7 @@ export function toMyBooking(booking: BookingApi): MyBooking {
     fareFinalized: bookingFare(booking).finalized,
     collectionLabel:
       booking.fareStatus === 'FINALIZED' ? collectionLabel(booking, false) : undefined,
-    endedReason: ['REJECTED', 'EXPIRED', 'CANCELLED'].includes(booking.status)
-      ? bookingStatusCopy(booking)
-      : undefined,
+    endedReason: ended?.summary,
+    endedReasonDetail: ended?.detail,
   };
 }

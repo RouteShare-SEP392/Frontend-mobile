@@ -35,6 +35,7 @@ const booking = (id: string, status: 'CONFIRMED' | 'CANCELLED') => ({
   boardedAt: null,
   alightedAt: null,
   cancellationReasonCode: null,
+  cancellationExplanation: null,
   collectionState: 'UNFINALIZED',
   receiptConfirmedAt: null,
   exemptionReason: null,
@@ -57,6 +58,7 @@ const booking = (id: string, status: 'CONFIRMED' | 'CANCELLED') => ({
   driverRejectionExplanation: null,
   passengerDisplayName: 'Khách',
   driverDisplayName: 'Quốc Huy',
+  driverAvatarUrl: null,
   vehicleLabel: 'Honda City',
   vehiclePlate: '51A-12345',
 });

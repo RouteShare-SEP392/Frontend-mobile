@@ -1,5 +1,5 @@
-import React, { useCallback } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { Image, View, Text, Pressable } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { MessageSquare, Star } from '@/components/ui/solid-icons';
 import { BookingStatus } from '@/types';
@@ -9,6 +9,7 @@ import { formatVnd } from '@/lib/cost-estimate';
 import { moneyLabel } from '@/lib/fare-breakdown';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { BookingStatusBadge } from './booking-status-badge';
+import { EndedReasonNote } from './ended-reason-note';
 import { Icon } from '@/components/ui/icon';
 import { RecurringBadge, TripRoleLabel } from '@/components/ui/primitives';
 
@@ -40,6 +41,8 @@ export const BookingCard = React.memo(function BookingCard({
   flat = false,
 }: Props) {
   const { conversationId, status } = booking;
+  const [failedAvatar, setFailedAvatar] = useState<string>();
+  const avatarUrl = booking.driver.avatarUrl;
   const completed = status === BookingStatus.COMPLETED;
   const pickupAt = completed ? booking.boardedAt || booking.departureAt : booking.departureAt;
   const dropoffAt = completed
@@ -61,7 +64,7 @@ export const BookingCard = React.memo(function BookingCard({
   return (
     <View
       className={
-        flat ? 'bg-surface px-5 py-4' : 'bg-surface rounded-2xl p-4 mb-3 border border-neutral-100'
+        flat ? 'bg-surface px-5 py-3' : 'bg-surface rounded-2xl p-4 mb-3 border border-neutral-100'
       }
     >
       <Pressable
@@ -102,7 +105,7 @@ export const BookingCard = React.memo(function BookingCard({
           </View>
         </View>
 
-        <View className="mt-3">
+        <View className={flat ? 'mt-2' : 'mt-3'}>
           <RouteEndpoints
             origin={booking.originLabel}
             destination={booking.destinationLabel}
@@ -113,10 +116,19 @@ export const BookingCard = React.memo(function BookingCard({
           />
         </View>
 
-        <View className="flex-row items-center mt-3">
-          <View className="w-8 h-8 rounded-full bg-primary-soft items-center justify-center mr-2.5">
-            <Text className="text-primary font-bold text-xs">{booking.driver.initials}</Text>
-          </View>
+        <View className={`flex-row items-center ${flat ? 'mt-2' : 'mt-3'}`}>
+          {avatarUrl && failedAvatar !== avatarUrl ? (
+            <Image
+              source={{ uri: avatarUrl }}
+              accessibilityLabel={`Ảnh đại diện tài xế ${booking.driver.name}`}
+              className="w-8 h-8 rounded-full mr-2.5 bg-surface-muted"
+              onError={() => setFailedAvatar(avatarUrl)}
+            />
+          ) : (
+            <View className="w-8 h-8 rounded-full bg-primary-soft items-center justify-center mr-2.5">
+              <Text className="text-primary font-bold text-xs">{booking.driver.initials}</Text>
+            </View>
+          )}
           <View className="flex-1 mr-2">
             <View className="flex-row items-center">
               <Text className="text-sm font-semibold text-ink shrink" numberOfLines={1}>
@@ -135,27 +147,29 @@ export const BookingCard = React.memo(function BookingCard({
               </Text>
             )}
           </View>
-          {!showFooter && <Icon icon={ChevronRight} size="sm" tone="subtle" />}
+          {(!showFooter || flat) && (
+            <Icon icon={ChevronRight} size="md" strokeWidth={2.5} tone="muted" />
+          )}
         </View>
       </Pressable>
 
       {/* Footer: chat for active trips, rating / reason for history */}
       {showFooter && (
         <View
-          className={`flex-row items-center justify-between mt-3 pt-3 ${
-            flat ? '' : 'border-t border-neutral-100'
+          className={`flex-row items-center justify-between ${
+            flat ? 'mt-1.5' : 'mt-3 pt-3 border-t border-neutral-100'
           }`}
         >
           <Pressable
             onPress={handleOpen}
-            className="flex-1 mr-2 min-h-11 justify-center"
+            className={`flex-1 mr-2 justify-center ${showChat || !flat ? 'min-h-11' : ''}`}
             accessibilityRole="button"
             accessibilityLabel="Xem chi tiết đặt chỗ"
           >
             {status === BookingStatus.COMPLETED ? (
               <RatingLine rating={booking.myRating} />
-            ) : isEnded ? (
-              <Text className="text-xs text-muted">{booking.endedReason}</Text>
+            ) : isEnded && booking.endedReason ? (
+              <EndedReasonNote summary={booking.endedReason} detail={booking.endedReasonDetail} />
             ) : (
               <Text className="text-xs font-semibold text-primary">Xem chi tiết</Text>
             )}
