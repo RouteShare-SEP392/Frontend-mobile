@@ -1,4 +1,5 @@
-import { BookingChatLink } from '@/features/booking-chat/booking-chat-link';
+import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
+import { BookingChatHistoryLink, BookingChatLink } from '@/features/booking-chat/booking-chat-link';
 import React, { useState } from 'react';
 import { Text, View, StyleSheet, Pressable } from 'react-native';
 import type { BookingApi } from '@/types/booking-api';
@@ -94,6 +95,8 @@ export function ConfirmedPassengerItem({
         {expanded && (
           <>
             {!!booking.alightedAt && <RepeatPassengerAction bookingId={booking.id} />}
+            <BookingChatHistoryLink bookingId={booking.id} />
+            <BookingIncidentAction bookingId={booking.id} />
             <Text style={styles.address}>{bookingStatusCopy(booking)}</Text>
             <Text style={styles.caption}>
               Giờ hẹn đón: {historyTime(booking.plannedPickupTime)}

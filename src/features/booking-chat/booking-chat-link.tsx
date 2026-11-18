@@ -1,3 +1,5 @@
+import { useQuery } from '@apollo/client/react';
+import { BOOKING_CHAT_HISTORY, type BookingChatPage } from './booking-chat-api';
 import { useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
@@ -12,4 +14,14 @@ export function BookingChatLink({ bookingId, label = 'Nhắn tin' }: { bookingId
       <Text className="font-semibold text-primary">{label}</Text>
     </Pressable>
   );
+}
+
+export function BookingChatHistoryLink({ bookingId }: { bookingId: string }) {
+  const { data, error } = useQuery<{ bookingChatHistory: BookingChatPage }>(BOOKING_CHAT_HISTORY, {
+    variables: { bookingId, first: 1 },
+    fetchPolicy: 'no-cache',
+  });
+  const page = data?.bookingChatHistory;
+  if (error || !page) return null;
+  return <BookingChatLink bookingId={bookingId} label={page.canSend ? 'Nhắn tin' : 'Xem tin nhắn'} />;
 }

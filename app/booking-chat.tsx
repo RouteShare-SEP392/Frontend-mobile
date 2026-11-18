@@ -34,6 +34,8 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
     { variables: { bookingId }, skip: !bookingId || !userId, fetchPolicy: 'no-cache' },
   );
   const page = data?.bookingChatHistory;
+  const [expired, setExpired] = useState(false);
+  const [sendClosed, setSendClosed] = useState(false);
   const [messages, setMessages] = useState<BookingChatMessage[]>([]);
   const [older, setOlder] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -62,6 +64,23 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
       firstPage.current = true;
       setOlder(page.nextCursor);
     }
+  }, [page]);
+
+  useEffect(() => {
+    if (!page) return;
+    const readTimer = page.accessRemainingMs == null ? undefined : setTimeout(() => {
+      setExpired(true);
+      setMessages([]);
+      setDraft('');
+      setPending(undefined);
+    }, Math.max(0, page.accessRemainingMs));
+    const sendTimer = page.sendRemainingMs == null || !page.canSend
+      ? undefined
+      : setTimeout(() => setSendClosed(true), Math.max(0, page.sendRemainingMs));
+    return () => {
+      clearTimeout(readTimer);
+      clearTimeout(sendTimer);
+    };
   }, [page]);
 
   const refresh = useCallback(() => {
@@ -100,12 +119,12 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
       }
     })();
   }, [bookingId, refetch]);
-  useBookingChatUpdates(bookingId && userId && page ? bookingId : undefined, refresh);
+  useBookingChatUpdates(bookingId && userId && page && !expired ? bookingId : undefined, refresh);
 
   useEffect(() => {
-    if (!visible || !page?.conversationId || error) return;
+    if (!visible || !page?.conversationId || error || expired) return;
     void mark({ variables: { conversationId: page.conversationId, throughMessageId: visible.id } }).catch(() => {});
-  }, [visible, page?.conversationId, error, mark]);
+  }, [visible, page?.conversationId, error, expired, mark]);
 
   const loadOlder = async () => {
     if (!older || !bookingId || paging.current) return;
@@ -129,7 +148,7 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
   };
 
   const submit = async () => {
-    if (!page?.canSend || pendingSend.current) return;
+    if (!page?.canSend || expired || sendClosed || pendingSend.current) return;
     const text = pending?.text ?? draft.trim();
     if (!text) return;
     const id = pending?.id ?? randomUUID();
@@ -152,8 +171,8 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
-      <ScreenHeader title={!error && page ? page.counterpartName : "Tin nhắn"} onBack={() => router.canGoBack() ? router.back() : router.replace('/(tabs)')} />
-      {error || !bookingId || !userId ? (
+      <ScreenHeader title={!error && !expired && page ? page.counterpartName : "Tin nhắn"} onBack={() => router.canGoBack() ? router.back() : router.replace('/(tabs)')} />
+      {error || expired || !bookingId || !userId ? (
         <Text className="p-4">Không xem được cuộc trò chuyện.</Text>
       ) : !page ? (
         <Text className="p-4">Đang tải tin nhắn…</Text>
@@ -181,7 +200,7 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
             )}
           />
           {failure ? <Text className="px-4 text-destructive">{failure}</Text> : null}
-          {page.canSend ? (
+          {page.canSend && !sendClosed ? (
             <View className="gap-2 p-4">
               <Pressable disabled={!!pending} onPress={() => setDraft('Tôi đã đến điểm đón')}>
                 <Text className="text-primary">Tôi đã đến điểm đón</Text>
