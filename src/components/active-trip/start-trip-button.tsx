@@ -40,12 +40,7 @@ export function StartTripButton({
         <Text className="text-on-primary text-center font-bold">Mở chuyến đang diễn ra</Text>
       </Pressable>
     );
-  if (status === 'EXPIRED' || status === 'CANCELLED')
-    return (
-      <Text className="text-sm text-muted m-4">
-        {status === 'EXPIRED' ? 'Chuyến đã hết hạn do chưa khởi hành.' : 'Chuyến đã bị hủy.'}
-      </Text>
-    );
+  if (status === 'EXPIRED' || status === 'CANCELLED') return null;
   if (status !== 'PUBLISHED') return null;
   const departure = Date.parse(departureTime);
   const opensAt = departure - 15 * 60_000,

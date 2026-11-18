@@ -68,7 +68,7 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
       stickySectionHeadersEnabled={false}
       contentContainerStyle={history ? styles.historyContent : styles.content}
       ItemSeparatorComponent={
-        history ? () => <View className="mx-5 my-2 h-px bg-neutral-200" /> : undefined
+        history ? () => <View className="mx-5 h-px bg-neutral-200" /> : undefined
       }
       renderSectionHeader={({ section }) =>
         history ? null : <Text style={styles.section}>{section.title}</Text>
