@@ -16,6 +16,7 @@ export const BOOKING_FIELDS = gql`
     boardedAt
     alightedAt
     cancellationReasonCode
+    cancellationExplanation
     seatsBooked
     estimatedTotalAmount
     baseAmount
@@ -44,6 +45,7 @@ export const BOOKING_FIELDS = gql`
       mode
     }
     driverDisplayName
+    driverAvatarUrl
     vehicleLabel
     vehiclePlate
   }

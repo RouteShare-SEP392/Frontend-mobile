@@ -4,6 +4,7 @@ export interface BookingDriver {
   id: string;
   name: string;
   initials: string;
+  avatarUrl?: string | null;
   rating: number;
   vehicleLabel: string;
   vehiclePlate: string;
@@ -35,4 +36,5 @@ export interface MyBooking {
   myRating?: number;
   /** Why it ended without completing (CANCELLED / REJECTED / EXPIRED). */
   endedReason?: string;
+  endedReasonDetail?: string;
 }
