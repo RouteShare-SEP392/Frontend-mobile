@@ -7,15 +7,9 @@ import { Icon } from '@/components/ui/icon';
 import { LoadingState } from '@/components/ui/states';
 import { useAuth } from '@/context/auth.context';
 import { useDriverKyc } from '@/hooks/use-driver-kyc';
-import {
-  checklistNeedsAction,
-  registrationChecklist,
-  type ChecklistKey,
-  type OnboardingStep,
-} from '@/lib/driver-kyc';
-import { notifyDialog } from '@/lib/dialog';
-import { RequirementsCheck } from '@/components/driver-kyc/requirements-check';
-import { RegistrationChecklist } from '@/components/driver-kyc/registration-checklist';
+import { isStepSubmitted, WIZARD_STEPS, type OnboardingStep } from '@/lib/driver-kyc';
+import { OnboardingStepper } from '@/components/driver-kyc/onboarding-stepper';
+import { OnboardingIntro } from '@/components/driver-kyc/onboarding-intro';
 import { ProfileStep } from '@/components/driver-kyc/profile-step';
 import { DocumentStep } from '@/components/driver-kyc/document-step';
 import { VehicleStep } from '@/components/driver-kyc/vehicle-step';
@@ -31,20 +25,10 @@ type StepTarget = {
   single?: boolean;
 };
 
-const STEP_TITLE: Partial<Record<OnboardingStep, string>> = {
-  profile: 'Thông tin tài xế',
-  identity: 'Căn cước công dân',
-  license: 'Giấy phép lái xe',
-  vehicle: 'Phương tiện & cà-vẹt',
-};
-
 /**
- * Driver registration and KYC, one screen whose view follows the driver's state:
- * - no profile yet → ① requirements check ("Bạn đã có đủ…?"), then the profile step;
- * - registering (not approved) → ② checklist with progress; each part opens its own step and
- *   returns to the checklist; ⑤ a review timeline once everything is submitted;
- * - approved driver → the documents & vehicles hub.
- * A `?step=` deep link opens a single step and goes back when it is done.
+ * Unified Driver KYC & Vehicle screen:
+ * - New users run through the 4-step wizard (intro → profile → CCCD → GPLX → vehicle).
+ * - Once submitted (or when editing/adding items), renders the status & vehicle hub inline.
  */
 export default function DriverOnboardingScreen() {
   const router = useRouter();
@@ -69,16 +53,47 @@ export default function DriverOnboardingScreen() {
       : null,
   );
 
-  // Android back inside a registration step returns to the checklist instead of leaving.
-  const inStep = Boolean(activeTarget) && !params.step;
+  // Determine current view: either a specific step or the overview hub
+  const currentStep: OnboardingStep | null = activeTarget
+    ? activeTarget.step
+    : !summary.hasProfile
+      ? 'intro'
+      : summary.nextStep;
+
+  const isSingleStep = Boolean(activeTarget?.single);
+  const showHub = currentStep === null || currentStep === 'done';
+  const wizardIndex = currentStep ? WIZARD_STEPS.indexOf(currentStep) : -1;
+  /** Full wizard (not a single step opened from the hub): back walks to the previous step. */
+  const inWizard = !initialLoading && !isSingleStep && wizardIndex >= 0;
+
+  const exit = () => {
+    if (typeof router.canGoBack === 'function' && router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)');
+    }
+  };
+
+  /** Previous wizard step; the first step goes back to the intro (no profile yet) or leaves. */
+  const goToPreviousStep = () => {
+    if (wizardIndex > 0) {
+      setActiveTarget({ step: WIZARD_STEPS[wizardIndex - 1] });
+    } else if (!summary.hasProfile) {
+      setActiveTarget({ step: 'intro' });
+    } else {
+      exit();
+    }
+  };
+
+  // Android hardware back follows the same step-by-step path as the header arrow.
   useEffect(() => {
-    if (!inStep) return;
+    if (!inWizard) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      setActiveTarget(null);
+      goToPreviousStep();
       return true;
     });
     return () => sub.remove();
-  }, [inStep]);
+  });
 
   if (initialLoading) {
     return (
@@ -88,70 +103,35 @@ export default function DriverOnboardingScreen() {
     );
   }
 
-  const currentStep: OnboardingStep | null = activeTarget?.step ?? null;
-  const isSingleStep = Boolean(activeTarget?.single);
-  const view: 'step' | 'requirements' | 'checklist' | 'hub' = currentStep
-    ? 'step'
-    : !summary.hasProfile
-      ? 'requirements'
-      : !summary.isDriverApproved
-        ? 'checklist'
-        : 'hub';
-  const showHub = view === 'hub';
-
-  const leave = () => {
-    if (typeof router.canGoBack === 'function' && router.canGoBack()) router.back();
-    else router.replace('/(tabs)');
-  };
-
   const handleBack = () => {
-    if (view === 'step' && !params.step) {
+    if (inWizard) {
+      goToPreviousStep();
+      return;
+    }
+    if (!showHub && activeTarget && !params.step) {
       setActiveTarget(null);
       return;
     }
-    leave();
+    exit();
   };
 
-  // After a step is submitted, show the checklist so the driver sees their progress.
-  const advance = () => {
-    if (isSingleStep && params.step && router.canGoBack()) {
-      router.back();
+  const advance = (completed: OnboardingStep) => {
+    if (isSingleStep) {
+      if (params.step && router.canGoBack()) {
+        router.back();
+      } else {
+        setActiveTarget(null);
+      }
       return;
     }
-    setActiveTarget(null);
-  };
-
-  const openDocument = (type: 'identity' | 'license') => {
-    const doc = type === 'identity' ? summary.identity : summary.license;
-    if (!doc) return;
-    router.push({
-      pathname: '/driver-document',
-      params: {
-        type,
-        id: doc.id,
-        ...(doc.licenseClass ? { licenseClass: doc.licenseClass } : {}),
-      },
-    });
-  };
-
-  const openChecklistItem = (key: ChecklistKey) => {
-    const item = registrationChecklist(summary).items.find((i) => i.key === key);
-    const needsAction = !item || checklistNeedsAction(item.status);
-    if (key === 'profile') return setActiveTarget({ step: 'profile' });
-    if (key === 'identity' || key === 'license') {
-      return needsAction ? setActiveTarget({ step: key }) : openDocument(key);
+    // Walk forward one step at a time so steps revisited with "Quay lại" are not skipped.
+    // A vehicle already sent for review is never re-created, so that step closes the wizard.
+    const next = WIZARD_STEPS[WIZARD_STEPS.indexOf(completed) + 1] ?? 'done';
+    if (next === 'done' || (next === 'vehicle' && isStepSubmitted('vehicle', summary))) {
+      setActiveTarget(null);
+    } else {
+      setActiveTarget({ step: next });
     }
-    if (needsAction) {
-      const rejected = summary.vehicles.find((v) => v.verificationStatus === 'REJECTED');
-      const unsent = summary.vehicles.find((v) => v.verificationStatus === 'NOT_SUBMITTED');
-      return setActiveTarget({ step: 'vehicle', vehicleId: unsent ? undefined : rejected?.id });
-    }
-    notifyDialog(
-      item?.status === 'PENDING' ? 'Xe đang chờ duyệt cà-vẹt' : 'Xe đã được duyệt',
-      item?.status === 'PENDING'
-        ? 'Chúng tôi sẽ báo kết quả qua thông báo.'
-        : 'Bạn có thể quản lý xe trong Hồ sơ tài xế sau khi tài khoản được kích hoạt.',
-    );
   };
 
   const resubmitVehicle = activeTarget?.vehicleId
@@ -169,10 +149,8 @@ export default function DriverOnboardingScreen() {
 
   const headerTitle = showHub
     ? 'Hồ sơ tài xế & Phương tiện'
-    : view === 'step'
-      ? isSingleStep && params.step
-        ? 'Cập nhật hồ sơ tài xế'
-        : (STEP_TITLE[currentStep!] ?? 'Đăng ký tài xế')
+    : isSingleStep
+      ? 'Cập nhật hồ sơ tài xế'
       : 'Đăng ký tài xế';
 
   return (
@@ -181,7 +159,7 @@ export default function DriverOnboardingScreen() {
         title={headerTitle}
         onBack={handleBack}
         right={
-          showHub || view === 'checklist' ? (
+          showHub ? (
             <Pressable
               onPress={() => void refetch()}
               accessibilityRole="button"
@@ -196,18 +174,6 @@ export default function DriverOnboardingScreen() {
 
       {!user?.isPhoneVerified ? (
         <PhoneRequired onVerify={() => router.push('/verify-phone')} />
-      ) : view === 'requirements' ? (
-        <RequirementsCheck
-          onReady={() => setActiveTarget({ step: 'profile' })}
-          onNotReady={leave}
-        />
-      ) : view === 'checklist' ? (
-        <RegistrationChecklist
-          summary={summary}
-          refreshing={refreshing && !initialLoading}
-          onRefresh={() => void refetch()}
-          onOpen={openChecklistItem}
-        />
       ) : showHub ? (
         <DriverKycHub
           profile={profile}
@@ -236,8 +202,16 @@ export default function DriverOnboardingScreen() {
         />
       ) : (
         <>
+          {!isSingleStep && <OnboardingStepper step={currentStep} />}
+          {currentStep === 'intro' && (
+            <OnboardingIntro onStart={() => setActiveTarget({ step: 'profile' })} />
+          )}
           {currentStep === 'profile' && (
-            <ProfileStep profile={profile} onDone={advance} onBack={handleBack} />
+            <ProfileStep
+              profile={profile}
+              inWizard={!isSingleStep}
+              onDone={() => advance('profile')}
+            />
           )}
           {currentStep === 'identity' && (
             <DocumentStep
@@ -245,8 +219,8 @@ export default function DriverOnboardingScreen() {
               type="IDENTITY_CARD"
               previous={summary.identity}
               update={activeTarget?.mode === 'update'}
-              onDone={advance}
-              onBack={handleBack}
+              onDone={() => advance('identity')}
+              onBack={inWizard ? goToPreviousStep : undefined}
             />
           )}
           {currentStep === 'license' && (
@@ -255,8 +229,8 @@ export default function DriverOnboardingScreen() {
               type="DRIVER_LICENSE"
               previous={targetLicense}
               update={activeTarget?.mode === 'update'}
-              onDone={advance}
-              onBack={handleBack}
+              onDone={() => advance('license')}
+              onBack={inWizard ? goToPreviousStep : undefined}
             />
           )}
           {currentStep === 'vehicle' && (
@@ -264,9 +238,8 @@ export default function DriverOnboardingScreen() {
               licenseClass={summary.license?.licenseClass}
               licenseClasses={summary.licenses}
               existingVehicle={resubmitVehicle}
-              requireConsent={!isSingleStep && !summary.isDriverApproved && !resubmitVehicle}
-              onDone={advance}
-              onBack={handleBack}
+              onDone={() => advance('vehicle')}
+              onSkip={isSingleStep ? undefined : () => setActiveTarget(null)}
             />
           )}
         </>

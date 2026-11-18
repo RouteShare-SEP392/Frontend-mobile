@@ -53,6 +53,10 @@ export function BookingJourneyTimeline({
             <Text className="font-bold text-ink">
               Nghỉ {index + 1} · {stop.stopName || stop.stopAddress}
             </Text>
+            {/* The driver's name for a stop can be short ("chợ"); the address says which one. */}
+            {stop.stopAddress && stop.stopAddress !== stop.stopName ? (
+              <Text className="text-ink mt-1">{stop.stopAddress}</Text>
+            ) : null}
             <Text className="text-muted mt-1">
               Đến {journeyTime(stop.plannedArrivalTime)} · Rời{' '}
               {journeyTime(stop.plannedDepartureTime)}

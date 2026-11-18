@@ -11,7 +11,7 @@ import { PublishStepHeader } from './publish-step-header';
 import { PublishLocationStep } from './publish-location-step';
 import { PublishRoutePreview } from './publish-route-preview';
 import { PublishScheduleStep } from './publish-schedule-step';
-import { VehicleStep } from './vehicle-step';
+import { VehicleStep, VehicleStepFooter } from './vehicle-step';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 
 interface Props {
@@ -50,7 +50,8 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-canvas">
       <ScrollView
-        className="flex-1 px-5 pt-5"
+        className="flex-1 px-5 pt-3"
+        contentContainerStyle={{ paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -67,6 +68,7 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
           }
           onBack={wizard.currentStep === 5 ? () => wizard.setCurrentStep(4) : undefined}
         />
+        <View className="h-4" />
         {!wizard.editingTrip && !wizard.editingRecurringTemplate && wizard.currentStep === 1 && (
           <PublishModePicker
             recurring={wizard.recurring}
@@ -106,6 +108,7 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
           ))}
         {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} showSubmit={false} />}
       </ScrollView>
+      {wizard.currentStep === 1 && !wizard.editingTrip && <VehicleStepFooter wizard={wizard} />}
       {wizard.currentStep === 5 && <PublishSubmitFooter wizard={wizard} />}
       <TripChangeConfirmation flow={wizard.changeFlow} />
     </SafeAreaView>

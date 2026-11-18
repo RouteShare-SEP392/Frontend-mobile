@@ -115,9 +115,12 @@ export function Badge({
   return (
     <View className={`flex-row items-center self-start rounded-full px-2.5 py-1 ${TONE_BG[tone]}`}>
       {toneIcon ? <Icon icon={toneIcon.icon} size="xs" tone={toneIcon.tone} /> : null}
+      {/* Android under-measures bold Vietnamese text and wraps the last word out of the pill
+          ("Đã huỷ" → "Đã"); keep one line with the simple break strategy. */}
       <Text
         className={`text-xs font-semibold ${TONE_TEXT[tone]} ${toneIcon ? 'ml-1' : ''}`}
         numberOfLines={1}
+        textBreakStrategy="simple"
       >
         {label}
       </Text>

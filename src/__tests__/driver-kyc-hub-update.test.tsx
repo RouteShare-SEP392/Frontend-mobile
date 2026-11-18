@@ -6,6 +6,10 @@ import type { DriverProfileData, DriverVerificationItem } from '@/graphql/querie
 
 jest.mock('@apollo/client/react', () => ({ useMutation: () => [jest.fn()] }));
 jest.mock('@/components/ui/uber-tile-icon', () => ({ UberTileIcon: () => null }));
+jest.mock('@/context/auth.context', () => ({ useAuth: () => ({ user: null }) }));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
 
 function doc(
   type: DriverVerificationItem['type'],
@@ -52,30 +56,32 @@ it('shows the active-driver banner', async () => {
   expect(view.getByText('Tài khoản tài xế đang hoạt động')).toBeTruthy();
 });
 
-it('puts experience in its own "Giới thiệu" group and opens the profile step', async () => {
+it('puts experience in its own "Thông tin tài xế" group and opens the profile step', async () => {
   const { view, onOpenStep } = await renderHub([]);
-  expect(view.getByText('Giới thiệu')).toBeTruthy();
-  await fireEvent.press(view.getByLabelText('Kinh nghiệm 3 năm'));
+  expect(view.getByText('Thông tin tài xế')).toBeTruthy();
+  expect(view.getByText('Kinh nghiệm 3 năm')).toBeTruthy();
+  await fireEvent.press(view.getByLabelText('Thông tin tài xế, xem hoặc chỉnh sửa'));
   expect(onOpenStep).toHaveBeenCalledWith('profile');
 });
 
-it('shows one secondary line, no pill for approved documents, and opens the detail page', async () => {
+it('shows the masked number and expiry, no badge when approved, and opens the detail page', async () => {
   const identity = doc('IDENTITY_CARD', 'APPROVED');
   const license = doc('DRIVER_LICENSE', 'APPROVED', { expiresAt: '2030-12-15T00:00:00Z' });
   const { view, onOpenDocument } = await renderHub([identity, license]);
 
-  expect(view.getByText('•••• 7890')).toBeTruthy();
-  expect(view.getByText('Hết hạn 12/2030')).toBeTruthy();
+  expect(view.getAllByText('•••• 7890')).toHaveLength(2);
+  expect(view.getByText('Hạn sử dụng: 12/2030')).toBeTruthy();
+  // Approved is the normal state: no badge, but screen readers still hear it.
   expect(view.queryByText('Đã duyệt')).toBeNull();
   expect(view.queryByText('Sửa')).toBeNull();
   expect(view.queryByText('Cập nhật')).toBeNull();
 
-  await fireEvent.press(view.getByLabelText('Căn cước công dân'));
-  await fireEvent.press(view.getByLabelText('Giấy phép lái xe · B2'));
+  await fireEvent.press(view.getByLabelText('Căn cước công dân, Đã duyệt'));
+  await fireEvent.press(view.getByLabelText('Giấy phép lái xe · B2, Đã duyệt'));
   expect(onOpenDocument.mock.calls).toEqual([[identity], [license]]);
 });
 
-it('shows "Chờ duyệt" and "Bị từ chối" pills only when attention is needed', async () => {
+it('shows "Chờ duyệt" and "Bị từ chối" badges for documents under review or rejected', async () => {
   const { view } = await renderHub([
     doc('IDENTITY_CARD', 'PENDING'),
     doc('DRIVER_LICENSE', 'REJECTED'),

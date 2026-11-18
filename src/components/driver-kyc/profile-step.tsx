@@ -1,18 +1,19 @@
 import React from 'react';
-import { View, Text, TextInput, ScrollView } from 'react-native';
+import { View, TextInput, ScrollView } from 'react-native';
 import type { DriverProfileData } from '@/graphql/queries/driver.queries';
 import { useDriverProfileForm } from '@/hooks/use-driver-profile-form';
 import { ExperiencePicker } from './experience-picker';
+import { FIELD_INPUT_CLASS, FieldLabel, StepHeading } from './step-heading';
 import { StepFooter } from './step-footer';
 
 interface Props {
   profile: DriverProfileData | null;
   onDone: () => void;
-  /** Back to the previous screen (the registration checklist). */
-  onBack?: () => void;
+  /** Inside the wizard the action continues to the next step instead of only saving. */
+  inWizard?: boolean;
 }
 
-export function ProfileStep({ profile, onDone, onBack }: Props) {
+export function ProfileStep({ profile, onDone, inWizard = false }: Props) {
   const form = useDriverProfileForm(profile);
 
   const handleNext = async () => {
@@ -22,19 +23,19 @@ export function ProfileStep({ profile, onDone, onBack }: Props) {
   return (
     <>
       <ScrollView
-        className="flex-1 px-5 pt-4"
+        className="flex-1 px-5 pt-5"
+        contentContainerStyle={{ paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-surface rounded-2xl p-4 border border-border">
-          <ExperiencePicker
-            label="Số năm kinh nghiệm lái xe *"
-            value={form.experience}
-            onChange={form.setExperience}
-          />
-          <View className="mb-4" />
+        <StepHeading step="profile" />
+        <View>
+          <FieldLabel>Số năm kinh nghiệm lái xe *</FieldLabel>
+          <View className="mb-5">
+            <ExperiencePicker value={form.experience} onChange={form.setExperience} />
+          </View>
 
-          <Text className="text-xs font-bold text-ink mb-1.5">Giới thiệu ngắn (tuỳ chọn)</Text>
+          <FieldLabel>Giới thiệu ngắn (tuỳ chọn)</FieldLabel>
           <TextInput
             value={form.bio}
             onChangeText={form.setBio}
@@ -42,16 +43,14 @@ export function ProfileStep({ profile, onDone, onBack }: Props) {
             multiline
             maxLength={300}
             textAlignVertical="top"
-            className="bg-canvas border border-border rounded-xl px-4 py-3 text-sm text-ink h-20"
+            className={`${FIELD_INPUT_CLASS} h-28`}
           />
         </View>
       </ScrollView>
       <StepFooter
-        primaryLabel={profile ? 'Lưu' : 'Tiếp tục'}
+        primaryLabel={profile && !inWizard ? 'Lưu' : 'Tiếp tục'}
         onPrimary={handleNext}
         loading={form.submitting}
-        secondaryLabel={onBack ? 'Quay lại' : undefined}
-        onSecondary={onBack}
       />
     </>
   );

@@ -9,7 +9,7 @@ import { Chip, Field } from '../../kit/primitives';
 import { Button } from '@/components/ui/button';
 import { useGo } from '../../navigation';
 
-const TYPES = ['Xe máy (2 bánh)', 'Ô tô 4-5 chỗ', 'Ô tô 7 chỗ'];
+const TYPES = ['Xe máy (2 bánh)', 'Ô tô 4 chỗ', 'Ô tô 7 chỗ'];
 
 export function VehicleFormScreen() {
   const go = useGo();

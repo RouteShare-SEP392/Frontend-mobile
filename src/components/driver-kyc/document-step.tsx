@@ -3,25 +3,22 @@ import { View, Text, TextInput, ScrollView } from 'react-native';
 import type { DriverDocumentType, DriverVerificationItem } from '@/graphql/queries/driver.queries';
 import { useDriverDocumentForm } from '@/hooks/use-driver-document-form';
 import { LicenseClassPicker } from './license-class-picker';
-import { CaptureTips, DocumentPhotoSlot } from './capture-guide';
+import { PhotoUploadField } from './photo-upload-field';
 import { RejectionNotice } from './rejection-notice';
+import { FIELD_INPUT_CLASS, FieldLabel, StepHeading } from './step-heading';
 import { StepFooter } from './step-footer';
 import { UploadProgressBanner } from './upload-progress-banner';
 
 const COPY: Record<
   DriverDocumentType,
-  { heading: string; short: string; numberLabel: string; placeholder: string; maxLength: number }
+  { numberLabel: string; placeholder: string; maxLength: number }
 > = {
   IDENTITY_CARD: {
-    heading: 'Chụp căn cước công dân',
-    short: 'CCCD',
     numberLabel: 'Số CCCD (12 chữ số) *',
     placeholder: 'VD: 079201001234',
     maxLength: 12,
   },
   DRIVER_LICENSE: {
-    heading: 'Chụp giấy phép lái xe',
-    short: 'GPLX',
     numberLabel: 'Số GPLX *',
     placeholder: 'Số in trên thẻ GPLX',
     maxLength: 15,
@@ -49,10 +46,12 @@ export function DocumentStep({ type, previous, update = false, onDone, onBack }:
     <>
       {form.isUploading && <UploadProgressBanner message={form.uploadProgress} />}
       <ScrollView
-        className="flex-1 px-5 pt-4"
+        className="flex-1 px-5 pt-5"
+        contentContainerStyle={{ paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <StepHeading step={type === 'IDENTITY_CARD' ? 'identity' : 'license'} />
         {update && (
           <View className="mb-3 rounded-2xl border border-info-soft bg-info-soft px-4 py-3">
             <Text className="text-sm font-bold text-info-strong">
@@ -70,44 +69,15 @@ export function DocumentStep({ type, previous, update = false, onDone, onBack }:
           </View>
         )}
 
-        {!update && (
-          <View className="mb-4">
-            <Text className="text-xl font-bold text-ink">{copy.heading}</Text>
-            <Text className="mt-1 text-sm text-muted">
-              Chụp rõ 2 mặt, sau đó kiểm tra lại thông tin trên thẻ.
-            </Text>
-          </View>
-        )}
-
-        <CaptureTips />
-
-        <View className="mt-5 gap-4">
-          <DocumentPhotoSlot
-            label={`Mặt trước ${copy.short}`}
-            uri={form.frontUrl}
-            onPress={form.uploadFront}
-            disabled={form.isUploading}
-          />
-          <DocumentPhotoSlot
-            label={`Mặt sau ${copy.short}`}
-            uri={form.backUrl}
-            onPress={form.uploadBack}
-            disabled={form.isUploading}
-          />
-        </View>
-
-        <Text className="mb-2 mt-6 px-1 text-xs font-bold uppercase tracking-wider text-muted">
-          Thông tin trên thẻ
-        </Text>
-        <View className="mb-6 rounded-2xl border border-border bg-surface p-4">
+        <View>
           {type === 'DRIVER_LICENSE' && (
-            <View className="mb-4">
-              <Text className="mb-1.5 text-xs font-bold text-ink">Hạng bằng lái *</Text>
+            <View className="mb-5">
+              <FieldLabel>Hạng bằng lái *</FieldLabel>
               <LicenseClassPicker value={form.licenseClass} onChange={form.setLicenseClass} />
             </View>
           )}
 
-          <Text className="mb-1.5 text-xs font-bold text-ink">{copy.numberLabel}</Text>
+          <FieldLabel>{copy.numberLabel}</FieldLabel>
           <TextInput
             value={form.documentNumber}
             onChangeText={form.handleDocumentNumberChange}
@@ -116,22 +86,52 @@ export function DocumentStep({ type, previous, update = false, onDone, onBack }:
             autoCorrect={false}
             maxLength={copy.maxLength}
             placeholder={copy.placeholder}
-            className={`rounded-xl border bg-canvas px-4 py-3 text-sm text-ink ${
+            className={`${FIELD_INPUT_CLASS} ${
               form.validation.error
                 ? 'border-danger'
                 : form.validation.isValid
                   ? 'border-primary'
-                  : 'border-border'
+                  : ''
             }`}
           />
           {form.validation.error ? (
-            <Text className="mt-1 text-xs text-danger">{form.validation.error}</Text>
-          ) : null}
+            <Text className="text-xs text-danger mt-1.5 mb-4">{form.validation.error}</Text>
+          ) : (
+            <View className="mb-6" />
+          )}
+
+          <View className="bg-info-soft rounded-xl px-4 py-3 mb-4">
+            <Text className="text-sm text-ink leading-5">
+              Chụp rõ nét, đủ 4 góc thẻ và không bị lóa sáng.
+            </Text>
+          </View>
+          <View className="mb-5">
+            <PhotoUploadField
+              card
+              label="Mặt trước *"
+              uri={form.frontUrl}
+              onPress={form.uploadFront}
+              disabled={form.isUploading}
+            />
+          </View>
+          <PhotoUploadField
+            card
+            label="Mặt sau *"
+            uri={form.backUrl}
+            onPress={form.uploadBack}
+            disabled={form.isUploading}
+          />
         </View>
       </ScrollView>
       <StepFooter
         primaryLabel={
-          update ? 'Gửi cập nhật' : previous?.status === 'REJECTED' ? 'Nộp lại' : 'Gửi duyệt'
+          update
+            ? 'Gửi cập nhật'
+            : form.unchanged
+              ? 'Tiếp tục'
+              : previous?.status === 'REJECTED'
+                ? 'Nộp lại'
+                : 'Nộp & tiếp tục'
         }
         onPrimary={handleNext}
         loading={form.submitting}

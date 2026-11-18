@@ -12,13 +12,13 @@ interface Props {
 type ServiceAction = { href: Href } | { vehicle: VehicleFilter };
 
 /**
- * Icon size that fills a quarter of the card on any phone width: screen minus the card's
- * side margins (mx-5) and padding (p-2), split in four, minus each tile's own inset (p-1 + px-1).
+ * Icon size for a quarter of the card: screen minus the card's side margins (mx-5) and padding
+ * (p-2), split in four, minus each tile's own inset. Tiles are cropped tight to their art, so a
+ * compact size keeps the 3D art dense instead of stretching thin details (wheel spokes, clock hands).
  */
 function tileIconSize(screenWidth: number): number {
   const tileInner = (screenWidth - 40 - 16) / 4 - 16;
-  // `fit` icons are cropped to their art (no floor shadow), so they can use the whole tile.
-  return Math.round(Math.max(48, Math.min(88, tileInner * 0.92)));
+  return Math.round(Math.max(48, Math.min(68, tileInner * 0.88)));
 }
 
 type Service = {
@@ -55,10 +55,8 @@ const ServiceShortcut = React.memo(function ServiceShortcut({
       accessibilityRole="button"
       accessibilityLabel={service.label}
     >
-      <View className="my-1">
-        <UberTileIcon name={service.tile} size={iconSize} fit />
-      </View>
-      <Text className="mt-1.5 text-center text-[13px] font-semibold text-ink" numberOfLines={2}>
+      <UberTileIcon name={service.tile} size={iconSize} />
+      <Text className="mt-2 text-center text-[13px] font-semibold text-ink" numberOfLines={2}>
         {service.label}
       </Text>
     </Pressable>

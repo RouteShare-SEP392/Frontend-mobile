@@ -6,7 +6,7 @@
 import React from 'react';
 import Svg, { Circle, G, Polygon as SvgPolygon, Polyline } from 'react-native-svg';
 import { art, semantic } from '@/theme/tokens';
-import { box, circle, extrude, poly, project, radial, TileShadowContext, type P3 } from './iso';
+import { box, circle, extrude, poly, project, radial, type P3 } from './iso';
 import { UberCar, UberConvertible, UberMpv } from './uber-car';
 
 /**
@@ -575,58 +575,44 @@ export type UberTileName = keyof typeof SHAPES;
 export const UBER_TILE_NAMES = Object.keys(SHAPES) as UberTileName[];
 
 /**
- * Drawn bounds of each tile inside the 64×64 canvas (measured without the floor shadow), as
- * [minX, minY, maxX, maxY]. `fit` crops the viewBox to these so the art fills its container.
+ * Square crop of each artwork inside the 64×64 drawing grid, so the art fills the box it is
+ * placed in instead of floating in empty space (no ground shadows). Optically sized: a square
+ * box sized so the art covers ~72% of it, which lets wide cars span the full width while square
+ * or tall art (wheel, calendar, wallet) is trimmed to the same visual weight.
+ * Re-measure the art bounds (+1.5 margin) when a shape changes; the art must stay inside.
  */
-const ART_BOUNDS: Record<UberTileName, [number, number, number, number]> = {
-  car: [7.8, 20.8, 56.2, 47.9],
-  'car-empty': [7.8, 20.8, 56.2, 47.9],
-  carpool: [7.8, 15.8, 56.2, 47.9],
-  car7: [7.4, 16.1, 56.9, 48.0],
-  // ring is a 5.5-wide stroke around these points: pad its half-width into the bounds
-  publish: [17.3, 12.9, 46.9, 42.9],
-  bike: [11.1, 12.4, 51.6, 44.5],
-  calendar: [17.0, 8.5, 48.6, 45.6],
-  repeat: [7.7, 28.8, 56.3, 50.1],
-  wallet: [14.3, 9.2, 46.6, 45.5],
-  history: [15.3, 6.8, 48.7, 40.6],
-  phone: [17.9, 8.6, 47.0, 40.1],
-  shield: [16.5, 7.0, 47.5, 40.9],
-  bell: [16.5, 8.9, 47.5, 42.1],
-  pin: [19.2, 6.4, 44.8, 44.1],
-  star: [15.5, 7.0, 48.5, 40.3],
-  chat: [15.2, 3.3, 52.4, 34.9],
+export const TILE_VIEWBOX: Record<UberTileName, string> = {
+  car: '8.5 8.9 47.1 47.1',
+  carpool: '6.8 4.8 50.5 50.5',
+  car7: '6.7 4.8 50.8 50.8',
+  'car-empty': '8.5 8.9 47.1 47.1',
+  publish: '12.9 8.6 38.5 38.5',
+  bike: '8.3 5.4 46.1 46.1',
+  calendar: '10.9 5.1 44.0 44.0',
+  repeat: '6.2 13.7 51.6 51.6',
+  wallet: '8.5 5.4 43.9 43.9',
+  history: '10.4 2.2 43.2 43.2',
+  phone: '12.8 4.7 39.2 39.2',
+  shield: '11.1 3.1 41.7 41.7',
+  bell: '10.9 3.8 42.0 42.0',
+  pin: '11.6 4.9 40.8 40.8',
+  star: '10.7 2.3 42.7 42.7',
+  chat: '11.8 -2.9 44.0 44.0',
 };
-// Covers the 1.1-wide rounded outline on every face plus a little air.
-const FIT_PAD = 2;
 
-/**
- * Uber-style 3D tile. Default: the art sits in a 64×64 canvas with a soft floor shadow.
- * `fit`: the viewBox is cropped to the art and the shadow dropped, so the icon fills its
- * `size`×`size` box (wide art such as cars fills the width; tall art fills the height).
- */
 export function UberTileIcon({
   name,
   size = 56,
-  fit = false,
 }: {
   name: UberTileName;
   size?: number;
+  /** Kept for existing call sites: every tile is now cropped to its art with no shadow. */
   fit?: boolean;
 }) {
   const Shape = SHAPES[name];
-  const [x0, y0, x1, y1] = ART_BOUNDS[name];
-  const viewBox = fit
-    ? `${x0 - FIT_PAD} ${y0 - FIT_PAD} ${x1 - x0 + FIT_PAD * 2} ${y1 - y0 + FIT_PAD * 2}`
-    : '0 0 64 64';
   return (
-    <TileShadowContext.Provider value={!fit}>
-      <Svg width={size} height={size} viewBox={viewBox}>
-        {!fit && (
-          <Polygon points={circle('z', [0, 0, 0], 6.4)} fill={art.shadow} fillOpacity={0.08} />
-        )}
-        <Shape />
-      </Svg>
-    </TileShadowContext.Provider>
+    <Svg width={size} height={size} viewBox={TILE_VIEWBOX[name]}>
+      <Shape />
+    </Svg>
   );
 }

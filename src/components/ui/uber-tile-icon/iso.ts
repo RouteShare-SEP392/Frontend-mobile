@@ -1,5 +1,3 @@
-import { createContext } from 'react';
-
 /**
  * Tiny 3/4-view projection helpers for RouteShare's Uber-style 3D service tiles.
  * World axes: x → right (car length), y → toward the viewer, z → up.
@@ -121,6 +119,3 @@ export function radial(
   }
   return pts;
 }
-
-/** Whether tiles draw their soft floor shadow; `UberTileIcon fit` turns it off. */
-export const TileShadowContext = createContext(true);
