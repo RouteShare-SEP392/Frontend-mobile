@@ -1123,23 +1123,12 @@ Bottom tabs — approved drivers (5):
 not on the Home service grid. Passengers become drivers via
 Account -> "Trở thành tài xế" (becomes "Hồ sơ tài xế" after approval).
 
-Driver onboarding redesign (17/11/2026, Grab Driver–style; supersedes the linear wizard below):
-- No profile yet → requirements check "Bạn đã có đủ những thứ sau?" (CCCD gắn chip còn hạn, GPLX
-  phù hợp, xe + cà-vẹt, SĐT đã xác thực) with "Chưa đủ" (leave) / "Tôi đã sẵn sàng" (profile step).
-- Not yet approved → one registration checklist: "Hoàn thành X/4" progress bar, rows Thông tin tài
-  xế / Căn cước công dân / Giấy phép lái xe / Phương tiện & cà-vẹt with a check or empty ring and a
-  status pill, and a sticky "Tiếp tục: <next>" / "Nộp lại: <rejected>" button. Submitting a step
-  returns to the checklist. When everything is in and something is pending, a review timeline
-  (Đã gửi hồ sơ → Đang duyệt giấy tờ → Kết quả, "báo kết quả qua thông báo") replaces the button.
-  Submitted CCCD/GPLX rows open /driver-document. Approved drivers keep the documents hub.
-- Document steps (CCCD, GPLX, cà-vẹt): capture tips first (đủ 4 góc, không loá, dùng bản gốc),
-  then full-width ID-card-shaped photo slots stacked front/back ("Chạm để chụp hoặc chọn ảnh",
-  "Chụp lại" on a photo; camera/library choice from the upload hook), then the numbers/class.
-- Vehicle step: "Loại xe", "Thông tin xe", optional vehicle photo, then "Cà-vẹt" with the same
-  photo slots. On a first registration "Gửi hồ sơ" stays disabled until the accuracy pledge
-  ("Tôi cam kết…") is ticked. No OCR/auto-capture (needs an eKYC SDK or backend support).
+Driver onboarding (merge of feature/fit-icons-cas into feature/icons-car, 18/11/2026): the
+linear wizard below is the current flow. The checklist/requirements-check variant from
+feature/icons-car was not kept (it remains in that branch's history); its experience picker
+(quick picks + stepper) is used for "Số năm kinh nghiệm" in the profile step.
 
-Previous flow (kept for reference), app/driver-onboarding.tsx, one wizard:
+Current flow, app/driver-onboarding.tsx, one wizard (back/Android back walk to the previous step):
 
     [Intro] -> 1 "Thông tin" -> 2 CCCD -> 3 GPLX -> 4 "Phương tiện" -> ["Đã gửi"]
 
@@ -1164,12 +1153,13 @@ Previous flow (kept for reference), app/driver-onboarding.tsx, one wizard:
   horizontal 3-stage progress Nộp giấy tờ → Duyệt hồ sơ → Kích hoạt tài khoản),
   mapped from profile verificationStatus; a future suspendedUntil shows "Tạm ngưng".
   No review-time promise is shown.
-- Status screen sections (17/11/2026): "Thông tin tài xế" (experience, bio, driver
-  rating only when reviewCountAsDriver > 0), "Giấy tờ tài xế" (masked number, a badge for
-  every status incl. "Đã duyệt", expiry only when the API sends expiresAt, rejection reason
-  inline), "Phương tiện". Vehicle cards show verification (badge) and usage
-  ("Đang sử dụng"/"Ngừng sử dụng", approved vehicles only) separately; there is no switch on
-  the card. Tapping a vehicle opens a sheet with details, cà-vẹt submit/update and, for
+- Status screen sections (18/11/2026): "Thông tin tài xế" (driver avatar from the profile
+  photo, experience, bio, driver rating only when reviewCountAsDriver > 0), "Giấy tờ tài xế"
+  (masked number; a badge only when it needs attention — not submitted, pending, rejected,
+  expiring/expired — none for approved; expiry only when the API sends expiresAt; rejection
+  reason inline), "Phương tiện". Vehicle cards label only what needs attention (pending /
+  rejected / "Ngừng sử dụng" / submit cà-vẹt); approved + in use shows no label. There is no
+  switch on the card. Tapping a vehicle opens a sheet with details, cà-vẹt submit/update and, for
   approved vehicles only, "Ngừng sử dụng / Sử dụng lại" via toggleVehicleActive; the label
   changes only after the API confirms and API errors are shown as returned.
 - Rejected documents are never re-opened automatically. /driver-profile is the
@@ -1412,7 +1402,7 @@ These decisions supersede earlier published-only approval, pre-pickup cancellati
 - Preserve coordinates at overlap: use explicit pin-tip/dot-center anchors and layering rather than geographic displacement. Missing/stale vehicle GPS never becomes a fabricated car at pickup/origin. Before verified boarding show vehicle and booked pickup together; after authoritative BOARD hide the redundant own dot but keep the passenger's pickup and destination pins (changed 17/11/2026: the passenger map always shows car, pickup and destination). Slice 1 lacks boarding state; do not infer it from GPS proximity.
 - Design: Frontend-mobile/docs/superpowers/specs/2026-10-25-passenger-live-map-markers-design.md (workspace-relative). Semantic variants, native pin-tip/dot-center anchors, vehicle heading, metre-based accuracy overlay and passenger car/pickup framing are implemented. Preserve manual pan; stale car omission and overlap-role regressions are covered. BOARD-dependent presentation remains deferred.
 
-- Trip detail markers (17/11/2026): on the driver's trip detail map each passenger pickup/dropoff is a hollow dot with a black border (`stopKind: 'passenger'`, kept at its real coordinate and drawn above a coinciding trip stop); scheduled rest stops stay numbered amber/orange; trip origin is a filled dot and destination a pin. The passenger view keeps the filled origin dot and destination pin and shows no passenger dots.
+- Trip detail markers (17/11/2026): on the driver's trip detail map each passenger pickup/dropoff is a hollow dot with a dark outline (`ring` marker variant, kept at its real coordinate); scheduled rest stops stay numbered amber/orange; trip origin is a filled dot and destination a pin. The passenger view keeps the filled origin dot and destination pin and shows no passenger dots.
 - Driver-map clarification (confirmed 25/10/2026): render the driver's fresh local GPS dot and route/milestones only; never add a separate vehicle icon or duplicate server-position marker on the driver view. The car icon is for passengers tracking the approaching vehicle.
 
 ### Journey review UX (confirmed 25/10/2026; design, not implemented)
