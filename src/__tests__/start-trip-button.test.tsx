@@ -100,7 +100,8 @@ it('refreshes an overdue published state with bounded retries and stops after te
       onRefresh={refresh}
     />,
   );
-  expect(ui.getByText('Chuyến đã hết hạn do chưa khởi hành.')).toBeTruthy();
+  expect(ui.queryByText('Đã quá hạn bắt đầu')).toBeNull();
+  expect(ui.queryByRole('button')).toBeNull();
   await act(async () => {
     await jest.advanceTimersByTimeAsync(60_000);
   });
