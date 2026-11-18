@@ -35,6 +35,9 @@ interface Props {
 export function VehicleCard({ vehicle, onOpen, onSubmitPaper }: Props) {
   const status = vehicle.verificationStatus;
   const needsPaper = status === 'NOT_SUBMITTED' || status === 'REJECTED';
+  // The normal state (approved and in use) needs no label; only show what needs attention.
+  const showStatus = status !== 'APPROVED';
+  const stopped = status === 'APPROVED' && !vehicle.isActive;
   const name = `${vehicle.make} ${vehicle.model}`.trim();
 
   return (
@@ -62,24 +65,26 @@ export function VehicleCard({ vehicle, onOpen, onSubmitPaper }: Props) {
         <Icon icon={ChevronRight} size="sm" tone="subtle" />
       </Pressable>
 
-      <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-4 -mt-1">
-        <KycStatusBadge status={status} />
-        {status === 'APPROVED' ? <VehicleUsage active={vehicle.isActive} /> : null}
-        {needsPaper ? (
-          <Pressable
-            onPress={onSubmitPaper}
-            accessibilityRole="button"
-            hitSlop={6}
-            className={`min-h-9 px-3.5 rounded-xl items-center justify-center ${
-              status === 'REJECTED' ? 'bg-danger' : 'bg-primary'
-            } active:opacity-85`}
-          >
-            <Text className="text-sm font-bold text-on-primary">
-              {status === 'REJECTED' ? 'Nộp lại cà-vẹt' : 'Nộp cà-vẹt'}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
+      {showStatus || stopped || needsPaper ? (
+        <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-4 -mt-1">
+          {showStatus ? <KycStatusBadge status={status} /> : null}
+          {stopped ? <VehicleUsage active={false} /> : null}
+          {needsPaper ? (
+            <Pressable
+              onPress={onSubmitPaper}
+              accessibilityRole="button"
+              hitSlop={6}
+              className={`min-h-9 px-3.5 rounded-xl items-center justify-center ${
+                status === 'REJECTED' ? 'bg-danger' : 'bg-primary'
+              } active:opacity-85`}
+            >
+              <Text className="text-sm font-bold text-on-primary">
+                {status === 'REJECTED' ? 'Nộp lại cà-vẹt' : 'Nộp cà-vẹt'}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
       {status === 'REJECTED' ? (
         <View className="px-4 pb-4 -mt-1">

@@ -13,19 +13,16 @@ interface Props {
 const options: {
   recurring: boolean;
   title: string;
-  description: string;
   tile: UberTileName;
 }[] = [
   {
     recurring: false,
     title: 'Chuyến lẻ',
-    description: 'Đăng một chuyến vào ngày bạn chọn.',
     tile: 'publish',
   },
   {
     recurring: true,
-    title: 'Chuyến định kỳ',
-    description: 'Chọn các thứ thường đi trong tuần.',
+    title: 'Định kỳ',
     tile: 'calendar',
   },
 ];
@@ -41,7 +38,7 @@ export function PublishModePicker({ recurring, disabled, onChange, onManage }: P
         accessibilityLabel="Loại chuyến"
         style={styles.options}
       >
-        {options.map(({ recurring: value, title, description, tile }) => {
+        {options.map(({ recurring: value, title, tile }) => {
           const selected = value === recurring;
           return (
             <Pressable
@@ -63,17 +60,14 @@ export function PublishModePicker({ recurring, disabled, onChange, onManage }: P
                 disabled && styles.disabled,
               ]}
             >
-              <View cssInterop={false} style={styles.row}>
-                <UberTileIcon name={tile} size={48} />
-                <View cssInterop={false} style={[styles.radio, selected && styles.radioSelected]}>
-                  {selected && <View cssInterop={false} style={styles.radioDot} />}
-                </View>
-              </View>
-              <Text cssInterop={false} style={[styles.title, selected && styles.selectedTitle]}>
+              {/* Selection reads from the green border, fill and title; no radio dot. */}
+              <UberTileIcon name={tile} size={40} />
+              <Text
+                cssInterop={false}
+                numberOfLines={1}
+                style={[styles.title, selected && styles.selectedTitle]}
+              >
                 {title}
-              </Text>
-              <Text cssInterop={false} style={styles.description}>
-                {description}
               </Text>
             </Pressable>
           );
@@ -82,9 +76,9 @@ export function PublishModePicker({ recurring, disabled, onChange, onManage }: P
       {/* Schedule management only matters for recurring trips. */}
       {recurring && (
         <View cssInterop={false} style={styles.recurringBox}>
-          <Text cssInterop={false} style={styles.note}>
+          {/* <Text cssInterop={false} style={styles.note}>
             Bạn sẽ xem và xác nhận các ngày trong 7 ngày tới trước khi đăng.
-          </Text>
+          </Text> */}
           <Pressable
             cssInterop={false}
             disabled={disabled}
@@ -110,11 +104,14 @@ const styles = StyleSheet.create({
   container: { marginBottom: 24, gap: 10 },
   heading: { fontSize: 16, fontWeight: '700', color: colors.text },
   options: { flexDirection: 'row', gap: 10 },
+  // Icon on the left, label on its right: one compact row per option.
   option: {
     flex: 1,
-    minHeight: 132,
-    padding: 14,
-    gap: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    gap: 10,
     borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: 16,
@@ -122,21 +119,8 @@ const styles = StyleSheet.create({
   },
   selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   pressed: { opacity: 0.85 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  radio: {
-    width: 22,
-    height: 22,
-    borderWidth: 2,
-    borderColor: colors.borderStrong,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioSelected: { borderColor: colors.primary },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  title: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 4 },
+  title: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
   selectedTitle: { color: colors.primary },
-  description: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
   recurringBox: {
     paddingHorizontal: 14,
     paddingTop: 10,

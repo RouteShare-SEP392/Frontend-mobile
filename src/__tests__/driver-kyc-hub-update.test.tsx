@@ -64,14 +64,15 @@ it('puts experience in its own "Thông tin tài xế" group and opens the profil
   expect(onOpenStep).toHaveBeenCalledWith('profile');
 });
 
-it('shows the masked number, expiry, an approved badge, and opens the detail page', async () => {
+it('shows the masked number and expiry, no badge when approved, and opens the detail page', async () => {
   const identity = doc('IDENTITY_CARD', 'APPROVED');
   const license = doc('DRIVER_LICENSE', 'APPROVED', { expiresAt: '2030-12-15T00:00:00Z' });
   const { view, onOpenDocument } = await renderHub([identity, license]);
 
   expect(view.getAllByText('•••• 7890')).toHaveLength(2);
   expect(view.getByText('Hạn sử dụng: 12/2030')).toBeTruthy();
-  expect(view.getAllByText('Đã duyệt')).toHaveLength(2);
+  // Approved is the normal state: no badge, but screen readers still hear it.
+  expect(view.queryByText('Đã duyệt')).toBeNull();
   expect(view.queryByText('Sửa')).toBeNull();
   expect(view.queryByText('Cập nhật')).toBeNull();
 

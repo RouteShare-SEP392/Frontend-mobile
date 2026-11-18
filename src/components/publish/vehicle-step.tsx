@@ -37,7 +37,15 @@ const luggage: { key: Wizard['luggageAllowed']; label: string; icon: LucideIcon 
 
 /** Shared seats exclude the driver's own seat (same rule as `usePublishTrip`). */
 const maxSharedSeats = (v: VehicleItem) => Math.max(1, v.seatCapacity - 1);
-const typeLabel = (v: VehicleItem) => VEHICLE_TYPES.find((t) => t.id === v.vehicleType)?.label;
+/**
+ * Seats as drivers name the class ("Ô tô 4 chỗ" → 4, "Ô tô 7 chỗ" → 7), not the registration
+ * total incl. the driver (a 4-seat car is registered as 5). Motorbikes use the registration.
+ */
+const classSeats = (v: VehicleItem) => {
+  const label = VEHICLE_TYPES.find((t) => t.id === v.vehicleType)?.label ?? '';
+  const match = /(\d+) chỗ/.exec(label);
+  return match ? Number(match[1]) : v.seatCapacity;
+};
 const animate = () => LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 
 /**
@@ -165,13 +173,13 @@ function VehicleCard({
   onSelect: () => void;
 }) {
   const name = `${v.make} ${v.model}`.trim();
-  const type = typeLabel(v);
+  const seats = `${classSeats(v)} chỗ`;
   return (
     <Pressable
       cssInterop={false}
       onPress={onSelect}
       accessibilityRole="radio"
-      accessibilityLabel={`${name}, biển số ${v.plateNumber}, ${v.seatCapacity} chỗ`}
+      accessibilityLabel={`${name}, biển số ${v.plateNumber}, ${seats}`}
       accessibilityState={{ checked: selected }}
       style={({ pressed }) => [
         styles.card,
@@ -188,13 +196,8 @@ function VehicleCard({
           {name}
         </Text>
         <Text cssInterop={false} numberOfLines={1} style={styles.meta}>
-          {v.plateNumber} · {v.seatCapacity} chỗ
+          {v.plateNumber} · {seats}
         </Text>
-        {type ? (
-          <Text cssInterop={false} numberOfLines={1} style={styles.type}>
-            {type}
-          </Text>
-        ) : null}
       </View>
       {selected ? (
         <Icon icon={CircleCheck} size="lg" tone="primary" />
@@ -223,9 +226,9 @@ function SeatStepper({ wizard: w, max }: { wizard: Wizard; max: number }) {
               / {max} ghế tối đa
             </Text>
           </Text>
-          <Text cssInterop={false} style={styles.meta}>
+          {/* <Text cssInterop={false} style={styles.meta}>
             Không bao gồm ghế tài xế
-          </Text>
+          </Text> */}
         </View>
         <StepButton
           icon={Minus}
@@ -309,17 +312,10 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   flex: { flex: 1, minWidth: 0 },
   vehicle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76 },
-  tile: {
-    width: 56,
-    height: 56,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceMuted,
-  },
+  // No grey box behind the vehicle art: the tile is cropped tight and fills its space.
+  tile: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   name: { color: colors.text, fontSize: 15, fontWeight: '700' },
   meta: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
-  type: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
   center: { textAlign: 'center' },
   ring: {
     width: 22,

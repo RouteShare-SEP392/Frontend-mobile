@@ -135,13 +135,13 @@ it('masks document numbers, badges every status and shows the rejection reason',
   );
   expect(screen.getAllByText('•••• 1234').length).toBe(2);
   expect(screen.queryByText('079201001234')).toBeNull();
-  // CCCD + the approved vehicle.
-  expect(screen.getAllByText('Đã duyệt')).toHaveLength(2);
+  // Approved documents and an approved, in-use vehicle show no status label.
+  expect(screen.queryByText('Đã duyệt')).toBeNull();
   expect(screen.getByText('Bị từ chối')).toBeTruthy();
   expect(screen.getByText('Ảnh mờ')).toBeTruthy();
 });
 
-it('keeps verification and usage apart, and hides usage for unapproved vehicles', async () => {
+it('labels only vehicles needing attention: not the normal approved + in-use state', async () => {
   const screen = await renderHub(
     summary({
       vehicles: [
@@ -151,7 +151,7 @@ it('keeps verification and usage apart, and hides usage for unapproved vehicles'
       ],
     }),
   );
-  expect(screen.getByText('Đang sử dụng')).toBeTruthy();
+  expect(screen.queryByText('Đang sử dụng')).toBeNull();
   expect(screen.getByText('Ngừng sử dụng')).toBeTruthy();
   expect(screen.getByText('Chờ duyệt')).toBeTruthy();
   expect(screen.queryAllByRole('switch')).toHaveLength(0);

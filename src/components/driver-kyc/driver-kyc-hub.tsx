@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, RefreshControl } from 'react-native';
 import { ChevronRight, Plus } from 'lucide-react-native';
-import { FileText, IdCard, Star, UserRound } from '@/components/ui/solid-icons';
+import { FileText, IdCard, Star } from '@/components/ui/solid-icons';
 import { Icon as UiIcon } from '@/components/ui/icon';
+import { Avatar } from '@/components/ui/primitives';
 import { useAuth } from '@/context/auth.context';
 import type {
   DriverProfileData,
@@ -39,14 +40,20 @@ interface Props {
   onOpenDocument: (doc: DriverVerificationItem) => void;
 }
 
-/** Expired/expiring wins over the review status; otherwise the review status badge. */
+/**
+ * Expired/expiring wins over the review status. An approved, valid document is the normal
+ * state and shows no badge (the label stays for screen readers); others need attention.
+ */
 function documentBadge(doc: DriverVerificationItem | null, now: number) {
   const attention = documentAttention(doc, now);
   if (attention === 'EXPIRED' || attention === 'EXPIRING') {
     return { node: <AttentionPill attention={attention} />, label: ATTENTION_LABEL[attention] };
   }
   const status = doc?.status ?? 'NOT_SUBMITTED';
-  return { node: <KycStatusBadge status={status} />, label: VERIFICATION_STATUS_LABEL[status] };
+  return {
+    node: status === 'APPROVED' ? null : <KycStatusBadge status={status} />,
+    label: VERIFICATION_STATUS_LABEL[status],
+  };
 }
 
 function DocumentItem({
@@ -161,9 +168,8 @@ export function DriverKycHub({
           accessibilityLabel="Thông tin tài xế, xem hoặc chỉnh sửa"
           className="bg-surface rounded-[20px] border border-border p-4 flex-row items-center active:bg-canvas"
         >
-          <View className="w-10 h-10 rounded-full bg-primary-soft items-center justify-center">
-            <UiIcon icon={UserRound} size="md" tone="primary" />
-          </View>
+          {/* Same photo as the Account tab; initials when there is none or it fails to load. */}
+          <Avatar name={user?.fullName || 'Tài xế'} uri={user?.avatarUrl} size={48} />
           <View className="flex-1 ml-3 mr-2">
             <Text className="text-[15px] font-semibold text-ink">
               Kinh nghiệm {profile?.experienceYears ?? 0} năm
