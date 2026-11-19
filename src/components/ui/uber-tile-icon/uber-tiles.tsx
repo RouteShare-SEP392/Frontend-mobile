@@ -114,46 +114,68 @@ const SHAPES = {
   'car-empty': () => <Car openDoor />,
 
   publish: () => {
-    const ringPts = (y: number) =>
-      `${circle('y', [0, y, 4.2], 3.7)} ${project([3.7, y, 4.2]).join(',')}`;
+    const ring = (y: number) => circle('y', [0, y, 4.2], 3.65);
     return (
       <>
-        <Polyline
-          points={ringPts(-0.5)}
+        {/* Vành vô lăng 2 lớp khép kín */}
+        <SvgPolygon
+          points={ring(-0.55)}
           fill="none"
           stroke={art['green-lo']}
-          strokeWidth={5.5}
+          strokeWidth={6.8}
           strokeLinejoin="round"
         />
-        <Polyline
-          points={ringPts(0.35)}
+        <SvgPolygon
+          points={ring(0.35)}
           fill="none"
           stroke={art.green}
-          strokeWidth={5.5}
+          strokeWidth={6.8}
           strokeLinejoin="round"
         />
+
+        {/* 3 nhánh trái – phải – dưới nổi lên trên vành, đầu bo tròn */}
         <Stroke
           pts={[
-            [-3.4, 4.4],
-            [0, 3.9],
-            [3.4, 4.4],
+            [-3.25, 4.15],
+            [3.25, 4.15],
           ]}
-          y={0.35}
+          y={0.38}
           color={art['mono-dark']}
-          width={3}
+          width={3.4}
         />
         <Stroke
           pts={[
-            [0, 7.6],
-            [0, 0.7],
+            [0, 4.15],
+            [0, 0.95],
           ]}
-          y={0.35}
+          y={0.38}
           color={art['mono-dark']}
-          width={3}
+          width={3.4}
         />
-        <Polygon points={circle('y', [0, 0.2, 4.0], 1.55)} fill={art['mono-dark']} />
-        <Polygon points={circle('y', [0, 0.65, 4.0], 1.55)} fill={art['mono-right']} />
-        <Polygon points={circle('y', [0, 0.7, 4.0], 0.72)} fill={art.lime} />
+        <Stroke
+          pts={[
+            [-3.25, 4.15],
+            [3.25, 4.15],
+          ]}
+          y={0.48}
+          color={art['mono-glass']}
+          width={2.6}
+        />
+        <Stroke
+          pts={[
+            [0, 4.15],
+            [0, 0.95],
+          ]}
+          y={0.48}
+          color={art['mono-glass']}
+          width={2.6}
+        />
+
+        {/* Tâm vô lăng tròn trịa nổi khối nhẹ với điểm nhấn màu lime */}
+        <Polygon points={circle('y', [0, 0.25, 4.15], 1.72)} fill={art['mono-right']} />
+        <Polygon points={circle('y', [0, 0.7, 4.15], 1.65)} fill={art['mono-left']} />
+        <Polygon points={circle('y', [0, 0.77, 4.15], 0.88)} fill={art['lime-lo']} />
+        <Polygon points={circle('y', [0, 0.95, 4.15], 0.8)} fill={art.lime} />
       </>
     );
   },
