@@ -15,8 +15,9 @@ export interface BookingChatPage {
   accessRemainingMs: number | null;
   sendRemainingMs: number | null;
   counterpartName: string;
-  departureTime: string;
-  plannedPickupTime: string;
+  departureTime: string | null;
+  plannedPickupTime: string | null;
+  approvedWeekdays?: number[] | null;
   unreadCount: number;
   nextCursor: string | null;
   messages: BookingChatMessage[];
@@ -43,6 +44,23 @@ export const BOOKING_CHAT_HISTORY = gql`
       counterpartName
       departureTime
       plannedPickupTime
+      unreadCount
+      nextCursor
+      messages { ...BookingChatMessageFields }
+    }
+  }
+  ${CHAT_MESSAGE_FIELDS}
+`;
+
+export const ENROLLMENT_CHAT_HISTORY = gql`
+  query EnrollmentChatHistory($bookingId: ID!, $first: Int = 20, $before: String, $after: String) {
+    bookingChatHistory: enrollmentChatHistory(enrollmentId: $bookingId, first: $first, before: $before, after: $after) {
+      conversationId
+      canSend
+      accessRemainingMs
+      sendRemainingMs
+      counterpartName
+      approvedWeekdays
       unreadCount
       nextCursor
       messages { ...BookingChatMessageFields }

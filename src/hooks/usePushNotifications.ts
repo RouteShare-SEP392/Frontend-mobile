@@ -90,6 +90,10 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       lastHandledResponseId = responseId;
       const data = response.notification.request.content.data;
       try {
+        if (data?.notificationType === 'enrollment.chat.message' && typeof data.recurringEnrollmentId === 'string') {
+          router.push({ pathname: '/booking-chat', params: { enrollmentId: data.recurringEnrollmentId } });
+          return;
+        }
         if (
           typeof data?.recurringEnrollmentId === 'string' ||
           typeof data?.recurringManagementId === 'string' ||

@@ -10,13 +10,18 @@ const REPORT_BOOKING_INCIDENT = gql`
   }
 `;
 
-export function BookingIncidentAction({ bookingId }: { bookingId: string }) {
+const REPORT_ENROLLMENT_INCIDENT = gql`
+  mutation ReportEnrollmentIncident($bookingId: ID!, $clientRequestId: ID!, $description: String!) {
+    reportBookingIncident: reportEnrollmentIncident(enrollmentId: $bookingId, clientRequestId: $clientRequestId, description: $description) { id }
+  }
+`;
+export function BookingIncidentAction({ bookingId, enrollment = false }: { bookingId: string; enrollment?: boolean }) {
   const request = useRef<{ id: string; description: string } | undefined>(undefined);
   const pending = useRef(false);
   const [open, setOpen] = useState(false);
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
-  const [submitReport] = useMutation<{ reportBookingIncident: { id: string } }>(REPORT_BOOKING_INCIDENT);
+  const [submitReport] = useMutation<{ reportBookingIncident: { id: string } }>(enrollment ? REPORT_ENROLLMENT_INCIDENT : REPORT_BOOKING_INCIDENT);
 
   const submit = async () => {
     const text = description.trim();

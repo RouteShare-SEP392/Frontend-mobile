@@ -4,9 +4,10 @@ import { ENV } from '@/config/env';
 import { authStorage } from '@/lib/storage';
 
 const SUBSCRIBE = 'subscription BookingChatChanged($bookingId: ID!) { bookingChatChanged(bookingId: $bookingId) }';
+const ENROLLMENT_SUBSCRIBE = 'subscription EnrollmentChatChanged($bookingId: ID!) { bookingChatChanged: enrollmentChatChanged(enrollmentId: $bookingId) }';
 const MAX_RETRIES = 5;
 
-export function useBookingChatUpdates(bookingId: string | undefined, onChange: () => void) {
+export function useBookingChatUpdates(bookingId: string | undefined, onChange: () => void, enrollment = false) {
   const change = useRef(onChange);
   useEffect(() => { change.current = onChange; }, [onChange]);
 
@@ -48,7 +49,7 @@ export function useBookingChatUpdates(bookingId: string | undefined, onChange: (
             ws.send(JSON.stringify({
               id: 'booking-chat',
               type: 'subscribe',
-              payload: { query: SUBSCRIBE, variables: { bookingId } },
+              payload: { query: enrollment ? ENROLLMENT_SUBSCRIBE : SUBSCRIBE, variables: { bookingId } },
             }));
           } else if (frame.type === 'next' && frame.payload?.data?.bookingChatChanged) {
             attempts = 0;
@@ -91,5 +92,5 @@ export function useBookingChatUpdates(bookingId: string | undefined, onChange: (
       subscription.remove();
       stop();
     };
-  }, [bookingId]);
+  }, [bookingId, enrollment]);
 }

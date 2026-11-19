@@ -7,6 +7,7 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { useAuth } from '@/context/auth.context';
 import {
   BOOKING_CHAT_HISTORY,
+  ENROLLMENT_CHAT_HISTORY,
   MARK_BOOKING_CHAT_READ,
   SEND_BOOKING_CHAT_MESSAGE,
   mergeBookingChatMessages,
@@ -22,15 +23,17 @@ const MILESTONES: Record<string, string> = {
 };
 
 export default function BookingChatScreen() {
-  const { bookingId } = useLocalSearchParams<{ bookingId?: string }>();
+  const { bookingId, enrollmentId } = useLocalSearchParams<{ bookingId?: string; enrollmentId?: string }>();
   const { user } = useAuth();
-  return <BookingChatContent key={`${user?.id}:${bookingId}`} bookingId={bookingId} userId={user?.id} />;
+  const subjectId = enrollmentId ?? bookingId;
+  return <BookingChatContent key={`${user?.id}:${subjectId}:${!!enrollmentId}`} bookingId={subjectId} userId={user?.id} enrollment={!!enrollmentId} />;
 }
 
-function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?: string }) {
+function BookingChatContent({ bookingId, userId, enrollment }: { bookingId?: string; userId?: string; enrollment: boolean }) {
+  const historyQuery = enrollment ? ENROLLMENT_CHAT_HISTORY : BOOKING_CHAT_HISTORY;
   const router = useRouter();
   const { data, error, refetch } = useQuery<{ bookingChatHistory: BookingChatPage }>(
-    BOOKING_CHAT_HISTORY,
+    historyQuery,
     { variables: { bookingId }, skip: !bookingId || !userId, fetchPolicy: 'no-cache' },
   );
   const page = data?.bookingChatHistory;
@@ -98,7 +101,7 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
           let nextCursor: string | null;
           do {
             const response = await apolloClient.query<{ bookingChatHistory: BookingChatPage }>({
-              query: BOOKING_CHAT_HISTORY,
+              query: historyQuery,
               variables: { bookingId, after },
               fetchPolicy: 'no-cache',
             });
@@ -118,8 +121,8 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
         refreshing.current = false;
       }
     })();
-  }, [bookingId, refetch]);
-  useBookingChatUpdates(bookingId && userId && page && !expired ? bookingId : undefined, refresh);
+  }, [bookingId, historyQuery, refetch]);
+  useBookingChatUpdates(bookingId && userId && page && !expired ? bookingId : undefined, refresh, enrollment);
 
   useEffect(() => {
     if (!visible || !page?.conversationId || error || expired) return;
@@ -131,7 +134,7 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
     paging.current = true;
     try {
       const result = await apolloClient.query<{ bookingChatHistory: BookingChatPage }>({
-        query: BOOKING_CHAT_HISTORY,
+        query: historyQuery,
         variables: { bookingId, before: older },
         fetchPolicy: 'no-cache',
       });
@@ -179,10 +182,13 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
       ) : (
         <>
           <Text className="px-4 py-2 text-muted-foreground">
-            Chuyến {new Date(page.departureTime).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
-            {' · Đón lúc '}{new Date(page.plannedPickupTime).toLocaleTimeString('vi-VN', {
-              timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit',
-            })}
+            {enrollment
+              ? ['Lịch định kỳ', ...(page.approvedWeekdays ?? []).map(day => day === 0 ? 'Chủ nhật' : `Thứ ${day + 1}`)].join(' · ')
+              : page.departureTime && page.plannedPickupTime
+                ? `Chuyến ${new Date(page.departureTime).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} · Đón lúc ${new Date(page.plannedPickupTime).toLocaleTimeString('vi-VN', {
+                    timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit',
+                  })}`
+                : null}
           </Text>
           <FlatList
             inverted
@@ -202,8 +208,8 @@ function BookingChatContent({ bookingId, userId }: { bookingId?: string; userId?
           {failure ? <Text className="px-4 text-destructive">{failure}</Text> : null}
           {page.canSend && !sendClosed ? (
             <View className="gap-2 p-4">
-              <Pressable disabled={!!pending} onPress={() => setDraft('Tôi đã đến điểm đón')}>
-                <Text className="text-primary">Tôi đã đến điểm đón</Text>
+              <Pressable disabled={!!pending} onPress={() => setDraft(enrollment ? 'Mình muốn trao đổi về lịch định kỳ.' : 'Tôi đã đến điểm đón')}>
+                <Text className="text-primary">{enrollment ? 'Trao đổi về lịch' : 'Tôi đã đến điểm đón'}</Text>
               </Pressable>
               <View className="flex-row items-center gap-3">
                 <TextInput

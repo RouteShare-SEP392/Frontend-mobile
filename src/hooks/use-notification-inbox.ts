@@ -91,6 +91,10 @@ export function useNotificationInbox() {
     if (!item) return;
     const fare = item.title === FARE_UPDATED_NOTIFICATION_TITLE;
     close();
+    if (item.notificationType === 'enrollment.chat.message' && item.recurringEnrollmentId) {
+      router.push({ pathname: '/booking-chat', params: { enrollmentId: item.recurringEnrollmentId } });
+      return;
+    }
     if (item.notificationType === 'booking.chat.message' && item.bookingId) {
       router.push({ pathname: '/booking-chat', params: { bookingId: item.bookingId } });
       return;
