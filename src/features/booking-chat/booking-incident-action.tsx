@@ -3,6 +3,8 @@ import { useMutation } from '@apollo/client/react';
 import { randomUUID } from 'expo-crypto';
 import { useRef, useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { ListRow } from '@/components/ui/primitives';
+import { Headset } from 'lucide-react-native';
 
 const REPORT_BOOKING_INCIDENT = gql`
   mutation ReportBookingIncident($bookingId: ID!, $clientRequestId: ID!, $description: String!) {
@@ -30,9 +32,11 @@ const REPORT_ENROLLMENT_INCIDENT = gql`
 export function BookingIncidentAction({
   bookingId,
   enrollment = false,
+  listRow = false,
 }: {
   bookingId: string;
   enrollment?: boolean;
+  listRow?: boolean;
 }) {
   const request = useRef<{ id: string; description: string } | undefined>(undefined);
   const pending = useRef(false);
@@ -69,19 +73,24 @@ export function BookingIncidentAction({
   const close = () => {
     if (!pending.current) setOpen(false);
   };
+  const openReport = () => {
+    setStatus('idle');
+    setOpen(true);
+  };
 
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        className="min-h-11 justify-center"
-        onPress={() => {
-          setStatus('idle');
-          setOpen(true);
-        }}
-      >
-        <Text className="font-semibold text-primary">Báo cáo sự cố</Text>
-      </Pressable>
+      {listRow ? (
+        <ListRow title="Báo cáo sự cố" icon={Headset} onPress={openReport} />
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          className="min-h-11 justify-center"
+          onPress={openReport}
+        >
+          <Text className="font-semibold text-primary">Báo cáo sự cố</Text>
+        </Pressable>
+      )}
       {status === 'saved' ? <Text accessibilityRole="alert">Đã gửi báo cáo.</Text> : null}
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
         <View className="flex-1 justify-center bg-ink/40 p-5">

@@ -45,6 +45,7 @@ export interface BookingApi {
   driverDisplayName: string | null;
   driverAvatarUrl?: string | null;
   vehicleLabel: string | null;
+  vehicleType?: string | null;
   vehiclePlate: string | null;
 }
 

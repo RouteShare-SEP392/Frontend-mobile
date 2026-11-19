@@ -112,16 +112,16 @@ export function Badge({
   label,
   tone = 'brand',
   variant = 'solid',
-  icon = true,
+  icon = variant === 'solid',
 }: {
   label: string;
   tone?: BadgeTone;
   variant?: 'solid' | 'outline';
-  /** Show the tone icon (✓ / clock / ✕ / !) in solid variant. */
+  /** Show the tone icon (✓ / clock / ✕ / !). Defaults to true for solid badges. */
   icon?: boolean;
 }) {
   const isOutline = variant === 'outline';
-  const toneIcon = !isOutline && icon ? TONE_ICON[tone] : null;
+  const toneIcon = icon ? TONE_ICON[tone] : null;
   return (
     <View
       className={`flex-row items-center self-start px-2.5 ${

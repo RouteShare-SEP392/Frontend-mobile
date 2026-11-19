@@ -4,6 +4,7 @@ import { colors } from '@/theme/colors';
 import { VehicleThumb, vehicleTypeLabel } from '@/components/common/vehicle-summary';
 interface Props {
   name: string;
+  showDriver?: boolean;
   vehicleLabel?: string | null;
   vehiclePlate?: string | null;
   avatarUrl?: string | null;
@@ -13,6 +14,7 @@ interface Props {
 }
 export function BookingDriverCard({
   name,
+  showDriver = true,
   vehicleLabel,
   vehiclePlate,
   avatarUrl,
@@ -27,35 +29,46 @@ export function BookingDriverCard({
     .map((part) => part[0])
     .join('')
     .toUpperCase();
-  const vehicle = vehicleLabel || 'Xe đã đăng ký';
+  const vehicle = vehicleLabel?.trim() || 'Xe đã đăng ký';
+  const vehicleTypeName = vehicleTypeLabel(vehicleType);
   return (
     <View style={styles.card}>
-      <View style={styles.row}>
-        {avatarUrl && failedAvatar !== avatarUrl ? (
-          <Image
-            source={{ uri: avatarUrl }}
-            accessibilityLabel={`Ảnh đại diện tài xế ${name}`}
-            style={styles.avatar}
-            onError={() => setFailedAvatar(avatarUrl)}
-          />
-        ) : (
-          <View style={[styles.avatar, styles.initials]}>
-            <Text style={styles.initialsText}>{initials}</Text>
+      {showDriver ? (
+        <View style={styles.row}>
+          {avatarUrl && failedAvatar !== avatarUrl ? (
+            <Image
+              source={{ uri: avatarUrl }}
+              accessibilityLabel={`Ảnh đại diện tài xế ${name}`}
+              style={styles.avatar}
+              onError={() => setFailedAvatar(avatarUrl)}
+            />
+          ) : (
+            <View style={[styles.avatar, styles.initials]}>
+              <Text style={styles.initialsText}>{initials}</Text>
+            </View>
+          )}
+          <View style={styles.info}>
+            <Text style={styles.caption}>Tài xế của bạn</Text>
+            <Text style={styles.name}>{name}</Text>
           </View>
-        )}
-        <View style={styles.info}>
-          <Text style={styles.caption}>Tài xế của bạn</Text>
-          <Text style={styles.name}>{name}</Text>
-          <Text style={styles.vehicle}>
-            {[vehicle, vehicleTypeLabel(vehicleType), vehiclePlate].filter(Boolean).join(' · ')}
-          </Text>
         </View>
-      </View>
-      <View style={styles.media}>
+      ) : null}
+      <View style={[styles.row, showDriver && styles.vehicleRow]}>
+        <View style={styles.info}>
+          <Text style={styles.vehicleName}>{vehicle}</Text>
+          {vehicleTypeName || vehiclePlate ? (
+            <Text style={styles.vehicleDetails}>
+              {vehicleTypeName}
+              {vehicleTypeName && vehiclePlate ? ' · ' : ''}
+              {vehiclePlate ? <Text style={styles.plate}>{vehiclePlate}</Text> : null}
+            </Text>
+          ) : null}
+        </View>
         <VehicleThumb
           type={vehicleType}
           photoUrl={vehiclePhotoUrl}
-          height={vehiclePhotoUrl ? 150 : 96}
+          width={72}
+          height={48}
           label={vehicle}
         />
       </View>
@@ -78,6 +91,8 @@ const styles = StyleSheet.create({
   initialsText: { color: colors.primary, fontWeight: '700', fontSize: 16 },
   caption: { color: colors.textSecondary, fontSize: 11 },
   name: { color: colors.text, fontWeight: '700', fontSize: 16, marginTop: 3 },
-  vehicle: { color: colors.textSecondary, fontSize: 12, lineHeight: 19, marginTop: 3 },
-  media: { marginTop: 14, alignItems: 'stretch' },
+  vehicleRow: { marginTop: 12 },
+  vehicleName: { color: colors.text, fontWeight: '600', fontSize: 14 },
+  vehicleDetails: { color: colors.textSecondary, fontSize: 12, marginTop: 3 },
+  plate: { color: colors.text, fontWeight: '600' },
 });

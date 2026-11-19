@@ -1,4 +1,5 @@
 import { BookingStatus } from '@/types';
+import type { MapLocation } from '@/constants/map-locations';
 
 export interface BookingDriver {
   id: string;
@@ -7,6 +8,7 @@ export interface BookingDriver {
   avatarUrl?: string | null;
   rating: number;
   vehicleLabel: string;
+  vehicleType?: string | null;
   vehiclePlate: string;
 }
 
@@ -23,6 +25,7 @@ export interface MyBooking {
   alightedAt?: string | null;
   originLabel: string;
   destinationLabel: string;
+  rebookRoute?: { origin: MapLocation; destination: MapLocation };
   pickupNote?: string;
   driver: BookingDriver;
   seats: number;

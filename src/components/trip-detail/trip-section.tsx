@@ -28,7 +28,7 @@ export function TripSection({
   tone,
 }: {
   title: string;
-  summary: string;
+  summary?: string;
   children: React.ReactNode;
   defaultExpanded?: boolean;
   ready?: boolean;
@@ -62,9 +62,11 @@ export function TripSection({
             <Text style={styles.title}>{title}</Text>
             <PendingRequestBadge count={badge} />
           </View>
-          <Text style={styles.summary} numberOfLines={2}>
-            {summary}
-          </Text>
+          {summary ? (
+            <Text style={styles.summary} numberOfLines={2}>
+              {summary}
+            </Text>
+          ) : null}
         </View>
         {collapsible && <Icon icon={open ? ChevronUp : ChevronDown} size="md" tone="muted" />}
       </Pressable>

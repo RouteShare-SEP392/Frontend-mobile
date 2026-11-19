@@ -95,6 +95,7 @@ export const MY_BOOKINGS_QUERY = gql`
     myBookings(scope: $scope, first: $first, after: $after) {
       items {
         ...BookingFields
+        vehicleType
       }
       hasNextPage
       endCursor

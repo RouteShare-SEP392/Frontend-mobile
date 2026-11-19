@@ -4,6 +4,7 @@ import type { SectionListRenderItem } from 'react-native';
 import type { useMyTrips } from '@/hooks/use-my-trips';
 import type { MyTripEntry, MyTripSection } from '@/lib/my-trip-list';
 import { BookingCard } from './booking-card';
+import { BookingHistoryRow } from './booking-history-row';
 import { PublishedTripCard } from './published-trip-card';
 import { colors } from '@/theme/colors';
 import { EmptyState } from '@/components/ui/primitives';
@@ -16,16 +17,15 @@ interface Props {
   history?: boolean;
 }
 export function MyTripList({ trips, emptyMessage, history }: Props) {
-  const { openBooking, openChat, openPublishedTrip } = trips;
+  const { openBooking, openChat, openPublishedTrip, rebook } = trips;
   const renderItem = useCallback<SectionListRenderItem<MyTripEntry, MyTripSection>>(
     ({ item }) =>
       item.kind === 'booking' ? (
-        <BookingCard
-          booking={item.booking}
-          onOpen={openBooking}
-          onOpenChat={openChat}
-          flat={Boolean(history)}
-        />
+        history ? (
+          <BookingHistoryRow booking={item.booking} onOpen={openBooking} onRebook={rebook} />
+        ) : (
+          <BookingCard booking={item.booking} onOpen={openBooking} onOpenChat={openChat} />
+        )
       ) : (
         <PublishedTripCard
           trip={item.trip}
@@ -34,7 +34,7 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
           flat={Boolean(history)}
         />
       ),
-    [openBooking, openChat, openPublishedTrip, trips.pendingCountByTrip, history],
+    [openBooking, openChat, openPublishedTrip, rebook, trips.pendingCountByTrip, history],
   );
   const sections = React.useMemo<MyTripSection[]>(
     () =>
@@ -68,7 +68,7 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
       stickySectionHeadersEnabled={false}
       contentContainerStyle={history ? styles.historyContent : styles.content}
       ItemSeparatorComponent={
-        history ? () => <View className="mx-5 h-px bg-neutral-200" /> : undefined
+        history ? () => <View className="mx-5 h-px bg-neutral-100" /> : undefined
       }
       renderSectionHeader={({ section }) =>
         history ? null : <Text style={styles.section}>{section.title}</Text>

@@ -14,6 +14,7 @@ export function RouteEndpoints({
   passenger = false,
   smallOriginDot = false,
   numberOfLines = 2,
+  hintNumberOfLines = 1,
   stops = [],
   maxStops = 2,
 }: {
@@ -28,6 +29,7 @@ export function RouteEndpoints({
   passenger?: boolean;
   smallOriginDot?: boolean;
   numberOfLines?: number;
+  hintNumberOfLines?: number;
   /** Rest stops in route order, drawn between the two endpoints on the same connector. */
   stops?: { label: string; hint?: string | null }[];
   /** Rest stops shown before collapsing the rest into "+N điểm nghỉ khác". */
@@ -118,7 +120,7 @@ export function RouteEndpoints({
               {label}
             </Text>
             {hint ? (
-              <Text cssInterop={false} numberOfLines={1} style={styles.hint}>
+              <Text cssInterop={false} numberOfLines={hintNumberOfLines} style={styles.hint}>
                 {hint}
               </Text>
             ) : null}

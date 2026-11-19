@@ -8,6 +8,7 @@ import {
   MY_TRIP_PENDING_BOOKING_COUNTS_QUERY,
 } from '@/graphql/queries/booking.queries';
 import type { BookingApi, CursorPage } from '@/types/booking-api';
+import { useRebookTrip } from '@/hooks/use-rebook-trip';
 import { toMyBooking } from '@/lib/booking-list-adapter';
 import { appendPage } from '@/lib/booking-pagination';
 import type { PublishedTrip } from '@/types/published-trip';
@@ -115,6 +116,7 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
     [router],
   );
   const openSearch = useCallback(() => router.push('/search'), [router]);
+  const rebook = useRebookTrip();
   const openPublish = useCallback(() => router.push('/(tabs)/publish'), [router]);
   const refresh = useCallback(async () => {
     setNow(Date.now());
@@ -152,6 +154,7 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
     openBooking,
     openPublishedTrip,
     openSearch,
+    rebook,
     openPublish,
   };
 }
