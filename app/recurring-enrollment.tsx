@@ -1,3 +1,5 @@
+import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
+import { EnrollmentChatLink } from '@/features/booking-chat/booking-chat-link';
 import { RecurringWeekdayChips } from '@/components/recurring/recurring-weekday-chips';
 import { RouteConnector } from '@/components/recurring/route-connector';
 import { EnrollmentStatusBadge } from '@/components/recurring/enrollment-status-badge';
@@ -289,6 +291,12 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
           </Text>
         )}
         <RecurringActionFeedback {...r.action} onRetry={r.retry} />
+        {(e.status === 'APPROVED' || e.status === 'STOPPED' || e.status === 'NEEDS_CONSENT') && (
+          <>
+            <EnrollmentChatLink enrollmentId={id} />
+            <BookingIncidentAction bookingId={id} enrollment />
+          </>
+        )}
         {mine && e.status === 'NEEDS_CONSENT' && (
           <Pressable
             accessibilityRole="button"

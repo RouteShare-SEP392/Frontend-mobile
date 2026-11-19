@@ -56,7 +56,9 @@ it('handles foreground push before the inbox has ever mounted without an unknown
 });
 it('uses banner and list presentation without the deprecated alert option', async () => {
   const handler = (Notifications.setNotificationHandler as jest.Mock).mock.calls[0][0];
-  const behavior = await handler.handleNotification();
+  const behavior = await handler.handleNotification({
+    request: { content: { data: { notificationType: 'trip.started' } } },
+  });
   expect(behavior.shouldShowBanner).toBe(true);
   expect(behavior.shouldShowList).toBe(true);
   expect(behavior).not.toHaveProperty('shouldShowAlert');
@@ -176,3 +178,18 @@ it('refreshes a visible booking amount on booking push while leaving a standby b
     unseen.mockRestore();
   }
 });
+
+it.each(['booking.chat.message', 'enrollment.chat.message'])(
+  'silences foreground chat system presentation for %s',
+  async (notificationType) => {
+    const handler = (Notifications.setNotificationHandler as jest.Mock).mock.calls[0][0];
+    await expect(
+      handler.handleNotification({ request: { content: { data: { notificationType } } } }),
+    ).resolves.toEqual({
+      shouldShowBanner: false,
+      shouldShowList: false,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    });
+  },
+);

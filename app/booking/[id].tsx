@@ -1,3 +1,5 @@
+import { BookingChatHistoryLink } from '@/features/booking-chat/booking-chat-link';
+import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -70,6 +72,17 @@ export default function BookingDetailScreen() {
       ) : null}
       {booking && !isDriverOfTrip ? (
         <>
+          {!historical && booking.status === 'CONFIRMED' ? (
+            <Pressable
+              accessibilityRole="button"
+              className="mb-3 rounded-xl border border-border p-3"
+              onPress={() =>
+                router.push({ pathname: '/booking-chat', params: { bookingId: booking.id } })
+              }
+            >
+              <Text className="font-semibold text-primary">Nhắn tin</Text>
+            </Pressable>
+          ) : null}
           {booking.replacementTripId ? (
             <Pressable
               accessibilityRole="button"
@@ -83,7 +96,11 @@ export default function BookingDetailScreen() {
             </Pressable>
           ) : null}
           {historical ? (
-            <BookingHistorySummary booking={booking} trip={trip} />
+            <>
+              <BookingHistorySummary booking={booking} trip={trip} />
+              <BookingChatHistoryLink bookingId={booking.id} />
+              <BookingIncidentAction bookingId={booking.id} />
+            </>
           ) : (
             <BookingDetailSummary
               booking={booking}
