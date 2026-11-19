@@ -5,7 +5,7 @@
 import React, { useState, type ReactNode } from 'react';
 import { Image, Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { Star, ChevronRight, Repeat2, type LucideIcon } from 'lucide-react-native';
-import { colors } from '@/theme/colors';
+import { colors, semanticColors } from '@/theme/colors';
 import { Icon, type IconSize, type IconTone } from '@/components/ui/icon';
 import { UberGlyph, type UberGlyphName } from '@/components/ui/uber-glyph';
 import { UberTileIcon, type UberTileName } from '@/components/ui/uber-tile-icon';
@@ -33,6 +33,16 @@ const TONE_TEXT: Record<BadgeTone, string> = {
   danger: 'text-danger-strong',
   info: 'text-info-strong',
   accent: 'text-primary-strong',
+};
+const TONE_BORDER_COLOR: Record<BadgeTone, string> = {
+  brand: colors.primary,
+  neutral: colors.textMuted,
+  success: colors.success,
+  warning: colors.warningStrong,
+  caution: semanticColors.expiring,
+  danger: colors.dangerStrong,
+  info: colors.info,
+  accent: colors.primaryDeep,
 };
 /** Icon that tells the state at a glance, in the same colour as the label. */
 const TONE_ICON: Record<BadgeTone, { icon: LucideIcon; tone: IconTone } | null> = {
@@ -95,25 +105,30 @@ export function TripRoleLabel({ isDriver }: { isDriver: boolean }) {
 }
 
 /**
- * The one status pill used across the app (bookings, trips, documents, vehicles, recurring):
- * rounded, soft tone background, bold tone text and a tone icon. `variant` is accepted for
- * older call sites but every status renders the same way.
+ * Shared status pill used across the app (bookings, trips, documents, vehicles, recurring).
+ * Supports `solid` (soft tone background + icon) and `outline` (surface background + tone border).
  */
 export function Badge({
   label,
   tone = 'brand',
+  variant = 'solid',
   icon = true,
 }: {
   label: string;
   tone?: BadgeTone;
-  /** @deprecated All statuses share one style; kept so existing call sites compile. */
   variant?: 'solid' | 'outline';
-  /** Show the tone icon (✓ / clock / ✕ / !). */
+  /** Show the tone icon (✓ / clock / ✕ / !) in solid variant. */
   icon?: boolean;
 }) {
-  const toneIcon = icon ? TONE_ICON[tone] : null;
+  const isOutline = variant === 'outline';
+  const toneIcon = !isOutline && icon ? TONE_ICON[tone] : null;
   return (
-    <View className={`flex-row items-center self-start rounded-full px-2.5 py-1 ${TONE_BG[tone]}`}>
+    <View
+      className={`flex-row items-center self-start px-2.5 ${
+        isOutline ? 'rounded-md bg-surface py-0.5' : `rounded-full ${TONE_BG[tone]} py-1`
+      }`}
+      style={isOutline ? { borderWidth: 1, borderColor: TONE_BORDER_COLOR[tone] } : undefined}
+    >
       {toneIcon ? <Icon icon={toneIcon.icon} size="xs" tone={toneIcon.tone} /> : null}
       {/* Android under-measures bold Vietnamese text and wraps the last word out of the pill
           ("Đã huỷ" → "Đã"); keep one line with the simple break strategy. */}
