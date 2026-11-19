@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/primitives';
 import type { BookingApi } from '@/types/booking-api';
 import { formatVnd } from '@/lib/cost-estimate';
 
@@ -50,8 +52,15 @@ export function BookingPaymentCard({
         : 'Cần trả';
   return (
     <View className="bg-surface rounded-2xl p-4 mt-3 border border-border">
-      <Text className="text-sm text-muted">{amountLabel}</Text>
-      <Text className="text-xl font-bold text-ink mt-1">{formatVnd(amount)}</Text>
+      <View className="flex-row items-start justify-between">
+        <View>
+          <Text className="text-sm text-muted">{amountLabel}</Text>
+          <Text className="text-xl font-bold text-ink mt-1">{formatVnd(amount)}</Text>
+        </View>
+        {!free && !received && (
+          <Badge tone="warning" label={isOwnerDriver ? 'Chưa thu' : 'Chưa thanh toán'} />
+        )}
+      </View>
       {isOwnerDriver && hasDiscount && (
         <Pressable
           accessibilityRole="button"
@@ -85,35 +94,27 @@ export function BookingPaymentCard({
           )}
         </View>
       )}
-      <View className="flex-row items-center flex-wrap gap-3 mt-2">
-        {!free && !received && (
-          <Text className="font-semibold text-ink">
-            {isOwnerDriver ? 'Chưa thu' : 'Chưa thanh toán'}
-          </Text>
-        )}
-        {isOwnerDriver && !free && !received && onReceived && booking.supportsDropoffSettlement && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Đã thanh toán"
-            disabled={pending}
-            onPress={() => void onReceived().catch(() => {})}
-            className="min-h-11 justify-center rounded-xl px-4 bg-primary"
-          >
-            <Text className="text-on-primary font-semibold">
-              {pending ? 'Đang lưu…' : 'Đã thanh toán'}
-            </Text>
-          </Pressable>
-        )}
-      </View>
+      {isOwnerDriver && !free && !received && onReceived && booking.supportsDropoffSettlement && (
+        <Button
+          fullWidth
+          className="mt-3"
+          loading={pending}
+          accessibilityLabel={`Xác nhận đã thu ${formatVnd(amount)}`}
+          onPress={() => void onReceived().catch(() => {})}
+        >
+          {`Xác nhận đã thu ${formatVnd(amount)}`}
+        </Button>
+      )}
       {isOwnerDriver && !free && !received && onReportUnpaid && (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          variant="ghost"
+          fullWidth
+          className="mt-1"
           disabled={pending}
           onPress={() => void onReportUnpaid().catch(() => {})}
-          className="min-h-11 justify-center"
         >
-          <Text className="text-muted text-sm">Báo chưa thanh toán</Text>
-        </Pressable>
+          Hành khách chưa trả
+        </Button>
       )}
       {!!error && (
         <Text accessibilityRole="alert" className="text-danger mt-2">

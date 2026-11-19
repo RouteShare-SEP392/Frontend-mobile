@@ -97,14 +97,19 @@ export default function PublishScreen() {
       <PublishSuccessView
         originLabel={wizard.origin?.label}
         destinationLabel={wizard.destination?.label}
-        departureTimeStr={wizard.departureTimeStr}
-        departureDate={wizard.departureDate}
+        departureIso={wizard.departureIso}
+        seatsOffered={wizard.seatsOffered}
+        costPerKm={wizard.costPerKm}
+        isInstantBooking={wizard.isInstantBooking}
         plateNumber={wizard.selectedVehicle?.plateNumber}
-        onViewMyTrips={() => {
-          wizard.resetWizard();
-          router.push('/(tabs)/my-trips');
+        onViewTrip={() => {
+          const tripId = wizard.publishedTripId;
+          wizard.clearDraft();
+          if (tripId) router.push({ pathname: '/published-trip-detail', params: { id: tripId } });
+          else router.push('/(tabs)/my-trips');
         }}
-        onReset={wizard.resetWizard}
+        onPublishAnother={wizard.clearDraft}
+        onClose={wizard.resetWizard}
       />
     );
   }

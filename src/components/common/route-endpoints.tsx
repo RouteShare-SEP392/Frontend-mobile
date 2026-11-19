@@ -85,20 +85,23 @@ export function RouteEndpoints({
               ) : null}
             </View>
           ) : null}
-          <RouteMarker
-            kind={
-              kind === 'start'
-                ? passenger && !smallOriginDot
-                  ? 'pickup'
-                  : 'origin'
-                : kind === 'end'
-                  ? 'destination'
-                  : 'rest'
-            }
-            index={restIndex}
-            smallDot={smallOriginDot && kind === 'start'}
-            surfaceColor="transparent"
-          />
+          {kind === 'rest' || kind === 'more' ? (
+            <View cssInterop={false} style={styles.restMarker}>
+              <View cssInterop={false} style={styles.restDot} />
+            </View>
+          ) : (
+            <RouteMarker
+              kind={
+                kind === 'start'
+                  ? passenger && !smallOriginDot
+                    ? 'pickup'
+                    : 'origin'
+                  : 'destination'
+              }
+              smallDot={smallOriginDot && kind === 'start'}
+              surfaceColor="transparent"
+            />
+          )}
           <View cssInterop={false} style={styles.text}>
             <Text
               cssInterop={false}
@@ -142,6 +145,8 @@ const styles = StyleSheet.create({
   text: { flex: 1, paddingTop: 2 },
   label: { color: colors.text, fontSize: 14, lineHeight: 20 },
   restLabel: { color: colors.textSecondary, fontSize: 13, lineHeight: 20 },
+  restMarker: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
+  restDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.warning },
   hint: { color: colors.textSecondary, fontSize: 12, lineHeight: 16 },
   timeCol: { width: 48, alignItems: 'flex-start', paddingTop: 1 },
   timeText: { color: colors.text, fontSize: 16, fontWeight: '700', lineHeight: 21 },
