@@ -163,6 +163,7 @@ export function useTripResults() {
         totalDistanceKm: trip.totalDistanceKm,
         isBestMatch: match.isBestMatch,
         vehicleType,
+        luggageAllowed: trip.luggageAllowed ?? undefined,
         nearestPickup: {
           label: match.nearestPickupLabel || origin?.label,
           time: formatHHMM(new Date(match.plannedPickupTime)),
