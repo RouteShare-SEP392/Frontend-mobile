@@ -1394,6 +1394,7 @@ separate from the passenger /trip-detail.
 
 
 ## Five-step publishing UI - approved 12/10/2026
+- Step 1 uses white trip-type, vehicle and luggage options with a faint green surface and a green border when selected. Keep labels and artwork in their standard colors, and show a check mark on the selected vehicle.
 - FE flow: 1 vehicle/seats/luggage; 2 A/B and departure date/time; 3 preview/confirm the original route, then optionally add rests with locations/departures; 4 review the actual route through rests, full schedule, and enter pricing within configured bounds; 5 booking-approval mode, notes, summary, and publication. Step 4 does not publish.
 - Show five-step progress on every step. Use consistent green A/red B in fields/maps, icon controls near the map top below the header, one primary CTA per step, and a back arrow. Picker information, muted live pin coordinates, and confirmation must be visible; explain out-of-area rejection and block confirmation.
 - Commit/push only after user review and explicit authorization.
@@ -1534,10 +1535,14 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 
 ### Trip history and real fare presentation (confirmed 04/11/2026)
 
+- The passenger total opens payment details showing the saved booking estimate, finalized amount, and collection status. Show intermediate price changes and payment method icons only from persisted price events and recorded payment methods.
+
+- Passenger history rows retain saved endpoint labels, show the pickup timestamp and recorded fare or status, and open the canonical booking detail. “Đặt lại” pre-fills a new search from saved booking coordinates when both points are available. The passenger chooses the new departure and submits the search explicitly.
+
 - Use one canonical booking/trip detail screen with prominent finalized money and expandable secondary journey/financial sections. Legacy fare links open canonical detail, not a sample receipt.
 - Passenger history identifies the selected booking, booked seats, saved pickup/dropoff, appointment and actual BOARD/ALIGHT timestamps, relevant planned rests, driver/vehicle media, server-owned review eligibility and separate collection status. Driver history retains per-booking journeys, collection controls, and server-owned finalized/collected/uncollected totals, snapshotted platform fee and earnings.
 - Never recalculate finalized prices, apply mock discounts, round away finalized decimals, replace missing money with zero, or infer receipt from completion. Zero finalized fares require no payment. Preserve cancellation/absence/breakdown outcomes and any finalized debts.
-- History maps reuse saved planned geometry and booked pins without GPS or Directions. No saved GPS trace is implied. Current booking detail does not expose passenger interval geometry/early-exit evidence, and trip detail does not expose actual start/end; do not infer these from nearest points, schedule or ETA. Support case submission, PDFs and price-change history await their own APIs.
+- Passenger history displays the map above the booked endpoints in the same card. History maps reuse saved planned geometry and booked pins without GPS or Directions. No saved GPS trace is implied. Current booking detail does not expose passenger interval geometry/early-exit evidence, and trip detail does not expose actual start/end; do not infer these from nearest points, schedule or ETA. Support case submission, PDFs and price-change history await their own APIs.
 
 - Low-rating validation and sent history: both review mutations reject 1-2 stars without a non-blank trimmed comment before database writes; do not rewrite historical reviews. "Đánh giá của tôi" lists only the authenticated reviewer's submitted reviews, newest first with bounded cursor pagination, optional booking filter, stars/tags/comment and journey context. It exposes no other person's private comments and offers no edit/delete action. Open it from Profile or an already-reviewed booking; clear displayed state across account changes, avoid polling and refresh after submission. Public received-review history and mutual-review visibility policies are outside this screen.
 - Sent-review history uses the additive review_sent_timeline index migration (1793750400000) before rollout; it changes no reviews or ratings.

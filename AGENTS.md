@@ -67,6 +67,7 @@
 - Booking approval mode is selected when publishing; do not expose post-publication mode changes or a booking-closure control.
 
 - Driver publishing reuses shared route markers and driver-specific endpoint labels. Edit recurring time/weekdays at step 2; step 5 checks dates and confirms the batch in place. See the master context for compact layout and date-preview rules.
+- In publishing step 1, selected options use a faint green surface and a green border. Selected vehicles also show a check mark.
 
 ## Configuration and itinerary display
 
@@ -123,7 +124,7 @@
 - Keep app labels short. Driver fee-remittance and provider integrations are deferred; no wallet/escrow or overdue publishing restriction is included.
 - Apply the additive settlement migration before upgraded writers; retain legacy behavior for existing versionless active trips. Native two-device acceptance remains required; do not imply the application/cloud DB was migrated.
 
-- Historical details reuse authorized persisted booking/driver totals; keep finalized fares separate from receipts, preserve decimals and missing data, and never display sample money. Expand secondary journey/map sections on demand; no historical GPS tracking or Directions requests.
+- Historical details reuse authorized persisted booking/driver totals; keep finalized fares separate from receipts, preserve decimals and missing data, and never display sample money. Show the saved route map directly above passenger journey points. No historical GPS tracking or Directions requests.
 
 - Rating visibility uses persisted per-role review counts, never ride counts. Batch counts per GraphQL request; keep missing counts distinct from zero and refresh rating data after review submission without polling.
 
