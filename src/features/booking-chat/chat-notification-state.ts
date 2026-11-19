@@ -7,22 +7,36 @@ const seen = new Set<string>();
 const listeners = new Set<(event: ChatPush | null) => void>();
 
 export function isChatNotification(data: Record<string, unknown> | undefined): boolean {
-  return data?.notificationType === 'booking.chat.message' || data?.notificationType === 'enrollment.chat.message';
+  return (
+    data?.notificationType === 'booking.chat.message' ||
+    data?.notificationType === 'enrollment.chat.message'
+  );
 }
 
 export function foregroundChatBehavior(data: Record<string, unknown> | undefined) {
   if (!isChatNotification(data)) return null;
-  return { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false };
+  return {
+    shouldShowBanner: false,
+    shouldShowList: false,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  };
 }
 
 export function parseChatPush(data: Record<string, unknown>): ChatPush | null {
   if (!isChatNotification(data)) return null;
   const enrollment = data.notificationType === 'enrollment.chat.message';
   const id = enrollment ? data.recurringEnrollmentId : data.bookingId;
-  if (![id, data.messageId, data.recipientId].every(value => typeof value === 'string' && UUID.test(value))) return null;
+  if (
+    ![id, data.messageId, data.recipientId].every(
+      (value) => typeof value === 'string' && UUID.test(value),
+    )
+  )
+    return null;
   return {
     target: { kind: enrollment ? 'ENROLLMENT' : 'BOOKING', id: id as string },
-    messageId: data.messageId as string, recipientId: data.recipientId as string,
+    messageId: data.messageId as string,
+    recipientId: data.recipientId as string,
   };
 }
 
@@ -34,18 +48,28 @@ export function beginChatSession(id: string | null): void {
   clearChatBanner();
 }
 
-export function clearChatBanner(): void { listeners.forEach(listener => listener(null)); }
+export function clearChatBanner(): void {
+  listeners.forEach((listener) => listener(null));
+}
 export function subscribeChatBanner(listener: (event: ChatPush | null) => void): () => void {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
-export function registerFocusedChat(id: string, target: ChatTarget, refresh: () => void): () => void {
+export function registerFocusedChat(
+  id: string,
+  target: ChatTarget,
+  refresh: () => void,
+): () => void {
   if (id !== account) return () => {};
   const registration = { target, refresh };
   focused = registration;
   clearChatBanner();
-  return () => { if (focused === registration) focused = undefined; };
+  return () => {
+    if (focused === registration) focused = undefined;
+  };
 }
 
 export function rememberDisplayedChatMessage(id: string, messageId: string): void {
@@ -54,7 +78,10 @@ export function rememberDisplayedChatMessage(id: string, messageId: string): voi
   if (seen.size > 500) seen.delete(seen.values().next().value!);
 }
 
-export function dispatchForegroundChat(id: string, event: ChatPush): 'OPEN_CHAT' | 'OTHER_SCREEN' | 'IGNORED' {
+export function dispatchForegroundChat(
+  id: string,
+  event: ChatPush,
+): 'OPEN_CHAT' | 'OTHER_SCREEN' | 'IGNORED' {
   if (account !== id || event.recipientId !== id) return 'IGNORED';
   const duplicate = seen.has(event.messageId);
   rememberDisplayedChatMessage(id, event.messageId);
@@ -63,6 +90,6 @@ export function dispatchForegroundChat(id: string, event: ChatPush): 'OPEN_CHAT'
     return 'OPEN_CHAT';
   }
   if (duplicate) return 'IGNORED';
-  listeners.forEach(listener => listener(event));
+  listeners.forEach((listener) => listener(event));
   return 'OTHER_SCREEN';
 }

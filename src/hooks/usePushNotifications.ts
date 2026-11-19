@@ -1,8 +1,13 @@
-import { beginChatSession, clearChatBanner, dispatchForegroundChat, isChatNotification, parseChatPush } from '@/features/booking-chat/chat-notification-state';
-import { AppState } from 'react-native';
+import {
+  beginChatSession,
+  clearChatBanner,
+  dispatchForegroundChat,
+  isChatNotification,
+  parseChatPush,
+} from '@/features/booking-chat/chat-notification-state';
 import { ACTIVE_TRIP_QUERY } from '@/graphql/queries/active-trip.queries';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Alert, AppState, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { FARE_UPDATED_NOTIFICATION_TITLE } from '@/lib/fare-breakdown';
 import { resolveBookingNotificationTarget } from '@/lib/notification-navigation';
@@ -49,8 +54,8 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
 
   useEffect(() => {
     if (!listen) return;
-    beginChatSession(isAuthenticated ? user?.id ?? null : null);
-    const subscription = AppState.addEventListener('change', state => {
+    beginChatSession(isAuthenticated ? (user?.id ?? null) : null);
+    const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') clearChatBanner();
     });
     return () => {
@@ -106,8 +111,14 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       if (isChatNotification(data) && data?.recipientId !== user?.id) return;
 
       try {
-        if (data?.notificationType === 'enrollment.chat.message' && typeof data.recurringEnrollmentId === 'string') {
-          router.push({ pathname: '/booking-chat', params: { enrollmentId: data.recurringEnrollmentId } });
+        if (
+          data?.notificationType === 'enrollment.chat.message' &&
+          typeof data.recurringEnrollmentId === 'string'
+        ) {
+          router.push({
+            pathname: '/booking-chat',
+            params: { enrollmentId: data.recurringEnrollmentId },
+          });
           return;
         }
         if (
@@ -118,7 +129,10 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
           router.push('/notifications');
           return;
         }
-        if (data?.notificationType === 'booking.chat.message' && typeof data.bookingId === 'string') {
+        if (
+          data?.notificationType === 'booking.chat.message' &&
+          typeof data.bookingId === 'string'
+        ) {
           router.push({ pathname: '/booking-chat', params: { bookingId: data.bookingId } });
           return;
         }
@@ -167,7 +181,8 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       const data = notification?.request.content.data;
       if (data && isChatNotification(data)) {
         const event = parseChatPush(data);
-        if (event && user?.id && AppState.currentState === 'active') dispatchForegroundChat(user.id, event);
+        if (event && user?.id && AppState.currentState === 'active')
+          dispatchForegroundChat(user.id, event);
         return;
       }
 

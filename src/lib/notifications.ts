@@ -20,12 +20,13 @@ if (!isExpoGoAndroid) {
     Notifications = require('expo-notifications');
     // Cấu hình cách hiển thị thông báo khi ứng dụng đang mở (Foreground)
     Notifications?.setNotificationHandler({
-      handleNotification: async notification => foregroundChatBehavior(notification.request.content.data) ?? ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: true,
-        shouldSetBadge: true,
-      }),
+      handleNotification: async (notification) =>
+        foregroundChatBehavior(notification.request.content.data) ?? {
+          shouldShowBanner: true,
+          shouldShowList: true,
+          shouldPlaySound: true,
+          shouldSetBadge: true,
+        },
     });
   } catch (err: any) {
     console.warn('⚠️ Không thể tải expo-notifications:', err?.message);

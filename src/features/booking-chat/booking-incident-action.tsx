@@ -6,22 +6,42 @@ import { Modal, Pressable, Text, TextInput, View } from 'react-native';
 
 const REPORT_BOOKING_INCIDENT = gql`
   mutation ReportBookingIncident($bookingId: ID!, $clientRequestId: ID!, $description: String!) {
-    reportBookingIncident(bookingId: $bookingId, clientRequestId: $clientRequestId, description: $description) { id }
+    reportBookingIncident(
+      bookingId: $bookingId
+      clientRequestId: $clientRequestId
+      description: $description
+    ) {
+      id
+    }
   }
 `;
 
 const REPORT_ENROLLMENT_INCIDENT = gql`
   mutation ReportEnrollmentIncident($bookingId: ID!, $clientRequestId: ID!, $description: String!) {
-    reportBookingIncident: reportEnrollmentIncident(enrollmentId: $bookingId, clientRequestId: $clientRequestId, description: $description) { id }
+    reportBookingIncident: reportEnrollmentIncident(
+      enrollmentId: $bookingId
+      clientRequestId: $clientRequestId
+      description: $description
+    ) {
+      id
+    }
   }
 `;
-export function BookingIncidentAction({ bookingId, enrollment = false }: { bookingId: string; enrollment?: boolean }) {
+export function BookingIncidentAction({
+  bookingId,
+  enrollment = false,
+}: {
+  bookingId: string;
+  enrollment?: boolean;
+}) {
   const request = useRef<{ id: string; description: string } | undefined>(undefined);
   const pending = useRef(false);
   const [open, setOpen] = useState(false);
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
-  const [submitReport] = useMutation<{ reportBookingIncident: { id: string } }>(enrollment ? REPORT_ENROLLMENT_INCIDENT : REPORT_BOOKING_INCIDENT);
+  const [submitReport] = useMutation<{ reportBookingIncident: { id: string } }>(
+    enrollment ? REPORT_ENROLLMENT_INCIDENT : REPORT_BOOKING_INCIDENT,
+  );
 
   const submit = async () => {
     const text = description.trim();
@@ -46,19 +66,25 @@ export function BookingIncidentAction({ bookingId, enrollment = false }: { booki
       pending.current = false;
     }
   };
-  const close = () => { if (!pending.current) setOpen(false); };
+  const close = () => {
+    if (!pending.current) setOpen(false);
+  };
 
   return (
     <>
-      <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => {
-        setStatus('idle');
-        setOpen(true);
-      }}>
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-11 justify-center"
+        onPress={() => {
+          setStatus('idle');
+          setOpen(true);
+        }}
+      >
         <Text className="font-semibold text-primary">Báo cáo sự cố</Text>
       </Pressable>
       {status === 'saved' ? <Text accessibilityRole="alert">Đã gửi báo cáo.</Text> : null}
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
-        <View className="flex-1 justify-center bg-black/40 p-5">
+        <View className="flex-1 justify-center bg-ink/40 p-5">
           <View className="gap-3 rounded-2xl bg-surface p-4">
             <Text className="text-lg font-bold text-ink">Báo cáo sự cố</Text>
             <Text>Quản trị viên có thể xem tin nhắn liên quan để xử lý báo cáo.</Text>
@@ -73,10 +99,17 @@ export function BookingIncidentAction({ bookingId, enrollment = false }: { booki
               className="min-h-20 rounded-xl border border-border p-3"
             />
             {status === 'error' ? (
-              <Text accessibilityRole="alert" className="text-danger">Chưa gửi được báo cáo. Vui lòng thử lại.</Text>
+              <Text accessibilityRole="alert" className="text-danger">
+                Chưa gửi được báo cáo. Vui lòng thử lại.
+              </Text>
             ) : null}
             <View className="flex-row justify-end gap-3">
-              <Pressable accessibilityRole="button" onPress={close} disabled={status === 'saving'} className="min-h-11 justify-center">
+              <Pressable
+                accessibilityRole="button"
+                onPress={close}
+                disabled={status === 'saving'}
+                className="min-h-11 justify-center"
+              >
                 <Text>Đóng</Text>
               </Pressable>
               <Pressable
@@ -85,7 +118,9 @@ export function BookingIncidentAction({ bookingId, enrollment = false }: { booki
                 disabled={!description.trim() || status === 'saving'}
                 className="min-h-11 justify-center"
               >
-                <Text className="font-semibold text-primary">{status === 'saving' ? 'Đang gửi' : 'Gửi báo cáo'}</Text>
+                <Text className="font-semibold text-primary">
+                  {status === 'saving' ? 'Đang gửi' : 'Gửi báo cáo'}
+                </Text>
               </Pressable>
             </View>
           </View>

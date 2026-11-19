@@ -121,7 +121,9 @@ export function ConfirmedPassengerItem({
         {booking.recurringEnrollment && <RecurringBadge label="Khách định kỳ" />}
         <Text style={styles.seats}>{booking.seatsBooked} chỗ</Text>
       </View>
-      {booking.status === 'CONFIRMED' && !booking.alightedAt ? <BookingChatLink bookingId={booking.id} /> : null}
+      {booking.status === 'CONFIRMED' && !booking.alightedAt ? (
+        <BookingChatLink bookingId={booking.id} />
+      ) : null}
       {booking.fareStatus === 'FINALIZED' && booking.supportsDropoffSettlement ? (
         <BookingPaymentPanel booking={booking} isOwnerDriver />
       ) : (

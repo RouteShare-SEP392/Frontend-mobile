@@ -28,7 +28,7 @@ export const MARK_NOTIFICATION_READ_MUTATION = gql`
     markNotificationRead(id: $id) {
       id
       bookingId
-        notificationType
+      notificationType
       tripId
       recurringTemplateId
       recurringManagementId

@@ -11,6 +11,7 @@ import { CONFIRM_BOOKING_MUTATION } from '@/graphql/mutations/booking.mutations'
 // Native opacity animations need an attached native view; this test exercises booking state.
 jest.mock('react-native/src/private/animated/NativeAnimatedHelper');
 jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: jest.fn() }),
   useFocusEffect: jest.fn(),
   useIsFocused: () => true,
 }));

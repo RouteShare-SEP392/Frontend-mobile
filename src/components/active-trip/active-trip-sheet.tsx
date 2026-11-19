@@ -140,7 +140,9 @@ export function ActiveTripSheet({
           onComplete={onComplete}
         />
       )}
-      {view.role === 'PASSENGER' && view.bookingId && <BookingChatLink bookingId={view.bookingId} />}
+      {view.role === 'PASSENGER' && view.bookingId && (
+        <BookingChatLink bookingId={view.bookingId} />
+      )}
       {view.role === 'PASSENGER' && !view.boardedAt && view.bookingId && (
         <PassengerBoardingCode bookingId={view.bookingId} />
       )}

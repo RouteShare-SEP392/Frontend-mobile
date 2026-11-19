@@ -46,7 +46,9 @@ export const BOOKING_CHAT_HISTORY = gql`
       plannedPickupTime
       unreadCount
       nextCursor
-      messages { ...BookingChatMessageFields }
+      messages {
+        ...BookingChatMessageFields
+      }
     }
   }
   ${CHAT_MESSAGE_FIELDS}
@@ -54,7 +56,12 @@ export const BOOKING_CHAT_HISTORY = gql`
 
 export const ENROLLMENT_CHAT_HISTORY = gql`
   query EnrollmentChatHistory($bookingId: ID!, $first: Int = 20, $before: String, $after: String) {
-    bookingChatHistory: enrollmentChatHistory(enrollmentId: $bookingId, first: $first, before: $before, after: $after) {
+    bookingChatHistory: enrollmentChatHistory(
+      enrollmentId: $bookingId
+      first: $first
+      before: $before
+      after: $after
+    ) {
       conversationId
       canSend
       accessRemainingMs
@@ -63,7 +70,9 @@ export const ENROLLMENT_CHAT_HISTORY = gql`
       approvedWeekdays
       unreadCount
       nextCursor
-      messages { ...BookingChatMessageFields }
+      messages {
+        ...BookingChatMessageFields
+      }
     }
   }
   ${CHAT_MESSAGE_FIELDS}
@@ -71,7 +80,11 @@ export const ENROLLMENT_CHAT_HISTORY = gql`
 
 export const SEND_BOOKING_CHAT_MESSAGE = gql`
   mutation SendBookingChatMessage($conversationId: ID!, $clientRequestId: ID!, $text: String!) {
-    sendBookingChatMessage(conversationId: $conversationId, clientRequestId: $clientRequestId, text: $text) {
+    sendBookingChatMessage(
+      conversationId: $conversationId
+      clientRequestId: $clientRequestId
+      text: $text
+    ) {
       ...BookingChatMessageFields
     }
   }
@@ -88,10 +101,11 @@ export function mergeBookingChatMessages(
   current: readonly BookingChatMessage[],
   incoming: readonly BookingChatMessage[],
 ): BookingChatMessage[] {
-  const byId = new Map(current.map(message => [message.id, message]));
-  incoming.forEach(message => byId.set(message.id, message));
-  return [...byId.values()].sort((first, second) => (
-    first.position.length - second.position.length ||
-    (first.position < second.position ? -1 : first.position > second.position ? 1 : 0)
-  ));
+  const byId = new Map(current.map((message) => [message.id, message]));
+  incoming.forEach((message) => byId.set(message.id, message));
+  return [...byId.values()].sort(
+    (first, second) =>
+      first.position.length - second.position.length ||
+      (first.position < second.position ? -1 : first.position > second.position ? 1 : 0),
+  );
 }

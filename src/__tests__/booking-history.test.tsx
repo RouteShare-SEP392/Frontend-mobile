@@ -3,6 +3,13 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { BookingHistorySummary } from '@/components/booking/booking-history-summary';
 import { ConfirmedPassengerItem } from '@/components/booking/driver-booking-items';
 import type { BookingApi } from '@/types/booking-api';
+jest.mock('@/features/booking-chat/booking-chat-link', () => ({
+  BookingChatHistoryLink: () => null,
+}));
+jest.mock('@/features/booking-chat/booking-incident-action', () => ({
+  BookingIncidentAction: () => null,
+}));
+
 jest.mock('@/components/booking/repeat-passenger-action', () => ({
   RepeatPassengerAction: () => null,
 }));
