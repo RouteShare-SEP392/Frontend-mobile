@@ -17,7 +17,6 @@ import { Icon } from '@/components/ui/icon';
 import { CircleCheck } from '@/components/ui/solid-icons';
 import { LoadingState } from '@/components/ui/states';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
-import { VEHICLE_TYPES } from '@/constants/driver-kyc';
 import { vehicleTile } from '@/lib/driver-kyc';
 import { colors } from '@/theme/colors';
 
@@ -37,15 +36,6 @@ const luggage: { key: Wizard['luggageAllowed']; label: string; icon: LucideIcon 
 
 /** Shared seats exclude the driver's own seat (same rule as `usePublishTrip`). */
 const maxSharedSeats = (v: VehicleItem) => Math.max(1, v.seatCapacity - 1);
-/**
- * Seats as drivers name the class ("Ô tô 4 chỗ" → 4, "Ô tô 7 chỗ" → 7), not the registration
- * total incl. the driver (a 4-seat car is registered as 5). Motorbikes use the registration.
- */
-const classSeats = (v: VehicleItem) => {
-  const label = VEHICLE_TYPES.find((t) => t.id === v.vehicleType)?.label ?? '';
-  const match = /(\d+) chỗ/.exec(label);
-  return match ? Number(match[1]) : v.seatCapacity;
-};
 const animate = () => LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 
 /**
@@ -173,7 +163,7 @@ function VehicleCard({
   onSelect: () => void;
 }) {
   const name = `${v.make} ${v.model}`.trim();
-  const seats = `${classSeats(v)} chỗ`;
+  const seats = `${maxSharedSeats(v)} chỗ`;
   return (
     <Pressable
       cssInterop={false}
