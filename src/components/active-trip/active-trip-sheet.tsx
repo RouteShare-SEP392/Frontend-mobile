@@ -1,6 +1,7 @@
 import { BookingChatLink } from '@/features/booking-chat/booking-chat-link';
 import { ActiveTripNextStop } from './active-trip-next-stop';
 import { DriverJourneyActions } from './driver-journey-actions';
+import { driverActions } from '@/lib/journey-actions';
 import { PassengerBoardingCode } from './passenger-boarding-code';
 import React from 'react';
 import { Text, View, Pressable, ScrollView } from 'react-native';
@@ -38,7 +39,36 @@ export function ActiveTripSheet({
     !!currentVehiclePosition(view.position, view.gpsMaxAgeSeconds, now) &&
     view.positionQuality === 'USABLE';
   const next = view.milestones[0];
+  const upcoming = groupMilestones(
+    view.milestones.filter((m) => view.role !== 'DRIVER' || m.id !== next?.id),
+  );
+  const actions = view.role === 'DRIVER' ? driverActions(view, now) : [];
   const atThisPoint = groupMilestones(view.milestones)[0]?.items.filter((m) => m.bookingId) ?? [];
+  const collection =
+    view.role === 'DRIVER' &&
+    view.uncollectedBookings?.map((b) => (
+      <View key={b.bookingId}>
+        <View className="flex-row items-center justify-between mt-4">
+          <Text className="font-semibold text-ink flex-1" numberOfLines={1}>
+            {b.passengerName}
+          </Text>
+          <RepeatPassengerAction bookingId={b.bookingId} />
+        </View>
+        <BookingPaymentPanel
+          booking={{
+            ...b,
+            id: b.bookingId,
+            fareStatus: 'FINALIZED',
+            totalAmount: b.totalAmount,
+            collectionState: 'UNCONFIRMED',
+            supportsDropoffSettlement: true,
+          }}
+          isOwnerDriver
+        />
+      </View>
+    ));
+  // At the final step the driver settles fares first, so the irreversible end action sits last.
+  const finishing = actions.length > 0 && actions.every((a) => a === 'COMPLETE');
   return (
     <ScrollContainer
       style={{ flex: 1 }}
@@ -131,6 +161,7 @@ export function ActiveTripSheet({
           <Text className="text-sm font-semibold text-primary ml-auto">Xem ›</Text>
         </Pressable>
       )}
+      {finishing && collection}
       {view.role === 'DRIVER' && (
         <DriverJourneyActions
           key={next?.id}
@@ -143,29 +174,10 @@ export function ActiveTripSheet({
       {view.role === 'PASSENGER' && view.bookingId && (
         <BookingChatLink bookingId={view.bookingId} />
       )}
+      {!finishing && collection}
       {view.role === 'PASSENGER' && !view.boardedAt && view.bookingId && (
         <PassengerBoardingCode bookingId={view.bookingId} />
       )}
-      {view.role === 'DRIVER' &&
-        view.uncollectedBookings?.map((b) => (
-          <View key={b.bookingId}>
-            <View className="flex-row items-center mt-3">
-              <Text className="font-semibold text-ink">{b.passengerName}</Text>
-              <RepeatPassengerAction bookingId={b.bookingId} />
-            </View>
-            <BookingPaymentPanel
-              booking={{
-                ...b,
-                id: b.bookingId,
-                fareStatus: 'FINALIZED',
-                totalAmount: b.totalAmount,
-                collectionState: 'UNCONFIRMED',
-                supportsDropoffSettlement: true,
-              }}
-              isOwnerDriver
-            />
-          </View>
-        ))}
       {view.supportsDropoffSettlement &&
         view.role === 'PASSENGER' &&
         view.boardedAt &&
@@ -210,10 +222,10 @@ export function ActiveTripSheet({
         ) : (
           <Text className="text-warning-text">Cần cập nhật vị trí xe trước khi duyệt.</Text>
         ))}
-      <Text className="font-bold text-ink mt-5 mb-2">Các điểm tiếp theo</Text>
-      {groupMilestones(
-        view.milestones.filter((m) => view.role !== 'DRIVER' || m.id !== next?.id),
-      ).map((g) => (
+      {upcoming.length > 0 && (
+        <Text className="font-bold text-ink mt-5 mb-2">Các điểm tiếp theo</Text>
+      )}
+      {upcoming.map((g) => (
         <View key={g.id} className="border-b border-border py-3">
           {g.items.map((m) => (
             <View key={m.id} className="mb-2 flex-row gap-3">

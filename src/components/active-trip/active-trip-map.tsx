@@ -8,6 +8,7 @@ import type { ActiveTripView, ActivePosition } from '@/types/active-trip';
 import { LocateFixed } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { useActiveMapRoute } from '@/hooks/use-active-map-route';
+import { useSmoothedPosition } from '@/hooks/use-smoothed-position';
 import { colors } from '@/theme/colors';
 export function ActiveTripMap({
   view,
@@ -39,8 +40,16 @@ export function ActiveTripMap({
   }, [view.fullRoutePolyline]);
   const camera = activeTripCamera(view, localPosition, now);
   const center = camera?.center ?? points[0] ?? context[0];
-  const markers = buildActiveTripMarkers(view, localPosition, now).map((m) =>
-    m.variant === 'navigation' || m.variant === 'vehicle' ? { ...m, bearing: frame.heading } : m,
+  const built = buildActiveTripMarkers(view, localPosition, now);
+  const car = built.find((m) => m.variant === 'navigation' || m.variant === 'vehicle');
+  // The car glides between GPS fixes instead of jumping to each new one.
+  const glide = useSmoothedPosition(
+    car ? { latitude: car.latitude, longitude: car.longitude, bearing: frame.heading } : null,
+  );
+  const markers = built.map((m) =>
+    m === car && glide
+      ? { ...m, latitude: glide.latitude, longitude: glide.longitude, bearing: glide.bearing }
+      : m,
   );
   if (!center)
     return (
@@ -57,7 +66,8 @@ export function ActiveTripMap({
         contextPolyline={context}
         routeColor={colors.info}
         fitPadding={padding}
-        controlsTopInset={8}
+        // The screen draws its own "Theo xe" control; Android's built-in one would sit under it.
+        showMapControls={false}
         locationEnabled={false}
         cameraMode="picker"
         cameraRequest={

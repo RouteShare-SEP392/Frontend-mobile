@@ -38,14 +38,14 @@ it('retains the persisted repeat passenger breakdown after collection', async ()
 it('shows the finalized passenger payable without a passenger payment button', async () => {
   const ui = await render(<BookingPaymentCard booking={booking} isOwnerDriver={false} />);
   expect(ui.getByText(/120.000/)).toBeTruthy();
-  expect(ui.queryByRole('button', { name: 'Đã thanh toán' })).toBeNull();
+  expect(ui.queryByRole('button', { name: /Xác nhận đã thu/ })).toBeNull();
 });
 it('keeps the owner-driver receipt action next to an uncollected fare', async () => {
   const ui = await render(
     <BookingPaymentCard booking={booking} isOwnerDriver onReceived={async () => {}} />,
   );
   expect(ui.getByText('Chưa thu')).toBeTruthy();
-  expect(ui.getByRole('button', { name: 'Đã thanh toán' })).toBeTruthy();
+  expect(ui.getByRole('button', { name: /Xác nhận đã thu/ })).toBeTruthy();
 });
 it('treats zero as no payment required instead of a missing amount or cash receipt', async () => {
   const ui = await render(
@@ -55,7 +55,7 @@ it('treats zero as no payment required instead of a missing amount or cash recei
     />,
   );
   expect(ui.getByText('Không cần thanh toán')).toBeTruthy();
-  expect(ui.queryByRole('button', { name: 'Đã thanh toán' })).toBeNull();
+  expect(ui.queryByRole('button', { name: /Xác nhận đã thu/ })).toBeNull();
 });
 it('shows the finalized amount rounded to the nearest 100 đ', async () => {
   const ui = await render(

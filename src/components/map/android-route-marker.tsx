@@ -3,7 +3,7 @@ import { RouteMarker } from '@/components/common/route-marker';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors, mapColors } from '@/theme/colors';
-import { Car, Navigation } from 'lucide-react-native';
+import { TopDownCar } from './top-down-car';
 interface Props {
   variant?: 'pin' | 'user' | 'vehicle' | 'navigation' | 'itinerary' | 'ring';
   compact?: boolean;
@@ -25,39 +25,16 @@ export function AndroidRouteMarker({
   compact,
   mapBearing = 0,
 }: Props) {
-  if (variant === 'navigation') {
+  if (variant === 'navigation' || variant === 'vehicle') {
+    // Top-down car whose nose follows the direction of travel, like ride-hailing live maps.
+    const heading = bearing != null && Number.isFinite(bearing) ? bearing : 0;
     return (
       <View
         cssInterop={false}
         accessible
         accessibilityLabel={title ?? 'Vị trí xe cập nhật gần nhất'}
-        style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
       >
-        <Navigation
-          size={34}
-          fill={colors.info}
-          color={colors.white}
-          strokeWidth={2}
-          style={{ transform: [{ rotate: `${(bearing ?? 0) - mapBearing - 45}deg` }] }}
-        />
-      </View>
-    );
-  }
-  if (variant === 'vehicle') {
-    const rotation = bearing != null && Number.isFinite(bearing) ? bearing - mapBearing - 90 : 0;
-    return (
-      <View
-        cssInterop={false}
-        accessible
-        accessibilityLabel={title ?? 'Vị trí xe cập nhật gần nhất'}
-        style={styles.vehicle}
-      >
-        <Car
-          size={34}
-          color={mapColors.vehicleOutline}
-          strokeWidth={2.5}
-          style={{ transform: [{ rotate: `${rotation}deg` }] }}
-        />
+        <TopDownCar rotation={heading - mapBearing} />
       </View>
     );
   }
@@ -114,16 +91,6 @@ export function AndroidRouteMarker({
   );
 }
 const styles = StyleSheet.create({
-  vehicle: {
-    width: 46,
-    height: 42,
-    borderRadius: 16,
-    backgroundColor: mapColors.vehicle,
-    borderWidth: 1.5,
-    borderColor: mapColors.vehicleOutline,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   ring: {
     width: 16,
     height: 16,

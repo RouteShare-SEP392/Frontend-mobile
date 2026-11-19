@@ -151,6 +151,7 @@ export function usePublishTrip(
   const [driverNotes, setDriverNotes] = useState<string>('');
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [submissionSuccess, setSubmissionSuccess] = useState<boolean>(false);
+  const [publishedTripId, setPublishedTripId] = useState<string | null>(null);
 
   const approvedVehicles = useMemo(() => {
     return vehicles.filter((v) => v.verificationStatus === 'APPROVED' && v.isActive);
@@ -246,7 +247,9 @@ export function usePublishTrip(
   );
 
   // Create trip mutation
-  const [createTripMutation, { loading: creatingTrip }] = useMutation(CREATE_TRIP_MUTATION);
+  const [createTripMutation, { loading: creatingTrip }] = useMutation<{
+    createTrip: { id: string };
+  }>(CREATE_TRIP_MUTATION);
 
   const isSubmitting =
     creatingTrip ||
@@ -732,8 +735,9 @@ export function usePublishTrip(
         await persistTemplateRequest(request);
         return;
       }
-      await createTripMutation({ variables: { input } });
+      const { data } = await createTripMutation({ variables: { input } });
 
+      setPublishedTripId(data?.createTrip.id ?? null);
       setSubmissionSuccess(true);
     } catch (error) {
       handleSubmissionFailure(error);
@@ -776,6 +780,21 @@ export function usePublishTrip(
     isRouteCurrent,
     schedule.isValid,
   ]);
+
+  const clearDraft = () => {
+    setSubmissionSuccess(false);
+    setPublishedTripId(null);
+    setPreparedRecurring(null);
+    templateSaveRequest.current = null;
+    setTemplateSaveUncertain(false);
+    seededTemplate.current = null;
+    if (editingRecurringTemplate) router.setParams({ recurringTemplateId: undefined });
+    setSubmissionError(null);
+    setOrigin(null);
+    setDestination(null);
+    waypointDraft.resetWaypoints();
+    setCurrentStep(1);
+  };
 
   return {
     editTripId: params.editTripId,
@@ -859,19 +878,11 @@ export function usePublishTrip(
       (templateQuery.error ? 'Không tải được mẫu cần sửa. Vui lòng quay lại và thử lại.' : null) ||
       baseline.error,
     submissionSuccess,
+    publishedTripId,
+    /** Clears the draft and stays on the publish tab (e.g. "Đăng thêm chuyến khác"). */
+    clearDraft,
     resetWizard: () => {
-      setCurrentStep(1);
-      setSubmissionSuccess(false);
-      setPreparedRecurring(null);
-      templateSaveRequest.current = null;
-      setTemplateSaveUncertain(false);
-      seededTemplate.current = null;
-      if (editingRecurringTemplate) router.setParams({ recurringTemplateId: undefined });
-      setSubmissionError(null);
-      setOrigin(null);
-      setDestination(null);
-      waypointDraft.resetWaypoints();
-      setCurrentStep(1);
+      clearDraft();
       router.push('/(tabs)/');
     },
   };

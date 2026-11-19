@@ -36,6 +36,7 @@ export default function BookingDetailScreen() {
 
   return (
     <Screen
+      background="surface"
       scroll={!!booking}
       contentClassName="p-4 pb-9"
       header={

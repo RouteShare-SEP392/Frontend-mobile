@@ -24,9 +24,6 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
       <View style={s.typeRow}>
         <Icon icon={MapPin} size="sm" tone="primary" />
         <Text style={s.type}>{labels[next.type] ?? 'Điểm tiếp theo'}</Text>
-        {fresh && view.distanceToNextMeters != null && (
-          <Text style={s.distance}>{(view.distanceToNextMeters / 1000).toFixed(1)} km</Text>
-        )}
       </View>
       <Text style={s.place}>{next.label}</Text>
       <View style={s.times}>
@@ -37,9 +34,15 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
           </Text>
         )}
         <Text style={s.muted}>
-          Xe tới{' '}
+          Dự kiến tới{' '}
           <Text style={s.time}>{fresh && next.eta ? activeTime(next.eta) : 'Đang cập nhật'}</Text>
         </Text>
+        {fresh && view.distanceToNextMeters != null && (
+          <Text style={s.muted}>
+            {' '}
+            · còn {(view.distanceToNextMeters / 1000).toFixed(1).replace('.', ',')} km
+          </Text>
+        )}
       </View>
       {!!next.passengerName && (
         <View style={s.customer}>
@@ -92,7 +95,6 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
 const s = StyleSheet.create({
   typeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   type: { color: colors.primary, fontSize: 12, fontWeight: '600' },
-  distance: { marginLeft: 'auto', color: colors.textMuted, fontSize: 12 },
   place: { fontSize: 20, fontWeight: '700', color: colors.text, marginTop: 6, marginBottom: 8 },
   times: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 4 },
   muted: { fontSize: 12, color: colors.textMuted, fontWeight: '400' },

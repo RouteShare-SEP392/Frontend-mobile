@@ -202,9 +202,9 @@ export function RepeatPassengerAction({
               ? initialPreference
                 ? 'Sửa'
                 : effective
-                  ? `−${effective}%`
-                  : 'Đã tắt'
-              : 'Thêm'}
+                  ? `Khách quen · giảm ${effective}%`
+                  : 'Khách quen · đã tắt'
+              : 'Thêm khách quen'}
           </Text>
         </Pressable>
       )}
