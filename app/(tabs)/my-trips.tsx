@@ -56,7 +56,9 @@ export default function MyTripsScreen() {
             contentContainerStyle={styles.dayRow}
           >
             {[{ key: '', shortLabel: 'Tất cả' }, ...trips.days.slice(1)].map((day) => {
-              const count = trips.upcomingCounts?.get(day.key) ?? 0;
+              const count = day.key
+                ? (trips.upcomingCounts?.get(day.key) ?? 0)
+                : trips.upcomingCount;
               return (
                 <Pressable
                   key={day.key}
@@ -136,14 +138,20 @@ const styles = StyleSheet.create({
   },
   selectedDay: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   dayCountBadge: {
-    minWidth: 20,
-    height: 20,
-    paddingHorizontal: 5,
-    borderRadius: 10,
+    minWidth: 16,
+    minHeight: 16,
+    paddingHorizontal: 4,
+    borderRadius: 999,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dayCountText: { fontSize: 11, fontWeight: '700', color: colors.white },
+  dayCountText: {
+    fontSize: 10,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+    color: colors.white,
+    includeFontPadding: false,
+  },
   dayText: { fontSize: 12, color: colors.text, fontWeight: '600' },
 });
