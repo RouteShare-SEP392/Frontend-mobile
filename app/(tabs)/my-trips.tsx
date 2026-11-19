@@ -21,11 +21,6 @@ export default function MyTripsScreen() {
         <View style={styles.titleRow}>
           <View>
             <Text style={styles.title}>Chuyến đi của tôi</Text>
-            <Text style={styles.hint}>
-              {trips.activeTab === 'today'
-                ? trips.days[0].label
-                : '7 ngày tiếp theo · theo giờ khởi hành'}
-            </Text>
           </View>
           {isDriverApproved && (
             <Pressable
