@@ -17,6 +17,7 @@ export type SemanticToken =
   | 'primary'
   | 'primary-strong'
   | 'primary-soft'
+  | 'selection-soft'
   | 'primary-border'
   | 'on-primary'
   | 'accent'
@@ -100,6 +101,11 @@ export type ArtToken =
   | 'mono-right'
   | 'mono-dark'
   | 'mono-glass'
+  | 'carpool-body'
+  | 'carpool-mint'
+  | 'carpool-trim'
+  | 'carpool-glass'
+  | 'carpool-terracotta'
   | 'skin'
   | 'hair';
 

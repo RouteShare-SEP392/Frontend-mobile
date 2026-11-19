@@ -18,7 +18,7 @@ import { CircleCheck } from '@/components/ui/solid-icons';
 import { LoadingState } from '@/components/ui/states';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { vehicleTile } from '@/lib/driver-kyc';
-import { colors } from '@/theme/colors';
+import { colors, semanticColors } from '@/theme/colors';
 
 type Wizard = ReturnType<typeof usePublishTrip>;
 interface Props {
@@ -135,12 +135,8 @@ export function VehicleStep({ wizard: w, onAddVehicle }: Props) {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Icon icon={l.icon} size="md" tone={selected ? 'primary' : 'muted'} />
-                    <Text
-                      cssInterop={false}
-                      numberOfLines={2}
-                      style={[styles.chipText, selected && styles.chipTextSelected]}
-                    >
+                    <Icon icon={l.icon} size="md" tone="muted" />
+                    <Text cssInterop={false} numberOfLines={2} style={styles.chipText}>
                       {l.label}
                     </Text>
                   </Pressable>
@@ -298,7 +294,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 16,
   },
-  selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  selected: { borderColor: colors.primary, backgroundColor: semanticColors['selection-soft'] },
   pressed: { opacity: 0.85 },
   flex: { flex: 1, minWidth: 0 },
   vehicle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76 },
@@ -356,8 +352,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  chipText: { flex: 1, color: colors.text, fontSize: 14, fontWeight: '500' },
-  chipTextSelected: { color: colors.primary, fontWeight: '700' },
+  chipText: { flex: 1, color: colors.textSecondary, fontSize: 14, fontWeight: '500' },
   footer: {
     paddingHorizontal: 20,
     paddingTop: 12,
