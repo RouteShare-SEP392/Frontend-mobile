@@ -19,7 +19,7 @@ module.exports = {
         : {}),
       googleServicesFile: './google-services.json',
       adaptiveIcon: {
-        backgroundColor: '#E6F4FE',
+        backgroundColor: '#0F9D76',
         foregroundImage: './assets/android-icon-foreground.png',
         backgroundImage: './assets/android-icon-background.png',
         monochromeImage: './assets/android-icon-monochrome.png',
@@ -42,8 +42,8 @@ module.exports = {
       [
         'expo-notifications',
         {
-          icon: './assets/icon.png',
-          color: '#10B981',
+          icon: './assets/notification-icon.png',
+          color: '#0F9D76',
         },
       ],
       [
