@@ -1,3 +1,4 @@
+import { ChatMessageBanner } from '@/components/notifications/chat-message-banner';
 import '../global.css';
 import React, { useEffect, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
@@ -144,6 +145,7 @@ export default function RootLayout() {
           <AuthProvider>
             <StatusBar style="auto" />
             <NavigationGuard />
+            <ChatMessageBanner />
           </AuthProvider>
         </ApolloProvider>
       </SafeAreaProvider>

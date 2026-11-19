@@ -1,3 +1,5 @@
+import { beginChatSession, clearChatBanner, dispatchForegroundChat, isChatNotification, parseChatPush } from '@/features/booking-chat/chat-notification-state';
+import { AppState } from 'react-native';
 import { ACTIVE_TRIP_QUERY } from '@/graphql/queries/active-trip.queries';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Platform } from 'react-native';
@@ -45,6 +47,18 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
   const notificationListener = useRef<SubscriptionLike | null>(null);
   const responseListener = useRef<SubscriptionLike | null>(null);
 
+  useEffect(() => {
+    if (!listen) return;
+    beginChatSession(isAuthenticated ? user?.id ?? null : null);
+    const subscription = AppState.addEventListener('change', state => {
+      if (state !== 'active') clearChatBanner();
+    });
+    return () => {
+      subscription.remove();
+      beginChatSession(null);
+    };
+  }, [isAuthenticated, user?.id, listen]);
+
   // 1. Tự động lấy token và đăng ký lên Server khi người dùng đã đăng nhập
   useEffect(() => {
     let isMounted = true;
@@ -89,6 +103,8 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       if (responseId === lastHandledResponseId) return;
       lastHandledResponseId = responseId;
       const data = response.notification.request.content.data;
+      if (isChatNotification(data) && data?.recipientId !== user?.id) return;
+
       try {
         if (data?.notificationType === 'enrollment.chat.message' && typeof data.recurringEnrollmentId === 'string') {
           router.push({ pathname: '/booking-chat', params: { enrollmentId: data.recurringEnrollmentId } });
@@ -149,6 +165,12 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
     // Nhận thông báo khi đang ở trong app (Foreground)
     notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
       const data = notification?.request.content.data;
+      if (data && isChatNotification(data)) {
+        const event = parseChatPush(data);
+        if (event && user?.id && AppState.currentState === 'active') dispatchForegroundChat(user.id, event);
+        return;
+      }
+
       const tripChanged = typeof data?.tripId === 'string' || typeof data?.bookingId === 'string';
       const recurringChanged =
         typeof data?.recurringManagementId === 'string' ||
@@ -208,7 +230,7 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
         responseListener.current.remove();
       }
     };
-  }, [router, client, isAuthenticated, listen]);
+  }, [router, client, isAuthenticated, user?.id, listen]);
 
   // 3. Hàm hủy đăng ký token khi đăng xuất
   const unregisterToken = async () => {

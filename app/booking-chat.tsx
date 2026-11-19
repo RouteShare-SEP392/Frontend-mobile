@@ -1,3 +1,8 @@
+import { useFocusEffect } from 'expo-router';
+import { AppState } from 'react-native';
+import { registerFocusedChat, rememberDisplayedChatMessage } from '@/features/booking-chat/chat-notification-state';
+import { CircleCheck, CarFront } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { randomUUID } from 'expo-crypto';
@@ -32,11 +37,20 @@ export default function BookingChatScreen() {
 function BookingChatContent({ bookingId, userId, enrollment }: { bookingId?: string; userId?: string; enrollment: boolean }) {
   const historyQuery = enrollment ? ENROLLMENT_CHAT_HISTORY : BOOKING_CHAT_HISTORY;
   const router = useRouter();
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const { data, error, refetch } = useQuery<{ bookingChatHistory: BookingChatPage }>(
     historyQuery,
     { variables: { bookingId }, skip: !bookingId || !userId, fetchPolicy: 'no-cache' },
   );
   const page = data?.bookingChatHistory;
+  const [active, setActive] = useState(AppState.currentState === 'active');
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', state => setActive(state === 'active'));
+    return () => listener.remove();
+  }, []);
   const [expired, setExpired] = useState(false);
   const [sendClosed, setSendClosed] = useState(false);
   const [messages, setMessages] = useState<BookingChatMessage[]>([]);
@@ -106,7 +120,7 @@ function BookingChatContent({ bookingId, userId, enrollment }: { bookingId?: str
               fetchPolicy: 'no-cache',
             });
             const batch = response.data?.bookingChatHistory;
-            if (!batch) break;
+            if (!batch || !alive.current) break;
             setMessages(current => mergeBookingChatMessages(current, batch.messages));
             latest.current = batch.messages.at(-1)?.position ?? latest.current;
             nextCursor = batch.nextCursor;
@@ -122,12 +136,27 @@ function BookingChatContent({ bookingId, userId, enrollment }: { bookingId?: str
       }
     })();
   }, [bookingId, historyQuery, refetch]);
-  useBookingChatUpdates(bookingId && userId && page && !expired ? bookingId : undefined, refresh, enrollment);
+  useEffect(() => {
+    if (!active || !focused || !userId || !bookingId || expired || error) return;
+    return registerFocusedChat(userId, { kind: enrollment ? 'ENROLLMENT' : 'BOOKING', id: bookingId }, refresh);
+  }, [active, focused, userId, bookingId, enrollment, expired, error, refresh]);
+
+  useBookingChatUpdates(bookingId && userId && page && !expired && focused ? bookingId : undefined, refresh, enrollment);
 
   useEffect(() => {
-    if (!visible || !page?.conversationId || error || expired) return;
+    if (!visible || !page?.conversationId || error || expired || !active || !focused) return;
     void mark({ variables: { conversationId: page.conversationId, throughMessageId: visible.id } }).catch(() => {});
-  }, [visible, page?.conversationId, error, expired, mark]);
+  }, [visible, page?.conversationId, error, expired, active, focused, userId, mark]);
+
+  useEffect(() => {
+    if (!active || !focused || !userId || !visible || error || expired) return;
+    for (const message of messages) {
+      if (message.position.length < visible.position.length ||
+          (message.position.length === visible.position.length && message.position <= visible.position)) {
+        rememberDisplayedChatMessage(userId, message.id);
+      }
+    }
+  }, [active, focused, userId, visible, messages, error, expired]);
 
   const loadOlder = async () => {
     if (!older || !bookingId || paging.current) return;
@@ -139,7 +168,7 @@ function BookingChatContent({ bookingId, userId, enrollment }: { bookingId?: str
         fetchPolicy: 'no-cache',
       });
       const next = result.data?.bookingChatHistory;
-      if (next) {
+      if (next && alive.current) {
         setMessages(current => mergeBookingChatMessages(current, next.messages));
         setOlder(next.nextCursor);
       }
@@ -161,7 +190,7 @@ function BookingChatContent({ bookingId, userId, enrollment }: { bookingId?: str
     try {
       const result = await send({ variables: { conversationId: page.conversationId, clientRequestId: id, text } });
       const saved = (result.data as { sendBookingChatMessage?: BookingChatMessage } | undefined)?.sendBookingChatMessage;
-      if (saved) setMessages(current => mergeBookingChatMessages(current, [saved]));
+      if (saved && alive.current) setMessages(current => mergeBookingChatMessages(current, [saved]));
       setPending(undefined);
       setDraft('');
     } catch {
@@ -198,7 +227,11 @@ function BookingChatContent({ bookingId, userId, enrollment }: { bookingId?: str
             onViewableItemsChanged={visibleChanged.current}
             onEndReached={() => void loadOlder()}
             renderItem={({ item }) => item.milestone ? (
-              <Text className="p-3 text-center text-muted-foreground">{MILESTONES[item.milestone] ?? ''}</Text>
+              <View className="flex-row items-center justify-center gap-2 px-4 py-3"
+                accessible accessibilityLabel={MILESTONES[item.milestone] ?? 'Cập nhật chuyến đi'}>
+                <Icon icon={item.milestone === 'BOOKING_CONFIRMED' ? CircleCheck : CarFront} size="sm" tone="muted" />
+                <Text className="shrink text-center text-muted-foreground">{MILESTONES[item.milestone] ?? ''}</Text>
+              </View>
             ) : (
               <Text className={`m-2 rounded-xl p-3 ${item.senderId === userId ? 'self-end bg-primary text-white' : 'self-start bg-muted'}`}>
                 {item.body}
