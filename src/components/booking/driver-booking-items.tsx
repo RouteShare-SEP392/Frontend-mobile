@@ -1,3 +1,4 @@
+import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
 import { BookingChatHistoryLink, BookingChatLink } from '@/features/booking-chat/booking-chat-link';
 import React, { useState } from 'react';
@@ -18,20 +19,13 @@ export function BookingEstimatedFare({ amount, seats }: { amount: string | null;
     <View style={styles.fareRow} accessibilityLabel={`Tổng chi phí dự kiến cho ${seats} chỗ`}>
       <Text style={styles.fareLabel}>Khách dự kiến trả</Text>
       <Text style={styles.fareAmount}>
-        {Number.isFinite(value) ? formatVnd(Math.round(value)) : 'Chưa có ước tính'}
+        {Number.isFinite(value) ? formatVnd(value) : 'Chưa có ước tính'}
       </Text>
     </View>
   );
 }
 
-const time = (value: string) =>
-  new Date(value).toLocaleString('vi-VN', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    minute: '2-digit',
-    day: '2-digit',
-    month: '2-digit',
-  });
+const time = (value: string) => formatVietnamDisplayTimestamp(value);
 function Point({
   label,
   address,
@@ -64,9 +58,13 @@ function Point({
 export function ConfirmedPassengerItem({
   booking,
   historical = false,
+  historyLayout = false,
+  showReport = false,
 }: {
   booking: BookingApi;
   historical?: boolean;
+  historyLayout?: boolean;
+  showReport?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   if (historical)
@@ -86,17 +84,20 @@ export function ConfirmedPassengerItem({
             <Text style={styles.fareAmount}>{moneyLabel(bookingFare(booking).amount)}</Text>
           </View>
           <Text style={styles.caption}>
-            {collectionLabel(booking, true)} · {expanded ? 'Thu gọn' : 'Chi tiết'}
+            {(!historyLayout || booking.collectionState === 'RECEIVED') &&
+              collectionLabel(booking, true) + ' · '}
+            {expanded ? 'Thu gọn' : 'Chi tiết'}
           </Text>
           <Text style={styles.address} numberOfLines={2}>
             {booking.pickupLabel} → {booking.dropoffLabel}
           </Text>
         </Pressable>
+        {showReport ? <BookingIncidentAction bookingId={booking.id} listRow /> : null}
         {expanded && (
           <>
             {!!booking.alightedAt && <RepeatPassengerAction bookingId={booking.id} />}
             <BookingChatHistoryLink bookingId={booking.id} />
-            <BookingIncidentAction bookingId={booking.id} />
+            {!historyLayout ? <BookingIncidentAction bookingId={booking.id} /> : null}
             <Text style={styles.address}>{bookingStatusCopy(booking)}</Text>
             <Text style={styles.caption}>
               Giờ hẹn đón: {historyTime(booking.plannedPickupTime)}
@@ -107,7 +108,11 @@ export function ConfirmedPassengerItem({
               Mã đặt chỗ · {booking.bookingCode}
             </Text>
             {booking.fareStatus === 'FINALIZED' && (
-              <BookingPaymentPanel booking={booking} isOwnerDriver />
+              <BookingPaymentPanel
+                booking={booking}
+                isOwnerDriver
+                showOutstandingBadge={!historyLayout}
+              />
             )}
           </>
         )}

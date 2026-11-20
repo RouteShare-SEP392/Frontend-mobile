@@ -2,6 +2,9 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import BookingDetailScreen from '../../app/booking/[id]';
 jest.mock('@/components/booking/history-route-map', () => ({ HistoryRouteMap: () => null }));
+jest.mock('@/components/reviews/booking-review-action', () => ({
+  BookingReviewAction: () => null,
+}));
 jest.mock('@/context/auth.context', () => ({ useAuth: () => ({ user: { id: 'passenger' } }) }));
 const mockRouter = { back: jest.fn(), dismissTo: jest.fn(), canGoBack: jest.fn(() => true) };
 jest.mock('expo-router', () => ({
@@ -18,7 +21,7 @@ jest.mock('@apollo/client/react', () => ({
           tripDetail: {
             stops: [],
             driver: { avatarUrl: 'https://example.test/avatar' },
-            vehicle: { photoUrl: 'https://example.test/car' },
+            vehicle: { photoUrl: 'https://example.test/car', vehicleType: 'CAR_4_SEATS' },
           },
         }
       : {
@@ -32,6 +35,10 @@ jest.mock('@apollo/client/react', () => ({
             vehicleLabel: 'Toyota Vios',
             pickupLabel: 'A',
             dropoffLabel: 'B',
+            requestedAt: '2029-12-31T16:58:00Z',
+            bookedDistanceMeters: 12000,
+            boardedAt: '2030-01-01T01:02:00Z',
+            alightedAt: '2030-01-01T01:29:00Z',
             plannedPickupTime: '2030-01-01T01:00:00Z',
             plannedDropoffTime: '2030-01-01T02:00:00Z',
             estimatedTotalAmount: '10000',
@@ -47,8 +54,10 @@ beforeEach(() => {
 });
 it('shows the trip date, signed vehicle photo and one-tap Home in booking history', async () => {
   const screen = await render(<BookingDetailScreen />);
-  expect(screen.getByText('01/01/2030')).toBeTruthy();
-  expect(screen.getByText('Hẹn đón: 08:00')).toBeTruthy();
+  expect(screen.getByText('23:58, 31 Th12 2029')).toBeTruthy();
+  expect(screen.getByText('12 km · 27 phút')).toBeTruthy();
+  expect(screen.getByText('Dự kiến: 09:00\nĐã trả: 08:29')).toBeTruthy();
+  expect(screen.getByText('Hẹn đón: 08:00\nĐã đón: 08:02')).toBeTruthy();
   expect(screen.queryByLabelText('Ảnh đại diện tài xế Phạm Phúc')).toBeNull();
   expect(screen.getByLabelText('Ảnh xe Toyota Vios').props.source.uri).toBe(
     'https://example.test/car',

@@ -5,6 +5,7 @@ export type BookingRejectionReason =
 
 export interface BookingApi {
   isRecurringTrip?: boolean | null;
+  bookedDistanceMeters?: number | null;
   recurringEnrollment?: { enrollmentId: string; status: string; mode: string } | null;
   id: string;
   bookingCode: string;
@@ -13,6 +14,8 @@ export interface BookingApi {
   fareStatus?: string | null;
   totalAmount?: string | null;
   baseAmount?: string | null;
+  originalFareAmount?: string | null;
+  discountSource?: string | null;
   discountPercent?: string | null;
   discountAmount?: string | null;
   platformFee?: string | null;

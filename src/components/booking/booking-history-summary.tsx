@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import type { BookingApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
 import { BookingStatus } from '@/types';
+import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
 import { EndedReasonNote } from '@/components/trips/ended-reason-note';
@@ -20,6 +21,14 @@ function timeHint(label: string, timestamp?: string | null) {
   return time ? `${label}: ${time}` : undefined;
 }
 
+function durationMinutes(start?: string | null, end?: string | null) {
+  if (!start || !end) return undefined;
+  const elapsed = Date.parse(end) - Date.parse(start);
+  return Number.isFinite(elapsed) && elapsed > 0
+    ? Math.max(1, Math.round(elapsed / 60000))
+    : undefined;
+}
+
 export function BookingHistorySummary({
   booking,
   trip,
@@ -34,6 +43,19 @@ export function BookingHistorySummary({
     booking.plannedPickupTime,
     booking.plannedDropoffTime,
   );
+  const vehicleType = vehicleTypeLabel(trip?.vehicle?.vehicleType ?? booking.vehicleType);
+  const distance = booking.bookedDistanceMeters;
+  const actualMinutes = durationMinutes(booking.boardedAt, booking.alightedAt);
+  const plannedMinutes = durationMinutes(booking.plannedPickupTime, booking.plannedDropoffTime);
+  const duration = actualMinutes ?? plannedMinutes;
+  const metrics = [
+    distance != null && Number.isFinite(distance) && distance > 0
+      ? (distance / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' km'
+      : undefined,
+    duration != null ? duration + (actualMinutes == null ? ' phút dự kiến' : ' phút') : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const ended = booking.status !== BookingStatus.COMPLETED;
   const reason = ended ? bookingStatusParts(booking) : null;
 
@@ -72,6 +94,14 @@ export function BookingHistorySummary({
       <View className="mb-3 overflow-hidden rounded-2xl border border-border bg-surface">
         <HistoryRouteMap booking={booking} trip={trip} />
         <View className="p-4">
+          {vehicleType || metrics ? (
+            <View className="mb-3 flex-row items-start justify-between gap-2">
+              <Text className="shrink text-sm font-semibold text-ink">{vehicleType}</Text>
+              {metrics ? (
+                <Text className="shrink text-right text-sm text-muted">{metrics}</Text>
+              ) : null}
+            </View>
+          ) : null}
           <RouteEndpoints
             timeline
             origin={booking.pickupLabel}
@@ -83,8 +113,8 @@ export function BookingHistorySummary({
               .filter(Boolean)
               .join('\n')}
             destinationHint={[
-              timeHint('Đã trả', booking.alightedAt),
               timeHint('Dự kiến', booking.plannedDropoffTime),
+              timeHint('Đã trả', booking.alightedAt),
             ]
               .filter(Boolean)
               .join('\n')}

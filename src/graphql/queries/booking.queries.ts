@@ -85,6 +85,7 @@ export const BOOKING_QUERY = gql`
   query Booking($id: ID!) {
     booking(id: $id) {
       ...BookingFields
+      bookedDistanceMeters
     }
   }
   ${BOOKING_FIELDS}
@@ -109,6 +110,8 @@ export const DRIVER_TRIP_BOOKINGS_QUERY = gql`
     driverTripBookings(tripId: $tripId, status: $status, first: $first, after: $after) {
       items {
         ...BookingFields
+        originalFareAmount
+        discountSource
       }
       hasNextPage
       endCursor
@@ -133,6 +136,8 @@ export const DRIVER_TRIP_SUMMARY_QUERY = gql`
       platformFee
       driverEarnings
       collectedAmount
+      netCollectedAmount
+      collectedPlatformFee
       uncollectedAmount
       mapBookings {
         id

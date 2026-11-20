@@ -10,6 +10,7 @@ export type PublishedTripStatus =
   'DRAFT' | 'PUBLISHED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED';
 
 export interface PublishedTrip {
+  historyNetCollectedAmount?: string | null;
   recurringTemplateId?: string | null;
   id: string;
   departureTime: string;

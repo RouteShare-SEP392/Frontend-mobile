@@ -1,6 +1,7 @@
+import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { DriverFareSummary } from '@/components/fare-breakdown/fare-breakdown-content';
 import React, { useCallback } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useQuery } from '@apollo/client/react';
 import {
   DRIVER_TRIP_BOOKINGS_QUERY,
@@ -8,28 +9,27 @@ import {
 } from '@/graphql/queries/booking.queries';
 import type { DriverTripSummary } from '@/types/driver-trip-summary';
 import type { BookingApi, CursorPage } from '@/types/booking-api';
+import { Divider, ListRow } from '@/components/ui/primitives';
 import { TripSection } from '@/components/trip-detail/trip-section';
 import { appendPage } from '@/lib/booking-pagination';
 import { DriverRequestSection } from './driver-request-section';
 import { ConfirmedPassengerItem, SeatIntervalItem } from './driver-booking-items';
+import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
 import { useScreenVisible } from '@/hooks/use-screen-visible';
 
-const time = (value: string) =>
-  new Date(value).toLocaleString('vi-VN', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    minute: '2-digit',
-    day: '2-digit',
-    month: '2-digit',
-  });
+const time = (value: string) => formatVietnamDisplayTimestamp(value);
 export function DriverTripOperations({
   tripId,
   accepting,
   completed = false,
+  historyLayout = false,
+  onReview,
 }: {
   tripId: string;
   accepting: boolean;
   completed?: boolean;
+  historyLayout?: boolean;
+  onReview?: () => void;
 }) {
   const visible = useScreenVisible();
   const overview = useQuery<{ driverTripSummary: DriverTripSummary }>(DRIVER_TRIP_SUMMARY_QUERY, {
@@ -53,6 +53,8 @@ export function DriverTripOperations({
   );
   const summary = overview.data?.driverTripSummary;
   const page = confirmed.data?.driverTripBookings;
+  const reportBooking =
+    historyLayout && page?.items.length === 1 && !page.hasNextPage ? page.items[0] : undefined;
   const pending = summary
     ? summary.pendingCount === 0
       ? 'Không có yêu cầu chờ'
@@ -80,14 +82,21 @@ export function DriverTripOperations({
           summaryReady={!!summary}
         />
       )}
-      {completed && summary && <DriverFareSummary summary={summary} />}
+      {completed && summary && (
+        <DriverFareSummary
+          summary={summary}
+          historyLayout={historyLayout}
+          bookings={page?.items}
+          hasMoreBookings={page?.hasNextPage}
+        />
+      )}
       <TripSection
         title={completed ? 'Đặt chỗ trong chuyến' : 'Khách đã xác nhận'}
         tone="confirmed"
         summary={
           completed
             ? page
-              ? `${page.items.length}${page.hasNextPage ? '+' : ''} đặt chỗ đã tải`
+              ? `${page.items.length}${page.hasNextPage ? '+' : ''} lượt đặt chỗ`
               : 'Đang tải hành khách'
             : summary
               ? `${summary.confirmedCount} đặt chỗ · ${summary.passengerJourneys} lượt khách`
@@ -108,7 +117,13 @@ export function DriverTripOperations({
           <Text className="text-muted">Chưa có khách được xác nhận.</Text>
         )}
         {page?.items.map((booking) => (
-          <ConfirmedPassengerItem key={booking.id} booking={booking} historical={completed} />
+          <ConfirmedPassengerItem
+            key={booking.id}
+            booking={booking}
+            historical={completed}
+            historyLayout={historyLayout}
+            showReport={historyLayout && (page.items.length > 1 || page.hasNextPage)}
+          />
         ))}
         {page?.hasNextPage && (
           <Pressable
@@ -161,6 +176,13 @@ export function DriverTripOperations({
           <Text className="text-muted">Chưa có dữ liệu chặng đường.</Text>
         )}
       </TripSection>
+      {historyLayout && (reportBooking || onReview) ? (
+        <View className="overflow-hidden rounded-2xl border border-border bg-surface px-4">
+          {reportBooking ? <BookingIncidentAction bookingId={reportBooking.id} listRow /> : null}
+          {reportBooking && onReview ? <Divider /> : null}
+          {onReview ? <ListRow title="Đánh giá khách" glyph="star" onPress={onReview} /> : null}
+        </View>
+      ) : null}
     </>
   );
 }

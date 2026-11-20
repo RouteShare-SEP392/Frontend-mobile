@@ -4,6 +4,7 @@ import { colors } from '@/theme/colors';
 import { VehicleThumb, vehicleTypeLabel } from '@/components/common/vehicle-summary';
 interface Props {
   name: string;
+  driverAction?: React.ReactNode;
   showDriver?: boolean;
   vehicleLabel?: string | null;
   vehiclePlate?: string | null;
@@ -14,6 +15,7 @@ interface Props {
 }
 export function BookingDriverCard({
   name,
+  driverAction,
   showDriver = true,
   vehicleLabel,
   vehiclePlate,
@@ -51,6 +53,7 @@ export function BookingDriverCard({
             <Text style={styles.caption}>Tài xế của bạn</Text>
             <Text style={styles.name}>{name}</Text>
           </View>
+          {driverAction}
         </View>
       ) : null}
       <View style={[styles.row, showDriver && styles.vehicleRow]}>
