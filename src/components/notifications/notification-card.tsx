@@ -1,38 +1,49 @@
 import { View, Text, Pressable } from 'react-native';
-import { notificationTime } from '@/lib/notification-inbox';
+import { NotificationIcon } from '@/components/ui/notification-icons';
+import { notificationTime, notificationBody } from '@/lib/notification-inbox';
 import type { InboxItem } from '@/types/notification-inbox';
 
 export function NotificationCard({
   item,
   onOpen,
+  previewUnread = false,
 }: {
   item: InboxItem;
+  previewUnread?: boolean;
   onOpen: (item: InboxItem) => void;
 }) {
-  const unread = !item.readAt;
+  const unread = previewUnread || !item.readAt;
   return (
     <Pressable
       onPress={() => onOpen(item)}
       accessibilityRole="button"
-      accessibilityLabel={`Mở thông báo ${item.title}`}
-      className={`px-4 py-4 mb-0.5 gap-1 ${unread ? 'bg-primary-soft' : 'bg-surface'}`}
+      accessibilityLabel={unread ? 'Chưa đọc. ' + item.title : item.title}
+      className={
+        'min-h-[128px] flex-row items-start px-4 py-6 ' +
+        (unread ? 'bg-primary-soft' : 'bg-surface')
+      }
       style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
     >
-      <View className="flex-row items-start justify-between gap-3">
-        <Text
-          className={`flex-1 text-[15px] leading-5 ${unread ? 'font-bold text-ink' : 'font-semibold text-ink'}`}
-          numberOfLines={2}
-        >
-          {item.title}
-        </Text>
-        <Text className="text-xs text-muted pt-0.5">{notificationTime(item.createdAt)}</Text>
+      <View className="mt-0.5 shrink-0" style={{ marginEnd: 14 }}>
+        <NotificationIcon item={item} />
       </View>
-      <Text className="text-xs font-medium text-subtle">
-        {item.bookingId ? 'Đặt chỗ' : 'Chuyến đi'}
-      </Text>
-      <Text className="text-[13px] text-muted leading-[18px]" numberOfLines={2}>
-        {item.body}
-      </Text>
+      <View className="min-w-0 flex-1 gap-2">
+        <View className="flex-row items-start justify-between gap-2">
+          <Text
+            className={
+              'flex-1 text-base leading-[23px] text-ink ' + (unread ? 'font-bold' : 'font-medium')
+            }
+          >
+            {item.title}
+          </Text>
+          <View className="shrink-0 items-end pt-1">
+            <Text className="text-xs text-muted">{notificationTime(item.createdAt)}</Text>
+          </View>
+        </View>
+        <Text className="text-sm leading-[22px] text-muted" numberOfLines={2}>
+          {notificationBody(item.body)}
+        </Text>
+      </View>
     </Pressable>
   );
 }

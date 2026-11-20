@@ -30,5 +30,5 @@ it('merges a day across cursor page boundaries without reordering notifications'
   );
   expect(sections).toHaveLength(2);
   expect(sections[0].data.map((n) => n.id)).toEqual(['first-page', 'next-page']);
-  expect(sections[1].title).toBe('03/11/2026');
+  expect(sections[1].title).toBe('03 Th11 2026');
 });
