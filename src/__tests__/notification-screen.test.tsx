@@ -23,7 +23,12 @@ it('opens the real detail sheet and its subject even when marking read fails', a
     __typename: 'InboxNotification',
     id: 'notice',
     bookingId: 'booking',
+    notificationType: 'booking.confirmed',
     tripId: null,
+    recurringTemplateId: null,
+    recurringManagementId: null,
+    recurringEnrollmentId: null,
+    expiresAt: null,
     title: 'Đặt chỗ đã xác nhận',
     body: 'Thông tin đầy đủ đã được lưu trong hộp thư.',
     readAt: null,
@@ -53,8 +58,7 @@ it('opens the real detail sheet and its subject even when marking read fails', a
       <NotificationsScreen />
     </MockedProvider>,
   );
-  await waitFor(() => expect(ui.getByLabelText('Mở thông báo Đặt chỗ đã xác nhận')).toBeTruthy());
-  await fireEvent.press(ui.getByLabelText('Mở thông báo Đặt chỗ đã xác nhận'));
+  await fireEvent.press(await ui.findByRole('button', { name: 'Chưa đọc. Đặt chỗ đã xác nhận' }));
   expect(ui.getByText('Chi tiết thông báo')).toBeTruthy();
   expect(ui.getAllByText(notification.body).length).toBeGreaterThan(1);
   await waitFor(() => expect(ui.getByText(/Chưa đánh dấu đã đọc được/)).toBeTruthy());
