@@ -1,3 +1,5 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
+import { formatVnd } from '@/lib/cost-estimate';
 import type { InboxItem } from '@/types/notification-inbox';
 import { colors, semanticColors } from '@/theme/colors';
 
@@ -15,8 +17,7 @@ export function notificationTime(value: string): string {
   });
 }
 export function notificationDate(value: string): string {
-  const key = vietnamDay(value);
-  return key ? key.split('-').reverse().join('/') : 'Không rõ ngày';
+  return formatVietnamDisplayDate(value) || 'Không rõ ngày';
 }
 export function notificationSections(items: InboxItem[], now = new Date()) {
   const today = vietnamDay(now),
@@ -63,4 +64,15 @@ export function notificationAccent(title: string) {
     color: colors.textMuted,
     background: colors.surfaceMuted,
   };
+}
+
+/** Format VND tokens in persisted notification text from older servers. */
+export function notificationBody(body: string): string {
+  return body.replace(
+    /(?<![\p{L}\p{N}.,])(-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?)[\t \u00a0]*[đ₫](?![\p{L}\p{N}/])/gu,
+    (token, amount: string) => {
+      const value = Number(amount.replace(/\./g, '').replace(',', '.'));
+      return Number.isFinite(value) ? formatVnd(value).replace(/ đ$/, '\u00a0đ') : token;
+    },
+  );
 }

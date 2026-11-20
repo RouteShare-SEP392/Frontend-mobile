@@ -25,7 +25,14 @@ export default function BookingReviewScreen() {
           onPress={() => r.router.back()}
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
-          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start active:opacity-70"
+          style={({ pressed }) => ({
+            width: 44,
+            height: 44,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'transparent',
+            opacity: pressed ? 0.7 : 1,
+          })}
         >
           <ChevronLeft size={24} color={colors.primary} />
         </Pressable>
@@ -57,28 +64,6 @@ export default function BookingReviewScreen() {
             <BookingJourneyTimeline preview={r.preview} stops={r.trip.stops} />
           </>
         )}
-        {r.trip?.recurringTemplateId && (
-          <Pressable
-            accessibilityRole="button"
-            className="min-h-11 mb-3 justify-center"
-            onPress={() =>
-              r.router.push({
-                pathname: '/recurring-schedule',
-                params: { templateId: r.trip!.recurringTemplateId! },
-              })
-            }
-          >
-            <Text className="font-bold text-primary">Xem lịch định kỳ của tài xế</Text>
-          </Pressable>
-        )}
-        {r.trip?.recurringTemplateId && r.preview && (
-          <RequestRecurringEnrollment
-            key={r.trip.id}
-            templateId={r.trip.recurringTemplateId}
-            preview={r.preview}
-            onContinue={() => void r.refetch().catch(() => undefined)}
-          />
-        )}
         {r.error && (
           <View className="p-4 bg-danger-soft rounded-2xl mb-4 border border-danger/40">
             <Text className="text-danger">Chưa tải được giá mới nhất</Text>
@@ -97,9 +82,18 @@ export default function BookingReviewScreen() {
               vehicleLabel={[r.trip.vehicle?.make, r.trip.vehicle?.model].filter(Boolean).join(' ')}
               vehiclePlate={r.trip.vehicle?.plateNumber}
               avatarUrl={r.trip.driver?.avatarUrl}
+              driverStats={r.trip.driver}
               vehiclePhotoUrl={r.trip.vehicle?.photoUrl}
               vehicleType={r.trip.vehicle?.vehicleType}
             />
+            {r.trip.recurringTemplateId && r.preview && (
+              <RequestRecurringEnrollment
+                key={r.trip.id}
+                templateId={r.trip.recurringTemplateId}
+                preview={r.preview}
+                onContinue={() => void r.refetch().catch(() => undefined)}
+              />
+            )}
             <Text className="text-muted px-1 mb-4">
               {r.trip.isInstantBooking
                 ? 'Tự động xác nhận khi đủ điều kiện'
@@ -122,7 +116,7 @@ export default function BookingReviewScreen() {
                 {r.preview.repeatPassengerDiscountPercent > 0 && (
                   <View className="flex-row items-center gap-2">
                     <Text className="text-xs text-muted line-through">
-                      {formatVnd(Math.round(Number(r.preview.originalEstimatedTotalAmount)))}
+                      {formatVnd(Number(r.preview.originalEstimatedTotalAmount))}
                     </Text>
                     <View
                       accessible
@@ -137,7 +131,7 @@ export default function BookingReviewScreen() {
                   </View>
                 )}
                 <Text className="text-xl font-bold text-brand-700">
-                  {formatVnd(Math.round(Number(r.preview.estimatedTotalAmount)))}
+                  {formatVnd(Number(r.preview.estimatedTotalAmount))}
                 </Text>
               </View>
             </View>

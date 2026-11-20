@@ -1,3 +1,4 @@
+import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, Modal, ScrollView, Text, TextInput, Pressable, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -141,27 +142,13 @@ export function DriverRequestSection({
             {booking.pickupLabel} → {booking.dropoffLabel}
           </Text>
           <Text className="text-muted text-xs mt-1">
-            Đón{' '}
-            {new Date(booking.plannedPickupTime).toLocaleString('vi-VN', {
-              timeZone: 'Asia/Ho_Chi_Minh',
-              hour: '2-digit',
-              minute: '2-digit',
-              day: '2-digit',
-              month: '2-digit',
-            })}
+            Đón {formatVietnamDisplayTimestamp(booking.plannedPickupTime)}
           </Text>
           <BookingEstimatedFare amount={booking.estimatedTotalAmount} seats={booking.seatsBooked} />
           {detailsId === booking.id && (
             <View className="mt-2">
               <Text className="text-muted text-xs">
-                Trả{' '}
-                {new Date(booking.plannedDropoffTime).toLocaleString('vi-VN', {
-                  timeZone: 'Asia/Ho_Chi_Minh',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  day: '2-digit',
-                  month: '2-digit',
-                })}
+                Trả {formatVietnamDisplayTimestamp(booking.plannedDropoffTime)}
               </Text>
               <Text className="text-muted text-xs mt-1">Mã đặt chỗ · {booking.bookingCode}</Text>
             </View>

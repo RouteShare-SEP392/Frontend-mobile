@@ -1,35 +1,45 @@
 /**
- * White sedan for RouteShare's Uber-style 3D service tiles, drawn in the shared 3/4 projection.
+ * Sedan for RouteShare's 3D service tiles, drawn in the shared 3/4 projection.
  * The side profile is sampled from Bézier curves (rounded bumpers, sloped hood,
  * raked windshield, curved roof) and extruded across the car's width; wheels sit in
  * dark arches, and glass, mirror, door line, grille and lights add recognisable detail.
  */
 import React, { useId } from 'react';
-import { Defs, LinearGradient, Polygon, Polyline, Stop } from 'react-native-svg';
+import { Defs, Ellipse, LinearGradient, Polygon, Polyline, Stop } from 'react-native-svg';
 import { art } from '@/theme/tokens';
-import { circle as isoCircle, extrude as isoExtrude, poly as isoPoly, type P3 } from './iso';
+import {
+  circle as isoCircle,
+  extrude as isoExtrude,
+  poly as isoPoly,
+  project,
+  projectAtYaw,
+  type P3,
+} from './iso';
 
 type Pt = [number, number];
 
 /**
- * Chunky proportions: the models below are authored long and low, then drawn shorter,
- * taller and wider so the cars read as full, toy-like volumes at tile size.
+ * Default illustration proportions make the body taller and wider at tile size.
  */
 const SX = 0.84;
 const SY = 1.2;
 const SZ = 1.2;
 /** Uniform scale for round parts (wheels, heads) so they stay circular. */
 const SR = 1.12;
-const fit = ([x, y, z]: P3): P3 => [x * SX, y * SY, z * SZ];
-const poly = (pts: P3[]) => isoPoly(pts.map(fit));
-const extrude = (outline: Pt[], y: number, depth: number) =>
+const fit = ([x, y, z]: P3, lengthScale = SX): P3 => [x * lengthScale, y * SY, z * SZ];
+const extrude = (
+  outline: Pt[],
+  y: number,
+  depth: number,
+  lengthScale = SX,
+  projectPoint = project,
+) =>
   isoExtrude(
-    outline.map(([u, v]) => [u * SX, v * SZ] as Pt),
+    outline.map(([u, v]) => [u * lengthScale, v * SZ] as Pt),
     y * SY,
     depth * SY,
+    projectPoint,
   );
-const circle = (plane: 'y', c: P3, r: number) => isoCircle(plane, fit(c), r * SR);
-
 /** Sample a quadratic Bézier from a to b with control c (excludes the end point). */
 function quad(a: Pt, c: Pt, b: Pt, steps = 6): Pt[] {
   const out: Pt[] = [];
@@ -58,10 +68,60 @@ const PROFILE: Pt[] = [
   ...quad([-6.7, 1.9], [-6.65, 1.0], [-6.1, 0.9], 3), // rear bumper
 ];
 
+const MPV_PROFILE: Pt[] = [
+  ...quad([-6.3, 0.9], [-6.3, 0.9], [6.3, 0.9], 2), // underbody
+  ...quad([6.3, 0.9], [6.9, 1.0], [6.9, 1.9], 3), // front bumper
+  ...quad([6.9, 1.9], [6.9, 3.0], [6.2, 3.3], 3), // nose
+  ...quad([6.2, 3.3], [5.0, 3.55], [4.0, 3.8], 3), // short hood
+  ...quad([4.0, 3.8], [3.2, 4.6], [2.3, 5.85], 4), // windshield
+  ...quad([2.3, 5.85], [-2.0, 6.15], [-5.9, 5.85], 5), // long roof
+  ...quad([-5.9, 5.85], [-6.55, 5.6], [-6.7, 4.6], 3), // roof to tailgate
+  ...quad([-6.7, 4.6], [-6.85, 3.0], [-6.8, 1.9], 3), // tailgate
+  ...quad([-6.8, 1.9], [-6.75, 1.0], [-6.3, 0.9], 3), // rear bumper
+];
+const MPV_WHEELS = [-4.2, 4.1];
+
 const W = 2.5; // half width
 const WHEEL_Z = 1.25;
 const WHEEL_R = 1.3;
 const WHEELS = [-3.9, 3.9];
+
+const SEDAN_WINDOWS: P3[][] = [
+  [
+    [2.95, W, 3.7],
+    [1.6, W, 4.75],
+    [-0.05, W, 4.9],
+    [-0.05, W, 3.7],
+  ],
+  [
+    [-0.55, W, 3.7],
+    [-0.55, W, 4.88],
+    [-2.2, W, 4.8],
+    [-3.75, W, 3.7],
+  ],
+];
+
+const MPV_WINDOWS: P3[][] = [
+  [
+    [3.75, W, 4.05],
+    [2.45, W, 5.6],
+    [0.95, W, 5.72],
+    [0.95, W, 4.05],
+  ],
+  [
+    [0.45, W, 4.05],
+    [0.45, W, 5.76],
+    [-2.55, W, 5.8],
+    [-2.55, W, 4.05],
+  ],
+  [
+    [-3.05, W, 4.05],
+    [-3.05, W, 5.78],
+    [-5.55, W, 5.62],
+    [-6, W, 4.6],
+    [-6, W, 4.05],
+  ],
+];
 
 // Near-side door hinges & swing angles when shown open.
 const DOOR_HINGE_X = 2.55;
@@ -85,36 +145,64 @@ const swingDoor = (x: number, z: number, offset = 0) =>
 const swingRearDoor = (x: number, z: number, offset = 0) =>
   swingAt(REAR_HINGE_X, REAR_DOOR_ANGLE, x, z, offset);
 
-export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: boolean }) {
+export function UberCar({
+  dx = 0,
+  openDoor = false,
+  mpv = false,
+}: {
+  dx?: number;
+  openDoor?: boolean;
+  mpv?: boolean;
+}) {
   const uid = `car${useId().replace(/[^A-Za-z0-9]/g, '')}`;
-  const at = (pts: P3[]) => poly(pts.map(([x, y, z]) => [x + dx, y, z] as P3));
+  const lengthScale = openDoor ? SX : 0.98;
+  const projectPoint = openDoor ? project : (point: P3) => projectAtYaw(point, Math.PI / 4);
+  const at = (pts: P3[]) =>
+    isoPoly(
+      pts.map(([x, y, z]) => fit([x + dx, y, z], lengthScale)),
+      projectPoint,
+    );
+  const wheelPositions = mpv ? MPV_WHEELS : WHEELS;
+  const wheel = (center: P3, radius: number) =>
+    isoCircle('y', fit(center, lengthScale), radius * SR, 28, projectPoint);
   const body = extrude(
-    PROFILE.map(([u, v]) => [u + dx, v] as Pt),
+    (mpv ? MPV_PROFILE : PROFILE).map(([u, v]) => [u + dx, v] as Pt),
     -W,
     2 * W,
+    lengthScale,
+    projectPoint,
   );
-  const shade = { top: art['mono-top'], right: art['mono-right'], dark: art['mono-right'] };
+  const roof = openDoor ? art['mono-top'] : art['green-hi'];
+  const bodyColor = openDoor ? art['mono-left'] : art.green;
+  const trim = openDoor ? art['mono-right'] : art['green-lo'];
+  const headlights = openDoor ? art.lime : art['paper-hi'];
+  const shade = { top: roof, right: trim, dark: trim };
 
   return (
     <>
       <Defs>
-        <LinearGradient id={`${uid}-side`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={art['mono-top']} />
-          <Stop offset="1" stopColor={art['mono-left']} />
+        <LinearGradient id={`${uid}-side`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <Stop offset="0" stopColor={roof} />
+          <Stop
+            offset={openDoor ? '1' : '0.45'}
+            stopColor={openDoor ? bodyColor : art['carpool-mint']}
+          />
+          <Stop offset="1" stopColor={openDoor ? bodyColor : trim} />
         </LinearGradient>
       </Defs>
 
+      {!openDoor && <Ellipse cx={32} cy={47} rx={21} ry={1.6} fill={art.shadow} opacity={0.14} />}
       {/* far-side wheels peek out under the body */}
-      {WHEELS.map((x) => (
+      {wheelPositions.map((x) => (
         <Polygon
           key={`far${x}`}
-          points={circle('y', [x + dx, -W + 0.3, WHEEL_Z], WHEEL_R)}
+          points={wheel([x + dx, -W + 0.3, WHEEL_Z], WHEEL_R)}
           fill={art['mono-dark']}
         />
       ))}
 
       {/* body */}
-      <Polygon points={body.back} fill={art['mono-right']} />
+      <Polygon points={body.back} fill={trim} />
       {body.sides.map((s, i) => (
         <Polygon
           key={i}
@@ -127,79 +215,39 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
       ))}
       <Polygon points={body.front} fill={`url(#${uid}-side)`} />
 
-      {/* windshield on the raked surface */}
+      {/* Windshield and side glass follow each vehicle's roofline. */}
       <Polygon
-        points={at([
-          [3.15, -W + 0.35, 3.55],
-          [1.85, -W + 0.35, 4.85],
-          [1.85, W - 0.35, 4.85],
-          [3.15, W - 0.35, 3.55],
-        ])}
+        points={at(
+          mpv
+            ? [
+                [3.9, -W + 0.35, 3.95],
+                [2.45, -W + 0.35, 5.62],
+                [2.45, W - 0.35, 5.62],
+                [3.9, W - 0.35, 3.95],
+              ]
+            : [
+                [3.15, -W + 0.35, 3.55],
+                [1.85, -W + 0.35, 4.85],
+                [1.85, W - 0.35, 4.85],
+                [3.15, W - 0.35, 3.55],
+              ],
+        )}
         fill={art['mono-glass']}
       />
-      {/* side glass with B-pillar and a reflection */}
-      {!openDoor && (
-        <>
-          <Polygon
-            points={at([
-              [2.95, W, 3.7],
-              [1.6, W, 4.75],
-              [-0.05, W, 4.9],
-              [-0.05, W, 3.7],
-            ])}
-            fill={art['mono-glass']}
-          />
-          <Polygon
-            points={at([
-              [-0.55, W, 3.7],
-              [-0.55, W, 4.88],
-              [-2.2, W, 4.8],
-              [-3.75, W, 3.7],
-            ])}
-            fill={art['mono-glass']}
-          />
-          <Polygon
-            points={at([
-              [1.9, W, 3.7],
-              [2.6, W, 3.7],
-              [1.3, W, 4.8],
-              [0.7, W, 4.82],
-            ])}
-            fill={art['mono-top']}
-            fillOpacity={0.28}
-          />
-        </>
-      )}
-      {/* door line, handles, mirror */}
-      <Polyline
-        points={at([
-          [-0.3, W, 1.3],
-          [-0.3, W, 3.6],
-        ])}
-        stroke={art['mono-right']}
-        strokeWidth={0.8}
-      />
-      {!openDoor && (
-        <>
-          <Polygon
-            points={at([
-              [0.3, W, 3.0],
-              [1.0, W, 3.0],
-              [1.0, W, 3.18],
-              [0.3, W, 3.18],
-            ])}
-            fill={art['mono-right']}
-          />
-          <Polygon
-            points={at([
-              [-1.6, W, 3.0],
-              [-0.9, W, 3.0],
-              [-0.9, W, 3.18],
-              [-1.6, W, 3.18],
-            ])}
-            fill={art['mono-right']}
-          />
-        </>
+      {!openDoor &&
+        (mpv ? MPV_WINDOWS : SEDAN_WINDOWS).map((window, index) => (
+          <Polygon key={index} points={at(window)} fill={art['mono-glass']} />
+        ))}
+      {/* Door seam for the empty-state illustration, and the side mirror. */}
+      {openDoor && (
+        <Polyline
+          points={at([
+            [-0.3, W, 1.3],
+            [-0.3, W, 3.6],
+          ])}
+          stroke={trim}
+          strokeWidth={0.8}
+        />
       )}
       <Polygon
         points={at([
@@ -211,7 +259,7 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
         fill={art['mono-glass']}
       />
       {/* RouteShare stripe */}
-      {openDoor ? (
+      {openDoor && (
         <>
           <Polygon
             points={at([
@@ -232,16 +280,6 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
             fill={art.green}
           />
         </>
-      ) : (
-        <Polygon
-          points={at([
-            [-6.6, W, 2.05],
-            [6.65, W, 2.05],
-            [6.65, W, 2.4],
-            [-6.6, W, 2.4],
-          ])}
-          fill={art.green}
-        />
       )}
       {/* grille and headlights on the nose */}
       <Polygon
@@ -260,7 +298,7 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
           [6.55, -1.1, 2.8],
           [6.55, -2.25, 2.7],
         ])}
-        fill={art.lime}
+        fill={headlights}
       />
       <Polygon
         points={at([
@@ -269,7 +307,7 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
           [6.55, 2.25, 2.7],
           [6.55, 1.1, 2.8],
         ])}
-        fill={art.lime}
+        fill={headlights}
       />
       <Polygon
         points={at([
@@ -282,20 +320,17 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
       />
 
       {/* near-side wheels in dark arches */}
-      {WHEELS.map((x) => (
+      {wheelPositions.map((x) => (
         <React.Fragment key={x}>
           <Polygon
-            points={circle('y', [x + dx, W + 0.01, WHEEL_Z], WHEEL_R + 0.35)}
+            points={wheel([x + dx, W + 0.01, WHEEL_Z], WHEEL_R + 0.35)}
             fill={art['mono-dark']}
             fillOpacity={0.85}
           />
-          <Polygon points={circle('y', [x + dx, W + 0.05, WHEEL_Z], WHEEL_R)} fill={art.tire} />
+          <Polygon points={wheel([x + dx, W + 0.05, WHEEL_Z], WHEEL_R)} fill={art.tire} />
+          <Polygon points={wheel([x + dx, W + 0.08, WHEEL_Z], WHEEL_R * 0.58)} fill={art.steel} />
           <Polygon
-            points={circle('y', [x + dx, W + 0.08, WHEEL_Z], WHEEL_R * 0.58)}
-            fill={art.steel}
-          />
-          <Polygon
-            points={circle('y', [x + dx, W + 0.1, WHEEL_Z], WHEEL_R * 0.22)}
+            points={wheel([x + dx, W + 0.1, WHEEL_Z], WHEEL_R * 0.22)}
             fill={art['mono-right']}
           />
         </React.Fragment>
@@ -527,371 +562,6 @@ export function UberCar({ dx = 0, openDoor = false }: { dx?: number; openDoor?: 
           />
         </>
       )}
-    </>
-  );
-}
-
-/** Open-top profile: same nose and tail as the sedan, cut at the belt line with a short windshield. */
-const OPEN_PROFILE: Pt[] = [
-  ...quad([-6.1, 0.9], [-6.1, 0.9], [6.1, 0.9], 2), // underbody
-  ...quad([6.1, 0.9], [6.7, 1.0], [6.7, 1.8], 3), // front bumper
-  ...quad([6.7, 1.8], [6.7, 2.8], [6.0, 3.0], 3), // nose
-  ...quad([6.0, 3.0], [4.6, 3.25], [3.3, 3.45], 3), // hood
-  ...quad([3.3, 3.45], [-1.5, 3.55], [-6.2, 3.35], 3), // belt line (no roof)
-  ...quad([-6.2, 3.35], [-6.75, 2.9], [-6.7, 1.9], 3), // tail
-  ...quad([-6.7, 1.9], [-6.65, 1.0], [-6.1, 0.9], 3), // rear bumper
-];
-
-const BELT_Z = 3.5;
-
-type RiderSpec = { x: number; y: number; shirt: string; wave?: 1 | -1 };
-
-/** A seated rider facing the viewer: torso, head, hair and an optional waving arm. */
-function Rider({ x, y, shirt, wave, dx }: RiderSpec & { dx: number }) {
-  const torso: P3[] = [];
-  for (let i = 0; i <= 14; i++) {
-    const t = (i / 14) * Math.PI;
-    torso.push([x + dx + (1.3 / SX) * Math.cos(t), y, BELT_Z - 0.4 + 1.9 * Math.sin(t)]);
-  }
-  const headZ = BELT_Z + 2.25;
-  const shoulder: P3 = [x + dx + (wave ?? 1) * 0.95, y + 0.05, BELT_Z + 0.95];
-  const hand: P3 = [x + dx + (wave ?? 1) * 1.7, y + 0.15, headZ + 1.35];
-  return (
-    <>
-      {wave && (
-        <>
-          <Polyline
-            points={poly([shoulder, hand])}
-            stroke={shirt}
-            strokeWidth={2.8}
-            strokeLinecap="round"
-            fill="none"
-          />
-          <Polygon points={circle('y', [hand[0], hand[1], hand[2] + 0.1], 0.55)} fill={art.skin} />
-        </>
-      )}
-      <Polygon points={poly(torso)} fill={shirt} />
-      <Polygon points={circle('y', [x + dx, y, headZ + 0.15], 0.98)} fill={art.hair} />
-      <Polygon points={circle('y', [x + dx, y + 0.02, headZ - 0.1], 0.86)} fill={art.skin} />
-    </>
-  );
-}
-
-/**
- * White open-top RouteShare car carrying a waving group — the "Đi chung" tile. Riders sit
- * above the belt line so they stay readable at tile size (people behind side glass are not).
- */
-export function UberConvertible({ dx = 0 }: { dx?: number }) {
-  const uid = `cab${useId().replace(/[^A-Za-z0-9]/g, '')}`;
-  const at = (pts: P3[]) => poly(pts.map(([x, y, z]) => [x + dx, y, z] as P3));
-  const body = extrude(
-    OPEN_PROFILE.map(([u, v]) => [u + dx, v] as Pt),
-    -W,
-    2 * W,
-  );
-  const shade = { top: art['mono-top'], right: art['mono-right'], dark: art['mono-right'] };
-  // Two rows; far riders first so nearer ones overlap them.
-  const riders: RiderSpec[] = [
-    { x: -2.9, y: -1.05, shirt: art.blue },
-    { x: 1.0, y: -1.05, shirt: art.green },
-    { x: -2.9, y: 1.05, shirt: art.red, wave: -1 },
-    { x: 1.0, y: 1.05, shirt: art.amber, wave: 1 },
-  ];
-
-  return (
-    <>
-      <Defs>
-        <LinearGradient id={`${uid}-side`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={art['mono-top']} />
-          <Stop offset="1" stopColor={art['mono-left']} />
-        </LinearGradient>
-      </Defs>
-      {WHEELS.map((x) => (
-        <Polygon
-          key={`far${x}`}
-          points={circle('y', [x + dx, -W + 0.3, WHEEL_Z], WHEEL_R)}
-          fill={art['mono-dark']}
-        />
-      ))}
-
-      <Polygon points={body.back} fill={art['mono-right']} />
-      {body.sides.map((side, i) => (
-        <Polygon
-          key={i}
-          points={side.points}
-          fill={shade[side.light]}
-          stroke={shade[side.light]}
-          strokeWidth={0.45}
-          strokeLinejoin="round"
-        />
-      ))}
-      {/* open cabin */}
-      <Polygon
-        points={at([
-          [2.9, -W + 0.35, BELT_Z + 0.02],
-          [-5.3, -W + 0.35, BELT_Z + 0.02],
-          [-5.3, W - 0.35, BELT_Z + 0.02],
-          [2.9, W - 0.35, BELT_Z + 0.02],
-        ])}
-        fill={art['mono-right']}
-      />
-      {/* windshield frame */}
-      <Polygon
-        points={at([
-          [3.2, -W + 0.3, 3.5],
-          [2.55, -W + 0.3, 4.6],
-          [2.55, W - 0.3, 4.6],
-          [3.2, W - 0.3, 3.5],
-        ])}
-        fill={art['mono-glass']}
-        fillOpacity={0.55}
-      />
-
-      {riders.map((r) => (
-        <Rider key={`${r.x}:${r.y}`} {...r} dx={dx} />
-      ))}
-
-      {/* near side drawn last so it hides the riders' laps */}
-      <Polygon points={body.front} fill={`url(#${uid}-side)`} />
-      <Polygon
-        points={at([
-          [-6.6, W, 2.05],
-          [6.65, W, 2.05],
-          [6.65, W, 2.4],
-          [-6.6, W, 2.4],
-        ])}
-        fill={art.green}
-      />
-      <Polyline
-        points={at([
-          [-0.3, W, 1.3],
-          [-0.3, W, 3.4],
-        ])}
-        stroke={art['mono-right']}
-        strokeWidth={0.8}
-      />
-      <Polygon
-        points={at([
-          [6.55, 1.1, 2.35],
-          [6.55, 2.25, 2.35],
-          [6.55, 2.25, 2.7],
-          [6.55, 1.1, 2.8],
-        ])}
-        fill={art.lime}
-      />
-      {WHEELS.map((x) => (
-        <React.Fragment key={x}>
-          <Polygon
-            points={circle('y', [x + dx, W + 0.01, WHEEL_Z], WHEEL_R + 0.35)}
-            fill={art['mono-dark']}
-            fillOpacity={0.85}
-          />
-          <Polygon points={circle('y', [x + dx, W + 0.05, WHEEL_Z], WHEEL_R)} fill={art.tire} />
-          <Polygon
-            points={circle('y', [x + dx, W + 0.08, WHEEL_Z], WHEEL_R * 0.58)}
-            fill={art.steel}
-          />
-          <Polygon
-            points={circle('y', [x + dx, W + 0.1, WHEEL_Z], WHEEL_R * 0.22)}
-            fill={art['mono-right']}
-          />
-        </React.Fragment>
-      ))}
-    </>
-  );
-}
-
-/** 7-seat MPV profile: short hood, tall cabin, long flat roof and a near-vertical tailgate. */
-const MPV_PROFILE: Pt[] = [
-  ...quad([-6.3, 0.9], [-6.3, 0.9], [6.3, 0.9], 2), // underbody
-  ...quad([6.3, 0.9], [6.9, 1.0], [6.9, 1.9], 3), // front bumper
-  ...quad([6.9, 1.9], [6.9, 3.0], [6.2, 3.3], 3), // nose
-  ...quad([6.2, 3.3], [5.0, 3.55], [4.0, 3.8], 3), // short hood
-  ...quad([4.0, 3.8], [3.2, 4.6], [2.3, 5.85], 4), // windshield
-  ...quad([2.3, 5.85], [-2.0, 6.15], [-5.9, 5.85], 5), // long roof
-  ...quad([-5.9, 5.85], [-6.55, 5.6], [-6.7, 4.6], 3), // roof to tailgate
-  ...quad([-6.7, 4.6], [-6.85, 3.0], [-6.8, 1.9], 3), // tailgate
-  ...quad([-6.8, 1.9], [-6.75, 1.0], [-6.3, 0.9], 3), // rear bumper
-];
-const MPV_WHEELS = [-4.2, 4.1];
-
-/**
- * White 7-seat MPV for RouteShare's 3D tiles: taller and longer than the sedan, with three
- * side windows (front, middle and a third-row quarter light) so it reads as "7 chỗ".
- */
-export function UberMpv({ dx = 0 }: { dx?: number }) {
-  const uid = `mpv${useId().replace(/[^A-Za-z0-9]/g, '')}`;
-  const at = (pts: P3[]) => poly(pts.map(([x, y, z]) => [x + dx, y, z] as P3));
-  const body = extrude(
-    MPV_PROFILE.map(([u, v]) => [u + dx, v] as Pt),
-    -W,
-    2 * W,
-  );
-  const shade = { top: art['mono-top'], right: art['mono-right'], dark: art['mono-right'] };
-  // Near-side glass, front to back; tops follow the roof line.
-  const windows: P3[][] = [
-    [
-      [3.75, W, 4.05],
-      [2.45, W, 5.6],
-      [0.95, W, 5.72],
-      [0.95, W, 4.05],
-    ],
-    [
-      [0.45, W, 4.05],
-      [0.45, W, 5.76],
-      [-2.55, W, 5.8],
-      [-2.55, W, 4.05],
-    ],
-    [
-      [-3.05, W, 4.05],
-      [-3.05, W, 5.78],
-      [-5.55, W, 5.62],
-      [-6.0, W, 4.6],
-      [-6.0, W, 4.05],
-    ],
-  ];
-
-  return (
-    <>
-      <Defs>
-        <LinearGradient id={`${uid}-side`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={art['mono-top']} />
-          <Stop offset="1" stopColor={art['mono-left']} />
-        </LinearGradient>
-      </Defs>
-      {MPV_WHEELS.map((x) => (
-        <Polygon
-          key={`far${x}`}
-          points={circle('y', [x + dx, -W + 0.3, WHEEL_Z], WHEEL_R)}
-          fill={art['mono-dark']}
-        />
-      ))}
-
-      <Polygon points={body.back} fill={art['mono-right']} />
-      {body.sides.map((side, i) => (
-        <Polygon
-          key={i}
-          points={side.points}
-          fill={shade[side.light]}
-          stroke={shade[side.light]}
-          strokeWidth={0.45}
-          strokeLinejoin="round"
-        />
-      ))}
-      <Polygon points={body.front} fill={`url(#${uid}-side)`} />
-
-      {/* windshield */}
-      <Polygon
-        points={at([
-          [3.9, -W + 0.35, 3.95],
-          [2.4, -W + 0.35, 5.7],
-          [2.4, W - 0.35, 5.7],
-          [3.9, W - 0.35, 3.95],
-        ])}
-        fill={art['mono-glass']}
-      />
-      {/* three rows of side glass */}
-      {windows.map((w, i) => (
-        <Polygon key={`win${i}`} points={at(w)} fill={art['mono-glass']} />
-      ))}
-      <Polygon
-        points={at([
-          [2.3, W, 4.05],
-          [2.9, W, 4.05],
-          [1.75, W, 5.55],
-          [1.2, W, 5.6],
-        ])}
-        fill={art['mono-top']}
-        fillOpacity={0.28}
-      />
-      {/* roof rails */}
-      <Polyline
-        points={at([
-          [1.6, W - 0.25, 6.05],
-          [-5.4, W - 0.25, 5.95],
-        ])}
-        stroke={art['mono-dark']}
-        strokeWidth={0.7}
-        strokeLinecap="round"
-      />
-      {/* door lines (front and sliding middle door) */}
-      {[0.7, -2.8].map((x) => (
-        <Polyline
-          key={`door${x}`}
-          points={at([
-            [x, W, 1.3],
-            [x, W, 4.0],
-          ])}
-          stroke={art['mono-right']}
-          strokeWidth={0.8}
-        />
-      ))}
-      {/* RouteShare stripe */}
-      <Polygon
-        points={at([
-          [-6.75, W, 2.15],
-          [6.85, W, 2.15],
-          [6.85, W, 2.5],
-          [-6.75, W, 2.5],
-        ])}
-        fill={art.green}
-      />
-      {/* mirror, grille, lights */}
-      <Polygon
-        points={at([
-          [3.4, W, 3.9],
-          [3.9, W + 0.55, 3.95],
-          [3.9, W + 0.55, 4.3],
-          [3.45, W, 4.25],
-        ])}
-        fill={art['mono-glass']}
-      />
-      <Polygon
-        points={at([
-          [6.92, -0.9, 1.5],
-          [6.92, 0.9, 1.5],
-          [6.92, 0.9, 2.15],
-          [6.92, -0.9, 2.15],
-        ])}
-        fill={art['mono-dark']}
-      />
-      <Polygon
-        points={at([
-          [6.75, 1.1, 2.5],
-          [6.75, 2.25, 2.5],
-          [6.75, 2.25, 2.85],
-          [6.75, 1.1, 2.95],
-        ])}
-        fill={art.lime}
-      />
-      <Polygon
-        points={at([
-          [-6.82, W - 0.6, 2.7],
-          [-6.75, W, 2.7],
-          [-6.75, W, 3.3],
-          [-6.84, W - 0.6, 3.3],
-        ])}
-        fill={art.red}
-      />
-
-      {MPV_WHEELS.map((x) => (
-        <React.Fragment key={x}>
-          <Polygon
-            points={circle('y', [x + dx, W + 0.01, WHEEL_Z], WHEEL_R + 0.35)}
-            fill={art['mono-dark']}
-            fillOpacity={0.85}
-          />
-          <Polygon points={circle('y', [x + dx, W + 0.05, WHEEL_Z], WHEEL_R)} fill={art.tire} />
-          <Polygon
-            points={circle('y', [x + dx, W + 0.08, WHEEL_Z], WHEEL_R * 0.58)}
-            fill={art.steel}
-          />
-          <Polygon
-            points={circle('y', [x + dx, W + 0.1, WHEEL_Z], WHEEL_R * 0.22)}
-            fill={art['mono-right']}
-          />
-        </React.Fragment>
-      ))}
     </>
   );
 }

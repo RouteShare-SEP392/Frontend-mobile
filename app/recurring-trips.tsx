@@ -1,3 +1,5 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
+import { stopArea } from '@/lib/stop-label';
 import { RecurringWeekdayChips } from '@/components/recurring/recurring-weekday-chips';
 import {
   Modal,
@@ -175,47 +177,62 @@ function TemplateList() {
               <View className="flex-1 gap-3">
                 <View>
                   {[
-                    { label: 'Xuất phát', name: t.originName, time: t.localTime },
+                    {
+                      label: 'Xuất phát',
+                      name: t.originName,
+                      address: t.originAddress,
+                      time: t.localTime,
+                    },
                     ...(t.restStopNames ?? []).map((name) => ({
                       label: 'Điểm nghỉ',
                       name,
+                      address: null,
                       time: null,
                     })),
-                    { label: 'Điểm đến', name: t.destinationName, time: estimatedArrival(t) },
-                  ].map(({ label, name, time }, index) => (
-                    <View key={index} className="flex-row items-start gap-2">
-                      <View className="w-14">
-                        {time && (
-                          <>
-                            <Text className="font-bold text-ink">{time}</Text>
-                            {label === 'Điểm đến' && (
-                              <Text className="text-xs text-muted">Dự kiến</Text>
-                            )}
-                          </>
-                        )}
+                    {
+                      label: 'Điểm đến',
+                      name: t.destinationName,
+                      address: t.destinationAddress,
+                      time: estimatedArrival(t),
+                    },
+                  ].map(({ label, name, address, time }, index) => {
+                    const hint = stopArea({ stopName: name, stopAddress: address ?? undefined });
+                    return (
+                      <View key={index} className="flex-row items-start gap-2">
+                        <View className="w-14">
+                          {time && (
+                            <>
+                              <Text className="font-bold text-ink">{time}</Text>
+                              {label === 'Điểm đến' && (
+                                <Text className="text-xs text-muted">Dự kiến</Text>
+                              )}
+                            </>
+                          )}
+                        </View>
+                        <RouteConnector
+                          continues={label !== 'Điểm đến'}
+                          fullRoute
+                          rest={label === 'Điểm nghỉ'}
+                        />
+                        <View className={label !== 'Điểm đến' ? 'flex-1 pb-3' : 'flex-1'}>
+                          {label === 'Điểm nghỉ' ? (
+                            <View className="flex-row items-center gap-1.5 rounded-lg bg-amber-50 px-2 py-1">
+                              <Coffee size={12} color={colors.warningStrong} />
+                              <Text className="flex-1 text-xs font-semibold text-amber-900">
+                                {name}
+                              </Text>
+                            </View>
+                          ) : (
+                            <>
+                              <Text className="text-xs text-muted">{label}</Text>
+                              <Text className="font-semibold text-ink">{name}</Text>
+                              {hint && <Text className="mt-0.5 text-sm text-muted">{hint}</Text>}
+                            </>
+                          )}
+                        </View>
                       </View>
-                      <RouteConnector
-                        continues={label !== 'Điểm đến'}
-                        fullRoute
-                        rest={label === 'Điểm nghỉ'}
-                      />
-                      <View className={label !== 'Điểm đến' ? 'flex-1 pb-3' : 'flex-1'}>
-                        {label === 'Điểm nghỉ' ? (
-                          <View className="flex-row items-center gap-1.5 rounded-lg bg-amber-50 px-2 py-1">
-                            <Coffee size={12} color={colors.warningStrong} />
-                            <Text className="flex-1 text-xs font-semibold text-amber-900">
-                              {name}
-                            </Text>
-                          </View>
-                        ) : (
-                          <>
-                            <Text className="text-xs text-muted">{label}</Text>
-                            <Text className="font-semibold text-ink">{name}</Text>
-                          </>
-                        )}
-                      </View>
-                    </View>
-                  ))}
+                    );
+                  })}
                 </View>
                 <RecurringWeekdayChips weekdays={t.weekdays} />
               </View>
@@ -374,13 +391,9 @@ function BatchScreen({ templateId }: { templateId: string }) {
   const router = useRouter();
   const batch = useRecurringTrips(templateId);
   const posted = batch.result?.state === 'PUBLISHED';
-  const dateLabel = (date: string) =>
-    new Date(`${date}T12:00:00+07:00`).toLocaleDateString('vi-VN', {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      weekday: 'short',
-      day: '2-digit',
-      month: '2-digit',
-    });
+  const hasEligibleDate = batch.preview?.dates.some((row) => row.state === 'ELIGIBLE');
+  const dateLabel = (date: string) => formatVietnamDisplayDate(`${date}T12:00:00+07:00`);
+  const shortDateLabel = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
   return (
     <SafeAreaView className="flex-1 bg-surface">
       <ScreenHeader title={posted ? 'Đã đăng lịch chuyến' : 'Xác nhận lịch định kỳ'} />
@@ -394,21 +407,32 @@ function BatchScreen({ templateId }: { templateId: string }) {
           />
         )}
         {batch.preview && (
-          <>
-            <Text className="text-muted">
-              {dateLabel(batch.preview.windowStart)} – {dateLabel(batch.preview.windowEnd)}
-            </Text>
-            <Text className="font-semibold text-ink">
-              {batch.preview.template.originName} → {batch.preview.template.destinationName}
-            </Text>
-            <View className="flex-row items-center gap-2">
-              <Clock size={16} color={colors.primary} />
-              <Text className="font-semibold text-brand-700">
-                {batch.preview.template.localTime}
+          <View className="gap-3 rounded-2xl bg-canvas p-4">
+            <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <Text className="text-xs font-semibold text-muted">Khung đăng 7 ngày</Text>
+              <Text className="ml-auto text-right font-bold text-ink">
+                {shortDateLabel(batch.preview.windowStart)} –{' '}
+                {shortDateLabel(batch.preview.windowEnd)}
               </Text>
             </View>
-          </>
+            <View className="flex-row items-start gap-3 border-t border-gray-200 pt-3">
+              <Text className="flex-1 font-semibold text-ink">
+                {batch.preview.template.originName} → {batch.preview.template.destinationName}
+              </Text>
+              <View className="shrink-0 flex-row items-center gap-1.5">
+                <Clock size={16} color={colors.primary} />
+                <Text className="font-semibold text-brand-700">
+                  {batch.preview.template.localTime}
+                </Text>
+              </View>
+            </View>
+            <Text className="text-sm text-muted">
+              Sau {dateLabel(batch.preview.windowEnd)}, bạn có thể dùng lại mẫu này để đăng đợt tiếp
+              theo.
+            </Text>
+          </View>
         )}
+        {batch.preview && <Text className="font-bold text-ink">Các ngày chạy trong đợt</Text>}
         {(posted ? batch.result?.outcomes : batch.preview?.dates)?.map((row) => {
           const enabled = row.state === 'ELIGIBLE' && !posted;
           const checked = enabled && batch.dates.includes(row.localDate);
@@ -492,7 +516,7 @@ function BatchScreen({ templateId }: { templateId: string }) {
             </Pressable>
           )}
       </ScrollView>
-      {!posted && (batch.preview || batch.uncertain) && (
+      {!posted && (hasEligibleDate || batch.uncertain) && (
         <View className="border-t border-gray-100 bg-surface px-5 py-3">
           <Pressable
             accessibilityRole="button"

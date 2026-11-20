@@ -15,6 +15,7 @@ export const MY_PUBLISHED_TRIPS_QUERY = gql`
       status
       cancellationReason
       recurringTemplateId
+      historyNetCollectedAmount
       vehicle {
         id
         make

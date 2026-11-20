@@ -2,7 +2,6 @@ import { StyleSheet, View } from 'react-native';
 import { RouteMarker } from '@/components/common/route-marker';
 import { UberGlyph } from '@/components/ui/uber-glyph';
 import { colors } from '@/theme/colors';
-import { map, semantic } from '@/theme/tokens';
 
 /**
  * Timeline marker column for recurring routes. `fullRoute` is the driver's whole route (green
@@ -23,7 +22,7 @@ export function RouteConnector({
       <View pointerEvents="none" style={styles.segmentColumn}>
         <View style={styles.segmentMarker}>
           {continues ? (
-            <View style={styles.pickupDot} />
+            <RouteMarker kind="origin" surfaceColor="transparent" />
           ) : (
             <UberGlyph name="pin" size={24} tone="map-dropoff" />
           )}
@@ -68,14 +67,6 @@ const styles = StyleSheet.create({
   // Passenger segment: same pickup dot, dotted connector and dropoff pin as the search fields.
   segmentColumn: { width: 28, alignSelf: 'stretch', alignItems: 'center' },
   segmentMarker: { height: 24, justifyContent: 'center', alignItems: 'center' },
-  pickupDot: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: map.pickup,
-    borderWidth: 4,
-    borderColor: semantic['primary-soft'],
-  },
   dottedConnector: {
     flex: 1,
     justifyContent: 'center',

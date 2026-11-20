@@ -132,12 +132,12 @@ export function RecurringEnrollmentForm({
         accessibilityLabel={
           renewal ? 'Xác nhận phạm vi mới' : editing ? 'Cập nhật yêu cầu' : 'Gửi đăng ký định kỳ'
         }
-        disabled={!consent || busy}
+        disabled={!consent || busy || !scope.weekdays.length}
         onPress={() => void submit()}
-        className={`min-h-12 p-4 rounded-xl ${consent && !busy ? 'bg-primary' : 'bg-border-strong'}`}
+        className={`min-h-12 items-center justify-center rounded-xl px-4 ${consent && !busy && scope.weekdays.length ? 'bg-primary' : 'bg-border-strong'}`}
       >
         <Text className="text-on-primary font-bold">
-          {renewal ? 'Xác nhận phạm vi mới' : 'Gửi đăng ký định kỳ'}
+          {renewal ? 'Xác nhận phạm vi mới' : editing ? 'Cập nhật yêu cầu' : 'Gửi đăng ký định kỳ'}
         </Text>
       </Pressable>
     </View>

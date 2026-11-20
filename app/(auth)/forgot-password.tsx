@@ -79,7 +79,7 @@ export default function ForgotPasswordScreen() {
         {/* Back Button */}
         <Pressable
           onPress={handleBack}
-          className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center mb-6"
+          className="w-10 h-10 items-center justify-center mb-6 active:opacity-70"
         >
           <Icon icon={ArrowLeft} size="md" tone="ink" />
         </Pressable>

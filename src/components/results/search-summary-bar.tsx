@@ -17,7 +17,7 @@ export function SearchSummaryBar({ routeLabel, whenLabel, onBack, onEdit }: Prop
     <View className="mx-4 mt-2 bg-surface rounded-2xl pl-1 pr-3 py-1.5 border border-neutral-200 shadow-md flex-row items-center">
       <Pressable
         onPress={onBack}
-        className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
+        className="w-11 h-11 items-center justify-center active:opacity-70"
         accessibilityRole="button"
         accessibilityLabel="Quay lại"
       >

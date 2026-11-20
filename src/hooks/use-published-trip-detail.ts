@@ -38,6 +38,9 @@ export interface PublishedTripDetail {
   routePolyline?: string | null;
   departureTime: string;
   estimatedArrivalTime: string;
+  actualStartedAt?: string | null;
+  actualCompletedAt?: string | null;
+  recurringTemplateId?: string | null;
   totalSeatsOffered: number;
   availableSeats: number;
   luggageAllowed: string;
@@ -46,6 +49,7 @@ export interface PublishedTripDetail {
   totalDurationMinutes: number;
   status: keyof typeof TRIP_STATUS_LABELS;
   driverNotes?: string;
+  cancellationReason?: string | null;
   driver?: {
     id: string;
     fullName: string;
@@ -93,11 +97,15 @@ export function usePublishedTripDetail(id?: string) {
   const trip = data?.tripDetail;
   const isDriver = !!(trip && user && trip.driverId === user.id);
 
+  const isDriverHistory =
+    isDriver &&
+    (trip.status === 'COMPLETED' || trip.status === 'CANCELLED' || trip.status === 'EXPIRED');
+
   const passengerSummary = useQuery<{ driverTripSummary: DriverTripSummary }>(
     DRIVER_TRIP_SUMMARY_QUERY,
     {
       variables: { tripId: id },
-      skip: !id || !isDriver || !visible,
+      skip: !id || !isDriver || !visible || isDriverHistory,
       fetchPolicy: 'cache-and-network',
     },
   );
@@ -172,6 +180,7 @@ export function usePublishedTripDetail(id?: string) {
     error,
     refetch,
     isDriver,
+    isDriverHistory,
     driverRating,
     route: map?.route,
     waypointMarkers,

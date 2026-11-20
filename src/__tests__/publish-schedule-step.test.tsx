@@ -56,7 +56,7 @@ it('allows choosing the next date when the window crosses midnight', async () =>
   const view = await render(<Row arrivalTime="2026-12-31T16:50:00Z" />);
   await fireEvent.changeText(view.getByLabelText('Giờ xuất phát từ điểm dừng 1'), '0010');
   expect(view.getByRole('alert')).toBeTruthy();
-  await fireEvent.press(view.getByLabelText('Ngày xuất phát 01/01/2027'));
+  await fireEvent.press(view.getByLabelText('Ngày xuất phát 01 Th1 2027'));
   expect(onChange).toHaveBeenLastCalledWith('one', '2026-12-31T17:10:00.000Z');
   expect(view.queryByRole('alert')).toBeNull();
   await fireEvent.press(view.getByLabelText('Rời ngay khi đến điểm dừng 1'));
@@ -70,7 +70,7 @@ it('allows correcting the date after a route change shifts the entire window to 
   await view.rerender(<Row arrivalTime="2026-10-18T11:39:00Z" />);
   expect(view.getByDisplayValue('19:00')).toBeTruthy();
   expect(view.getByRole('alert')).toBeTruthy();
-  await fireEvent.press(view.getByLabelText('Ngày xuất phát 18/10/2026'));
+  await fireEvent.press(view.getByLabelText('Ngày xuất phát 18 Th10 2026'));
   expect(onChange).toHaveBeenLastCalledWith('one', '2026-10-18T12:00:00.000Z');
   expect(view.queryByRole('alert')).toBeNull();
 });

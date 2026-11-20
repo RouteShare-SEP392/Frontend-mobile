@@ -19,7 +19,7 @@ it('submits only explicitly selected reviewed eligible bookings and shows mixed 
   const view = await render(
     <RecurringCancellationReview preview={preview} onSubmit={submit} busy={false} result={null} />,
   );
-  await fireEvent.press(view.getByRole('checkbox', { name: 'Hủy ngày 12/11/2026' }));
+  await fireEvent.press(view.getByRole('checkbox', { name: 'Hủy ngày 12 Th11 2026' }));
   await fireEvent.press(view.getByRole('button', { name: 'Dừng và hủy các chuyến đã chọn' }));
   await waitFor(() => expect(submit).toHaveBeenCalledWith(['a']));
   await view.rerender(

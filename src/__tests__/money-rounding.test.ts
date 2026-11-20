@@ -14,6 +14,7 @@ describe('money is shown rounded to the nearest 100 đ', () => {
     expect(formatVnd(20000)).toBe('20.000 đ');
     expect(formatVnd(0)).toBe('0 đ');
     expect(formatVnd(30)).toBe('0 đ');
+    expect(moneyLabel('-50.00', true)).toBe('-100 đ');
   });
 
   it('keeps unit prices such as đ/km exact', () => {

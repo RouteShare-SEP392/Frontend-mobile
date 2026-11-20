@@ -93,11 +93,20 @@ export function RecurringBadge({
 }
 
 /** Consistent "Bạn là tài xế" / "Bạn là hành khách" label matching the Home card style. */
-export function TripRoleLabel({ isDriver }: { isDriver: boolean }) {
+export function TripRoleLabel({
+  isDriver,
+  compact = false,
+}: {
+  isDriver: boolean;
+  compact?: boolean;
+}) {
   return (
-    <View className="flex-row items-center gap-1.5">
-      <UberGlyph name={isDriver ? 'driver' : 'account'} size={22} tone="muted" />
-      <Text className="text-xs font-medium text-muted">
+    <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 6, flexShrink: 0 }}>
+      <UberGlyph name={isDriver ? 'driver' : 'account'} size={compact ? 18 : 22} tone="muted" />
+      <Text
+        numberOfLines={1}
+        style={{ color: colors.textMuted, fontSize: 12, fontWeight: '500', flexShrink: 0 }}
+      >
         {isDriver ? 'Bạn là tài xế' : 'Bạn là hành khách'}
       </Text>
     </View>
@@ -112,16 +121,16 @@ export function Badge({
   label,
   tone = 'brand',
   variant = 'solid',
-  icon = true,
+  icon = variant === 'solid',
 }: {
   label: string;
   tone?: BadgeTone;
   variant?: 'solid' | 'outline';
-  /** Show the tone icon (✓ / clock / ✕ / !) in solid variant. */
+  /** Show the tone icon (✓ / clock / ✕ / !). Defaults to true for solid badges. */
   icon?: boolean;
 }) {
   const isOutline = variant === 'outline';
-  const toneIcon = !isOutline && icon ? TONE_ICON[tone] : null;
+  const toneIcon = icon ? TONE_ICON[tone] : null;
   return (
     <View
       className={`flex-row items-center self-start px-2.5 ${

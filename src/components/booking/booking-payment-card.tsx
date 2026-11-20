@@ -22,6 +22,7 @@ export type PaymentBooking = Pick<
 export function BookingPaymentCard({
   booking,
   isOwnerDriver,
+  showOutstandingBadge = true,
   onReceived,
   onReportUnpaid,
   pending = false,
@@ -29,6 +30,7 @@ export function BookingPaymentCard({
 }: {
   booking: PaymentBooking;
   isOwnerDriver: boolean;
+  showOutstandingBadge?: boolean;
   onReceived?: () => Promise<unknown>;
   onReportUnpaid?: () => Promise<unknown>;
   pending?: boolean;
@@ -57,7 +59,7 @@ export function BookingPaymentCard({
           <Text className="text-sm text-muted">{amountLabel}</Text>
           <Text className="text-xl font-bold text-ink mt-1">{formatVnd(amount)}</Text>
         </View>
-        {!free && !received && (
+        {showOutstandingBadge && !free && !received && (
           <Badge tone="warning" label={isOwnerDriver ? 'Chưa thu' : 'Chưa thanh toán'} />
         )}
       </View>

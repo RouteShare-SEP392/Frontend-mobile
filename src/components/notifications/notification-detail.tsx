@@ -1,8 +1,9 @@
+import { notificationBody, notificationDate, notificationTime } from '@/lib/notification-inbox';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, ArrowUpRight } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
-import { notificationDate, notificationTime } from '@/lib/notification-inbox';
+
 import type { InboxItem } from '@/types/notification-inbox';
 
 interface Props {
@@ -57,13 +58,15 @@ export function NotificationDetail({
           >
             <Text className="text-xl font-bold text-ink leading-7 mt-2">{item?.title}</Text>
             <Text className="text-xs text-muted mt-2 mb-5">
-              Nhận lúc {item && notificationTime(item.createdAt)} ·{' '}
+              Nhận lúc {item && notificationTime(item.createdAt)},{' '}
               {item && notificationDate(item.createdAt)}
             </Text>
             {item?.expiresAt && Date.parse(item.expiresAt) <= openedAt && (
               <Text className="mb-2 font-semibold text-amber-800">Lời nhắc đã hết hạn</Text>
             )}
-            <Text className="text-base text-ink leading-6">{item?.body}</Text>
+            <Text className="text-base text-ink leading-6">
+              {notificationBody(item?.body ?? '')}
+            </Text>
             {readError && (
               <Pressable
                 onPress={onRetryRead}

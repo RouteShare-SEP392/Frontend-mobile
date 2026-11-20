@@ -1,8 +1,9 @@
 import React from 'react';
-import { Text, type ColorValue } from 'react-native';
+import { Text, View, type ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useUnreadMessageCount } from '@/stores/use-messages-store';
+import { useAuth } from '@/context/auth.context';
+import { useUnreadChatCount } from '@/hooks/use-unread-chat-count';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
 import { UberGlyph } from '@/components/ui/uber-glyph';
 import { colors } from '@/theme/colors';
@@ -25,7 +26,27 @@ function PublishTabIcon({ focused }: TabIconProps) {
   return <UberGlyph name="publish" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />;
 }
 function MessagesTabIcon({ focused }: TabIconProps) {
-  return <UberGlyph name="chat" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />;
+  const { user } = useAuth();
+  return (
+    <View style={{ width: ICON_SIZE, height: ICON_SIZE, overflow: 'visible' }}>
+      <UberGlyph name="chat" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />
+      {user && <MessagesTabBadge key={user.id} />}
+    </View>
+  );
+}
+
+function MessagesTabBadge() {
+  const count = useUnreadChatCount();
+  return count > 0 ? (
+    <View
+      accessible
+      accessibilityLabel={`${count} tin chưa đọc`}
+      style={{ position: 'absolute', top: -5, right: -8, zIndex: 1, minWidth: 16, height: 16 }}
+      className="items-center justify-center rounded-full bg-primary px-1"
+    >
+      <Text className="text-[10px] font-bold text-on-primary">{count > 99 ? '99+' : count}</Text>
+    </View>
+  ) : null;
 }
 function ProfileTabIcon({ focused }: TabIconProps) {
   return <UberGlyph name="account" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />;
@@ -51,7 +72,7 @@ function createTabLabel(title: string) {
   };
 }
 
-const HomeTabLabel = createTabLabel('Trang chủ');
+const HomeTabLabel = () => null;
 const MyTripsTabLabel = createTabLabel('Chuyến đi');
 const PublishTabLabel = createTabLabel('Đăng chuyến');
 const MessagesTabLabel = createTabLabel('Tin nhắn');
@@ -59,7 +80,6 @@ const ProfileTabLabel = createTabLabel('Tài khoản');
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const unreadCount = useUnreadMessageCount();
   const isDriverApproved = useIsDriverApproved();
 
   return (
@@ -115,10 +135,7 @@ export default function TabLayout() {
           title: 'Tin nhắn',
           tabBarIcon: MessagesTabIcon,
           tabBarLabel: MessagesTabLabel,
-          tabBarAccessibilityLabel:
-            unreadCount > 0 ? `Tin nhắn, ${unreadCount} tin chưa đọc` : 'Tin nhắn',
-          tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.danger, fontSize: 10 },
+          tabBarAccessibilityLabel: 'Tin nhắn',
         }}
       />
       <Tabs.Screen

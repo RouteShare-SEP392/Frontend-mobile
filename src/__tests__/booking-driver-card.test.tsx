@@ -24,5 +24,4 @@ it('falls back on failed photos and accepts a refreshed signed URL', async () =>
   );
   expect(screen.getByLabelText('Ảnh đại diện tài xế Phạm Phúc')).toBeTruthy();
   expect(screen.getByLabelText('Ảnh xe Xe đã đăng ký')).toBeTruthy();
-  expect(screen.getByText(/Xe 7 chỗ/)).toBeTruthy();
 });

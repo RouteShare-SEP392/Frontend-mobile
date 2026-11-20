@@ -1,7 +1,7 @@
 import { BookingStatus } from '@/types';
 import type { MyBooking } from '@/types/booking';
 import type { PublishedTrip } from '@/types/published-trip';
-import { isWithinTripHorizon, vietnamDayKey } from './trip-calendar';
+import { isWithinTripHorizon, tripDateWeekdayLabel, vietnamDayKey } from './trip-calendar';
 
 export type MyTripEntry =
   | { kind: 'published'; id: string; departureAt: string; trip: PublishedTrip }
@@ -71,13 +71,7 @@ export function groupTripDays(items: MyTripEntry[]): MyTripSection[] {
     groups.set(key, list);
   }
   return [...groups].map(([key, data]) => ({
-    title: new Intl.DateTimeFormat('vi-VN', {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      weekday: 'long',
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    }).format(new Date(`${key}T00:00:00+07:00`)),
+    title: tripDateWeekdayLabel(key),
     data,
   }));
 }

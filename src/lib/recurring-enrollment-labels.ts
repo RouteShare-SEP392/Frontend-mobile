@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import type { EnrollmentStatus } from '@/types/recurring-enrollment';
 export const recurringWeekdays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 export const enrollmentStatusLabel: Record<EnrollmentStatus, string> = {
@@ -33,7 +34,5 @@ export function recurringDateState(state: string): string {
   return states[state] ?? 'Vui lòng tải lại trạng thái.';
 }
 export function recurringLocalDate(date: string): string {
-  return /^\d{4}-\d{2}-\d{2}$/.test(date)
-    ? date.split('-').reverse().join('/')
-    : 'Ngày chưa xác định';
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? formatVietnamDisplayDate(date) : 'Ngày chưa xác định';
 }

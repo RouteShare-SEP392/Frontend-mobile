@@ -1,11 +1,19 @@
-import { routeMarkerPresentation } from '@/lib/route-marker-presentation';
+import {
+  DRIVER_PIN_PATH,
+  DROPOFF_HEAD_PATH,
+  DROPOFF_NEEDLE_PATH,
+  driverPinStyle,
+  routeMarkerPresentation,
+} from '@/lib/route-marker-presentation';
 import { RouteMarker } from '@/components/common/route-marker';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, mapColors } from '@/theme/colors';
 import { TopDownCar } from './top-down-car';
+import type { GoongMapMarker } from './goong-map.types';
 interface Props {
-  variant?: 'pin' | 'user' | 'vehicle' | 'navigation' | 'itinerary' | 'ring';
+  variant?: GoongMapMarker['variant'];
   compact?: boolean;
   bearing?: number;
   mapBearing?: number;
@@ -38,14 +46,23 @@ export function AndroidRouteMarker({
       </View>
     );
   }
-  if (variant === 'ring')
+  const driverPin = driverPinStyle(variant);
+  if (driverPin)
     return (
-      <View
-        cssInterop={false}
-        accessible
-        accessibilityLabel={title ?? 'Điểm đón / trả khách'}
-        style={styles.ring}
-      />
+      <View cssInterop={false} accessible accessibilityLabel={title ?? 'Điểm trên tuyến'}>
+        <Svg width={driverPin.size} height={driverPin.size} viewBox="0 0 24 24">
+          {driverPin.symbol === 'needle' && (
+            <Path d={DROPOFF_NEEDLE_PATH} fill={colors.textSecondary} />
+          )}
+          <Path
+            d={driverPin.symbol === 'needle' ? DROPOFF_HEAD_PATH : DRIVER_PIN_PATH}
+            fill={driverPin.fill}
+            stroke={driverPin.stroke}
+            strokeWidth={1.8}
+          />
+          {driverPin.symbol === 'dot' && <Circle cx={12} cy={9.5} r={2.7} fill={colors.white} />}
+        </Svg>
+      </View>
     );
   if (role === 'user' || variant === 'user')
     return (
@@ -91,14 +108,6 @@ export function AndroidRouteMarker({
   );
 }
 const styles = StyleSheet.create({
-  ring: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
-    borderWidth: 2.5,
-    borderColor: colors.text,
-  },
   user: {
     width: 20,
     height: 20,

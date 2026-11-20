@@ -9,6 +9,7 @@ import {
   MY_TRIP_PENDING_BOOKING_COUNTS_QUERY,
 } from '@/graphql/queries/booking.queries';
 import { tripDayOptions } from '@/lib/trip-calendar';
+import { useTripSearchStore } from '@/stores/use-search-store';
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -61,6 +62,7 @@ const booking = (id: string, status: 'CONFIRMED' | 'CANCELLED') => ({
   driverAvatarUrl: null,
   vehicleLabel: 'Honda City',
   vehiclePlate: '51A-12345',
+  vehicleType: 'CAR_4_SEATS',
 });
 const mocks = [
   {
@@ -108,6 +110,17 @@ test('keeps ended bookings accessible on the separate history screen', async () 
       <TripHistoryScreen />
     </MockedProvider>,
   );
-  await waitFor(() => expect(view.getByText('Yêu cầu đã được hủy.')).toBeTruthy());
+  await waitFor(() => expect(view.getByText('Đã hủy')).toBeTruthy());
+  expect(view.queryByText('Yêu cầu đã được hủy.')).toBeNull();
   expect(view.getByText('Lịch sử chuyến đi')).toBeTruthy();
+  const initialSearch = useTripSearchStore.getState();
+  try {
+    await fireEvent.press(view.getByText('Đặt lại →'));
+    expect(useTripSearchStore.getState()).toMatchObject({
+      origin: { label: 'A', latitude: 10, longitude: 106 },
+      destination: { label: 'B', latitude: 10.1, longitude: 106.1 },
+    });
+  } finally {
+    useTripSearchStore.setState(initialSearch);
+  }
 }, 15000);

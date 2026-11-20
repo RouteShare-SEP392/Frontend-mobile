@@ -76,7 +76,7 @@ describe('documentAttention / documentSubtitle', () => {
     expect(documentSubtitle(doc('DRIVER_LICENSE', 'APPROVED'))).toBe('•••• 7890');
     expect(
       documentSubtitle(doc('DRIVER_LICENSE', 'APPROVED', { expiresAt: '2030-12-15T00:00:00Z' })),
-    ).toBe('Hết hạn 12/2030');
+    ).toBe('Hết hạn Th12 2030');
   });
 });
 

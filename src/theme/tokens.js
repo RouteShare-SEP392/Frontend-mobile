@@ -59,6 +59,7 @@ const semantic = {
   primary: palette.brand[700],
   'primary-strong': palette.brand[900], // pressed state, deep surfaces, text on accent
   'primary-soft': palette.brand[50],
+  'selection-soft': '#F3F9F5',
   'primary-border': palette.brand[200],
   'on-primary': palette.white,
 
@@ -149,6 +150,11 @@ const art = {
   'mono-right': '#AEB8B3',
   'mono-dark': palette.neutral[800],
   'mono-glass': '#3C4642',
+  'carpool-body': '#4F887D',
+  'carpool-mint': '#BCD9CB',
+  'carpool-trim': '#315D57',
+  'carpool-glass': '#8CB2AC',
+  'carpool-terracotta': '#C86A45',
   // People in illustrations ("Đi chung" tile).
   skin: '#F2C094',
   hair: '#4A2E22',

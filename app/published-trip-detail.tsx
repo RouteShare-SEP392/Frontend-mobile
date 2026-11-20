@@ -6,6 +6,7 @@ import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { ArrowRight } from 'lucide-react-native';
 import { StartTripButton } from '@/components/active-trip/start-trip-button';
 import { RouteMap } from '@/components/map/route-map';
+import { DriverTripHistoryDetail } from '@/components/trip-detail/driver-trip-history-detail';
 import { DriverTripPanel } from '@/components/trip-detail/driver-trip-panel';
 import { PassengerMarkerBanner } from '@/components/trip-detail/passenger-marker-banner';
 import { PublishedTripDriverCard } from '@/components/trip-detail/published-trip-driver-card';
@@ -34,6 +35,7 @@ export default function TripDetailScreen() {
     error,
     refetch,
     isDriver,
+    isDriverHistory,
     driverRating,
     route,
     waypointMarkers,
@@ -74,6 +76,15 @@ export default function TripDetailScreen() {
           onRetry={() => router.back()}
         />
       </SafeAreaView>
+    );
+  }
+
+  if (trip && isDriverHistory) {
+    return (
+      <DriverTripHistoryDetail
+        trip={trip}
+        onReview={() => router.push({ pathname: '/trip-reviews', params: { tripId: trip.id } })}
+      />
     );
   }
 

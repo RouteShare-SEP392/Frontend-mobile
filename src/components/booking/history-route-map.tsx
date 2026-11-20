@@ -58,21 +58,21 @@ export function HistoryRouteMap({ booking, trip }: { booking: BookingApi; trip?:
     );
   }, [booking, trip]);
   if (!markers.length)
-    return <Text className="text-muted text-sm">Chưa có tọa độ đã lưu cho chặng này.</Text>;
+    return <Text className="px-4 pt-4 text-sm text-muted">Chưa có tọa độ cho chặng này.</Text>;
   return (
-    <View className="rounded-2xl overflow-hidden mb-4">
+    <View>
       <GoongInteractiveMap
         height={200}
         center={markers[0]}
         markers={markers}
-        contextPolyline={saved?.route.polyline}
+        polyline={saved?.route.polyline}
+        routeColor={colors.primary}
         fitPoints={markers}
         locationEnabled={false}
+        showMapControls={false}
+        interactive={false}
         fitPadding={{ top: 32, bottom: 32, left: 32, right: 32 }}
       />
-      <Text className="text-xs text-muted mt-2">
-        Điểm đón/trả đã đặt và tuyến dự kiến đã lưu; không phải vệt GPS thực tế.
-      </Text>
     </View>
   );
 }

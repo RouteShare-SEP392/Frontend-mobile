@@ -7,6 +7,7 @@ import {
   calendarDayKey,
   tripDayOptions,
   vietnamDayKey,
+  formatVietnamDisplayDate,
 } from '@/lib/trip-calendar';
 import { Icon } from '@/components/ui/icon';
 
@@ -79,7 +80,7 @@ export const DatePickerModal = React.memo(function DatePickerModal({
 
           {limitToTripHorizon && (
             <Text className="text-xs text-muted mb-3">
-              Chọn từ hôm nay đến {allowedDays[7].key.split('-').reverse().join('/')}
+              Chọn từ hôm nay đến {formatVietnamDisplayDate(allowedDays[7].key)}
             </Text>
           )}
           <ScrollView showsVerticalScrollIndicator={false}>

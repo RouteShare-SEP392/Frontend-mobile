@@ -10,6 +10,13 @@ import '@goongmaps/goong-js/dist/goong-js.css';
 import type { GoongMapProps } from './goong-map.types';
 import { getGoongMaptilesKey, getGoongStyleUrl } from '@/constants/map-tiles';
 import { getVisibleMapAnchor } from '@/lib/map-viewport';
+import {
+  DRIVER_PIN_PATH,
+  DROPOFF_HEAD_PATH,
+  DROPOFF_NEEDLE_PATH,
+  ORIGIN_DOT,
+  driverPinStyle,
+} from '@/lib/route-marker-presentation';
 import { colors, mapColors } from '@/theme/colors';
 
 const EMPTY_POINTS: NonNullable<GoongMapProps['polyline']> = [];
@@ -209,7 +216,25 @@ export function GoongInteractiveMap(props: GoongMapProps) {
         backgroundColor: marker.color,
         border: '2px solid white',
       });
-      if (marker.variant === 'navigation') {
+      const driverPin = driverPinStyle(marker.variant);
+      if (driverPin) {
+        const isNeedle = driverPin.symbol === 'needle';
+        const needle = isNeedle
+          ? `<path d="${DROPOFF_NEEDLE_PATH}" fill="${colors.textSecondary}"/>`
+          : '';
+        const symbol =
+          driverPin.symbol === 'dot'
+            ? `<circle cx="12" cy="9.5" r="2.7" fill="${colors.white}"/>`
+            : '';
+        element.innerHTML = `<svg width="${driverPin.size}" height="${driverPin.size}" viewBox="0 0 24 24">${needle}<path d="${isNeedle ? DROPOFF_HEAD_PATH : DRIVER_PIN_PATH}" fill="${driverPin.fill}" stroke="${driverPin.stroke}" stroke-width="1.8"/>${symbol}</svg>`;
+        Object.assign(element.style, {
+          width: `${driverPin.size}px`,
+          height: `${driverPin.size}px`,
+          backgroundColor: 'transparent',
+          border: '0',
+          zIndex: '22',
+        });
+      } else if (marker.variant === 'navigation') {
         element.textContent = '';
         element.innerHTML =
           '<svg width="38" height="38" viewBox="0 0 24 24"><path d="M12 2L21 21L12 17L3 21Z" fill="#2563eb" stroke="white" stroke-width="1.5" stroke-linejoin="round"/></svg>';
@@ -219,14 +244,18 @@ export function GoongInteractiveMap(props: GoongMapProps) {
           width: '40px',
           height: '40px',
         });
-      } else if (marker.variant === 'ring') {
-        element.textContent = '';
+      } else if (
+        marker.variant === 'itinerary' &&
+        marker.role === 'waypoint' &&
+        /^\d+$/.test(marker.label ?? '')
+      ) {
         Object.assign(element.style, {
-          backgroundColor: colors.surface,
-          border: `2.5px solid ${colors.text}`,
-          width: '16px',
-          height: '16px',
-          borderRadius: '8px',
+          width: '18px',
+          height: '18px',
+          boxSizing: 'border-box',
+          fontSize: '10px',
+          backgroundColor: colors.warning,
+          border: '0',
         });
       } else if (marker.variant === 'vehicle') {
         // Top-down car in a white badge, matching the native vehicle marker.
@@ -238,6 +267,18 @@ export function GoongInteractiveMap(props: GoongMapProps) {
           width: '44px',
           height: '40px',
           borderRadius: '14px',
+        });
+      } else if (marker.role === 'origin' && (!marker.variant || marker.variant === 'itinerary')) {
+        const size = marker.compact ? ORIGIN_DOT.compactSize : ORIGIN_DOT.size;
+        const border = marker.compact ? ORIGIN_DOT.compactRingWidth : ORIGIN_DOT.ringWidth;
+        element.textContent = '';
+        Object.assign(element.style, {
+          width: `${size}px`,
+          height: `${size}px`,
+          borderRadius: '50%',
+          boxSizing: 'border-box',
+          backgroundColor: ORIGIN_DOT.color,
+          border: `${border}px solid ${ORIGIN_DOT.ringColor}`,
         });
       } else if (marker.variant === 'pin') {
         element.textContent = '';
@@ -255,7 +296,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
       }
       return new goongjs.Marker({
         element,
-        anchor: marker.variant === 'pin' ? 'bottom' : 'center',
+        anchor: marker.variant === 'pin' || driverPin ? 'bottom' : 'center',
         rotation: marker.variant === 'navigation' ? (marker.bearing ?? 0) : 0,
         rotationAlignment: 'map',
       })

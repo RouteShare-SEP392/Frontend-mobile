@@ -1,3 +1,7 @@
+import { formatVietnamTimeHm } from '@/lib/trip-calendar';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
+import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
+import { vehicleTile } from '@/lib/driver-kyc';
 import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
 import { EnrollmentChatLink } from '@/features/booking-chat/booking-chat-link';
 import { RecurringWeekdayChips } from '@/components/recurring/recurring-weekday-chips';
@@ -27,7 +31,6 @@ import {
 import { RecurringEnrollmentForm } from '@/components/recurring/recurring-enrollment-form';
 import { useAuth } from '@/context/auth.context';
 import { useRecurringEnrollment, useRecurringSchedule } from '@/hooks/use-recurring-enrollment';
-import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { recurringWeekdays } from '@/lib/recurring-enrollment-labels';
 
 export default function Screen() {
@@ -86,13 +89,24 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
   const upcoming = dates?.filter((date) => isUpcomingOccurrence(date, now));
   const showDates = !pending || Boolean(upcoming?.length);
   const driverTemplate = schedule.data?.recurringSchedule.template;
+  const vehicleType = driverTemplate?.vehicleType;
+  const vehicleLabel = vehicleTypeLabel(vehicleType);
+  const showStatus = e.status !== 'APPROVED' || e.waitingForTrips;
+  const hasDriverInfo = mine && Boolean(e.driverName);
+  const canContact =
+    e.status === 'APPROVED' || e.status === 'STOPPED' || e.status === 'NEEDS_CONSENT';
   const busy = r.action.busy || r.action.uncertain;
 
   return (
     <RecurringPage title="Đăng ký định kỳ" background="surface">
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
         <View className="gap-3 rounded-2xl border border-border bg-surface p-4">
-          <EnrollmentStatusBadge enrollment={e} />
+          {!hasDriverInfo && showStatus && <EnrollmentStatusBadge enrollment={e} />}
+          {!(mine && e.driverName) && canContact && (
+            <View className="items-end">
+              <EnrollmentChatLink enrollmentId={id} />
+            </View>
+          )}
           {mine && e.driverName && (
             <View className="flex-row items-center gap-3 border-b border-border pb-3">
               {e.driverAvatarUrl && e.driverAvatarUrl !== failedAvatar ? (
@@ -114,12 +128,27 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
                   </Text>
                 </View>
               )}
-              <View className="flex-1">
-                <Text className="font-bold text-ink">{e.driverName}</Text>
-                {e.vehicleModel && (
-                  <Text className="text-xs text-muted">Xe dự kiến · {e.vehicleModel}</Text>
+              <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                <View className="min-w-0 shrink">
+                  <Text className="font-bold text-ink">{e.driverName}</Text>
+                  {(e.vehicleModel || vehicleLabel) && (
+                    <Text className="text-xs text-muted">
+                      {[e.vehicleModel, vehicleLabel].filter(Boolean).join(' · ')}
+                    </Text>
+                  )}
+                </View>
+                {vehicleLabel && (
+                  <View className="shrink-0">
+                    <UberTileIcon name={vehicleTile(vehicleType)} size={45} fit />
+                  </View>
                 )}
               </View>
+              {showStatus && (
+                <View className="max-w-[35%]">
+                  <EnrollmentStatusBadge enrollment={e} />
+                </View>
+              )}
+              {canContact && <EnrollmentChatLink enrollmentId={id} />}
             </View>
           )}
           <View>
@@ -128,9 +157,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
               {
                 label: 'Trả',
                 place: e.scope.dropoffLabel,
-                time: e.nextBookedDropoffAt
-                  ? formatVietnamTimestamp(e.nextBookedDropoffAt).split(' ')[0]
-                  : null,
+                time: e.nextBookedDropoffAt ? formatVietnamTimeHm(e.nextBookedDropoffAt) : null,
               },
             ].map(({ label, place, time }, index) => (
               <View key={label} className="flex-row items-start gap-2">
@@ -239,12 +266,6 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
           </Text>
         )}
         <RecurringActionFeedback {...r.action} onRetry={r.retry} />
-        {(e.status === 'APPROVED' || e.status === 'STOPPED' || e.status === 'NEEDS_CONSENT') && (
-          <>
-            <EnrollmentChatLink enrollmentId={id} />
-            <BookingIncidentAction bookingId={id} enrollment />
-          </>
-        )}
         {mine && e.status === 'NEEDS_CONSENT' && (
           <Pressable
             accessibilityRole="button"
@@ -319,6 +340,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
             onStop={() => void r.stop()}
           />
         )}
+        {canContact && <BookingIncidentAction bookingId={id} enrollment listRow />}
       </ScrollView>
     </RecurringPage>
   );

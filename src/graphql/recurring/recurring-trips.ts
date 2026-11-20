@@ -12,6 +12,8 @@ export interface RecurringTemplate {
   restStopNames?: string[] | null;
   originName: string;
   destinationName: string;
+  originAddress?: string | null;
+  destinationAddress?: string | null;
 }
 export interface RecurringStopDraft {
   stopName: string;
@@ -92,6 +94,8 @@ export const RECURRING_TEMPLATES = gql`
       pendingEnrollmentCount
       estimatedDurationMinutes
       restStopNames
+      originAddress
+      destinationAddress
       ...RecurringTemplateFields
     }
   }

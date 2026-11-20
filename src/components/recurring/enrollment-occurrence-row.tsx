@@ -1,10 +1,10 @@
+import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Badge, type BadgeTone } from '@/components/ui/primitives';
 import { useCancelRecurringBooking } from '@/hooks/use-recurring-enrollment';
-import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import {
   recurringDateState,
   recurringLocalDate,
@@ -29,14 +29,14 @@ export function isUpcomingOccurrence(date: RecurringEnrollmentDate, now: number)
   return !Number.isFinite(at) || at > now;
 }
 
-/** "T7 · 21/11/2026" from the API's YYYY-MM-DD local date. */
+/** "T7 · 21 Th11 2026" from the API's YYYY-MM-DD local date. */
 function dayLabel(localDate: string): string {
   const date = recurringLocalDate(localDate);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate)) return date;
   return `${recurringWeekdays[new Date(`${localDate}T00:00:00Z`).getUTCDay()]} · ${date}`;
 }
 
-const time = (iso: string) => formatVietnamTimestamp(iso).split(' ')[0];
+const time = (iso: string) => formatVietnamTimeHm(iso);
 
 export function EnrollmentOccurrenceRow({
   date,
@@ -119,7 +119,7 @@ export function EnrollmentOccurrenceRow({
       {invited && (
         <>
           <Text className="text-xs text-muted">
-            Ưu tiên đến {formatVietnamTimestamp(date.priorityUntil!)}
+            Ưu tiên đến {formatVietnamDisplayTimestamp(date.priorityUntil!)}
           </Text>
           {mine && (
             <View className="flex-row gap-2">

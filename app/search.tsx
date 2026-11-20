@@ -64,7 +64,7 @@ export default function SearchScreen() {
       <View className="flex-row items-center px-3 pt-1 pb-2 bg-surface border-b border-neutral-100">
         <Pressable
           onPress={loc.isEditing ? leaveEditing : s.goBack}
-          className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
+          className="w-11 h-11 items-center justify-center active:opacity-70"
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
         >

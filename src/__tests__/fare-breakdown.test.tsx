@@ -51,6 +51,8 @@ it('renders server driver totals separately from received money and preserves mi
   const summary = {
     finalizedTotalAmount: '20000',
     collectedAmount: '5000',
+    netCollectedAmount: '4500',
+    collectedPlatformFee: '500',
     uncollectedAmount: '15000',
     platformFee: '2000',
     driverEarnings: null,
@@ -60,4 +62,33 @@ it('renders server driver totals separately from received money and preserves mi
   expect(ui.getByText('20.000 đ')).toBeTruthy();
   expect(ui.getAllByText('15.000 đ').length).toBeGreaterThan(0);
   expect(ui.getAllByText('Chưa có dữ liệu').length).toBeGreaterThan(0);
+
+  await ui.rerender(
+    <DriverFareSummary
+      summary={summary}
+      historyLayout
+      bookings={[
+        booking({
+          collectionState: 'RECEIVED',
+          discountAmount: '1000',
+          discountPercent: '10',
+          discountSource: 'WISHLIST',
+          originalFareAmount: '16302.49',
+        }),
+      ]}
+    />,
+  );
+  expect(ui.getByText('Tiền thực nhận')).toBeTruthy();
+  expect(ui.getByText('4.500 đ')).toBeTruthy();
+  expect(ui.queryByText('15.000 đ')).toBeNull();
+  await fireEvent.press(ui.getByRole('button', { name: 'Tiền thực nhận, 4.500 đ' }));
+  expect(ui.getByText('Khách đã thanh toán')).toBeTruthy();
+  expect(ui.getByLabelText('Tiền mặt')).toBeTruthy();
+  expect(ui.getByText('−10%')).toBeTruthy();
+  expect(ui.queryByText('Giá gốc')).toBeNull();
+  await fireEvent.press(ui.getByRole('button', { name: 'Chi tiết giá Hành khách' }));
+  expect(ui.getByText('Giá gốc')).toBeTruthy();
+  expect(ui.getByText('16.300 đ')).toBeTruthy();
+  expect(ui.getByText('−1.000 đ')).toBeTruthy();
+  expect(ui.getByText('Khách phải trả')).toBeTruthy();
 });

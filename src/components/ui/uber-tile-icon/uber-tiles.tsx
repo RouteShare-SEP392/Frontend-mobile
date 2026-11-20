@@ -1,13 +1,15 @@
 /**
  * Uber-style isometric 3/4 renders for RouteShare service tiles & empty states.
- * Mostly white/grey with RouteShare Moss/Lime accents, designed to sit on light-grey tiles.
+ * RouteShare vehicle and service illustrations for light surfaces.
  * Original artwork built from projected boxes, circles and extrusions — no external assets used.
  */
 import React from 'react';
 import Svg, { Circle, G, Polygon as SvgPolygon, Polyline } from 'react-native-svg';
 import { art, semantic } from '@/theme/tokens';
 import { box, circle, extrude, poly, project, radial, type P3 } from './iso';
-import { UberCar, UberConvertible, UberMpv } from './uber-car';
+import { UberCar } from './uber-car';
+import { CarpoolArt } from './carpool-art';
+import { SteeringWheelArt } from './steering-wheel-art';
 
 /**
  * Solid faces with softened corners: a same-colour round-joined outline rounds every corner
@@ -103,82 +105,15 @@ function Stroke({
   );
 }
 
-const Car = UberCar;
-
 const SHAPES = {
-  car: () => <Car />,
-  carpool: () => <UberConvertible />,
+  car: UberCar,
+  carpool: CarpoolArt,
   /** 7-seat MPV; `car` is the 4-5 seat sedan. */
-  car7: () => <UberMpv />,
+  car7: () => <UberCar mpv />,
 
-  'car-empty': () => <Car openDoor />,
+  'car-empty': () => <UberCar openDoor />,
 
-  publish: () => {
-    const ring = (y: number) => circle('y', [0, y, 4.2], 3.65);
-    return (
-      <>
-        {/* Vành vô lăng 2 lớp khép kín */}
-        <SvgPolygon
-          points={ring(-0.55)}
-          fill="none"
-          stroke={art['green-lo']}
-          strokeWidth={6.8}
-          strokeLinejoin="round"
-        />
-        <SvgPolygon
-          points={ring(0.35)}
-          fill="none"
-          stroke={art.green}
-          strokeWidth={6.8}
-          strokeLinejoin="round"
-        />
-
-        {/* 3 nhánh trái – phải – dưới nổi lên trên vành, đầu bo tròn */}
-        <Stroke
-          pts={[
-            [-3.25, 4.15],
-            [3.25, 4.15],
-          ]}
-          y={0.38}
-          color={art['mono-dark']}
-          width={3.4}
-        />
-        <Stroke
-          pts={[
-            [0, 4.15],
-            [0, 0.95],
-          ]}
-          y={0.38}
-          color={art['mono-dark']}
-          width={3.4}
-        />
-        <Stroke
-          pts={[
-            [-3.25, 4.15],
-            [3.25, 4.15],
-          ]}
-          y={0.48}
-          color={art['mono-glass']}
-          width={2.6}
-        />
-        <Stroke
-          pts={[
-            [0, 4.15],
-            [0, 0.95],
-          ]}
-          y={0.48}
-          color={art['mono-glass']}
-          width={2.6}
-        />
-
-        {/* Tâm vô lăng tròn trịa nổi khối nhẹ với điểm nhấn màu lime */}
-        <Polygon points={circle('y', [0, 0.25, 4.15], 1.72)} fill={art['mono-right']} />
-        <Polygon points={circle('y', [0, 0.7, 4.15], 1.65)} fill={art['mono-left']} />
-        <Polygon points={circle('y', [0, 0.77, 4.15], 0.88)} fill={art['lime-lo']} />
-        <Polygon points={circle('y', [0, 0.95, 4.15], 0.8)} fill={art.lime} />
-      </>
-    );
-  },
+  publish: SteeringWheelArt,
 
   // Side-on step-through scooter: bulbous rear cowl, footboard, tall leg shield,
   // front mudguard, dark seat and a handlebar head with headlight.
@@ -598,15 +533,15 @@ export const UBER_TILE_NAMES = Object.keys(SHAPES) as UberTileName[];
 
 /**
  * Square crop of each artwork inside the 64×64 drawing grid, so the art fills the box it is
- * placed in instead of floating in empty space (no ground shadows). Optically sized: a square
+ * placed in instead of floating in empty space. Optically sized: a square
  * box sized so the art covers ~72% of it, which lets wide cars span the full width while square
  * or tall art (wheel, calendar, wallet) is trimmed to the same visual weight.
  * Re-measure the art bounds (+1.5 margin) when a shape changes; the art must stay inside.
  */
 export const TILE_VIEWBOX: Record<UberTileName, string> = {
-  car: '8.5 8.9 47.1 47.1',
-  carpool: '6.8 4.8 50.5 50.5',
-  car7: '6.7 4.8 50.8 50.8',
+  car: '7 7 50 50',
+  carpool: '0 -1 68 68',
+  car7: '7 7 50 50',
   'car-empty': '8.5 8.9 47.1 47.1',
   publish: '12.9 8.6 38.5 38.5',
   bike: '8.3 5.4 46.1 46.1',
@@ -628,7 +563,7 @@ export function UberTileIcon({
 }: {
   name: UberTileName;
   size?: number;
-  /** Kept for existing call sites: every tile is now cropped to its art with no shadow. */
+  /** Kept for existing call sites. Every tile is already cropped to its art. */
   fit?: boolean;
 }) {
   const Shape = SHAPES[name];

@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import type { SubmittedReview } from '@/types/review';
 
 const VN = 'Asia/Ho_Chi_Minh';
@@ -15,17 +16,16 @@ function partsOf(value: string | null | undefined) {
   return { day: get('day'), month: get('month'), year: get('year') };
 }
 
-/** Trip date only ("15/11/2026"): the review list has no actual pickup time, so no clock time. */
+/** Trip date only ("15 Th11 2026"): the review list has no actual pickup time, so no clock time. */
 export function reviewTripDate(value?: string | null): string {
-  const p = partsOf(value);
-  return p ? `${p.day}/${p.month}/${p.year}` : '';
+  return formatVietnamDisplayDate(value);
 }
 
-/** Section key and title for grouping by trip month ("Tháng 11/2026"). */
+/** Section key and title for grouping by trip month ("Tháng 11 2026"). */
 export function reviewMonth(value?: string | null): { key: string; title: string } {
   const p = partsOf(value);
   if (!p) return { key: 'unknown', title: 'Chưa rõ ngày' };
-  return { key: `${p.year}-${p.month}`, title: `Tháng ${p.month}/${p.year}` };
+  return { key: `${p.year}-${p.month}`, title: `Tháng ${Number(p.month)} ${p.year}` };
 }
 
 /**

@@ -1,5 +1,42 @@
 import type { GoongMapMarker } from '@/components/map/goong-map.types';
-import { mapColors } from '@/theme/colors';
+import { colors, mapColors } from '@/theme/colors';
+
+export const ORIGIN_DOT = {
+  size: 14,
+  compactSize: 10,
+  ringWidth: 3,
+  compactRingWidth: 2,
+  color: colors.primary,
+  ringColor: colors.primarySoft,
+} as const;
+
+export const DRIVER_PIN_PATH = 'M12 23C10 21 4 15.8 4 9.5a8 8 0 1 1 16 0c0 6.3-6 11.5-8 13.5Z';
+
+export const DROPOFF_NEEDLE_PATH = 'M10.7 10H13.3L12 24Z';
+export const DROPOFF_HEAD_PATH = 'M19 8a7 7 0 1 1-14 0 7 7 0 1 1 14 0Z';
+
+export function driverPinStyle(variant: GoongMapMarker['variant']) {
+  switch (variant) {
+    case 'driver-pickup':
+      return { size: 20, fill: mapColors.pickup, stroke: colors.white, symbol: 'dot' } as const;
+    case 'driver-dropoff':
+      return {
+        size: 22,
+        fill: mapColors.dropoff,
+        stroke: colors.white,
+        symbol: 'needle',
+      } as const;
+    case 'driver-mixed-stop':
+      return {
+        size: 20,
+        fill: colors.white,
+        stroke: mapColors.passengerMixed,
+        symbol: 'none',
+      } as const;
+    default:
+      return undefined;
+  }
+}
 export function routeMarkerPresentation(
   marker: Pick<GoongMapMarker, 'variant' | 'role' | 'color' | 'label'>,
 ) {
@@ -27,7 +64,11 @@ export function routeMarkerPresentation(
     kind,
     index,
     anchor:
-      !floating && (kind === 'pickup' || kind === 'destination' || kind === 'rest-pin')
+      !floating &&
+      (driverPinStyle(marker.variant) ||
+        kind === 'pickup' ||
+        kind === 'destination' ||
+        kind === 'rest-pin')
         ? ('bottom' as const)
         : ('center' as const),
   };

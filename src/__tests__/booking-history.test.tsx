@@ -29,6 +29,7 @@ const booking = {
   status: 'COMPLETED',
   seatsBooked: 2,
   fareStatus: 'FINALIZED',
+  estimatedTotalAmount: '15000',
   totalAmount: '12345.67',
   collectionState: 'UNCONFIRMED',
   plannedPickupTime: '2026-11-04T01:00:00Z',
@@ -38,17 +39,22 @@ const booking = {
   pickupLabel: 'Điểm A',
   dropoffLabel: 'Điểm B',
 } as BookingApi;
-it('shows real money and actual journey while keeping appointment distinct and map lazy', async () => {
+it('shows real money, saved map and actual journey while keeping the appointment distinct', async () => {
   mockMap.mockClear();
   const ui = await render(<BookingHistorySummary booking={booking} />);
   expect(ui.getByText('12.300 đ')).toBeTruthy();
   expect(ui.getByText('Chưa xác nhận thu')).toBeTruthy();
-  expect(mockMap).not.toHaveBeenCalled();
-  await fireEvent.press(ui.getByLabelText('Hành trình của bạn'));
-  expect(ui.getByText(/Giờ hẹn đón:.*08:00/)).toBeTruthy();
+  await fireEvent.press(ui.getByLabelText(/Xem chi tiết thanh toán/));
+  expect(ui.getByText('15.000 đ')).toBeTruthy();
+  expect(ui.getByText('Tổng tiền đã chốt')).toBeTruthy();
+  expect(ui.getByText('Chưa ghi nhận phương thức')).toBeTruthy();
+  await fireEvent.press(ui.getByText('Đóng'));
+  expect(mockMap).toHaveBeenCalled();
+  expect(ui.getAllByText('RS123')).toHaveLength(1);
+  expect(ui.getByText(/Hẹn đón:.*08:00/)).toBeTruthy();
   expect(ui.getByText(/Đã đón:.*08:10/)).toBeTruthy();
   expect(ui.getByText(/Đã trả:.*09:05/)).toBeTruthy();
-  expect(mockMap).toHaveBeenCalled();
+  expect(ui.queryByLabelText('Bản đồ hành trình')).toBeNull();
 });
 it('keeps canceled debts and reported absence separate from successful rides', async () => {
   const ui = await render(

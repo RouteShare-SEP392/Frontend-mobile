@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import Svg, { Line } from 'react-native-svg';
 import { RouteMarker } from './route-marker';
 import { colors } from '@/theme/colors';
 
@@ -12,8 +13,10 @@ export function RouteEndpoints({
   destinationTime,
   destinationTimeHint,
   passenger = false,
+  timeline = false,
   smallOriginDot = false,
   numberOfLines = 2,
+  hintNumberOfLines = 1,
   stops = [],
   maxStops = 2,
 }: {
@@ -26,8 +29,11 @@ export function RouteEndpoints({
   destinationTime?: string | null;
   destinationTimeHint?: string | null;
   passenger?: boolean;
+  /** Circle endpoints and a dotted connector for saved booking details. */
+  timeline?: boolean;
   smallOriginDot?: boolean;
   numberOfLines?: number;
+  hintNumberOfLines?: number;
   /** Rest stops in route order, drawn between the two endpoints on the same connector. */
   stops?: { label: string; hint?: string | null }[];
   /** Rest stops shown before collapsing the rest into "+N điểm nghỉ khác". */
@@ -62,15 +68,38 @@ export function RouteEndpoints({
         <View
           cssInterop={false}
           key={index}
-          style={[styles.row, index < rows.length - 1 && styles.first]}
+          style={[
+            styles.row,
+            index < rows.length - 1 && (timeline ? styles.timelineSpacing : styles.first),
+          ]}
         >
-          {index < rows.length - 1 && (
-            <View
-              cssInterop={false}
-              pointerEvents="none"
-              style={[styles.connector, hasTimeCol && styles.connectorWithTime]}
-            />
-          )}
+          {index < rows.length - 1 &&
+            (timeline ? (
+              <View
+                cssInterop={false}
+                pointerEvents="none"
+                style={[styles.dottedConnector, hasTimeCol && styles.dottedConnectorWithTime]}
+              >
+                <Svg width={4} height="100%">
+                  <Line
+                    x1={2}
+                    x2={2}
+                    y1={2}
+                    y2="100%"
+                    stroke={colors.borderStrong}
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                    strokeDasharray="1 6"
+                  />
+                </Svg>
+              </View>
+            ) : (
+              <View
+                cssInterop={false}
+                pointerEvents="none"
+                style={[styles.connector, hasTimeCol && styles.connectorWithTime]}
+              />
+            ))}
           {hasTimeCol ? (
             <View cssInterop={false} style={styles.timeCol}>
               {time ? (
@@ -88,6 +117,18 @@ export function RouteEndpoints({
           {kind === 'rest' || kind === 'more' ? (
             <View cssInterop={false} style={styles.restMarker}>
               <View cssInterop={false} style={styles.restDot} />
+            </View>
+          ) : timeline ? (
+            <View cssInterop={false} style={styles.restMarker}>
+              <View
+                cssInterop={false}
+                style={[
+                  styles.timelineDot,
+                  { backgroundColor: kind === 'start' ? colors.primary : colors.danger },
+                ]}
+              >
+                <View cssInterop={false} style={styles.timelineDotCenter} />
+              </View>
             </View>
           ) : (
             <RouteMarker
@@ -118,7 +159,11 @@ export function RouteEndpoints({
               {label}
             </Text>
             {hint ? (
-              <Text cssInterop={false} numberOfLines={1} style={styles.hint}>
+              <Text
+                cssInterop={false}
+                numberOfLines={hintNumberOfLines}
+                style={[styles.hint, timeline && styles.timelineHint]}
+              >
                 {hint}
               </Text>
             ) : null}
@@ -131,6 +176,18 @@ export function RouteEndpoints({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 24, gap: 10 },
   first: { paddingBottom: 8 },
+  timelineSpacing: { paddingBottom: 14 },
+  dottedConnector: { position: 'absolute', left: 10, top: 22, bottom: -2, width: 4 },
+  dottedConnectorWithTime: { left: 68 },
+  timelineDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timelineDotCenter: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.white },
+  timelineHint: { marginTop: 4, lineHeight: 19 },
   connector: {
     position: 'absolute',
     left: 11.5,

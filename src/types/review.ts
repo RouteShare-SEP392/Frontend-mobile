@@ -4,11 +4,13 @@ export interface ReviewOpportunity {
   tripId: string;
   role: 'PASSENGER' | 'DRIVER';
   revieweeName: string;
+  revieweeAvatarUrl?: string | null;
   seats: number;
   pickupLabel: string;
   dropoffLabel: string;
   canReview: boolean;
   alreadyReviewed: boolean;
+  submittedReview?: { rating: number; feedbackCodes: string[]; comment?: string | null } | null;
 }
 export interface ReviewDraft {
   rating: number;

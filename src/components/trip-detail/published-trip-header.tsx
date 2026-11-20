@@ -29,7 +29,7 @@ export function PublishedTripHeader({
             onPress={onBack}
             accessibilityRole="button"
             accessibilityLabel="Quay lại"
-            className="w-11 h-11 rounded-full bg-surface-muted items-center justify-center mr-2.5 active:bg-neutral-200"
+            className="w-11 h-11 items-center justify-center mr-2.5 active:opacity-70"
           >
             <Icon icon={ChevronLeft} size="md" tone="ink" />
           </Pressable>

@@ -47,45 +47,44 @@ function Content({ tripId }: { tripId: string }) {
         <ScreenHeader
           title="Đánh giá khách"
           right={
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy}
-              className="min-h-11 justify-center pl-4"
-              onPress={() => router.replace('/(tabs)')}
-            >
-              <Text className="text-primary font-semibold">Để sau</Text>
-            </Pressable>
+            hasReviewable ? (
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                className="min-h-11 justify-center pl-4"
+                onPress={() => router.replace('/(tabs)')}
+              >
+                <Text className="text-primary font-semibold">Để sau</Text>
+              </Pressable>
+            ) : undefined
           }
         />
       }
       footer={
-        <View className="gap-2">
-          {error ? (
-            <Text accessibilityRole="alert" className="text-danger">
-              {error}
-            </Text>
-          ) : null}
-          {missingReason.length > 0 ? (
-            <Text className="text-danger">
-              Cần nhập lý do đánh giá thấp cho:{' '}
-              {missingReason.map((i) => i.revieweeName).join(', ')}
-            </Text>
-          ) : null}
-          <Button
-            size="lg"
-            fullWidth
-            loading={busy}
-            disabled={!entriesCount || missingReason.length > 0 || busy}
-            onPress={() => void submit()}
-          >
-            Gửi {entriesCount || ''} đánh giá
-          </Button>
-          {!hasReviewable ? (
-            <Button variant="ghost" fullWidth onPress={() => router.replace('/(tabs)')}>
-              Về trang chủ
+        hasReviewable ? (
+          <View className="gap-2">
+            {error ? (
+              <Text accessibilityRole="alert" className="text-danger">
+                {error}
+              </Text>
+            ) : null}
+            {missingReason.length > 0 ? (
+              <Text className="text-danger">
+                Cần nhập lý do đánh giá thấp cho:{' '}
+                {missingReason.map((i) => i.revieweeName).join(', ')}
+              </Text>
+            ) : null}
+            <Button
+              size="lg"
+              fullWidth
+              loading={busy}
+              disabled={!entriesCount || missingReason.length > 0 || busy}
+              onPress={() => void submit()}
+            >
+              Gửi {entriesCount || ''} đánh giá
             </Button>
-          ) : null}
-        </View>
+          </View>
+        ) : undefined
       }
     >
       {loading && !items ? (
@@ -100,9 +99,11 @@ function Content({ tripId }: { tripId: string }) {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: 16 }}
           ListHeaderComponent={
-            <Text className="text-muted mb-4">
-              Đánh giá riêng từng người đặt chỗ. Khách chưa chọn sao sẽ được bỏ qua.
-            </Text>
+            hasReviewable ? (
+              <Text className="text-muted mb-4">
+                Đánh giá riêng từng người đặt chỗ. Khách chưa chọn sao sẽ được bỏ qua.
+              </Text>
+            ) : null
           }
           ListEmptyComponent={
             <EmptyState

@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { colors } from '@/theme/colors';
@@ -16,12 +17,7 @@ export function PublishSuspensionModal({ visible, suspendedUntil, onAcknowledge 
     minute: '2-digit',
     hourCycle: 'h23',
   });
-  const day = date.toLocaleDateString('vi-VN', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+  const day = formatVietnamDisplayDate(date);
   return (
     <Modal
       testID="publish-suspension-modal"

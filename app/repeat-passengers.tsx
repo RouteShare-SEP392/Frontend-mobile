@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import { useState } from 'react';
 import { FlatList, Image, Pressable, Text, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
@@ -9,8 +10,7 @@ import { LoadingState } from '@/components/ui/states';
 import { RepeatPassengerAction } from '@/components/booking/repeat-passenger-action';
 import { useRepeatPassengers, type RecentPassenger } from '@/hooks/use-repeat-passengers';
 
-const day = (at: string) =>
-  new Date(at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+const day = (at: string) => formatVietnamDisplayDate(at);
 function PassengerIdentity({ item }: { item: RecentPassenger }) {
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const initials = item.name

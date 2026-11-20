@@ -11,6 +11,7 @@ import { MapLocation } from '@/constants/map-locations';
 import {
   calendarDayInHorizon,
   firstRecurringDayKey,
+  formatVietnamDisplayDate,
   isWithinTripHorizon,
   tripDayOptions,
 } from '@/lib/trip-calendar';
@@ -35,17 +36,13 @@ function toLocalDateString(date: Date): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-/** "T6, 25/09" — WEEK_DAYS index 0 is Sunday ("CN"). */
+/** "T6, 25 Th9 2026" — WEEK_DAYS index 0 is Sunday ("CN"). */
 function formatShortDate(date: Date): string {
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  return `${WEEK_DAYS[date.getDay()]}, ${dd}/${mm}`;
+  return WEEK_DAYS[date.getDay()] + ', ' + formatDateDMY(date);
 }
 
 export function formatDateDMY(date: Date): string {
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  return `${dd}/${mm}/${date.getFullYear()}`;
+  return formatVietnamDisplayDate(toLocalDateString(date));
 }
 
 function isSamePoint(a: MapLocation | undefined, b: MapLocation): boolean {

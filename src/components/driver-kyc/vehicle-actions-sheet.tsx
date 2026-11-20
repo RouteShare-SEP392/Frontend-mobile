@@ -3,10 +3,9 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { KeyValue } from '@/components/ui/primitives';
-import { UberTileIcon } from '@/components/ui/uber-tile-icon';
+import { VehicleThumb } from '@/components/common/vehicle-summary';
 import { VEHICLE_TYPES } from '@/constants/driver-kyc';
 import type { VehicleItem } from '@/graphql/queries/driver.queries';
-import { vehicleTile } from '@/lib/driver-kyc';
 import { KycStatusBadge } from './kyc-status-badge';
 import { RejectionNotice } from './rejection-notice';
 import { VehicleUsage } from './vehicle-card';
@@ -52,21 +51,24 @@ export function VehicleActionsSheet({
       >
         <View className="self-center w-10 h-1 rounded-full bg-border-strong mb-4" />
         <ScrollView showsVerticalScrollIndicator={false}>
-          <View className="flex-row items-center mb-4">
-            <View className="w-14 h-14 rounded-2xl bg-canvas items-center justify-center">
-              <UberTileIcon name={vehicleTile(vehicle.vehicleType)} size={52} />
-            </View>
-            <View className="flex-1 ml-3">
+          <View className="mb-4 flex-row items-start gap-3">
+            <View className="min-w-0 flex-1">
               <Text className="text-lg font-bold text-ink" numberOfLines={1}>
                 {vehicle.make} {vehicle.model}
               </Text>
               <Text className="text-sm font-semibold text-ink mt-0.5">{vehicle.plateNumber}</Text>
+              <View className="mt-2 flex-row flex-wrap items-center gap-x-2 gap-y-1">
+                <KycStatusBadge status={vehicle.verificationStatus} />
+                {approved ? <VehicleUsage active={vehicle.isActive} /> : null}
+              </View>
             </View>
-          </View>
-
-          <View className="flex-row flex-wrap items-center gap-3 mb-3">
-            <KycStatusBadge status={vehicle.verificationStatus} />
-            {approved ? <VehicleUsage active={vehicle.isActive} /> : null}
+            <VehicleThumb
+              type={vehicle.vehicleType}
+              photoUrl={vehicle.photoUrl}
+              width={88}
+              height={60}
+              label={[vehicle.make, vehicle.model].filter(Boolean).join(' ')}
+            />
           </View>
 
           <View className="border-t border-border pt-2 mb-3">
@@ -93,33 +95,32 @@ export function VehicleActionsSheet({
           ) : null}
 
           <View className="gap-3">
-            {approved ? (
+            <View className="flex-row gap-2">
+              {approved ? (
+                <Button
+                  size="md"
+                  className="min-w-0 flex-1 px-2"
+                  variant={vehicle.isActive ? 'outline' : 'primary'}
+                  loading={toggling}
+                  onPress={() => onToggleUsage(vehicle)}
+                >
+                  {vehicle.isActive ? 'Ngừng sử dụng' : 'Sử dụng lại'}
+                </Button>
+              ) : null}
               <Button
-                size="lg"
-                fullWidth
-                variant={vehicle.isActive ? 'outline' : 'primary'}
-                loading={toggling}
-                onPress={() => onToggleUsage(vehicle)}
+                size="md"
+                className="min-w-0 flex-1 px-2"
+                variant={needsPaper ? 'primary' : 'secondary'}
+                disabled={toggling}
+                onPress={() => onUpdatePaper(vehicle)}
               >
-                {vehicle.isActive ? 'Ngừng sử dụng xe này' : 'Sử dụng lại xe này'}
+                {needsPaper
+                  ? vehicle.verificationStatus === 'REJECTED'
+                    ? 'Nộp lại cà-vẹt'
+                    : 'Nộp cà-vẹt'
+                  : 'Cập nhật cà-vẹt'}
               </Button>
-            ) : null}
-            <Button
-              size="lg"
-              fullWidth
-              variant={needsPaper ? 'primary' : 'secondary'}
-              disabled={toggling}
-              onPress={() => onUpdatePaper(vehicle)}
-            >
-              {needsPaper
-                ? vehicle.verificationStatus === 'REJECTED'
-                  ? 'Nộp lại cà-vẹt'
-                  : 'Nộp cà-vẹt'
-                : 'Cập nhật cà-vẹt'}
-            </Button>
-            <Button size="lg" fullWidth variant="ghost" onPress={onClose}>
-              Đóng
-            </Button>
+            </View>
           </View>
         </ScrollView>
       </View>
