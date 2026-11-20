@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import React from 'react';
 import { View, Text, Pressable, ScrollView, Image, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,7 +8,6 @@ import { Mail, Phone, Calendar, Info, RefreshCw, Sparkles } from '@/components/u
 import { Icon } from '@/components/ui/icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { useProfile } from '@/hooks/use-profile';
-import { formatDateOfBirth } from '@/lib/profile-form';
 import { colors } from '@/theme/colors';
 
 const GENDER_LABELS: Record<string, string> = {
@@ -25,14 +25,10 @@ export default function ProfileDetailScreen() {
   const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
 
   const formattedCreatedAt = dbUser?.createdAt
-    ? new Date(dbUser.createdAt).toLocaleDateString('vi-VN', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      })
+    ? formatVietnamDisplayDate(dbUser.createdAt)
     : 'Mới tham gia';
 
-  const formattedDob = formatDateOfBirth(profile?.dateOfBirth) ?? 'Chưa cập nhật';
+  const formattedDob = formatVietnamDisplayDate(profile?.dateOfBirth) || 'Chưa cập nhật';
 
   const formattedGender = profile?.gender
     ? GENDER_LABELS[profile.gender] || profile.gender

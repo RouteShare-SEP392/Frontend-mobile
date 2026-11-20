@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import { RecurringWeekdayChips } from '@/components/recurring/recurring-weekday-chips';
 import { CircleStop } from 'lucide-react-native';
 import { RouteConnector } from '@/components/recurring/route-connector';
@@ -90,7 +91,7 @@ export function DriverEnrollmentList({
     }
     const { title, document, field, message } = choices[choice];
     const dates = item.retainedUpcomingDates ?? [];
-    const retained = dates.map((date) => date.split('-').reverse().join('/')).join(', ');
+    const retained = dates.map(formatVietnamDisplayDate).join(', ');
     const confirmation =
       choice === 'stop' && dates.length
         ? `Các đặt chỗ định kỳ đã tạo vẫn được giữ: ${retained}.`
@@ -201,11 +202,7 @@ export function DriverEnrollmentList({
                           })}
                         </Text>
                         <Text className="text-xs text-muted">
-                          {new Date(item.nextBookedDropoffAt).toLocaleDateString('vi-VN', {
-                            timeZone: 'Asia/Ho_Chi_Minh',
-                            day: '2-digit',
-                            month: '2-digit',
-                          })}
+                          {formatVietnamDisplayDate(item.nextBookedDropoffAt)}
                         </Text>
                       </>
                     ) : null}

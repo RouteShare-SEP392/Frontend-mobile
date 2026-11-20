@@ -8,7 +8,12 @@ import { useTripSearchStore, RecentSearch, MOTORBIKE_MAX_SEATS } from '@/stores/
 import { useFixedSchedulesStore, FixedSchedule } from '@/stores/use-fixed-schedules-store';
 import { WEEKDAYS, WEEK_DAYS } from '@/lib/format-days';
 import { MapLocation } from '@/constants/map-locations';
-import { calendarDayInHorizon, isWithinTripHorizon, tripDayOptions } from '@/lib/trip-calendar';
+import {
+  calendarDayInHorizon,
+  isWithinTripHorizon,
+  tripDayOptions,
+  formatVietnamDisplayDate,
+} from '@/lib/trip-calendar';
 import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
 
 /** Seat cap for a passenger search; a motorbike search is capped at MOTORBIKE_MAX_SEATS. */
@@ -30,17 +35,13 @@ function toLocalDateString(date: Date): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-/** "T6, 25/09" — WEEK_DAYS index 0 is Sunday ("CN"). */
+/** "T6, 25 Th9 2026" — WEEK_DAYS index 0 is Sunday ("CN"). */
 function formatShortDate(date: Date): string {
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  return `${WEEK_DAYS[date.getDay()]}, ${dd}/${mm}`;
+  return WEEK_DAYS[date.getDay()] + ', ' + formatDateDMY(date);
 }
 
 export function formatDateDMY(date: Date): string {
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  return `${dd}/${mm}/${date.getFullYear()}`;
+  return formatVietnamDisplayDate(toLocalDateString(date));
 }
 
 function isSamePoint(a: MapLocation | undefined, b: MapLocation): boolean {

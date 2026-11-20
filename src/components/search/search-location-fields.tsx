@@ -6,7 +6,7 @@ import { UberGlyph } from '@/components/ui/uber-glyph';
 import type { MapLocation } from '@/constants/map-locations';
 import type { LocationTarget } from '@/hooks/use-location-search';
 import { colors } from '@/theme/colors';
-import { map, semantic } from '@/theme/tokens';
+import { RouteMarker } from '@/components/common/route-marker';
 import { Icon } from '@/components/ui/icon';
 
 interface Props {
@@ -44,7 +44,7 @@ function LocationField({
         {destination ? (
           <UberGlyph name="pin" size={18} tone="map-dropoff" />
         ) : (
-          <View cssInterop={false} style={styles.pickupDot} />
+          <RouteMarker kind="origin" surfaceColor="transparent" />
         )}
       </View>
       <View cssInterop={false} style={styles.flex}>
@@ -144,14 +144,6 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
 });
 const styles = StyleSheet.create({
   markerContainer: { width: 24, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  pickupDot: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: map.pickup,
-    borderWidth: 3,
-    borderColor: semantic['primary-soft'],
-  },
   connector: {
     position: 'absolute',
     left: 11.5,

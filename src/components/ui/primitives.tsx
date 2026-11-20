@@ -93,11 +93,20 @@ export function RecurringBadge({
 }
 
 /** Consistent "Bạn là tài xế" / "Bạn là hành khách" label matching the Home card style. */
-export function TripRoleLabel({ isDriver }: { isDriver: boolean }) {
+export function TripRoleLabel({
+  isDriver,
+  compact = false,
+}: {
+  isDriver: boolean;
+  compact?: boolean;
+}) {
   return (
-    <View className="flex-row items-center gap-1.5">
-      <UberGlyph name={isDriver ? 'driver' : 'account'} size={22} tone="muted" />
-      <Text className="text-xs font-medium text-muted">
+    <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 6, flexShrink: 0 }}>
+      <UberGlyph name={isDriver ? 'driver' : 'account'} size={compact ? 18 : 22} tone="muted" />
+      <Text
+        numberOfLines={1}
+        style={{ color: colors.textMuted, fontSize: 12, fontWeight: '500', flexShrink: 0 }}
+      >
         {isDriver ? 'Bạn là tài xế' : 'Bạn là hành khách'}
       </Text>
     </View>

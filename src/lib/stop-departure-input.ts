@@ -1,13 +1,13 @@
+import { formatVietnamDisplayDate, formatVietnamTimeHm, vietnamDayKey } from '@/lib/trip-calendar';
 import { formatVietnamTimestamp, getStopDepartureBounds } from './publish-trip-schedule';
 
 export function stopDepartureFields(iso: string) {
   if (!Number.isFinite(Date.parse(iso))) return { date: '', time: '' };
-  const [time, date] = formatVietnamTimestamp(iso).split(' ');
-  return { time, date: date.split('/').reverse().join('-') };
+  return { time: formatVietnamTimeHm(iso) ?? '', date: vietnamDayKey(iso) };
 }
 
 export function formatStopDate(date: string) {
-  return date.split('-').reverse().join('/');
+  return formatVietnamDisplayDate(date);
 }
 
 export function formatStopTimeInput(text: string) {

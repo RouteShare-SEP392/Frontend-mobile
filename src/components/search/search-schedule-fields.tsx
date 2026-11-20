@@ -35,6 +35,8 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
   weeks,
   onPressEndDate,
 }: Props) {
+  const shortDateLabel = dateLabel.replace(/\s+\d{4}$/, '');
+
   return (
     <View className="bg-surface rounded-2xl border border-neutral-200 px-4 py-3 mt-3">
       <View className="flex-row items-center">
@@ -46,7 +48,7 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
           accessibilityLabel={`${isRecurring ? 'Ngày bắt đầu' : 'Ngày đi'}: ${dateLabel}`}
         >
           <Text className="text-[15px] font-bold text-ink">
-            {isRecurring ? `Từ ${dateLabel}` : dateLabel}
+            {isRecurring ? `Từ ${shortDateLabel}` : shortDateLabel}
           </Text>
         </Pressable>
         <Text className="text-[15px] font-bold text-neutral-300 mx-1.5">·</Text>

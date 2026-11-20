@@ -56,6 +56,7 @@ function BookingChatContent({
 }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState(0);
   const [confirmHide, setConfirmHide] = useState(false);
   const { hideConversation, hiding, hideError } = useHideChat();
   const {
@@ -89,91 +90,118 @@ function BookingChatContent({
         className="flex-1 bg-background"
         style={Platform.OS === 'android' ? { paddingBottom: bottom } : undefined}
       >
-        <ScreenHeader
-          title={counterpart?.counterpartName ?? 'Tin nhắn'}
-          leading={
-            counterpart && (
-              <Avatar
-                name={counterpart.counterpartName}
-                uri={counterpart.counterpartAvatarUrl}
-                size={36}
-              />
-            )
-          }
-          right={
-            counterpart && (
-              <View className="mr-2 flex-row items-center gap-1.5">
-                {typeof counterpart.counterpartIsDriver === 'boolean' && (
-                  <Badge
-                    label={counterpart.counterpartIsDriver ? 'Tài xế' : 'Hành khách'}
-                    tone="neutral"
-                    icon={false}
-                  />
-                )}
-                {enrollment && <RecurringBadge />}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Tùy chọn cuộc trò chuyện"
-                  accessibilityState={{ expanded: menuOpen }}
-                  className="h-11 w-11 items-center justify-center"
-                  onPress={() => {
-                    setConfirmHide(false);
-                    setMenuOpen((open) => !open);
-                  }}
-                >
-                  <Ellipsis size={22} color={colors.primary} />
-                </Pressable>
-              </View>
-            )
-          }
-          onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
-        />
-        {menuOpen && counterpart && bookingId && (
-          <View className="mx-4 mt-2 gap-1 rounded-xl border border-border bg-surface px-3 py-2">
-            {confirmHide ? (
-              <>
-                <Text className="font-semibold text-ink">Ẩn cuộc trò chuyện với bạn?</Text>
-                <Text className="text-sm text-muted">
-                  Bạn sẽ không còn thấy cuộc trò chuyện này, kể cả khi có tin mới. Người kia vẫn xem
-                  được tin nhắn.
-                </Text>
-                {hideError && <Text className="text-danger">Chưa ẩn được. Vui lòng thử lại.</Text>}
-                <View className="flex-row justify-end gap-4">
+        <View onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
+          <ScreenHeader
+            title={counterpart?.counterpartName ?? 'Tin nhắn'}
+            leading={
+              counterpart && (
+                <Avatar
+                  name={counterpart.counterpartName}
+                  uri={counterpart.counterpartAvatarUrl}
+                  size={36}
+                />
+              )
+            }
+            right={
+              counterpart && (
+                <View className="mr-2 flex-row items-center gap-1.5">
+                  <View className="flex-row gap-1.5">
+                    {typeof counterpart.counterpartIsDriver === 'boolean' && (
+                      <View className="justify-center">
+                        <Badge
+                          label={counterpart.counterpartIsDriver ? 'Tài xế' : 'Hành khách'}
+                          tone="neutral"
+                          icon={false}
+                        />
+                      </View>
+                    )}
+                    {enrollment && (
+                      <View className="justify-center">
+                        <RecurringBadge />
+                      </View>
+                    )}
+                  </View>
                   <Pressable
                     accessibilityRole="button"
-                    disabled={hiding}
-                    className="min-h-11 justify-center"
-                    onPress={() => setConfirmHide(false)}
+                    accessibilityLabel="Tùy chọn cuộc trò chuyện"
+                    accessibilityState={{ expanded: menuOpen }}
+                    className="h-11 w-11 items-center justify-center"
+                    onPress={() => {
+                      setConfirmHide(false);
+                      setMenuOpen((open) => !open);
+                    }}
                   >
-                    <Text className="text-ink">Hủy</Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={hiding}
-                    className="min-h-11 justify-center"
-                    onPress={() => void confirmHideConversation()}
-                  >
-                    <Text className="font-semibold text-danger">{hiding ? 'Đang ẩn…' : 'Ẩn'}</Text>
+                    <Ellipsis size={22} color={colors.primary} />
                   </Pressable>
                 </View>
-              </>
-            ) : (
-              <>
-                <BookingIncidentAction
-                  bookingId={bookingId}
-                  enrollment={enrollment}
-                  label="Báo cáo tin nhắn"
-                  listRow
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  className="min-h-11 justify-center px-3"
-                  onPress={() => setConfirmHide(true)}
-                >
-                  <Text className="font-semibold text-danger">Ẩn cuộc trò chuyện với tôi</Text>
-                </Pressable>
-              </>
-            )}
+              )
+            }
+            onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+          />
+        </View>
+        {menuOpen && counterpart && bookingId && (
+          <View
+            className="absolute bottom-0 left-0 right-0 items-end px-4 pt-1"
+            style={{ top: headerHeight, zIndex: 10, elevation: 10 }}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Đóng tùy chọn cuộc trò chuyện"
+              className="absolute inset-0"
+              onPress={() => {
+                if (!hiding) setMenuOpen(false);
+              }}
+            />
+            <View className="w-full max-w-[320px] gap-1 rounded-xl border border-border bg-surface px-3 py-2">
+              {confirmHide ? (
+                <>
+                  <Text className="font-semibold text-ink">Ẩn cuộc trò chuyện với bạn?</Text>
+                  <Text className="text-sm text-muted">
+                    Bạn sẽ không còn thấy cuộc trò chuyện này, kể cả khi có tin mới. Người kia vẫn
+                    xem được tin nhắn.
+                  </Text>
+                  {hideError && (
+                    <Text className="text-danger">Chưa ẩn được. Vui lòng thử lại.</Text>
+                  )}
+                  <View className="flex-row justify-end gap-4">
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={hiding}
+                      className="min-h-11 justify-center"
+                      onPress={() => setConfirmHide(false)}
+                    >
+                      <Text className="text-ink">Hủy</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={hiding}
+                      className="min-h-11 justify-center"
+                      onPress={() => void confirmHideConversation()}
+                    >
+                      <Text className="font-semibold text-danger">
+                        {hiding ? 'Đang ẩn…' : 'Ẩn'}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </>
+              ) : (
+                <>
+                  <BookingIncidentAction
+                    bookingId={bookingId}
+                    enrollment={enrollment}
+                    label="Báo cáo tin nhắn"
+                    listRow
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    className="min-h-11 justify-center px-3"
+                    onPress={() => setConfirmHide(true)}
+                  >
+                    <Text className="font-semibold text-danger">Ẩn cuộc trò chuyện với tôi</Text>
+                  </Pressable>
+                </>
+              )}
+            </View>
           </View>
         )}
         {error || expired || !bookingId || !userId ? (

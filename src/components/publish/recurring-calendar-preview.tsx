@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { recurringCalendar } from '@/lib/recurring-calendar';
@@ -16,7 +17,7 @@ export function RecurringCalendarPreview({
 }) {
   const [calendarNow] = useState(Date.now);
   const calendar = recurringCalendar(weekdays, time, calendarNow, minLeadMinutes);
-  const date = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`;
+  const date = formatVietnamDisplayDate;
   return (
     <View cssInterop={false} style={styles.root}>
       <Text cssInterop={false} style={styles.heading}>

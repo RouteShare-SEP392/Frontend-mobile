@@ -64,7 +64,7 @@ it('shows the suspension modal over a blocked publishing page', async () => {
   mockDeadline = '2099-10-27T13:32:42Z';
   const ui = await render(<PublishScreen />);
   await waitFor(() => expect(ui.getByText('Tạm khóa quyền đăng chuyến')).toBeTruthy());
-  expect(ui.getByRole('alert').props.children).toContain('20:32 ngày 27/10/2099');
+  expect(ui.getByRole('alert').props.children).toContain('20:32 ngày 27 Th10 2099');
   expect(ui.getByText('Chọn xe để đăng chuyến', { includeHiddenElements: true })).toBeTruthy();
   expect(
     ui.getByTestId('publish-suspended-background', { includeHiddenElements: true }).props
