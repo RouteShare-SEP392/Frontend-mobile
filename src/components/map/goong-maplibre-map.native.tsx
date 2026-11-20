@@ -1,4 +1,4 @@
-import { routeMarkerPresentation } from '@/lib/route-marker-presentation';
+import { driverPinStyle, routeMarkerPresentation } from '@/lib/route-marker-presentation';
 import { UserAccuracyLayer } from './user-accuracy-layer.native';
 import { RouteCorridorLayer } from './route-corridor-layer.native';
 import {
@@ -518,14 +518,18 @@ function GoongMapLibreMapInner({
                             ? 40
                             : marker.variant === 'vehicle' || marker.variant === 'navigation'
                               ? 30
-                              : 20,
+                              : driverPinStyle(marker.variant)
+                                ? 22
+                                : 20,
                       }
                     : undefined
                 }
                 onPress={() => onMarkerPress?.(marker)}
                 anchor={routeMarkerPresentation(marker).anchor}
               >
-                {marker.variant || (Platform.OS === 'android' && marker.role) ? (
+                {marker.variant ||
+                marker.role === 'origin' ||
+                (Platform.OS === 'android' && marker.role) ? (
                   <AndroidRouteMarker
                     role={marker.role ?? 'waypoint'}
                     variant={marker.variant}

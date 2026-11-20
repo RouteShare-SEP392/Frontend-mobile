@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { MapPin } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
+import { ORIGIN_DOT } from '@/lib/route-marker-presentation';
 
 export function RouteMarker({
   kind,
@@ -58,10 +59,22 @@ export function RouteMarker({
 }
 const styles = StyleSheet.create({
   compactMarker: { width: 18, height: 18 },
-  compactOrigin: { width: 8, height: 8, borderRadius: 4 },
+  compactOrigin: {
+    width: ORIGIN_DOT.compactSize,
+    height: ORIGIN_DOT.compactSize,
+    borderRadius: ORIGIN_DOT.compactSize / 2,
+    borderWidth: ORIGIN_DOT.compactRingWidth,
+  },
   compactPinCenter: { top: 5, left: 7 },
   pinNumber: { position: 'absolute', top: 1, color: colors.white, fontSize: 9, fontWeight: '700' },
-  origin: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.primary },
+  origin: {
+    width: ORIGIN_DOT.size,
+    height: ORIGIN_DOT.size,
+    borderRadius: ORIGIN_DOT.size / 2,
+    backgroundColor: ORIGIN_DOT.color,
+    borderColor: ORIGIN_DOT.ringColor,
+    borderWidth: ORIGIN_DOT.ringWidth,
+  },
   pinCenter: {
     position: 'absolute',
     top: 8,

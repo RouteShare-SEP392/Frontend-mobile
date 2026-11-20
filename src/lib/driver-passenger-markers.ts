@@ -1,15 +1,9 @@
+import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import type { DriverMapBooking } from '@/types/driver-trip-summary';
 import type { GoongMapMarker } from '@/components/map/goong-map.types';
 import { mapColors } from '@/theme/colors';
 
-const time = (value: string) =>
-  new Date(value).toLocaleString('vi-VN', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    minute: '2-digit',
-    day: '2-digit',
-    month: '2-digit',
-  });
+const time = (value: string) => formatVietnamDisplayTimestamp(value);
 export function driverPassengerMarkers(bookings: readonly DriverMapBooking[]) {
   const groups = new Map<
     string,
@@ -50,18 +44,12 @@ export function driverPassengerMarkers(bookings: readonly DriverMapBooking[]) {
   const markers: GoongMapMarker[] = [...groups.entries()].map(([key, group]) => {
     const pickups = group.entries.filter((entry) => entry.kind === 'pickup').length;
     const mixed = pickups > 0 && pickups < group.entries.length;
-    // Hollow dark rings keep passengers' own stops distinct from amber rest stops and
-    // from the trip's filled origin dot / destination pin.
     return {
       id: `passenger:${key}`,
-      variant: 'ring',
+      variant: mixed ? 'driver-mixed-stop' : pickups ? 'driver-pickup' : 'driver-dropoff',
       latitude: group.latitude,
       longitude: group.longitude,
-      color: mixed
-        ? mapColors.passengerMixed
-        : pickups
-          ? mapColors.passengerPickup
-          : mapColors.passengerDropoff,
+      color: mixed ? mapColors.passengerMixed : pickups ? mapColors.pickup : mapColors.dropoff,
       label: '',
       role: 'waypoint',
       title: `${mixed ? 'Đón / trả khách' : pickups ? 'Đón khách' : 'Trả khách'} · ${group.entries.length} lượt`,

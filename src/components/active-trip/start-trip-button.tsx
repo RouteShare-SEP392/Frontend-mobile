@@ -1,4 +1,4 @@
-import { vietnamDayKey } from '@/lib/trip-calendar';
+import { vietnamDayKey, formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import React, { useEffect, useRef } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { useMutation } from '@apollo/client/react';
@@ -57,7 +57,7 @@ export function StartTripButton({
       }) +
       (vietnamDayKey(opensAt) === vietnamDayKey(now)
         ? ''
-        : ` · ${openingDate.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit' })}`)
+        : ` · ${formatVietnamDisplayDate(openingDate)}`)
     : '';
   return (
     <View>

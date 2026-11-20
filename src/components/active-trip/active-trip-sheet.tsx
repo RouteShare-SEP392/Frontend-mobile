@@ -172,7 +172,10 @@ export function ActiveTripSheet({
         />
       )}
       {view.role === 'PASSENGER' && view.bookingId && (
-        <BookingChatLink bookingId={view.bookingId} />
+        <View className="flex-row items-center justify-between gap-3">
+          <Text className="flex-1 font-semibold text-ink">Tài xế của bạn</Text>
+          <BookingChatLink bookingId={view.bookingId} iconOnly />
+        </View>
       )}
       {!finishing && collection}
       {view.role === 'PASSENGER' && !view.boardedAt && view.bookingId && (

@@ -67,4 +67,15 @@ it('anchors shared circles at their centers and pickup/dropoff pins at their tip
   expect(routeMarkerPresentation({ variant: 'navigation', color: colors.info }).anchor).toBe(
     'center',
   );
+  expect(
+    routeMarkerPresentation({ role: 'waypoint', variant: 'driver-dropoff', color: colors.danger })
+      .anchor,
+  ).toBe('bottom');
+  expect(
+    routeMarkerPresentation({
+      role: 'destination',
+      variant: 'itinerary',
+      color: colors.danger,
+    }).anchor,
+  ).toBe('bottom');
 });

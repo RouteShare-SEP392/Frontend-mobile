@@ -19,15 +19,32 @@ export function buildActiveTripMarkers(
   const milestones = passenger
     ? view.milestones
     : view.milestones.filter((m) => !(view.boardedAt && m.type === 'PICKUP'));
+  const restNumbers = new Map(
+    milestones
+      .filter((milestone) => milestone.type === 'REST')
+      .sort((a, b) => a.routeMeters - b.routeMeters)
+      .map((milestone, index) => [milestone.id, String(index + 1)]),
+  );
   const markers: GoongMapMarker[] = groupMilestones(milestones).map((g) => {
     const type = g.items[0].type;
     const isPickup = type === 'PICKUP';
     const isEnd = type === 'DROPOFF' || type === 'DESTINATION';
     return {
       ...g.items[0],
-      variant: 'pin',
-      role: passenger && isPickup ? 'origin' : passenger && isEnd ? 'destination' : 'waypoint',
-      label: '',
+      variant: passenger
+        ? 'pin'
+        : isPickup
+          ? 'driver-pickup'
+          : type === 'DROPOFF'
+            ? 'driver-dropoff'
+            : 'itinerary',
+      role:
+        passenger && isPickup
+          ? 'origin'
+          : (passenger && isEnd) || type === 'DESTINATION'
+            ? 'destination'
+            : 'waypoint',
+      label: !passenger && type === 'REST' ? (restNumbers.get(g.items[0].id) ?? '') : '',
       color: isPickup ? mapColors.pickup : isEnd ? mapColors.dropoff : mapColors.rest,
       title: passenger
         ? isPickup
@@ -38,7 +55,7 @@ export function buildActiveTripMarkers(
         : g.items
             .map(
               (m) =>
-                `${m.type === 'PICKUP' ? 'Đón' : m.type === 'DROPOFF' ? 'Trả' : 'Dừng'} ${m.passengerName ?? m.label}`,
+                `${m.type === 'PICKUP' ? 'Đón' : m.type === 'DROPOFF' ? 'Trả' : m.type === 'DESTINATION' ? 'Kết thúc chuyến ·' : 'Điểm nghỉ ·'} ${m.passengerName ?? m.label}`,
             )
             .join(' · '),
     };

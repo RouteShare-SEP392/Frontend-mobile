@@ -60,6 +60,26 @@ it('shows driver GPS as one navigation arrow without a duplicate', () => {
   expect(own[0].longitude).toBe(local.longitude);
 });
 
+it('gives driver stops distinct shapes and preserves route order for numbered rests', () => {
+  const pickup = markerView.milestones[0];
+  const milestones = [
+    { ...pickup, id: 'rest', type: 'REST', routeMeters: 100, longitude: 106.01 },
+    { ...pickup, id: 'drop', type: 'DROPOFF', routeMeters: 200, longitude: 106.02 },
+    pickup,
+  ];
+  const markers = buildActiveTripMarkers(
+    { ...markerView, role: 'DRIVER', milestones },
+    null,
+    Date.parse(at),
+  );
+  expect(markers.find((marker) => marker.id === 'rest')).toMatchObject({
+    variant: 'itinerary',
+    label: '1',
+  });
+  expect(markers.find((marker) => marker.id === 'drop')?.variant).toBe('driver-dropoff');
+  expect(markers.find((marker) => marker.id === 'pickup')?.variant).toBe('driver-pickup');
+});
+
 it('uses only vehicle tracking after server BOARD without inferring it from proximity', () => {
   const markers = buildActiveTripMarkers(
     { ...markerView, boardedAt: at, milestones: [] },
@@ -103,5 +123,5 @@ it('shows the passenger car, pickup and destination for the whole ride; driver d
     gps,
     Date.parse(at),
   ).find((m) => m.id === 'end');
-  expect(destination?.color).toBe('#ef4444');
+  expect(destination).toMatchObject({ variant: 'itinerary', color: '#ef4444' });
 });

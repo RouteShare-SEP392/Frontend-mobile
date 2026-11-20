@@ -19,6 +19,7 @@ import { colors } from '@/theme/colors';
 
 export interface RouteMapProps {
   itineraryMarkers?: boolean;
+  endpointPins?: boolean;
   locationEnabled?: boolean;
   onMarkerPress?: (marker: GoongMapMarker) => void;
   showMapControls?: boolean;
@@ -66,6 +67,7 @@ function SelectedRouteMap({
   mapVariant = 'full',
   originRoleLabel = 'Điểm đón',
   itineraryMarkers = true,
+  endpointPins = false,
   locationEnabled = true,
 }: RouteMapProps & { origin: MapLocation; destination: MapLocation }) {
   const computed = useComputedRoute(origin, destination, !route);
@@ -86,7 +88,11 @@ function SelectedRouteMap({
         ...origin,
         color: colors.primary,
         ...(itineraryMarkers
-          ? { role: 'origin' as const, title: 'Điểm xuất phát', variant: 'itinerary' as const }
+          ? {
+              role: 'origin' as const,
+              title: 'Điểm xuất phát',
+              variant: endpointPins ? ('pin' as const) : ('itinerary' as const),
+            }
           : Platform.OS === 'android'
             ? { role: 'origin' as const, title: originRoleLabel }
             : {}),
@@ -100,13 +106,17 @@ function SelectedRouteMap({
         ...destination,
         color: itineraryMarkers || Platform.OS === 'android' ? colors.danger : colors.warning,
         ...(itineraryMarkers
-          ? { role: 'destination' as const, title: 'Điểm đến', variant: 'itinerary' as const }
+          ? {
+              role: 'destination' as const,
+              title: 'Điểm đến',
+              variant: endpointPins ? ('pin' as const) : ('itinerary' as const),
+            }
           : Platform.OS === 'android'
             ? { role: 'destination' as const, title: 'Điểm đến' }
             : {}),
       },
     ],
-    [origin, destination, originRoleLabel, waypointMarkers, itineraryMarkers],
+    [origin, destination, originRoleLabel, waypointMarkers, itineraryMarkers, endpointPins],
   );
   const map = (expanded: boolean) => (
     <GoongInteractiveMap
