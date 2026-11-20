@@ -1,21 +1,28 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
+import { Star } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
-import { VehicleThumb, vehicleTypeLabel } from '@/components/common/vehicle-summary';
+import { VehicleThumb } from '@/components/common/vehicle-summary';
+import type { TripDetailDriver } from '@/types/trip-detail';
 interface Props {
   name: string;
   driverAction?: React.ReactNode;
+  driverStats?: Pick<
+    TripDetailDriver,
+    'ratingAsDriver' | 'reviewCountAsDriver' | 'totalRidesAsDriver'
+  > | null;
   showDriver?: boolean;
   vehicleLabel?: string | null;
   vehiclePlate?: string | null;
   avatarUrl?: string | null;
   vehiclePhotoUrl?: string | null;
-  /** CAR_4_SEATS | CAR_7_SEATS | MOTORBIKE: picks the vehicle icon and "Xe 4–5 chỗ / 7 chỗ". */
+  /** Chooses the fallback vehicle icon. */
   vehicleType?: string | null;
 }
 export function BookingDriverCard({
   name,
   driverAction,
+  driverStats,
   showDriver = true,
   vehicleLabel,
   vehiclePlate,
@@ -32,11 +39,19 @@ export function BookingDriverCard({
     .join('')
     .toUpperCase();
   const vehicle = vehicleLabel?.trim() || 'Xe đã đăng ký';
-  const vehicleTypeName = vehicleTypeLabel(vehicleType);
+  const reviewCount = driverStats?.reviewCountAsDriver;
+  const rating = driverStats?.ratingAsDriver;
+  const showRating = !!reviewCount && typeof rating === 'number' && Number.isFinite(rating);
+  const tripCount = driverStats?.totalRidesAsDriver;
+  const reviews =
+    reviewCount == null ? null : reviewCount === 0 ? 'Chưa có đánh giá' : `${reviewCount} đánh giá`;
+  const stats = [reviews, tripCount == null ? null : `${tripCount} chuyến`]
+    .filter(Boolean)
+    .join(' · ');
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, styles.row]}>
       {showDriver ? (
-        <View style={styles.row}>
+        <>
           {avatarUrl && failedAvatar !== avatarUrl ? (
             <Image
               source={{ uri: avatarUrl }}
@@ -49,32 +64,38 @@ export function BookingDriverCard({
               <Text style={styles.initialsText}>{initials}</Text>
             </View>
           )}
-          <View style={styles.info}>
-            <Text style={styles.caption}>Tài xế của bạn</Text>
-            <Text style={styles.name}>{name}</Text>
-          </View>
-          {driverAction}
-        </View>
+        </>
       ) : null}
-      <View style={[styles.row, showDriver && styles.vehicleRow]}>
-        <View style={styles.info}>
-          <Text style={styles.vehicleName}>{vehicle}</Text>
-          {vehicleTypeName || vehiclePlate ? (
-            <Text style={styles.vehicleDetails}>
-              {vehicleTypeName}
-              {vehicleTypeName && vehiclePlate ? ' · ' : ''}
-              {vehiclePlate ? <Text style={styles.plate}>{vehiclePlate}</Text> : null}
-            </Text>
-          ) : null}
-        </View>
-        <VehicleThumb
-          type={vehicleType}
-          photoUrl={vehiclePhotoUrl}
-          width={72}
-          height={48}
-          label={vehicle}
-        />
+      <View style={styles.info}>
+        {showDriver && (
+          <>
+            <View style={styles.nameRow}>
+              <Text style={[styles.name, styles.info]}>{name}</Text>
+              {driverAction}
+            </View>
+            {stats ? (
+              <View style={styles.statsRow}>
+                {showRating && <Star size={12} color={colors.star} fill={colors.star} />}
+                <Text style={[styles.vehicleDetails, styles.info]}>
+                  {showRating && `${rating.toFixed(1)} · `}
+                  {stats}
+                </Text>
+              </View>
+            ) : null}
+          </>
+        )}
+        <Text style={[styles.vehicleName, showDriver && styles.vehicleRow]}>
+          {vehicle}
+          {vehiclePlate ? ` · ${vehiclePlate}` : ''}
+        </Text>
       </View>
+      <VehicleThumb
+        type={vehicleType}
+        photoUrl={vehiclePhotoUrl}
+        width={72}
+        height={48}
+        label={vehicle}
+      />
     </View>
   );
 }
@@ -89,13 +110,13 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   info: { flex: 1 },
-  avatar: { width: 52, height: 52, borderRadius: 26 },
+  avatar: { width: 44, height: 44, borderRadius: 22 },
   initials: { backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   initialsText: { color: colors.primary, fontWeight: '700', fontSize: 16 },
-  caption: { color: colors.textSecondary, fontSize: 11 },
-  name: { color: colors.text, fontWeight: '700', fontSize: 16, marginTop: 3 },
-  vehicleRow: { marginTop: 12 },
+  nameRow: { flexDirection: 'row', alignItems: 'center' },
+  name: { color: colors.text, fontWeight: '700', fontSize: 16 },
+  vehicleRow: { marginTop: 6 },
   vehicleName: { color: colors.text, fontWeight: '600', fontSize: 14 },
   vehicleDetails: { color: colors.textSecondary, fontSize: 12, marginTop: 3 },
-  plate: { color: colors.text, fontWeight: '600' },
+  statsRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

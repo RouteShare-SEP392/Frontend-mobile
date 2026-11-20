@@ -115,6 +115,7 @@ export default function BookingDetailScreen() {
               booking={booking}
               stops={trip?.stops ?? []}
               driverAvatarUrl={trip?.driver?.avatarUrl}
+              driverStats={trip?.driver}
               vehiclePhotoUrl={trip?.vehicle?.photoUrl}
               vehicleType={trip?.vehicle?.vehicleType}
             />

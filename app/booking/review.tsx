@@ -82,6 +82,7 @@ export default function BookingReviewScreen() {
               {r.trip.isInstantBooking
                 ? 'Tự động xác nhận khi đủ điều kiện'
                 : 'Tài xế sẽ xem và duyệt yêu cầu của bạn'}
+              driverStats={r.trip.driver}
             </Text>
           </>
         )}

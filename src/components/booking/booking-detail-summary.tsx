@@ -80,12 +80,14 @@ export function BookingDetailSummary({
   booking,
   stops,
   driverAvatarUrl,
+  driverStats,
   vehiclePhotoUrl,
   vehicleType,
 }: {
   booking: BookingApi;
   stops: TripDetailStop[];
   driverAvatarUrl?: string | null;
+  driverStats?: React.ComponentProps<typeof BookingDriverCard>['driverStats'];
   vehiclePhotoUrl?: string | null;
   vehicleType?: string | null;
 }) {
@@ -192,6 +194,7 @@ export function BookingDetailSummary({
         vehicleLabel={booking.vehicleLabel}
         vehiclePlate={booking.vehiclePlate}
         avatarUrl={driverAvatarUrl}
+        driverStats={driverStats}
         vehiclePhotoUrl={vehiclePhotoUrl}
         vehicleType={vehicleType}
       />
