@@ -45,11 +45,11 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockRouter.canGoBack.mockReturnValue(true);
 });
-it('shows signed trip media on the booking screen and provides one-tap Home', async () => {
+it('shows the trip date, signed vehicle photo and one-tap Home in booking history', async () => {
   const screen = await render(<BookingDetailScreen />);
-  expect(screen.getByLabelText('Ảnh đại diện tài xế Phạm Phúc').props.source.uri).toBe(
-    'https://example.test/avatar',
-  );
+  expect(screen.getByText('01/01/2030')).toBeTruthy();
+  expect(screen.getByText('Hẹn đón: 08:00')).toBeTruthy();
+  expect(screen.queryByLabelText('Ảnh đại diện tài xế Phạm Phúc')).toBeNull();
   expect(screen.getByLabelText('Ảnh xe Toyota Vios').props.source.uri).toBe(
     'https://example.test/car',
   );

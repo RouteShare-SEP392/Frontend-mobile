@@ -39,7 +39,7 @@ export function PublishRecurringConfirmation({
         requiresValidDraft: !w.templateSaveUncertain,
       }
     : posted
-      ? { label: 'Về trang chủ', onPress: w.resetWizard, requiresValidDraft: false }
+      ? { label: 'Về trang chủ', homeIcon: true, onPress: w.resetWizard, requiresValidDraft: false }
       : {
           label: batch.uncertain ? 'Thử lại xác nhận đăng' : `Đăng ${batch.dates.length} chuyến`,
           onPress: batch.confirm,

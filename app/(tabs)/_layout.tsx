@@ -51,7 +51,7 @@ function createTabLabel(title: string) {
   };
 }
 
-const HomeTabLabel = createTabLabel('Trang chủ');
+const HomeTabLabel = () => null;
 const MyTripsTabLabel = createTabLabel('Chuyến đi');
 const PublishTabLabel = createTabLabel('Đăng chuyến');
 const MessagesTabLabel = createTabLabel('Tin nhắn');

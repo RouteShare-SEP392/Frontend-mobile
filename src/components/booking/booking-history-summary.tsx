@@ -8,11 +8,17 @@ import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
 import { EndedReasonNote } from '@/components/trips/ended-reason-note';
 import { bookingStatusParts } from '@/lib/booking-status-copy';
 import { bookingRests } from '@/lib/booking-rests';
-import { historyTime } from '@/lib/fare-breakdown';
+import { formatVietnamTimeHm } from '@/lib/trip-calendar';
+
 import { BookingDriverCard } from './booking-driver-card';
 import { HistoryRouteMap } from './history-route-map';
 import { BookingFareDetails } from './booking-fare-details';
 import { SubmittedReviewStars } from '@/components/reviews/submitted-review-card';
+
+function timeHint(label: string, timestamp?: string | null) {
+  const time = formatVietnamTimeHm(timestamp);
+  return time ? `${label}: ${time}` : undefined;
+}
 
 export function BookingHistorySummary({
   booking,
@@ -67,24 +73,24 @@ export function BookingHistorySummary({
         <HistoryRouteMap booking={booking} trip={trip} />
         <View className="p-4">
           <RouteEndpoints
-            passenger
+            timeline
             origin={booking.pickupLabel}
             destination={booking.dropoffLabel}
             originHint={[
-              `Hẹn đón: ${historyTime(booking.plannedPickupTime)}`,
-              booking.boardedAt && `Đã đón: ${historyTime(booking.boardedAt)}`,
+              timeHint('Hẹn đón', booking.plannedPickupTime),
+              timeHint('Đã đón', booking.boardedAt),
             ]
               .filter(Boolean)
               .join('\n')}
             destinationHint={[
-              booking.alightedAt && `Đã trả: ${historyTime(booking.alightedAt)}`,
-              booking.plannedDropoffTime && `Dự kiến: ${historyTime(booking.plannedDropoffTime)}`,
+              timeHint('Đã trả', booking.alightedAt),
+              timeHint('Dự kiến', booking.plannedDropoffTime),
             ]
               .filter(Boolean)
               .join('\n')}
             stops={rests.map((stop) => ({
               label: stop.stopName || stop.stopAddress,
-              hint: `Dự kiến: đến ${historyTime(stop.plannedArrivalTime)} · rời ${historyTime(stop.plannedDepartureTime)}`,
+              hint: `Dự kiến: đến ${formatVietnamTimeHm(stop.plannedArrivalTime) ?? '—'} · rời ${formatVietnamTimeHm(stop.plannedDepartureTime) ?? '—'}`,
             }))}
             maxStops={rests.length}
             numberOfLines={0}

@@ -10,6 +10,8 @@ import { BookingReviewAction } from '@/components/reviews/booking-review-action'
 import { Button } from '@/components/ui/button';
 import { Divider, ListRow } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
+import { UberGlyph } from '@/components/ui/uber-glyph';
+import { vietnamDayKey } from '@/lib/trip-calendar';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { useBookingDetail } from '@/hooks/use-booking-detail';
@@ -36,6 +38,7 @@ export default function BookingDetailScreen() {
     openReplacementTrip,
     currentUserId,
   } = useBookingDetail(id);
+  const date = booking?.plannedPickupTime ? vietnamDayKey(booking.plannedPickupTime) : '';
   const rebookRoute = historical && booking ? bookingRebookRoute(booking) : undefined;
   const reviewKey = `${currentUserId ?? ''}:${booking?.id ?? ''}`;
   const [reviewRating, setReviewRating] = useState<{ key: string; rating: number | null }>();
@@ -52,16 +55,17 @@ export default function BookingDetailScreen() {
       contentClassName="p-4 pb-9"
       header={
         <ScreenHeader
-          title="Chi tiết đặt chỗ"
+          title={date.split('-').reverse().join('/')}
+          centered
           onBack={() => (router.canGoBack() ? router.back() : router.dismissTo('/(tabs)'))}
           right={
             <Pressable
               onPress={() => router.dismissTo('/(tabs)')}
               accessibilityRole="button"
               accessibilityLabel="Về trang chủ"
-              className="min-h-11 justify-center px-2"
+              className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-muted"
             >
-              <Text className="text-primary font-semibold">Trang chủ</Text>
+              <UberGlyph name="home" size={24} tone="primary" />
             </Pressable>
           }
         />

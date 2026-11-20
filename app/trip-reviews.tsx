@@ -1,3 +1,4 @@
+import { UberGlyph } from '@/components/ui/uber-glyph';
 import React, { useCallback } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -81,8 +82,13 @@ function Content({ tripId }: { tripId: string }) {
             Gửi {entriesCount || ''} đánh giá
           </Button>
           {!hasReviewable ? (
-            <Button variant="ghost" fullWidth onPress={() => router.replace('/(tabs)')}>
-              Về trang chủ
+            <Button
+              variant="ghost"
+              fullWidth
+              accessibilityLabel="Về trang chủ"
+              onPress={() => router.replace('/(tabs)')}
+            >
+              <UberGlyph name="home" size={24} tone="primary" />
             </Button>
           ) : null}
         </View>
