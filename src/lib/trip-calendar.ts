@@ -91,3 +91,20 @@ export function tripDepartureLabel(iso: string, now = Date.now()) {
           }).format(date);
   return `${time} · ${label}`;
 }
+
+const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+/**
+ * First day in the search horizon on or after `fromKey` ("YYYY-MM-DD") whose weekday is in `days`
+ * ("T2"…"CN"). Falls back to the first matching day from today when none is left after `fromKey`.
+ */
+export function firstRecurringDayKey(
+  fromKey: string,
+  days: string[],
+  now = Date.now(),
+): string | null {
+  const matches = tripDayOptions(now)
+    .map((option) => option.key)
+    .filter((key) => days.includes(WEEKDAY_LABELS[new Date(`${key}T00:00:00Z`).getUTCDay()]));
+  return matches.find((key) => key >= fromKey) ?? matches[0] ?? null;
+}

@@ -8,6 +8,7 @@ import { MY_NOTIFICATIONS_QUERY } from '@/graphql/queries/notification.queries';
 import type { InboxPage } from '@/types/notification-inbox';
 import { SavedPlace } from '@/constants/saved-places';
 import { useTripSearchStore, RecentSearch, type VehicleFilter } from '@/stores/use-search-store';
+import { firstRecurringDayKey } from '@/lib/trip-calendar';
 import { FixedSchedule, useFixedSchedulesStore } from '@/stores/use-fixed-schedules-store';
 
 /** Home shows only the latest few; the full list lives on the search screen. */
@@ -51,6 +52,8 @@ export function useHomeScreen() {
   const recentSearches = useTripSearchStore((state) => state.recentSearches);
   const setOrigin = useTripSearchStore((state) => state.setOrigin);
   const setFixedTime = useTripSearchStore((state) => state.setFixedTime);
+  const departureDate = useTripSearchStore((state) => state.departureDate);
+  const setDepartureDate = useTripSearchStore((state) => state.setDepartureDate);
   const setVehicleFilter = useTripSearchStore((state) => state.setVehicleFilter);
   const schedules = useFixedSchedulesStore((state) => state.schedules);
 
@@ -111,10 +114,21 @@ export function useHomeScreen() {
       if (schedule.origin) setOrigin(schedule.origin);
       if (schedule.destination) setDestination(schedule.destination);
       setFixedTime(schedule.time);
+      // Start the series on one of the schedule's weekdays, not on whatever day was last picked.
+      const startKey = firstRecurringDayKey(departureDate, schedule.days);
+      if (startKey) setDepartureDate(startKey);
       setVehicleFilter('ALL');
       router.push({ pathname: '/search', params: { scheduleId: schedule.id } });
     },
-    [setOrigin, setDestination, setFixedTime, setVehicleFilter, router],
+    [
+      setOrigin,
+      setDestination,
+      setFixedTime,
+      departureDate,
+      setDepartureDate,
+      setVehicleFilter,
+      router,
+    ],
   );
 
   const openProfile = useCallback(() => router.push('/(tabs)/profile'), [router]);
