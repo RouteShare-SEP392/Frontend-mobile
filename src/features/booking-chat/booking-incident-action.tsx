@@ -33,10 +33,12 @@ export function BookingIncidentAction({
   bookingId,
   enrollment = false,
   listRow = false,
+  label = 'Báo cáo sự cố',
 }: {
   bookingId: string;
   enrollment?: boolean;
   listRow?: boolean;
+  label?: string;
 }) {
   const request = useRef<{ id: string; description: string } | undefined>(undefined);
   const pending = useRef(false);
@@ -81,21 +83,21 @@ export function BookingIncidentAction({
   return (
     <>
       {listRow ? (
-        <ListRow title="Báo cáo sự cố" icon={Headset} onPress={openReport} />
+        <ListRow title={label} icon={Headset} onPress={openReport} />
       ) : (
         <Pressable
           accessibilityRole="button"
           className="min-h-11 justify-center"
           onPress={openReport}
         >
-          <Text className="font-semibold text-primary">Báo cáo sự cố</Text>
+          <Text className="font-semibold text-primary">{label}</Text>
         </Pressable>
       )}
       {status === 'saved' ? <Text accessibilityRole="alert">Đã gửi báo cáo.</Text> : null}
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
         <View className="flex-1 justify-center bg-ink/40 p-5">
           <View className="gap-3 rounded-2xl bg-surface p-4">
-            <Text className="text-lg font-bold text-ink">Báo cáo sự cố</Text>
+            <Text className="text-lg font-bold text-ink">{label}</Text>
             <Text>Quản trị viên có thể xem tin nhắn liên quan để xử lý báo cáo.</Text>
             <TextInput
               accessibilityLabel="Mô tả sự cố"

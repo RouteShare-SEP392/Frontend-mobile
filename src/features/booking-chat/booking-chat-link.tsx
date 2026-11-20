@@ -6,22 +6,30 @@ import {
 } from './booking-chat-api';
 import { useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
+import { ChatBubbleIcon } from '@/components/ui/contact-icons';
 
 export function BookingChatLink({
   bookingId,
   label = 'Nhắn tin',
+  iconOnly = false,
 }: {
   bookingId: string;
   label?: string;
+  iconOnly?: boolean;
 }) {
   const router = useRouter();
   return (
     <Pressable
       accessibilityRole="button"
-      className="min-h-11 justify-center self-start px-3"
+      accessibilityLabel={label}
+      className={
+        iconOnly
+          ? 'h-11 w-11 shrink-0 items-center justify-center'
+          : 'min-h-11 justify-center self-start px-3'
+      }
       onPress={() => router.push({ pathname: '/booking-chat', params: { bookingId } })}
     >
-      <Text className="font-semibold text-primary">{label}</Text>
+      {iconOnly ? <ChatBubbleIcon /> : <Text className="font-semibold text-primary">{label}</Text>}
     </Pressable>
   );
 }
@@ -52,12 +60,11 @@ export function EnrollmentChatLink({ enrollmentId }: { enrollmentId: string }) {
   return (
     <Pressable
       accessibilityRole="button"
-      className="min-h-11 justify-center"
+      accessibilityLabel={page.canSend ? 'Nhắn tin' : 'Xem tin nhắn'}
+      className="h-11 w-11 shrink-0 items-center justify-center"
       onPress={() => router.push({ pathname: '/booking-chat', params: { enrollmentId } })}
     >
-      <Text className="font-semibold text-primary">
-        {page.canSend ? 'Nhắn tin' : 'Xem tin nhắn'}
-      </Text>
+      <ChatBubbleIcon />
     </Pressable>
   );
 }

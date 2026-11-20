@@ -15,9 +15,13 @@ export interface BookingChatPage {
   accessRemainingMs: number | null;
   sendRemainingMs: number | null;
   counterpartName: string;
+  counterpartAvatarUrl?: string | null;
+  counterpartIsDriver?: boolean | null;
   departureTime: string | null;
   plannedPickupTime: string | null;
   approvedWeekdays?: number[] | null;
+  pickupLabel?: string | null;
+  dropoffLabel?: string | null;
   unreadCount: number;
   nextCursor: string | null;
   messages: BookingChatMessage[];
@@ -42,6 +46,8 @@ export const BOOKING_CHAT_HISTORY = gql`
       accessRemainingMs
       sendRemainingMs
       counterpartName
+      counterpartAvatarUrl
+      counterpartIsDriver
       departureTime
       plannedPickupTime
       unreadCount
@@ -67,7 +73,11 @@ export const ENROLLMENT_CHAT_HISTORY = gql`
       accessRemainingMs
       sendRemainingMs
       counterpartName
+      counterpartAvatarUrl
+      counterpartIsDriver
       approvedWeekdays
+      pickupLabel
+      dropoffLabel
       unreadCount
       nextCursor
       messages {

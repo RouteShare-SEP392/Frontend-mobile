@@ -186,6 +186,7 @@ export function useBookingChat({
     if (!visible || !page?.conversationId || error || expired || !active || !focused) return;
     void mark({
       variables: { conversationId: page.conversationId, throughMessageId: visible.id },
+      refetchQueries: ['MyUnreadChatCount'],
     }).catch(() => {});
   }, [visible, page?.conversationId, error, expired, active, focused, userId, mark]);
 
