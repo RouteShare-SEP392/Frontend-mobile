@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import type { DriverVerificationItem } from '@/graphql/queries/driver.queries';
 
 /** A document this close to expiry is flagged "Sắp hết hạn". */
@@ -25,11 +26,11 @@ function parseDate(value?: string | null): number | null {
   return Number.isFinite(time) ? time : null;
 }
 
-/** "12/2030" in Vietnam time; empty when the date is missing or invalid. */
+/** "Th12 2030" in Vietnam time; empty when the date is missing or invalid. */
 export function formatMonthYear(value?: string | null): string {
   const time = parseDate(value);
   if (time === null) return '';
-  // vi-VN month+year formats as "tháng 12, 2030", so assemble "MM/YYYY" from the parts.
+  // vi-VN month+year formats as "tháng 12, 2030", so assemble the compact month label from the parts.
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Ho_Chi_Minh',
     month: '2-digit',
@@ -37,19 +38,12 @@ export function formatMonthYear(value?: string | null): string {
   }).formatToParts(time);
   const month = parts.find((p) => p.type === 'month')?.value ?? '';
   const year = parts.find((p) => p.type === 'year')?.value ?? '';
-  return `${month}/${year}`;
+  return month && year ? 'Th' + Number(month) + ' ' + year : '';
 }
 
-/** "05/03/2021" in Vietnam time; empty when the date is missing or invalid. */
+/** "05 Th3 2021" in Vietnam time; empty when the date is missing or invalid. */
 export function formatFullDate(value?: string | null): string {
-  const time = parseDate(value);
-  if (time === null) return '';
-  return new Intl.DateTimeFormat('vi-VN', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(time);
+  return formatVietnamDisplayDate(value);
 }
 
 /**

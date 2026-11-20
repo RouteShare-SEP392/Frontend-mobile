@@ -105,22 +105,26 @@ export function DocumentStep({ type, previous, update = false, onDone, onBack }:
               Chụp rõ nét, đủ 4 góc thẻ và không bị lóa sáng.
             </Text>
           </View>
-          <View className="mb-5">
-            <PhotoUploadField
-              card
-              label="Mặt trước *"
-              uri={form.frontUrl}
-              onPress={form.uploadFront}
-              disabled={form.isUploading}
-            />
+          <View className={type === 'DRIVER_LICENSE' ? 'flex-row gap-3' : 'gap-5'}>
+            <View className={type === 'DRIVER_LICENSE' ? 'min-w-0 flex-1' : undefined}>
+              <PhotoUploadField
+                card
+                label="Mặt trước *"
+                uri={form.frontUrl}
+                onPress={form.uploadFront}
+                disabled={form.isUploading}
+              />
+            </View>
+            <View className={type === 'DRIVER_LICENSE' ? 'min-w-0 flex-1' : undefined}>
+              <PhotoUploadField
+                card
+                label="Mặt sau *"
+                uri={form.backUrl}
+                onPress={form.uploadBack}
+                disabled={form.isUploading}
+              />
+            </View>
           </View>
-          <PhotoUploadField
-            card
-            label="Mặt sau *"
-            uri={form.backUrl}
-            onPress={form.uploadBack}
-            disabled={form.isUploading}
-          />
         </View>
       </ScrollView>
       <StepFooter

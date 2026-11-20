@@ -166,14 +166,14 @@ it('stops using a vehicle only through the sheet and reports API errors', async 
   mockToggle.mockRejectedValueOnce(new Error('Xe đang có chuyến đang chạy'));
   const screen = await renderHub(summary());
   await fireEvent.press(screen.getByLabelText('Toyota Vios, 51K99988. Xem chi tiết và thao tác'));
-  await fireEvent.press(screen.getByText('Ngừng sử dụng xe này'));
+  await fireEvent.press(screen.getByText('Ngừng sử dụng'));
   expect(mockToggle).toHaveBeenCalledWith({ variables: { vehicleId: 'v1' } });
   expect(mockNotify).toHaveBeenCalledWith(
     'Không đổi được trạng thái xe',
     'Xe đang có chuyến đang chạy',
   );
   // The label stays on the server state after the failure.
-  expect(screen.getByText('Ngừng sử dụng xe này')).toBeTruthy();
+  expect(screen.getByText('Ngừng sử dụng')).toBeTruthy();
 });
 
 it('does not offer the usage toggle for a vehicle under review', async () => {
@@ -181,6 +181,6 @@ it('does not offer the usage toggle for a vehicle under review', async () => {
     summary({ vehicles: [vehicle({ verificationStatus: 'PENDING' })] }),
   );
   await fireEvent.press(screen.getByLabelText('Toyota Vios, 51K99988. Xem chi tiết và thao tác'));
-  expect(screen.queryByText('Ngừng sử dụng xe này')).toBeNull();
+  expect(screen.queryByText('Ngừng sử dụng')).toBeNull();
   expect(screen.getByText('Xe cần được duyệt cà-vẹt trước khi dùng để đăng chuyến.')).toBeTruthy();
 });
