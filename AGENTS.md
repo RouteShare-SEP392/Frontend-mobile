@@ -26,6 +26,7 @@
 ## Frontend implementation
 
 - Recurring enrollment forms display the server-provided pickup estimate and driver sharing rate as read-only. Passengers select offered weekdays and confirm the enrollment scope.
+- Passenger booking review uses one recurring schedule row under the driver card to open the schedule and enrollment bottom sheet.
 
 - Use strict TypeScript, function components/hooks, explicit props, and @/ imports. Avoid any; keep one primary component per file, roughly 150-200 lines, and extract business logic into hooks/pure helpers.
 - Respect the lockfile's Expo/React Native versions and versioned official docs. Do not upgrade mid-sprint without team approval.

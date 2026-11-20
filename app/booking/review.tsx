@@ -57,28 +57,6 @@ export default function BookingReviewScreen() {
             <BookingJourneyTimeline preview={r.preview} stops={r.trip.stops} />
           </>
         )}
-        {r.trip?.recurringTemplateId && (
-          <Pressable
-            accessibilityRole="button"
-            className="min-h-11 mb-3 justify-center"
-            onPress={() =>
-              r.router.push({
-                pathname: '/recurring-schedule',
-                params: { templateId: r.trip!.recurringTemplateId! },
-              })
-            }
-          >
-            <Text className="font-bold text-primary">Xem lịch định kỳ của tài xế</Text>
-          </Pressable>
-        )}
-        {r.trip?.recurringTemplateId && r.preview && (
-          <RequestRecurringEnrollment
-            key={r.trip.id}
-            templateId={r.trip.recurringTemplateId}
-            preview={r.preview}
-            onContinue={() => void r.refetch().catch(() => undefined)}
-          />
-        )}
         {r.error && (
           <View className="p-4 bg-danger-soft rounded-2xl mb-4 border border-danger/40">
             <Text className="text-danger">Chưa tải được giá mới nhất</Text>
@@ -108,6 +86,14 @@ export default function BookingReviewScreen() {
           </>
         )}
       </ScrollView>
+      {r.trip.recurringTemplateId && r.preview && (
+        <RequestRecurringEnrollment
+          key={r.trip.id}
+          templateId={r.trip.recurringTemplateId}
+          preview={r.preview}
+          onContinue={() => void r.refetch().catch(() => undefined)}
+        />
+      )}
       <View className="gap-3 border-t border-gray-100 bg-surface px-4 pb-2 pt-3">
         {r.preview && (
           <>

@@ -93,9 +93,14 @@ export function RequestRecurringEnrollment({
         className="min-h-12 flex-row items-center gap-2 rounded-xl border border-gray-100 bg-surface px-3 py-2"
       >
         <CalendarDays size={17} color={colors.primary} />
-        <Text className="flex-1 font-semibold text-brand-700">
-          {active ? 'Lịch định kỳ' : 'Chọn lịch định kỳ'}
-        </Text>
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className="font-semibold text-brand-700">Lịch định kỳ của tài xế</Text>
+          {!!template?.weekdays.length && (
+            <Text className="text-xs text-muted">
+              {template.weekdays.map((day) => recurringWeekdays[day]).join(' · ')}
+            </Text>
+          )}
+        </View>
         {active ? (
           <View className="max-w-[52%] self-center">
             <EnrollmentStatusBadge enrollment={active} />
@@ -119,7 +124,7 @@ export function RequestRecurringEnrollment({
               style={{ paddingLeft: 20, paddingRight: 12, paddingVertical: 8 }}
               className="flex-row items-center justify-between border-b border-gray-100"
             >
-              <Text className="text-lg font-bold text-ink">Lịch định kỳ</Text>
+              <Text className="flex-1 text-lg font-bold text-ink">Lịch định kỳ của tài xế</Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Đóng"
@@ -170,6 +175,19 @@ export function RequestRecurringEnrollment({
                     >
                       <Text>Không tải được mẫu lịch. Thử lại</Text>
                     </Pressable>
+                  )}
+                  {open && template && !query.error && (
+                    <View className="gap-1 rounded-xl bg-surface-muted px-3 py-3">
+                      <View className="flex-row items-center gap-2">
+                        <Clock3 size={16} color={colors.primary} />
+                        <Text className="flex-1 font-semibold text-ink">
+                          Tài xế xuất phát lúc {template.localTime}
+                        </Text>
+                      </View>
+                      <Text className="text-sm text-muted">
+                        {template.weekdays.map((day) => recurringWeekdays[day]).join(' · ')}
+                      </Text>
+                    </View>
                   )}
                   {open && template && template.registrationStatus !== 'OPEN' && (
                     <Text className="text-muted">
