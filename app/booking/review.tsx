@@ -25,7 +25,14 @@ export default function BookingReviewScreen() {
           onPress={() => r.router.back()}
           accessibilityRole="button"
           accessibilityLabel="Quay lại"
-          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start active:opacity-70"
+          style={({ pressed }) => ({
+            width: 44,
+            height: 44,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'transparent',
+            opacity: pressed ? 0.7 : 1,
+          })}
         >
           <ChevronLeft size={24} color={colors.primary} />
         </Pressable>
@@ -75,26 +82,26 @@ export default function BookingReviewScreen() {
               vehicleLabel={[r.trip.vehicle?.make, r.trip.vehicle?.model].filter(Boolean).join(' ')}
               vehiclePlate={r.trip.vehicle?.plateNumber}
               avatarUrl={r.trip.driver?.avatarUrl}
+              driverStats={r.trip.driver}
               vehiclePhotoUrl={r.trip.vehicle?.photoUrl}
               vehicleType={r.trip.vehicle?.vehicleType}
             />
+            {r.trip.recurringTemplateId && r.preview && (
+              <RequestRecurringEnrollment
+                key={r.trip.id}
+                templateId={r.trip.recurringTemplateId}
+                preview={r.preview}
+                onContinue={() => void r.refetch().catch(() => undefined)}
+              />
+            )}
             <Text className="text-muted px-1 mb-4">
               {r.trip.isInstantBooking
                 ? 'Tự động xác nhận khi đủ điều kiện'
                 : 'Tài xế sẽ xem và duyệt yêu cầu của bạn'}
-              driverStats={r.trip.driver}
             </Text>
           </>
         )}
       </ScrollView>
-      {r.trip.recurringTemplateId && r.preview && (
-        <RequestRecurringEnrollment
-          key={r.trip.id}
-          templateId={r.trip.recurringTemplateId}
-          preview={r.preview}
-          onContinue={() => void r.refetch().catch(() => undefined)}
-        />
-      )}
       <View className="gap-3 border-t border-gray-100 bg-surface px-4 pb-2 pt-3">
         {r.preview && (
           <>

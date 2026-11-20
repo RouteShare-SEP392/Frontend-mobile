@@ -89,7 +89,7 @@ export function RouteSearchHeader(p: Props) {
     <View className="flex-row items-start bg-surface px-2 pt-1 pb-3">
       <Pressable
         onPress={p.onBack}
-        className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
+        className="w-11 h-11 items-center justify-center active:opacity-70"
         accessibilityRole="button"
         accessibilityLabel="Quay lại"
       >

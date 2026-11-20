@@ -168,7 +168,7 @@ function SelectedRouteMap({
             <Pressable
               accessibilityRole="button"
               cssInterop={false}
-              style={styles.expand}
+              style={[styles.expand, styles.back]}
               onPress={() => setFullscreen(false)}
               accessibilityLabel="Đóng bản đồ toàn màn hình"
             >
@@ -193,6 +193,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   text: { color: colors.textSecondary, fontSize: 12 },
+  back: { backgroundColor: 'transparent' },
   expand: {
     position: 'absolute',
     top: 16,

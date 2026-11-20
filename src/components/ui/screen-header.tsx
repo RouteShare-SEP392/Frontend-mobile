@@ -76,7 +76,7 @@ export function ScreenHeader({
         onPress={handleBack}
         accessibilityRole="button"
         accessibilityLabel="Quay lại"
-        className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
+        className="w-11 h-11 items-center justify-center active:opacity-70"
       >
         <Icon icon={ChevronLeft} size="lg" tone="ink" />
       </Pressable>
