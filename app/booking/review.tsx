@@ -122,7 +122,7 @@ export default function BookingReviewScreen() {
                 {r.preview.repeatPassengerDiscountPercent > 0 && (
                   <View className="flex-row items-center gap-2">
                     <Text className="text-xs text-muted line-through">
-                      {formatVnd(Math.round(Number(r.preview.originalEstimatedTotalAmount)))}
+                      {formatVnd(Number(r.preview.originalEstimatedTotalAmount))}
                     </Text>
                     <View
                       accessible
@@ -137,7 +137,7 @@ export default function BookingReviewScreen() {
                   </View>
                 )}
                 <Text className="text-xl font-bold text-brand-700">
-                  {formatVnd(Math.round(Number(r.preview.estimatedTotalAmount)))}
+                  {formatVnd(Number(r.preview.estimatedTotalAmount))}
                 </Text>
               </View>
             </View>
