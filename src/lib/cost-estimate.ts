@@ -1,6 +1,6 @@
 /** Money is shown to the nearest 100 đ: 15.748,78 → 15.700 đ, 15.750 → 15.800 đ. */
 export function roundVnd(amount: number): number {
-  const rounded = Math.round(amount / 100) * 100;
+  const rounded = Math.sign(amount) * Math.round(Math.abs(amount) / 100) * 100;
   return rounded === 0 ? 0 : rounded; // avoid "-0"
 }
 

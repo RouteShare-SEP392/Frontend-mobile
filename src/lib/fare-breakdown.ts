@@ -1,11 +1,14 @@
+import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import type { BookingApi } from '@/types/booking-api';
 import { formatVnd } from '@/lib/cost-estimate';
 
 export const FARE_UPDATED_NOTIFICATION_TITLE = 'Biểu phí đã cập nhật';
-export function moneyLabel(value?: string | null): string {
+export function moneyLabel(value?: string | null, allowNegative = false): string {
   if (value == null || !value.trim()) return 'Chưa có dữ liệu';
   const amount = Number(value);
-  return Number.isFinite(amount) && amount >= 0 ? formatVnd(amount) : 'Chưa có dữ liệu';
+  return Number.isFinite(amount) && (allowNegative || amount >= 0)
+    ? formatVnd(amount)
+    : 'Chưa có dữ liệu';
 }
 
 export function bookingFare(booking: BookingApi) {
@@ -39,14 +42,6 @@ export function collectionLabel(booking: BookingApi, driver: boolean): string {
 
 export function historyTime(value?: string | null): string {
   return value && Number.isFinite(Date.parse(value))
-    ? new Date(value).toLocaleString('vi-VN', {
-        timeZone: 'Asia/Ho_Chi_Minh',
-        hour: '2-digit',
-        minute: '2-digit',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour12: false,
-      })
+    ? formatVietnamDisplayTimestamp(value)
     : 'Chưa có dữ liệu';
 }

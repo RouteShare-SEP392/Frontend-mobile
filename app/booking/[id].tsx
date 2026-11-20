@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Divider, ListRow } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
 import { UberGlyph } from '@/components/ui/uber-glyph';
-import { vietnamDayKey } from '@/lib/trip-calendar';
+import { formatVietnamDisplayDate, formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { useBookingDetail } from '@/hooks/use-booking-detail';
@@ -38,7 +38,9 @@ export default function BookingDetailScreen() {
     openReplacementTrip,
     currentUserId,
   } = useBookingDetail(id);
-  const date = booking?.plannedPickupTime ? vietnamDayKey(booking.plannedPickupTime) : '';
+  const bookingTitle =
+    formatVietnamDisplayTimestamp(booking?.requestedAt) ||
+    formatVietnamDisplayDate(booking?.plannedPickupTime);
   const rebookRoute = historical && booking ? bookingRebookRoute(booking) : undefined;
   const reviewKey = `${currentUserId ?? ''}:${booking?.id ?? ''}`;
   const [reviewRating, setReviewRating] = useState<{ key: string; rating: number | null }>();
@@ -55,7 +57,7 @@ export default function BookingDetailScreen() {
       contentClassName="p-4 pb-9"
       header={
         <ScreenHeader
-          title={date.split('-').reverse().join('/')}
+          title={bookingTitle}
           centered
           onBack={() => (router.canGoBack() ? router.back() : router.dismissTo('/(tabs)'))}
           right={
@@ -63,7 +65,7 @@ export default function BookingDetailScreen() {
               onPress={() => router.dismissTo('/(tabs)')}
               accessibilityRole="button"
               accessibilityLabel="Về trang chủ"
-              className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-muted"
+              className="h-11 w-11 items-center justify-center"
             >
               <UberGlyph name="home" size={24} tone="primary" />
             </Pressable>
@@ -88,17 +90,6 @@ export default function BookingDetailScreen() {
       ) : null}
       {booking && !isDriverOfTrip ? (
         <>
-          {!historical && booking.status === 'CONFIRMED' ? (
-            <Pressable
-              accessibilityRole="button"
-              className="mb-3 rounded-xl border border-border p-3"
-              onPress={() =>
-                router.push({ pathname: '/booking-chat', params: { bookingId: booking.id } })
-              }
-            >
-              <Text className="font-semibold text-primary">Nhắn tin</Text>
-            </Pressable>
-          ) : null}
           {booking.replacementTripId ? (
             <Pressable
               accessibilityRole="button"
