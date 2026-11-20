@@ -13,6 +13,8 @@ import {
   isWithinTripHorizon,
   tripDayOptions,
   formatVietnamDisplayDate,
+  firstRecurringDayKey,
+  isWithinTripHorizon,
 } from '@/lib/trip-calendar';
 import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
 
@@ -105,23 +107,44 @@ export function useTripSearch() {
     Math.round((recurringEndDate.getTime() - departureDateValue.getTime()) / (DAY_MS * 7)),
   );
 
+  // "Từ <ngày>" must be one of the chosen weekdays: picking T3–T5 on a Friday moves the start to
+  // the next Tuesday instead of leaving a Friday the series never runs on.
+  const alignStartToDays = useCallback(
+    (days: string[]) => {
+      if (days.length === 0 || days.includes(WEEK_DAYS[departureDateValue.getDay()])) return;
+      const startKey = firstRecurringDayKey(departureDate, days);
+      if (!startKey || startKey === departureDate) return;
+      setDepartureDate(startKey);
+      if (recurringEndDate.getTime() <= parseLocalDate(startKey).getTime()) {
+        setRecurringEndDate(parseLocalDate(tripDayOptions()[7].key));
+      }
+    },
+    [departureDate, departureDateValue, recurringEndDate, setDepartureDate],
+  );
+
+  const toggleDay = useCallback(
+    (day: string) => {
+      const next = selectedDays.includes(day)
+        ? selectedDays.filter((d) => d !== day)
+        : [...selectedDays, day];
+      setSelectedDays(next);
+      if (isRecurring) alignStartToDays(next);
+    },
+    [selectedDays, isRecurring, alignStartToDays],
+  );
+
   // ── Recurring ──
   const toggleRecurring = useCallback(
-    (value: boolean) => {
+    (value: boolean, days: string[] = selectedDays) => {
       setRecurring(value);
       // Keep the end date after the start date when the user moved "Ngày đi" forward.
       if (value && recurringEndDate.getTime() <= departureDateValue.getTime()) {
         setRecurringEndDate(parseLocalDate(tripDayOptions()[7].key));
       }
+      if (value) alignStartToDays(days);
     },
-    [recurringEndDate, departureDateValue],
+    [recurringEndDate, departureDateValue, selectedDays, alignStartToDays],
   );
-
-  const toggleDay = useCallback((day: string) => {
-    setSelectedDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day],
-    );
-  }, []);
 
   // ── Date picker (shared by "Ngày đi" and "Đến ngày") ──
   const openDatePickerFor = useCallback((target: DatePickerTarget, date: Date) => {
@@ -165,6 +188,11 @@ export function useTripSearch() {
         }
         setRecurringEndDate(selected);
       } else {
+        // An explicitly picked start day joins the recurring days instead of being moved away.
+        const pickedDay = WEEK_DAYS[selected.getDay()];
+        if (isRecurring) {
+          setSelectedDays((prev) => (prev.includes(pickedDay) ? prev : [...prev, pickedDay]));
+        }
         setDepartureDate(toLocalDateString(selected));
         if (recurringEndDate.getTime() <= selected.getTime()) {
           setRecurringEndDate(parseLocalDate(tripDayOptions()[7].key));
@@ -172,7 +200,7 @@ export function useTripSearch() {
       }
       setDatePickerTarget(null);
     },
-    [datePickerTarget, departureDateValue, recurringEndDate, setDepartureDate],
+    [datePickerTarget, departureDateValue, recurringEndDate, setDepartureDate, isRecurring],
   );
 
   const datePickerSelectedDate = datePickerTarget === 'end' ? recurringEndDate : departureDateValue;
@@ -210,7 +238,7 @@ export function useTripSearch() {
       if (schedule.destination) setDestination(schedule.destination);
       setFixedTime(schedule.time);
       setSelectedDays(schedule.days);
-      toggleRecurring(true);
+      toggleRecurring(true, schedule.days);
     },
     [setOrigin, setDestination, setFixedTime, toggleRecurring],
   );
