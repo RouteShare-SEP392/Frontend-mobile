@@ -56,25 +56,15 @@ export function DocumentRow({
         accessibilityLabel={badgeLabel ? `${title}, ${badgeLabel}` : title}
         className="min-h-16 flex-row items-center px-4 py-3.5 active:bg-canvas"
       >
-        <View className="w-10 h-10 rounded-full bg-primary-soft items-center justify-center">
+        <View className="w-10 h-10 items-center justify-center">
           <Icon icon={icon} size="md" tone="primary" />
         </View>
         <View className="ml-3 mr-2 flex-1">
-          <Text className="text-[15px] font-semibold text-ink" numberOfLines={1}>
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text className="mt-0.5 text-sm text-muted" numberOfLines={1}>
-              {subtitle}
-            </Text>
-          ) : null}
-          {detail ? (
-            <Text className="mt-0.5 text-sm text-muted" numberOfLines={1}>
-              {detail}
-            </Text>
-          ) : null}
+          <Text className="text-[15px] font-semibold text-ink">{title}</Text>
+          {subtitle ? <Text className="mt-0.5 text-sm text-muted">{subtitle}</Text> : null}
+          {detail ? <Text className="mt-0.5 text-sm text-muted">{detail}</Text> : null}
         </View>
-        {badge ? <View className="mr-1.5">{badge}</View> : null}
+        {badge ? <View className="mr-1.5 max-w-[40%] self-start">{badge}</View> : null}
         <Icon icon={ChevronRight} size="sm" tone="subtle" />
       </Pressable>
       {note ? <View className="px-4 pb-3.5 -mt-1">{note}</View> : null}

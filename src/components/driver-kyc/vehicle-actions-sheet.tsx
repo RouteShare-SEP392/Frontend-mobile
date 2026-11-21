@@ -51,22 +51,27 @@ export function VehicleActionsSheet({
       >
         <View className="self-center w-10 h-1 rounded-full bg-border-strong mb-4" />
         <ScrollView showsVerticalScrollIndicator={false}>
+          <View className="mb-2 max-w-full self-end">
+            <KycStatusBadge status={vehicle.verificationStatus} />
+          </View>
           <View className="mb-4 flex-row items-start gap-3">
             <View className="min-w-0 flex-1">
-              <Text className="text-lg font-bold text-ink" numberOfLines={1}>
+              <Text className="text-lg font-bold text-ink">
                 {vehicle.make} {vehicle.model}
               </Text>
               <Text className="text-sm font-semibold text-ink mt-0.5">{vehicle.plateNumber}</Text>
-              <View className="mt-2 flex-row flex-wrap items-center gap-x-2 gap-y-1">
-                <KycStatusBadge status={vehicle.verificationStatus} />
-                {approved ? <VehicleUsage active={vehicle.isActive} /> : null}
-              </View>
+              {approved && (
+                <View className="mt-2">
+                  <VehicleUsage active={vehicle.isActive} />
+                </View>
+              )}
             </View>
             <VehicleThumb
               type={vehicle.vehicleType}
               photoUrl={vehicle.photoUrl}
               width={88}
               height={60}
+              bare
               label={[vehicle.make, vehicle.model].filter(Boolean).join(' ')}
             />
           </View>

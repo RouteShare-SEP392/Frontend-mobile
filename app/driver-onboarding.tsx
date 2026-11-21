@@ -154,7 +154,7 @@ export default function DriverOnboardingScreen() {
       : 'Đăng ký tài xế';
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
       <ScreenHeader
         title={headerTitle}
         onBack={handleBack}
