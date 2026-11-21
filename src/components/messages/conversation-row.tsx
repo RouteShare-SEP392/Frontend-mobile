@@ -25,11 +25,9 @@ export const ConversationRow = React.memo(function ConversationRow({ preview, on
       }`}
     >
       <Avatar name={preview.name} uri={preview.avatarUrl} size={48} />
-      <View className="flex-1 ml-3">
-        <View className="flex-row items-center gap-1.5">
-          <Text className="min-w-0 shrink text-[15px] font-semibold text-ink" numberOfLines={1}>
-            {preview.name}
-          </Text>
+      <View className="min-w-0 flex-1 ml-3">
+        <View className="flex-row flex-wrap items-center gap-1.5">
+          <Text className="min-w-0 shrink text-[15px] font-semibold text-ink">{preview.name}</Text>
           <View className="shrink-0 flex-row items-center gap-0.5">
             <UberGlyph
               name={preview.counterpartIsDriver ? 'driver' : 'account'}

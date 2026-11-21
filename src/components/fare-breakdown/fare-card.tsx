@@ -26,12 +26,18 @@ export function FareLine({
   strong?: boolean;
 }) {
   return (
-    <View className="flex-row items-start justify-between gap-3 py-1.5">
-      <View className="flex-1">
+    <View className="flex-row flex-wrap items-start justify-between gap-x-3 gap-y-1 py-1.5">
+      <View className="grow shrink basis-auto">
         <Text className={strong ? 'text-ink font-bold' : 'text-ink text-sm'}>{label}</Text>
         {!!detail && <Text className="text-muted text-xs mt-0.5">{detail}</Text>}
       </View>
-      <Text className={strong ? 'text-ink font-bold' : 'text-ink text-sm'}>{value}</Text>
+      <Text
+        className={
+          strong ? 'ml-auto text-right text-ink font-bold' : 'ml-auto text-right text-ink text-sm'
+        }
+      >
+        {value}
+      </Text>
     </View>
   );
 }

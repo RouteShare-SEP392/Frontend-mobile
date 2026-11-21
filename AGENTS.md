@@ -58,7 +58,8 @@
 
 - Use Goong in search/publishing, without silent provider fallback. EXPO_PUBLIC_GOONG_MAPTILES_KEY is client-side; GOONG_API_KEY stays on BE. Map/network failures need Vietnamese feedback and retry.
 - Keep map rendering separate from form/list state. Reuse computed routes; price/panel/time edits must not trigger Directions. Endpoint changes invalidate confirmation and stale responses; keep the draft for correction.
-- Android search requests foreground location on entry; other flows use the location button. Denial permits manual picking. Update location while the map is active, stop offscreen/background, and never track in the background.
+- Location-capable maps check permission and GPS on entry and show a contextual hint only when unavailable. Open the permission dialog or settings through an explicit location action. Denial permits manual picking. Stop tracking offscreen or in the background.
+- Mobile layouts must accommodate available width, system font scaling, safe areas and keyboards. Reflow critical text, statuses, prices and actions instead of clipping them.
 - The location button follows the user; manual panning stops camera following while GPS keeps updating. GPS must not replace trip endpoints or repeatedly call routing/reverse geocoding.
 - Use the shared journey marker palette and shapes; keep map controls clear of content.
 - Shared map panels use 14%/50%/90%, initially 50%; update camera padding after settling without remounting the map. Android picker uses a hardware-accelerated Modal without competing entry animations; test repeated open/cancel and back navigation.

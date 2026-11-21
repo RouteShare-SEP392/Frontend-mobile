@@ -19,7 +19,7 @@ export function EnrollmentWeekdayRow({
   return (
     <View className="gap-2">
       <View
-        className="flex-row justify-between"
+        className="flex-row flex-wrap justify-between gap-1"
         accessible
         accessibilityLabel={`Bạn đi: ${WEEK.filter((d) => selected.includes(d))
           .map((d) => recurringWeekdays[d])
@@ -51,7 +51,7 @@ export function EnrollmentWeekdayRow({
         })}
       </View>
       {driverDays && (
-        <View className="flex-row items-center gap-4">
+        <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
           <View className="flex-row items-center gap-1.5">
             <View className="h-2.5 w-2.5 rounded-full bg-primary" />
             <Text className="text-xs text-muted">Bạn đi</Text>

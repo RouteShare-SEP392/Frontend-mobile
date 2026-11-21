@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View, type ColorValue } from 'react-native';
+import { Text, View, useWindowDimensions, type ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/context/auth.context';
@@ -58,12 +58,13 @@ function createTabLabel(title: string) {
   return function TabLabel({ color, focused }: TabLabelProps) {
     return (
       <Text
-        numberOfLines={1}
+        numberOfLines={2}
         style={{
           color,
           fontSize: 10,
           fontWeight: focused ? '700' : '400',
           marginTop: 2,
+          textAlign: 'center',
         }}
       >
         {title}
@@ -80,6 +81,8 @@ const ProfileTabLabel = createTabLabel('Tài khoản');
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
+  const extraLabelHeight = width / fontScale < 350 ? Math.ceil(16 * fontScale) : 0;
   const isDriverApproved = useIsDriverApproved();
 
   return (
@@ -91,7 +94,7 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.surfaceMuted,
-          height: TAB_BAR_CONTENT_HEIGHT + insets.bottom,
+          height: TAB_BAR_CONTENT_HEIGHT + extraLabelHeight + insets.bottom,
           paddingTop: 8,
           paddingBottom: Math.max(insets.bottom, 8),
         },

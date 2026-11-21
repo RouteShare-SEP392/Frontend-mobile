@@ -12,11 +12,21 @@ export function RouteConnector({
   continues,
   fullRoute = false,
   rest = false,
+  compact = false,
 }: {
   continues: boolean;
   fullRoute?: boolean;
   rest?: boolean;
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <View pointerEvents="none" style={styles.column}>
+        {continues && <View style={styles.line} />}
+        <View style={styles.hollowMarker} />
+      </View>
+    );
+  }
   if (!fullRoute && !rest)
     return (
       <View pointerEvents="none" style={styles.segmentColumn}>
@@ -51,6 +61,14 @@ export function RouteConnector({
 }
 
 const styles = StyleSheet.create({
+  hollowMarker: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+  },
   column: { width: 16, alignSelf: 'stretch', alignItems: 'center', paddingTop: 4 },
   line: {
     position: 'absolute',

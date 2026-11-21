@@ -4,7 +4,6 @@ import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import { vehicleTile } from '@/lib/driver-kyc';
 import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
 import { EnrollmentChatLink } from '@/features/booking-chat/booking-chat-link';
-import { RecurringWeekdayChips } from '@/components/recurring/recurring-weekday-chips';
 import { RouteConnector } from '@/components/recurring/route-connector';
 import { EnrollmentStatusBadge } from '@/components/recurring/enrollment-status-badge';
 import { EnrollmentWeekdayRow } from '@/components/recurring/enrollment-weekday-row';
@@ -91,7 +90,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
   const driverTemplate = schedule.data?.recurringSchedule.template;
   const vehicleType = driverTemplate?.vehicleType;
   const vehicleLabel = vehicleTypeLabel(vehicleType);
-  const showStatus = e.status !== 'APPROVED' || e.waitingForTrips;
+  const showStatus = e.status !== 'APPROVED';
   const hasDriverInfo = mine && Boolean(e.driverName);
   const canContact =
     e.status === 'APPROVED' || e.status === 'STOPPED' || e.status === 'NEEDS_CONSENT';
@@ -128,7 +127,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
                   </Text>
                 </View>
               )}
-              <View className="min-w-0 flex-1 flex-row items-center gap-3">
+              <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-3 gap-y-1">
                 <View className="min-w-0 shrink">
                   <Text className="font-bold text-ink">{e.driverName}</Text>
                   {(e.vehicleModel || vehicleLabel) && (
@@ -143,13 +142,12 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
                   </View>
                 )}
               </View>
-              {showStatus && (
-                <View className="max-w-[35%]">
-                  <EnrollmentStatusBadge enrollment={e} />
-                </View>
-              )}
               {canContact && <EnrollmentChatLink enrollmentId={id} />}
             </View>
+          )}
+          {hasDriverInfo && showStatus && <EnrollmentStatusBadge enrollment={e} />}
+          {e.status === 'APPROVED' && e.waitingForTrips && (
+            <Text className="text-sm text-warning-strong">Chờ tài xế mở chuyến</Text>
           )}
           <View>
             {[
@@ -161,14 +159,14 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
               },
             ].map(({ label, place, time }, index) => (
               <View key={label} className="flex-row items-start gap-2">
-                <View style={{ width: 56, flexShrink: 0 }}>
+                <View className="min-w-10 shrink-0">
                   {time && <Text className="text-sm font-bold text-ink">{time}</Text>}
                   {index === 1 && time && <Text className="text-xs text-muted">Dự kiến</Text>}
                   {index === 0 && e.scope.pickupWindowEnd !== time && (
                     <Text className="text-xs text-muted">đến {e.scope.pickupWindowEnd}</Text>
                   )}
                 </View>
-                <RouteConnector continues={index === 0} />
+                <RouteConnector continues={index === 0} compact />
                 <View className={index === 0 ? 'flex-1 pb-2' : 'flex-1'}>
                   <Text className="text-xs text-muted">{label}</Text>
                   <Text className="text-sm font-semibold text-ink">{place}</Text>
@@ -177,7 +175,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
             ))}
           </View>
           <Text className="text-xs text-muted">
-            {driverTemplate ? `Tài xế xuất phát ${driverTemplate.localTime} · ` : ''}
+            {driverTemplate ? `Tài xế dự kiến xuất phát ${driverTemplate.localTime} · ` : ''}
             {e.scope.seatsBooked} chỗ
           </Text>
           <Text className="text-xs font-semibold text-muted">Lịch đi của bạn</Text>

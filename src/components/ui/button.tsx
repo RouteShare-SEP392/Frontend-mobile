@@ -33,11 +33,11 @@ export const BUTTON_VARIANTS: Record<ButtonVariant, { box: string; text: string;
   };
 
 const SIZES: Record<ButtonSize, { box: string; text: string }> = {
-  sm: { box: 'h-9 px-3 rounded-lg', text: 'text-sm' },
-  md: { box: 'h-11 px-4 rounded-xl', text: 'text-[15px]' },
-  lg: { box: 'h-[52px] px-5 rounded-xl', text: 'text-base' },
+  sm: { box: 'min-h-9 px-3 py-1 rounded-lg', text: 'text-sm' },
+  md: { box: 'min-h-11 px-4 py-1.5 rounded-xl', text: 'text-[15px]' },
+  lg: { box: 'min-h-[52px] px-5 py-2 rounded-xl', text: 'text-base' },
   /** Sticky bottom CTAs (one-handed primary action). */
-  xl: { box: 'h-14 px-5 rounded-2xl', text: 'text-base' },
+  xl: { box: 'min-h-14 px-5 py-2 rounded-2xl', text: 'text-base' },
 };
 
 export interface ButtonProps {
@@ -89,13 +89,12 @@ export function Button({
       } ${disabled ? 'opacity-40' : ''} ${className}`}
     >
       {/* Keep the label in the layout while loading so the button never changes size. */}
-      <View className={`flex-row items-center ${loading ? 'opacity-0' : ''}`}>
+      <View className={`min-w-0 shrink flex-row items-center ${loading ? 'opacity-0' : ''}`}>
         {leftIcon ? <Icon icon={leftIcon} size="sm" tone={style.tone} /> : null}
         <Text
-          className={`font-semibold ${dims.text} ${style.text} ${leftIcon ? 'ml-2' : ''} ${
+          className={`shrink text-center font-semibold ${dims.text} ${style.text} ${leftIcon ? 'ml-2' : ''} ${
             rightIcon ? 'mr-2' : ''
           }`}
-          numberOfLines={1}
         >
           {children}
         </Text>

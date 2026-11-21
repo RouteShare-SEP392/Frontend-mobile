@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Check, Clock3 } from 'lucide-react-native';
+import { colors } from '@/theme/colors';
+import { EnrollmentModeIcon } from './enrollment-mode-icon';
 import type { EnrollmentMode, RecurringScope } from '@/types/recurring-enrollment';
 import { recurringWeekdays } from '@/lib/recurring-enrollment-labels';
 import { formatVndRate } from '@/lib/cost-estimate';
@@ -21,6 +24,8 @@ export function RecurringEnrollmentForm({
   initialMode = 'REMIND_TO_BOOK',
   editing = false,
 }: Props) {
+  const { width, fontScale } = useWindowDimensions();
+  const stackMetrics = width / fontScale < 355;
   const [scope, setScope] = useState(initialScope),
     [mode, setMode] = useState<EnrollmentMode>(initialMode),
     [consent, setConsent] = useState(false),
@@ -59,7 +64,7 @@ export function RecurringEnrollmentForm({
             accessibilityRole="checkbox"
             accessibilityLabel={recurringWeekdays[day]}
             accessibilityState={{ checked: scope.weekdays.includes(day) }}
-            className={`min-w-11 min-h-11 p-3 border rounded-xl ${scope.weekdays.includes(day) ? 'border-brand-700' : ''}`}
+            className={`min-w-14 min-h-11 flex-1 items-center justify-center rounded-xl border px-2 py-2 ${scope.weekdays.includes(day) ? 'border-indigo-700 bg-indigo-700' : 'border-indigo-100 bg-indigo-50'}`}
             onPress={() =>
               setScope((s) => ({
                 ...s,
@@ -69,23 +74,31 @@ export function RecurringEnrollmentForm({
               }))
             }
           >
-            <Text className="text-ink">
-              {scope.weekdays.includes(day) ? '✓ ' : ''}
+            <Text
+              className={
+                scope.weekdays.includes(day)
+                  ? 'font-semibold text-on-primary'
+                  : 'font-semibold text-indigo-700'
+              }
+            >
               {recurringWeekdays[day]}
             </Text>
           </Pressable>
         ))}
       </View>
-      <View className="flex-row gap-3 rounded-xl bg-gray-50 px-3 py-2">
+      <View className={`gap-3 rounded-xl bg-gray-50 px-3 py-2 ${stackMetrics ? '' : 'flex-row'}`}>
         <View className="flex-1 gap-1">
           <Text className="text-xs text-muted">Giờ đón dự kiến</Text>
-          <Text className="font-semibold text-ink">
-            {scope.pickupWindowStart === scope.pickupWindowEnd
-              ? scope.pickupWindowStart
-              : `${scope.pickupWindowStart} – ${scope.pickupWindowEnd}`}
-          </Text>
+          <View className="flex-row items-center gap-1.5">
+            <Clock3 size={16} color={colors.primary} />
+            <Text className="min-w-0 shrink font-semibold text-ink">
+              {scope.pickupWindowStart === scope.pickupWindowEnd
+                ? scope.pickupWindowStart
+                : `${scope.pickupWindowStart} – ${scope.pickupWindowEnd}`}
+            </Text>
+          </View>
         </View>
-        <View className="flex-1 items-end gap-1">
+        <View className={`flex-1 gap-1 ${stackMetrics ? '' : 'items-end'}`}>
           <Text className="text-xs text-muted">Đơn giá tài xế</Text>
           <Text className="font-semibold text-ink">
             {formatVndRate(Number(scope.maxCostPerKm))}/km
@@ -101,12 +114,13 @@ export function RecurringEnrollmentForm({
             accessibilityRole="radio"
             accessibilityState={{ checked: mode === value }}
             onPress={() => setMode(value)}
-            className={`min-h-11 p-3 border rounded-xl ${mode === value ? 'border-brand-700' : ''}`}
+            className={`min-h-12 flex-row items-center gap-2 rounded-xl border-2 p-3 ${mode === value ? 'border-primary' : 'border-border'}`}
           >
-            <Text className="text-ink">
-              {mode === value ? '● ' : '○ '}
+            <EnrollmentModeIcon automatic={value === 'AUTO_BOOK'} />
+            <Text className="min-w-0 flex-1 font-semibold text-ink">
               {value === 'AUTO_BOOK' ? 'Tự đặt khi đủ điều kiện' : 'Nhắc để tôi tự đặt'}
             </Text>
+            {mode === value && <Check size={18} color={colors.primary} />}
           </Pressable>
         ))}
       <Text>

@@ -176,19 +176,6 @@ export function RequestRecurringEnrollment({
                       <Text>Không tải được mẫu lịch. Thử lại</Text>
                     </Pressable>
                   )}
-                  {open && template && !query.error && (
-                    <View className="gap-1 rounded-xl bg-surface-muted px-3 py-3">
-                      <View className="flex-row items-center gap-2">
-                        <Clock3 size={16} color={colors.primary} />
-                        <Text className="flex-1 font-semibold text-ink">
-                          Tài xế xuất phát lúc {template.localTime}
-                        </Text>
-                      </View>
-                      <Text className="text-sm text-muted">
-                        {template.weekdays.map((day) => recurringWeekdays[day]).join(' · ')}
-                      </Text>
-                    </View>
-                  )}
                   {open && template && template.registrationStatus !== 'OPEN' && (
                     <Text className="text-muted">
                       {template.registrationStatus === 'ARCHIVED'

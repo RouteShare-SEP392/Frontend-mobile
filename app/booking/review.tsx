@@ -105,26 +105,26 @@ export default function BookingReviewScreen() {
       <View className="gap-3 border-t border-gray-100 bg-surface px-4 pb-2 pt-3">
         {r.preview && (
           <>
-            <View className="flex-row items-end justify-between gap-3">
-              <View className="flex-1 gap-1">
+            <View className="flex-row flex-wrap items-end justify-between gap-3">
+              <View className="max-w-full grow gap-1">
                 <Text className="text-sm font-semibold text-ink">Dự kiến · {r.seats} chỗ</Text>
                 <Text className="text-xs text-muted">
                   Còn {r.preview.availableSeatsOnSegment} chỗ trên chặng
                 </Text>
               </View>
-              <View className="shrink-0 items-end gap-1">
+              <View className="ml-auto max-w-full items-end gap-1">
                 {r.preview.repeatPassengerDiscountPercent > 0 && (
-                  <View className="flex-row items-center gap-2">
+                  <View className="flex-row flex-wrap items-center justify-end gap-2">
                     <Text className="text-xs text-muted line-through">
                       {formatVnd(Number(r.preview.originalEstimatedTotalAmount))}
                     </Text>
                     <View
                       accessible
                       accessibilityLabel={`Ưu đãi khách quen giảm ${r.preview.repeatPassengerDiscountPercent}%`}
-                      className="flex-row items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5"
+                      className="max-w-full flex-row items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5"
                     >
                       <Tag size={12} color={colors.primary} />
-                      <Text className="text-xs font-bold text-brand-700">
+                      <Text className="shrink text-xs font-bold text-brand-700">
                         Khách quen −{r.preview.repeatPassengerDiscountPercent}%
                       </Text>
                     </View>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Star } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 import { VehicleThumb } from '@/components/common/vehicle-summary';
@@ -31,6 +31,8 @@ export function BookingDriverCard({
   vehicleType,
 }: Props) {
   const [failedAvatar, setFailedAvatar] = useState<string>();
+  const { width, fontScale } = useWindowDimensions();
+  const compact = width / fontScale < 370;
   const initials = name
     .trim()
     .split(/\s+/)
@@ -70,18 +72,16 @@ export function BookingDriverCard({
         {showDriver && (
           <>
             <View style={styles.nameRow}>
-              <Text style={[styles.name, styles.info]}>{name}</Text>
+              <Text style={styles.name}>{name}</Text>
+              {showRating && (
+                <View style={styles.statsRow}>
+                  <Star size={12} color={colors.star} fill={colors.star} />
+                  <Text style={styles.vehicleDetails}>{rating.toFixed(1)}</Text>
+                </View>
+              )}
               {driverAction}
             </View>
-            {stats ? (
-              <View style={styles.statsRow}>
-                {showRating && <Star size={12} color={colors.star} fill={colors.star} />}
-                <Text style={[styles.vehicleDetails, styles.info]}>
-                  {showRating && `${rating.toFixed(1)} · `}
-                  {stats}
-                </Text>
-              </View>
-            ) : null}
+            {stats ? <Text style={styles.vehicleDetails}>{stats}</Text> : null}
           </>
         )}
         <Text style={[styles.vehicleName, showDriver && styles.vehicleRow]}>
@@ -92,8 +92,8 @@ export function BookingDriverCard({
       <VehicleThumb
         type={vehicleType}
         photoUrl={vehiclePhotoUrl}
-        width={72}
-        height={48}
+        width={compact ? 52 : 72}
+        height={compact ? 36 : 48}
         label={vehicle}
       />
     </View>
@@ -109,11 +109,11 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  info: { flex: 1 },
+  info: { flex: 1, minWidth: 0 },
   avatar: { width: 44, height: 44, borderRadius: 22 },
   initials: { backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   initialsText: { color: colors.primary, fontWeight: '700', fontSize: 16 },
-  nameRow: { flexDirection: 'row', alignItems: 'center' },
+  nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },
   name: { color: colors.text, fontWeight: '700', fontSize: 16 },
   vehicleRow: { marginTop: 6 },
   vehicleName: { color: colors.text, fontWeight: '600', fontSize: 14 },

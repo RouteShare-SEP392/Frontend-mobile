@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
-import { CalendarDays, ChevronDown, ChevronUp, CircleStop } from 'lucide-react-native';
+import { CalendarDays, Check, ChevronDown, ChevronUp, CircleStop } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { Card, ListRow } from '@/components/ui/primitives';
 import type { RecurringEnrollment } from '@/types/recurring-enrollment';
+import { EnrollmentModeIcon } from './enrollment-mode-icon';
 
 type Mode = RecurringEnrollment['mode'];
 const MODE_LABEL: Record<Mode, string> = {
@@ -34,7 +35,8 @@ export function EnrollmentModeSetting({
         onPress={() => setOpen((value) => !value)}
         className="min-h-11 flex-row items-center justify-between gap-2"
       >
-        <View className="flex-1">
+        <EnrollmentModeIcon automatic={mode === 'AUTO_BOOK'} />
+        <View className="min-w-0 flex-1">
           <Text className="font-semibold text-ink">Khi tài xế mở chuyến mới</Text>
           <Text className="text-xs text-muted">{MODE_LABEL[mode]}</Text>
         </View>
@@ -47,16 +49,17 @@ export function EnrollmentModeSetting({
             accessibilityRole="radio"
             accessibilityState={{ checked: mode === option, disabled: busy }}
             disabled={busy || mode === option}
-            className={`min-h-11 rounded-xl border p-3 ${
-              mode === option ? 'border-primary bg-primary-soft' : 'border-border'
+            className={`min-h-12 flex-row items-center gap-2 rounded-xl border-2 p-3 ${
+              mode === option ? 'border-primary' : 'border-border'
             }`}
             onPress={() => onChange(option)}
           >
-            <Text className="font-semibold text-ink">
-              {mode === option ? '✓  ' : ''}
-              {MODE_LABEL[option]}
-            </Text>
-            <Text className="text-xs text-muted">{MODE_HINT[option]}</Text>
+            <EnrollmentModeIcon automatic={option === 'AUTO_BOOK'} />
+            <View className="min-w-0 flex-1">
+              <Text className="font-semibold text-ink">{MODE_LABEL[option]}</Text>
+              <Text className="text-xs text-muted">{MODE_HINT[option]}</Text>
+            </View>
+            {mode === option && <Icon icon={Check} size="sm" tone="primary" />}
           </Pressable>
         ))}
     </Card>
@@ -76,7 +79,7 @@ export function EnrollmentManageSection({
   return (
     <View className="mt-2">
       <Text className="mb-1 font-bold text-ink">Quản lý</Text>
-      <Card className="py-1">
+      <Card className="px-3 py-1">
         <ListRow
           icon={CalendarDays}
           iconTone="primary"

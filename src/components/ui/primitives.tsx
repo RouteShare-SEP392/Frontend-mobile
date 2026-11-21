@@ -101,12 +101,9 @@ export function TripRoleLabel({
   compact?: boolean;
 }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 6, flexShrink: 0 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 6, maxWidth: '100%' }}>
       <UberGlyph name={isDriver ? 'driver' : 'account'} size={compact ? 18 : 22} tone="muted" />
-      <Text
-        numberOfLines={1}
-        style={{ color: colors.textMuted, fontSize: 12, fontWeight: '500', flexShrink: 0 }}
-      >
+      <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: '500', flexShrink: 1 }}>
         {isDriver ? 'Bạn là tài xế' : 'Bạn là hành khách'}
       </Text>
     </View>
@@ -133,17 +130,14 @@ export function Badge({
   const toneIcon = icon ? TONE_ICON[tone] : null;
   return (
     <View
-      className={`flex-row items-center self-start px-2.5 ${
+      className={`max-w-full flex-row items-center self-start px-2.5 ${
         isOutline ? 'rounded-md bg-surface py-0.5' : `rounded-full ${TONE_BG[tone]} py-1`
       }`}
       style={isOutline ? { borderWidth: 1, borderColor: TONE_BORDER_COLOR[tone] } : undefined}
     >
       {toneIcon ? <Icon icon={toneIcon.icon} size="xs" tone={toneIcon.tone} /> : null}
-      {/* Android under-measures bold Vietnamese text and wraps the last word out of the pill
-          ("Đã huỷ" → "Đã"); keep one line with the simple break strategy. */}
       <Text
-        className={`text-xs font-semibold ${TONE_TEXT[tone]} ${toneIcon ? 'ml-1' : ''}`}
-        numberOfLines={1}
+        className={`shrink text-xs font-semibold ${TONE_TEXT[tone]} ${toneIcon ? 'ml-1' : ''}`}
         textBreakStrategy="simple"
       >
         {label}

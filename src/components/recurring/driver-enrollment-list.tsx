@@ -182,7 +182,7 @@ export function DriverEnrollmentList({
                 { label: 'Trả', place: item.scope.dropoffLabel },
               ].map(({ label, place }, index) => (
                 <View key={label} className="flex-row items-start gap-2">
-                  <View className="w-16">
+                  <View className="min-w-10 shrink-0">
                     {index === 0 ? (
                       <>
                         <Text className="font-bold text-ink">{item.scope.pickupWindowStart}</Text>
@@ -201,17 +201,13 @@ export function DriverEnrollmentList({
                             minute: '2-digit',
                           })}
                         </Text>
-                        <Text className="text-xs text-muted">
-                          {formatVietnamDisplayDate(item.nextBookedDropoffAt)}
-                        </Text>
+                        <Text className="text-xs text-muted">Dự kiến</Text>
                       </>
                     ) : null}
                   </View>
-                  <RouteConnector continues={index === 0} />
+                  <RouteConnector continues={index === 0} compact />
                   <View className={index === 0 ? 'flex-1 pb-2' : 'flex-1'}>
-                    <Text className="text-xs text-muted">
-                      {index === 1 && item.nextBookedDropoffAt ? 'Trả dự kiến' : label}
-                    </Text>
+                    <Text className="text-xs text-muted">{label}</Text>
                     <Text className="font-semibold text-ink">{place}</Text>
                   </View>
                 </View>

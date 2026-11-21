@@ -137,7 +137,6 @@ function HistoryAmount({ fare, incoming = false }: { fare: string; incoming?: bo
   return (
     <Text
       className={incoming ? 'text-base font-normal text-primary' : 'text-base font-normal text-ink'}
-      numberOfLines={1}
     >
       {incoming ? '+' : ''}
       {fare.replace(/ đ$/, '')}
@@ -229,11 +228,19 @@ const styles = StyleSheet.create({
   content: { flex: 1, minWidth: 0, gap: 3 },
   place: { fontSize: 16, lineHeight: 23 },
   secondaryText: { fontSize: 14, lineHeight: 20 },
-  heading: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 },
-  tags: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+  heading: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 7,
+  },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, maxWidth: '100%' },
   outcome: {
     alignItems: 'flex-end',
-    maxWidth: '46%',
+    maxWidth: '100%',
+    marginLeft: 'auto',
     gap: 2,
   },
   rebook: {

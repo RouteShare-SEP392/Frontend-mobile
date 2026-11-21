@@ -76,7 +76,7 @@ it('keeps the searched seat count and presents passenger ETA without a second se
     expect(view.queryByText('Điểm gặp trên tuyến')).toBeNull();
     expect(view.queryByLabelText('Chỉnh điểm đón')).toBeNull();
     expect(view.queryByLabelText('Chỉnh điểm trả')).toBeNull();
-    expect(view.getByText('Không có điểm nghỉ trong chặng')).toBeTruthy();
+    expect(view.queryByText('Không có điểm nghỉ trong chặng')).toBeNull();
     expect(view.getByText(/Đón bạn ·/)).toBeTruthy();
     expect(view.getByText('Dự kiến · 2 chỗ')).toBeTruthy();
     expect(view.getByText('Khách quen −20%')).toBeTruthy();

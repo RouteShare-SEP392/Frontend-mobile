@@ -53,7 +53,7 @@ export function ScreenHeader({
       <View className="flex-1">
         <Text
           className={`${leading ? 'text-[15px]' : 'text-lg'} font-bold text-ink ${centered ? 'text-center' : ''}`}
-          numberOfLines={1}
+          numberOfLines={2}
         >
           {title}
         </Text>

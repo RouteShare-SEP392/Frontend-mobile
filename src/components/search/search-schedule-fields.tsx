@@ -39,42 +39,43 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
 
   return (
     <View className="bg-surface rounded-2xl border border-neutral-200 px-4 py-3 mt-3">
-      <View className="flex-row items-center">
-        <Icon icon={Calendar} size="md" tone="primary" />
-        <Pressable
-          onPress={onPressDate}
-          className="ml-2.5 py-1"
-          accessibilityRole="button"
-          accessibilityLabel={`${isRecurring ? 'Ngày bắt đầu' : 'Ngày đi'}: ${dateLabel}`}
-        >
-          <Text className="text-[15px] font-bold text-ink">
-            {isRecurring ? `Từ ${shortDateLabel}` : shortDateLabel}
-          </Text>
-        </Pressable>
-        <Text className="text-[15px] font-bold text-neutral-300 mx-1.5">·</Text>
-        <Pressable
-          onPress={onPressTime}
-          className="py-1"
-          accessibilityRole="button"
-          accessibilityLabel={`Giờ đón: ${time}`}
-        >
-          <Text className="text-[15px] font-bold text-ink">{time}</Text>
-        </Pressable>
-
-        <View className="flex-1" />
-        <Text className="text-sm text-muted mr-2">Định kỳ</Text>
-        <Switch
-          value={isRecurring}
-          onValueChange={onToggleRecurring}
-          trackColor={{ false: colors.border, true: colors.primary }}
-          thumbColor={colors.white}
-          accessibilityLabel="Đi định kỳ"
-        />
+      <View className="flex-row flex-wrap items-center justify-between gap-x-2">
+        <View className="max-w-full flex-row flex-wrap items-center gap-x-2">
+          <Icon icon={Calendar} size="md" tone="primary" />
+          <Pressable
+            onPress={onPressDate}
+            className="max-w-full py-1"
+            accessibilityRole="button"
+            accessibilityLabel={`${isRecurring ? 'Ngày bắt đầu' : 'Ngày đi'}: ${dateLabel}`}
+          >
+            <Text className="text-[15px] font-bold text-ink">
+              {isRecurring ? `Từ ${shortDateLabel}` : shortDateLabel}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={onPressTime}
+            className="py-1"
+            accessibilityRole="button"
+            accessibilityLabel={`Giờ đón: ${time}`}
+          >
+            <Text className="text-[15px] font-bold text-ink">{time}</Text>
+          </Pressable>
+        </View>
+        <View className="ml-auto flex-row items-center">
+          <Text className="text-sm text-muted mr-2">Định kỳ</Text>
+          <Switch
+            value={isRecurring}
+            onValueChange={onToggleRecurring}
+            trackColor={{ false: colors.border, true: colors.primary }}
+            thumbColor={colors.white}
+            accessibilityLabel="Đi định kỳ"
+          />
+        </View>
       </View>
 
       {isRecurring && (
         <View className="mt-3 pt-3 border-t border-neutral-200">
-          <View className="flex-row justify-between">
+          <View className="flex-row flex-wrap justify-between gap-1">
             {ALL_DAYS.map((day) => (
               <DayChip
                 key={day}
