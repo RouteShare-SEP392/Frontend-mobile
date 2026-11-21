@@ -16,6 +16,8 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
   const status = collectionLabel(booking, false);
   const paid = status === 'Đã thanh toán';
   const receivedInCash = paid && Number(fare.amount) > 0;
+  const discount = Number(booking.discountAmount);
+  const discountPercent = Number(booking.discountPercent);
   const receiptTime = booking.receiptConfirmedAt
     ? historyTime(booking.receiptConfirmedAt)
     : undefined;
@@ -36,6 +38,21 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
         detail={booking.requestedAt ? historyTime(booking.requestedAt) : undefined}
         value={moneyLabel(booking.estimatedTotalAmount)}
       />
+      {fare.finalized && discount > 0 && Number.isFinite(discount) && (
+        <>
+          {booking.originalFareAmount != null && (
+            <FareLine label="Giá trước giảm" value={moneyLabel(booking.originalFareAmount)} />
+          )}
+          <FareLine
+            label={
+              Number.isFinite(discountPercent) && discountPercent > 0
+                ? `Giảm giá (${discountPercent.toLocaleString('vi-VN')}%)`
+                : 'Giảm giá'
+            }
+            value={'−' + moneyLabel(booking.discountAmount)}
+          />
+        </>
+      )}
       <FareLine
         label="Tổng tiền đã chốt"
         value={moneyLabel(fare.finalized ? fare.amount : null)}

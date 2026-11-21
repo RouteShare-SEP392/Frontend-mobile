@@ -48,6 +48,7 @@ it('shows real money, saved map and actual journey while keeping the appointment
   expect(ui.getByText('15.000 đ')).toBeTruthy();
   expect(ui.getByText('Tổng tiền đã chốt')).toBeTruthy();
   expect(ui.getByText('Chưa ghi nhận phương thức')).toBeTruthy();
+  expect(ui.queryByText(/Giảm giá/)).toBeNull();
   await fireEvent.press(ui.getByText('Đóng'));
   expect(mockMap).toHaveBeenCalled();
   expect(ui.getAllByText('RS123')).toHaveLength(1);
@@ -55,6 +56,25 @@ it('shows real money, saved map and actual journey while keeping the appointment
   expect(ui.getByText(/Đã đón:.*08:10/)).toBeTruthy();
   expect(ui.getByText(/Đã trả:.*09:05/)).toBeTruthy();
   expect(ui.queryByLabelText('Bản đồ hành trình')).toBeNull();
+});
+
+it('shows the saved discount separately from the finalized amount', async () => {
+  const ui = await render(
+    <BookingHistorySummary
+      booking={{
+        ...booking,
+        originalFareAmount: '14000',
+        discountPercent: '10',
+        discountAmount: '1400',
+        totalAmount: '12600',
+      }}
+    />,
+  );
+  await fireEvent.press(ui.getByLabelText(/Xem chi tiết thanh toán/));
+  expect(ui.getByText('Giá trước giảm')).toBeTruthy();
+  expect(ui.getByText('14.000 đ')).toBeTruthy();
+  expect(ui.getByText('Giảm giá (10%)')).toBeTruthy();
+  expect(ui.getByText('−1.400 đ')).toBeTruthy();
 });
 it('keeps canceled debts and reported absence separate from successful rides', async () => {
   const ui = await render(

@@ -86,6 +86,7 @@ export const BOOKING_QUERY = gql`
     booking(id: $id) {
       ...BookingFields
       bookedDistanceMeters
+      originalFareAmount
     }
   }
   ${BOOKING_FIELDS}
