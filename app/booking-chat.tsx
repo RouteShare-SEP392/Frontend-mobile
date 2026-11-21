@@ -3,7 +3,7 @@ import { Check, CircleCheck, CarFront, Ellipsis, RotateCw } from 'lucide-react-n
 import { useHideChat } from '@/hooks/use-hide-chat';
 import { useState } from 'react';
 import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   FlatList,
@@ -75,7 +75,6 @@ function BookingChatContent({
     submit,
   } = useBookingChat({ bookingId, userId, enrollment });
   const counterpart = !error && !expired ? page : undefined;
-  const { bottom } = useSafeAreaInsets();
   const sendDisabled = sending || !(pending?.text ?? draft.trim());
   const confirmHideConversation = async () => {
     if (counterpart && (await hideConversation(counterpart.conversationId))) {
@@ -84,11 +83,10 @@ function BookingChatContent({
   };
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-surface">
+    <SafeAreaView className="flex-1 bg-surface">
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 bg-background"
-        style={Platform.OS === 'android' ? { paddingBottom: bottom } : undefined}
       >
         <View onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
           <ScreenHeader
@@ -280,10 +278,7 @@ function BookingChatContent({
             />
             {failure ? <Text className="px-4 text-destructive">{failure}</Text> : null}
             {page.canSend && !sendClosed ? (
-              <View
-                className="gap-2 border-t border-border bg-surface px-4 pt-3"
-                style={{ paddingBottom: Platform.OS === 'android' ? 16 : Math.max(bottom, 12) }}
-              >
+              <View className="gap-2 border-t border-border bg-surface px-4 py-3">
                 <Pressable
                   disabled={!!pending}
                   onPress={() =>
