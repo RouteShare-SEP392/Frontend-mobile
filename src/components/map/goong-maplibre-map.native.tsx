@@ -265,6 +265,12 @@ function GoongMapLibreMapInner({
       }
       return;
     }
+    if (gps.status === 'disabled' && Platform.OS === 'android') {
+      await Linking.sendIntent('android.settings.LOCATION_SOURCE_SETTINGS').catch(() =>
+        Linking.openSettings(),
+      );
+      return;
+    }
     if (!gps.canAskAgain) {
       await Linking.openSettings();
       return;
@@ -578,7 +584,7 @@ function GoongMapLibreMapInner({
             accessibilityLabel={
               isRouteRecenter
                 ? 'Về toàn bộ lộ trình'
-                : !gps.canAskAgain
+                : !gps.canAskAgain || gps.status === 'disabled'
                   ? 'Mở cài đặt định vị'
                   : 'Về vị trí hiện tại của bạn'
             }
@@ -599,7 +605,7 @@ function GoongMapLibreMapInner({
                   : styles.pressedButton),
             ]}
           >
-            {!isRouteRecenter && !gps.canAskAgain ? (
+            {!isRouteRecenter && (!gps.canAskAgain || gps.status === 'disabled') ? (
               <Settings size={22} color={followingUser ? colors.white : colors.primary} />
             ) : !isRouteRecenter && gps.status === 'locating' ? (
               <ActivityIndicator
@@ -613,7 +619,7 @@ function GoongMapLibreMapInner({
               />
             )}
           </Pressable>
-          {gps.errorMessage && (
+          {!isRouteRecenter && gps.errorMessage && (
             <Text cssInterop={false} accessibilityRole="alert" style={styles.locationError}>
               {gps.errorMessage}
             </Text>

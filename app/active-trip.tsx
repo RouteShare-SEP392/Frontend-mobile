@@ -90,7 +90,18 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
       ) : (
         <>
           {r.locationError && (
-            <Text className="bg-warning-soft text-warning-text px-4 py-2">{r.locationError}</Text>
+            <View className="flex-row flex-wrap items-center gap-x-3 bg-warning-soft px-4 py-2">
+              <Text className="grow shrink text-warning-text">{r.locationError}</Text>
+              {r.requestLocation && (
+                <Pressable
+                  accessibilityRole="button"
+                  className="min-h-11 justify-center"
+                  onPress={() => void r.requestLocation?.()}
+                >
+                  <Text className="font-semibold text-primary">Bật định vị</Text>
+                </Pressable>
+              )}
+            </View>
           )}
           {r.error && (
             <Text className="bg-warning-soft text-warning-text px-4 py-2">

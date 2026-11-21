@@ -23,7 +23,7 @@ export default function SearchScreen() {
   const s = useTripSearch();
   const loc = useLocationSearch();
   const focused = useIsFocused();
-  useForegroundLocation({ enabled: focused && loc.isMapOpen, requestOnEntry: focused });
+  useForegroundLocation({ enabled: focused && loc.isMapOpen });
 
   // Home's "Bạn muốn đi đâu?" opens straight into the destination input (Grab-style).
   const { focus } = useLocalSearchParams<{ focus?: string }>();
