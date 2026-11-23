@@ -13,15 +13,14 @@ import { adaptBookingMatch, bookingSearchInput, BookingMatch } from '@/lib/booki
 
 export type ResultsFilter = 'best' | 'closest' | 'soonest';
 
-/** A departure within this many minutes of the requested time counts as "at your time". */
+/** Presentation only: searches themselves use the server's configured window. */
 const MATCH_WINDOW_MIN = 60;
 
 function byDeparture(a: TripResult, b: TripResult): number {
   return a.departureAt.localeCompare(b.departureAt);
 }
 
-const SORTERS: Record<ResultsFilter, (a: TripResult, b: TripResult) => number> = {
-  best: (a, b) => Number(!!b.isBestMatch) - Number(!!a.isBestMatch) || byDeparture(a, b),
+const SORTERS: Record<Exclude<ResultsFilter, 'best'>, (a: TripResult, b: TripResult) => number> = {
   closest: (a, b) => a.nearestPickup.distanceKm - b.nearestPickup.distanceKm,
   soonest: byDeparture,
 };
@@ -173,10 +172,17 @@ export function useTripResults() {
     });
   }, [data, destination, origin, validDate, seatsNeeded]);
 
-  const sortedResults = useMemo(
-    () => results.filter((t) => matchesVehicle(t, vehicleFilter)).sort(SORTERS[filter]),
-    [results, vehicleFilter, filter],
-  );
+  const sortedResults = useMemo(() => {
+    const requestedMs = requestedAt.getTime();
+    const offset = (trip: TripResult) => Math.abs(Date.parse(trip.departureAt) - requestedMs);
+    const compareBest = (a: TripResult, b: TripResult) =>
+      Number(!!b.isBestMatch) - Number(!!a.isBestMatch) ||
+      offset(a) - offset(b) ||
+      byDeparture(a, b);
+    return results
+      .filter((t) => matchesVehicle(t, vehicleFilter))
+      .sort(filter === 'best' ? compareBest : SORTERS[filter]);
+  }, [results, vehicleFilter, filter, requestedAt]);
 
   // Honest about time: if nothing leaves near the requested time, say so
   // instead of silently showing trips from another day.
