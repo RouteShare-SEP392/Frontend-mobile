@@ -17,6 +17,7 @@ it('clears account A and discards its delayed response after account B loads', a
   const cache = new InMemoryCache();
   const requests: Subscriber<{ data: ReturnType<typeof dataFor> }>[] = [];
   const client = new ApolloClient({
+    devtools: { enabled: false },
     cache,
     link: ApolloLink.from([
       boundary.link,
@@ -59,6 +60,7 @@ it('blocks requests until the latest credential transition finishes', async () =
       }),
   );
   const client = new ApolloClient({
+    devtools: { enabled: false },
     cache: new InMemoryCache(),
     link: ApolloLink.from([boundary.link, new ApolloLink(network)]),
   });
