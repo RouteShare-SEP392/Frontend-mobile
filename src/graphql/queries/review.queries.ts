@@ -37,8 +37,8 @@ const FIELDS = gql`
   }
 `;
 export const MY_REVIEW_INVITATIONS = gql`
-  query MyReviewInvitations {
-    myReviewInvitations {
+  query MyReviewInvitations($bookingId: ID) {
+    myReviewInvitations(bookingId: $bookingId) {
       ...ReviewOpportunityFields
     }
   }

@@ -59,6 +59,10 @@ describe('review rules', () => {
     expect(canSubmitReview({ ...draft, rating: 2, comment: '   ' })).toBe(false);
     expect(canSubmitReview({ ...draft, rating: 2, comment: 'Đến trễ' })).toBe(true);
     expect(canSubmitReview({ ...draft, rating: 3 })).toBe(true);
+    for (const rating of [-1, 1.5, 6, NaN, Infinity]) {
+      expect(canSubmitReview({ ...draft, rating })).toBe(false);
+    }
+    expect(canSubmitReview({ ...draft, rating: 5, comment: 'a'.repeat(501) })).toBe(false);
   });
 
   it('does not present the default score as earned', () => {
@@ -138,6 +142,19 @@ describe('passenger review', () => {
 });
 
 describe('driver batch review', () => {
+  it('keeps committed success distinct from candidate refresh failure', async () => {
+    mockQueryData = { tripReviewCandidates: [opportunity({ role: 'DRIVER' })] };
+    mockRefetch.mockRejectedValueOnce(new Error('offline'));
+    const ui = await render(<TripReviewsScreen />);
+    await fireEvent.press(ui.getByLabelText('5 sao'));
+    await fireEvent.press(ui.getByText('Gửi 1 đánh giá'));
+    await waitFor(() =>
+      expect(
+        ui.getByText('Đã gửi đánh giá. Chưa tải lại được danh sách, vui lòng thử tải lại.'),
+      ).toBeTruthy(),
+    );
+    expect(mockMutate).toHaveBeenCalledTimes(1);
+  });
   const candidates = () => [
     opportunity({ role: 'DRIVER' }),
     opportunity({ role: 'DRIVER', bookingId: 'b2', revieweeName: 'Khách B' }),
@@ -149,6 +166,24 @@ describe('driver batch review', () => {
     const ui = await render(<TripReviewsScreen />);
     expect(ui.getAllByLabelText('1 sao')).toHaveLength(2);
     expect(ui.getByText(REVIEW_UNAVAILABLE_TEXT)).toBeTruthy();
+  });
+
+  it('submits only the selected booking holder, not every passenger or seat', async () => {
+    mockQueryData = { tripReviewCandidates: candidates() };
+    const ui = await render(<TripReviewsScreen />);
+    await fireEvent.press(ui.getAllByLabelText('5 sao')[0]);
+    await fireEvent.press(ui.getByText('Gửi 1 đánh giá'));
+    await waitFor(() => expect(mockMutate).toHaveBeenCalledTimes(1));
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: {
+          input: {
+            tripId: '00000000-0000-0000-0000-000000000001',
+            entries: [{ bookingId: 'b1', rating: 5, feedbackCodes: [], comment: undefined }],
+          },
+        },
+      }),
+    );
   });
 
   it('names who still needs a reason and blocks the whole batch', async () => {

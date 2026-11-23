@@ -132,7 +132,7 @@ export default function BookingDetailScreen() {
             <BookingReviewAction
               key={`${currentUserId}:${booking.id}`}
               bookingId={booking.id}
-              autoInvite={!booking.supportsDropoffSettlement}
+              autoInvite
               onRating={showStarsInHeader ? onReviewRating : undefined}
             />
           ) : null}

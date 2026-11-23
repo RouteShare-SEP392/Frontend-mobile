@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { AppState, Modal, Pressable, Text, View } from 'react-native';
+import { AppState, Modal, Text, View } from 'react-native';
+import { Button } from '@/components/ui/button';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useApolloClient, useQuery } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import { ACK_REVIEW_INVITATION, MY_REVIEW_INVITATIONS } from '@/graphql/queries/review.queries';
 import type { ReviewOpportunity } from '@/types/review';
 import { PassengerReviewModal } from './passenger-review-modal';
+import { rememberReviewShown, wasReviewShown } from '@/lib/review-invitation-memory';
 const shown = new Set<string>();
 export function markReviewShown(userId: string, invitationId: string) {
   shown.add(`${userId}:${invitationId}`);
+  void rememberReviewShown(userId, invitationId);
 }
 function Content({ userId, bookingId }: { userId: string; bookingId?: string }) {
   const client = useApolloClient(),
@@ -16,9 +19,38 @@ function Content({ userId, bookingId }: { userId: string; bookingId?: string }) 
   const [open, setOpen] = useState<ReviewOpportunity | null>(null);
   const [closedSignature, setClosedSignature] = useState<string | null>(null);
   const query = useQuery<{ myReviewInvitations: ReviewOpportunity[] }>(MY_REVIEW_INVITATIONS, {
+    variables: { bookingId },
     fetchPolicy: 'no-cache',
   });
-  const items = (query.data?.myReviewInvitations ?? []).filter(
+  const [recovered, setRecovered] = useState<{
+    source: ReviewOpportunity[] | undefined;
+    items: ReviewOpportunity[];
+  } | null>(null);
+  const received = query.data?.myReviewInvitations;
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.all(
+      (received ?? []).map(async (item) => {
+        if (item.invitationId && (await wasReviewShown(userId, item.invitationId)) && !cancelled) {
+          shown.add(`${userId}:${item.invitationId}`);
+          // One recovery attempt per query result/mount, never an unbounded retry loop.
+          void client
+            .mutate({
+              mutation: ACK_REVIEW_INVITATION,
+              variables: { invitationId: item.invitationId },
+            })
+            .catch(() => {});
+        }
+        return item;
+      }),
+    ).then((items) => {
+      if (!cancelled) setRecovered({ source: received, items });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [received, userId, client]);
+  const items = (recovered?.source === received ? (recovered?.items ?? []) : []).filter(
     (i) =>
       (!bookingId || i.bookingId === bookingId) &&
       !shown.has(`${userId}:${i.invitationId}`) &&
@@ -37,9 +69,10 @@ function Content({ userId, bookingId }: { userId: string; bookingId?: string }) 
       next.role === 'DRIVER' ? items.filter((i) => i.tripId === next.tripId) : [next];
     if (next.role === 'DRIVER') shown.add(`${userId}:trip:${next.tripId}`);
     for (const i of displayed) {
+      if (!i.invitationId) continue;
       const key = `${userId}:${i.invitationId}`;
       if (shown.has(key)) continue;
-      shown.add(key);
+      markReviewShown(userId, i.invitationId);
       if (i.invitationId)
         void client
           .mutate({ mutation: ACK_REVIEW_INVITATION, variables: { invitationId: i.invitationId } })
@@ -63,23 +96,19 @@ function Content({ userId, bookingId }: { userId: string; bookingId?: string }) 
           <Text className="text-muted mt-3">
             Bạn có thể đánh giá riêng từng người đặt chỗ, hoặc để sau.
           </Text>
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            fullWidth
             onPress={() => {
               close();
               router.push({ pathname: '/trip-reviews', params: { tripId: next.tripId } });
             }}
-            className="min-h-11 justify-center items-center bg-primary rounded-xl mt-4 p-3"
+            className="mt-4"
           >
-            <Text className="text-on-primary font-bold">Đánh giá khách</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={close}
-            className="min-h-11 justify-center items-center mt-2"
-          >
-            <Text className="text-muted">Để sau</Text>
-          </Pressable>
+            Đánh giá khách
+          </Button>
+          <Button variant="ghost" fullWidth onPress={close} className="mt-2">
+            Để sau
+          </Button>
         </View>
       </View>
     </Modal>
