@@ -70,7 +70,7 @@ it('shows the masked number and expiry, no badge when approved, and opens the de
   const { view, onOpenDocument } = await renderHub([identity, license]);
 
   expect(view.getAllByText('•••• 7890')).toHaveLength(2);
-  expect(view.getByText('Hạn sử dụng: 12/2030')).toBeTruthy();
+  expect(view.getByText('Hạn sử dụng: Th12 2030')).toBeTruthy();
   // Approved is the normal state: no badge, but screen readers still hear it.
   expect(view.queryByText('Đã duyệt')).toBeNull();
   expect(view.queryByText('Sửa')).toBeNull();

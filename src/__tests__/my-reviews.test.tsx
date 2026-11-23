@@ -51,8 +51,8 @@ it('shows submitted stars and reason read-only, uses private no-cache data and o
   expect(ui.getByText('Xe đến trễ')).toBeTruthy();
   expect(ui.getByText('Tài xế')).toBeTruthy();
   expect(ui.getByText('FPT → Thủ Đức')).toBeTruthy();
-  expect(ui.getByText(' · 03/11/2026')).toBeTruthy();
-  expect(ui.getByText('Tháng 11/2026')).toBeTruthy();
+  expect(ui.getByText(' · 03 Th11 2026')).toBeTruthy();
+  expect(ui.getByText('Tháng 11 2026')).toBeTruthy();
   expect(ui.queryByText(/Đã gửi/)).toBeNull();
   expect(ui.queryByText('Xem chuyến đi →')).toBeNull();
   expect(ui.queryByText('Gửi đánh giá')).toBeNull();
@@ -128,7 +128,7 @@ it('groups reviews by trip month and shortens long place names the same way', as
     },
   };
   const ui = await render(<MyReviewsScreen />);
-  expect(ui.getByText('Tháng 11/2026')).toBeTruthy();
-  expect(ui.getByText('Tháng 10/2026')).toBeTruthy();
+  expect(ui.getByText('Tháng 11 2026')).toBeTruthy();
+  expect(ui.getByText('Tháng 10 2026')).toBeTruthy();
   expect(ui.getByText('Chợ, Tân Thới Hiệp → Trường Đại học FPT')).toBeTruthy();
 });

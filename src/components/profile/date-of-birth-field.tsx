@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import React, { useState } from 'react';
 import { Modal, Platform, Text, TextInput, Pressable, View } from 'react-native';
 import { X } from 'lucide-react-native';
@@ -24,7 +25,7 @@ export function DateOfBirthField({ value, onChange }: Props) {
   const [iosDraft, setIosDraft] = useState<Date | null>(null);
   const [manualDraft, setManualDraft] = useState<string | null>(null);
   const [manualError, setManualError] = useState<string>();
-  const shown = formatDateOfBirth(value);
+  const shown = formatVietnamDisplayDate(value);
   const pickerValue = isoDateToDate(value || DATE_OF_BIRTH_PICKER_DEFAULT);
   const minimumDate = isoDateToDate(DATE_OF_BIRTH_MIN);
   const maximumDate = new Date();
@@ -53,7 +54,7 @@ export function DateOfBirthField({ value, onChange }: Props) {
       });
     } catch {
       setManualError(undefined);
-      setManualDraft(shown ?? '');
+      setManualDraft(formatDateOfBirth(value) ?? '');
     }
   };
   const DateTimePicker = nativePicker?.default;

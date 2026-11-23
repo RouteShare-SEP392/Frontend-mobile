@@ -21,6 +21,7 @@ export function VehicleThumb({
   width,
   height,
   label,
+  bare = false,
 }: {
   type?: string | null;
   photoUrl?: string | null;
@@ -28,13 +29,14 @@ export function VehicleThumb({
   width?: number;
   height: number;
   label?: string;
+  bare?: boolean;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const showPhoto = Boolean(photoUrl && failed !== photoUrl);
   return (
     <View
       style={{ width: width ?? '100%', height }}
-      className="items-center justify-center overflow-hidden rounded-xl bg-surface-muted"
+      className={`items-center justify-center overflow-hidden rounded-xl ${bare ? '' : 'bg-surface-muted'}`}
     >
       {showPhoto && photoUrl ? (
         <Image

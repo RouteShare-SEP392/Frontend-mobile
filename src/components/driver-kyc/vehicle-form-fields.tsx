@@ -8,9 +8,17 @@ import { PhotoUploadField } from './photo-upload-field';
 import { vehicleTile } from '@/lib/driver-kyc';
 import { FIELD_INPUT_CLASS, FieldLabel } from './step-heading';
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  children,
+  inRow = false,
+}: {
+  label: string;
+  children: React.ReactNode;
+  inRow?: boolean;
+}) {
   return (
-    <View className="mb-5">
+    <View className={inRow ? 'min-w-0 flex-1' : 'mb-5'}>
       <FieldLabel>{label}</FieldLabel>
       {children}
     </View>
@@ -59,60 +67,66 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
           {licenseHint && <Text className="text-xs text-muted mb-3">{licenseHint}</Text>}
 
           <Text className="text-base font-bold text-ink mt-3 mb-3">Thông tin xe</Text>
-          <Field label="Hãng xe *">
-            <TextInput
-              value={form.make}
-              onChangeText={form.setMake}
-              placeholder="VD: Toyota, Honda"
-              className={FIELD_INPUT_CLASS}
-            />
-          </Field>
-          <Field label="Dòng xe *">
-            <TextInput
-              value={form.model}
-              onChangeText={form.setModel}
-              placeholder="VD: Vios, City"
-              className={FIELD_INPUT_CLASS}
-            />
-          </Field>
-          <Field label="Biển số xe *">
-            <TextInput
-              value={form.plateNumber}
-              onChangeText={form.setPlateNumber}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              placeholder="VD: 51G-123.45"
-              className={FIELD_INPUT_CLASS}
-            />
-          </Field>
-          <Field label="Tổng số chỗ *">
-            <TextInput
-              value={form.seatCapacity}
-              onChangeText={form.setSeatCapacity}
-              keyboardType="number-pad"
-              maxLength={1}
-              placeholder="VD: 5"
-              className={FIELD_INPUT_CLASS}
-            />
-          </Field>
-          <Field label="Màu xe *">
-            <TextInput
-              value={form.color}
-              onChangeText={form.setColor}
-              placeholder="VD: Trắng"
-              className={FIELD_INPUT_CLASS}
-            />
-          </Field>
-          <Field label="Năm sản xuất">
-            <TextInput
-              value={form.year}
-              onChangeText={form.setYear}
-              keyboardType="number-pad"
-              maxLength={4}
-              placeholder="VD: 2022"
-              className={FIELD_INPUT_CLASS}
-            />
-          </Field>
+          <View className="mb-4 flex-row gap-3">
+            <Field inRow label="Hãng xe *">
+              <TextInput
+                value={form.make}
+                onChangeText={form.setMake}
+                placeholder="VD: Toyota"
+                className={FIELD_INPUT_CLASS}
+              />
+            </Field>
+            <Field inRow label="Dòng xe *">
+              <TextInput
+                value={form.model}
+                onChangeText={form.setModel}
+                placeholder="VD: Vios"
+                className={FIELD_INPUT_CLASS}
+              />
+            </Field>
+          </View>
+          <View className="mb-4 flex-row gap-3">
+            <Field inRow label="Biển số xe *">
+              <TextInput
+                value={form.plateNumber}
+                onChangeText={form.setPlateNumber}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                placeholder="VD: 51G-123.45"
+                className={FIELD_INPUT_CLASS}
+              />
+            </Field>
+            <Field inRow label="Tổng số chỗ *">
+              <TextInput
+                value={form.seatCapacity}
+                onChangeText={form.setSeatCapacity}
+                keyboardType="number-pad"
+                maxLength={1}
+                placeholder="VD: 5"
+                className={FIELD_INPUT_CLASS}
+              />
+            </Field>
+          </View>
+          <View className="mb-4 flex-row gap-3">
+            <Field inRow label="Màu xe *">
+              <TextInput
+                value={form.color}
+                onChangeText={form.setColor}
+                placeholder="VD: Trắng"
+                className={FIELD_INPUT_CLASS}
+              />
+            </Field>
+            <Field inRow label="Năm sản xuất">
+              <TextInput
+                value={form.year}
+                onChangeText={form.setYear}
+                keyboardType="number-pad"
+                maxLength={4}
+                placeholder="VD: 2022"
+                className={FIELD_INPUT_CLASS}
+              />
+            </Field>
+          </View>
           <View className="mb-6">
             <PhotoUploadField
               label="Ảnh xe thực tế (tuỳ chọn)"
@@ -136,22 +150,26 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
           className={FIELD_INPUT_CLASS}
         />
       </Field>
-      <View className="mb-5">
-        <PhotoUploadField
-          card
-          label="Cà-vẹt mặt trước *"
-          uri={form.registrationFrontUrl}
-          onPress={form.uploadRegistrationFront}
-          disabled={form.isUploading}
-        />
+      <View className="flex-row gap-3">
+        <View className="min-w-0 flex-1">
+          <PhotoUploadField
+            card
+            label="Cà-vẹt mặt trước *"
+            uri={form.registrationFrontUrl}
+            onPress={form.uploadRegistrationFront}
+            disabled={form.isUploading}
+          />
+        </View>
+        <View className="min-w-0 flex-1">
+          <PhotoUploadField
+            card
+            label="Cà-vẹt mặt sau"
+            uri={form.registrationBackUrl}
+            onPress={form.uploadRegistrationBack}
+            disabled={form.isUploading}
+          />
+        </View>
       </View>
-      <PhotoUploadField
-        card
-        label="Cà-vẹt mặt sau"
-        uri={form.registrationBackUrl}
-        onPress={form.uploadRegistrationBack}
-        disabled={form.isUploading}
-      />
     </View>
   );
 }

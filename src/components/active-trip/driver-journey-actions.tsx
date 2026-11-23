@@ -158,6 +158,12 @@ export function DriverJourneyActions({
                 />
               </>
             )}
+            {dialog === 'COMPLETE' && !!view.uncollectedBookings?.length && (
+              <Text className="text-warning-text mt-3">
+                Còn {view.uncollectedBookings.length} hành khách chưa xác nhận thu tiền. Bạn vẫn có
+                thể xác nhận đã thu sau khi kết thúc chuyến.
+              </Text>
+            )}
             {dialog === 'ALIGHT' && (
               <Text className="text-muted mt-3">Xác nhận khách đã xuống tại điểm trả đã đặt.</Text>
             )}

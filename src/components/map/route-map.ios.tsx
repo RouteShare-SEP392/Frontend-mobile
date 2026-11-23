@@ -12,7 +12,11 @@ import {
   ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Maximize2, ChevronLeft } from 'lucide-react-native';
+import { Maximize2, ChevronLeft, LocateFixed } from 'lucide-react-native';
+import {
+  enableMapLocation,
+  useMapLocationAvailability,
+} from '@/hooks/use-map-location-availability';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { useComputedRoute } from '@/hooks/use-computed-route';
 import { HCMC_REGION, MapLocation } from '@/constants/map-locations';
@@ -101,47 +105,67 @@ function NativeRouteMapView({
   polyline,
   interactive,
 }: NativeRouteMapViewProps) {
+  const { ready, hint, markReady } = useMapLocationAvailability(true);
   return (
-    <MapView
-      ref={mapRef}
-      style={StyleSheet.absoluteFill as object}
-      initialRegion={region}
-      {...MAP_VIEW_BASE_PROPS}
-      showsUserLocation
-      showsCompass={interactive}
-      zoomEnabled={interactive}
-      scrollEnabled={interactive}
-      rotateEnabled={interactive}
-      pitchEnabled={false}
-      toolbarEnabled={false}
-    >
-      <MapboxTileLayer />
-      <VietnamTerritoryMarkers />
-      <Polyline
-        coordinates={polyline}
-        strokeColor={mapColors.pickup}
-        strokeWidth={5}
-        lineCap="round"
-        lineJoin="round"
-        zIndex={5}
-      />
-      <Marker
-        coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
-        title={origin.label}
-        anchor={{ x: 0.5, y: 0.5 }}
-        zIndex={10}
+    <View style={StyleSheet.absoluteFill}>
+      <MapView
+        ref={mapRef}
+        style={StyleSheet.absoluteFill as object}
+        initialRegion={region}
+        {...MAP_VIEW_BASE_PROPS}
+        showsUserLocation={ready}
+        showsCompass={interactive}
+        zoomEnabled={interactive}
+        scrollEnabled={interactive}
+        rotateEnabled={interactive}
+        pitchEnabled={false}
+        toolbarEnabled={false}
       >
-        <RouteMarker kind="origin" surfaceColor="transparent" />
-      </Marker>
-      <Marker
-        coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
-        title={destination.label}
-        anchor={{ x: 0.5, y: 1.0 }}
-        zIndex={10}
-      >
-        <RouteMarker kind="destination" surfaceColor="transparent" />
-      </Marker>
-    </MapView>
+        <MapboxTileLayer />
+        <VietnamTerritoryMarkers />
+        <Polyline
+          coordinates={polyline}
+          strokeColor={mapColors.pickup}
+          strokeWidth={5}
+          lineCap="round"
+          lineJoin="round"
+          zIndex={5}
+        />
+        <Marker
+          coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
+          title={origin.label}
+          anchor={{ x: 0.5, y: 0.5 }}
+          zIndex={10}
+        >
+          <RouteMarker kind="origin" surfaceColor="transparent" />
+        </Marker>
+        <Marker
+          coordinate={{ latitude: destination.latitude, longitude: destination.longitude }}
+          title={destination.label}
+          anchor={{ x: 0.5, y: 1.0 }}
+          zIndex={10}
+        >
+          <RouteMarker kind="destination" surfaceColor="transparent" />
+        </Marker>
+      </MapView>
+      {hint && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={hint}
+          className="absolute bottom-3 left-3 right-3 flex-row items-center gap-2 self-start rounded-xl bg-surface px-3 py-2"
+          onPress={() => {
+            void enableMapLocation()
+              .then((enabled) => {
+                if (enabled) markReady();
+              })
+              .catch(() => {});
+          }}
+        >
+          <LocateFixed size={18} color={colors.primary} />
+          <Text className="min-w-0 flex-1 text-sm text-ink">{hint}</Text>
+        </Pressable>
+      )}
+    </View>
   );
 }
 

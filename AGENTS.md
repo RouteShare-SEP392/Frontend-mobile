@@ -26,6 +26,7 @@
 ## Frontend implementation
 
 - Recurring enrollment forms display the server-provided pickup estimate and driver sharing rate as read-only. Passengers select offered weekdays and confirm the enrollment scope.
+- Passenger booking review uses one recurring schedule row under the driver card to open the schedule and enrollment bottom sheet.
 
 - Use strict TypeScript, function components/hooks, explicit props, and @/ imports. Avoid any; keep one primary component per file, roughly 150-200 lines, and extract business logic into hooks/pure helpers.
 - Respect the lockfile's Expo/React Native versions and versioned official docs. Do not upgrade mid-sprint without team approval.
@@ -52,12 +53,13 @@
 
 ## Maps and location
 
-- Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Driver origins use green circles; passenger pickups use green pins; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Keep GPS/navigation distinct and anchor circles at center, pins at tip.
+- Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Origin dots use the shared dark-green center and pale-green ring; passenger pickup pins remain green; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Driver maps use red-headed pushpins for passenger dropoffs and solid red teardrop pins for trip destinations. Keep GPS/navigation distinct and anchor circles at center, pins at tip.
 
 
 - Use Goong in search/publishing, without silent provider fallback. EXPO_PUBLIC_GOONG_MAPTILES_KEY is client-side; GOONG_API_KEY stays on BE. Map/network failures need Vietnamese feedback and retry.
 - Keep map rendering separate from form/list state. Reuse computed routes; price/panel/time edits must not trigger Directions. Endpoint changes invalidate confirmation and stale responses; keep the draft for correction.
-- Android search requests foreground location on entry; other flows use the location button. Denial permits manual picking. Update location while the map is active, stop offscreen/background, and never track in the background.
+- Location-capable maps check permission and GPS on entry and show a contextual hint only when unavailable. Open the permission dialog or settings through an explicit location action. Denial permits manual picking. Stop tracking offscreen or in the background.
+- Mobile layouts must accommodate available width, system font scaling, safe areas and keyboards. Reflow critical text, statuses, prices and actions instead of clipping them.
 - The location button follows the user; manual panning stops camera following while GPS keeps updating. GPS must not replace trip endpoints or repeatedly call routing/reverse geocoding.
 - Use the shared journey marker palette and shapes; keep map controls clear of content.
 - Shared map panels use 14%/50%/90%, initially 50%; update camera padding after settling without remounting the map. Android picker uses a hardware-accelerated Modal without competing entry animations; test repeated open/cancel and back navigation.
@@ -67,6 +69,7 @@
 - Booking approval mode is selected when publishing; do not expose post-publication mode changes or a booking-closure control.
 
 - Driver publishing reuses shared route markers and driver-specific endpoint labels. Edit recurring time/weekdays at step 2; step 5 checks dates and confirms the batch in place. See the master context for compact layout and date-preview rules.
+- In publishing step 1, selected options use a faint green surface and a green border. Selected vehicles also show a check mark.
 
 ## Configuration and itinerary display
 
@@ -123,9 +126,10 @@
 - Voluntary early exit requires passenger consent to the point/amount/retained booked-route obligation plus driver exit confirmation. Remaining-interval base obligations cover later passengers even if unpaid; charge only uncovered costs, possibly zero. Distinguish financial obligations from physical occupancy and receipts; see master context.
 - Zero covered bookings require no receipt and add no duplicate platform fee. Breakdown waives onboard bookings only; preserve previously alighted finalized debts, including uncollected amounts, without automatic fault/refund.
 - Keep app labels short. Driver fee-remittance and provider integrations are deferred; no wallet/escrow or overdue publishing restriction is included.
+- Snapshot payable rounding on new bookings. Round to the nearest 100 VND after fees and discounts; keep prior settlement policy and per-kilometer rates. Apply the additive rounding migration before deploying booking writers.
 - Apply the additive settlement migration before upgraded writers; retain legacy behavior for existing versionless active trips. Native two-device acceptance remains required; do not imply the application/cloud DB was migrated.
 
-- Historical details reuse authorized persisted booking/driver totals; keep finalized fares separate from receipts, preserve decimals and missing data, and never display sample money. Expand secondary journey/map sections on demand; no historical GPS tracking or Directions requests.
+- Historical details reuse authorized persisted booking/driver totals; keep finalized fares separate from receipts, preserve missing data, and never display sample money. Show the saved route map directly above passenger journey points. In booking history details, show the booking timestamp in the header and the vehicle type, saved booked distance and actual or estimated duration below the map. Show times only in the itinerary, with estimated dropoff before actual dropoff. Driver history details use a scrollable summary with a compact saved-route map, itinerary, passenger bookings, and an expandable “Tiền thực nhận” row showing confirmed receipts minus their platform fees in both the history list and the collapsed detail row. Keep gross receipts and platform fees separate in the breakdown. Render compact booking rows with percentage-only discount tags and expand discounted rows for price details. Show cash for confirmed receipts under the cash-only flow. Keep reports scoped to individual bookings and show the driver’s submitted review inline. No historical GPS tracking or Directions requests.
 
 - Rating visibility uses persisted per-role review counts, never ride counts. Batch counts per GraphQL request; keep missing counts distinct from zero and refresh rating data after review submission without polling.
 
@@ -137,7 +141,7 @@
 
 - Planned recurring and published-trip changes are audited for post-action admin oversight, not pre-approval or automatic fault/penalty; see the master context for required change and notification evidence.
 - Published route/time edits close at or within `tripEditCutoffMinutes` (default 30) before either the current or proposed departure, even without bookings. Recheck with database time under the trip lock; successful idempotent replays remain valid. Closing editing never cancels a trip; cancellation retains its separate reason/confirmation and historical BOARD guard.
-- The mobile notification inbox groups cursor-paginated items by Vietnam calendar day with clear separators. Opening persisted notification content must not depend on mark-read or subject-detail network requests; navigation to the subject remains explicit and authorized by its destination API.
+- Mobile date labels use “07 Th11 2026” and date-time labels use “23:58, 07 Th11 2026”. The mobile notification inbox groups cursor-paginated items by Vietnam calendar day. Use gray dividers, event icons on the left, and title and time above the message preview. Use a light green row background for unread items. Opening persisted notification content must not depend on mark-read or subject-detail network requests; navigation to the subject remains explicit and authorized by its destination API.
 - Publishing exposes single/recurring mode at the first wizard step, preserves the shared draft on mode changes and hides mode switching for published-trip editing. Driver Home labels the existing recurring entry "Chuyến định kỳ"; recurring publication still requires explicit seven-day batch confirmation.
 
 - Driver active sheets place breakdown and eligible pre-boarding cancellation in a compact upper-right overflow menu; keep next-stop and boarding/alighting actions primary. Opening the menu performs no mutation; retain explicit confirmations and existing server eligibility.
@@ -150,3 +154,8 @@
 - Show schedule conflicts as soon as the driver selects a vehicle and departure with a known route ETA, or the passenger has a pickup/dropoff ETA. Revalidate at write time. Driver and vehicle trips use the existing inclusive 30-minute buffer. Passenger bookings check against confirmed pickup-to-dropoff intervals without that buffer. Unpublished recurring templates do not reserve time.
 
 - Home upcoming trip cards show “Định kỳ” from server recurring trip metadata and use a small green departure or pickup dot with a red destination pin.
+
+- Planned chat uses one private conversation per booking and a separate conversation per recurring enrollment. Booking chat opens on CONFIRMED and follows the server-owned send cutoff in master context. Enrollment chat permits sending from driver approval until the enrollment stops. Initial chat uses a dedicated screen with text and preset replies. Booking confirmation and trip start appear as system milestones without extra push. Follow master context for chat history access, server-configured message retention, generic chat push and report entry points.
+
+- Chat message alerts use transient push delivery and never create notifications inbox rows. Persist push delivery intents separately from inbox records. Booking and trip lifecycle notices retain their existing inbox behavior.
+- Chat overflow exposes reporting and a confirmed “Ẩn cuộc trò chuyện với tôi” action; the server owns participant visibility.

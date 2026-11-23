@@ -24,7 +24,8 @@ jest.mock('expo-router', () => ({ useIsFocused: () => mockFocused }));
 jest.mock('@/context/auth.context', () => ({ useAuth: () => ({ user: { id: 'u' } }) }));
 jest.mock('expo-location', () => ({
   Accuracy: { High: 1 },
-  requestForegroundPermissionsAsync: async () => ({ status: 'granted' }),
+  getForegroundPermissionsAsync: async () => ({ granted: true }),
+  hasServicesEnabledAsync: async () => true,
   watchPositionAsync: (...args: unknown[]) => mockWatch(...args),
 }));
 jest.mock('@apollo/client/react', () => ({

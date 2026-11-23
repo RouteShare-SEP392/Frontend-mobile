@@ -2,96 +2,133 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import type { BookingApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
-import { BookingFareSummary } from '@/components/fare-breakdown/fare-breakdown-content';
-import { TripSection } from '@/components/trip-detail/trip-section';
+import { BookingStatus } from '@/types';
+import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
+import { RouteEndpoints } from '@/components/common/route-endpoints';
+import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
+import { EndedReasonNote } from '@/components/trips/ended-reason-note';
+import { bookingStatusParts } from '@/lib/booking-status-copy';
+import { bookingRests } from '@/lib/booking-rests';
+import { formatVietnamTimeHm } from '@/lib/trip-calendar';
+
 import { BookingDriverCard } from './booking-driver-card';
 import { HistoryRouteMap } from './history-route-map';
-import { bookingStatusParts } from '@/lib/booking-status-copy';
-import { EndedReasonNote } from '@/components/trips/ended-reason-note';
-import { bookingRests } from '@/lib/booking-rests';
-import { historyTime } from '@/lib/fare-breakdown';
+import { BookingFareDetails } from './booking-fare-details';
+import { SubmittedReviewStars } from '@/components/reviews/submitted-review-card';
+
+function timeHint(label: string, timestamp?: string | null) {
+  const time = formatVietnamTimeHm(timestamp);
+  return time ? `${label}: ${time}` : undefined;
+}
+
+function durationMinutes(start?: string | null, end?: string | null) {
+  if (!start || !end) return undefined;
+  const elapsed = Date.parse(end) - Date.parse(start);
+  return Number.isFinite(elapsed) && elapsed > 0
+    ? Math.max(1, Math.round(elapsed / 60000))
+    : undefined;
+}
 
 export function BookingHistorySummary({
   booking,
   trip,
+  reviewRating,
 }: {
   booking: BookingApi;
   trip?: TripDetail;
+  reviewRating?: number | null;
 }) {
   const rests = bookingRests(
     trip?.stops ?? [],
     booking.plannedPickupTime,
     booking.plannedDropoffTime,
   );
-  const completed = booking.status === 'COMPLETED' || !!booking.alightedAt;
-  const reason = bookingStatusParts(booking);
+  const vehicleType = vehicleTypeLabel(trip?.vehicle?.vehicleType ?? booking.vehicleType);
+  const distance = booking.bookedDistanceMeters;
+  const actualMinutes = durationMinutes(booking.boardedAt, booking.alightedAt);
+  const plannedMinutes = durationMinutes(booking.plannedPickupTime, booking.plannedDropoffTime);
+  const duration = actualMinutes ?? plannedMinutes;
+  const metrics = [
+    distance != null && Number.isFinite(distance) && distance > 0
+      ? (distance / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' km'
+      : undefined,
+    duration != null ? duration + (actualMinutes == null ? ' phút dự kiến' : ' phút') : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const ended = booking.status !== BookingStatus.COMPLETED;
+  const reason = ended ? bookingStatusParts(booking) : null;
+
   return (
     <>
-      <View className="bg-surface rounded-2xl border border-border p-4 mb-3">
-        <Text className="text-lg font-bold text-ink">
-          {booking.status === 'CANCELLED'
-            ? 'Đã hủy'
-            : completed
-              ? 'Hoàn thành'
-              : booking.status === 'REJECTED'
-                ? 'Bị từ chối'
-                : 'Hết hạn'}
-        </Text>
-        <Text className="text-xs text-muted mt-1">{historyTime(booking.plannedPickupTime)}</Text>
-        <Text className="text-sm text-ink mt-3">
-          {booking.pickupLabel} → {booking.dropoffLabel}
-        </Text>
-        <View className="mt-2">
+      <View className="mb-4 flex-row items-start justify-between gap-3">
+        <View className="min-w-0 flex-1">
+          <Text className="text-xs text-muted">Mã đặt chỗ</Text>
+          <Text selectable className="mt-1 text-base font-bold text-ink">
+            {booking.bookingCode}
+          </Text>
+        </View>
+        <View className="items-end gap-1">
+          <BookingStatusBadge status={booking.status as BookingStatus} highlightCompletion />
+          {reviewRating != null && booking.status === BookingStatus.COMPLETED ? (
+            <View accessible accessibilityLabel={`${reviewRating} trên 5 sao`}>
+              <SubmittedReviewStars rating={reviewRating} />
+            </View>
+          ) : null}
+        </View>
+      </View>
+      {reason ? (
+        <View className="mb-3">
           <EndedReasonNote summary={reason.summary} detail={reason.detail} />
         </View>
-        <Text selectable className="text-xs text-muted mt-3">
-          Mã đặt chỗ · {booking.bookingCode}
-        </Text>
-      </View>
-      <BookingFareSummary booking={booking} />
-      <TripSection
-        title="Hành trình của bạn"
-        tone="route"
-        summary={`${booking.seatsBooked} chỗ · ${rests.length} điểm nghỉ trong lịch dự kiến`}
-      >
-        <HistoryRouteMap booking={booking} trip={trip} />
-        <Text className="font-semibold text-ink">Điểm đón đã đặt · {booking.pickupLabel}</Text>
-        <Text className="text-sm text-muted mt-1">
-          Giờ hẹn đón: {historyTime(booking.plannedPickupTime)}
-        </Text>
-        <Text className="text-sm text-ink mt-1">Đã đón: {historyTime(booking.boardedAt)}</Text>
-        {rests.map((stop) => (
-          <View key={stop.id} className="mt-3">
-            <Text className="text-sm text-ink font-semibold">
-              Điểm nghỉ · {stop.stopName || stop.stopAddress}
-            </Text>
-            <Text className="text-xs text-muted mt-1">
-              Lịch dự kiến: đến {historyTime(stop.plannedArrivalTime)} · rời{' '}
-              {historyTime(stop.plannedDepartureTime)}
-            </Text>
-          </View>
-        ))}
-        <Text className="font-semibold text-ink mt-4">
-          Điểm trả đã đặt · {booking.dropoffLabel}
-        </Text>
-        <Text className="text-sm text-muted mt-1">
-          Dự kiến trả: {historyTime(booking.plannedDropoffTime)}
-        </Text>
-        <Text className="text-sm text-ink mt-1">Đã trả: {historyTime(booking.alightedAt)}</Text>
-        {booking.receiptConfirmedAt && (
-          <Text className="text-xs text-muted mt-3">
-            Xác nhận thu: {historyTime(booking.receiptConfirmedAt)}
-          </Text>
-        )}
-      </TripSection>
+      ) : null}
       <BookingDriverCard
+        showDriver={false}
         name={booking.driverDisplayName || 'Tài xế RouteShare'}
         vehicleLabel={booking.vehicleLabel}
         vehiclePlate={booking.vehiclePlate}
-        avatarUrl={trip?.driver?.avatarUrl}
+        avatarUrl={trip?.driver?.avatarUrl ?? booking.driverAvatarUrl}
         vehiclePhotoUrl={trip?.vehicle?.photoUrl}
-        vehicleType={trip?.vehicle?.vehicleType}
+        vehicleType={trip?.vehicle?.vehicleType ?? booking.vehicleType}
       />
+      <View className="mb-3 overflow-hidden rounded-2xl border border-border bg-surface">
+        <HistoryRouteMap booking={booking} trip={trip} />
+        <View className="p-4">
+          {vehicleType || metrics ? (
+            <View className="mb-3 flex-row items-start justify-between gap-2">
+              <Text className="shrink text-sm font-semibold text-ink">{vehicleType}</Text>
+              {metrics ? (
+                <Text className="shrink text-right text-sm text-muted">{metrics}</Text>
+              ) : null}
+            </View>
+          ) : null}
+          <RouteEndpoints
+            timeline
+            origin={booking.pickupLabel}
+            destination={booking.dropoffLabel}
+            originHint={[
+              timeHint('Hẹn đón', booking.plannedPickupTime),
+              timeHint('Đã đón', booking.boardedAt),
+            ]
+              .filter(Boolean)
+              .join('\n')}
+            destinationHint={[
+              timeHint('Dự kiến', booking.plannedDropoffTime),
+              timeHint('Đã trả', booking.alightedAt),
+            ]
+              .filter(Boolean)
+              .join('\n')}
+            stops={rests.map((stop) => ({
+              label: stop.stopName || stop.stopAddress,
+              hint: `Dự kiến: đến ${formatVietnamTimeHm(stop.plannedArrivalTime) ?? '—'} · rời ${formatVietnamTimeHm(stop.plannedDepartureTime) ?? '—'}`,
+            }))}
+            maxStops={rests.length}
+            numberOfLines={0}
+            hintNumberOfLines={0}
+          />
+        </View>
+      </View>
+      <BookingFareDetails booking={booking} />
     </>
   );
 }

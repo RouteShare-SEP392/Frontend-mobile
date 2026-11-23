@@ -1,6 +1,13 @@
 export interface GoongMapMarker {
-  /** `ring`: hollow dark-outlined dot, used for a passenger's own pickup/dropoff on the driver map. */
-  variant?: 'pin' | 'user' | 'vehicle' | 'navigation' | 'itinerary' | 'ring';
+  variant?:
+    | 'pin'
+    | 'user'
+    | 'vehicle'
+    | 'navigation'
+    | 'itinerary'
+    | 'driver-pickup'
+    | 'driver-dropoff'
+    | 'driver-mixed-stop';
   compact?: boolean;
   bearing?: number;
   accuracyMeters?: number;

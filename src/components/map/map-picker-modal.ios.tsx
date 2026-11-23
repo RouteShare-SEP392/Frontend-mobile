@@ -16,6 +16,10 @@ import { WebView } from 'react-native-webview';
 import { useLazyQuery } from '@apollo/client/react';
 import { ChevronLeft, LocateFixed, Navigation, ChevronUp, MapPin } from 'lucide-react-native';
 import * as Location from 'expo-location';
+import {
+  enableMapLocation,
+  useMapLocationAvailability,
+} from '@/hooks/use-map-location-availability';
 
 import { HCMC_REGION, MapLocation } from '@/constants/map-locations';
 import { getMapboxAccessToken, MAP_VIEW_BASE_PROPS } from '@/constants/map-tiles';
@@ -35,6 +39,7 @@ interface Props {
 }
 
 export function MapPickerModal({ visible, title, initialLocation, onClose, onConfirm }: Props) {
+  const { hint: locationHint, markReady } = useMapLocationAvailability(visible);
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
   const webViewRef = useRef<WebView>(null);
@@ -137,8 +142,8 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
 
   const handleMyLocation = useCallback(async () => {
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') return;
+      if (!(await enableMapLocation())) return;
+      markReady();
 
       const pos = await Location.getCurrentPositionAsync({});
       const { latitude, longitude } = pos.coords;
@@ -155,7 +160,7 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
       }
       resolveCoordinate(latitude, longitude);
     } catch {}
-  }, [resolveCoordinate]);
+  }, [markReady, resolveCoordinate]);
 
   const handleConfirm = () => {
     if (pin) {
@@ -281,6 +286,14 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
         >
           <LocateFixed size={22} color={colors.primary} />
         </Pressable>
+        {locationHint && (
+          <Text
+            className="absolute rounded-xl bg-surface px-3 py-2 text-sm text-muted"
+            style={{ top: insets.top + 76, left: 68, right: 16 }}
+          >
+            {locationHint}
+          </Text>
+        )}
 
         {/* ── GRAB DRAGGABLE / COLLAPSIBLE BOTTOM SHEET ── */}
         <View
@@ -371,15 +384,8 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.black,
-    shadowOpacity: 0.14,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 4,
   },
   headerTitlePill: {
     backgroundColor: colors.surface,

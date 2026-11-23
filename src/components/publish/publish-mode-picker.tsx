@@ -2,7 +2,7 @@ import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native
 import { ChevronRight } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { UberTileIcon, type UberTileName } from '@/components/ui/uber-tile-icon';
-import { colors } from '@/theme/colors';
+import { colors, semanticColors } from '@/theme/colors';
 
 interface Props {
   recurring: boolean;
@@ -60,13 +60,8 @@ export function PublishModePicker({ recurring, disabled, onChange, onManage }: P
                 disabled && styles.disabled,
               ]}
             >
-              {/* Selection reads from the green border, fill and title; no radio dot. */}
               <UberTileIcon name={tile} size={40} />
-              <Text
-                cssInterop={false}
-                numberOfLines={1}
-                style={[styles.title, selected && styles.selectedTitle]}
-              >
+              <Text cssInterop={false} numberOfLines={1} style={styles.title}>
                 {title}
               </Text>
             </Pressable>
@@ -109,18 +104,18 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: 10,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     gap: 10,
     borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: 16,
     backgroundColor: colors.white,
   },
-  selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  selected: { borderColor: colors.primary, backgroundColor: semanticColors['selection-soft'] },
   pressed: { opacity: 0.85 },
-  title: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
-  selectedTitle: { color: colors.primary },
+  title: { fontSize: 15, fontWeight: '700', color: colors.text },
   recurringBox: {
     paddingHorizontal: 14,
     paddingTop: 10,

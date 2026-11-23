@@ -1,3 +1,4 @@
+import { ChatMessageBanner } from '@/components/notifications/chat-message-banner';
 import '../global.css';
 import React, { useEffect, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
@@ -118,6 +119,7 @@ function NavigationGuard() {
       <Stack.Screen name="booking-status" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="booking/[id]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="booking-chat" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="booking/review" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="fare-breakdown" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
@@ -143,6 +145,7 @@ export default function RootLayout() {
           <AuthProvider>
             <StatusBar style="auto" />
             <NavigationGuard />
+            <ChatMessageBanner />
           </AuthProvider>
         </ApolloProvider>
       </SafeAreaProvider>

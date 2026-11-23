@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
@@ -11,6 +12,8 @@ import { colors } from '@/theme/colors';
 
 export default function NotificationsScreen() {
   const inbox = useNotificationInbox();
+  const [previewOpened, setPreviewOpened] = useState<ReadonlySet<string>>(() => new Set());
+  const previewIds = __DEV__ ? inbox.page?.items.slice(0, 3).map(({ id }) => id) : undefined;
   const sections = notificationSections(inbox.page?.items ?? []);
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
@@ -37,7 +40,19 @@ export default function NotificationsScreen() {
             <Text className="text-sm font-bold text-ink">{section.title}</Text>
           </View>
         )}
-        renderItem={({ item }) => <NotificationCard item={item} onOpen={inbox.open} />}
+        ItemSeparatorComponent={() => <View className="border-b border-border" />}
+        renderItem={({ item }) => (
+          <NotificationCard
+            item={item}
+            previewUnread={previewIds?.includes(item.id) && !previewOpened.has(item.id)}
+            onOpen={(notification) => {
+              if (previewIds?.includes(notification.id)) {
+                setPreviewOpened((opened) => new Set(opened).add(notification.id));
+              }
+              inbox.open(notification);
+            }}
+          />
+        )}
         ListEmptyComponent={
           !inbox.initialLoading && !inbox.error ? (
             <View className="flex-1 items-center justify-center py-16 gap-3">

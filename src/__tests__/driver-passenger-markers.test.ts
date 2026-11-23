@@ -1,5 +1,6 @@
 import { driverPassengerMarkers } from '@/lib/driver-passenger-markers';
 import type { DriverMapBooking } from '@/types/driver-trip-summary';
+import { mapColors } from '@/theme/colors';
 const booking = (id: string, name: string): DriverMapBooking => ({
   id,
   passengerName: name,
@@ -16,11 +17,11 @@ const booking = (id: string, name: string): DriverMapBooking => ({
 it('groups coincident stops and preserves every passenger, party size and scheduled time', () => {
   const { markers } = driverPassengerMarkers([booking('a', 'An'), booking('b', 'Bình')]);
   expect(markers).toHaveLength(2);
-  expect(markers[0]).toMatchObject({ label: '', role: 'waypoint', color: '#2563eb' });
+  expect(markers[0]).toMatchObject({ label: '', role: 'waypoint', color: mapColors.pickup });
   expect(markers[0].detail).toContain('An · 1 chỗ');
   expect(markers[0].detail).toContain('Bình · 1 chỗ');
   expect(markers[0].detail).toContain('22:00');
-  expect(markers[1].color).toBe('#7c3aed');
+  expect(markers[1].color).toBe(mapColors.dropoff);
 });
 it('includes all confirmed bookings beyond the visible list page', () => {
   const rows = Array.from({ length: 25 }, (_, i) => ({
@@ -38,7 +39,7 @@ it('omits invalid coordinates without substituting the driver endpoints', () => 
   expect(markers[0].latitude).toBe(10.1);
 });
 
-it("draws each passenger's own pickup and dropoff as a hollow ring, not an amber rest dot", () => {
+it('uses distinct driver pickup and dropoff pins at the saved coordinates', () => {
   const { markers } = driverPassengerMarkers([booking('a', 'An')]);
-  expect(markers.map((m) => m.variant)).toEqual(['ring', 'ring']);
+  expect(markers.map((m) => m.variant)).toEqual(['driver-pickup', 'driver-dropoff']);
 });

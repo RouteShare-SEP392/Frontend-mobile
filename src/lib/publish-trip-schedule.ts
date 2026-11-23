@@ -1,3 +1,4 @@
+import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import type { PublishSchedulePreview, PublishScheduleStop } from '@/types/publish-trip';
 export function combineVietnamDateTime(date: Date, time: string): string | null {
   if (!Number.isFinite(date.getTime()) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
@@ -5,19 +6,7 @@ export function combineVietnamDateTime(date: Date, time: string): string | null 
   return new Date(`${day}T${time}:00+07:00`).toISOString();
 }
 export function formatVietnamTimestamp(iso: string): string {
-  const date = new Date(iso);
-  if (!Number.isFinite(date.getTime())) return 'Giờ không hợp lệ';
-  const parts = new Intl.DateTimeFormat('vi-VN', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    minute: '2-digit',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hourCycle: 'h23',
-  }).formatToParts(date);
-  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
-  return `${part('hour')}:${part('minute')} ${part('day')}/${part('month')}/${part('year')}`;
+  return formatVietnamDisplayTimestamp(iso) || 'Giờ không hợp lệ';
 }
 /** ETA có thể có giây; lựa chọn theo phút phải nằm hoàn toàn trong giới hạn.
  * Làm tròn giờ sớm nhất lên, giờ muộn nhất xuống. Đi tiếp ngay vẫn dùng ETA

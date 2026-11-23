@@ -96,7 +96,7 @@ export const BookingCard = React.memo(function BookingCard({
             >
               {booking.fareAmount !== undefined
                 ? moneyLabel(booking.fareAmount)
-                : formatVnd(Math.round(booking.totalPrice))}
+                : formatVnd(booking.totalPrice)}
             </Text>
             <Text className="text-[11px] text-muted">
               {booking.collectionLabel ||

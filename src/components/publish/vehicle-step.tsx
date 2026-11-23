@@ -17,9 +17,8 @@ import { Icon } from '@/components/ui/icon';
 import { CircleCheck } from '@/components/ui/solid-icons';
 import { LoadingState } from '@/components/ui/states';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
-import { VEHICLE_TYPES } from '@/constants/driver-kyc';
 import { vehicleTile } from '@/lib/driver-kyc';
-import { colors } from '@/theme/colors';
+import { colors, semanticColors } from '@/theme/colors';
 
 type Wizard = ReturnType<typeof usePublishTrip>;
 interface Props {
@@ -37,15 +36,6 @@ const luggage: { key: Wizard['luggageAllowed']; label: string; icon: LucideIcon 
 
 /** Shared seats exclude the driver's own seat (same rule as `usePublishTrip`). */
 const maxSharedSeats = (v: VehicleItem) => Math.max(1, v.seatCapacity - 1);
-/**
- * Seats as drivers name the class ("Ô tô 4 chỗ" → 4, "Ô tô 7 chỗ" → 7), not the registration
- * total incl. the driver (a 4-seat car is registered as 5). Motorbikes use the registration.
- */
-const classSeats = (v: VehicleItem) => {
-  const label = VEHICLE_TYPES.find((t) => t.id === v.vehicleType)?.label ?? '';
-  const match = /(\d+) chỗ/.exec(label);
-  return match ? Number(match[1]) : v.seatCapacity;
-};
 const animate = () => LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 
 /**
@@ -145,12 +135,8 @@ export function VehicleStep({ wizard: w, onAddVehicle }: Props) {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Icon icon={l.icon} size="md" tone={selected ? 'primary' : 'muted'} />
-                    <Text
-                      cssInterop={false}
-                      numberOfLines={2}
-                      style={[styles.chipText, selected && styles.chipTextSelected]}
-                    >
+                    <Icon icon={l.icon} size="md" tone="muted" />
+                    <Text cssInterop={false} numberOfLines={2} style={styles.chipText}>
                       {l.label}
                     </Text>
                   </Pressable>
@@ -173,7 +159,7 @@ function VehicleCard({
   onSelect: () => void;
 }) {
   const name = `${v.make} ${v.model}`.trim();
-  const seats = `${classSeats(v)} chỗ`;
+  const seats = `${maxSharedSeats(v)} chỗ`;
   return (
     <Pressable
       cssInterop={false}
@@ -308,7 +294,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 16,
   },
-  selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  selected: { borderColor: colors.primary, backgroundColor: semanticColors['selection-soft'] },
   pressed: { opacity: 0.85 },
   flex: { flex: 1, minWidth: 0 },
   vehicle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76 },
@@ -366,8 +352,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  chipText: { flex: 1, color: colors.text, fontSize: 14, fontWeight: '500' },
-  chipTextSelected: { color: colors.primary, fontWeight: '700' },
+  chipText: { flex: 1, color: colors.textSecondary, fontSize: 14, fontWeight: '500' },
   footer: {
     paddingHorizontal: 20,
     paddingTop: 12,

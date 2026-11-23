@@ -1,5 +1,7 @@
-import React from 'react';
-import { Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Info } from 'lucide-react-native';
+import { colors } from '@/theme/colors';
 import { bookingRests } from '@/lib/booking-rests';
 import type { BookingPreviewApi } from '@/types/booking-api';
 import type { TripDetailStop } from '@/types/trip-detail';
@@ -23,14 +25,32 @@ export function BookingJourneyTimeline({
   stops: TripDetailStop[];
 }) {
   const rests = bookingRests(stops, preview.plannedPickupTime, preview.plannedDropoffTime);
+  const [showInfo, setShowInfo] = useState(false);
   const duration = Math.round(
     (Date.parse(preview.plannedDropoffTime) - Date.parse(preview.plannedPickupTime)) / 60000,
   );
   return (
     <View className="bg-surface rounded-3xl p-4 mb-4 border border-border">
-      <Text className="font-bold text-lg text-ink">Lịch trình của bạn</Text>
+      <View className="flex-row items-center justify-between gap-2">
+        <Text className="flex-1 font-bold text-lg text-ink">Lịch trình của bạn</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Chú thích lịch trình"
+          accessibilityState={{ expanded: showInfo }}
+          onPress={() => setShowInfo(!showInfo)}
+          className="h-11 w-11 shrink-0 items-center justify-center"
+        >
+          <Info size={20} color={colors.primary} />
+        </Pressable>
+      </View>
+      {showInfo && (
+        <Text className="mb-2 rounded-lg bg-surface-muted p-3 text-sm text-muted">
+          Giờ đón trên là giờ hẹn khi bạn xác nhận đặt chỗ. Giờ xe tới thực tế được cập nhật riêng
+          khi chuyến bắt đầu.
+        </Text>
+      )}
       <Text className="text-xs text-muted mt-1 mb-4">
-        Dự kiến {duration} phút trên xe · Đã gồm thời gian nghỉ trong chặng
+        Dự kiến {duration} phút trên xe{rests.length > 0 ? ' · Đã gồm thời gian nghỉ' : ''}
       </Text>
       <View className="border-l-2 border-primary pl-4 pb-4">
         <Text className="font-bold text-primary">
@@ -61,23 +81,16 @@ export function BookingJourneyTimeline({
               Đến {journeyTime(stop.plannedArrivalTime)} · Rời{' '}
               {journeyTime(stop.plannedDepartureTime)}
             </Text>
-            <Text className="text-muted mt-1">Thời gian nghỉ trong chặng: {wait} phút</Text>
+            {wait > 0 && <Text className="text-muted mt-1">Thời gian nghỉ: {wait} phút</Text>}
           </View>
         );
       })}
-      {!rests.length && (
-        <Text className="text-muted pl-4 pb-4">Không có điểm nghỉ trong chặng</Text>
-      )}
       <View className="border-l-2 border-danger pl-4">
         <Text className="font-bold text-danger">
           Trả bạn · {journeyTime(preview.plannedDropoffTime)}
         </Text>
         <Text className="text-ink mt-1">{preview.dropoffLabel}</Text>
       </View>
-      <Text className="text-xs text-muted mt-4">
-        Giờ đón trên là giờ hẹn khi bạn xác nhận đặt chỗ, đã tính các điểm nghỉ trước đó. Giờ xe tới
-        thực tế được cập nhật riêng khi chuyến bắt đầu.
-      </Text>
     </View>
   );
 }

@@ -13,17 +13,23 @@ const COS_PITCH = 0.91;
 
 export type P3 = [number, number, number];
 
-export function project([x, y, z]: P3): [number, number] {
+export function project(point: P3): [number, number] {
+  return projectAtYaw(point, YAW);
+}
+
+export function projectAtYaw([x, y, z]: P3, yaw: number): [number, number] {
   return [
-    CX + S * (x * Math.cos(YAW) - y * Math.sin(YAW)),
-    CY + S * ((x * Math.sin(YAW) + y * Math.cos(YAW)) * SIN_PITCH - z * COS_PITCH),
+    CX + S * (x * Math.cos(yaw) - y * Math.sin(yaw)),
+    CY + S * ((x * Math.sin(yaw) + y * Math.cos(yaw)) * SIN_PITCH - z * COS_PITCH),
   ];
 }
 
-export function poly(points: P3[]): string {
+type ProjectPoint = (point: P3) => [number, number];
+
+export function poly(points: P3[], projectPoint: ProjectPoint = project): string {
   return points
     .map((p) =>
-      project(p)
+      projectPoint(p)
         .map((v) => v.toFixed(2))
         .join(','),
     )
@@ -55,7 +61,13 @@ export function box(x: number, y: number, z: number, w: number, d: number, h: nu
 }
 
 /** Circle lying in a plane: 'y' = upright facing front-left, 'x' = upright facing front-right, 'z' = flat. */
-export function circle(plane: 'x' | 'y' | 'z', c: P3, r: number, n = 28): string {
+export function circle(
+  plane: 'x' | 'y' | 'z',
+  c: P3,
+  r: number,
+  n = 28,
+  projectPoint = project,
+): string {
   const pts: P3[] = [];
   for (let i = 0; i < n; i++) {
     const t = (i / n) * Math.PI * 2;
@@ -69,7 +81,7 @@ export function circle(plane: 'x' | 'y' | 'z', c: P3, r: number, n = 28): string
           : [c[0] + a, c[1] + b, c[2]],
     );
   }
-  return poly(pts);
+  return poly(pts, projectPoint);
 }
 
 /**
@@ -77,7 +89,12 @@ export function circle(plane: 'x' | 'y' | 'z', c: P3, r: number, n = 28): string
  * Side quads are tagged by the edge's outward normal so callers can light them:
  * 'top' (faces up), 'right' (faces +x) or 'dark' (faces down / away).
  */
-export function extrude(outline: [number, number][], y: number, depth: number) {
+export function extrude(
+  outline: [number, number][],
+  y: number,
+  depth: number,
+  projectPoint = project,
+) {
   // Force counter-clockwise winding (v up) so (dv, -du) is the outward normal.
   const area = outline.reduce((sum, [u, v], i) => {
     const [u2, v2] = outline[(i + 1) % outline.length];
@@ -93,13 +110,17 @@ export function extrude(outline: [number, number][], y: number, depth: number) {
     const nu = (v2 - v) / len;
     const nv = -(u2 - u) / len;
     const light: 'top' | 'right' | 'dark' = nv > 0.35 ? 'top' : nu > 0 ? 'right' : 'dark';
-    return { points: poly([back[i], back[j], front[j], front[i]]), light, depth: v + v2 };
+    return {
+      points: poly([back[i], back[j], front[j], front[i]], projectPoint),
+      light,
+      depth: v + v2,
+    };
   });
   // Paint lower/away faces first so lit faces end up on top.
   sides.sort(
     (a, b) => (a.light === 'dark' ? -1 : 0) - (b.light === 'dark' ? -1 : 0) || a.depth - b.depth,
   );
-  return { back: poly(back), sides, front: poly(front) };
+  return { back: poly(back, projectPoint), sides, front: poly(front, projectPoint) };
 }
 
 /** Polygon outline of a regular shape helper (stars, gears). */

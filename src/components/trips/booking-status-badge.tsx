@@ -1,4 +1,5 @@
 import React from 'react';
+import { Text } from 'react-native';
 import { BookingStatus } from '@/types';
 import { Badge, type BadgeTone } from '@/components/ui/primitives';
 
@@ -13,9 +14,30 @@ const STATUS: Record<BookingStatus, { label: string; tone: BadgeTone }> = {
 
 interface Props {
   status: BookingStatus;
+  compact?: boolean;
+  highlightCompletion?: boolean;
 }
 
-export function BookingStatusBadge({ status }: Props) {
+export function BookingStatusBadge({
+  status,
+  compact = false,
+  highlightCompletion = false,
+}: Props) {
   const { label, tone } = STATUS[status];
-  return <Badge label={label} tone={tone} variant="outline" />;
+  if (compact) {
+    return (
+      <Text
+        className={`text-right text-sm font-semibold ${tone === 'danger' ? 'text-danger' : 'text-muted'}`}
+      >
+        {label}
+      </Text>
+    );
+  }
+  return (
+    <Badge
+      label={label}
+      tone={highlightCompletion && status === BookingStatus.COMPLETED ? 'success' : tone}
+      variant="outline"
+    />
+  );
 }

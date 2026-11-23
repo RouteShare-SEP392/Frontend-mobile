@@ -2,9 +2,8 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
-import { UberTileIcon } from '@/components/ui/uber-tile-icon';
+import { VehicleThumb } from '@/components/common/vehicle-summary';
 import type { VehicleItem } from '@/graphql/queries/driver.queries';
-import { vehicleTile } from '@/lib/driver-kyc';
 import { KycStatusBadge } from './kyc-status-badge';
 import { RejectionNotice } from './rejection-notice';
 
@@ -46,28 +45,35 @@ export function VehicleCard({ vehicle, onOpen, onSubmitPaper }: Props) {
         onPress={onOpen}
         accessibilityRole="button"
         accessibilityLabel={`${name}, ${vehicle.plateNumber}. Xem chi tiết và thao tác`}
-        className="flex-row items-center p-4 active:bg-canvas"
+        className="gap-2 p-4 active:bg-surface-muted"
       >
-        <View className="w-14 h-14 rounded-2xl bg-canvas items-center justify-center">
-          <UberTileIcon name={vehicleTile(vehicle.vehicleType)} size={52} />
+        {showStatus && (
+          <View className="max-w-full self-end">
+            <KycStatusBadge status={status} />
+          </View>
+        )}
+        <View className="flex-row items-center gap-2">
+          <View className="min-w-0 flex-1">
+            <Text className="text-[15px] font-bold text-ink">{name}</Text>
+            <Text className="text-sm font-semibold text-ink mt-0.5">{vehicle.plateNumber}</Text>
+            <Text className="text-sm text-muted mt-0.5">
+              {vehicle.seatCapacity} chỗ · {vehicle.color}
+            </Text>
+          </View>
+          <VehicleThumb
+            type={vehicle.vehicleType}
+            photoUrl={vehicle.photoUrl}
+            width={64}
+            height={44}
+            label={name}
+            bare
+          />
+          <Icon icon={ChevronRight} size="sm" tone="subtle" />
         </View>
-        <View className="flex-1 ml-3 mr-2">
-          <Text className="text-[15px] font-bold text-ink" numberOfLines={1}>
-            {name}
-          </Text>
-          <Text className="text-sm font-semibold text-ink mt-0.5" numberOfLines={1}>
-            {vehicle.plateNumber}
-          </Text>
-          <Text className="text-sm text-muted mt-0.5" numberOfLines={1}>
-            {vehicle.seatCapacity} chỗ · {vehicle.color}
-          </Text>
-        </View>
-        <Icon icon={ChevronRight} size="sm" tone="subtle" />
       </Pressable>
 
-      {showStatus || stopped || needsPaper ? (
+      {stopped || needsPaper ? (
         <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-4 -mt-1">
-          {showStatus ? <KycStatusBadge status={status} /> : null}
           {stopped ? <VehicleUsage active={false} /> : null}
           {needsPaper ? (
             <Pressable

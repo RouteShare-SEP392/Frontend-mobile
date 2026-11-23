@@ -1,3 +1,4 @@
+import { UberGlyph } from '@/components/ui/uber-glyph';
 import React from 'react';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
@@ -11,6 +12,7 @@ export function PublishSubmitFooter({
   wizard: ReturnType<typeof usePublishTrip>;
   action?: {
     label: string;
+    homeIcon?: boolean;
     onPress: () => void | Promise<void>;
     disabled?: boolean;
     loading?: boolean;
@@ -69,6 +71,8 @@ export function PublishSubmitFooter({
       >
         {busy ? (
           <ActivityIndicator color={colors.white} />
+        ) : action?.homeIcon ? (
+          <UberGlyph name="home" size={24} tone="on-primary" />
         ) : (
           <Text cssInterop={false} style={styles.buttonText}>
             {label}

@@ -26,15 +26,19 @@ export function TripSection({
   badge = 0,
   collapsible = true,
   tone,
+  leading,
+  amount,
 }: {
   title: string;
-  summary: string;
+  summary?: string;
   children: React.ReactNode;
   defaultExpanded?: boolean;
   ready?: boolean;
   badge?: number;
   collapsible?: boolean;
   tone?: keyof typeof accents;
+  leading?: React.ReactNode;
+  amount?: string;
 }) {
   const [expanded, setExpanded] = useState<boolean | null>(() => (ready ? defaultExpanded : null));
   // Latch the initial choice only after the asynchronous summary is available.
@@ -48,24 +52,28 @@ export function TripSection({
         onPress={() => setExpanded(!open)}
         disabled={!collapsible}
         accessibilityRole={collapsible ? 'button' : undefined}
-        accessibilityLabel={title}
+        accessibilityLabel={amount ? title + ', ' + amount : title}
         accessibilityState={collapsible ? { expanded: open } : undefined}
-        style={styles.header}
+        cssInterop={false}
+        style={[styles.header, amount && open ? styles.highlighted : null]}
       >
-        {accent && (
-          <View style={[styles.icon, { backgroundColor: accent.background }]}>
-            <Icon icon={accent.icon} size="sm" tone={accent.tone} />
+        {leading || accent ? (
+          <View style={[styles.icon, { backgroundColor: accent?.background }]}>
+            {leading ?? (accent && <Icon icon={accent.icon} size="sm" tone={accent.tone} />)}
           </View>
-        )}
+        ) : null}
         <View style={styles.text}>
           <View style={styles.titleRow}>
             <Text style={styles.title}>{title}</Text>
             <PendingRequestBadge count={badge} />
           </View>
-          <Text style={styles.summary} numberOfLines={2}>
-            {summary}
-          </Text>
+          {summary ? (
+            <Text style={styles.summary} numberOfLines={2}>
+              {summary}
+            </Text>
+          ) : null}
         </View>
+        {amount ? <Text style={styles.amount}>{amount}</Text> : null}
         {collapsible && <Icon icon={open ? ChevronUp : ChevronDown} size="md" tone="muted" />}
       </Pressable>
       {collapsible && open && <View style={styles.body}>{children}</View>}
@@ -76,13 +84,29 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.white,
     borderRadius: 20,
+    overflow: 'hidden',
     borderWidth: 1,
     borderColor: colors.border,
     marginBottom: 12,
   },
   header: { minHeight: 76, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  text: { flex: 1 },
-  icon: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  text: { flex: 1, minWidth: 0 },
+  highlighted: { backgroundColor: colors.primarySoft },
+  amount: {
+    color: colors.primary,
+    fontSize: 16,
+    fontWeight: '700',
+    flexShrink: 0,
+    textAlign: 'right',
+  },
+  icon: {
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { fontSize: 15, fontWeight: '700', color: colors.text, flexShrink: 1 },
   summary: { fontSize: 12, lineHeight: 18, color: colors.textSecondary, marginTop: 5 },

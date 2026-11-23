@@ -1,3 +1,4 @@
+import { foregroundChatBehavior } from '@/features/booking-chat/chat-notification-state';
 import { Alert, Linking, Platform } from 'react-native';
 import { colors } from '@/theme/colors';
 import * as Device from 'expo-device';
@@ -19,12 +20,13 @@ if (!isExpoGoAndroid) {
     Notifications = require('expo-notifications');
     // Cấu hình cách hiển thị thông báo khi ứng dụng đang mở (Foreground)
     Notifications?.setNotificationHandler({
-      handleNotification: async () => ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: true,
-        shouldSetBadge: true,
-      }),
+      handleNotification: async (notification) =>
+        foregroundChatBehavior(notification.request.content.data) ?? {
+          shouldShowBanner: true,
+          shouldShowList: true,
+          shouldPlaySound: true,
+          shouldSetBadge: true,
+        },
     });
   } catch (err: any) {
     console.warn('⚠️ Không thể tải expo-notifications:', err?.message);

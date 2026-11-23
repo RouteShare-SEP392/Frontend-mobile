@@ -1,4 +1,4 @@
-import { vietnamDayKey } from '@/lib/trip-calendar';
+import { vietnamDayKey, formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -39,7 +39,7 @@ export function PublishRecurringConfirmation({
         requiresValidDraft: !w.templateSaveUncertain,
       }
     : posted
-      ? { label: 'Về trang chủ', onPress: w.resetWizard, requiresValidDraft: false }
+      ? { label: 'Về trang chủ', homeIcon: true, onPress: w.resetWizard, requiresValidDraft: false }
       : {
           label: batch.uncertain ? 'Thử lại xác nhận đăng' : `Đăng ${batch.dates.length} chuyến`,
           onPress: batch.confirm,
@@ -58,8 +58,8 @@ export function PublishRecurringConfirmation({
       )}
       {batch.preview && (
         <Text cssInterop={false} style={styles.hint}>
-          Đợt đăng {batch.preview.windowStart.split('-').reverse().slice(0, 2).join('/')} –{' '}
-          {batch.preview.windowEnd.split('-').reverse().slice(0, 2).join('/')}
+          Đợt đăng {formatVietnamDisplayDate(batch.preview.windowStart)} –{' '}
+          {formatVietnamDisplayDate(batch.preview.windowEnd)}
         </Text>
       )}
       {posted && (

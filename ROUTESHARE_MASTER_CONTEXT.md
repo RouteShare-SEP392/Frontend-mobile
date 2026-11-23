@@ -26,7 +26,7 @@ Commit convention (confirmed 29/10/2026): use natural English Conventional Commi
 
 ### Publication entry and mode selection
 
-- Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Driver origins use green circles; passenger pickups use green pins; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Trip detail (17/11/2026): on the driver's map each confirmed passenger's own pickup and dropoff (their sub-segment) is a hollow white dot with a dark outline (`ring` marker), distinct from amber rest stops and the trip's filled origin dot / destination pin; the passenger's view keeps the filled origin dot and the destination pin. Keep GPS/navigation distinct and anchor circles at center, pins at tip. Passenger live-trip map (17/11/2026): always shows a car icon for the vehicle (`vehicle` marker, rotated to heading — not the navigation arrow), their pickup as a green pin ("Điểm đón của bạn") for the whole ride including after BOARD, and their dropoff/destination as a red pin ("Điểm đến của bạn"); the passenger's own GPS dot disappears after BOARD. The driver's map is unchanged (navigation arrow, pickups removed after BOARD).
+- Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Origin dots use the shared dark-green center and pale-green ring; passenger pickup pins remain green; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Driver maps use a small green pin with a white center for pickup, a small red-headed pushpin with a dark gray needle for passenger dropoff, and a standard solid red pin for the trip destination. Numbered amber circles identify scheduled rests. Keep GPS/navigation distinct and anchor circles at center, pins at tip. Passenger live-trip map (17/11/2026): always shows a car icon for the vehicle (`vehicle` marker, rotated to heading — not the navigation arrow), their pickup as a green pin ("Điểm đón của bạn") for the whole ride including after BOARD, and their dropoff/destination as a red pin ("Điểm đến của bạn"); the passenger's own GPS dot disappears after BOARD. The driver's map shows the navigation marker and removes each resolved pickup.
 
 
 - Publishing step 5 embeds the authoritative recurring batch preview, per-date eligibility/reasons and date deselection, then explicitly publishes the selected batch in place. Do not navigate to a separate recurring-check screen from the publishing wizard. Recheck in the server transaction, retain idempotent retries and invalidate the preview when the draft changes.
@@ -45,7 +45,7 @@ Commit convention (confirmed 29/10/2026): use natural English Conventional Commi
 
 ### Notification inbox presentation
 
-- The mobile notification inbox groups cursor-paginated items by Vietnam calendar day with clear separators. Opening persisted notification content must not depend on mark-read or subject-detail network requests; navigation to the subject remains explicit and authorized by its destination API.
+- Mobile date labels use “07 Th11 2026” and date-time labels use “23:58, 07 Th11 2026”. The mobile notification inbox groups cursor-paginated items by Vietnam calendar day. Use gray dividers, event icons on the left, and title and time above the message preview. Use a light green row background for unread items. Opening persisted notification content must not depend on mark-read or subject-detail network requests; navigation to the subject remains explicit and authorized by its destination API.
 - Keep 20-item cursor pages and merge identical day sections across page boundaries. Use Today/Yesterday/date headings in Vietnamese, distinguish receipt time from scheduled trip time, and preserve unread state. Display persisted notification details immediately; mark-read failures are retryable without blocking reading. Separate initial loading, refresh and load-more indicators; retain loaded items on page failures.
 
 
@@ -773,27 +773,91 @@ Table reviews {
   }
 }
 
-Table trip_conversations {
+Table booking_chat_conversations {
   id uuid [pk]
-  trip_id uuid [not null]
-  participant_one_id uuid [not null]
-  participant_two_id uuid [not null]
-  created_at timestamp [default: `now()`]
+  booking_id uuid [unique]
+  enrollment_id uuid [unique]
+  send_cutoff_at timestamptz
+  created_at timestamptz [not null]
+  Note: 'Exactly one booking or enrollment subject. Ownership derives from the subject.'
 }
 
-Table trip_messages {
-  id uuid [pk]
+Table booking_chat_messages {
+  position bigint [pk, increment]
+  id uuid [not null, unique]
   conversation_id uuid [not null]
-  sender_id uuid [not null]
-  content text [not null]
-  is_read boolean [not null, default: false]
-  created_at timestamp [default: `now()`]
-
+  sender_id uuid
+  client_request_id uuid
+  body text
+  milestone varchar(32)
+  created_at timestamptz [not null]
+  expires_at timestamptz [not null]
   indexes {
-    conversation_id
-    sender_id
-    created_at
+    (conversation_id, sender_id, client_request_id) [unique]
+    (conversation_id, milestone) [unique]
+    (conversation_id, position)
+    (expires_at, position)
+    (sender_id, created_at)
   }
+  Note: 'Participant messages require sender/request/body. System milestones require milestone only. Sender-time index is partial for participant messages.'
+}
+
+Table booking_chat_read_positions {
+  conversation_id uuid [not null]
+  account_id uuid [not null]
+  through_position bigint [not null]
+  indexes {
+    (conversation_id, account_id) [pk]
+  }
+}
+
+Table chat_push_deliveries {
+  id uuid [pk]
+  message_id uuid [not null]
+  recipient_id uuid [not null]
+  token_id uuid [not null]
+  token_fingerprint text [not null]
+  state text [not null, default: 'PENDING']
+  attempts integer [not null, default: 0]
+  available_at timestamptz [not null]
+  expires_at timestamptz [not null]
+  lease_until timestamptz
+  fence uuid
+  indexes {
+    (message_id, token_id) [unique]
+    (available_at, id)
+  }
+  Note: 'Transient per-device chat push delivery. Due index is partial for pending/leased rows. Token ID and fingerprint remain immutable delivery evidence.'
+}
+
+Table booking_incident_reports {
+  id uuid [pk]
+  booking_id uuid
+  enrollment_id uuid
+  reporter_id uuid [not null]
+  client_request_id uuid [not null]
+  description text [not null]
+  created_at timestamptz [not null]
+  indexes {
+    (reporter_id, client_request_id) [unique]
+    (created_at, id)
+  }
+  Note: 'Exactly one booking or enrollment subject.'
+}
+
+Table booking_incident_evidence {
+  report_id uuid [not null]
+  message_id uuid [not null]
+  position bigint [not null]
+  sender_id uuid [not null]
+  body text [not null]
+  sent_at timestamptz [not null]
+  expires_at timestamptz [not null]
+  indexes {
+    (report_id, message_id) [pk]
+    (expires_at, report_id, message_id)
+  }
+  Note: 'Evidence copies expire 30 days after capture independently of original message deletion.'
 }
 
 Table emergency_contacts {
@@ -937,13 +1001,20 @@ Ref: reviews.trip_id > trips.id
 Ref: reviews.booking_id > bookings.id
 Ref: reviews.reviewer_id > users.id
 Ref: reviews.reviewee_id > users.id
-Ref: trip_conversations.trip_id > trips.id
-Ref: trip_conversations.participant_one_id > users.id
-Ref: trip_conversations.participant_two_id > users.id
-Ref: trip_messages.conversation_id > trip_conversations.id
-Ref: trip_messages.sender_id > users.id
 
 // Emergency & Reports
+Ref: booking_chat_conversations.booking_id > bookings.id
+Ref: booking_chat_conversations.enrollment_id > recurring_trip_enrollments.id
+Ref: booking_chat_messages.conversation_id > booking_chat_conversations.id
+Ref: booking_chat_messages.sender_id > users.id
+Ref: chat_push_deliveries.message_id > booking_chat_messages.id
+Ref: chat_push_deliveries.recipient_id > users.id
+Ref: booking_chat_read_positions.conversation_id > booking_chat_conversations.id
+Ref: booking_chat_read_positions.account_id > users.id
+Ref: booking_incident_reports.booking_id > bookings.id
+Ref: booking_incident_reports.enrollment_id > recurring_trip_enrollments.id
+Ref: booking_incident_reports.reporter_id > users.id
+Ref: booking_incident_evidence.report_id > booking_incident_reports.id
 Ref: emergency_contacts.user_id > users.id
 Ref: sos_events.trip_id > trips.id
 Ref: sos_events.user_id > users.id
@@ -1036,7 +1107,7 @@ Ref: system_settings.updated_by > users.id
    - When trip finishes, calculate actual occupancy per leg:
      $$SegmentPrice = \\frac{LegDistance \\times CostPerKm}{1 + \\text{ActualBoardedPassengersOnLeg}}$$
    - \`base_amount\`: sum of passenger's share across their boarded legs.
-   - **Booking settlement**. Let `B` be the assigned booking base, `f` the snapshotted platform fee percentage, and `d` the snapshotted booking discount percentage. Compute `platformFee = B * f / 100`, `grossFare = B + platformFee`, `discount = grossFare * d / 100`, `payable = grossFare - discount`, and `driverNet = payable - platformFee`. The platform retains the full fee and the driver funds the full discount. A zero assigned base produces zero fee and zero payable.
+   - **Booking settlement**. Let `B` be the assigned booking base, `f` the snapshotted platform fee percentage, and `d` the snapshotted booking discount percentage. Compute `platformFee = B * f / 100`, `grossFare = B + platformFee`, `discount = grossFare * d / 100`, `unroundedPayable = grossFare - discount`, and `driverNet = payable - platformFee`. For new bookings, snapshot rounding to the nearest 100 VND after the discount, with 50 VND rounded up. Set driver net to the rounded payable minus the full fee. Keep allocation, fee and discount precision. Existing bookings retain their saved settlement policy. A zero assigned base produces zero fee and zero payable.
    - Booking \`fare_status\` transitions from \`ESTIMATED\` $\\to$ \`FINALIZED\`.
 
 ### 5.4 Payment & Settlement Flow
@@ -1293,7 +1364,7 @@ separate from the passenger /trip-detail.
 - Android dev client and web use Goong for trip search and publishing, including route preview and map picker; no silent Mapbox/Google provider fallback in these flows.
 - Publishing step 2 shares search's address editing/suggestions and confirmed map picking; publishing draft and search filters remain separate.
 - Full-screen Goong preview/picker use draggable information panels at 14%/50%/90% (default 50%); camera padding follows settled panel height without remounting the map.
-- Android search requests foreground GPS on entry; other flows request on the current-location button. Denial permits manual picking; no background tracking.
+- Location-capable maps check foreground permission and GPS on entry and on return from settings. Show a contextual hint only when a prerequisite is unavailable. The location button opens the relevant permission dialog or settings. Denial permits manual picking. Saved-route history remains readable without location. Keep tracking foreground-only.
 - Client map tiles key is EXPO_PUBLIC_GOONG_MAPTILES_KEY, server Places/Direction key is GOONG_API_KEY; never expose the server key. Missing map configuration/network failures show Vietnamese messages and retry.
 - Reuse computed publishing route; panel/price changes do not request routing. Changing an endpoint invalidates preview and stale responses. Existing fares, authorization, trip creation and DB schema remain unchanged.
 - Android Goong picker: use a hardware-accelerated native Modal without competing entry animations; mount the shared bottom sheet at its initial snap point without animation. At 90% expansion hide the floating header and reduce top camera padding to keep the remaining map strip clear. Verify repeated picker opening/cancellation and step 4/back on the emulator.
@@ -1323,6 +1394,7 @@ separate from the passenger /trip-detail.
 
 
 ## Five-step publishing UI - approved 12/10/2026
+- Step 1 uses white trip-type, vehicle and luggage options with a faint green surface and a green border when selected. Keep labels and artwork in their standard colors, and show a check mark on the selected vehicle.
 - FE flow: 1 vehicle/seats/luggage; 2 A/B and departure date/time; 3 preview/confirm the original route, then optionally add rests with locations/departures; 4 review the actual route through rests, full schedule, and enter pricing within configured bounds; 5 booking-approval mode, notes, summary, and publication. Step 4 does not publish.
 - Show five-step progress on every step. Use consistent green A/red B in fields/maps, icon controls near the map top below the header, one primary CTA per step, and a back arrow. Picker information, muted live pin coordinates, and confirmation must be visible; explain out-of-area rejection and block confirmation.
 - Commit/push only after user review and explicit authorization.
@@ -1402,7 +1474,6 @@ These decisions supersede earlier published-only approval, pre-pickup cancellati
 - Preserve coordinates at overlap: use explicit pin-tip/dot-center anchors and layering rather than geographic displacement. Missing/stale vehicle GPS never becomes a fabricated car at pickup/origin. Before verified boarding show vehicle and booked pickup together; after authoritative BOARD hide the redundant own dot but keep the passenger's pickup and destination pins (changed 17/11/2026: the passenger map always shows car, pickup and destination). Slice 1 lacks boarding state; do not infer it from GPS proximity.
 - Design: Frontend-mobile/docs/superpowers/specs/2026-10-25-passenger-live-map-markers-design.md (workspace-relative). Semantic variants, native pin-tip/dot-center anchors, vehicle heading, metre-based accuracy overlay and passenger car/pickup framing are implemented. Preserve manual pan; stale car omission and overlap-role regressions are covered. BOARD-dependent presentation remains deferred.
 
-- Trip detail markers (17/11/2026): on the driver's trip detail map each passenger pickup/dropoff is a hollow dot with a dark outline (`ring` marker variant, kept at its real coordinate); scheduled rest stops stay numbered amber/orange; trip origin is a filled dot and destination a pin. The passenger view keeps the filled origin dot and destination pin and shows no passenger dots.
 - Driver-map clarification (confirmed 25/10/2026): render the driver's fresh local GPS dot and route/milestones only; never add a separate vehicle icon or duplicate server-position marker on the driver view. The car icon is for passengers tracking the approaching vehicle.
 
 ### Flow 6 — optional role-specific reviews and history (clarified 18/11/2026)
@@ -1425,7 +1496,7 @@ These decisions supersede earlier published-only approval, pre-pickup cancellati
 
 ### Platform fee and driver-funded discount
 
-The default platform fee is 10% per booking through the typed `platformFeePercent` setting (0–100%, up to two decimal places). Snapshot the rate when publishing. Let `B` be the assigned booking base, `f` the snapshotted platform fee percentage, and `d` the snapshotted booking discount percentage. Compute `platformFee = B * f / 100`, `grossFare = B + platformFee`, `discount = grossFare * d / 100`, `payable = grossFare - discount`, and `driverNet = payable - platformFee`. The platform retains the full fee and the driver funds the full discount. A zero assigned base produces zero fee and zero payable. Finalized fares are immutable. Fare finalization and receipt confirmation are separate.
+The default platform fee is 10% per booking through the typed `platformFeePercent` setting (0–100%, up to two decimal places). Snapshot the rate when publishing. Let `B` be the assigned booking base, `f` the snapshotted platform fee percentage, and `d` the snapshotted booking discount percentage. Compute `platformFee = B * f / 100`, `grossFare = B + platformFee`, `discount = grossFare * d / 100`, `unroundedPayable = grossFare - discount`, and `driverNet = payable - platformFee`. For new bookings, snapshot rounding to the nearest 100 VND after the discount, with 50 VND rounded up. Set driver net to the rounded payable minus the full fee. Keep allocation, fee and discount precision. Existing bookings retain their saved settlement policy. A zero assigned base produces zero fee and zero payable. Finalized fares are immutable. Fare finalization and receipt confirmation are separate.
 
 
 ### Active journey runtime — development acceptance (2026-10-25)
@@ -1469,10 +1540,14 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 
 ### Trip history and real fare presentation (confirmed 04/11/2026)
 
+- The passenger total opens payment details showing the saved booking estimate, finalized amount, and collection status. Show intermediate price changes and payment method icons only from persisted price events and recorded payment methods.
+
+- Passenger history rows retain saved endpoint labels, show the pickup timestamp and recorded fare or status, and open the canonical booking detail. “Đặt lại” pre-fills a new search from saved booking coordinates when both points are available. The passenger chooses the new departure and submits the search explicitly.
+
 - Use one canonical booking/trip detail screen with prominent finalized money and expandable secondary journey/financial sections. Legacy fare links open canonical detail, not a sample receipt.
 - Passenger history identifies the selected booking, booked seats, saved pickup/dropoff, appointment and actual BOARD/ALIGHT timestamps, relevant planned rests, driver/vehicle media, server-owned review eligibility and separate collection status. Driver history retains per-booking journeys, collection controls, and server-owned finalized/collected/uncollected totals, snapshotted platform fee and earnings.
-- Never recalculate finalized prices, apply mock discounts, round away finalized decimals, replace missing money with zero, or infer receipt from completion. Zero finalized fares require no payment. Preserve cancellation/absence/breakdown outcomes and any finalized debts.
-- History maps reuse saved planned geometry and booked pins without GPS or Directions. No saved GPS trace is implied. Current booking detail does not expose passenger interval geometry/early-exit evidence, and trip detail does not expose actual start/end; do not infer these from nearest points, schedule or ETA. Support case submission, PDFs and price-change history await their own APIs.
+- Never recalculate finalized prices, apply mock discounts, replace missing money with zero, or infer receipt from completion. Zero finalized fares require no payment. Preserve cancellation/absence/breakdown outcomes and any finalized debts.
+- Passenger history displays the map above the booked endpoints in the same card. History maps reuse saved planned geometry and booked pins without GPS or Directions. No saved GPS trace is implied. Current booking detail does not expose passenger interval geometry/early-exit evidence, and trip detail does not expose actual start/end; do not infer these from nearest points, schedule or ETA. Support case submission, PDFs and price-change history await their own APIs.
 
 - Low-rating validation and sent history: both review mutations reject 1-2 stars without a non-blank trimmed comment before database writes; do not rewrite historical reviews. "Đánh giá của tôi" lists only the authenticated reviewer's submitted reviews, newest first with bounded cursor pagination, optional booking filter, stars/tags/comment and journey context. It exposes no other person's private comments and offers no edit/delete action. Open it from Profile or an already-reviewed booking; clear displayed state across account changes, avoid polling and refresh after submission. Public received-review history and mutual-review visibility policies are outside this screen.
 - Sent-review history uses the additive review_sent_timeline index migration (1793750400000) before rollout; it changes no reviews or ratings.
@@ -1544,3 +1619,33 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Show schedule conflicts as soon as the driver selects a vehicle and departure with a known route ETA, or the passenger has a pickup/dropoff ETA. Revalidate at write time. Driver and vehicle trips use the existing inclusive 30-minute buffer. Passenger bookings check against confirmed pickup-to-dropoff intervals without that buffer. Unpublished recurring templates do not reserve time.
 
 - Home upcoming trip cards show “Định kỳ” from server recurring trip metadata and use a small green departure or pickup dot with a red destination pin.
+
+### Chat runtime contract
+
+- Release booking chat first, then recurring enrollment chat using the shared chat infrastructure and screen.
+
+- Use the RouteShare NestJS backend for chat. GraphQL handles sends, history and read state. PostgreSQL is authoritative. Deliver realtime updates over WebSocket after commit, catch up from persisted history after reconnect, and reuse the BullMQ/FCM push pipeline.
+- Authenticate WebSocket connections with JWT. Enforce the same server-side participant and lifecycle authorization for GraphQL operations, WebSocket subscriptions and delivery, and push deep links. Enforce send and read cutoffs for existing sessions as well as new requests.
+- Limit participant sends to 10 new messages per account in a rolling 30-second window by default, across devices and both conversation types. Successful idempotent replays do not consume another slot. On rate limiting, preserve the message content for an explicit retry.
+
+- Booking and enrollment conversations open in a dedicated full-screen chat view.
+- The chat header shows the other participant name and a context subtitle. Booking chat shows the trip date and saved pickup appointment in Vietnam time. Enrollment chat shows the Định kỳ context and currently approved weekdays.
+- In the initial release, passengers open booking chat from booking detail or the active journey, drivers open it from the relevant booking row, and both open enrollment chat from enrollment details. Show “Nhắn tin” while sending is allowed and “Xem tin nhắn” during the read-only window. Authorized push links open the conversation directly.
+- Both conversation types support plain text and preset replies in the initial release. Preset replies appear above the composer and populate an editable draft. The user explicitly sends the draft.
+- Booking chat shows system milestones once per committed booking confirmation and trip start. Render confirmation with a check-circle icon and trip start with a vehicle icon. Broadcast affected booking chat updates after the trip-start transaction commits. Confirmation covers manual and automatic approval. Trip start appears for confirmed bookings still participating at start. Bookings approved after start show their confirmation and the current active trip state. Milestones do not increment unread message counts or send additional push notifications. Existing lifecycle notifications remain authoritative.
+- For participant messages in booking and enrollment chat, use the generic push text 'Bạn có tin nhắn mới' when the recipient is outside the app. Tapping the notification opens the authorized conversation.
+- Advance the account read position only through the latest message actually displayed in the open conversation. New messages below the visible area remain unread. Synchronize unread counts across devices for the same account.
+- Show sending until server persistence is acknowledged. Preserve failed message content for explicit user retry using the original send identifier to avoid duplicates. Reject new sends after the conversation cutoff and surface the closed state.
+
+- Each booking has its own private conversation between the trip owner driver and the booking holder, including multi-seat bookings, dated bookings from the same recurring enrollment, and rebookings. Booking chat opens when the booking becomes CONFIRMED, for both automatic and manual approval.
+- Booking chat sending closes immediately on pre-boarding cancellation or recorded absence. Verified ALIGHT and trip termination due to breakdown while the passenger is onboard start a server-configured send grace period (default 120 minutes), measured from the persisted event time. Snapshot the send cutoff at the qualifying event. Setting changes apply to future qualifying events. After the cutoff, the conversation becomes read-only.
+- Each recurring enrollment has a separate private conversation between the template owner driver and the enrollment holder. Sending opens on driver approval and closes when the enrollment stops. Individual dated booking changes follow their own lifecycle. Chat does not amend the enrollment; schedule changes follow the enrollment revision workflow.
+- Participants may view booking and recurring enrollment chat history for 24 hours after sending closes. Participant access ends at that deadline.
+- Delete each message when it reaches the server-configured retention period (default 30 days from sending), including in open booking and enrollment conversations. Record each message's expiry when it is accepted. Retention setting changes apply only to new messages. ADMIN may save only selected relevant participant messages still available from the reported conversation. Evidence copies expire 30 days after they are saved. The original messages retain their own expiry. Reports remain available after message deletion.
+- Trip history has passenger and driver filters and a shared row layout. The filter bar progressively hides on downward scrolling and reappears on upward scrolling without changing the selection. Show the role icon and label, the Định kỳ badge for recurring trips, and the amount or status in the top row. Show finalized passenger fares as outgoing amounts and confirmed driver receipts as incoming amounts. Báo cáo sự cố in trip history targets the dated booking. The same action in recurring enrollment details targets incidents specific to the enrollment conversation. Reporting remains available after participant chat access ends. Submitting a report preserves the conversation's existing send and read lifecycle.
+- Users with the ADMIN role may view relevant messages from the reported conversation when handling the report. Access requires the ADMIN role and a valid report linked to the conversation.
+- The Báo cáo sự cố form displays: “Quản trị viên có thể xem tin nhắn liên quan để xử lý báo cáo.”
+
+- Chat message alerts use transient push delivery and never create notifications inbox rows. Persist push delivery intents separately from inbox records. Booking and trip lifecycle notices retain their existing inbox behavior.
+
+- Chat push delivery is persisted per message/device in chat_push_deliveries and dispatched through the existing notification-push queue. Foreground devices suppress system chat banners/sound. A focused chat catches up via GraphQL on socket or push events; other screens show one generic in-app banner per message. Background/ordinary termination uses OS push presentation without waiting for presence TTL. Push receipt never marks messages read.

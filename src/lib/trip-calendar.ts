@@ -33,12 +33,7 @@ export function tripDayOptions(now = Date.now()) {
   return Array.from({ length: 8 }, (_, offset) => {
     const date = new Date(start + offset * DAY_MS);
     const key = vietnamDayKey(date);
-    const label = new Intl.DateTimeFormat('vi-VN', {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      weekday: 'short',
-      day: '2-digit',
-      month: '2-digit',
-    }).format(date);
+    const label = formatVietnamWeekdayDate(date, 'short');
     return { key, label, shortLabel: offset === 0 ? 'Hôm nay' : offset === 1 ? 'Ngày mai' : label };
   });
 }
@@ -55,17 +50,31 @@ export function formatVietnamTimeHm(iso?: string | null): string | undefined {
   }).format(date);
 }
 
-export function tripDateWeekdayLabel(iso: string): string {
-  const date = new Date(iso);
-  if (!Number.isFinite(date.getTime())) return 'Chưa rõ ngày';
-  const raw = new Intl.DateTimeFormat('vi-VN', {
+export function formatVietnamDisplayDate(iso?: string | Date | null): string {
+  if (!iso) return '';
+  const dayKey = vietnamDayKey(iso);
+  if (!dayKey) return '';
+  const [year, month, day] = dayKey.split('-');
+  return day + ' Th' + Number(month) + ' ' + year;
+}
+
+export function formatVietnamDisplayTimestamp(iso?: string | null): string {
+  const time = formatVietnamTimeHm(iso);
+  return time ? time + ', ' + formatVietnamDisplayDate(iso) : '';
+}
+
+export function formatVietnamWeekdayDate(date: Date, weekday: 'short' | 'long' = 'long') {
+  const day = formatVietnamDisplayDate(date);
+  if (!day) return 'Chưa rõ ngày';
+  const name = new Intl.DateTimeFormat('vi-VN', {
     timeZone: 'Asia/Ho_Chi_Minh',
-    weekday: 'long',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
+    weekday,
   }).format(date);
-  return raw.charAt(0).toUpperCase() + raw.slice(1);
+  return name.charAt(0).toUpperCase() + name.slice(1) + ', ' + day;
+}
+
+export function tripDateWeekdayLabel(iso: string): string {
+  return formatVietnamWeekdayDate(new Date(iso));
 }
 
 export function tripDepartureLabel(iso: string, now = Date.now()) {
@@ -83,11 +92,23 @@ export function tripDepartureLabel(iso: string, now = Date.now()) {
       ? 'Hôm nay'
       : key === vietnamDayKey(tripHorizon(now).start + DAY_MS)
         ? 'Ngày mai'
-        : new Intl.DateTimeFormat('vi-VN', {
-            timeZone: 'Asia/Ho_Chi_Minh',
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-          }).format(date);
-  return `${time} · ${label}`;
+        : formatVietnamDisplayDate(date);
+  return time + ', ' + label;
+}
+
+const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+/**
+ * First day in the search horizon on or after `fromKey` ("YYYY-MM-DD") whose weekday is in `days`
+ * ("T2"…"CN"). Falls back to the first matching day from today when none is left after `fromKey`.
+ */
+export function firstRecurringDayKey(
+  fromKey: string,
+  days: string[],
+  now = Date.now(),
+): string | null {
+  const matches = tripDayOptions(now)
+    .map((option) => option.key)
+    .filter((key) => days.includes(WEEKDAY_LABELS[new Date(`${key}T00:00:00Z`).getUTCDay()]));
+  return matches.find((key) => key >= fromKey) ?? matches[0] ?? null;
 }

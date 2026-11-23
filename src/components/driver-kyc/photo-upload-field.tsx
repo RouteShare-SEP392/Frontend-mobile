@@ -42,15 +42,17 @@ export function PhotoUploadField({
 }: Props) {
   const size = card ? { aspectRatio: CARD_ASPECT } : { height };
   return (
-    <View className={card ? 'w-full' : 'flex-1'}>
+    <View className="w-full">
       <Text className="text-sm font-semibold text-ink mb-2">{label}</Text>
       {uri ? (
-        <View className="relative">
+        <View
+          className="relative w-full overflow-hidden rounded-xl border border-border bg-surface-muted"
+          style={size}
+        >
           <Image
             source={{ uri }}
-            style={size}
-            className="w-full rounded-xl bg-surface-muted border border-border"
-            resizeMode="cover"
+            style={{ width: '100%', height: '100%' }}
+            resizeMode={card ? 'contain' : 'cover'}
           />
           {!locked && (
             <Pressable

@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import { recurringCalendar } from '@/lib/recurring-calendar';
 import { RouteMarker } from '@/components/common/route-marker';
 import React, { useState } from 'react';
@@ -105,8 +106,8 @@ export function PublishScheduleStep({
           </View>
           {recurringReview ?? (
             <Text cssInterop={false} style={styles.hint}>
-              {calendar.dates.length} chuyến dự kiến · {calendar.start.slice(8, 10)}/
-              {calendar.start.slice(5, 7)} – {calendar.end.slice(8, 10)}/{calendar.end.slice(5, 7)}
+              {calendar.dates.length} chuyến dự kiến · {formatVietnamDisplayDate(calendar.start)} –{' '}
+              {formatVietnamDisplayDate(calendar.end)}
             </Text>
           )}
         </View>

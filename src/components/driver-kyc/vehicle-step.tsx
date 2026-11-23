@@ -66,7 +66,9 @@ export function VehicleStep({
           allowedTypes={allowedTypes}
           licenseHint={
             allLicenses.length > 0 && allowedTypes.length < 3
-              ? 'Chỉ hiện loại xe phù hợp với bằng lái của bạn.'
+              ? allowedTypes.includes('MOTORBIKE')
+                ? 'Chỉ hiện loại xe phù hợp với bằng lái của bạn.'
+                : 'Bổ sung bằng lái xe máy (A1, A2 hoặc A) trong Hồ sơ tài xế để đăng ký xe máy.'
               : undefined
           }
         />

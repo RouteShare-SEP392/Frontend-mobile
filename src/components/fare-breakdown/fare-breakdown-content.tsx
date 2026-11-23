@@ -1,5 +1,8 @@
-import React from 'react';
-import { Text, View } from 'react-native';
+import { PaymentMethodIcon, PAYMENT_METHOD_LABEL } from './payment-method-icon';
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, Tag } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { Pressable, Text, View } from 'react-native';
 import { FareCard, FareLine } from './fare-card';
 import { bookingFare, collectionLabel, moneyLabel } from '@/lib/fare-breakdown';
 import type { BookingApi } from '@/types/booking-api';
@@ -34,12 +37,55 @@ export function BookingFareSummary({
   );
 }
 
-export function DriverFareSummary({ summary }: { summary: DriverTripSummary }) {
+export function DriverFareSummary({
+  summary,
+  historyLayout = false,
+  bookings,
+  hasMoreBookings = false,
+}: {
+  summary: DriverTripSummary;
+  historyLayout?: boolean;
+  bookings?: readonly BookingApi[];
+  hasMoreBookings?: boolean;
+}) {
+  if (historyLayout) {
+    const receivedInCash = Number(summary.collectedAmount) > 0;
+    const finalized = bookings?.filter((booking) => booking.fareStatus === 'FINALIZED') ?? [];
+    return (
+      <TripSection
+        title="Tiền thực nhận"
+        summary="Sau phí nền tảng"
+        amount={moneyLabel(summary.netCollectedAmount, true)}
+        tone="cost"
+        leading={receivedInCash ? <PaymentMethodIcon method="CASH" /> : undefined}
+      >
+        <FareLine label="Khách đã thanh toán" value={moneyLabel(summary.collectedAmount)} />
+        <FareLine label="Phí nền tảng cả chuyến" value={moneyLabel(summary.platformFee)} />
+        {Number(summary.uncollectedAmount) > 0 ? (
+          <FareLine label="Khoản chờ thanh toán" value={moneyLabel(summary.uncollectedAmount)} />
+        ) : null}
+        {finalized.length > 0 ? (
+          <View className="mt-2 border-t border-border pt-3">
+            <Text className="mb-1 text-sm font-semibold text-ink">Theo lượt đặt chỗ</Text>
+            {finalized.map((booking) => (
+              <HistoryFareBooking key={booking.id} booking={booking} />
+            ))}
+          </View>
+        ) : null}
+        {hasMoreBookings ? (
+          <Text className="mt-2 text-xs text-muted">
+            Mở Đặt chỗ trong chuyến để tải thêm lượt đặt.
+          </Text>
+        ) : null}
+      </TripSection>
+    );
+  }
+
   return (
     <>
       <FareCard title="Thu nhập">
         <Text className="text-3xl font-bold text-primary-dark">
-          {moneyLabel(summary.driverEarnings)}
+          {moneyLabel(summary.driverEarnings, true)}
         </Text>
         <Text className="text-xs text-muted mt-2">
           Phần tài xế nhận sau phí nền tảng; không đồng nghĩa đã thu đủ tiền.
@@ -55,8 +101,66 @@ export function DriverFareSummary({ summary }: { summary: DriverTripSummary }) {
         <FareLine label="Đã thu" value={moneyLabel(summary.collectedAmount)} />
         <FareLine label="Chưa thu" value={moneyLabel(summary.uncollectedAmount)} />
         <FareLine label="Phí nền tảng" value={moneyLabel(summary.platformFee)} />
-        <FareLine label="Thu nhập" value={moneyLabel(summary.driverEarnings)} strong />
+        <FareLine label="Thu nhập" value={moneyLabel(summary.driverEarnings, true)} strong />
       </TripSection>
     </>
+  );
+}
+
+function HistoryFareBooking({ booking }: { booking: BookingApi }) {
+  const [expanded, setExpanded] = useState(false);
+  const cash = booking.collectionState === 'RECEIVED' && Number(booking.totalAmount) > 0;
+  const discount = Number(booking.discountAmount);
+  const hasDiscount = Number.isFinite(discount) && discount > 0;
+  const percent = Number(booking.discountPercent);
+  const name = booking.passengerDisplayName || 'Hành khách';
+  const amount = moneyLabel(booking.totalAmount);
+  const row = (
+    <>
+      <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+        <Text className="shrink text-sm font-semibold text-ink" numberOfLines={1}>
+          {name}
+        </Text>
+        {hasDiscount && Number.isFinite(percent) && percent > 0 ? (
+          <View className="shrink-0 flex-row items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5">
+            <Icon icon={Tag} size="xs" tone="primary" />
+            <Text className="text-xs font-semibold text-primary">
+              {'−' + percent.toLocaleString('vi-VN') + '%'}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {cash ? (
+        <View accessible accessibilityLabel={PAYMENT_METHOD_LABEL.CASH} className="shrink-0">
+          <PaymentMethodIcon method="CASH" />
+        </View>
+      ) : null}
+      <Text className="shrink-0 text-sm font-semibold text-ink">{amount}</Text>
+    </>
+  );
+  return (
+    <View className="border-b border-border">
+      {hasDiscount ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={'Chi tiết giá ' + name}
+          accessibilityState={{ expanded }}
+          onPress={() => setExpanded((open) => !open)}
+          className="min-h-11 flex-row items-center gap-2 py-2"
+        >
+          {row}
+          <Icon icon={expanded ? ChevronUp : ChevronDown} size="sm" tone="muted" />
+        </Pressable>
+      ) : (
+        <View className="min-h-11 flex-row items-center gap-2 py-2">{row}</View>
+      )}
+      {hasDiscount && expanded ? (
+        <View className="pb-2">
+          <FareLine label="Giá gốc" value={moneyLabel(booking.originalFareAmount)} />
+          <FareLine label="Giảm giá" value={'−' + moneyLabel(booking.discountAmount)} />
+          <FareLine label="Khách phải trả" value={amount} strong />
+        </View>
+      ) : null}
+    </View>
   );
 }

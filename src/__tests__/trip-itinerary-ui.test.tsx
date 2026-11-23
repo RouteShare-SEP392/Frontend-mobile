@@ -34,9 +34,9 @@ const c = {
 it('shows the saved stop arrival, departure and wait without adding it to final ETA again', async () => {
   const ui = await render(<TripItinerary stops={[c, b, a]} />);
   expect(ui.getByText('Nghỉ B')).toBeTruthy();
-  expect(ui.getByText('Đến dự kiến: 08:30 13/10/2026')).toBeTruthy();
-  expect(ui.getByText('Rời: 08:45 13/10/2026 · nghỉ 15 phút')).toBeTruthy();
-  expect(ui.getByText('Đến dự kiến: 09:30 13/10/2026')).toBeTruthy();
+  expect(ui.getByText('Đến dự kiến: 08:30, 13 Th10 2026')).toBeTruthy();
+  expect(ui.getByText('Rời: 08:45, 13 Th10 2026 · nghỉ 15 phút')).toBeTruthy();
+  expect(ui.getByText('Đến dự kiến: 09:30, 13 Th10 2026')).toBeTruthy();
 });
 it('preserves scheduled rests in search adaptation and shows them before opening detail', async () => {
   const [trip] = adaptSearchMatches([
@@ -62,5 +62,5 @@ it('preserves scheduled rests in search adaptation and shows them before opening
   );
   expect(ui.getByText('Điểm nghỉ trong chặng · 1 điểm')).toBeTruthy();
   expect(ui.getByText('1. Nghỉ B')).toBeTruthy();
-  expect(ui.getByText('Đến 08:30 13/10/2026 · Rời 08:45 13/10/2026')).toBeTruthy();
+  expect(ui.getByText('Đến 08:30, 13 Th10 2026 · Rời 08:45, 13 Th10 2026')).toBeTruthy();
 });

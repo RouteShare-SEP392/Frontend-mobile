@@ -4,9 +4,10 @@ import { PassengerBoardingCode } from '@/components/active-trip/passenger-boardi
 import { PassengerJourneyExit } from '@/components/active-trip/passenger-journey-exit';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoadingState } from '@/components/ui/states';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import { ActiveTripMap } from '@/components/active-trip/active-trip-map';
 import { ActiveTripSheet } from '@/components/active-trip/active-trip-sheet';
@@ -18,7 +19,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) {
   const r = useActiveTrip(tripId, bookingId);
   const completion = useTripCompletion(tripId);
-  const router = useRouter();
   const sheet = useRef<BottomSheet>(null);
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -43,18 +43,10 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
   }, [user?.id, bookingId, boarded]);
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-      <View className="bg-surface px-4 flex-row items-center justify-between border-b border-border">
-        <Pressable
-          accessibilityLabel="Quay lại"
-          accessibilityRole="button"
-          className="h-11 w-11 items-center justify-center rounded-xl bg-brand-50 self-start"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
-        >
-          <Text className="text-brand-700">Quay lại</Text>
-        </Pressable>
-        <Text className="font-bold text-ink">Chuyến đang diễn ra</Text>
-        {r.view?.status === 'IN_PROGRESS' && <SosButton />}
-      </View>
+      <ScreenHeader
+        title="Chuyến đang diễn ra"
+        right={r.view?.status === 'IN_PROGRESS' ? <SosButton /> : undefined}
+      />
       {completion.error && (
         <View className="px-5 py-3 bg-danger-soft border-b border-danger/40">
           <Text accessibilityRole="alert" className="text-danger">
@@ -98,7 +90,18 @@ function Content({ tripId, bookingId }: { tripId: string; bookingId?: string }) 
       ) : (
         <>
           {r.locationError && (
-            <Text className="bg-warning-soft text-warning-text px-4 py-2">{r.locationError}</Text>
+            <View className="flex-row flex-wrap items-center gap-x-3 bg-warning-soft px-4 py-2">
+              <Text className="grow shrink text-warning-text">{r.locationError}</Text>
+              {r.requestLocation && (
+                <Pressable
+                  accessibilityRole="button"
+                  className="min-h-11 justify-center"
+                  onPress={() => void r.requestLocation?.()}
+                >
+                  <Text className="font-semibold text-primary">Bật định vị</Text>
+                </Pressable>
+              )}
+            </View>
           )}
           {r.error && (
             <Text className="bg-warning-soft text-warning-text px-4 py-2">

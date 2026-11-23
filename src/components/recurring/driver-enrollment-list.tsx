@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import { RecurringWeekdayChips } from '@/components/recurring/recurring-weekday-chips';
 import { CircleStop } from 'lucide-react-native';
 import { RouteConnector } from '@/components/recurring/route-connector';
@@ -90,7 +91,7 @@ export function DriverEnrollmentList({
     }
     const { title, document, field, message } = choices[choice];
     const dates = item.retainedUpcomingDates ?? [];
-    const retained = dates.map((date) => date.split('-').reverse().join('/')).join(', ');
+    const retained = dates.map(formatVietnamDisplayDate).join(', ');
     const confirmation =
       choice === 'stop' && dates.length
         ? `Các đặt chỗ định kỳ đã tạo vẫn được giữ: ${retained}.`
@@ -181,7 +182,7 @@ export function DriverEnrollmentList({
                 { label: 'Trả', place: item.scope.dropoffLabel },
               ].map(({ label, place }, index) => (
                 <View key={label} className="flex-row items-start gap-2">
-                  <View className="w-16">
+                  <View className="min-w-10 shrink-0">
                     {index === 0 ? (
                       <>
                         <Text className="font-bold text-ink">{item.scope.pickupWindowStart}</Text>
@@ -200,21 +201,13 @@ export function DriverEnrollmentList({
                             minute: '2-digit',
                           })}
                         </Text>
-                        <Text className="text-xs text-muted">
-                          {new Date(item.nextBookedDropoffAt).toLocaleDateString('vi-VN', {
-                            timeZone: 'Asia/Ho_Chi_Minh',
-                            day: '2-digit',
-                            month: '2-digit',
-                          })}
-                        </Text>
+                        <Text className="text-xs text-muted">Dự kiến</Text>
                       </>
                     ) : null}
                   </View>
-                  <RouteConnector continues={index === 0} />
+                  <RouteConnector continues={index === 0} compact />
                   <View className={index === 0 ? 'flex-1 pb-2' : 'flex-1'}>
-                    <Text className="text-xs text-muted">
-                      {index === 1 && item.nextBookedDropoffAt ? 'Trả dự kiến' : label}
-                    </Text>
+                    <Text className="text-xs text-muted">{label}</Text>
                     <Text className="font-semibold text-ink">{place}</Text>
                   </View>
                 </View>

@@ -1,16 +1,23 @@
-import { RecurringWeekdayChips } from '@/components/recurring/recurring-weekday-chips';
+import { formatVietnamTimeHm } from '@/lib/trip-calendar';
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
+import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
+import { vehicleTile } from '@/lib/driver-kyc';
+import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
+import { EnrollmentChatLink } from '@/features/booking-chat/booking-chat-link';
 import { RouteConnector } from '@/components/recurring/route-connector';
 import { EnrollmentStatusBadge } from '@/components/recurring/enrollment-status-badge';
+import { EnrollmentWeekdayRow } from '@/components/recurring/enrollment-weekday-row';
 import {
-  CalendarDays,
-  Ellipsis,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  CircleX,
-} from 'lucide-react-native';
+  EnrollmentOccurrenceRow,
+  isUpcomingOccurrence,
+} from '@/components/recurring/enrollment-occurrence-row';
+import {
+  EnrollmentManageSection,
+  EnrollmentModeSetting,
+} from '@/components/recurring/enrollment-manage-section';
+import { CalendarDays } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
-import { Alert, Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { RecurringPage } from '@/components/recurring/recurring-page';
 import { RecurringActionFeedback } from '@/components/recurring/recurring-action-feedback';
 import { useRecurringRefresh } from '@/hooks/use-recurring-refresh';
@@ -22,19 +29,8 @@ import {
 } from '@/graphql/recurring/recurring-enrollments';
 import { RecurringEnrollmentForm } from '@/components/recurring/recurring-enrollment-form';
 import { useAuth } from '@/context/auth.context';
-import {
-  useCancelRecurringBooking,
-  useRecurringEnrollment,
-  useRecurringSchedule,
-} from '@/hooks/use-recurring-enrollment';
-import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
-import {
-  recurringDateState,
-  recurringWeekdays,
-  recurringLocalDate,
-  recurringReason,
-} from '@/lib/recurring-enrollment-labels';
-import { RecurringBadge } from '@/components/ui/primitives';
+import { useRecurringEnrollment, useRecurringSchedule } from '@/hooks/use-recurring-enrollment';
+import { recurringWeekdays } from '@/lib/recurring-enrollment-labels';
 
 export default function Screen() {
   const { enrollmentId } = useLocalSearchParams<{ enrollmentId: string }>();
@@ -42,7 +38,7 @@ export default function Screen() {
   return user && enrollmentId ? (
     <Details key={user.id + ':' + enrollmentId} id={enrollmentId} actorId={user.id} />
   ) : (
-    <RecurringPage title="Đăng ký định kỳ">
+    <RecurringPage title="Đăng ký định kỳ" background="surface">
       <Text className="p-4">Đăng nhập để xem đăng ký.</Text>
     </RecurringPage>
   );
@@ -52,7 +48,6 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
   const r = useRecurringEnrollment(id);
   const router = useRouter();
   const [failedAvatar, setFailedAvatar] = useState<string>();
-  const [showModes, setShowModes] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [weekdayDraft, setWeekdayDraft] = useState<number[] | null>(null);
   const [renewing, setRenewing] = useState(false);
@@ -79,7 +74,7 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
   const schedule = useRecurringSchedule(e?.templateId);
   if (r.query.error || !e) {
     return (
-      <RecurringPage title="Đăng ký định kỳ">
+      <RecurringPage title="Đăng ký định kỳ" background="surface">
         <Pressable accessibilityRole="button" className="p-4" onPress={() => void r.refresh()}>
           <Text>{r.query.loading ? 'Đang tải…' : 'Không tải được đăng ký. Thử lại'}</Text>
         </Pressable>
@@ -89,57 +84,30 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
 
   const mine = e.passengerId === actorId;
   const pending = e.status === 'PENDING_APPROVAL';
-  const showDates = !pending || Boolean(dates?.length);
+  // Past dates stay out of "Chuyến sắp tới"; trip history keeps them.
+  const upcoming = dates?.filter((date) => isUpcomingOccurrence(date, now));
+  const showDates = !pending || Boolean(upcoming?.length);
+  const driverTemplate = schedule.data?.recurringSchedule.template;
+  const vehicleType = driverTemplate?.vehicleType;
+  const vehicleLabel = vehicleTypeLabel(vehicleType);
+  const showStatus = e.status !== 'APPROVED';
+  const hasDriverInfo = mine && Boolean(e.driverName);
+  const canContact =
+    e.status === 'APPROVED' || e.status === 'STOPPED' || e.status === 'NEEDS_CONSENT';
   const busy = r.action.busy || r.action.uncertain;
 
   return (
-    <RecurringPage title="Đăng ký định kỳ">
+    <RecurringPage title="Đăng ký định kỳ" background="surface">
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-        <View className="gap-3 rounded-2xl border border-gray-100 bg-surface p-4">
-          <View className="flex-row items-start gap-2">
-            <View className="flex-1 flex-row flex-wrap items-center gap-2">
-              <RecurringBadge label="Hằng tuần" />
-              <EnrollmentStatusBadge enrollment={e} />
+        <View className="gap-3 rounded-2xl border border-border bg-surface p-4">
+          {!hasDriverInfo && showStatus && <EnrollmentStatusBadge enrollment={e} />}
+          {!(mine && e.driverName) && canContact && (
+            <View className="items-end">
+              <EnrollmentChatLink enrollmentId={id} />
             </View>
-            {mine && e.status === 'APPROVED' && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Tùy chọn đăng ký"
-                disabled={busy}
-                className="h-11 w-11 items-center justify-center"
-                onPress={() =>
-                  Alert.alert('Lịch định kỳ', undefined, [
-                    { text: 'Đóng', style: 'cancel' },
-                    {
-                      text: 'Cập nhật đăng ký định kỳ',
-                      onPress: () => setWeekdayDraft(e.pendingWeekdays ?? e.scope.weekdays),
-                    },
-                    {
-                      text: 'Dừng đăng ký định kỳ',
-                      style: 'destructive',
-                      onPress: () =>
-                        Alert.alert(
-                          'Dừng đăng ký định kỳ?',
-                          'Các đặt chỗ đã tạo từ lịch này vẫn được giữ.',
-                          [
-                            { text: 'Quay lại', style: 'cancel' },
-                            {
-                              text: 'Dừng đăng ký',
-                              style: 'destructive',
-                              onPress: () => void r.stop(),
-                            },
-                          ],
-                        ),
-                    },
-                  ])
-                }
-              >
-                <Ellipsis size={20} color={colors.primary} />
-              </Pressable>
-            )}
-          </View>
+          )}
           {mine && e.driverName && (
-            <View className="flex-row items-center gap-3 border-b border-gray-100 pb-3">
+            <View className="flex-row items-center gap-3 border-b border-border pb-3">
               {e.driverAvatarUrl && e.driverAvatarUrl !== failedAvatar ? (
                 <Image
                   source={{ uri: e.driverAvatarUrl }}
@@ -159,13 +127,27 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
                   </Text>
                 </View>
               )}
-              <View className="flex-1">
-                <Text className="font-bold text-ink">{e.driverName}</Text>
-                {e.vehicleModel && (
-                  <Text className="text-xs text-muted">Xe dự kiến · {e.vehicleModel}</Text>
+              <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-3 gap-y-1">
+                <View className="min-w-0 shrink">
+                  <Text className="font-bold text-ink">{e.driverName}</Text>
+                  {(e.vehicleModel || vehicleLabel) && (
+                    <Text className="text-xs text-muted">
+                      {[e.vehicleModel, vehicleLabel].filter(Boolean).join(' · ')}
+                    </Text>
+                  )}
+                </View>
+                {vehicleLabel && (
+                  <View className="shrink-0">
+                    <UberTileIcon name={vehicleTile(vehicleType)} size={45} fit />
+                  </View>
                 )}
               </View>
+              {canContact && <EnrollmentChatLink enrollmentId={id} />}
             </View>
+          )}
+          {hasDriverInfo && showStatus && <EnrollmentStatusBadge enrollment={e} />}
+          {e.status === 'APPROVED' && e.waitingForTrips && (
+            <Text className="text-sm text-warning-strong">Chờ tài xế mở chuyến</Text>
           )}
           <View>
             {[
@@ -173,20 +155,18 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
               {
                 label: 'Trả',
                 place: e.scope.dropoffLabel,
-                time: e.nextBookedDropoffAt
-                  ? formatVietnamTimestamp(e.nextBookedDropoffAt).split(' ')[0]
-                  : null,
+                time: e.nextBookedDropoffAt ? formatVietnamTimeHm(e.nextBookedDropoffAt) : null,
               },
             ].map(({ label, place, time }, index) => (
               <View key={label} className="flex-row items-start gap-2">
-                <View style={{ width: 56, flexShrink: 0 }}>
+                <View className="min-w-10 shrink-0">
                   {time && <Text className="text-sm font-bold text-ink">{time}</Text>}
                   {index === 1 && time && <Text className="text-xs text-muted">Dự kiến</Text>}
                   {index === 0 && e.scope.pickupWindowEnd !== time && (
                     <Text className="text-xs text-muted">đến {e.scope.pickupWindowEnd}</Text>
                   )}
                 </View>
-                <RouteConnector continues={index === 0} />
+                <RouteConnector continues={index === 0} compact />
                 <View className={index === 0 ? 'flex-1 pb-2' : 'flex-1'}>
                   <Text className="text-xs text-muted">{label}</Text>
                   <Text className="text-sm font-semibold text-ink">{place}</Text>
@@ -194,22 +174,21 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
               </View>
             ))}
           </View>
-          {schedule.data && (
-            <Text className="text-xs text-muted">
-              Tài xế chạy{' '}
-              {schedule.data.recurringSchedule.template.weekdays
-                .map((day) => recurringWeekdays[day])
-                .join(' · ')}
-              {' · Xuất phát '}
-              {schedule.data.recurringSchedule.template.localTime}
-            </Text>
-          )}
-          <Text className="text-xs font-semibold text-muted">Ngày bạn đã chọn</Text>
-          <RecurringWeekdayChips weekdays={e.scope.weekdays} />
+          <Text className="text-xs text-muted">
+            {driverTemplate ? `Tài xế dự kiến xuất phát ${driverTemplate.localTime} · ` : ''}
+            {e.scope.seatsBooked} chỗ
+          </Text>
+          <Text className="text-xs font-semibold text-muted">Lịch đi của bạn</Text>
+          <EnrollmentWeekdayRow selected={e.scope.weekdays} driverDays={driverTemplate?.weekdays} />
           {e.status === 'APPROVED' && e.pendingWeekdays && (
-            <View className="gap-2">
-              <Text className="text-xs text-amber-900">Chờ duyệt lịch mới</Text>
-              <RecurringWeekdayChips weekdays={e.pendingWeekdays} />
+            <View className="gap-2 rounded-xl bg-warning-soft p-3">
+              <Text className="text-xs font-semibold text-warning-strong">
+                Chờ tài xế duyệt lịch mới
+              </Text>
+              <EnrollmentWeekdayRow
+                selected={e.pendingWeekdays}
+                driverDays={driverTemplate?.weekdays}
+              />
             </View>
           )}
           {weekdayDraft && e.status === 'APPROVED' && (
@@ -278,10 +257,6 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
               </View>
             </Modal>
           )}
-          <Text className="text-xs text-muted">
-            {e.mode === 'AUTO_BOOK' ? 'Tự động đặt chỗ' : 'Nhắc tôi xác nhận'} ·{' '}
-            {e.scope.seatsBooked} chỗ
-          </Text>
         </View>
         {pending && (
           <Text className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -326,56 +301,12 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
             }}
           />
         )}
-        <View className="gap-3">
-          {mine && e.status === 'APPROVED' && (
-            <>
-              <View className="gap-2 rounded-2xl bg-surface p-4">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: showModes }}
-                  onPress={() => setShowModes((value) => !value)}
-                  className="min-h-11 flex-row items-center justify-between gap-2"
-                >
-                  <View className="flex-1">
-                    <Text className="font-semibold text-ink">Khi có chuyến mới</Text>
-                    <Text className="text-xs text-muted">
-                      {e.mode === 'AUTO_BOOK' ? 'Tự động đặt chỗ' : 'Nhắc tôi xác nhận'}
-                    </Text>
-                  </View>
-                  {showModes ? (
-                    <ChevronUp size={16} color={colors.primary} />
-                  ) : (
-                    <ChevronDown size={16} color={colors.primary} />
-                  )}
-                </Pressable>
-                {showModes &&
-                  (['REMIND_TO_BOOK', 'AUTO_BOOK'] as const).map((mode) => (
-                    <Pressable
-                      key={mode}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: e.mode === mode, disabled: busy }}
-                      disabled={busy || e.mode === mode}
-                      className={`min-h-11 rounded-xl border p-3 ${e.mode === mode ? 'border-brand-700 bg-brand-50' : 'border-gray-200'}`}
-                      onPress={() => void r.mode(mode)}
-                    >
-                      <Text className="font-semibold text-ink">
-                        {e.mode === mode ? '✓  ' : ''}
-                        {mode === 'AUTO_BOOK' ? 'Tự động đặt chỗ' : 'Nhắc tôi xác nhận'}
-                      </Text>
-                      <Text className="text-xs text-muted">
-                        {mode === 'AUTO_BOOK'
-                          ? 'Tự đặt khi đúng lịch và còn chỗ.'
-                          : 'Bạn tự xác nhận từng lời mời.'}
-                      </Text>
-                    </Pressable>
-                  ))}
-              </View>
-            </>
-          )}
-        </View>
+        {mine && e.status === 'APPROVED' && (
+          <EnrollmentModeSetting mode={e.mode} busy={busy} onChange={(mode) => void r.mode(mode)} />
+        )}
         {showDates && <Text className="mt-2 font-bold text-ink">Chuyến sắp tới</Text>}
-        {showDates && dates?.length === 0 && (
-          <View className="items-center gap-1 rounded-xl border border-gray-100 bg-surface px-4 py-3">
+        {showDates && upcoming?.length === 0 && (
+          <View className="items-center gap-1 rounded-xl border border-border bg-surface px-4 py-3">
             <CalendarDays size={18} color={colors.primary} />
             <Text className="font-semibold text-ink">Chưa có chuyến</Text>
             <Text className="text-center text-sm text-muted">
@@ -386,128 +317,29 @@ function Details({ id, actorId }: { id: string; actorId: string }) {
           </View>
         )}
         {r.dates.error && <Text>Không tải được các ngày. Quay lại màn hình để thử lại.</Text>}
-        {r.dates.data?.recurringEnrollmentOccurrences.items.map((date) => (
-          <View
+        {upcoming?.map((date) => (
+          <EnrollmentOccurrenceRow
             key={date.id}
-            className={`relative gap-2 rounded-2xl border border-gray-100 bg-surface p-4 ${date.bookingId ? 'pr-14' : ''}`}
-          >
-            <View className="flex-row items-start justify-between gap-2">
-              <View className="flex-1 gap-1">
-                <Text className="font-bold text-ink">{recurringLocalDate(date.localDate)}</Text>
-                <Text className="self-start rounded-full bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">
-                  {recurringDateState(date.state)}
-                </Text>
-              </View>
-            </View>
-            {mine &&
-              date.bookingId &&
-              (date.bookingStatus === 'CONFIRMED' || date.bookingStatus === 'PENDING') &&
-              Date.parse(date.plannedPickupTime ?? '') > now && (
-                <View style={{ position: 'absolute', top: 0, right: 0, zIndex: 1 }}>
-                  <Cancellation bookingId={date.bookingId} disabled={busy} refresh={r.refresh} />
-                </View>
-              )}
-            {date.plannedDropoffTime && (
-              <Text className="text-xs text-muted">
-                Trả dự kiến {formatVietnamTimestamp(date.plannedDropoffTime)}
-              </Text>
-            )}
-            {date.reasonCode && <Text>{recurringReason(date.reasonCode)}</Text>}
-            {date.state === 'INVITED' &&
-              !date.releasedAt &&
-              date.priorityUntil &&
-              Date.parse(date.priorityUntil) > now && (
-                <Text>Ưu tiên đến {formatVietnamTimestamp(date.priorityUntil)}</Text>
-              )}
-            {date.bookingId && (
-              <View
-                pointerEvents="box-none"
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  justifyContent: 'center',
-                }}
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Xem đặt chỗ"
-                  className="h-11 w-11 items-center justify-center"
-
-                  onPress={() =>
-                    router.push({ pathname: '/booking/[id]', params: { id: date.bookingId! } })
-                  }
-                >
-                  <ChevronRight size={20} color={colors.primary} />
-                </Pressable>
-              </View>
-            )}
-            {mine &&
-              date.state === 'INVITED' &&
-              !date.releasedAt &&
-              date.priorityUntil &&
-              Date.parse(date.priorityUntil) > now && (
-                <View className="flex-row flex-wrap gap-3">
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={busy}
-                    className="min-h-11 justify-center"
-                    onPress={() => void r.invitation(date.occurrenceId, true)}
-                  >
-                    <Text>Xác nhận đặt {date.seatsBooked} chỗ</Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={busy}
-                    className="min-h-11 justify-center"
-                    onPress={() => void r.invitation(date.occurrenceId, false)}
-                  >
-                    <Text>Bỏ qua lời mời</Text>
-                  </Pressable>
-                </View>
-              )}
-          </View>
+            date={date}
+            mine={mine}
+            busy={busy}
+            now={now}
+            refresh={r.refresh}
+            onInvitation={(occurrenceId, accept) => void r.invitation(occurrenceId, accept)}
+            onOpenBooking={(bookingId) =>
+              router.push({ pathname: '/booking/[id]', params: { id: bookingId } })
+            }
+          />
         ))}
+        {mine && e.status === 'APPROVED' && (
+          <EnrollmentManageSection
+            busy={busy}
+            onChangeWeekdays={() => setWeekdayDraft(e.pendingWeekdays ?? e.scope.weekdays)}
+            onStop={() => void r.stop()}
+          />
+        )}
+        {canContact && <BookingIncidentAction bookingId={id} enrollment listRow />}
       </ScrollView>
     </RecurringPage>
-  );
-}
-
-function Cancellation({
-  bookingId,
-  disabled,
-  refresh,
-}: {
-  bookingId: string;
-  disabled: boolean;
-  refresh: () => Promise<void>;
-}) {
-  const { cancel: cancelBooking, loading } = useCancelRecurringBooking();
-
-  async function cancel() {
-    try {
-      await cancelBooking(bookingId);
-    } catch {
-      Alert.alert('Không thể hủy đặt chỗ', 'Vui lòng xem lại trạng thái đặt chỗ.');
-    }
-    await refresh().catch(() => {});
-  }
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Hủy đặt chỗ"
-      disabled={disabled || loading}
-      className="h-11 w-11 items-center justify-center "
-      onPress={() =>
-        Alert.alert('Hủy đặt chỗ?', 'Bạn sẽ hủy đặt chỗ của chuyến này.', [
-          { text: 'Quay lại', style: 'cancel' },
-          { text: 'Hủy đặt chỗ', style: 'destructive', onPress: () => void cancel() },
-        ])
-      }
-    >
-      <CircleX size={15} color={colors.dangerStrong} />
-    </Pressable>
   );
 }

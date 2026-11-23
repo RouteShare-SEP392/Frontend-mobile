@@ -191,8 +191,6 @@ export const routeMapStyles = StyleSheet.create({
   fullscreenBackBtn: {
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,

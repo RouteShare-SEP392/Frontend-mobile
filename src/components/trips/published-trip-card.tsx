@@ -36,10 +36,17 @@ interface Props {
   onOpen: (tripId: string) => void;
   pendingCount?: number;
   flat?: boolean;
+  showHistoryRole?: boolean;
 }
 
 /** A trip the current user published as a driver. */
-export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false }: Props) {
+export function PublishedTripCard({
+  trip,
+  onOpen,
+  pendingCount = 0,
+  flat = false,
+  showHistoryRole = false,
+}: Props) {
   const statusBadge = getStatusBadge(trip.status);
   const endedReason = publishedTripStatusParts(trip);
   const completed = trip.status === 'COMPLETED';
@@ -67,23 +74,30 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false
           : 'bg-surface rounded-2xl p-4 border border-neutral-100 mb-3 active:bg-surface-muted'
       }
     >
-      {/* Top Bar: Role & Status */}
-      <View className="flex-row items-center justify-between gap-2">
-        <TripRoleLabel isDriver />
+      {!flat && (
+        <View className="flex-row items-center justify-between gap-2">
+          <TripRoleLabel isDriver />
 
-        <View className="ml-auto flex-row flex-wrap items-center justify-end gap-2">
-          {trip.recurringTemplateId && <RecurringBadge />}
-          {trip.status !== 'PUBLISHED' && (
-            <Badge label={statusBadge.label} tone={statusBadge.tone} variant="outline" />
-          )}
+          <View className="ml-auto flex-row flex-wrap items-center justify-end gap-2">
+            {trip.recurringTemplateId && <RecurringBadge />}
+            {trip.status !== 'PUBLISHED' && (
+              <Badge label={statusBadge.label} tone={statusBadge.tone} variant="outline" />
+            )}
+          </View>
         </View>
-      </View>
+      )}
 
       {/* Departure Time & Pending Requests */}
       <View className="flex-row items-start justify-between gap-3 mt-2">
         <View className="flex-1">
           <Text className="text-lg font-bold text-ink">
             {flat ? tripDateWeekdayLabel(startAt) : tripDepartureLabel(startAt)}
+            {flat && (showHistoryRole || trip.recurringTemplateId) ? (
+              <Text className="text-sm font-medium text-muted">
+                {showHistoryRole ? ' · Tài xế' : ''}
+                {trip.recurringTemplateId ? ' · Định kỳ' : ''}
+              </Text>
+            ) : null}
           </Text>
           <Text className="text-xs text-muted mt-0.5">
             {trip.totalDistanceKm > 0
@@ -92,6 +106,9 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false
             Chia sẻ {trip.totalSeatsOffered} ghế
           </Text>
         </View>
+        {flat && trip.status !== 'PUBLISHED' && (
+          <Badge label={statusBadge.label} tone={statusBadge.tone} variant="outline" />
+        )}
         {pendingCount > 0 && trip.status === 'PUBLISHED' && (
           <View className="flex-row items-center gap-1.5 shrink">
             <PendingRequestBadge count={pendingCount} />
@@ -100,7 +117,7 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false
         )}
       </View>
 
-      {/* Route & Rest Stops */}
+      {/* Route with rest stops on the connector */}
       <View className={flat ? 'mt-2' : 'mt-3'}>
         <RouteEndpoints
           origin={originStop?.stopName || originStop?.stopAddress || 'Điểm đón'}
@@ -111,7 +128,8 @@ export function PublishedTripCard({ trip, onOpen, pendingCount = 0, flat = false
           destinationTime={flat ? formatVietnamTimeHm(endAt) : undefined}
           destinationTimeHint={flat && !completed ? 'Dự kiến' : undefined}
           stops={intermediateStops.map((stop) => ({
-            label: stop.stopName || stop.stopAddress || 'Điểm nghỉ',
+            label: stop.stopName || stop.stopAddress,
+            hint: stopArea(stop),
           }))}
         />
       </View>

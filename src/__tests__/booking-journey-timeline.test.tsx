@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import { BookingJourneyTimeline } from '@/components/booking/booking-journey-timeline';
 import type { BookingPreviewApi } from '@/types/booking-api';
 import type { TripDetailStop } from '@/types/trip-detail';
@@ -34,9 +34,15 @@ it('shows saved rest arrival and departure without adding wait time to the saved
   expect(view.getByText(/Dự kiến 60 phút trên xe/)).toBeTruthy();
   expect(view.getByText(/Nghỉ 1 · Trong chặng/)).toBeTruthy();
   expect(view.queryByText(/Ngoài chặng/)).toBeNull();
-  expect(view.getByText('Thời gian nghỉ trong chặng: 10 phút')).toBeTruthy();
+  expect(view.getByText('Thời gian nghỉ: 10 phút')).toBeTruthy();
   expect(view.getByText(/Đến .*23:45.*Rời .*23:55/)).toBeTruthy();
   expect(view.getByText(/Trả bạn · .*00:30/)).toBeTruthy();
+  expect(view.queryByText(/Giờ đón trên là giờ hẹn/)).toBeNull();
+  const info = view.getByRole('button', { name: 'Chú thích lịch trình' });
+  await fireEvent.press(info);
+  expect(view.getByText(/Giờ đón trên là giờ hẹn/)).toBeTruthy();
+  await fireEvent.press(info);
+  expect(view.queryByText(/Giờ đón trên là giờ hẹn/)).toBeNull();
 });
 
 it('shows the rest stop address under a short stop name so the passenger knows which place', async () => {

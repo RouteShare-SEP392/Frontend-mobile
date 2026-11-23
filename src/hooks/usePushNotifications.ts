@@ -1,6 +1,13 @@
+import {
+  beginChatSession,
+  clearChatBanner,
+  dispatchForegroundChat,
+  isChatNotification,
+  parseChatPush,
+} from '@/features/booking-chat/chat-notification-state';
 import { ACTIVE_TRIP_QUERY } from '@/graphql/queries/active-trip.queries';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Alert, AppState, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { FARE_UPDATED_NOTIFICATION_TITLE } from '@/lib/fare-breakdown';
 import { resolveBookingNotificationTarget } from '@/lib/notification-navigation';
@@ -44,6 +51,18 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
 
   const notificationListener = useRef<SubscriptionLike | null>(null);
   const responseListener = useRef<SubscriptionLike | null>(null);
+
+  useEffect(() => {
+    if (!listen) return;
+    beginChatSession(isAuthenticated ? (user?.id ?? null) : null);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') clearChatBanner();
+    });
+    return () => {
+      subscription.remove();
+      beginChatSession(null);
+    };
+  }, [isAuthenticated, user?.id, listen]);
 
   // 1. Tự động lấy token và đăng ký lên Server khi người dùng đã đăng nhập
   useEffect(() => {
@@ -89,13 +108,32 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       if (responseId === lastHandledResponseId) return;
       lastHandledResponseId = responseId;
       const data = response.notification.request.content.data;
+      if (isChatNotification(data) && data?.recipientId !== user?.id) return;
+
       try {
+        if (
+          data?.notificationType === 'enrollment.chat.message' &&
+          typeof data.recurringEnrollmentId === 'string'
+        ) {
+          router.push({
+            pathname: '/booking-chat',
+            params: { enrollmentId: data.recurringEnrollmentId },
+          });
+          return;
+        }
         if (
           typeof data?.recurringEnrollmentId === 'string' ||
           typeof data?.recurringManagementId === 'string' ||
           typeof data?.recurringTemplateId === 'string'
         ) {
           router.push('/notifications');
+          return;
+        }
+        if (
+          data?.notificationType === 'booking.chat.message' &&
+          typeof data.bookingId === 'string'
+        ) {
+          router.push({ pathname: '/booking-chat', params: { bookingId: data.bookingId } });
           return;
         }
         const isFareNotice =
@@ -141,6 +179,13 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
     // Nhận thông báo khi đang ở trong app (Foreground)
     notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
       const data = notification?.request.content.data;
+      if (data && isChatNotification(data)) {
+        const event = parseChatPush(data);
+        if (event && user?.id && AppState.currentState === 'active')
+          dispatchForegroundChat(user.id, event);
+        return;
+      }
+
       const tripChanged = typeof data?.tripId === 'string' || typeof data?.bookingId === 'string';
       const recurringChanged =
         typeof data?.recurringManagementId === 'string' ||
@@ -200,7 +245,7 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
         responseListener.current.remove();
       }
     };
-  }, [router, client, isAuthenticated, listen]);
+  }, [router, client, isAuthenticated, user?.id, listen]);
 
   // 3. Hàm hủy đăng ký token khi đăng xuất
   const unregisterToken = async () => {

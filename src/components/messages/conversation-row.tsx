@@ -1,49 +1,64 @@
 import React, { useCallback } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Avatar } from '@/components/ui/primitives';
+import { Avatar, RecurringBadge } from '@/components/ui/primitives';
+import { UberGlyph } from '@/components/ui/uber-glyph';
 import { ConversationPreview } from '@/hooks/use-conversations';
 import { formatMessageTime } from '@/lib/format-date';
 
 interface Props {
   preview: ConversationPreview;
-  onPress: (id: string) => void;
+  onPress: (preview: ConversationPreview) => void;
 }
 
 export const ConversationRow = React.memo(function ConversationRow({ preview, onPress }: Props) {
-  const handlePress = useCallback(() => onPress(preview.id), [onPress, preview.id]);
+  const handlePress = useCallback(() => onPress(preview), [onPress, preview]);
   const hasUnread = preview.unreadCount > 0;
+  const roleLabel = preview.counterpartIsDriver ? 'Tài xế' : 'Hành khách';
 
   return (
     <Pressable
       onPress={handlePress}
       className="flex-row items-center py-3 border-b border-neutral-100 min-h-[64px] active:opacity-70"
       accessibilityRole="button"
-      accessibilityLabel={`Tin nhắn với ${preview.name}${
+      accessibilityLabel={`Tin nhắn với ${preview.name}, ${roleLabel}${preview.isRecurring ? ', định kỳ' : ''}${
         hasUnread ? `, ${preview.unreadCount} tin chưa đọc` : ''
       }`}
     >
       <Avatar name={preview.name} uri={preview.avatarUrl} size={48} />
-      <View className="flex-1 ml-3">
-        <View className="flex-row justify-between items-center">
-          <Text className="flex-1 text-[15px] font-semibold text-ink" numberOfLines={1}>
-            {preview.name}
-          </Text>
-          <Text className="text-xs text-muted ml-2">
-            {formatMessageTime(preview.lastMessageAt)}
-          </Text>
+      <View className="min-w-0 flex-1 ml-3">
+        <View className="flex-row flex-wrap items-center gap-1.5">
+          <Text className="min-w-0 shrink text-[15px] font-semibold text-ink">{preview.name}</Text>
+          <View className="shrink-0 flex-row items-center gap-0.5">
+            <UberGlyph
+              name={preview.counterpartIsDriver ? 'driver' : 'account'}
+              size={15}
+              tone="muted"
+            />
+            <Text
+              className="text-xs font-medium text-muted"
+              style={{ flexShrink: 0 }}
+              numberOfLines={1}
+            >
+              {roleLabel.replace(' ', '\u00A0')}
+            </Text>
+          </View>
+          {preview.isRecurring && <RecurringBadge className="shrink-0" />}
+          {hasUnread && (
+            <View className="ml-auto h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-primary px-1.5">
+              <Text className="text-[11px] font-bold text-on-primary">{preview.unreadCount}</Text>
+            </View>
+          )}
         </View>
-        <View className="flex-row items-center mt-0.5">
+        <View className="mt-0.5 flex-row items-center gap-2">
           <Text
             className={`flex-1 text-sm ${hasUnread ? 'text-ink font-medium' : 'text-muted'}`}
             numberOfLines={1}
           >
             {preview.lastMessageFromMe ? `Bạn: ${preview.lastMessage}` : preview.lastMessage}
           </Text>
-          {hasUnread && (
-            <View className="min-w-[20px] h-5 rounded-full bg-primary items-center justify-center px-1.5 ml-2">
-              <Text className="text-[11px] font-bold text-on-primary">{preview.unreadCount}</Text>
-            </View>
-          )}
+          <Text className="shrink-0 text-xs text-muted">
+            {formatMessageTime(preview.lastMessageAt)}
+          </Text>
         </View>
       </View>
     </Pressable>

@@ -16,7 +16,7 @@ const booking = {
   plannedPickupTime: '2026-11-04T01:00:00Z',
   plannedDropoffTime: '2026-11-04T02:00:00Z',
 } as BookingApi;
-it('uses booked pins and saved planned context with location disabled and no invented segment', async () => {
+it('uses booked pins and highlights the saved planned route with location disabled', async () => {
   mockMap.mockClear();
   const stop = (id: string, hour: string) => ({
     id,
@@ -37,8 +37,12 @@ it('uses booked pins and saved planned context with location disabled and no inv
   const props = mockMap.mock.calls.at(-1)![0];
   expect(props.locationEnabled).toBe(false);
   expect(props.markers?.map((m) => m.id)).toEqual(['pickup', 'dropoff', 'inside']);
-  expect(props.contextPolyline?.length).toBeGreaterThan(1);
-  expect(props.polyline).toBeUndefined();
+  expect(props.polyline).toEqual([
+    { latitude: 38.5, longitude: -120.2 },
+    { latitude: 40.7, longitude: -120.95 },
+    { latitude: 43.252, longitude: -126.453 },
+  ]);
+  expect(props.contextPolyline).toBeUndefined();
 });
 it('does not turn absent coordinates into a pin at zero', async () => {
   mockMap.mockClear();
@@ -46,5 +50,5 @@ it('does not turn absent coordinates into a pin at zero', async () => {
     <HistoryRouteMap booking={{ ...booking, pickupLatitude: null, dropoffLatitude: null }} />,
   );
   expect(mockMap).not.toHaveBeenCalled();
-  expect(ui.getByText('Chưa có tọa độ đã lưu cho chặng này.')).toBeTruthy();
+  expect(ui.getByText('Chưa có tọa độ cho chặng này.')).toBeTruthy();
 });

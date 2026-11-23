@@ -1,4 +1,4 @@
-import { routeMarkerPresentation } from '@/lib/route-marker-presentation';
+import { driverPinStyle, routeMarkerPresentation } from '@/lib/route-marker-presentation';
 import { UserAccuracyLayer } from './user-accuracy-layer.native';
 import { RouteCorridorLayer } from './route-corridor-layer.native';
 import {
@@ -265,6 +265,12 @@ function GoongMapLibreMapInner({
       }
       return;
     }
+    if (gps.status === 'disabled' && Platform.OS === 'android') {
+      await Linking.sendIntent('android.settings.LOCATION_SOURCE_SETTINGS').catch(() =>
+        Linking.openSettings(),
+      );
+      return;
+    }
     if (!gps.canAskAgain) {
       await Linking.openSettings();
       return;
@@ -518,14 +524,18 @@ function GoongMapLibreMapInner({
                             ? 40
                             : marker.variant === 'vehicle' || marker.variant === 'navigation'
                               ? 30
-                              : 20,
+                              : driverPinStyle(marker.variant)
+                                ? 22
+                                : 20,
                       }
                     : undefined
                 }
                 onPress={() => onMarkerPress?.(marker)}
                 anchor={routeMarkerPresentation(marker).anchor}
               >
-                {marker.variant || (Platform.OS === 'android' && marker.role) ? (
+                {marker.variant ||
+                marker.role === 'origin' ||
+                (Platform.OS === 'android' && marker.role) ? (
                   <AndroidRouteMarker
                     role={marker.role ?? 'waypoint'}
                     variant={marker.variant}
@@ -574,7 +584,7 @@ function GoongMapLibreMapInner({
             accessibilityLabel={
               isRouteRecenter
                 ? 'Về toàn bộ lộ trình'
-                : !gps.canAskAgain
+                : !gps.canAskAgain || gps.status === 'disabled'
                   ? 'Mở cài đặt định vị'
                   : 'Về vị trí hiện tại của bạn'
             }
@@ -595,7 +605,7 @@ function GoongMapLibreMapInner({
                   : styles.pressedButton),
             ]}
           >
-            {!isRouteRecenter && !gps.canAskAgain ? (
+            {!isRouteRecenter && (!gps.canAskAgain || gps.status === 'disabled') ? (
               <Settings size={22} color={followingUser ? colors.white : colors.primary} />
             ) : !isRouteRecenter && gps.status === 'locating' ? (
               <ActivityIndicator
@@ -609,7 +619,7 @@ function GoongMapLibreMapInner({
               />
             )}
           </Pressable>
-          {gps.errorMessage && (
+          {!isRouteRecenter && gps.errorMessage && (
             <Text cssInterop={false} accessibilityRole="alert" style={styles.locationError}>
               {gps.errorMessage}
             </Text>

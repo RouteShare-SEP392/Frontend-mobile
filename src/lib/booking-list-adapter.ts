@@ -4,6 +4,33 @@ import type { MyBooking } from '@/types/booking';
 import { bookingStatusParts } from './booking-status-copy';
 import { bookingFare, collectionLabel } from './fare-breakdown';
 
+function bookingLocation(label: string, latitude: number | null, longitude: number | null) {
+  if (
+    latitude == null ||
+    !Number.isFinite(latitude) ||
+    Math.abs(latitude) > 90 ||
+    longitude == null ||
+    !Number.isFinite(longitude) ||
+    Math.abs(longitude) > 180
+  )
+    return null;
+  return { label, latitude, longitude };
+}
+
+export function bookingRebookRoute(booking: BookingApi): MyBooking['rebookRoute'] {
+  const origin = bookingLocation(
+    booking.pickupLabel,
+    booking.pickupLatitude,
+    booking.pickupLongitude,
+  );
+  const destination = bookingLocation(
+    booking.dropoffLabel,
+    booking.dropoffLatitude,
+    booking.dropoffLongitude,
+  );
+  return origin && destination ? { origin, destination } : undefined;
+}
+
 export function toMyBooking(booking: BookingApi): MyBooking {
   const name = booking.driverDisplayName || 'Tài xế RouteShare';
   const parts = name.trim().split(/\s+/);
@@ -25,6 +52,7 @@ export function toMyBooking(booking: BookingApi): MyBooking {
     alightedAt: booking.alightedAt,
     originLabel: booking.pickupLabel,
     destinationLabel: booking.dropoffLabel,
+    rebookRoute: bookingRebookRoute(booking),
     driver: {
       id: '',
       name,
@@ -32,6 +60,7 @@ export function toMyBooking(booking: BookingApi): MyBooking {
       avatarUrl: booking.driverAvatarUrl ?? null,
       rating: 0,
       vehicleLabel: booking.vehicleLabel || 'Xe đã đăng ký',
+      vehicleType: booking.vehicleType,
       vehiclePlate: booking.vehiclePlate || '',
     },
     seats: booking.seatsBooked,

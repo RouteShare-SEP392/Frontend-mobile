@@ -1,51 +1,100 @@
-import { useCallback, useMemo } from 'react';
-import { useRouter } from 'expo-router';
-import { countUnread, useMessagesStore } from '@/stores/use-messages-store';
-import { Conversation } from '@/types/message';
+import { gql } from '@apollo/client';
+import { useQuery } from '@apollo/client/react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef } from 'react';
+import { useAuth } from '@/context/auth.context';
+import { subscribeChatBanner } from '@/features/booking-chat/chat-notification-state';
 
 export interface ConversationPreview {
   id: string;
+  bookingId: string | null;
+  enrollmentId: string | null;
   name: string;
-  initials: string;
-  avatarUrl?: string | null;
-  tripCode: string;
-  routeLabel: string;
+  avatarUrl: string | null;
+  counterpartIsDriver: boolean;
+  isRecurring: boolean;
   lastMessage: string;
   lastMessageFromMe: boolean;
   lastMessageAt: string;
   unreadCount: number;
 }
 
-function toPreview(c: Conversation): ConversationPreview {
-  const last = c.messages[c.messages.length - 1];
-  return {
-    id: c.id,
-    name: c.participant.name,
-    initials: c.participant.initials,
-    avatarUrl: c.participant.avatarUrl,
-    tripCode: c.tripCode,
-    routeLabel: c.routeLabel,
-    lastMessage: last?.content ?? '',
-    lastMessageFromMe: last?.senderId !== c.participant.id,
-    lastMessageAt: last?.createdAt ?? '',
-    unreadCount: countUnread(c),
-  };
-}
+const CHAT_INBOX = gql`
+  query MyChatInbox($offset: Int = 0) {
+    myChatInbox(offset: $offset) {
+      id
+      bookingId
+      enrollmentId
+      name
+      avatarUrl
+      counterpartIsDriver
+      isRecurring
+      lastMessage
+      lastMessageFromMe
+      lastMessageAt
+      unreadCount
+    }
+  }
+`;
 
 export function useConversations() {
   const router = useRouter();
-  const conversations = useMessagesStore((state) => state.conversations);
-
-  // Newest activity first.
-  const previews = useMemo(
-    () => conversations.map(toPreview).sort((a, b) => (a.lastMessageAt < b.lastMessageAt ? 1 : -1)),
-    [conversations],
+  const { user } = useAuth();
+  const userId = user?.id;
+  const query = useQuery<{ myChatInbox: ConversationPreview[] }>(CHAT_INBOX, {
+    variables: { offset: 0 },
+    fetchPolicy: 'no-cache',
+    skip: !user,
+  });
+  const { refetch, fetchMore } = query;
+  const busy = useRef(false);
+  const previews = user ? (query.data?.myChatInbox ?? []) : [];
+  const refresh = useCallback(() => {
+    if (userId) void refetch().catch(() => undefined);
+  }, [userId, refetch]);
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+      return subscribeChatBanner((event) => {
+        if (event) refresh();
+      });
+    }, [refresh]),
   );
 
+  const loadMore = async () => {
+    if (!previews.length || previews.length % 30 !== 0 || busy.current || query.loading) return;
+    busy.current = true;
+    try {
+      await fetchMore({
+        variables: { offset: previews.length },
+        updateQuery: (previous, { fetchMoreResult }) => ({
+          myChatInbox: [
+            ...new Map(
+              [...previous.myChatInbox, ...fetchMoreResult.myChatInbox].map((item) => [
+                item.id,
+                item,
+              ]),
+            ).values(),
+          ],
+        }),
+      });
+    } catch {
+      // Keep the current page available so scrolling can retry.
+    } finally {
+      busy.current = false;
+    }
+  };
+
   const openChat = useCallback(
-    (id: string) => router.push({ pathname: '/chat/[id]', params: { id } }),
+    (preview: ConversationPreview) => {
+      if (preview.enrollmentId) {
+        router.push({ pathname: '/booking-chat', params: { enrollmentId: preview.enrollmentId } });
+      } else if (preview.bookingId) {
+        router.push({ pathname: '/booking-chat', params: { bookingId: preview.bookingId } });
+      }
+    },
     [router],
   );
 
-  return { previews, openChat };
+  return { previews, openChat, loadMore, refresh, loading: query.loading, error: query.error };
 }

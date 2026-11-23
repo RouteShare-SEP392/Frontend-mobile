@@ -2,10 +2,11 @@ import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
 import { colors } from '@/theme/colors';
-import { ChevronRight, Tag } from 'lucide-react-native';
+import { ChevronRight, Luggage, Tag } from 'lucide-react-native';
 import { BadgeCheck, Clock, MapPin, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
 import { formatKm, formatEstimatedVnd } from '@/lib/cost-estimate';
+import { luggageAllowedLabel } from '@/lib/luggage-label';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
 import { Icon } from '@/components/ui/icon';
@@ -47,6 +48,7 @@ export const TripResultCard = React.memo(function TripResultCard({
       : null;
   const isOtherDay = !isSameDay(departure, requestedAt);
   const driverRating = displayRating(trip.driver.rating, trip.driver.reviewCount);
+  const luggageLabel = luggageAllowedLabel(trip.luggageAllowed);
 
   return (
     <Pressable
@@ -104,7 +106,7 @@ export const TripResultCard = React.memo(function TripResultCard({
               height={24}
               label={trip.driver.vehicleName}
             />
-            <Text className="text-xs text-muted ml-2 flex-1" numberOfLines={1}>
+            <Text className="text-xs text-muted ml-2 min-w-0 flex-1">
               {[trip.driver.vehicleName, vehicleTypeLabel(trip.vehicleType)]
                 .filter(Boolean)
                 .join(' · ')}{' '}
@@ -117,29 +119,33 @@ export const TripResultCard = React.memo(function TripResultCard({
       <View className="mt-3 gap-1.5 rounded-xl bg-canvas px-3 py-2">
         <View className="flex-row items-center gap-2">
           <Clock size={14} color={colors.primary} />
-          <Text className="font-bold text-ink">
-            Đón {trip.departureTime}
-            <Text className={isOtherDay ? 'text-amber-700' : 'text-muted'}> · {dayLabel}</Text>
+          <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-0.5">
+            <Text className="font-bold text-ink">Đón {trip.departureTime}</Text>
+            <Text className={isOtherDay ? 'text-amber-700' : 'text-muted'}>{dayLabel}</Text>
             {dropoffTime && dropoff && (
               <Text className="text-muted">
-                {' · Trả '}
+                {'Trả '}
                 {dropoffTime}
                 {!isSameDay(departure, dropoff) && ` · ${formatShortDay(dropoff)}`}
               </Text>
             )}
-          </Text>
+          </View>
         </View>
         <View className="flex-row items-center gap-2">
           <MapPin size={14} color={colors.primary} />
-          <Text className="flex-1 text-xs text-muted" numberOfLines={1}>
-            {nearestPickup.label}
-          </Text>
+          <Text className="min-w-0 flex-1 text-xs text-muted">{nearestPickup.label}</Text>
           {nearestPickup.distanceKm > 0 && (
             <Text className={isFar ? 'text-xs text-amber-700' : 'text-xs text-muted'}>
               {formatKm(nearestPickup.distanceKm)}
             </Text>
           )}
         </View>
+        {luggageLabel && (
+          <View className="flex-row items-center gap-2">
+            <Luggage size={14} color={colors.textMuted} />
+            <Text className="text-xs text-muted">Hành lý: {luggageLabel}</Text>
+          </View>
+        )}
       </View>
       {!!trip.scheduledRestStops?.length && (
         <View className="mt-3 gap-1">

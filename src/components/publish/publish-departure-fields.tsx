@@ -1,3 +1,4 @@
+import { formatVietnamDisplayDate, calendarDayKey } from '@/lib/trip-calendar';
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { ChevronDown } from 'lucide-react-native';
@@ -43,7 +44,7 @@ export function PublishDepartureFields({
             style={styles.control}
           >
             <Icon icon={Calendar} size="md" tone="primary" />
-            <Text cssInterop={false}>{date.toLocaleDateString('vi-VN')}</Text>
+            <Text cssInterop={false}>{formatVietnamDisplayDate(calendarDayKey(date))}</Text>
           </Pressable>
         )}
         <Pressable

@@ -56,6 +56,12 @@ export const TRIP_REVIEW_CANDIDATES = gql`
   query TripReviewCandidates($tripId: ID!) {
     tripReviewCandidates(tripId: $tripId) {
       ...ReviewOpportunityFields
+      revieweeAvatarUrl
+      submittedReview {
+        rating
+        feedbackCodes
+        comment
+      }
     }
   }
   ${FIELDS}

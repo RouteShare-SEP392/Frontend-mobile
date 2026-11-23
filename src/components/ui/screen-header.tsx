@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/icon';
 
 interface Props {
   title: string;
+  centered?: boolean;
   subtitle?: string;
   /** Defaults to router.back() with a fallback to /(tabs) when history is empty. */
   onBack?: () => void;
@@ -24,6 +25,7 @@ interface Props {
 /** Standard stack-screen header: 44px back chevron, optional leading, title and trailing slot. */
 export function ScreenHeader({
   title,
+  centered = false,
   subtitle,
   onBack,
   right,
@@ -50,8 +52,8 @@ export function ScreenHeader({
       {leading ? <View className="mr-2">{leading}</View> : null}
       <View className="flex-1">
         <Text
-          className={`${leading ? 'text-[15px]' : 'text-lg'} font-bold text-ink`}
-          numberOfLines={1}
+          className={`${leading ? 'text-[15px]' : 'text-lg'} font-bold text-ink ${centered ? 'text-center' : ''}`}
+          numberOfLines={2}
         >
           {title}
         </Text>
@@ -74,7 +76,7 @@ export function ScreenHeader({
         onPress={handleBack}
         accessibilityRole="button"
         accessibilityLabel="Quay lại"
-        className="w-11 h-11 items-center justify-center rounded-full active:bg-surface-muted"
+        className="w-11 h-11 items-center justify-center active:opacity-70"
       >
         <Icon icon={ChevronLeft} size="lg" tone="ink" />
       </Pressable>
@@ -88,9 +90,19 @@ export function ScreenHeader({
           {titleBlock}
         </Pressable>
       ) : (
-        <View className="flex-1 flex-row items-center ml-1">{titleBlock}</View>
+        <View
+          className={
+            centered ? 'flex-1 flex-row items-center' : 'flex-1 flex-row items-center ml-1'
+          }
+        >
+          {titleBlock}
+        </View>
       )}
-      {right ? <View className="ml-2">{right}</View> : null}
+      {right ? (
+        <View className={centered ? undefined : 'ml-2'}>{right}</View>
+      ) : centered ? (
+        <View className="w-11" />
+      ) : null}
     </View>
   );
 }

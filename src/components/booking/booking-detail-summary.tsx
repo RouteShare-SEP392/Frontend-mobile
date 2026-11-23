@@ -6,9 +6,10 @@ import type { TripDetailStop } from '@/types/trip-detail';
 import { bookingStatusCopy } from '@/lib/booking-status-copy';
 import { bookingRests } from '@/lib/booking-rests';
 import { formatVnd } from '@/lib/cost-estimate';
-import { tripDateWeekdayLabel } from '@/lib/trip-calendar';
+import { tripDateWeekdayLabel, formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import { colors, semanticColors } from '@/theme/colors';
 import { BookingDriverCard } from './booking-driver-card';
+import { BookingChatLink } from '@/features/booking-chat/booking-chat-link';
 import { RouteMarker } from '@/components/common/route-marker';
 import { Badge, type BadgeTone } from '@/components/ui/primitives';
 
@@ -28,13 +29,7 @@ const time = (value: string) =>
     minute: '2-digit',
     hour12: false,
   });
-const day = (value: string) =>
-  new Date(value).toLocaleDateString('vi-VN', {
-    ...zone,
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+const day = (value: string) => formatVietnamDisplayDate(value);
 
 function JourneyRow({
   at,
@@ -85,12 +80,14 @@ export function BookingDetailSummary({
   booking,
   stops,
   driverAvatarUrl,
+  driverStats,
   vehiclePhotoUrl,
   vehicleType,
 }: {
   booking: BookingApi;
   stops: TripDetailStop[];
   driverAvatarUrl?: string | null;
+  driverStats?: React.ComponentProps<typeof BookingDriverCard>['driverStats'];
   vehiclePhotoUrl?: string | null;
   vehicleType?: string | null;
 }) {
@@ -124,7 +121,7 @@ export function BookingDetailSummary({
             <Text style={styles.fareInlineLabel}>Chi phí:</Text>
             <Text style={styles.fareInlineValue}>
               {amount != null && Number.isFinite(amount)
-                ? `${formatVnd(Math.round(amount))}${finalized ? '' : ' (dự kiến)'}`
+                ? `${formatVnd(amount)}${finalized ? '' : ' (dự kiến)'}`
                 : 'Chưa có ước tính'}
             </Text>
           </View>
@@ -189,9 +186,15 @@ export function BookingDetailSummary({
 
       <BookingDriverCard
         name={name}
+        driverAction={
+          booking.status === 'CONFIRMED' ? (
+            <BookingChatLink bookingId={booking.id} iconOnly />
+          ) : null
+        }
         vehicleLabel={booking.vehicleLabel}
         vehiclePlate={booking.vehiclePlate}
         avatarUrl={driverAvatarUrl}
+        driverStats={driverStats}
         vehiclePhotoUrl={vehiclePhotoUrl}
         vehicleType={vehicleType}
       />

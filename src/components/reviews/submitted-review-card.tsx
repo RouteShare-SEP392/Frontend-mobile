@@ -8,7 +8,7 @@ import { Avatar } from '@/components/ui/primitives';
 import { REVIEW_TAGS, type SubmittedReview } from '@/types/review';
 import { reviewTripDate, shortPlace } from '@/lib/review-display';
 
-function Stars({ rating }: { rating: number }) {
+export function SubmittedReviewStars({ rating }: { rating: number }) {
   return (
     <View className="flex-row">
       {[1, 2, 3, 4, 5].map((n) => (
@@ -55,7 +55,7 @@ export function SubmittedReviewCard({ item }: { item: SubmittedReview }) {
             {revieweeRole}
           </Text>
           <View className="ml-auto">
-            <Stars rating={item.rating} />
+            <SubmittedReviewStars rating={item.rating} />
           </View>
         </View>
         {route || date ? (

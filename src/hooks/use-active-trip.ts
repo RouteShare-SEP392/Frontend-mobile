@@ -6,6 +6,7 @@ import { useMutation, useQuery } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import { ACTIVE_TRIP_QUERY, UPDATE_TRIP_POSITION } from '@/graphql/queries/active-trip.queries';
 import { useActiveTripRetry } from '@/hooks/use-active-trip-retry';
+import { enableMapLocation, locationAvailability } from '@/hooks/use-map-location-availability';
 import type { ActivePosition, ActiveTripView } from '@/types/active-trip';
 export function useActiveTrip(tripId: string, bookingId?: string) {
   const { user } = useAuth();
@@ -13,6 +14,16 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [localPosition, setLocalPosition] = useState<ActivePosition | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [needsLocation, setNeedsLocation] = useState(false);
+  const [locationRevision, setLocationRevision] = useState(0);
+  const requestLocation = async () => {
+    try {
+      await enableMapLocation();
+      setLocationRevision((revision) => revision + 1);
+    } catch {
+      setLocationError('Không mở được định vị. Vui lòng thử lại.');
+    }
+  };
   const query = useQuery<{ activeTrip: ActiveTripView }>(ACTIVE_TRIP_QUERY, {
     variables: { tripId, bookingId },
     skip: !tripId || !user || !focused || !foreground,
@@ -85,14 +96,17 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
       watcher: Location.LocationSubscription | undefined,
       lastSent = 0;
     void (async () => {
-      const permission = await Location.requestForegroundPermissionsAsync();
+      const availability = await locationAvailability();
       if (stopped) return;
       setLocationError(null);
-      if (permission.status !== 'granted') {
+      setNeedsLocation(availability !== 'ready');
+      if (availability !== 'ready') {
         setLocationError(
-          role === 'DRIVER'
-            ? 'Cần cho phép vị trí để cập nhật xe và duyệt yêu cầu.'
-            : 'Chưa bật vị trí của bạn. Bạn vẫn xem được vị trí xe.',
+          availability === 'gps'
+            ? 'Bật GPS để cập nhật vị trí.'
+            : role === 'DRIVER'
+              ? 'Cần cho phép vị trí để cập nhật xe và duyệt yêu cầu.'
+              : 'Chưa bật vị trí của bạn. Bạn vẫn xem được vị trí xe.',
         );
         return;
       }
@@ -149,6 +163,7 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
     tripId,
     hasTracking,
     boarded,
+    locationRevision,
   ]);
   return {
     view,
@@ -162,6 +177,7 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
     refresh,
     localPosition: enabled && hasView && !(role === 'PASSENGER' && boarded) ? localPosition : null,
     locationError: role === 'PASSENGER' && boarded ? null : locationError,
+    requestLocation: needsLocation ? requestLocation : undefined,
     now,
   };
 }
