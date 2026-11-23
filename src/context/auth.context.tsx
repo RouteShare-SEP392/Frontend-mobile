@@ -2,7 +2,8 @@ import { clearBoardingCodes } from '@/lib/boarding-code-cache';
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors';
 import { authStorage } from '@/lib/storage';
-import { useMutation, useLazyQuery } from '@apollo/client/react';
+import { useApolloClient, useMutation, useLazyQuery } from '@apollo/client/react';
+import { sessionBoundary } from '@/graphql/session-boundary';
 import {
   SIGN_IN,
   SIGN_UP,
@@ -90,6 +91,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const client = useApolloClient();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -117,13 +119,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const current = () => active && version === sessionVersion.current;
     const clearInvalidSession = async () => {
       if (!current()) return;
+      const boundary = sessionBoundary.begin();
       setToken(null);
       setUser(null);
-      await persist(async () => {
-        if (!current()) return;
-        await authStorage.deleteItem(TOKEN_KEY);
-        await authStorage.deleteItem(USER_KEY);
-      });
+      try {
+        await client.clearStore();
+        await persist(async () => {
+          if (!current()) return;
+          await authStorage.deleteItem(TOKEN_KEY);
+          await authStorage.deleteItem(USER_KEY);
+        });
+      } finally {
+        sessionBoundary.finish(boundary);
+      }
     };
     async function loadSession() {
       try {
@@ -184,17 +192,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const setSession = async (newToken: string, newUser: User) => {
     const version = ++sessionVersion.current;
     bootstrapRequest.current?.abort();
-    setToken(newToken);
-    setUser(newUser);
-    setIsLoading(false);
-    await persist(async () => {
+    const boundary = sessionBoundary.begin();
+    setIsLoading(true);
+    setToken(null);
+    setUser(null);
+    try {
+      await client.clearStore();
+      await persist(async () => {
+        if (version !== sessionVersion.current) return;
+        await authStorage.setItem(TOKEN_KEY, newToken);
+        await authStorage.setItem(USER_KEY, JSON.stringify(newUser));
+      });
       if (version !== sessionVersion.current) return;
-      await authStorage.setItem(TOKEN_KEY, newToken);
-      await authStorage.setItem(USER_KEY, JSON.stringify(newUser));
-    });
+      sessionBoundary.finish(boundary);
+      setToken(newToken);
+      setUser(newUser);
+    } catch (cause) {
+      // Fail closed: a partial secure-store write must not authorize guest requests.
+      await persist(async () => {
+        if (version !== sessionVersion.current) return;
+        await authStorage.deleteItem(TOKEN_KEY);
+        await authStorage.deleteItem(USER_KEY);
+      });
+      sessionBoundary.finish(boundary);
+      throw cause;
+    } finally {
+      if (version === sessionVersion.current) setIsLoading(false);
+    }
   };
 
   const signIn = async (identifier: string, password: string): Promise<User> => {
+    const version = sessionVersion.current;
     const { data } = await signInMutation({
       variables: {
         input: { identifier, password },
@@ -202,26 +230,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     const { accessToken, user: loggedUser } = data.signIn;
+    if (version !== sessionVersion.current) throw new Error('Phiên đăng nhập đã thay đổi.');
     await setSession(accessToken, loggedUser);
     return loggedUser;
   };
 
   const signUp = async (input: any): Promise<User> => {
+    const version = sessionVersion.current;
     const { data } = await signUpMutation({
       variables: { input },
     });
 
     const { accessToken, user: registeredUser } = data.signUp;
+    if (version !== sessionVersion.current) throw new Error('Phiên đăng nhập đã thay đổi.');
     await setSession(accessToken, registeredUser);
     return registeredUser;
   };
 
   const loginWithGoogle = async (idToken: string): Promise<GoogleLoginResult> => {
+    const version = sessionVersion.current;
     const { data } = await loginWithGoogleMutation({
       variables: { idToken },
     });
 
     const res = data.loginWithGoogle;
+    if (version !== sessionVersion.current) throw new Error('Phiên đăng nhập đã thay đổi.');
     if (!res.requiresOnboarding && res.accessToken && res.user) {
       await setSession(res.accessToken, res.user);
     }
@@ -229,11 +262,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const completeGoogleOnboarding = async (input: any): Promise<User> => {
+    const version = sessionVersion.current;
     const { data } = await completeGoogleOnboardingMutation({
       variables: { input },
     });
 
     const { accessToken, user: completedUser } = data.completeGoogleOnboarding;
+    if (version !== sessionVersion.current) throw new Error('Phiên đăng nhập đã thay đổi.');
     await setSession(accessToken, completedUser);
     return completedUser;
   };
@@ -241,15 +276,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     const version = ++sessionVersion.current;
     bootstrapRequest.current?.abort();
+    const boundary = sessionBoundary.begin();
     setToken(null);
     setUser(null);
-    setIsLoading(false);
-    await persist(async () => {
-      if (version !== sessionVersion.current) return;
-      await authStorage.deleteItem(TOKEN_KEY);
-      await authStorage.deleteItem(USER_KEY);
-    });
-    if (user?.id) await clearBoardingCodes(user.id);
+    setIsLoading(true);
+    try {
+      await client.clearStore();
+      await persist(async () => {
+        if (version !== sessionVersion.current) return;
+        await authStorage.deleteItem(TOKEN_KEY);
+        await authStorage.deleteItem(USER_KEY);
+      });
+      if (user?.id) await clearBoardingCodes(user.id);
+    } finally {
+      sessionBoundary.finish(boundary);
+      if (version === sessionVersion.current) setIsLoading(false);
+    }
   };
 
   const updateUserData = (updated: Partial<User>) => {

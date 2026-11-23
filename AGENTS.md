@@ -33,6 +33,7 @@
 - Keep app/ for Expo Router screens/layouts. Do not add manual navigation containers/stacks; use typed params and pass entity IDs rather than entire server objects.
 - Apollo owns GraphQL server data/cache/loading/errors. Zustand/Context holds local client state only; do not duplicate server caches or introduce ad-hoc REST clients.
 - Native NestJS/Passport JWT authentication replaces Clerk. Inject Bearer tokens through Apollo and use expo-secure-store on native, never AsyncStorage. Keep configuration/secrets out of git; type API responses and validate boundaries where needed.
+- Session changes cancel old Apollo operations and clear account-scoped cache before exposing the next account; persist credentials before allowing its requests.
 - Prefer StyleSheet/NativeWind and existing theme tokens. Use stable IDs, virtualized lists for long collections, stable list callbacks, and cached/resized network images. Memoize for measurable benefit rather than everywhere.
 - Use react-hook-form/zod for forms where applicable and preserve validated existing drafts. Keep root/stack error boundaries and crash reporting; never log PII, GPS coordinates, or tokens.
 - All product text/errors are Vietnamese; mask raw backend/third-party errors. Passwords require at least 8 characters without arbitrary complexity. Follow the master context's Profile and KYC media security rules.

@@ -1,6 +1,8 @@
 # ================================================================================
 
 Commit convention (confirmed 29/10/2026): use natural English Conventional Commit messages and separate verifiable features with their focused tests. Fare finalization, receipt collection, voluntary early dropoff and breakdown should not be bundled into a single feature commit.
+
+Session isolation: logout, rejected credentials and account replacement cancel in-flight Apollo operations and clear the shared store without refetching old observers. Block network operations during credential changes, persist the new credential before exposing the new account, and reject late authentication results from superseded sessions. Preserve valid stored credentials on transient bootstrap network failures.
 # ROUTESHARE — MASTER ARCHITECTURE & DOMAIN SPECIFICATION (LIVING DOCUMENT)
 # ================================================================================
 # Primary Source of Truth for RouteShare Architecture, Business Logic, and Schema.
