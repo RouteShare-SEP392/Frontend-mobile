@@ -6,6 +6,7 @@ import { tap } from 'rxjs';
 import { authStorage } from '@/lib/storage';
 import { ENV } from '@/config/env';
 import { getSignInRejectionMessage } from '@/lib/sign-in-errors';
+import { sessionBoundary } from './session-boundary';
 
 const httpLink = createHttpLink({
   uri: ENV.GRAPHQL_ENDPOINT,
@@ -115,7 +116,7 @@ const errorLink = new ErrorLink(({ error, operation }) => {
 });
 
 export const apolloClient = new ApolloClient({
-  link: from([errorLink, loggingLink, authLink, httpLink]),
+  link: from([sessionBoundary.link, errorLink, loggingLink, authLink, httpLink]),
   cache: new InMemoryCache(),
   devtools: { enabled: typeof window !== 'undefined' && typeof window.navigator !== 'undefined' },
 });
