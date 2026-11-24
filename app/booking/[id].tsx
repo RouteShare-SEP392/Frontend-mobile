@@ -1,3 +1,4 @@
+import { hasConfirmedBooking } from '@/lib/booking-status-copy';
 import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
 import React, { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -152,7 +153,11 @@ export default function BookingDetailScreen() {
             <View className="mt-2">
               <ListRow title="Xuất hóa đơn" subtitle="Chưa hỗ trợ" glyph="download" disabled />
               <Divider />
-              <BookingIncidentAction bookingId={booking.id} listRow />
+              <BookingIncidentAction
+                bookingId={booking.id}
+                listRow
+                postTrip={hasConfirmedBooking(booking)}
+              />
               <Divider />
               <ListRow
                 title="Đặt lại"

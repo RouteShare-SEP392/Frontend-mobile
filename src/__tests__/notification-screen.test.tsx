@@ -27,6 +27,7 @@ it('opens the real detail sheet and its subject even when marking read fails', a
     tripId: null,
     recurringTemplateId: null,
     recurringManagementId: null,
+    supportCaseId: null,
     recurringEnrollmentId: null,
     expiresAt: null,
     title: 'Đặt chỗ đã xác nhận',
@@ -64,4 +65,45 @@ it('opens the real detail sheet and its subject even when marking read fails', a
   await waitFor(() => expect(ui.getByText(/Chưa đánh dấu đã đọc được/)).toBeTruthy());
   await fireEvent.press(ui.getByText('Xem đặt chỗ'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/booking/[id]', params: { id: 'booking' } });
+});
+
+it('opens the authorized support case from its result notification', async () => {
+  const notification = {
+    __typename: 'InboxNotification',
+    id: 'support-notice',
+    bookingId: null,
+    notificationType: 'POST_TRIP_SUPPORT_RESOLVED',
+    tripId: null,
+    recurringTemplateId: null,
+    recurringManagementId: null,
+    recurringEnrollmentId: null,
+    supportCaseId: 'support-case',
+    expiresAt: null,
+    title: 'Yêu cầu hỗ trợ đã có kết quả',
+    body: 'Mở yêu cầu hỗ trợ để xem phản hồi.',
+    readAt: '2026-11-05T01:00:00Z',
+    createdAt: '2026-11-05T01:00:00Z',
+  };
+  const ui = await render(
+    <MockedProvider
+      mocks={[
+        {
+          request: { query: MY_NOTIFICATIONS_QUERY, variables: { first: 20 } },
+          result: {
+            data: {
+              myNotifications: { items: [notification], hasNextPage: false, endCursor: 'cursor' },
+            },
+          },
+        },
+      ]}
+    >
+      <NotificationsScreen />
+    </MockedProvider>,
+  );
+  await fireEvent.press(await ui.findByText(notification.title));
+  await fireEvent.press(ui.getByText('Xem yêu cầu'));
+  expect(mockPush).toHaveBeenCalledWith({
+    pathname: '/support-cases',
+    params: { id: 'support-case' },
+  });
 });

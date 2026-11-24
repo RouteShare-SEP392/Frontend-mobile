@@ -42,6 +42,7 @@ export interface BookingApi {
   dropoffLongitude: number | null;
   expiresAt: string | null;
   requestedAt: string;
+  confirmedAt?: string | null;
   rejectionReasonCode: BookingRejectionReason;
   driverRejectionExplanation: string | null;
   passengerDisplayName: string | null;

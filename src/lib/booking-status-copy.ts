@@ -1,6 +1,12 @@
 import type { BookingApi } from '@/types/booking-api';
 import type { PublishedTrip } from '@/types/published-trip';
 
+export function hasConfirmedBooking(booking: Pick<BookingApi, 'confirmedAt' | 'status'>) {
+  return (
+    Boolean(booking.confirmedAt) || booking.status === 'COMPLETED' || booking.status === 'CONFIRMED'
+  );
+}
+
 export interface StatusReasonParts {
   summary: string;
   detail?: string;

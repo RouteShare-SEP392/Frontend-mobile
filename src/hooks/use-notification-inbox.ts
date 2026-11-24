@@ -102,7 +102,9 @@ export function useNotificationInbox() {
       router.push({ pathname: '/booking-chat', params: { bookingId: item.bookingId } });
       return;
     }
-    if (item.recurringEnrollmentId)
+    if (item.supportCaseId)
+      router.push({ pathname: '/support-cases', params: { id: item.supportCaseId } });
+    else if (item.recurringEnrollmentId)
       router.push({
         pathname: '/recurring-enrollment',
         params: { enrollmentId: item.recurringEnrollmentId },
