@@ -54,6 +54,7 @@ export interface BookingApi {
 }
 
 export interface BookingPreviewApi {
+  segmentDistanceMeters: number | null;
   originalEstimatedTotalAmount: string;
   repeatPassengerDiscountPercent: number;
   segmentPolyline?: string | null;
