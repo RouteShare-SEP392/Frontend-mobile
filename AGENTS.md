@@ -172,7 +172,7 @@
 - Post-trip support records admin handling and results. Contact takes place outside the case workflow. Case actions leave fare, receipt and account state intact.
 - Publishing a post-trip support result requires a reporter-visible response and allows an optional admin-only note.
 - Allow post-trip reports for eligible trips and bookings in history without a separate submission deadline.
-- Allow booking-scoped post-trip support for previously confirmed bookings with a scheduled pickup, including later cancellations and recorded absence.
+- Allow booking-scoped post-trip support for previously confirmed bookings with a scheduled pickup, including later cancellations and recorded absence. A verified ALIGHT makes the booking eligible for post-trip support even while the trip remains active.
 - Track both passenger and driver support cases under "Tài khoản" > "Yêu cầu hỗ trợ". Trip history and case notifications link to the relevant case there.
 
 - Post-trip support follows existing mobile and admin UI patterns. Keep mobile intake compact and accessible, and give admins a filterable queue and case details with the evidence and handling history needed to resolve reports.
