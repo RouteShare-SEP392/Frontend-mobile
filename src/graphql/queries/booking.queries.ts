@@ -55,6 +55,7 @@ export const BOOKING_FIELDS = gql`
 export const BOOKING_PREVIEW_QUERY = gql`
   query BookingPreview($input: BookingPreviewInput!) {
     bookingPreview(input: $input) {
+      segmentDistanceMeters
       segmentPolyline
       tripId
       pickupLabel
