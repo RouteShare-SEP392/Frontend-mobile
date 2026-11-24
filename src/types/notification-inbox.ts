@@ -4,6 +4,7 @@ export interface InboxItem {
   notificationType?: string | null;
   tripId: string | null;
   recurringManagementId?: string | null;
+  supportCaseId?: string | null;
   recurringTemplateId?: string | null;
   recurringEnrollmentId?: string | null;
   title: string;

@@ -126,6 +126,7 @@ function NavigationGuard() {
       <Stack.Screen name="published-trip-detail" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="trip-history" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="my-reviews" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="support-cases" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="driver-onboarding" />
       <Stack.Screen name="driver-document" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="emergency-contacts" options={{ animation: 'slide_from_right' }} />

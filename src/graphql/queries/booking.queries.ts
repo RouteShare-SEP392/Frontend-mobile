@@ -36,6 +36,7 @@ export const BOOKING_FIELDS = gql`
     dropoffLongitude
     expiresAt
     requestedAt
+    confirmedAt
     rejectionReasonCode
     driverRejectionExplanation
     passengerDisplayName

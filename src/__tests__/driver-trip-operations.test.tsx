@@ -53,6 +53,7 @@ const booking = {
   dropoffLongitude: 107,
   expiresAt: null,
   requestedAt: '2099-10-21T09:00:00Z',
+  confirmedAt: null,
   rejectionReasonCode: null,
   driverRejectionExplanation: null,
   passengerDisplayName: 'Nguyễn An',

@@ -111,6 +111,10 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       if (isChatNotification(data) && data?.recipientId !== user?.id) return;
 
       try {
+        if (typeof data?.supportCaseId === 'string') {
+          router.push({ pathname: '/support-cases', params: { id: data.supportCaseId } });
+          return;
+        }
         if (
           data?.notificationType === 'enrollment.chat.message' &&
           typeof data.recurringEnrollmentId === 'string'
@@ -196,6 +200,8 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
           include: 'active',
           onQueryUpdated: (query) =>
             query.queryName === 'MyNotifications' ||
+            (typeof data?.supportCaseId === 'string' &&
+              ['MySupportCases', 'MySupportCase'].includes(query.queryName ?? '')) ||
             (recurringChanged &&
               [
                 'RecurringSchedule',

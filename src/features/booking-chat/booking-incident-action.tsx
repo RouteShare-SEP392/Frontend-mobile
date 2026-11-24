@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { ListRow } from '@/components/ui/primitives';
 import { Headset } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 
 const REPORT_BOOKING_INCIDENT = gql`
   mutation ReportBookingIncident($bookingId: ID!, $clientRequestId: ID!, $description: String!) {
@@ -33,13 +34,16 @@ export function BookingIncidentAction({
   bookingId,
   enrollment = false,
   listRow = false,
+  postTrip = false,
   label = 'Báo cáo sự cố',
 }: {
   bookingId: string;
   enrollment?: boolean;
   listRow?: boolean;
+  postTrip?: boolean;
   label?: string;
 }) {
+  const router = useRouter();
   const request = useRef<{ id: string; description: string } | undefined>(undefined);
   const pending = useRef(false);
   const [open, setOpen] = useState(false);
@@ -76,6 +80,10 @@ export function BookingIncidentAction({
     if (!pending.current) setOpen(false);
   };
   const openReport = () => {
+    if (postTrip) {
+      router.push({ pathname: '/support-cases', params: { bookingId } });
+      return;
+    }
     setStatus('idle');
     setOpen(true);
   };
