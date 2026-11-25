@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { LoadingState } from '@/components/ui/states';
@@ -17,7 +18,18 @@ export default function NotificationsScreen() {
   const sections = notificationSections(inbox.page?.items ?? []);
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
-      <ScreenHeader title="Thông báo" />
+      <ScreenHeader
+        title="Thông báo"
+        right={
+          <View
+            className="mr-2"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <RouteShareLogo size={32} />
+          </View>
+        }
+      />
       {inbox.error && (
         <Pressable
           onPress={() => void inbox.refresh()}
