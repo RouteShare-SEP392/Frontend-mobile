@@ -18,6 +18,7 @@ import {
   Clock3,
   History,
   MapPin,
+  Mic,
   Pencil,
   Search,
   Users,
@@ -30,6 +31,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { useAuth } from '@/context/auth.context';
 import { useAiAssistant } from '@/hooks/use-ai-assistant';
+import { useAssistantDictation } from '@/hooks/use-assistant-dictation';
 import { formatEstimatedVnd } from '@/lib/cost-estimate';
 import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
 import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
@@ -61,6 +63,8 @@ function AssistantChat({ owner }: { owner: string }) {
   const followLatest = useRef(true);
   const composer = useRef<TextInput>(null);
   const [text, setText] = useState('');
+  const dictation = useAssistantDictation(focused);
+  const dictating = dictation.status !== 'idle';
   const [selectionError, setSelectionError] = useState<string>();
   const {
     available,
@@ -107,7 +111,7 @@ function AssistantChat({ owner }: { owner: string }) {
     return true;
   };
   const submit = async () => {
-    if (busy) return;
+    if (busy || dictating) return;
     setSelectionError(undefined);
     const command = text.trim();
     const currentResults =
@@ -188,7 +192,7 @@ function AssistantChat({ owner }: { owner: string }) {
         {available && (
           <Pressable
             accessibilityRole="button"
-            disabled={busy}
+            disabled={busy || dictating}
             className="min-h-11 justify-center px-2"
             onPress={async () => {
               if (await startNew()) setText('');
@@ -638,30 +642,84 @@ function AssistantChat({ owner }: { owner: string }) {
           )}
         </ScrollView>
         {available && (
-          <View className="flex-row items-end gap-2 border-t border-border px-4 py-3">
-            <TextInput
-              ref={composer}
-              accessibilityLabel="Tin nhắn"
-              className="max-h-32 min-h-11 flex-1 rounded-2xl bg-surface-muted px-4 py-3 text-base text-ink"
-              placeholder="Nhập tin nhắn"
-              multiline
-              maxLength={2000}
-              editable={!busy}
-              value={text}
-              onChangeText={(value) => {
-                setSelectionError(undefined);
-                setText(value);
-              }}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Gửi tin nhắn"
-              disabled={busy || !text.trim()}
-              onPress={submit}
-              className="h-11 w-11 items-center justify-center rounded-full bg-primary disabled:opacity-40"
-            >
-              <Icon icon={ArrowUp} tone="on-primary" />
-            </Pressable>
+          <View className="border-t border-border">
+            {dictation.error && (
+              <Text accessibilityRole="alert" className="px-4 pt-2 text-sm text-danger">
+                {dictation.error}
+              </Text>
+            )}
+            {dictating && (
+              <View className="flex-row flex-wrap items-center gap-2 px-4 pt-2">
+                {dictation.status === 'listening' && (
+                  <View accessible={false} className="h-6 flex-row items-center gap-0.5">
+                    {[0.4, 0.7, 1, 0.7, 0.4].map((scale, index) => (
+                      <View
+                        key={index}
+                        className="w-[3px] rounded-full bg-primary"
+                        style={{ height: 4 + 18 * scale * dictation.level }}
+                      />
+                    ))}
+                  </View>
+                )}
+                <Text accessibilityLiveRegion="polite" className="flex-1 text-sm text-ink">
+                  {dictation.status === 'listening'
+                    ? 'Đang nghe…'
+                    : dictation.status === 'processing'
+                      ? 'Đang chuyển thành chữ…'
+                      : 'Đang xin quyền mic…'}
+                </Text>
+                {dictation.status === 'listening' && (
+                  <Button variant="secondary" onPress={dictation.stop}>
+                    Dừng
+                  </Button>
+                )}
+                <Button variant="ghost" onPress={dictation.cancel}>
+                  Hủy
+                </Button>
+              </View>
+            )}
+            <View className="flex-row items-end gap-2 px-4 py-3">
+              <TextInput
+                ref={composer}
+                accessibilityLabel="Tin nhắn"
+                className="max-h-32 min-h-11 flex-1 rounded-2xl bg-surface-muted px-4 py-3 text-base text-ink"
+                placeholder="Nhập tin nhắn"
+                multiline
+                maxLength={2000}
+                editable={!busy && !dictating}
+                value={text}
+                onChangeText={(value) => {
+                  setSelectionError(undefined);
+                  setText(value);
+                }}
+              />
+              {dictation.showMic && !dictating && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Nhập bằng giọng nói tiếng Việt"
+                  disabled={busy}
+                  onPress={() =>
+                    void dictation.start((value) => {
+                      setText((draft) =>
+                        [draft.trimEnd(), value].filter(Boolean).join(' ').slice(0, 2000),
+                      );
+                    })
+                  }
+                  className="h-11 w-11 items-center justify-center rounded-full bg-surface-muted disabled:opacity-40"
+                >
+                  <Icon icon={Mic} tone="primary" />
+                </Pressable>
+              )}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Gửi tin nhắn"
+                disabled={busy || dictating || !text.trim()}
+                onPress={submit}
+                className="h-11 w-11 items-center justify-center rounded-full bg-primary disabled:opacity-40"
+              >
+                <Icon icon={ArrowUp} tone="on-primary" />
+              </Pressable>
+            </View>
           </View>
         )}
       </KeyboardAvoidingView>
