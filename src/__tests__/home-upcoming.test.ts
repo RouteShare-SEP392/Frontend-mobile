@@ -51,6 +51,27 @@ it('excludes expired pending requests and cancelled trips', () => {
   ).toEqual([]);
 });
 
+it.each([
+  [-900_001, false],
+  [-900_000, true],
+  [0, true],
+  [899_999, true],
+  [900_000, undefined],
+])(
+  'applies the driver start window at offset %i ms without extending passenger pickup',
+  (offset, canStart) => {
+    const departure = '2026-10-21T15:00:00+07:00';
+    const trips = selectUpcomingTrips(
+      [passenger('p', departure)],
+      [driver('d', departure)],
+      undefined,
+      Date.parse(departure) + offset,
+    );
+    expect(trips.find((t) => t.id === 'd')?.canStart).toBe(canStart);
+    expect(trips.some((t) => t.id === 'p')).toBe(offset < 0);
+  },
+);
+
 it('keeps the server recurring flag on upcoming passenger and driver cards', () => {
   const at = '2026-10-21T16:00:00+07:00';
   const trips = selectUpcomingTrips(

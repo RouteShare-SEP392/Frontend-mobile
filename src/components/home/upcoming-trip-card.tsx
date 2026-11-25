@@ -17,7 +17,9 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
 }) {
   const driver = trip.kind === 'driver';
   const status = driver
-    ? 'Đã đăng'
+    ? trip.canStart
+      ? 'Có thể bắt đầu'
+      : 'Đã đăng'
     : trip.status === 'PENDING'
       ? 'Chờ tài xế duyệt'
       : 'Đã xác nhận';
