@@ -19,10 +19,10 @@ const booking = (over: Partial<BookingApi> = {}) =>
     seatsBooked: 2,
     ...over,
   }) as BookingApi;
-it('uses the selected booking finalized amount, rounded to the nearest 100 đ', () => {
+it('preserves the selected booking finalized amount', () => {
   expect(bookingFare(booking()).amount).toBe('15302.49');
   expect(bookingFare(booking({ id: 'b2', totalAmount: '7652' })).amount).toBe('7652');
-  expect(moneyLabel('15302.49')).toBe('15.300 đ');
+  expect(moneyLabel('15302.49')).toBe('15.302,49 đ');
   expect(bookingFare(booking({ fareStatus: 'ESTIMATED' })).amount).toBe('20000');
 });
 it('never replaces missing finalized money with estimates or zero', () => {
@@ -41,10 +41,10 @@ it('keeps collection separate from completion, including zero and legacy unknown
 });
 it('renders a different real amount for each booking and no mock discounts', async () => {
   const ui = await render(<BookingFareSummary booking={booking()} />);
-  expect(ui.getByText('15.300 đ')).toBeTruthy();
+  expect(ui.getByText('15.302,49 đ')).toBeTruthy();
   await ui.rerender(<BookingFareSummary booking={booking({ id: 'b2', totalAmount: '7652' })} />);
-  expect(ui.getByText('7.700 đ')).toBeTruthy();
-  expect(ui.queryByText('15.300 đ')).toBeNull();
+  expect(ui.getByText('7.652 đ')).toBeTruthy();
+  expect(ui.queryByText('15.302,49 đ')).toBeNull();
   expect(ui.queryByText(/αS|βS|Trả tối đa/)).toBeNull();
 });
 it('renders server driver totals separately from received money and preserves missing data', async () => {
@@ -88,7 +88,7 @@ it('renders server driver totals separately from received money and preserves mi
   expect(ui.queryByText('Giá gốc')).toBeNull();
   await fireEvent.press(ui.getByRole('button', { name: 'Chi tiết giá Hành khách' }));
   expect(ui.getByText('Giá gốc')).toBeTruthy();
-  expect(ui.getByText('16.300 đ')).toBeTruthy();
+  expect(ui.getByText('16.302,49 đ')).toBeTruthy();
   expect(ui.getByText('−1.000 đ')).toBeTruthy();
   expect(ui.getByText('Khách phải trả')).toBeTruthy();
 });

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useIsFocused } from 'expo-router';
+import { TRIP_START_WINDOW_MS } from '@/lib/trip-start-window';
 
 export function useStartTripStatus({
   tripId,
@@ -33,7 +34,7 @@ export function useStartTripStatus({
       if (request.inFlight || time - request.last < 30_000 || (!manual && request.attempts >= 4))
         return;
       request.last = time;
-      if (time >= Date.parse(departureTime) + 15 * 60_000) request.attempts++;
+      if (time >= Date.parse(departureTime) + TRIP_START_WINDOW_MS) request.attempts++;
       request.inFlight = true;
       setSyncMeta({ attempts: request.attempts, last: time });
       setNow(time);
@@ -72,7 +73,7 @@ export function useStartTripStatus({
     wasVisible.current = visible;
   }, [visible, refresh]);
   useEffect(() => {
-    if (now >= Date.parse(departureTime) + 15 * 60_000) void refresh();
+    if (now >= Date.parse(departureTime) + TRIP_START_WINDOW_MS) void refresh();
   }, [now, status, departureTime, tripId, visible, refresh]);
   return {
     now,

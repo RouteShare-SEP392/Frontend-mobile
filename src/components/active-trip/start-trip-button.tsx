@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { START_TRIP_MUTATION } from '@/graphql/queries/active-trip.queries';
 import { useStartTripStatus } from '@/hooks/use-start-trip-status';
 import { journeyError } from '@/lib/journey-errors';
+import { TRIP_START_WINDOW_MS } from '@/lib/trip-start-window';
 export function StartTripButton({
   tripId,
   status,
@@ -43,8 +44,8 @@ export function StartTripButton({
   if (status === 'EXPIRED' || status === 'CANCELLED') return null;
   if (status !== 'PUBLISHED') return null;
   const departure = Date.parse(departureTime);
-  const opensAt = departure - 15 * 60_000,
-    closesAt = departure + 15 * 60_000;
+  const opensAt = departure - TRIP_START_WINDOW_MS,
+    closesAt = departure + TRIP_START_WINDOW_MS;
   const allowed = now >= opensAt && now < closesAt;
   const overdue = now >= closesAt;
   const openingDate = new Date(opensAt);

@@ -1,6 +1,7 @@
 import type { BookingApi } from '@/types/booking-api';
 import type { PublishedTrip } from '@/types/published-trip';
 import { stopArea } from '@/lib/stop-label';
+import { TRIP_START_WINDOW_MS } from '@/lib/trip-start-window';
 export interface UpcomingTrip {
   id: string;
   kind: 'driver' | 'passenger';
@@ -13,6 +14,7 @@ export interface UpcomingTrip {
   seats: number;
   driverName?: string;
   pendingCount?: number;
+  canStart?: boolean;
   isRecurring: boolean;
 }
 export function selectUpcomingTrips(
@@ -40,7 +42,9 @@ export function selectUpcomingTrips(
       driverName: b.driverDisplayName || 'Tài xế RouteShare',
     }));
   const drivers: UpcomingTrip[] = trips
-    .filter((t) => t.status === 'PUBLISHED' && Date.parse(t.departureTime) > now)
+    .filter(
+      (t) => t.status === 'PUBLISHED' && Date.parse(t.departureTime) + TRIP_START_WINDOW_MS > now,
+    )
     .map((t) => {
       const stops = [...t.stops].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
       return {
@@ -56,6 +60,7 @@ export function selectUpcomingTrips(
         status: t.status,
         seats: t.totalSeatsOffered,
         pendingCount: counts ? (counts[t.id] ?? 0) : undefined,
+        canStart: now >= Date.parse(t.departureTime) - TRIP_START_WINDOW_MS,
       };
     });
   return [...passengers, ...drivers].sort(
