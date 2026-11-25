@@ -4,13 +4,13 @@ RouteShare helps drivers share spare seats on trips they already plan to take. T
 
 ## Application architecture
 
-| Responsibility | Implementation |
-| --- | --- |
-| App and navigation | React Native, Expo, TypeScript, and Expo Router for file-based screens and layouts |
-| API and server state | Apollo Client for GraphQL queries, mutations, and caching |
-| Local state | Zustand and React Context for client-side state such as search criteria and session coordination |
-| Maps and location | MapLibre Native for map rendering, Goong for map and place services, and Expo Location for foreground GPS |
-| Session and notifications | Expo SecureStore for native credentials and Expo Notifications for push integration |
+| Responsibility            | Implementation                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------- |
+| App and navigation        | React Native, Expo, TypeScript, and Expo Router for file-based screens and layouts                        |
+| API and server state      | Apollo Client for GraphQL queries, mutations, and caching                                                 |
+| Local state               | Zustand and React Context for client-side state such as search criteria and session coordination          |
+| Maps and location         | MapLibre Native for map rendering, Goong for map and place services, and Expo Location for foreground GPS |
+| Session and notifications | Expo SecureStore for native credentials and Expo Notifications for push integration                       |
 
 The app calls the GraphQL API with a bearer token. Navigation passes entity IDs so destination screens can load current, authorized data. Account switches cancel in-flight operations and clear the Apollo cache before the next account uses it.
 
