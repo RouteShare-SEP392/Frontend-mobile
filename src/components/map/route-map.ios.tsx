@@ -145,7 +145,7 @@ function NativeRouteMapView({
           anchor={{ x: 0.5, y: 1.0 }}
           zIndex={10}
         >
-          <RouteMarker kind="destination" surfaceColor="transparent" />
+          <RouteMarker kind="destination" solidDestination surfaceColor="transparent" />
         </Marker>
       </MapView>
       {hint && (

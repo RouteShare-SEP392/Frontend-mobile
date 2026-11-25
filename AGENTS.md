@@ -1,5 +1,9 @@
 # RouteShare Frontend-Mobile - Agent Rules
 
+- Android assistant dictation uses `vi-VN`, inserts editable text, and requires explicit send. Stop dictation on exit or backgrounding.
+
+- Open the same assistant chat from the Home header AI icon and Account tab. Show starter suggestions only in an empty chat and contextual controls during a conversation. Use Backend for chat and explicit confirmation. Keep criteria editable and open bookings by persisted ID.
+
 - For approved recurring enrollments, passengers may request weekday changes within the driver template through the enrollment card menu. Keep one pending revision per enrollment and preserve the approved weekdays until the owner driver approves the latest revision. Rejection preserves the approved schedule. Approval applies the selected weekdays to future booking work, evaluates eligible already-published trips for newly added weekdays under the existing booking mode, and preserves bookings already created. An empty weekday selection uses the separate stop action.
 
 ## Scope and source of truth

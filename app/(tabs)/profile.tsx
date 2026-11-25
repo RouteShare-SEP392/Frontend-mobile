@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight, Headset, ShieldAlert } from 'lucide-react-native';
+import { AssistantMark } from '@/components/assistant/assistant-mark';
 import { ProfileMenuRow, ProfileMenuSection } from '@/components/profile/profile-menu';
 import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
 import { ProfileWash } from '@/components/profile/profile-wash';
@@ -57,6 +58,16 @@ export default function ProfileScreen() {
 
       <View className="px-5">
         <ProfileMenuSection title="Hoạt động">
+          <Pressable
+            onPress={() => router.push('/assistant')}
+            accessibilityRole="button"
+            accessibilityLabel="Mở trợ lý AI"
+            className="min-h-12 flex-row items-center gap-3 border-b border-border px-4 py-2 active:bg-surface-muted"
+          >
+            <AssistantMark />
+            <Text className="flex-1 text-base text-ink">Trợ lý AI</Text>
+            <Icon icon={ChevronRight} size="md" tone="subtle" />
+          </Pressable>
           <ProfileMenuRow
             Icon={ShieldAlert}
             label="Lịch sử vi phạm"

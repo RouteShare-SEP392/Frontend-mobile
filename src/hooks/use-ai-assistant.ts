@@ -1,0 +1,366 @@
+import { gql } from '@apollo/client';
+import { randomUUID } from 'expo-crypto';
+import { useRef, useState } from 'react';
+import { apolloClient } from '@/graphql/apollo-client';
+import type { BookingStatus } from '@/types';
+
+const CONVERSATION = gql`
+  fragment AssistantConversationFields on AssistantConversation {
+    awaitingSearchAnswer
+    id
+    messages {
+      id
+      role
+      text
+    }
+    choiceId
+    placeChoices {
+      placeId
+      label
+    }
+    criteria {
+      pickupText
+      destinationText
+      pickup {
+        label
+        detail
+        latitude
+        longitude
+      }
+      destination {
+        label
+        detail
+        latitude
+        longitude
+      }
+      departureText
+      seatsNeeded
+    }
+    resultSetId
+    results {
+      tripId
+      plannedPickupTime
+      availableSeatsOnSegment
+      estimatedTotalAmount
+      plannedDropoffTime
+      nearestPickupLabel
+      driverName
+      driverRating
+      driverCompletedTrips
+      vehicleModel
+      vehicleType
+      nearestPickupDistanceKm
+      routeStops
+    }
+    bookingReadPrompt {
+      id
+      scope
+    }
+    bookingReadPage {
+      scope
+      nextId
+      recurringItems {
+        id
+        pickupLabel
+        dropoffLabel
+        schedule
+        statusLabel
+        approved
+        upcoming
+      }
+      items {
+        bookingId
+        pickupLabel
+        dropoffLabel
+        plannedPickupTime
+        status
+        seatsBooked
+        isRecurringTrip
+      }
+    }
+  }
+`;
+
+const OPEN = gql`
+  mutation OpenAssistantConversation {
+    openAssistantConversation {
+      ...AssistantConversationFields
+    }
+  }
+  ${CONVERSATION}
+`;
+
+const GET = gql`
+  query GetAssistantConversation($id: ID!) {
+    assistantConversation(id: $id) {
+      ...AssistantConversationFields
+    }
+  }
+  ${CONVERSATION}
+`;
+
+const SEND = gql`
+  mutation SendAssistantTurn($input: AssistantTurnInput!) {
+    sendAssistantTurn(input: $input) {
+      status
+      retryAfter
+      conversation {
+        ...AssistantConversationFields
+      }
+    }
+  }
+  ${CONVERSATION}
+`;
+
+type Message = { id: string; role: 'user' | 'assistant'; text: string };
+type Choice = { placeId: string; label: string };
+type Criteria = {
+  pickupText?: string;
+  destinationText?: string;
+  pickup?: AssistantRoutePoint | null;
+  destination?: AssistantRoutePoint | null;
+  departureText?: string;
+  seatsNeeded?: number;
+};
+type AssistantRoutePoint = {
+  label: string;
+  detail?: string | null;
+  latitude: number;
+  longitude: number;
+};
+type Match = {
+  tripId: string;
+  plannedPickupTime: string;
+  availableSeatsOnSegment: number;
+  estimatedTotalAmount?: string | null;
+  plannedDropoffTime?: string | null;
+  nearestPickupLabel?: string | null;
+  driverName?: string | null;
+  driverRating?: number | null;
+  driverCompletedTrips?: number | null;
+  vehicleModel?: string | null;
+  vehicleType?: string | null;
+  nearestPickupDistanceKm?: number | null;
+  routeStops?: string[] | null;
+};
+type BookingReadScope = 'UPCOMING' | 'HISTORY' | 'RECURRING';
+export type BookingReadAction =
+  | 'VIEW_UPCOMING'
+  | 'VIEW_HISTORY'
+  | 'ACCEPT_BOOKING_READ'
+  | 'DISMISS_BOOKING_READ'
+  | 'NEXT_BOOKINGS';
+type BookingReadCard = {
+  bookingId: string;
+  pickupLabel: string;
+  dropoffLabel: string;
+  plannedPickupTime: string;
+  status: BookingStatus;
+  seatsBooked: number;
+  isRecurringTrip: boolean;
+};
+type Conversation = {
+  awaitingSearchAnswer?: boolean;
+  id: string;
+  messages: Message[];
+  choiceId?: string | null;
+  placeChoices?: Choice[] | null;
+  criteria?: Criteria | null;
+  resultSetId?: string | null;
+  results?: Match[] | null;
+  bookingReadPrompt?: { id: string; scope: BookingReadScope } | null;
+  bookingReadPage?: {
+    recurringItems?:
+      | {
+          id: string;
+          pickupLabel: string;
+          dropoffLabel: string;
+          schedule: string;
+          statusLabel: string;
+          approved: boolean;
+          upcoming: string;
+        }[]
+      | null;
+    scope: BookingReadScope;
+    nextId?: string | null;
+    items: BookingReadCard[];
+  } | null;
+};
+type Turn =
+  | { text: string }
+  | { choiceId: string; placeId: string }
+  | { action: BookingReadAction; actionId?: string };
+type TurnResult = { status: string; retryAfter?: number; conversation?: Conversation };
+
+let active: { owner: string; conversation: Conversation } | undefined;
+let accountRevision = 0;
+
+export function clearAiAssistantSession() {
+  accountRevision += 1;
+  active = undefined;
+}
+
+export function useAiAssistant(owner: string) {
+  const initial = active?.owner === owner ? active.conversation : undefined;
+  const session = useRef(initial);
+  const pending = useRef<{ messageId: string; fingerprint: string } | undefined>(undefined);
+  const inProgress = useRef(false);
+  const [conversation, setConversation] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function open() {
+    const { data } = await apolloClient.mutate<{ openAssistantConversation: Conversation }>({
+      mutation: OPEN,
+      fetchPolicy: 'no-cache',
+    });
+    if (!data?.openAssistantConversation) throw new Error('Missing assistant conversation');
+    return data.openAssistantConversation;
+  }
+
+  function save(next: Conversation) {
+    session.current = next;
+    active = { owner, conversation: next };
+    setConversation(next);
+  }
+
+  function clearExpired() {
+    session.current = undefined;
+    if (active?.owner === owner) active = undefined;
+    setConversation(undefined);
+    pending.current = undefined;
+    setError('Phiên trò chuyện đã kết thúc. Hãy tìm chuyến lại.');
+  }
+
+  async function validateResult(tripId: string, resultSetId?: string | null) {
+    return perform(async (revision) => {
+      const current = session.current;
+      if (!current || !resultSetId) return false;
+      const { data, error: responseError } = await apolloClient.query<{
+        assistantConversation: Conversation;
+      }>({
+        query: GET,
+        variables: { id: current.id },
+        fetchPolicy: 'no-cache',
+        errorPolicy: 'all',
+      });
+      if (revision !== accountRevision) return false;
+      const next = data?.assistantConversation;
+      if (!next) {
+        if (responseError?.message.includes('Phiên trò chuyện đã kết thúc')) clearExpired();
+        else setError('Chưa xác minh được danh sách chuyến. Vui lòng thử lại.');
+        return false;
+      }
+      save(next);
+      if (
+        next.resultSetId !== resultSetId ||
+        next.awaitingSearchAnswer ||
+        next.bookingReadPage ||
+        next.bookingReadPrompt ||
+        !next.results?.some((trip) => trip.tripId === tripId)
+      ) {
+        setError('Danh sách chuyến đã thay đổi. Hãy chọn lại từ kết quả mới nhất.');
+        return false;
+      }
+      return true;
+    });
+  }
+
+  async function perform(operation: (revision: number) => Promise<boolean>) {
+    if (!owner || inProgress.current) return false;
+    inProgress.current = true;
+    const revision = accountRevision;
+    setBusy(true);
+    setError(undefined);
+    try {
+      return await operation(revision);
+    } catch {
+      if (revision === accountRevision) {
+        setError('Không thể kết nối trợ lý AI. Vui lòng thử lại.');
+      }
+      return false;
+    } finally {
+      inProgress.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function submit(turn: Turn) {
+    return perform(async (revision) => {
+      const current = session.current ?? (await open());
+      if (revision !== accountRevision) return false;
+      save(current);
+
+      const fingerprint = JSON.stringify(turn);
+      if (pending.current?.fingerprint !== fingerprint) {
+        pending.current = { fingerprint, messageId: randomUUID() };
+      }
+      const { data } = await apolloClient.mutate<{ sendAssistantTurn: TurnResult }>({
+        mutation: SEND,
+        fetchPolicy: 'no-cache',
+        variables: {
+          input: { ...turn, conversationId: current.id, messageId: pending.current.messageId },
+        },
+      });
+      if (revision !== accountRevision) return false;
+
+      const result = data?.sendAssistantTurn;
+      if (result?.status === 'OK' && result.conversation) {
+        save(result.conversation);
+        pending.current = undefined;
+        return true;
+      }
+      const status = result?.status;
+      if (status === 'EXPIRED') {
+        clearExpired();
+        return false;
+      }
+      if (status === 'CONFLICT' || status === 'STALE') pending.current = undefined;
+      const messages: Record<string, string> = {
+        CONFLICT: 'Tin nhắn đã thay đổi. Vui lòng gửi lại.',
+        PROCESSING: 'Trợ lý đang xử lý lượt trước. Vui lòng thử lại.',
+        STALE: 'Phiên trò chuyện vừa thay đổi. Vui lòng tải lại hoặc bắt đầu chat mới.',
+        LIMITED: result?.retryAfter
+          ? `Bạn gửi tin quá nhanh. Thử lại sau ${result.retryAfter} giây.`
+          : 'Bạn gửi tin quá nhanh. Vui lòng thử lại sau.',
+      };
+      setError(messages[status ?? ''] ?? 'Trợ lý chưa phản hồi. Vui lòng thử lại.');
+      return false;
+    });
+  }
+
+  function send(text: string) {
+    const normalized = text.trim();
+    return normalized ? submit({ text: normalized }) : Promise.resolve(false);
+  }
+
+  function selectPlace(choiceId: string, placeId: string) {
+    return submit({ choiceId, placeId });
+  }
+
+  function sendBookingAction(action: BookingReadAction, actionId?: string) {
+    return submit({ action, actionId });
+  }
+
+  function startNew() {
+    return perform(async (revision) => {
+      const next = await open();
+      if (revision !== accountRevision) return false;
+      save(next);
+      pending.current = undefined;
+      return true;
+    });
+  }
+
+  return {
+    available: Boolean(owner),
+    conversation,
+    busy,
+    error,
+    send,
+    selectPlace,
+    sendBookingAction,
+    startNew,
+    validateResult,
+  };
+}

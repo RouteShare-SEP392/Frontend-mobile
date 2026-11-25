@@ -4,6 +4,7 @@ import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors';
 import { authStorage } from '@/lib/storage';
 import { useApolloClient, useMutation, useLazyQuery } from '@apollo/client/react';
 import { sessionBoundary } from '@/graphql/session-boundary';
+import { clearAiAssistantSession } from '@/hooks/use-ai-assistant';
 import {
   SIGN_IN,
   SIGN_UP,
@@ -119,6 +120,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const current = () => active && version === sessionVersion.current;
     const clearInvalidSession = async () => {
       if (!current()) return;
+      clearAiAssistantSession();
       const boundary = sessionBoundary.begin();
       setToken(null);
       setUser(null);
@@ -190,6 +192,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setSession = async (newToken: string, newUser: User) => {
+    clearAiAssistantSession();
     const version = ++sessionVersion.current;
     bootstrapRequest.current?.abort();
     const boundary = sessionBoundary.begin();
@@ -274,6 +277,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    clearAiAssistantSession();
     const version = ++sessionVersion.current;
     bootstrapRequest.current?.abort();
     const boundary = sessionBoundary.begin();

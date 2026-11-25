@@ -19,7 +19,7 @@ export function NotificationCard({
       accessibilityRole="button"
       accessibilityLabel={unread ? 'Chưa đọc. ' + item.title : item.title}
       className={
-        'min-h-[128px] flex-row items-start px-4 py-6 ' +
+        'min-h-[112px] flex-row items-start px-4 py-5 ' +
         (unread ? 'bg-primary-soft' : 'bg-surface')
       }
       style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
@@ -27,7 +27,7 @@ export function NotificationCard({
       <View className="mt-0.5 shrink-0" style={{ marginEnd: 14 }}>
         <NotificationIcon item={item} />
       </View>
-      <View className="min-w-0 flex-1 gap-2">
+      <View className="min-w-0 flex-1 gap-1.5">
         <View className="flex-row items-start justify-between gap-2">
           <Text
             className={

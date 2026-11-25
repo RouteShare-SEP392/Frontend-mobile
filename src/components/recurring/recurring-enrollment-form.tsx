@@ -64,7 +64,7 @@ export function RecurringEnrollmentForm({
             accessibilityRole="checkbox"
             accessibilityLabel={recurringWeekdays[day]}
             accessibilityState={{ checked: scope.weekdays.includes(day) }}
-            className={`min-w-14 min-h-11 flex-1 items-center justify-center rounded-xl border px-2 py-2 ${scope.weekdays.includes(day) ? 'border-indigo-700 bg-indigo-700' : 'border-indigo-100 bg-indigo-50'}`}
+            className={`min-w-14 min-h-11 flex-1 items-center justify-center rounded-xl border px-2 py-2 ${scope.weekdays.includes(day) ? 'border-indigo-500 bg-indigo-50' : 'border-border bg-transparent'}`}
             onPress={() =>
               setScope((s) => ({
                 ...s,
@@ -77,8 +77,8 @@ export function RecurringEnrollmentForm({
             <Text
               className={
                 scope.weekdays.includes(day)
-                  ? 'font-semibold text-on-primary'
-                  : 'font-semibold text-indigo-700'
+                  ? 'font-semibold text-indigo-700'
+                  : 'font-semibold text-ink'
               }
             >
               {recurringWeekdays[day]}
