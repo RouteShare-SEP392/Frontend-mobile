@@ -1,7 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import BookingReviewScreen from '../../app/booking/review';
-import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 
 const mockPush = jest.fn();
 const mockSubmit = jest.fn(async () => {});
@@ -25,7 +24,6 @@ jest.mock('@/components/booking/booking-driver-card', () => ({ BookingDriverCard
 
 beforeEach(() => {
   jest.clearAllMocks();
-  useEmergencyContactsStore.getState().resetContacts();
 });
 
 it('submits a booking without an emergency contact', async () => {

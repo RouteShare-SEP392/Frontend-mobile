@@ -15,7 +15,7 @@ export function RoutePreviewScreen() {
       title="Xem trước & đăng"
       footer={
         <>
-          <Button onPress={() => go('emergency-contact-gate')}>Đăng chuyến đi</Button>
+          <Button onPress={() => go('driver-trip-detail')}>Đăng chuyến đi</Button>
           <Pressable
             onPress={() => go('route-stops')}
             className="items-center min-h-[44px] justify-center mt-1"

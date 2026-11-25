@@ -150,7 +150,7 @@
 
 - Recurring template deletion archives the owner's template, stops future publication and reminders, and sends each affected passenger one notice. Preserve existing trips and bookings.
 
-- Emergency contacts are optional for trip publication and booking.
+- Do not collect emergency contacts or gate trip publication or booking on them. Keep active-trip SOS dialer-only and separate from post-trip support.
 
 - Show schedule conflicts as soon as the driver selects a vehicle and departure with a known route ETA, or the passenger has a pickup/dropoff ETA. Revalidate at write time. Driver and vehicle trips use the existing inclusive 30-minute buffer. Passenger bookings check against confirmed pickup-to-dropoff intervals without that buffer. Unpublished recurring templates do not reserve time.
 

@@ -69,16 +69,6 @@ export function AccountScreen() {
         <ListRow glyph="earnings" title="Thu nhập" onPress={() => go('earnings')} />
       </Card>
 
-      <SectionTitle title="An toàn" />
-      <Card className="py-1">
-        <ListRow
-          glyph="phone"
-          title="Liên hệ khẩn cấp"
-          subtitle="2 liên hệ"
-          onPress={() => go('emergency-contacts')}
-        />
-      </Card>
-
       <Card className="py-1 mt-5">
         <ListRow glyph="logout" title="Đăng xuất" danger onPress={() => go('login', 'replace')} />
       </Card>
