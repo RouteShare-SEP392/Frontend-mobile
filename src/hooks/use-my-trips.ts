@@ -14,6 +14,7 @@ import { appendPage } from '@/lib/booking-pagination';
 import type { PublishedTrip } from '@/types/published-trip';
 import { groupTripDays, organizeMyTrips, type MyTripSection } from '@/lib/my-trip-list';
 import { tripDayOptions, vietnamDayKey } from '@/lib/trip-calendar';
+import { useTabRevisitRefresh } from './use-tab-revisit-refresh';
 
 export type MyTripsTab = 'today' | 'upcoming';
 interface MyPublishedTripsData {
@@ -42,7 +43,12 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
     variables: { scope: 'PASSENGER', first: 100 },
     fetchPolicy: 'cache-and-network',
   });
-  const { data: countData, refetch: refetchCounts } = useQuery<{
+  const {
+    data: countData,
+    loading: countsLoading,
+    error: countsError,
+    refetch: refetchCounts,
+  } = useQuery<{
     myTripPendingBookingCounts: { tripId: string; count: number }[];
   }>(MY_TRIP_PENDING_BOOKING_COUNTS_QUERY, { fetchPolicy: 'cache-and-network' });
   const pendingCountByTrip = useMemo(
@@ -52,13 +58,15 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
       ),
     [countData],
   );
+  useTabRevisitRefresh(() => {
+    setNow(Date.now());
+    if (!loading) void refetch().catch(() => {});
+    if (!bookingLoading) void refetchBookings().catch(() => {});
+    if (!countsLoading) void refetchCounts().catch(() => {});
+  });
   useFocusEffect(
     useCallback(() => {
       const refreshClock = () => setNow(Date.now());
-      refreshClock();
-      void refetch().catch(() => {});
-      void refetchBookings().catch(() => {});
-      void refetchCounts().catch(() => {});
       const timer = setInterval(refreshClock, 60000);
       const subscription = AppState.addEventListener('change', (state) => {
         if (state === 'active') {
@@ -120,9 +128,7 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
   const openPublish = useCallback(() => router.push('/(tabs)/publish'), [router]);
   const refresh = useCallback(async () => {
     setNow(Date.now());
-    await refetch();
-    await refetchBookings();
-    await refetchCounts();
+    await Promise.all([refetch(), refetchBookings(), refetchCounts()]);
   }, [refetch, refetchBookings, refetchCounts]);
   const loadMoreBookings = useCallback(async () => {
     const page = bookingData?.myBookings;
@@ -147,7 +153,8 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
     todayCount: lists.today.length + lists.ongoing.length,
     upcomingCount: lists.upcoming.length,
     loading: loading || bookingLoading,
-    error: error || bookingError,
+    initialLoading: (loading && !data) || (bookingLoading && !bookingData),
+    error: error || bookingError || countsError,
     refresh,
     loadMoreBookings,
     openChat,

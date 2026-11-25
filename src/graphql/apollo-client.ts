@@ -7,6 +7,7 @@ import { authStorage } from '@/lib/storage';
 import { ENV } from '@/config/env';
 import { getSignInRejectionMessage } from '@/lib/sign-in-errors';
 import { sessionBoundary } from './session-boundary';
+import { isTabGatewayError, tabGatewayRetryLink } from './tab-gateway-retry';
 
 const httpLink = createHttpLink({
   uri: ENV.GRAPHQL_ENDPOINT,
@@ -88,6 +89,11 @@ const errorLink = new ErrorLink(({ error, operation }) => {
   const opName = operation?.operationName || 'UnnamedOperation';
 
   if (opName === 'SignIn' && getSignInRejectionMessage(error)) return;
+  if (isTabGatewayError(error, operation)) {
+    // The screen owns retry UI. Keep the status in the console without blocking navigation.
+    console.info(`[Network / Link Error] [${opName}]: HTTP ${error.statusCode} after retry`);
+    return;
+  }
   const expected = SCREEN_OWNED_REJECTIONS[opName];
   if (
     expected &&
@@ -116,7 +122,14 @@ const errorLink = new ErrorLink(({ error, operation }) => {
 });
 
 export const apolloClient = new ApolloClient({
-  link: from([sessionBoundary.link, errorLink, loggingLink, authLink, httpLink]),
+  link: from([
+    sessionBoundary.link,
+    errorLink,
+    loggingLink,
+    tabGatewayRetryLink,
+    authLink,
+    httpLink,
+  ]),
   cache: new InMemoryCache(),
   devtools: { enabled: typeof window !== 'undefined' && typeof window.navigator !== 'undefined' },
 });

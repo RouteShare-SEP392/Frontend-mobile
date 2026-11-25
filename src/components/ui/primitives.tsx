@@ -364,6 +364,7 @@ export function EmptyState({
   compact = false,
   title,
   body,
+  detail,
   action,
 }: {
   /** Uber-style 3/4 render shown large above the message. */
@@ -376,6 +377,7 @@ export function EmptyState({
   compact?: boolean;
   title: string;
   body: string;
+  detail?: ReactNode;
   action?: ReactNode;
 }) {
   return (
@@ -388,6 +390,7 @@ export function EmptyState({
         <UberTileIcon name={art} size={artSize} />
       </View>
       <Text className="text-base font-bold text-ink text-center">{title}</Text>
+      {detail}
       <Text className="text-sm text-muted text-center mt-1">{body}</Text>
       {action ? <View className={compact ? 'mt-3' : 'mt-4'}>{action}</View> : null}
     </View>

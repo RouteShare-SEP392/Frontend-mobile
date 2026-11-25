@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef } from 'react';
 import { useAuth } from '@/context/auth.context';
 import { subscribeChatBanner } from '@/features/booking-chat/chat-notification-state';
+import { useTabRevisitRefresh } from './use-tab-revisit-refresh';
 
 export interface ConversationPreview {
   id: string;
@@ -52,9 +53,11 @@ export function useConversations() {
   const refresh = useCallback(() => {
     if (userId) void refetch().catch(() => undefined);
   }, [userId, refetch]);
+  useTabRevisitRefresh(() => {
+    if (!query.loading) refresh();
+  }, userId);
   useFocusEffect(
     useCallback(() => {
-      refresh();
       return subscribeChatBanner((event) => {
         if (event) refresh();
       });
@@ -96,5 +99,13 @@ export function useConversations() {
     [router],
   );
 
-  return { previews, openChat, loadMore, refresh, loading: query.loading, error: query.error };
+  return {
+    previews,
+    openChat,
+    loadMore,
+    refresh,
+    loading: query.loading,
+    initialLoading: query.loading && !query.data,
+    error: query.error,
+  };
 }

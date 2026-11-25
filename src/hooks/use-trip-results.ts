@@ -10,20 +10,9 @@ import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
 import { isWithinTripHorizon } from '@/lib/trip-calendar';
 import { SEARCH_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
 import { adaptBookingMatch, bookingSearchInput, BookingMatch } from '@/lib/booking-api-adapter';
+import { sortTripResults, type ResultsFilter } from '@/lib/trip-result-sort';
 
-export type ResultsFilter = 'best' | 'closest' | 'soonest';
-
-/** Presentation only: searches themselves use the server's configured window. */
-const MATCH_WINDOW_MIN = 60;
-
-function byDeparture(a: TripResult, b: TripResult): number {
-  return a.departureAt.localeCompare(b.departureAt);
-}
-
-const SORTERS: Record<Exclude<ResultsFilter, 'best'>, (a: TripResult, b: TripResult) => number> = {
-  closest: (a, b) => a.nearestPickup.distanceKm - b.nearestPickup.distanceKm,
-  soonest: byDeparture,
-};
+export type { ResultsFilter } from '@/lib/trip-result-sort';
 
 const VEHICLE_FILTER_LABEL: Record<VehicleFilter, string | null> = {
   ALL: null,
@@ -172,28 +161,14 @@ export function useTripResults() {
     });
   }, [data, destination, origin, validDate, seatsNeeded]);
 
-  const sortedResults = useMemo(() => {
-    const requestedMs = requestedAt.getTime();
-    const offset = (trip: TripResult) => Math.abs(Date.parse(trip.departureAt) - requestedMs);
-    const compareBest = (a: TripResult, b: TripResult) =>
-      Number(!!b.isBestMatch) - Number(!!a.isBestMatch) ||
-      offset(a) - offset(b) ||
-      byDeparture(a, b);
-    return results
-      .filter((t) => matchesVehicle(t, vehicleFilter))
-      .sort(filter === 'best' ? compareBest : SORTERS[filter]);
-  }, [results, vehicleFilter, filter, requestedAt]);
-
-  // Honest about time: if nothing leaves near the requested time, say so
-  // instead of silently showing trips from another day.
-  const hasTripNearRequestedTime = useMemo(
+  const sortedResults = useMemo(
     () =>
-      sortedResults.some(
-        (t) =>
-          Math.abs(new Date(t.departureAt).getTime() - requestedAt.getTime()) <=
-          MATCH_WINDOW_MIN * 60 * 1000,
+      sortTripResults(
+        results.filter((t) => matchesVehicle(t, vehicleFilter)),
+        filter,
+        requestedAt,
       ),
-    [sortedResults, requestedAt],
+    [results, vehicleFilter, filter, requestedAt],
   );
 
   const openTrip = useCallback(
@@ -221,7 +196,6 @@ export function useTripResults() {
     vehicleFilterLabel: VEHICLE_FILTER_LABEL[vehicleFilter],
     requestedAt,
     requestedLabel,
-    hasTripNearRequestedTime,
     filter,
     setFilter,
     results: sortedResults,

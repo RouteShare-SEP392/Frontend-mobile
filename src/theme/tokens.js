@@ -75,6 +75,11 @@ const semantic = {
   'surface-muted': palette.neutral[100],
   border: palette.neutral[200],
   'border-strong': palette.neutral[300],
+  'home-fog': '#DCE4E5',
+  'home-city-roof': '#E5E9E9',
+  'home-city-wall': '#A9B8BA',
+  'home-city-shadow': '#768B90',
+  'tab-glass': '#DCEFE9',
 
   success: palette.green[700],
   'success-soft': palette.green[50],

@@ -4,6 +4,7 @@ import { Search } from '@/components/ui/solid-icons';
 import { SAVED_PLACES, SavedPlace } from '@/constants/saved-places';
 import { SavedPlaceChip } from './saved-place-chip';
 import { Icon } from '@/components/ui/icon';
+import { ArrowRight } from 'lucide-react-native';
 
 interface Props {
   onPressSearch: () => void;
@@ -19,15 +20,18 @@ export const HomeSearchEntry = React.memo(function HomeSearchEntry({
   onSelectPlace,
 }: Props) {
   return (
-    <View className="mx-5 -mt-8 bg-surface rounded-2xl p-3 border border-neutral-100 shadow-sm">
+    <View className="mx-5 -mt-8 rounded-3xl border border-primary-border bg-surface p-2 shadow-sm">
       <Pressable
         onPress={onPressSearch}
-        className="flex-row items-center rounded-full px-4 min-h-[46px] active:bg-surface-muted"
+        className="min-h-[54px] flex-row items-center gap-3 rounded-2xl px-2 py-1 active:bg-selection-soft"
         accessibilityRole="search"
         accessibilityLabel="Bạn muốn đi đâu? Mở tìm chuyến"
       >
-        <Icon icon={Search} size="md" tone="primary" />
-        <Text className="text-[15px] font-semibold text-muted ml-2.5">Bạn muốn đi đâu?</Text>
+        <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary-soft">
+          <Icon icon={Search} size="md" tone="primary" />
+        </View>
+        <Text className="flex-1 text-base font-bold text-ink">Bạn muốn đi đâu?</Text>
+        <Icon icon={ArrowRight} size="sm" tone="primary" />
       </Pressable>
 
       {SAVED_PLACES.length > 0 && (

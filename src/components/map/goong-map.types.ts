@@ -70,6 +70,10 @@ export interface GoongMapProps {
   onMapPress?: (latitude: number, longitude: number) => void;
   onCameraIdle?: (state: GoongCameraState) => void;
   onCameraMove?: () => void;
+  /** Zoom originating from a map gesture, not from an imperative camera update. */
+  onUserZoom?: () => void;
+  androidFrameRateLimit?: 30 | 60;
+  mapStyleDetail?: 'full';
   cameraRequest?: GoongCameraRequest;
   /** Picker manages the camera; preview auto-fits route bounds. */
   cameraMode?: 'route' | 'picker';

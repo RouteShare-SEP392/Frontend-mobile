@@ -16,13 +16,18 @@ export const HomeFrequentRoutes = React.memo(function HomeFrequentRoutes({
   if (schedules.length === 0) return null;
 
   return (
-    <View className="mx-5 mt-4 bg-surface rounded-2xl px-4 py-3 border border-neutral-100">
-      <Text className="text-xs uppercase font-bold text-muted tracking-wider mb-0.5">
-        Tuyến bạn hay đi
-      </Text>
-      {schedules.map((schedule) => (
-        <FixedScheduleRow key={schedule.id} schedule={schedule} onSelect={onSelect} />
-      ))}
+    <View className="mx-5 mt-5 gap-2.5">
+      <Text className="text-lg font-bold text-ink">Tuyến bạn hay đi</Text>
+      <View className="gap-2">
+        {schedules.map((schedule) => (
+          <FixedScheduleRow
+            key={schedule.id}
+            schedule={schedule}
+            onSelect={onSelect}
+            variant="home"
+          />
+        ))}
+      </View>
     </View>
   );
 });

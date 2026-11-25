@@ -2,6 +2,7 @@
 import React from 'react';
 import { render, fireEvent, act } from '@testing-library/react-native';
 import { MapPickerModal } from '../components/map/map-picker-modal.shared';
+import { MapSheetLayout, type MapSheetFrame } from '../components/map/map-sheet-layout';
 jest.setTimeout(20000);
 afterEach(() => jest.useRealTimers());
 const mockReverse = jest.fn();
@@ -57,6 +58,21 @@ jest.mock('expo-location', () => ({
   getCurrentPositionAsync: jest.fn(),
 }));
 const a = { label: 'Điểm A', latitude: 10.8, longitude: 106.7 };
+it('keeps the initial route camera frame when the results panel changes height', async () => {
+  const renderMap = jest.fn((_frame: MapSheetFrame) => null);
+  const screen = await render(
+    <MapSheetLayout fitToInitialIndex renderMap={renderMap}>
+      {null}
+    </MapSheetLayout>,
+  );
+  await fireEvent(screen.getByTestId('map-sheet-layout'), 'layout', {
+    nativeEvent: { layout: { width: 390, height: 720 } },
+  });
+  const initialFrame = renderMap.mock.lastCall?.[0];
+  expect(initialFrame).toMatchObject({ padding: { bottom: 360 } });
+  await fireEvent.press(screen.getByText('Thu gọn panel'));
+  expect(renderMap.mock.lastCall?.[0]).toBe(initialFrame);
+});
 it('keeps map edits local until the user confirms the new pin', async () => {
   // Async native rendering must keep progressing while debounce uses the fake clock.
   jest.useFakeTimers({ advanceTimers: true });
