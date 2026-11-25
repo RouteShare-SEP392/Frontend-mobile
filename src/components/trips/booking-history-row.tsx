@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { vehicleTile } from '@/lib/driver-kyc';
-import { formatVnd, roundVnd } from '@/lib/cost-estimate';
+import { formatRecordedVnd } from '@/lib/cost-estimate';
 import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { BookingStatus } from '@/types';
 import { Badge, RecurringBadge, TripRoleLabel } from '@/components/ui/primitives';
@@ -72,7 +72,9 @@ export function BookingHistoryRow({
   const rawAmount = booking.fareAmount?.trim();
   const amount = rawAmount ? Number(rawAmount) : NaN;
   const fare =
-    booking.fareFinalized && Number.isFinite(amount) && amount >= 0 ? formatVnd(amount) : null;
+    booking.fareFinalized && Number.isFinite(amount) && amount >= 0
+      ? formatRecordedVnd(amount)
+      : null;
   const rebookRoute = booking.rebookRoute;
   return (
     <TripHistoryRow
@@ -106,7 +108,6 @@ export function DriverTripHistoryRow({
   const destination = trip.stops?.find((stop) => stop.stopType === 'DESTINATION');
   const amount =
     trip.historyNetCollectedAmount == null ? NaN : Number(trip.historyNetCollectedAmount);
-  const fare = formatVnd(amount);
   const badge =
     trip.status === 'COMPLETED' ? 'Hoàn thành' : trip.status === 'CANCELLED' ? 'Đã hủy' : 'Hết hạn';
   return (
@@ -120,7 +121,7 @@ export function DriverTripHistoryRow({
       onOpen={() => onOpen(trip.id)}
       outcome={
         Number.isFinite(amount) ? (
-          <HistoryAmount fare={fare} incoming={roundVnd(amount) > 0} />
+          <HistoryAmount fare={formatRecordedVnd(amount)} incoming={amount > 0} />
         ) : (
           <Badge
             label={badge}

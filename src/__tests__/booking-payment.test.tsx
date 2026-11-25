@@ -57,12 +57,16 @@ it('treats zero as no payment required instead of a missing amount or cash recei
   expect(ui.getByText('Không cần thanh toán')).toBeTruthy();
   expect(ui.queryByRole('button', { name: /Xác nhận đã thu/ })).toBeNull();
 });
-it('shows the finalized amount rounded to the nearest 100 đ', async () => {
+it('shows and confirms the exact recorded legacy fare', async () => {
   const ui = await render(
-    <BookingPaymentCard booking={{ ...booking, totalAmount: '66666.67' }} isOwnerDriver={false} />,
+    <BookingPaymentCard
+      booking={{ ...booking, totalAmount: '66666.67' }}
+      isOwnerDriver
+      onReceived={jest.fn().mockResolvedValue(undefined)}
+    />,
   );
-  expect(ui.getByText(/66\.700 đ/)).toBeTruthy();
-  expect(ui.queryByText(/66\.666,67/)).toBeNull();
+  expect(ui.getByText('66.666,67 đ')).toBeTruthy();
+  expect(ui.getByRole('button', { name: 'Xác nhận đã thu 66.666,67 đ' })).toBeTruthy();
 });
 it('recovers receipt success from authoritative state after a lost mutation response', async () => {
   mockMutate.mockRejectedValue(new Error('Network request failed'));

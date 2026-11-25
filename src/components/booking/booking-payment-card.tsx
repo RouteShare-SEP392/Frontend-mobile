@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/primitives';
 import type { BookingApi } from '@/types/booking-api';
-import { formatVnd } from '@/lib/cost-estimate';
+import { formatRecordedVnd as formatVnd } from '@/lib/cost-estimate';
 
 export type PaymentBooking = Pick<
   BookingApi,
