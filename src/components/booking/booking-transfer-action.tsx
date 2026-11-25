@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { useDirectTransfer } from '@/hooks/use-direct-transfer';
 import { formatRecordedVnd } from '@/lib/cost-estimate';
 import { colors } from '@/theme/colors';
+import { PaymentCard, PaymentField } from '@/components/payment/payment-card';
+import { Card } from '@/components/ui/primitives';
 
 export function BookingTransferAction({
   bookingId,
@@ -69,25 +71,23 @@ export function BookingTransferAction({
   return (
     <View className="mt-2 gap-2">
       {visible ? (
-        <>
+        <Card className="gap-3">
+          <PaymentCard
+            label="Trả cước trực tiếp cho tài xế"
+            amount={formatRecordedVnd(Number(visible.amount))}
+            status="Chờ tài xế xác nhận"
+            tone="warning"
+          />
           <View className="items-center" accessible accessibilityLabel="Mã VietQR chuyển khoản">
             <Svg width={232} height={232} viewBox={`0 0 ${visible.size} ${visible.size}`}>
               <Rect width={visible.size} height={visible.size} fill={colors.white} />
               <Path d={visible.path} fill={colors.black} />
             </Svg>
           </View>
-          <Text selectable className="text-ink">
-            {visible.bankName} · {visible.accountNumber}
-          </Text>
-          <Text selectable className="text-ink">
-            Chủ tài khoản: {visible.accountHolder}
-          </Text>
-          <Text selectable className="text-ink">
-            Số tiền: {formatRecordedVnd(Number(visible.amount))}
-          </Text>
-          <Text selectable className="text-ink">
-            Nội dung: {visible.reference}
-          </Text>
+          <PaymentField label="Ngân hàng" value={visible.bankName} />
+          <PaymentField label="Số tài khoản" value={visible.accountNumber} />
+          <PaymentField label="Chủ tài khoản" value={visible.accountHolder} />
+          <PaymentField label="Nội dung chuyển khoản" value={visible.reference} />
           <Text className="text-muted">
             Kiểm tra người nhận trong app ngân hàng. Chỉ chuyển một lần và chờ tài xế xác nhận. Nếu
             thông tin không khớp, dùng Yêu cầu hỗ trợ.
@@ -95,7 +95,7 @@ export function BookingTransferAction({
           <Button variant="ghost" onPress={() => setVisible(undefined)}>
             Đóng mã QR
           </Button>
-        </>
+        </Card>
       ) : availability?.available || error ? (
         <Button
           variant="secondary"
@@ -119,7 +119,7 @@ export function BookingTransferAction({
             }
           }}
         >
-          Chuyển khoản
+          Mở mã VietQR
         </Button>
       ) : null}
       {error && (
