@@ -6,6 +6,7 @@ import type { BookingStatus } from '@/types';
 
 const CONVERSATION = gql`
   fragment AssistantConversationFields on AssistantConversation {
+    awaitingSearchAnswer
     id
     messages {
       id
@@ -58,6 +59,15 @@ const CONVERSATION = gql`
     bookingReadPage {
       scope
       nextId
+      recurringItems {
+        id
+        pickupLabel
+        dropoffLabel
+        schedule
+        statusLabel
+        approved
+        upcoming
+      }
       items {
         bookingId
         pickupLabel
@@ -74,6 +84,15 @@ const CONVERSATION = gql`
 const OPEN = gql`
   mutation OpenAssistantConversation {
     openAssistantConversation {
+      ...AssistantConversationFields
+    }
+  }
+  ${CONVERSATION}
+`;
+
+const GET = gql`
+  query GetAssistantConversation($id: ID!) {
+    assistantConversation(id: $id) {
       ...AssistantConversationFields
     }
   }
@@ -124,7 +143,7 @@ type Match = {
   nearestPickupDistanceKm?: number | null;
   routeStops?: string[] | null;
 };
-type BookingReadScope = 'UPCOMING' | 'HISTORY';
+type BookingReadScope = 'UPCOMING' | 'HISTORY' | 'RECURRING';
 export type BookingReadAction =
   | 'VIEW_UPCOMING'
   | 'VIEW_HISTORY'
@@ -141,6 +160,7 @@ type BookingReadCard = {
   isRecurringTrip: boolean;
 };
 type Conversation = {
+  awaitingSearchAnswer?: boolean;
   id: string;
   messages: Message[];
   choiceId?: string | null;
@@ -150,6 +170,17 @@ type Conversation = {
   results?: Match[] | null;
   bookingReadPrompt?: { id: string; scope: BookingReadScope } | null;
   bookingReadPage?: {
+    recurringItems?:
+      | {
+          id: string;
+          pickupLabel: string;
+          dropoffLabel: string;
+          schedule: string;
+          statusLabel: string;
+          approved: boolean;
+          upcoming: string;
+        }[]
+      | null;
     scope: BookingReadScope;
     nextId?: string | null;
     items: BookingReadCard[];
@@ -191,6 +222,48 @@ export function useAiAssistant(owner: string) {
     session.current = next;
     active = { owner, conversation: next };
     setConversation(next);
+  }
+
+  function clearExpired() {
+    session.current = undefined;
+    if (active?.owner === owner) active = undefined;
+    setConversation(undefined);
+    pending.current = undefined;
+    setError('Phiên trò chuyện đã kết thúc. Hãy tìm chuyến lại.');
+  }
+
+  async function validateResult(tripId: string, resultSetId?: string | null) {
+    return perform(async (revision) => {
+      const current = session.current;
+      if (!current || !resultSetId) return false;
+      const { data, error: responseError } = await apolloClient.query<{
+        assistantConversation: Conversation;
+      }>({
+        query: GET,
+        variables: { id: current.id },
+        fetchPolicy: 'no-cache',
+        errorPolicy: 'all',
+      });
+      if (revision !== accountRevision) return false;
+      const next = data?.assistantConversation;
+      if (!next) {
+        if (responseError?.message.includes('Phiên trò chuyện đã kết thúc')) clearExpired();
+        else setError('Chưa xác minh được danh sách chuyến. Vui lòng thử lại.');
+        return false;
+      }
+      save(next);
+      if (
+        next.resultSetId !== resultSetId ||
+        next.awaitingSearchAnswer ||
+        next.bookingReadPage ||
+        next.bookingReadPrompt ||
+        !next.results?.some((trip) => trip.tripId === tripId)
+      ) {
+        setError('Danh sách chuyến đã thay đổi. Hãy chọn lại từ kết quả mới nhất.');
+        return false;
+      }
+      return true;
+    });
   }
 
   async function perform(operation: (revision: number) => Promise<boolean>) {
@@ -238,9 +311,12 @@ export function useAiAssistant(owner: string) {
         return true;
       }
       const status = result?.status;
+      if (status === 'EXPIRED') {
+        clearExpired();
+        return false;
+      }
       if (status === 'CONFLICT' || status === 'STALE') pending.current = undefined;
       const messages: Record<string, string> = {
-        EXPIRED: 'Phiên trò chuyện đã kết thúc. Hãy bắt đầu chat mới.',
         CONFLICT: 'Tin nhắn đã thay đổi. Vui lòng gửi lại.',
         PROCESSING: 'Trợ lý đang xử lý lượt trước. Vui lòng thử lại.',
         STALE: 'Phiên trò chuyện vừa thay đổi. Vui lòng tải lại hoặc bắt đầu chat mới.',
@@ -285,5 +361,6 @@ export function useAiAssistant(owner: string) {
     selectPlace,
     sendBookingAction,
     startNew,
+    validateResult,
   };
 }

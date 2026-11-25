@@ -2,14 +2,49 @@ import { act, renderHook } from '@testing-library/react-native';
 import { clearAiAssistantSession, useAiAssistant } from '@/hooks/use-ai-assistant';
 
 const mockMutate = jest.fn();
+const mockQuery = jest.fn();
 jest.mock('@/graphql/apollo-client', () => ({
-  apolloClient: { mutate: (...args: unknown[]) => mockMutate(...args) },
+  apolloClient: {
+    mutate: (...args: unknown[]) => mockMutate(...args),
+    query: (...args: unknown[]) => mockQuery(...args),
+  },
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'request-id' }));
 
 beforeEach(() => {
   clearAiAssistantSession();
   mockMutate.mockReset();
+  mockQuery.mockReset();
+});
+
+it('rejects an old result set and clears the cached results when the session expires', async () => {
+  const current = {
+    id: 'session',
+    messages: [],
+    resultSetId: 'old',
+    results: [{ tripId: 'old-trip' }],
+  };
+  mockMutate.mockResolvedValueOnce({ data: { openAssistantConversation: current } });
+  const { result, unmount } = await renderHook(() => useAiAssistant('owner'));
+  await act(async () => {
+    await result.current.startNew();
+  });
+  mockQuery.mockResolvedValueOnce({
+    data: {
+      assistantConversation: { ...current, resultSetId: 'new', results: [{ tripId: 'next-trip' }] },
+    },
+  });
+  await act(async () => {
+    expect(await result.current.validateResult('old-trip', 'old')).toBe(false);
+  });
+  expect(result.current.conversation?.resultSetId).toBe('new');
+  mockMutate.mockResolvedValueOnce({ data: { sendAssistantTurn: { status: 'EXPIRED' } } });
+  await act(async () => {
+    await result.current.send('Tìm chuyến');
+  });
+  expect(result.current.conversation).toBeUndefined();
+  expect(result.current.error).toContain('Phiên trò chuyện đã kết thúc');
+  await unmount();
 });
 
 it('retries through GraphQL with the same message ID and resumes only for the owner', async () => {

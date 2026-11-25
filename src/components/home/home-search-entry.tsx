@@ -1,5 +1,5 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, View, Pressable } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { AccessibilityInfo, Text, View, Pressable } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Search } from '@/components/ui/solid-icons';
 import { SAVED_PLACES, SavedPlace } from '@/constants/saved-places';
@@ -13,7 +13,13 @@ interface Props {
   onSelectPlace: (place: SavedPlace) => void;
 }
 
-const searchPrompts = ['Bạn muốn đi đâu?', 'Đi sân bay', 'Đi làm sáng mai', 'Về quê cuối tuần'];
+const searchPrompts = [
+  'Bạn muốn đi đâu?',
+  'Đi làm sáng mai',
+  'Đi học hằng ngày',
+  'Đi chơi cuối tuần',
+  'Về quê cuối tuần',
+];
 
 /**
  * Fake search box — a plain button, no input/autocomplete/map. The real form
@@ -24,34 +30,30 @@ export const HomeSearchEntry = React.memo(function HomeSearchEntry({
   onPressAssistant,
   onSelectPlace,
 }: Props) {
-  const [promptIndex, setPromptIndex] = useState(0);
-  const opacity = useRef(new Animated.Value(1)).current;
+  const [prompt, setPrompt] = useState(searchPrompts[0]);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       let preferenceChanged = false;
-      let timer: ReturnType<typeof setInterval> | undefined;
+      let timer: ReturnType<typeof setTimeout> | undefined;
       const updateMotion = (reduced: boolean) => {
         if (!active) return;
-        clearInterval(timer);
-        opacity.stopAnimation();
-        opacity.setValue(1);
-        setPromptIndex(0);
-        if (reduced) return;
-        timer = setInterval(() => {
-          Animated.timing(opacity, { toValue: 0, duration: 140, useNativeDriver: true }).start(
-            ({ finished }) => {
-              if (!active || !finished) return;
-              setPromptIndex((index) => (index + 1) % searchPrompts.length);
-              Animated.timing(opacity, {
-                toValue: 1,
-                duration: 160,
-                useNativeDriver: true,
-              }).start();
-            },
-          );
-        }, 1500);
+        clearTimeout(timer);
+        if (reduced) {
+          setPrompt(searchPrompts[0]);
+          return;
+        }
+        const typePrompt = (index: number, length = 1) => {
+          if (!active) return;
+          const phrase = searchPrompts[index];
+          setPrompt(phrase.slice(0, length));
+          timer =
+            length < phrase.length
+              ? setTimeout(() => typePrompt(index, length + 1), 35)
+              : setTimeout(() => typePrompt((index + 1) % searchPrompts.length), 1500);
+        };
+        typePrompt(0);
       };
       const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', (reduced) => {
         preferenceChanged = true;
@@ -65,10 +67,9 @@ export const HomeSearchEntry = React.memo(function HomeSearchEntry({
       return () => {
         active = false;
         subscription.remove();
-        clearInterval(timer);
-        opacity.stopAnimation();
+        clearTimeout(timer);
       };
-    }, [opacity]),
+    }, []),
   );
 
   return (
@@ -81,12 +82,7 @@ export const HomeSearchEntry = React.memo(function HomeSearchEntry({
           accessibilityLabel="Bạn muốn đi đâu? Mở tìm chuyến"
         >
           <Icon icon={Search} size="md" tone="primary" />
-          <Animated.Text
-            className="ml-2.5 shrink text-[15px] font-semibold text-muted"
-            style={{ opacity }}
-          >
-            {searchPrompts[promptIndex]}
-          </Animated.Text>
+          <Text className="ml-2.5 shrink text-[15px] font-semibold text-muted">{prompt}</Text>
         </Pressable>
         {onPressAssistant && (
           <Pressable

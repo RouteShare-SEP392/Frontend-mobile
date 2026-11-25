@@ -24,6 +24,7 @@ import {
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AssistantMark } from '@/components/assistant/assistant-mark';
+import { AssistantMessageBubble } from '@/components/assistant/assistant-message-bubble';
 import { VehicleThumb, vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -61,8 +62,17 @@ function AssistantChat({ owner }: { owner: string }) {
   const composer = useRef<TextInput>(null);
   const [text, setText] = useState('');
   const [selectionError, setSelectionError] = useState<string>();
-  const { available, conversation, busy, error, send, selectPlace, sendBookingAction, startNew } =
-    useAiAssistant(owner);
+  const {
+    available,
+    conversation,
+    busy,
+    error,
+    send,
+    selectPlace,
+    sendBookingAction,
+    startNew,
+    validateResult,
+  } = useAiAssistant(owner);
   const messages = conversation?.messages ?? [];
   const choices = conversation?.placeChoices;
   const choiceId = conversation?.choiceId;
@@ -76,9 +86,10 @@ function AssistantChat({ owner }: { owner: string }) {
   const bookingPrompt = conversation?.bookingReadPrompt;
   const bookingPage = conversation?.bookingReadPage;
   const viewingBookings = Boolean(bookingPrompt || bookingPage);
-  const openBookingPreview = (tripId: string) => {
+  const openBookingPreview = async (tripId: string) => {
     const { pickup, destination, seatsNeeded } = criteria ?? {};
     if (!pickup || !destination || !seatsNeeded) return false;
+    if (!(await validateResult(tripId, conversation?.resultSetId))) return false;
     router.push({
       pathname: '/booking/review',
       params: {
@@ -99,12 +110,54 @@ function AssistantChat({ owner }: { owner: string }) {
     if (busy) return;
     setSelectionError(undefined);
     const command = text.trim();
-    if (/^đặt\s+chuyến(?=\s|[.!?]|$)/iu.test(command)) {
-      const selection = /^đặt\s+chuyến\s+(?:thứ\s+)?([1-9]\d*)[.!?]?$/iu.exec(command);
-      const trip = selection && !viewingBookings ? results?.[Number(selection[1]) - 1] : undefined;
-      if (trip && openBookingPreview(trip.tripId)) setText('');
-      else if (!viewingBookings && results?.length) {
-        setSelectionError(`Chọn số từ 1 đến ${results.length}, ví dụ “Đặt chuyến thứ 1”.`);
+    const currentResults =
+      !viewingBookings && !conversation?.awaitingSearchAnswer ? results : undefined;
+    const selection =
+      /^(?:(?:đặt|mở|xem|chọn)\s+)?chuyến\s+(?:(?:thứ|số)\s+)?(\d+)\s*[.!?]?$/iu.exec(command);
+    const firstTrip =
+      /^(?:(?:đặt|mở|xem|chọn|đăng\s+k[íý])\s+)?chuyến\s+đầu(?:\s+tiên)?\s*[.!?]?$/iu.test(
+        command.normalize('NFC'),
+      );
+    const unspecified = /^(?:đặt|mở|xem|chọn)\s+chuyến(?:\s+(?:này|đó))?\s*[.!?]?$/iu.test(command);
+    const unclearReference = /^chuyến\s+(?:này|đó)[.!?]?$/iu.test(command);
+    const reference =
+      /^(?:(?:đặt|mở|xem|chọn)\s+chuyến|chuyến|cái)\s+(\d{1,2})(?:\s*h\s*|:)(\d{2})(?:\s+của\s+(.+?))?[.!?]?$/iu.exec(
+        command,
+      );
+    if (reference && currentResults?.length) {
+      const [, hours, minutes, driver] = reference;
+      const time = `${hours.padStart(2, '0')}:${minutes}`;
+      const normalize = (value: string) =>
+        value.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
+      const matches = currentResults.flatMap((trip, index) =>
+        formatVietnamTimeHm(trip.plannedPickupTime) === time &&
+        (!driver || normalize(trip.driverName ?? '') === normalize(driver))
+          ? [{ trip, number: index + 1 }]
+          : [],
+      );
+      if (matches.length === 1) {
+        if (await openBookingPreview(matches[0].trip.tripId)) setText('');
+      } else if (matches.length > 1) {
+        setSelectionError(
+          `Có nhiều chuyến lúc ${time}. Bạn muốn xem chuyến số ${matches.map((match) => match.number).join(' hay ')}?`,
+        );
+      } else {
+        setSelectionError(
+          'Mình chưa tìm thấy chuyến khớp giờ và tên bạn nhập. Bạn muốn xem chuyến số mấy?',
+        );
+      }
+      return;
+    }
+    if (selection || firstTrip || unspecified || (unclearReference && currentResults?.length)) {
+      const number = firstTrip ? 1 : selection ? Number(selection[1]) : undefined;
+      const trip =
+        number && Number.isSafeInteger(number) ? currentResults?.[number - 1] : undefined;
+      if (trip) {
+        if (await openBookingPreview(trip.tripId)) setText('');
+      } else if (currentResults?.length) {
+        setSelectionError(
+          `Bạn muốn xem chuyến nào? Chọn số từ 1 đến ${currentResults.length}, ví dụ “Chuyến 1”.`,
+        );
       } else {
         setSelectionError('Hãy tìm chuyến trước rồi chọn số trên thẻ chuyến.');
       }
@@ -173,7 +226,7 @@ function AssistantChat({ owner }: { owner: string }) {
             <View className="items-start gap-3">
               <AssistantMark size={64} motion={focused ? 'entrance' : 'none'} />
               <Text accessibilityRole="header" className="text-2xl font-bold text-ink">
-                Bạn muốn đi đâu?
+                Bạn muốn mình giúp gì?
               </Text>
               <Text className="text-base text-muted">
                 {available
@@ -183,16 +236,7 @@ function AssistantChat({ owner }: { owner: string }) {
             </View>
           )}
           {messages.map((message) => (
-            <View
-              key={message.id}
-              className={
-                message.role === 'user'
-                  ? 'max-w-[90%] self-end rounded-2xl bg-primary-soft px-4 py-3'
-                  : 'max-w-[92%] self-start rounded-2xl bg-surface-muted px-4 py-3'
-              }
-            >
-              <Text className="text-base text-ink">{message.text}</Text>
-            </View>
+            <AssistantMessageBubble key={message.id} role={message.role} text={message.text} />
           ))}
           {!viewingBookings && choiceId && Boolean(choices?.length) && (
             <View className="gap-2">
@@ -411,7 +455,7 @@ function AssistantChat({ owner }: { owner: string }) {
                           disabled={busy}
                           className="min-h-11 min-w-11 items-center justify-center rounded-full active:bg-surface-muted"
                           onPress={() => {
-                            openBookingPreview(trip.tripId);
+                            void openBookingPreview(trip.tripId);
                           }}
                         >
                           <Icon icon={ChevronRight} tone="primary" size="sm" />
@@ -470,6 +514,27 @@ function AssistantChat({ owner }: { owner: string }) {
           )}
           {bookingPage && (
             <View className="gap-3">
+              {bookingPage.recurringItems?.map((item) => (
+                <View
+                  key={item.id}
+                  className="gap-2 rounded-2xl border border-border bg-surface p-3"
+                >
+                  <Text className="font-semibold text-ink">
+                    {item.pickupLabel} → {item.dropoffLabel}
+                  </Text>
+                  <View className="flex-row flex-wrap items-center gap-2">
+                    {!!item.schedule && <Text className="text-sm text-muted">{item.schedule}</Text>}
+                    <Text
+                      className={`rounded-full px-2 py-1 text-xs font-semibold ${item.approved ? 'bg-primary-soft text-primary' : 'bg-surface-muted text-muted'}`}
+                    >
+                      {item.statusLabel}
+                    </Text>
+                  </View>
+                  <Text className="border-t border-border pt-2 text-sm text-muted">
+                    {item.upcoming}
+                  </Text>
+                </View>
+              ))}
               {bookingPage.items.map((booking) => (
                 <Pressable
                   accessibilityRole="button"
@@ -519,30 +584,39 @@ function AssistantChat({ owner }: { owner: string }) {
               {selectionError || error}
             </Text>
           )}
-          {available && !messages.length && !busy && !error && (
-            <View className="flex-row gap-2">
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  void send('Tìm chuyến');
-                }}
-                className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border px-2 py-2 active:opacity-70"
-              >
-                <Icon icon={Search} tone="primary" size="sm" />
-                <Text className="shrink font-semibold text-primary">Tìm chuyến</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  void sendBookingAction('VIEW_UPCOMING');
-                }}
-                className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border px-2 py-2 active:opacity-70"
-              >
-                <Icon icon={CalendarDays} tone="primary" size="sm" />
-                <Text className="shrink font-semibold text-primary">Chuyến sắp tới</Text>
-              </Pressable>
-            </View>
-          )}
+          {available &&
+            !busy &&
+            !bookingPrompt &&
+            !conversation?.awaitingSearchAnswer &&
+            (!error || messages.length > 0) && (
+              <View className="gap-2">
+                {messages.length > 0 && (
+                  <Text className="text-sm text-muted">Bạn muốn xem thêm gì?</Text>
+                )}
+                <View className="flex-row gap-2">
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      void sendBookingAction('VIEW_HISTORY');
+                    }}
+                    className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border px-2 py-2 active:opacity-70"
+                  >
+                    <Icon icon={History} tone="primary" size="sm" />
+                    <Text className="shrink font-semibold text-primary">Lịch sử chuyến đi</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      void sendBookingAction('VIEW_UPCOMING');
+                    }}
+                    className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border px-2 py-2 active:opacity-70"
+                  >
+                    <Icon icon={CalendarDays} tone="primary" size="sm" />
+                    <Text className="shrink font-semibold text-primary">Chuyến sắp tới</Text>
+                  </Pressable>
+                </View>
+              </View>
+            )}
           {(!available || (error && !messages.length)) && (
             <View className="gap-3">
               <Pressable
