@@ -237,8 +237,16 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 7,
   },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, maxWidth: '100%' },
+  tags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    flexShrink: 0,
+    alignItems: 'center',
+    gap: 6,
+    maxWidth: '100%',
+  },
   outcome: {
+    flexShrink: 0,
     alignItems: 'flex-end',
     maxWidth: '100%',
     marginLeft: 'auto',
