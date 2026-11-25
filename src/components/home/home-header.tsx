@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
 import { Bell } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
-import { AssistantMark } from '@/components/assistant/assistant-mark';
 
 interface Props {
   avatarUrl: string | null;
@@ -12,7 +11,6 @@ interface Props {
   hasUnreadNotifications?: boolean;
   onPressAvatar: () => void;
   onPressNotification?: () => void;
-  onPressAssistant?: () => void;
 }
 
 export const HomeHeader = React.memo(function HomeHeader({
@@ -23,7 +21,6 @@ export const HomeHeader = React.memo(function HomeHeader({
   hasUnreadNotifications,
   onPressAvatar,
   onPressNotification,
-  onPressAssistant,
 }: Props) {
   return (
     <View className="flex-row items-center">
@@ -34,16 +31,6 @@ export const HomeHeader = React.memo(function HomeHeader({
         </Text>
       </View>
 
-      {onPressAssistant && (
-        <Pressable
-          onPress={onPressAssistant}
-          className="w-11 h-11 items-center justify-center mr-2"
-          accessibilityRole="button"
-          accessibilityLabel="Mở trợ lý AI"
-        >
-          <AssistantMark />
-        </Pressable>
-      )}
       {onPressNotification && (
         <Pressable
           onPress={onPressNotification}
