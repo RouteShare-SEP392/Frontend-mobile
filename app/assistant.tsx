@@ -374,10 +374,17 @@ function AssistantChat({ owner }: { owner: string }) {
                 const amount = trip.estimatedTotalAmount?.trim()
                   ? Number(trip.estimatedTotalAmount)
                   : NaN;
+                const canOpen = Boolean(
+                  criteria.pickup && criteria.destination && criteria.seatsNeeded,
+                );
                 return (
-                  <View
+                  <Pressable
                     key={trip.tripId}
-                    className="gap-2 rounded-2xl border border-border bg-surface p-3"
+                    accessibilityRole="button"
+                    accessibilityHint="Mở màn hình xem trước đặt chỗ"
+                    disabled={busy || !canOpen}
+                    onPress={() => void openBookingPreview(trip.tripId)}
+                    className="gap-2 rounded-2xl border border-border bg-surface p-3 active:bg-surface-muted"
                   >
                     <View className="flex-row items-start justify-between gap-3">
                       <View className="min-w-0 flex-1 gap-1">
@@ -448,21 +455,9 @@ function AssistantChat({ owner }: { owner: string }) {
                       <Text className="flex-1 text-sm text-muted">
                         {trip.availableSeatsOnSegment} ghế trống trên đoạn đi
                       </Text>
-                      {!!criteria.pickup && !!criteria.destination && !!criteria.seatsNeeded && (
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel="Xem chi tiết chuyến"
-                          disabled={busy}
-                          className="min-h-11 min-w-11 items-center justify-center rounded-full active:bg-surface-muted"
-                          onPress={() => {
-                            void openBookingPreview(trip.tripId);
-                          }}
-                        >
-                          <Icon icon={ChevronRight} tone="primary" size="sm" />
-                        </Pressable>
-                      )}
+                      {canOpen && <Icon icon={ChevronRight} tone="primary" size="sm" />}
                     </View>
-                  </View>
+                  </Pressable>
                 );
               })}
               {pageCount > 1 && (
