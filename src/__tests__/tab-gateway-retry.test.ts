@@ -32,6 +32,7 @@ function setup(status: number, failures: number) {
     ++calls <= failures ? throwError(() => gateway(status)) : of({ data: inbox }),
   );
   const client = new ApolloClient({
+    devtools: { enabled: false },
     cache: new InMemoryCache(),
     link: ApolloLink.from([boundary.link, tabGatewayRetryLink, new ApolloLink(() => defer(fetch))]),
   });
