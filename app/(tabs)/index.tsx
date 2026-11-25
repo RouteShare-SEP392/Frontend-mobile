@@ -39,6 +39,7 @@ export default function HomeScreen() {
             hasUnreadNotifications={home.hasUnreadNotifications}
             onPressAvatar={home.openProfile}
             onPressNotification={() => router.push('/notifications')}
+            onPressAssistant={() => router.push('/assistant')}
           />
         </View>
 

@@ -10,6 +10,7 @@ import { Star } from '@/components/ui/solid-icons';
 import { UberGlyph } from '@/components/ui/uber-glyph';
 import { useProfile } from '@/hooks/use-profile';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
+import { AssistantMark } from '@/components/assistant/assistant-mark';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -50,6 +51,16 @@ export default function ProfileScreen() {
       </Pressable>
 
       <ProfileMenuSection title="Hoạt động">
+        <Pressable
+          onPress={() => router.push('/assistant')}
+          accessibilityRole="button"
+          accessibilityLabel="Mở trợ lý AI"
+          className="min-h-12 flex-row items-center gap-3 border-b border-border px-4 py-2 active:bg-surface-muted"
+        >
+          <AssistantMark />
+          <Text className="flex-1 text-base text-ink">Trợ lý AI</Text>
+          <Icon icon={ChevronRight} size="md" tone="subtle" />
+        </Pressable>
         <ProfileMenuRow
           glyph="history"
           color="green"

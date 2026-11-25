@@ -114,6 +114,7 @@ function NavigationGuard() {
       <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
       {/* Search flow opened from Home — full screen, no tab bar. */}
       <Stack.Screen name="search" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="assistant" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="trip-search-results" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="trip-detail" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="booking-status" options={{ animation: 'slide_from_right' }} />
