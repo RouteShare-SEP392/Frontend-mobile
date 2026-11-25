@@ -33,10 +33,11 @@ it('opens the passenger QR without confirming a receipt', async () => {
   const confirm = jest.fn();
   const ui = await render(<BookingTransferAction bookingId="b" driver={false} confirm={confirm} />);
   await act(async () => {
-    fireEvent.press(ui.getByRole('button', { name: 'Chuyển khoản' }));
+    fireEvent.press(ui.getByRole('button', { name: 'Mở mã VietQR' }));
   });
   expect(await ui.findByLabelText('Mã VietQR chuyển khoản')).toBeTruthy();
-  expect(ui.getByText('Nội dung: RS1234')).toBeTruthy();
+  expect(ui.getByText('RS1234')).toBeTruthy();
+  expect(ui.getByText('Chờ tài xế xác nhận')).toBeTruthy();
   expect(confirm).not.toHaveBeenCalled();
 });
 

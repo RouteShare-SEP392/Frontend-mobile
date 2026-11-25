@@ -1,13 +1,19 @@
 import React, { useState } from 'react';
-import { Switch, Text, TextInput, View } from 'react-native';
+import { Switch, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { useReceivingSettings } from '@/hooks/use-direct-transfer';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
+import { PaymentCard } from '@/components/payment/payment-card';
+import { ReceivingBankPicker } from '@/components/payment/receiving-bank-picker';
+import { Field } from '@/components/ui/primitives';
+import { colors } from '@/theme/colors';
 
 const empty = { bankBin: '', accountNumber: '', accountHolder: '', enabled: true };
 const title = 'Tài khoản nhận chuyển khoản';
+const accountInput =
+  'min-h-14 rounded-2xl border border-border-strong bg-surface px-4 py-3 text-lg font-semibold text-ink';
 
 export default function ReceivingAccountScreen() {
   const approved = useIsDriverApproved();
@@ -25,9 +31,12 @@ export default function ReceivingAccountScreen() {
 function ReceivingAccountForm() {
   const { query, save, saving } = useReceivingSettings();
   const [draft, setDraft] = useState<typeof empty>();
+  const [lastSaved, setLastSaved] = useState<typeof empty>();
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
-  const account = draft ?? query.data?.myReceivingAccount ?? empty;
+  const savedAccount = lastSaved ?? query.data?.myReceivingAccount;
+  const account = draft ?? savedAccount ?? empty;
+  const banks = query.data?.receivingBanks ?? [];
   const edit = (change: Partial<typeof empty>) => {
     setDraft({ ...account, ...change });
     setMessage('');
@@ -46,39 +55,38 @@ function ReceivingAccountForm() {
         <Button onPress={() => void query.refetch().catch(() => {})}>Thử tải lại</Button>
       ) : (
         <>
-          <Text className="text-muted">
-            Hành khách chuyển tiền trực tiếp cho bạn. Hãy dùng tài khoản của chính mình và kiểm tra
-            tiền vào trước khi xác nhận.
-          </Text>
-          <Text className="text-ink font-semibold">Ngân hàng</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {query.data.receivingBanks.map(({ bin, name }) => (
-              <Button
-                key={bin}
-                disabled={saving}
-                accessibilityLabel={account.bankBin === bin ? `${name}, đã chọn` : name}
-                variant={account.bankBin === bin ? 'primary' : 'secondary'}
-                onPress={() => edit({ bankBin: bin })}
-              >
-                {name}
-              </Button>
-            ))}
-          </View>
-          <Text className="text-ink font-semibold">Số tài khoản</Text>
-          <TextInput
+          <PaymentCard
+            label="Nhận cước chuyến qua VietQR"
+            status={
+              savedAccount ? (savedAccount.enabled ? 'Đang bật' : 'Đang tắt') : 'Chưa thiết lập'
+            }
+            detail="Khách trả cước trực tiếp vào tài khoản của bạn. Đây không phải tài khoản RouteShare nhận tiền nạp Ví phí."
+          />
+          <ReceivingBankPicker
+            banks={banks}
+            value={account.bankBin}
+            disabled={saving}
+            onChange={(bankBin) => edit({ bankBin })}
+          />
+          <Field
+            label="Số tài khoản"
             accessibilityLabel="Số tài khoản"
             editable={!saving}
-            className="min-h-12 rounded-xl border border-border px-3 text-ink"
+            className={`${accountInput} tabular-nums`}
+            placeholder="Nhập số tài khoản"
+            placeholderTextColor={colors.textMuted}
             keyboardType="number-pad"
             maxLength={32}
             value={account.accountNumber}
             onChangeText={(accountNumber) => edit({ accountNumber })}
           />
-          <Text className="text-ink font-semibold">Tên chủ tài khoản</Text>
-          <TextInput
+          <Field
+            label="Tên chủ tài khoản"
             accessibilityLabel="Tên chủ tài khoản"
             editable={!saving}
-            className="min-h-12 rounded-xl border border-border px-3 text-ink"
+            className={accountInput}
+            placeholder="Nhập tên chủ tài khoản"
+            placeholderTextColor={colors.textMuted}
             maxLength={80}
             value={account.accountHolder}
             onChangeText={(accountHolder) => edit({ accountHolder })}
@@ -113,7 +121,8 @@ function ReceivingAccountForm() {
                   },
                 });
                 if (!data?.saveReceivingAccount) throw new Error();
-                setDraft(data.saveReceivingAccount);
+                setLastSaved(data.saveReceivingAccount);
+                setDraft(undefined);
                 setFailed(false);
                 setMessage('Đã lưu tài khoản nhận chuyển khoản.');
               } catch {
