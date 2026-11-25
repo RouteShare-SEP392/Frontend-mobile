@@ -10,6 +10,7 @@ export const enrollmentStatusLabel: Record<EnrollmentStatus, string> = {
 };
 const reasons: Record<string, string> = {
   CONSENT_REQUIRED: 'Lịch vượt phạm vi đã đồng ý',
+  CONDUCT_POINTS_EXHAUSTED: 'Đã hết điểm tuân thủ hành khách',
   PASSENGER_SCHEDULE_CONFLICT: 'Trùng lịch đã xác nhận của bạn',
   SEATS_UNAVAILABLE: 'Không đủ ghế trên chặng',
   STOPPED: 'Đăng ký đã dừng',

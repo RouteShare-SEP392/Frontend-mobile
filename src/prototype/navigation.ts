@@ -44,6 +44,7 @@ export const PROTOTYPE_SCREEN_IDS = [
   'change-password',
   'change-phone',
   'trust-score',
+  'conduct-history',
   'recurring-route-form',
   'driver-document-form',
   // Wallet & Payment

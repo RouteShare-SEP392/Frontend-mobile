@@ -1,0 +1,32 @@
+import { sortTripResults } from '@/lib/trip-result-sort';
+
+const requested = new Date('2026-11-26T00:30:00Z');
+
+function trip(id: string, departureAt: string, distanceKm: number, isBestMatch: boolean) {
+  return { id, departureAt, nearestPickup: { distanceKm }, isBestMatch };
+}
+
+const closest = trip('closest', '2026-11-25T23:40:00Z', 0, true);
+const nearestTime = trip('nearest-time', '2026-11-26T00:30:00Z', 2.5, false);
+const best = trip('best', '2026-11-26T01:15:00Z', 0.5, true);
+const trips = [closest, nearestTime, best];
+
+it.each([
+  ['best', [best, closest, nearestTime]],
+  ['closest', [closest, best, nearestTime]],
+  ['soonest', [nearestTime, best, closest]],
+] as const)('sorts by %s without filtering or mutating the list', (filter, expected) => {
+  expect(sortTripResults(trips, filter, requested)).toEqual(expected);
+  expect(trips).toEqual([closest, nearestTime, best]);
+});
+
+it('breaks equal distances by pickup offset, then equal offsets by earlier pickup', () => {
+  const early = trip('early', '2026-11-26T00:20:00Z', 1, true);
+  const late = trip('late', '2026-11-26T00:40:00Z', 1, true);
+  const tooEarly = trip('old', '2026-11-26T00:00:00Z', 1, true);
+  expect(sortTripResults([late, tooEarly, early], 'closest', requested)).toEqual([
+    early,
+    late,
+    tooEarly,
+  ]);
+});

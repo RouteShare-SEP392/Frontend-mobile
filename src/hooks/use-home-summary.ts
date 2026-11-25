@@ -10,6 +10,7 @@ import { MY_PUBLISHED_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
 import type { BookingApi } from '@/types/booking-api';
 import type { PublishedTrip } from '@/types/published-trip';
 import { selectUpcomingTrips } from '@/lib/home-upcoming';
+import { useTabRevisitRefresh } from './use-tab-revisit-refresh';
 
 export function useHomeSummary() {
   const [now, setNow] = useState(Date.now);
@@ -37,13 +38,18 @@ export function useHomeSummary() {
       ]),
     [refetchBookings, refetchTrips, refetchCounts, hasDriverTrips],
   );
+  useTabRevisitRefresh(() => {
+    setNow(Date.now());
+    if (!bookings.loading) void refetchBookings().catch(() => {});
+    if (!trips.loading) void refetchTrips().catch(() => {});
+    if (hasDriverTrips && !counts.loading) void refetchCounts().catch(() => {});
+  });
   useFocusEffect(
     useCallback(() => {
       const update = () => {
         setNow(Date.now());
         void refresh().catch(() => {});
       };
-      update();
       const timer = setInterval(() => setNow(Date.now()), 30000);
       const listener = AppState.addEventListener('change', (state) => {
         if (state === 'active') update();

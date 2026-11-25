@@ -438,7 +438,11 @@ function areRouteMapPropsEqual(prev: Props, next: Props): boolean {
 const LegacyRouteMap = React.memo(RouteMapInner, areRouteMapPropsEqual);
 export const RouteMap = React.memo(function RouteMap(props: Props & RouteMapProps) {
   // Saved history must not recompute Directions or start foreground location.
-  return !props.origin || !props.destination || props.route || props.locationEnabled === false ? (
+  return !props.origin ||
+    !props.destination ||
+    props.route ||
+    props.onUserZoom ||
+    props.locationEnabled === false ? (
     <SavedRouteMap {...props} />
   ) : (
     <LegacyRouteMap {...props} origin={props.origin!} destination={props.destination!} />

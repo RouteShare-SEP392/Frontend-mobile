@@ -29,9 +29,11 @@ function keyExtractor(trip: TripResult) {
 const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
   fitPadding,
   height,
+  onUserZoom,
 }: {
   height: number;
   fitPadding: MapPadding;
+  onUserZoom: () => void;
 }) {
   const origin = useTripSearchStore((state) => state.origin);
   const destination = useTripSearchStore((state) => state.destination);
@@ -45,6 +47,9 @@ const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
       showMapControls={false}
       allowFullscreen={false}
       fitPadding={fitPadding}
+      onUserZoom={onUserZoom}
+      androidFrameRateLimit={60}
+      mapStyleDetail="full"
       mapVariant="preview"
     />
   );
@@ -53,9 +58,20 @@ const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
 export default function TripSearchResultsScreen() {
   const insets = useSafeAreaInsets();
   const r = useTripResults();
+  const hasResults = r.results.length > 0;
 
   const sheetRef = useRef<BottomSheet>(null);
   const [sheetIndex, setSheetIndex] = useState(1);
+  const collapsePending = useRef(false);
+  const handleSheetChange = useCallback((index: number) => {
+    collapsePending.current = false;
+    setSheetIndex(index);
+  }, []);
+  const collapseForZoom = useCallback(() => {
+    if (sheetIndex === 0 || collapsePending.current || !sheetRef.current) return;
+    collapsePending.current = true;
+    sheetRef.current.snapToIndex(0);
+  }, [sheetIndex]);
   const renderItem = useCallback(
     ({ item }: { item: TripResult }) => (
       <TripResultCard trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
@@ -66,11 +82,16 @@ export default function TripSearchResultsScreen() {
   return (
     <MapSheetLayout
       animateOnMount
+      fitToInitialIndex
       sheetRef={sheetRef}
-      onIndexChange={setSheetIndex}
+      onIndexChange={handleSheetChange}
       topInset={insets.top + OVERLAY_HEIGHT + 24}
       renderMap={(frame) => (
-        <SearchResultsRouteMap fitPadding={frame.padding} height={frame.height} />
+        <SearchResultsRouteMap
+          fitPadding={frame.padding}
+          height={frame.height}
+          onUserZoom={collapseForZoom}
+        />
       )}
       overlay={
         <SafeAreaView edges={['top']} style={StyleSheet.absoluteFill} pointerEvents="box-none">
@@ -83,34 +104,25 @@ export default function TripSearchResultsScreen() {
         </SafeAreaView>
       }
     >
-      <ResultsFilterPills value={r.filter} onChange={r.setFilter} />
-      <View className="flex-row justify-between items-center px-5 pb-2">
-        <Text className="text-xs text-muted">
-          {r.hasTripNearRequestedTime ? 'Tìm thấy ' : ''}
-          <Text className="font-bold text-ink">{r.results.length} chuyến</Text>
-          {r.hasTripNearRequestedTime ? ' gần giờ bạn chọn' : ' gần nhất'}
-        </Text>
+      {hasResults && <ResultsFilterPills value={r.filter} onChange={r.setFilter} />}
+      <View className="flex-row items-center px-5 pb-2">
+        {hasResults && (
+          <Text className="flex-1 text-xs text-muted">
+            Tìm thấy <Text className="font-bold text-ink">{r.results.length} chuyến</Text>
+            {' gần giờ bạn chọn'}
+          </Text>
+        )}
         <Pressable
           onPress={() => sheetRef.current?.snapToIndex(sheetIndex === 2 ? 1 : 2)}
           hitSlop={8}
           accessibilityRole="button"
+          className="ml-auto"
         >
           <Text className="text-xs font-bold text-primary">
             {sheetIndex === 2 ? 'Thu gọn ▼' : 'Mở rộng ▲'}
           </Text>
         </Pressable>
       </View>
-      {/* Nothing near the requested time — say it instead of silently showing other days */}
-      {!r.hasTripNearRequestedTime && (
-        <View className="mx-5 mb-2 bg-warning-soft border border-neutral-200 rounded-xl px-3 py-2.5 flex-row items-start">
-          <Icon icon={CalendarClock} size="sm" tone="warning" style={styles.walletIcon} />
-          <Text className="flex-1 ml-2 text-xs text-warning-strong">
-            Không có chuyến lúc <Text className="font-bold">{r.requestedLabel}</Text>. Đây là các
-            chuyến gần nhất.
-          </Text>
-        </View>
-      )}
-
       <BottomSheetFlatList
         data={r.results}
         keyExtractor={keyExtractor}
@@ -142,25 +154,27 @@ export default function TripSearchResultsScreen() {
             <EmptyState
               art="car-empty"
               artSurface={false}
-              artSize={148}
+              artSize={56}
               compact
               title={
                 r.vehicleFilterLabel
-                  ? `Chưa có chuyến ${r.vehicleFilterLabel.toLowerCase()} phù hợp`
-                  : 'Chưa có chuyến đi phù hợp'
+                  ? `Không có chuyến ${r.vehicleFilterLabel.toLowerCase()} phù hợp`
+                  : 'Không có chuyến phù hợp'
+              }
+              detail={
+                <View className="my-2 max-w-full flex-row items-center gap-1.5 rounded-xl bg-primary-soft px-3 py-2">
+                  <Icon icon={CalendarClock} size="sm" tone="primary" />
+                  <Text className="shrink text-center text-sm font-bold text-primary">
+                    {r.requestedLabel}
+                  </Text>
+                </View>
               }
               body={
                 r.vehicleFilterLabel
-                  ? `Hiện chưa có tài xế ${r.vehicleFilterLabel.toLowerCase()} nào đăng chuyến quanh khung giờ này. Bạn có thể chọn loại xe "Tất cả" hoặc đổi thời gian, điểm đón/trả.`
-                  : 'Hiện chưa có tài xế nào đăng chuyến quanh khung giờ này. Bạn có thể mở rộng thời gian hoặc thử đổi điểm đón/trả.'
+                  ? 'Thử chọn loại xe “Tất cả” hoặc đổi giờ đón.'
+                  : 'Thử đổi giờ hoặc điểm đón để tìm thêm chuyến.'
               }
-              action={
-                <Button onPress={r.editSearch} accessibilityLabel="Đổi tìm kiếm">
-                  {r.vehicleFilterLabel
-                    ? 'Đổi loại xe hoặc thời gian'
-                    : 'Đổi thời gian hoặc điểm đón'}
-                </Button>
-              }
+              action={<Button onPress={r.editSearch}>Đổi tìm kiếm</Button>}
             />
           )
         }
@@ -170,8 +184,5 @@ export default function TripSearchResultsScreen() {
 }
 
 const styles = StyleSheet.create({
-  handle: { backgroundColor: colors.borderStrong, width: 48 },
-  sheetBackground: { borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-  walletIcon: { marginTop: 1 },
   listContent: { paddingHorizontal: 20, paddingTop: 4 },
 });

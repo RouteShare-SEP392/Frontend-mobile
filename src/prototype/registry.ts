@@ -41,6 +41,7 @@ import { ProfileDetailScreen } from './screens/account/profile-detail';
 import { ChangePasswordScreen } from './screens/account/change-password';
 import { ChangePhoneScreen } from './screens/account/change-phone';
 import { TrustScoreScreen } from './screens/account/trust-score';
+import { ConductHistoryScreen } from './screens/account/conduct-history';
 import { RecurringRouteFormScreen } from './screens/account/recurring-route-form';
 import { DriverDocumentFormScreen } from './screens/account/driver-document-form';
 // Wallet & Payment
@@ -181,6 +182,7 @@ export const PROTOTYPE_REGISTRY = {
     'change-password': ['B11', 'Change Password', ChangePasswordScreen],
     'change-phone': ['B12', 'Change Phone Number', ChangePhoneScreen],
     'trust-score': ['B13', 'Trust Score', TrustScoreScreen],
+    'conduct-history': ['UI', 'Lịch sử vi phạm', ConductHistoryScreen],
     'recurring-route-form': ['B14', 'Recurring Route Form', RecurringRouteFormScreen],
     'driver-document-form': ['B15', 'Driver Document Form', DriverDocumentFormScreen],
   }),

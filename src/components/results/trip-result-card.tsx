@@ -53,9 +53,11 @@ export const TripResultCard = React.memo(function TripResultCard({
   return (
     <Pressable
       onPress={handleOpen}
-      className="bg-surface rounded-2xl p-4 mb-3.5 border border-neutral-100 active:bg-surface-muted"
+      className={`mb-3.5 rounded-2xl border bg-surface p-4 active:bg-surface-muted ${
+        trip.isBestMatch ? 'border-primary-border' : 'border-border'
+      }`}
       accessibilityRole="button"
-      accessibilityLabel={`Chuyến của ${trip.driver.name}, khởi hành ${trip.departureTime} ${dayLabel}, đón gần bạn nhất tại ${nearestPickup.label}`}
+      accessibilityLabel={`${trip.isBestMatch ? 'Phù hợp nhất. ' : ''}Chuyến của ${trip.driver.name}, khởi hành ${trip.departureTime} ${dayLabel}, đón gần bạn nhất tại ${nearestPickup.label}`}
     >
       {/* Driver */}
       <View className="flex-row items-center">

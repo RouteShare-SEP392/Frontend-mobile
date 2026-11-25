@@ -75,6 +75,9 @@ function GoongMapLibreMapInner({
   locationEnabled = true,
   onCameraIdle,
   onCameraMove,
+  onUserZoom,
+  androidFrameRateLimit = 30,
+  mapStyleDetail,
   cameraRequest,
   allowedArea,
   proximityLine,
@@ -94,6 +97,7 @@ function GoongMapLibreMapInner({
   const motionVersion = useRef(0);
   const cameraActionVersion = useRef(0);
   const zoomTarget = useRef<number | null>(null);
+  const gestureStartZoom = useRef<number | null>(null);
   const followZoom = useRef<number | null>(null);
   useFocusEffect(
     useCallback(
@@ -117,7 +121,7 @@ function GoongMapLibreMapInner({
     };
   }, []);
   const isPreview = mapVariant === 'preview';
-  const styleVariant = cameraMode === 'picker' ? 'full' : 'preview';
+  const styleVariant = cameraMode === 'picker' || mapStyleDetail === 'full' ? 'full' : 'preview';
   const effectiveMaxZoom = maxZoom ?? (isPreview ? ROUTE_PREVIEW_MAX_ZOOM : ROUTE_FULL_MAX_ZOOM);
   const cameraRef = useRef<CameraRef>(null);
   const mapRef = useRef<MapRef>(null);
@@ -359,6 +363,17 @@ function GoongMapLibreMapInner({
     });
   }, [mapReady, polyline.length, isEstimatedRoute]);
 
+  const notifyUserZoom = (zoom: number, userInteraction: boolean) => {
+    if (
+      !userInteraction ||
+      gestureStartZoom.current == null ||
+      Math.abs(zoom - gestureStartZoom.current) < 0.01
+    )
+      return;
+    gestureStartZoom.current = null;
+    onUserZoom?.();
+  };
+
   const handlePress = (event: NativeSyntheticEvent<{ lngLat: [number, number] }>) => {
     if (!interactive || !onMapPress) return;
     const [longitude, latitude] = event.nativeEvent.lngLat;
@@ -390,6 +405,8 @@ function GoongMapLibreMapInner({
             );
           }}
           onRegionWillChange={(event) => {
+            gestureStartZoom.current =
+              onUserZoom && event.nativeEvent.userInteraction ? event.nativeEvent.zoom : null;
             if (event.nativeEvent.userInteraction) {
               followingRef.current = false;
               cameraActionVersion.current++;
@@ -399,7 +416,8 @@ function GoongMapLibreMapInner({
             }
             if (!followingRef.current) onCameraMove?.();
           }}
-          onRegionIsChanging={async () => {
+          onRegionIsChanging={async (event) => {
+            notifyUserZoom(event.nativeEvent.zoom, event.nativeEvent.userInteraction);
             if (
               !onPickerPositionChange ||
               !mapRef.current ||
@@ -419,6 +437,8 @@ function GoongMapLibreMapInner({
             }
           }}
           onRegionDidChange={async (event) => {
+            notifyUserZoom(event.nativeEvent.zoom, event.nativeEvent.userInteraction);
+            gestureStartZoom.current = null;
             setMarkerMapBearing(event.nativeEvent.bearing);
             motionVersion.current++;
             if (followingRef.current || !onCameraIdle || !mapRef.current || viewport.width <= 0)
@@ -437,7 +457,7 @@ function GoongMapLibreMapInner({
           mapStyle={mapStyle}
           style={[styles.map, mapHeightStyle]}
           androidView={Platform.OS === 'android' ? 'surface' : undefined}
-          preferredFramesPerSecond={Platform.OS === 'android' ? 30 : undefined}
+          preferredFramesPerSecond={Platform.OS === 'android' ? androidFrameRateLimit : undefined}
           logo={false}
           attribution
           onPress={handlePress}

@@ -113,6 +113,7 @@ function NavigationGuard() {
       <Stack.Screen name="trip-history" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="my-reviews" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="support-cases" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="conduct-history" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="driver-onboarding" />
       <Stack.Screen name="driver-document" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="add-vehicle" />

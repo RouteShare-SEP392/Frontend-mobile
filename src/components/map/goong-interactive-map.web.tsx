@@ -93,6 +93,9 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     const onPress = (event: MapMouseEvent) =>
       latest.current.onMapPress?.(event.lngLat.lat, event.lngLat.lng);
     const onMove = () => latest.current.onCameraMove?.();
+    const onZoomStart = (event: { originalEvent?: Event }) => {
+      if (event.originalEvent) latest.current.onUserZoom?.();
+    };
     const onIdle = () => {
       const current = latest.current;
       const canvas = map.getCanvas?.();
@@ -109,6 +112,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     map.on('error', onError);
     map.on('click', onPress);
     map.on('movestart', onMove);
+    map.on('zoomstart', onZoomStart);
     map.on('moveend', onIdle);
     if (map.loaded()) onLoad();
     return () => {
@@ -116,6 +120,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
       map.off('error', onError);
       map.off('click', onPress);
       map.off('movestart', onMove);
+      map.off('zoomstart', onZoomStart);
       map.off('moveend', onIdle);
       markerRefs.current.forEach((marker) => marker.remove());
       markerRefs.current = [];

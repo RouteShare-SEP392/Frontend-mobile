@@ -11,6 +11,7 @@ export const BOOKING_FIELDS = gql`
     totalAmount
     collectionState
     receiptConfirmedAt
+    receiptMethod
     exemptionReason
     supportsDropoffSettlement
     boardedAt
