@@ -2,6 +2,7 @@ import { gql } from '@apollo/client';
 import { randomUUID } from 'expo-crypto';
 import { useRef, useState } from 'react';
 import { apolloClient } from '@/graphql/apollo-client';
+import type { BookingStatus } from '@/types';
 
 const CONVERSATION = gql`
   fragment AssistantConversationFields on AssistantConversation {
@@ -19,6 +20,18 @@ const CONVERSATION = gql`
     criteria {
       pickupText
       destinationText
+      pickup {
+        label
+        detail
+        latitude
+        longitude
+      }
+      destination {
+        label
+        detail
+        latitude
+        longitude
+      }
       departureText
       seatsNeeded
     }
@@ -28,6 +41,32 @@ const CONVERSATION = gql`
       plannedPickupTime
       availableSeatsOnSegment
       estimatedTotalAmount
+      plannedDropoffTime
+      nearestPickupLabel
+      driverName
+      driverRating
+      driverCompletedTrips
+      vehicleModel
+      vehicleType
+      nearestPickupDistanceKm
+      routeStops
+    }
+    bookingReadPrompt {
+      id
+      scope
+    }
+    bookingReadPage {
+      scope
+      nextId
+      items {
+        bookingId
+        pickupLabel
+        dropoffLabel
+        plannedPickupTime
+        status
+        seatsBooked
+        isRecurringTrip
+      }
     }
   }
 `;
@@ -59,14 +98,47 @@ type Choice = { placeId: string; label: string };
 type Criteria = {
   pickupText?: string;
   destinationText?: string;
+  pickup?: AssistantRoutePoint | null;
+  destination?: AssistantRoutePoint | null;
   departureText?: string;
   seatsNeeded?: number;
+};
+type AssistantRoutePoint = {
+  label: string;
+  detail?: string | null;
+  latitude: number;
+  longitude: number;
 };
 type Match = {
   tripId: string;
   plannedPickupTime: string;
   availableSeatsOnSegment: number;
   estimatedTotalAmount?: string | null;
+  plannedDropoffTime?: string | null;
+  nearestPickupLabel?: string | null;
+  driverName?: string | null;
+  driverRating?: number | null;
+  driverCompletedTrips?: number | null;
+  vehicleModel?: string | null;
+  vehicleType?: string | null;
+  nearestPickupDistanceKm?: number | null;
+  routeStops?: string[] | null;
+};
+type BookingReadScope = 'UPCOMING' | 'HISTORY';
+export type BookingReadAction =
+  | 'VIEW_UPCOMING'
+  | 'VIEW_HISTORY'
+  | 'ACCEPT_BOOKING_READ'
+  | 'DISMISS_BOOKING_READ'
+  | 'NEXT_BOOKINGS';
+type BookingReadCard = {
+  bookingId: string;
+  pickupLabel: string;
+  dropoffLabel: string;
+  plannedPickupTime: string;
+  status: BookingStatus;
+  seatsBooked: number;
+  isRecurringTrip: boolean;
 };
 type Conversation = {
   id: string;
@@ -76,8 +148,17 @@ type Conversation = {
   criteria?: Criteria | null;
   resultSetId?: string | null;
   results?: Match[] | null;
+  bookingReadPrompt?: { id: string; scope: BookingReadScope } | null;
+  bookingReadPage?: {
+    scope: BookingReadScope;
+    nextId?: string | null;
+    items: BookingReadCard[];
+  } | null;
 };
-type Turn = { text: string } | { choiceId: string; placeId: string };
+type Turn =
+  | { text: string }
+  | { choiceId: string; placeId: string }
+  | { action: BookingReadAction; actionId?: string };
 type TurnResult = { status: string; retryAfter?: number; conversation?: Conversation };
 
 let active: { owner: string; conversation: Conversation } | undefined;
@@ -181,6 +262,10 @@ export function useAiAssistant(owner: string) {
     return submit({ choiceId, placeId });
   }
 
+  function sendBookingAction(action: BookingReadAction, actionId?: string) {
+    return submit({ action, actionId });
+  }
+
   function startNew() {
     return perform(async (revision) => {
       const next = await open();
@@ -191,5 +276,14 @@ export function useAiAssistant(owner: string) {
     });
   }
 
-  return { available: Boolean(owner), conversation, busy, error, send, selectPlace, startNew };
+  return {
+    available: Boolean(owner),
+    conversation,
+    busy,
+    error,
+    send,
+    selectPlace,
+    sendBookingAction,
+    startNew,
+  };
 }

@@ -32,18 +32,45 @@ function bookingInput(preview: BookingPreviewApi, clientRequestId: string) {
   };
 }
 
+function routePoint(label?: string, lat?: string, lng?: string): MapLocation {
+  return {
+    label: label ?? '',
+    latitude: lat?.trim() ? Number(lat) : NaN,
+    longitude: lng?.trim() ? Number(lng) : NaN,
+  };
+}
+
 export function useBookingReview() {
-  const { tripId } = useLocalSearchParams<{ tripId?: string }>();
+  const params = useLocalSearchParams<{
+    tripId?: string;
+    source?: string;
+    pickupLabel?: string;
+    pickupLat?: string;
+    pickupLng?: string;
+    dropoffLabel?: string;
+    dropoffLat?: string;
+    dropoffLng?: string;
+    seats?: string;
+  }>();
+  const { tripId } = params;
+  const fromAssistant = params.source === 'assistant';
   const router = useRouter();
   const searchOrigin = useTripSearchStore((s) => s.origin);
   const searchDestination = useTripSearchStore((s) => s.destination);
-  const [pickup] = useState<MapLocation>(
-    () => searchOrigin ?? { label: '', latitude: NaN, longitude: NaN },
+  const [pickup] = useState<MapLocation>(() =>
+    fromAssistant
+      ? routePoint(params.pickupLabel, params.pickupLat, params.pickupLng)
+      : (searchOrigin ?? routePoint()),
   );
-  const [dropoff] = useState<MapLocation>(
-    () => searchDestination ?? { label: '', latitude: NaN, longitude: NaN },
+  const [dropoff] = useState<MapLocation>(() =>
+    fromAssistant
+      ? routePoint(params.dropoffLabel, params.dropoffLat, params.dropoffLng)
+      : (searchDestination ?? routePoint()),
   );
-  const [seats] = useState(useTripSearchStore.getState().seatsNeeded);
+  const [seats] = useState(() =>
+    fromAssistant ? Number(params.seats) : useTripSearchStore.getState().seatsNeeded,
+  );
+  const submittingRef = useRef(false);
   const requestKey = useRef<RequestKey | null>(null);
   const retryInput = useRef<ReturnType<typeof bookingInput> | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -51,8 +78,12 @@ export function useBookingReview() {
   const validTrip =
     !!tripId &&
     UUID.test(tripId) &&
-    Number.isFinite(pickup.latitude) &&
-    Number.isFinite(dropoff.latitude);
+    Math.abs(pickup.latitude) <= 90 &&
+    Math.abs(pickup.longitude) <= 180 &&
+    Math.abs(dropoff.latitude) <= 90 &&
+    Math.abs(dropoff.longitude) <= 180 &&
+    Number.isInteger(seats) &&
+    seats > 0;
   const {
     data: tripData,
     loading: tripLoading,
@@ -103,7 +134,7 @@ export function useBookingReview() {
   );
 
   const submit = async () => {
-    if (submitting || (!preview && !retryInput.current)) return;
+    if (submittingRef.current || (!preview && !retryInput.current)) return;
     if (!retryInput.current && preview) {
       const key = requestKeyForDraft(requestKey.current, signature, Crypto.randomUUID);
       requestKey.current = key;
@@ -111,6 +142,7 @@ export function useBookingReview() {
     }
     const input = retryInput.current;
     if (!input) return;
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const result = await create({
@@ -145,6 +177,7 @@ export function useBookingReview() {
         Alert.alert('Chưa xác nhận được kết quả đặt chuyến');
       }
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };

@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+
 import { semantic } from '@/theme/tokens';
 
 type Props = {
@@ -9,7 +10,8 @@ type Props = {
 };
 
 export function AssistantMark({ size = 32, motion = 'none' }: Props) {
-  const drift = useRef(new Animated.Value(0)).current;
+  const [drift] = useState(() => new Animated.Value(0));
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
 
   useEffect(() => {
     if (motion === 'none') return;
@@ -24,20 +26,32 @@ export function AssistantMark({ size = 32, motion = 'none' }: Props) {
       stop();
       if (reduced) return;
       const cycle = Animated.sequence([
-        Animated.timing(drift, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-        Animated.timing(drift, { toValue: 0, duration: 460, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(drift, {
+          toValue: 1,
+          duration: 320,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(drift, {
+          toValue: 0,
+          duration: 460,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
       ]);
       animation = motion === 'working' ? Animated.loop(cycle) : cycle;
       animation.start();
     };
     let preferenceChanged = false;
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', reduced => {
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', (reduced) => {
       preferenceChanged = true;
       updateMotion(reduced);
     });
-    void AccessibilityInfo.isReduceMotionEnabled().then(reduced => {
-      if (!preferenceChanged) updateMotion(reduced);
-    }).catch(() => {});
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((reduced) => {
+        if (!preferenceChanged) updateMotion(reduced);
+      })
+      .catch(() => {});
     return () => {
       active = false;
       subscription.remove();
@@ -46,14 +60,52 @@ export function AssistantMark({ size = 32, motion = 'none' }: Props) {
   }, [drift, motion]);
 
   return (
-    <Animated.View accessible={false} pointerEvents="none" style={{
-      transform: [{ translateY: drift.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }],
-    }}>
+    <Animated.View
+      accessible={false}
+      pointerEvents="none"
+      style={{
+        transform: [
+          { translateY: drift.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) },
+        ],
+      }}
+    >
       <Svg width={size} height={size} viewBox="0 0 40 40">
-        <Circle cx={20} cy={20} r={19} fill={semantic['primary-soft']} />
-        <Path d="M18 7C11.4 7 7 11.8 7 17.7c0 6.5 6.1 11.1 10 14.1a1.7 1.7 0 0 0 2 0c3.9-3 10-7.6 10-14.1C29 11.8 24.6 7 18 7Z" fill={semantic.primary} />
-        <Path d="M13.6 16v1.6m8.8-1.6v1.6m-6.7 3.6c1.4 1.5 3.2 1.5 4.6 0" stroke={semantic['on-primary']} strokeWidth={1.8} strokeLinecap="round" fill="none" />
-        <Path d="M30.4 4.8c.6 3.1 1.3 3.8 4.3 4.4-3 .6-3.7 1.4-4.3 4.4-.6-3-1.4-3.8-4.4-4.4 3-.6 3.8-1.3 4.4-4.4Z" fill={semantic.primary} />
+        <Defs>
+          <LinearGradient id={`shell${id}`} x1="10%" y1="0%" x2="85%" y2="100%">
+            <Stop offset="0" stopColor={semantic.assistantHighlight} />
+            <Stop offset="0.48" stopColor={semantic.assistantShell} />
+            <Stop offset="1" stopColor={semantic.assistantShade} />
+          </LinearGradient>
+          <LinearGradient id={`visor${id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <Stop offset="0" stopColor={semantic.assistantVisor} />
+            <Stop offset="1" stopColor={semantic.assistantVisorDark} />
+          </LinearGradient>
+        </Defs>
+        <Ellipse cx={20} cy={35.5} rx={12} ry={2} fill={semantic.assistantShadow} opacity={0.19} />
+        <Path
+          d="M20 10V6"
+          stroke={semantic.assistantAntenna}
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
+        <Circle cx={20} cy={5} r={2.6} fill={semantic.assistantLight} />
+        <Rect x={3} y={18} width={34} height={9} rx={4.5} fill={semantic.assistantSide} />
+        <Rect x={6} y={10} width={28} height={24} rx={9} fill={`url(#shell${id})`} />
+        <Path
+          d="M10 16c1-2 3-3 6-3h8"
+          stroke={semantic.assistantHighlight}
+          strokeWidth={1.4}
+          strokeLinecap="round"
+          fill="none"
+        />
+        <Rect x={9.5} y={17} width={21} height={13} rx={5} fill={`url(#visor${id})`} />
+        <Path
+          d="M15 21v2m10-2v2m-7 2.5q2 2 4 0"
+          stroke={semantic.assistantFace}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          fill="none"
+        />
       </Svg>
     </Animated.View>
   );

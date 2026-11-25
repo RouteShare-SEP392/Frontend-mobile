@@ -46,7 +46,17 @@ export type SemanticToken =
   | 'service-violet-soft'
   | 'expiring'
   | 'expiring-soft'
-  | 'recurring';
+  | 'recurring'
+  | 'assistantHighlight'
+  | 'assistantShell'
+  | 'assistantShade'
+  | 'assistantVisor'
+  | 'assistantVisorDark'
+  | 'assistantShadow'
+  | 'assistantAntenna'
+  | 'assistantLight'
+  | 'assistantSide'
+  | 'assistantFace';
 
 export type MapToken =
   | 'user'

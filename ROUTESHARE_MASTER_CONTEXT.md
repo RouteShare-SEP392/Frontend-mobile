@@ -3,6 +3,8 @@
 Commit convention (confirmed 29/10/2026): use natural English Conventional Commit messages and separate verifiable features with their focused tests. Fare finalization, receipt collection, voluntary early dropoff and breakdown should not be bundled into a single feature commit.
 
 Session isolation: logout, rejected credentials and account replacement cancel in-flight Apollo operations and clear the shared store without refetching old observers. Block network operations during credential changes, persist the new credential before exposing the new account, and reject late authentication results from superseded sessions. Preserve valid stored credentials on transient bootstrap network failures.
+
+AI assistant: Home header and Account open the same NestJS-backed chat. Show starter suggestions only in empty chat and contextual controls during active turns. Render editable search criteria, consented upcoming and history cards, and explicit confirmation with navigation by persisted booking ID. See the [workspace assistant design](../docs/superpowers/specs/2026-11-25-ai-assistant-local-design.md).
 # ROUTESHARE — MASTER ARCHITECTURE & DOMAIN SPECIFICATION (LIVING DOCUMENT)
 # ================================================================================
 # Primary Source of Truth for RouteShare Architecture, Business Logic, and Schema.
