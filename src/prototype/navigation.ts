@@ -39,7 +39,6 @@ export const PROTOTYPE_SCREEN_IDS = [
   'account',
   'edit-profile',
   'recurring-routes',
-  'emergency-contacts',
   'driver-registration',
   'profile-detail',
   'change-password',
@@ -71,7 +70,6 @@ export const PROTOTYPE_SCREEN_IDS = [
   'route-preview',
   'repeat-schedule',
   'series-conflicts',
-  'emergency-contact-gate',
   'driver-gate',
   // Manage Trips
   'my-trips',

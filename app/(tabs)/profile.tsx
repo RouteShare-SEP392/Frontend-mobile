@@ -102,17 +102,6 @@ export default function ProfileScreen() {
         ) : null}
       </ProfileMenuSection>
 
-      {/* ── Safety ── */}
-      <ProfileMenuSection title="An toàn">
-        <ProfileMenuRow
-          glyph="phone"
-          label="Liên hệ khẩn cấp"
-          tone="danger"
-          onPress={() => router.push('/emergency-contacts')}
-          last
-        />
-      </ProfileMenuSection>
-
       <Pressable
         onPress={handleSignOut}
         accessibilityRole="button"

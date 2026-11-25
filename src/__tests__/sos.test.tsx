@@ -2,11 +2,9 @@ import React from 'react';
 import { Linking } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SosButton } from '@/components/sos/sos-button';
-import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 
 beforeEach(() => {
   jest.useFakeTimers();
-  useEmergencyContactsStore.getState().resetContacts();
 });
 afterEach(() => jest.useRealTimers());
 

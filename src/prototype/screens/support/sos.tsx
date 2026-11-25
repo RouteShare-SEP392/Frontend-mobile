@@ -1,4 +1,4 @@
-// SRS #31 Emergency (SOS) — hold 3 s to send live location, record audio, call 113 (3.2.27).
+// SOS prototype — hold 3 s to preview emergency assistance.
 // Safety tools list adapted from Grab "Safety Center · Tools to keep you safe" on Mobbin;
 // hold-to-activate circle kept from the SRS requirement.
 import React, { useEffect, useRef, useState } from 'react';
@@ -41,7 +41,7 @@ export function SosScreen() {
           onPressIn={start}
           onPressOut={cancel}
           accessibilityRole="button"
-          accessibilityLabel="Giữ 3 giây để gửi SOS"
+          accessibilityLabel="Giữ 3 giây để mở hỗ trợ khẩn cấp"
           className={`w-40 h-40 rounded-full items-center justify-center ${
             activated ? 'bg-danger-strong' : holding ? 'bg-danger/80' : 'bg-danger'
           }`}
@@ -52,15 +52,15 @@ export function SosScreen() {
         </Pressable>
         <Text className="text-base font-bold text-ink mt-4 text-center">
           {activated
-            ? 'Đã gửi cảnh báo khẩn cấp'
+            ? 'Hỗ trợ khẩn cấp'
             : holding
               ? 'Tiếp tục giữ...'
-              : 'Giữ nút 3 giây để gửi SOS'}
+              : 'Giữ nút 3 giây để mở hỗ trợ'}
         </Text>
         <Text className="text-xs text-muted text-center mt-1 px-4">
           {activated
-            ? 'Vị trí trực tiếp đã gửi tới 2 liên hệ khẩn cấp. Đang ghi âm 30 giây. Quản trị viên đã nhận cảnh báo.'
-            : 'Thả tay trước 3 giây sẽ không gửi gì.'}
+            ? 'Bản xem trước không thực hiện cuộc gọi hay gửi cảnh báo.'
+            : 'Thả tay trước 3 giây sẽ không mở hỗ trợ.'}
         </Text>
       </Card>
 
@@ -81,13 +81,6 @@ export function SosScreen() {
         />
         <Divider />
         <ListRow glyph="flag" title="Báo cáo sự cố" onPress={() => go('report-issue')} />
-        <Divider />
-        <ListRow
-          glyph="users"
-          title="Liên hệ khẩn cấp"
-          subtitle="2 liên hệ"
-          onPress={() => go('emergency-contacts')}
-        />
         <Divider />
         <ListRow glyph="phone" title="Gọi Công an 113" danger onPress={() => undefined} />
         <Divider />

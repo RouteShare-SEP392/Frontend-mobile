@@ -1,4 +1,3 @@
-import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import BookingReviewScreen from '../../app/booking/review';
@@ -17,11 +16,6 @@ const mockRouter = {
 beforeEach(() => {
   mockInstantBooking = false;
   mockLuggage = 'MEDIUM';
-  useEmergencyContactsStore.setState({
-    contacts: [
-      { id: 'contact-test', name: 'Liên hệ kiểm thử', phone: '0900000000', relationship: 'Bạn' },
-    ],
-  });
   mockSearchStore.setState({
     origin: { label: 'Điểm đón', latitude: 10.8, longitude: 106.7 },
     destination: { label: 'Điểm trả', latitude: 10.9, longitude: 106.8 },

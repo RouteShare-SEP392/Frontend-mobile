@@ -1,7 +1,6 @@
 import React from 'react';
 import { render, waitFor, fireEvent } from '@testing-library/react-native';
 import PublishScreen from '../../app/(tabs)/publish';
-import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 
 const mockRefetch = jest.fn();
 const mockReplace = jest.fn();
@@ -102,15 +101,8 @@ it('uses the same Home exit for Android back', async () => {
   expect(mockRefetch).toHaveBeenCalledTimes(1);
 });
 
-it('opens publishing even without emergency contacts while SOS backend is pending', async () => {
+it('opens the publishing wizard for an eligible driver', async () => {
   mockDeadline = null;
-  useEmergencyContactsStore.setState({ contacts: [] });
-  const withoutContact = await render(<PublishScreen />);
-  await waitFor(() => expect(withoutContact.getByText('Chọn xe để đăng chuyến')).toBeTruthy());
-
-  useEmergencyContactsStore.setState({
-    contacts: [{ id: 'c1', name: 'A', relationship: 'Bạn', phone: '0901234567' }],
-  });
-  const withContact = await render(<PublishScreen />);
-  await waitFor(() => expect(withContact.getByText('Chọn xe để đăng chuyến')).toBeTruthy());
+  const ui = await render(<PublishScreen />);
+  await waitFor(() => expect(ui.getByText('Chọn xe để đăng chuyến')).toBeTruthy());
 });
