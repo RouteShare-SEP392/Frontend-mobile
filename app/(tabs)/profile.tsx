@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, Headset } from 'lucide-react-native';
+import { ChevronRight, Headset, ShieldAlert } from 'lucide-react-native';
 import { ProfileMenuRow, ProfileMenuSection } from '@/components/profile/profile-menu';
 import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
 import { ProfileWash } from '@/components/profile/profile-wash';
@@ -57,6 +57,11 @@ export default function ProfileScreen() {
 
       <View className="px-5">
         <ProfileMenuSection title="Hoạt động">
+          <ProfileMenuRow
+            Icon={ShieldAlert}
+            label="Lịch sử vi phạm"
+            onPress={() => router.push('/conduct-history')}
+          />
           <ProfileMenuRow
             Icon={Headset}
             label="Yêu cầu hỗ trợ"

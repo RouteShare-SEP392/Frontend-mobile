@@ -111,6 +111,16 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
       if (isChatNotification(data) && data?.recipientId !== user?.id) return;
 
       try {
+        if (
+          data?.notificationType === 'conduct.passenger' ||
+          data?.notificationType === 'conduct.driver'
+        ) {
+          router.push({
+            pathname: '/conduct-history',
+            params: { role: data.notificationType === 'conduct.driver' ? 'DRIVER' : 'PASSENGER' },
+          });
+          return;
+        }
         if (typeof data?.supportCaseId === 'string') {
           router.push({ pathname: '/support-cases', params: { id: data.supportCaseId } });
           return;

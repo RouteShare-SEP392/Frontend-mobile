@@ -1546,11 +1546,15 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Branch implementation includes additive schema, interval allocation, direct receipt, consent/coverage, interruption, authorized projections and mobile surfaces. Focused checks and disposable local PostGIS acceptance have run; final verification is tracked in the plan ledger. Application/cloud DB migration and native two-emulator acceptance have not been performed. No commit/push or user-server restart was authorized.
 - Driver platform-fee remittance, provider integration (MoMo/VNPay are examples only), invoice/reminder/restriction workflows and wallets/escrow are deferred. Future remittance direction: weekly Monday-Sunday in Vietnam time, cutoff Monday 00:00, due by Wednesday end. No overdue publishing block or penalty was approved; this future cadence is not implemented here.
 
-### Emergency Contacts and SOS (confirmed 03/11/2026; mock UI only)
+### Emergency assistance
 
-- BR-07: a user with no Emergency Contact cannot enter the publish wizard or send a booking request; the flow opens "Liên hệ khẩn cấp" and returns after the first contact is added. Drafts are kept.
+- Emergency contact management is removed from Mobile. Do not collect contacts or require them for booking or publishing; this supersedes BR-07.
 - BR-50/BR-51: during an IN_PROGRESS trip, the driver or passenger holds SOS for 3 seconds on the active-trip screen; early release sends nothing. "Gọi 113" opens the real phone dialer.
-- Contacts are persisted on the device (SecureStore; localStorage on web) so a reload keeps them, and they are cleared on sign-out. A backend emergency-contacts API is still required for cross-device sync and real SOS alerts. SMS, GPS link, audio recording, CRITICAL marking and log freezing are simulated, and the SOS dialog must keep saying "Bản mô phỏng" until they are real.
+- SOS offers dialer assistance only. The user must confirm the call in the system dialer. No SMS, location sharing, recording or Admin alert is sent. Post-trip support remains separate.
+
+### Conduct decision history
+
+- "Lịch sử vi phạm" in Account shows only the signed-in user's server-recorded decisions, split by passenger and driver. Each role starts at 12 points and warns at four or fewer; zero blocks new activity in that role only. Expand a decision to see its reason, incident time if recorded, decision time in Vietnam time, and trip/booking references. Reversal is a separate visible record. Do not treat ratings or unverified reports as deductions.
 
 ### Trip history and real fare presentation (confirmed 04/11/2026)
 
@@ -1619,7 +1623,7 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - `tripScheduleChangeToleranceMinutes` uses `trip.schedule_change_tolerance_minutes`, default 30, a nonnegative integer. Exactly the tolerance keeps bookings; greater changes or actual route/rest changes atomically cancel and replace. Vehicle, seats, rate and approval mode remain fixed. Unchanged route submissions reuse the saved itinerary and do not force replacement.
 - Before shifting appointments, expire PENDING requests already due at their old authoritative deadline. Terminal booking times remain unchanged. Revision-aware reminder jobs ignore stale schedules; existing deadline checks and bounded lifecycle recovery cover missed enqueue.
 - Driver cancellation requires a reason and no historical BOARD, even on an active trip. Both parties' inbox and push outbox commit with booking/trip state. Post-commit Redis cleanup is best effort; canceled state immediately revokes GPS/code access. Cancellation and editing do not automatically assign fault.
-- Mobile supports recurring preview/publication, template weekday/time editing, impact confirmation, booking appointment deltas and replacement links. Replacement bookings require a fresh capacity/appointment preview and new request key. Admin oversight is read-only. SOS provides dialer assistance only; emergency contacts are user-entered and stored on the device only (SecureStore; localStorage on web), cleared on sign-out, until a backend emergency-contacts API exists. Onboard cancellation remains deferred.
+- Mobile supports recurring preview/publication, template weekday/time editing, impact confirmation, booking appointment deltas and replacement links. Replacement bookings require a fresh capacity/appointment preview and new request key. Admin oversight is read-only. Onboard cancellation remains deferred.
 - Runtime schema comes from Backend migrations `1793836800000-AddRecurringTripPublication` and `1793836801000-AddPublishedTripChanges`, not exported DBML. Applying migrations to an application/cloud database and successful two-device acceptance must be verified separately; implementation alone does not establish either.
 
 - Driver active sheets place breakdown and eligible pre-boarding cancellation in a compact upper-right overflow menu; keep next-stop and boarding/alighting actions primary. Opening the menu performs no mutation; retain explicit confirmations and existing server eligibility.
@@ -1627,8 +1631,6 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - “Khách quen” list layout (15/11/2026): a one-line explanation under the header ("Khách đã đi cùng bạn sẽ được giảm theo mức bạn đặt ở các lượt đặt mới trong chuyến của bạn. Phần giảm do bạn chi trả."). Each saved passenger is one row: identity on the left, a tappable pill on the right — "Giảm X%" (tag icon, effective rate) or "Đã tắt" — that opens the discount bottom sheet. No separate "Sửa" row and no bare "−X%". Other screens keep the plain "Sửa"/"Thêm" button.
 
 - Recurring template deletion archives the owner's template, stops future publication and reminders, and sends each affected passenger one notice. Preserve existing trips and bookings.
-
-- Emergency contacts are optional for trip publication and booking.
 
 - Show schedule conflicts as soon as the driver selects a vehicle and departure with a known route ETA, or the passenger has a pickup/dropoff ETA. Revalidate at write time. Driver and vehicle trips use the existing inclusive 30-minute buffer. Passenger bookings check against confirmed pickup-to-dropoff intervals without that buffer. Unpublished recurring templates do not reserve time.
 
