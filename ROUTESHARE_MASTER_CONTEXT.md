@@ -1118,7 +1118,9 @@ Ref: system_settings.updated_by > users.id
 
 ### 5.4 Payment & Settlement Flow
 - **Post-Trip Settlement**: After the trip finishes and the final fare is calculated, passengers pay via **VietQR, MoMo, or Cash**.
-- RouteShare does not implement an internal wallet or escrow. \`payments.status\` records external provider state (\`PENDING\`, \`PAID\`, \`REFUNDED\`).
+- Use separate labels and destinations for driver VietQR receipts and RouteShare fee top-ups. The app shows a receipt chart using server-provided hourly, daily, or monthly buckets in Vietnam time. Keep outstanding fares, fees and top-ups separate from confirmed receipts.
+- Drivers have a separate platform fee balance, not a passenger wallet or escrow. Account shows balance, low-balance guidance, monthly top-up to VND 100,000, pending reconciliation, and ledger history. Reports by Vietnam day, week, month and quarter separate fares, outstanding amounts, fees and deposits. Mode 1 blocks new publication only at a depleted balance; existing trips remain usable.
+- RouteShare does not implement a passenger wallet or escrow. \`payments.status\` records external provider state (\`PENDING\`, \`PAID\`, \`REFUNDED\`).
 
 ### 5.5 Recurring publication
 
