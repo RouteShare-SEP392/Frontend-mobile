@@ -4,13 +4,13 @@ RouteShare helps drivers share spare seats on trips they already plan to take. T
 
 ## Application architecture
 
-| Responsibility | Implementation |
-| --- | --- |
-| App and navigation | React Native, Expo, TypeScript, and Expo Router for file-based screens and layouts |
-| API and server state | Apollo Client for GraphQL queries, mutations, and caching |
-| Local state | Zustand and React Context for client-side state such as search criteria and session coordination |
-| Maps and location | MapLibre Native for map rendering, Goong for map and place services, and Expo Location for foreground GPS |
-| Session and notifications | Expo SecureStore for native credentials and Expo Notifications for push integration |
+| Responsibility            | Implementation                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------- |
+| App and navigation        | React Native, Expo, TypeScript, and Expo Router for file-based screens and layouts                        |
+| API and server state      | Apollo Client for GraphQL queries, mutations, and caching                                                 |
+| Local state               | Zustand and React Context for client-side state such as search criteria and session coordination          |
+| Maps and location         | MapLibre Native for map rendering, Goong for map and place services, and Expo Location for foreground GPS |
+| Session and notifications | Expo SecureStore for native credentials and Expo Notifications for push integration                       |
 
 The app calls the GraphQL API with a bearer token. Navigation passes entity IDs so destination screens can load current, authorized data. Account switches cancel in-flight operations and clear the Apollo cache before the next account uses it.
 
@@ -26,11 +26,11 @@ A passenger selects pickup and dropoff points and a seat count. The review scree
 
 ## Recovering from an uncertain booking result
 
-| Failure mode | Technique |
-| --- | --- |
-| Repeated taps during submission | In-flight submission guard in the booking review hook |
-| Timeout after the server may have saved the booking | Retry the same payload with the same `clientRequestId` |
-| Booking rejected or discount changed | Clear the pending submission and refresh the preview before the next attempt |
+| Failure mode                                        | Technique                                                                    |
+| --------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Repeated taps during submission                     | In-flight submission guard in the booking review hook                        |
+| Timeout after the server may have saved the booking | Retry the same payload with the same `clientRequestId`                       |
+| Booking rejected or discount changed                | Clear the pending submission and refresh the preview before the next attempt |
 
 ## Keeping accounts isolated in Apollo
 
