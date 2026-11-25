@@ -93,6 +93,13 @@ export default function ProfileScreen() {
           />
           {isDriverApproved ? (
             <ProfileMenuRow
+              glyph="wallet"
+              label="Tài khoản nhận chuyển khoản"
+              onPress={() => router.push('/receiving-account')}
+            />
+          ) : null}
+          {isDriverApproved ? (
+            <ProfileMenuRow
               glyph="users"
               label="Khách quen"
               onPress={() => router.push('/repeat-passengers')}

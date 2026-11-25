@@ -15,7 +15,7 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
   const amount = moneyLabel(fare.amount);
   const status = collectionLabel(booking, false);
   const paid = status === 'Đã thanh toán';
-  const receivedInCash = paid && Number(fare.amount) > 0;
+  const method = paid && Number(fare.amount) > 0 ? (booking.receiptMethod ?? 'CASH') : null;
   const discount = Number(booking.discountAmount);
   const discountPercent = Number(booking.discountPercent);
   const receiptTime = booking.receiptConfirmedAt
@@ -26,7 +26,7 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
     <FareDetailsDisclosure
       label={fare.finalized || fare.amount == null ? 'Tổng tiền' : 'Tạm tính'}
       amount={amount}
-      leading={receivedInCash ? <PaymentMethodIcon method="CASH" /> : undefined}
+      leading={method ? <PaymentMethodIcon method={method} /> : undefined}
       caption={fare.finalized ? status : undefined}
       heading="Chi tiết thanh toán"
       accessibilityLabel={'Xem chi tiết thanh toán, ' + amount}
@@ -60,15 +60,15 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
       />
       <View className="my-3 h-px bg-border" />
       <View className="flex-row items-center gap-3">
-        {receivedInCash ? (
-          <PaymentMethodIcon method="CASH" />
+        {method ? (
+          <PaymentMethodIcon method={method} />
         ) : (
           <UberGlyph name="wallet" size={22} tone="muted" />
         )}
         <View className="flex-1">
           <Text className="text-sm font-semibold text-ink">Phương thức thanh toán</Text>
           <Text className="text-sm text-muted">
-            {receivedInCash ? PAYMENT_METHOD_LABEL.CASH : 'Chưa ghi nhận phương thức'}
+            {method ? PAYMENT_METHOD_LABEL[method] : 'Chưa ghi nhận phương thức'}
           </Text>
         </View>
       </View>

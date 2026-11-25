@@ -1,0 +1,57 @@
+import React from 'react';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { BookingTransferAction } from '@/components/booking/booking-transfer-action';
+
+const mockOpen = jest.fn();
+const mockRefetch = jest.fn();
+let mockReference: string | undefined;
+jest.mock('@/hooks/use-direct-transfer', () => ({
+  useDirectTransfer: () => ({
+    open: mockOpen,
+    status: {
+      refetch: mockRefetch,
+      data: { bookingTransferStatus: { available: true, reference: mockReference } },
+    },
+  }),
+}));
+
+it('opens the passenger QR without confirming a receipt', async () => {
+  mockReference = undefined;
+  mockOpen.mockResolvedValueOnce({
+    data: {
+      openBookingTransfer: {
+        bankName: 'Vietcombank',
+        accountNumber: '00123',
+        accountHolder: 'Tài xế test',
+        amount: '15750',
+        reference: 'RS1234',
+        qrPayload: '000201010212',
+      },
+    },
+  });
+  const confirm = jest.fn();
+  const ui = await render(<BookingTransferAction bookingId="b" driver={false} confirm={confirm} />);
+  await act(async () => {
+    fireEvent.press(ui.getByRole('button', { name: 'Chuyển khoản' }));
+  });
+  expect(await ui.findByLabelText('Mã VietQR chuyển khoản')).toBeTruthy();
+  expect(ui.getByText('Nội dung: RS1234')).toBeTruthy();
+  expect(confirm).not.toHaveBeenCalled();
+});
+
+it('asks the driver to verify the reference before recording a transfer', async () => {
+  mockReference = 'RS1234';
+  const confirm = jest.fn().mockResolvedValue(undefined);
+  const dialog = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  try {
+    const ui = await render(<BookingTransferAction bookingId="b" driver confirm={confirm} />);
+    fireEvent.press(ui.getByRole('button', { name: 'Xác nhận đã nhận chuyển khoản' }));
+    expect(dialog.mock.calls[0][1]).toContain('RS1234');
+    expect(confirm).not.toHaveBeenCalled();
+    dialog.mock.calls[0][2]?.find(({ text }) => text === 'Đã nhận đủ')?.onPress?.();
+    expect(confirm).toHaveBeenCalledTimes(1);
+  } finally {
+    dialog.mockRestore();
+  }
+});

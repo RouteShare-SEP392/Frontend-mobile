@@ -131,6 +131,7 @@
 - Voluntary early exit requires passenger consent to the point/amount/retained booked-route obligation plus driver exit confirmation. Remaining-interval base obligations cover later passengers even if unpaid; charge only uncovered costs, possibly zero. Distinguish financial obligations from physical occupancy and receipts; see master context.
 - Zero covered bookings require no receipt and add no duplicate platform fee. Breakdown waives onboard bookings only; preserve previously alighted finalized debts, including uncollected amounts, without automatic fault/refund.
 - Keep app labels short. Driver fee-remittance and provider integrations are deferred; no wallet/escrow or overdue publishing restriction is included.
+- For direct VietQR use only booking-authorized server data; scanning never confirms payment. Display the recorded receipt method in history.
 - Snapshot payable rounding on new bookings. Round to the nearest 100 VND after fees and discounts; keep prior settlement policy and per-kilometer rates. Apply the additive rounding migration before deploying booking writers.
 - Apply the additive settlement migration before upgraded writers; retain legacy behavior for existing versionless active trips. Native two-device acceptance remains required; do not imply the application/cloud DB was migrated.
 
