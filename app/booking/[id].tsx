@@ -1,3 +1,4 @@
+import { hasConfirmedBooking } from '@/lib/booking-status-copy';
 import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
 import React, { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -6,6 +7,7 @@ import { BookingCancelModal } from '@/components/booking/booking-cancel-modal';
 import { BookingDetailSummary } from '@/components/booking/booking-detail-summary';
 import { BookingHistorySummary } from '@/components/booking/booking-history-summary';
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
+import { BookingTransferAction } from '@/components/booking/booking-transfer-action';
 import { BookingReviewAction } from '@/components/reviews/booking-review-action';
 import { Button } from '@/components/ui/button';
 import { Divider, ListRow } from '@/components/ui/primitives';
@@ -128,6 +130,21 @@ export default function BookingDetailScreen() {
               isOwnerDriver={!!currentUserId && trip?.driver?.id === currentUserId}
             />
           ) : null}
+          {historical &&
+          currentUserId &&
+          trip?.driver?.id !== currentUserId &&
+          booking.supportsDropoffSettlement &&
+          booking.fareStatus === 'FINALIZED' &&
+          Number.isInteger(Number(booking.totalAmount)) &&
+          Number(booking.totalAmount) > 0 &&
+          booking.collectionState !== 'RECEIVED' &&
+          booking.collectionState !== 'NOT_REQUIRED' ? (
+            <BookingTransferAction
+              key={`${currentUserId}:${booking.id}`}
+              bookingId={booking.id}
+              driver={false}
+            />
+          ) : null}
           {booking.alightedAt && booking.status !== 'CANCELLED' ? (
             <BookingReviewAction
               key={`${currentUserId}:${booking.id}`}
@@ -152,7 +169,11 @@ export default function BookingDetailScreen() {
             <View className="mt-2">
               <ListRow title="Xuất hóa đơn" subtitle="Chưa hỗ trợ" glyph="download" disabled />
               <Divider />
-              <BookingIncidentAction bookingId={booking.id} listRow />
+              <BookingIncidentAction
+                bookingId={booking.id}
+                listRow
+                postTrip={hasConfirmedBooking(booking)}
+              />
               <Divider />
               <ListRow
                 title="Đặt lại"

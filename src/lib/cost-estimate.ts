@@ -13,6 +13,11 @@ export function formatEstimatedVnd(amount: number): string {
   return formatVnd(amount);
 }
 
+/** Finalized fares and receipts already reflect the server's rounding policy. */
+export function formatRecordedVnd(amount: number): string {
+  return `${amount.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} đ`;
+}
+
 /** Unit prices such as đ/km are shown as entered (whole đồng), never rounded to hundreds. */
 export function formatVndRate(amount: number): string {
   return `${Math.round(amount).toLocaleString('vi-VN')} đ`;

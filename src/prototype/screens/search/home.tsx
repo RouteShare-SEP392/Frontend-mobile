@@ -20,7 +20,7 @@ const SERVICES: { label: string; art: UberTileName; target: PrototypeScreenId; t
   { label: 'Định kỳ', art: 'repeat', target: 'repeat-schedule' },
   { label: 'Ví', art: 'wallet', target: 'wallet' },
   { label: 'Lịch sử', art: 'history', target: 'trip-history' },
-  { label: 'An toàn', art: 'shield', target: 'emergency-contacts' },
+  { label: 'An toàn', art: 'shield', target: 'sos' },
   { label: 'Thông báo', art: 'bell', target: 'notifications' },
 ];
 

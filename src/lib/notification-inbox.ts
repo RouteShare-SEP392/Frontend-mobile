@@ -1,5 +1,4 @@
 import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
-import { formatVnd } from '@/lib/cost-estimate';
 import type { InboxItem } from '@/types/notification-inbox';
 import { colors, semanticColors } from '@/theme/colors';
 
@@ -66,13 +65,10 @@ export function notificationAccent(title: string) {
   };
 }
 
-/** Format VND tokens in persisted notification text from older servers. */
+/** Keep the persisted amount verbatim; only prevent the currency symbol wrapping. */
 export function notificationBody(body: string): string {
   return body.replace(
     /(?<![\p{L}\p{N}.,])(-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?)[\t \u00a0]*[đ₫](?![\p{L}\p{N}/])/gu,
-    (token, amount: string) => {
-      const value = Number(amount.replace(/\./g, '').replace(',', '.'));
-      return Number.isFinite(value) ? formatVnd(value).replace(/ đ$/, '\u00a0đ') : token;
-    },
+    '$1\u00a0đ',
   );
 }

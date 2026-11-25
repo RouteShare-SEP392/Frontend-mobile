@@ -22,6 +22,7 @@ export interface BookingApi {
   driverEarnings?: string | null;
   collectionState?: 'UNFINALIZED' | 'UNCONFIRMED' | 'RECEIVED' | 'NOT_REQUIRED' | null;
   receiptConfirmedAt?: string | null;
+  receiptMethod?: 'CASH' | 'BANK_TRANSFER' | null;
   exemptionReason?: string | null;
   supportsDropoffSettlement?: boolean | null;
   boardedAt?: string | null;
@@ -42,6 +43,7 @@ export interface BookingApi {
   dropoffLongitude: number | null;
   expiresAt: string | null;
   requestedAt: string;
+  confirmedAt?: string | null;
   rejectionReasonCode: BookingRejectionReason;
   driverRejectionExplanation: string | null;
   passengerDisplayName: string | null;
@@ -53,6 +55,7 @@ export interface BookingApi {
 }
 
 export interface BookingPreviewApi {
+  segmentDistanceMeters: number | null;
   originalEstimatedTotalAmount: string;
   repeatPassengerDiscountPercent: number;
   segmentPolyline?: string | null;

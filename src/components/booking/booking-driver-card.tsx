@@ -14,6 +14,7 @@ interface Props {
   showDriver?: boolean;
   vehicleLabel?: string | null;
   vehiclePlate?: string | null;
+  luggageLabel?: string;
   avatarUrl?: string | null;
   vehiclePhotoUrl?: string | null;
   /** Chooses the fallback vehicle icon. */
@@ -26,6 +27,7 @@ export function BookingDriverCard({
   showDriver = true,
   vehicleLabel,
   vehiclePlate,
+  luggageLabel,
   avatarUrl,
   vehiclePhotoUrl,
   vehicleType,
@@ -88,6 +90,7 @@ export function BookingDriverCard({
           {vehicle}
           {vehiclePlate ? ` · ${vehiclePlate}` : ''}
         </Text>
+        {luggageLabel ? <Text style={styles.vehicleDetails}>Hành lý: {luggageLabel}</Text> : null}
       </View>
       <VehicleThumb
         type={vehicleType}

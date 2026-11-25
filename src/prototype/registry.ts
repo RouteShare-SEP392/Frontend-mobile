@@ -36,12 +36,12 @@ import { ReviewInviteModal } from './screens/take-trip/review-invite';
 import { AccountScreen } from './screens/account/account';
 import { EditProfileScreen } from './screens/account/edit-profile';
 import { RecurringRoutesScreen } from './screens/account/recurring-routes';
-import { EmergencyContactsScreen } from './screens/account/emergency-contacts';
 import { DriverRegistrationScreen } from './screens/account/driver-registration';
 import { ProfileDetailScreen } from './screens/account/profile-detail';
 import { ChangePasswordScreen } from './screens/account/change-password';
 import { ChangePhoneScreen } from './screens/account/change-phone';
 import { TrustScoreScreen } from './screens/account/trust-score';
+import { ConductHistoryScreen } from './screens/account/conduct-history';
 import { RecurringRouteFormScreen } from './screens/account/recurring-route-form';
 import { DriverDocumentFormScreen } from './screens/account/driver-document-form';
 // Wallet & Payment
@@ -68,7 +68,6 @@ import { SeatsPricingScreen } from './screens/create-trip/seats-pricing';
 import { RoutePreviewScreen } from './screens/create-trip/route-preview';
 import { RepeatScheduleScreen } from './screens/create-trip/repeat-schedule';
 import { SeriesConflictsModal } from './screens/create-trip/series-conflicts';
-import { EmergencyContactGateModal } from './screens/create-trip/emergency-contact-gate';
 import { DriverGateModal } from './screens/create-trip/driver-gate';
 // Manage Trips
 import { MyTripsScreen } from './screens/manage-trips/my-trips';
@@ -178,12 +177,12 @@ export const PROTOTYPE_REGISTRY = {
     account: ['#19', 'Account', AccountScreen],
     'edit-profile': ['#20', 'Edit Profile', EditProfileScreen],
     'recurring-routes': ['#21', 'Recurring Routes', RecurringRoutesScreen],
-    'emergency-contacts': ['#22', 'Emergency Contacts', EmergencyContactsScreen],
     'driver-registration': ['#23', 'Driver Registration', DriverRegistrationScreen],
     'profile-detail': ['B10', 'Profile Detail', ProfileDetailScreen],
     'change-password': ['B11', 'Change Password', ChangePasswordScreen],
     'change-phone': ['B12', 'Change Phone Number', ChangePhoneScreen],
     'trust-score': ['B13', 'Trust Score', TrustScoreScreen],
+    'conduct-history': ['UI', 'Lịch sử vi phạm', ConductHistoryScreen],
     'recurring-route-form': ['B14', 'Recurring Route Form', RecurringRouteFormScreen],
     'driver-document-form': ['B15', 'Driver Document Form', DriverDocumentFormScreen],
   }),
@@ -214,7 +213,6 @@ export const PROTOTYPE_REGISTRY = {
     'route-preview': ['#36', 'Route Preview', RoutePreviewScreen],
     'repeat-schedule': ['#37', 'Repeat Schedule', RepeatScheduleScreen],
     'series-conflicts': ['B21', 'Recurring Series Conflicts', SeriesConflictsModal, 'Modal'],
-    'emergency-contact-gate': ['B29', 'Emergency Contact Gate', EmergencyContactGateModal, 'Modal'],
     'driver-gate': ['B30', 'Driver Required Gate', DriverGateModal, 'Modal'],
   }),
   ...group('Manage Trips', {

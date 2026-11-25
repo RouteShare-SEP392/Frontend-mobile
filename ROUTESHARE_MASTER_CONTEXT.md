@@ -4,8 +4,12 @@ Commit convention (confirmed 29/10/2026): use natural English Conventional Commi
 
 Session isolation: logout, rejected credentials and account replacement cancel in-flight Apollo operations and clear the shared store without refetching old observers. Block network operations during credential changes, persist the new credential before exposing the new account, and reject late authentication results from superseded sessions. Preserve valid stored credentials on transient bootstrap network failures.
 
+Home visual direction (confirmed 23/11/2026): preserve existing section order, actions and data. Use original static city relief artwork with subdued shadows fading into the canvas, not a live map. Apply one inset glass-style pill bar to all primary tabs, retaining existing destinations, driver eligibility and unread badges. Indicate selection with the green icon and bold label; do not show the default gray Android press ripple on the pill. Keep the bar in layout flow and above the system safe area so it does not cover list content or sticky actions. Standalone detail screens do not gain tabs. Do not introduce the reference app's services, advertisements or assets.
+
 AI assistant: Home header and Account open the same NestJS-backed chat. Show starter suggestions only in empty chat and contextual controls during active turns. Render editable search criteria, consented upcoming and history cards, and explicit confirmation with navigation by persisted booking ID. See the [workspace assistant design](../docs/superpowers/specs/2026-11-25-ai-assistant-local-design.md).
 # ROUTESHARE — MASTER ARCHITECTURE & DOMAIN SPECIFICATION (LIVING DOCUMENT)
+
+Trip-search results sort the same eligible list: “Phù hợp nhất” ranks the backend badge tier first, “Gần điểm đón” ranks pickup distance first, and “Giờ gần nhất” ranks absolute pickup-time offset from the selected time first. Ties use absolute pickup offset, earlier pickup, then trip ID. Describe the backend-filtered time window without a hardcoded client threshold; empty results still show the requested date/time.
 # ================================================================================
 # Primary Source of Truth for RouteShare Architecture, Business Logic, and Schema.
 # Academic Capstone Project (2026 - 2027) | Vietnam Market | 4-5 SE Students.
@@ -1288,6 +1292,7 @@ The results screen shows a read-only search summary; editing goes back to
 (label, time, distance) — no full stop list and no price.
 - Search returns one result per trip: the first seat-qualified pickup/dropoff pair in backend distance/time ranking, even across candidate pages. Keep alternative pairs eligible until capacity is checked.
 - Expected sign-in rejections are shown in Vietnamese on the form without console.error. Network and system failures remain centrally logged; raw technical errors are masked on the form.
+- Published trips, passenger bookings, pending booking counts and chat inbox reads retry a transient HTTP 502/503/504 once within the same login session. If recovery fails, keep a non-blocking status diagnostic and use the screen's Vietnamese retry UI. Never automatically retry mutations under this policy.
 - Native maps load the cached Goong style only after removing invalid constant line-dasharray values with fewer than two entries. Preserve valid dash arrays and zoom functions; invalid values use the default solid line. Preview and full maps share the normalized style, and loading failures expose retry.
 Every result shows its full departure (time + day, e.g. "07:30 · T7, 26/09"),
 never time alone; a day different from the searched day is highlighted. If no
@@ -1306,8 +1311,11 @@ collapsible "Gợi ý trả lời" list (tapping fills the input, never auto-sen
 rounded input + send. No attachment button until attachments exist. Conversations
 still come from an empty local store — no chat API is wired yet.
 
+Passenger search uses server-owned endpoint radius and pickup-time window defaults. Search excludes self-owned trips and trips with an active booking for the current passenger, not the entire recurring template. Within each server best-match tier, mobile prioritizes pickup closest to the requested time.
+
 Fixed schedules ("Lịch cố định") store the route as well as time/days, so
 choosing one fills the whole search form. Home shows them as "Tuyến bạn hay đi".
+Home renders compact place names on one line with independent endpoint truncation; opening the route and its accessibility label retain both full addresses.
 
 Origin/destination are edited inline on /search (Grab-style): tapping a field
 turns it into an input and swaps the rest of the form for suggestions (saved
@@ -1368,6 +1376,9 @@ separate from the passenger /trip-detail.
 - Android dev client and web use Goong for trip search and publishing, including route preview and map picker; no silent Mapbox/Google provider fallback in these flows.
 - Publishing step 2 shares search's address editing/suggestions and confirmed map picking; publishing draft and search filters remain separate.
 - Full-screen Goong preview/picker use draggable information panels at 14%/50%/90% (default 50%); camera padding follows settled panel height without remounting the map.
+- Trip search results keep the same three panel heights and initially fit the route for 50%. Moving or snapping the results panel preserves the map camera. A user zoom gesture lowers the panel to 14%; ordinary panning and programmatic camera fits do not. The panel stays low until the user raises it.
+- On Android, use a 60 FPS cap for the interactive search results map without reducing map detail further; other maps retain their 30 FPS cap. An A22 native comparison on a warmed route measured 28.8 vs 56.6 presented FPS over eight drags per build (95th-percentile frame spacing: 44.5 vs 22.3 ms). This short test does not establish battery or thermal impact over longer sessions.
+- The Android search-results trial uses the full Goong style, including POI labels and icons, while preserving the preview camera limits. On one warmed A22 route, eight drags per style measured 55.1 FPS (lite) vs 56.9 (full) at initial framing and 56.1 vs 56.7 after zooming; both styles had 22.3 ms 95th-percentile frame spacing. Cold tile loading and densely labeled routes beyond this sample remain unverified.
 - Location-capable maps check foreground permission and GPS on entry and on return from settings. Show a contextual hint only when a prerequisite is unavailable. The location button opens the relevant permission dialog or settings. Denial permits manual picking. Saved-route history remains readable without location. Keep tracking foreground-only.
 - Client map tiles key is EXPO_PUBLIC_GOONG_MAPTILES_KEY, server Places/Direction key is GOONG_API_KEY; never expose the server key. Missing map configuration/network failures show Vietnamese messages and retry.
 - Reuse computed publishing route; panel/price changes do not request routing. Changing an endpoint invalidates preview and stale responses. Existing fares, authorization, trip creation and DB schema remain unchanged.
@@ -1414,6 +1425,7 @@ separate from the passenger /trip-detail.
 - Emphasize the passenger's matched pickup-to-dropoff segment, with snapped endpoints and all scheduled rests within that interval. Show arrival, departure, wait duration, and estimated pickup/dropoff times from the saved schedule; never add waits twice. Exclude a rest ending exactly at pickup or beginning exactly at dropoff.
 - Show the full published planned route and the passenger segment together on one map: a thin grey context route behind the thicker green passenger segment. Omit driver origin/destination markers, letter labels, legends, and route-mode switching. Use plain colored location pins without glyphs or letters: green pickup, red dropoff, orange rests within the passenger segment and grey rests outside. Tapping a pin reveals its location and saved times. Initially fit the full saved driver route and all rests; an optional focus control may zoom to the passenger segment. Booking review is read-only: no point-editing block or picker; changes return to search. This supersedes a passenger-only route-access restriction. There is no live vehicle GPS in this release.
 - Reuse saved geometry. Booking preview returns optional segmentPolyline cut by fixed leg IDs and fractions, preserving route-loop order; do not request Goong Directions for map mode switches. Missing segment geometry must not be replaced with a newly computed route.
+- In booking review, show one distance line under “Lịch trình của bạn” using the server-measured pickup-to-dropoff polyline, with only the distance in bold. Do not show straight-line endpoint offsets. Connect shared route markers with a thin neutral line; emphasize the times and keep the Vietnam date secondary in the pickup row. Keep estimated duration in the itinerary info. Show known luggage allowance in the vehicle card and the published approval mode by the sticky booking button.
 
 
 ## Driver capacity and upcoming-trip presentation
@@ -1535,12 +1547,17 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Migration `1793232000000-AddBookingFareReceiptsAndCoverage` must precede upgraded writers/mobile. New starts use fare policy version 2; existing already-active versionless journeys retain legacy finalization. Historical finalized records are never inferred as paid. GPS quote/interruption evidence uses the existing 30-day cleanup with dispute hold.
 - Branch implementation includes additive schema, interval allocation, direct receipt, consent/coverage, interruption, authorized projections and mobile surfaces. Focused checks and disposable local PostGIS acceptance have run; final verification is tracked in the plan ledger. Application/cloud DB migration and native two-emulator acceptance have not been performed. No commit/push or user-server restart was authorized.
 - Driver platform-fee remittance, provider integration (MoMo/VNPay are examples only), invoice/reminder/restriction workflows and wallets/escrow are deferred. Future remittance direction: weekly Monday-Sunday in Vietnam time, cutoff Monday 00:00, due by Wednesday end. No overdue publishing block or penalty was approved; this future cadence is not implemented here.
+- Approved direct transfer: approved drivers manage one self-declared receiving account in “Tài khoản” → “Tài khoản nhận chuyển khoản”. A booking passenger may open VietQR after ALIGHT for a positive whole-VND finalized unpaid fare when a destination is available; the server freezes the destination at first QR creation. Scanning or saving QR never marks payment. Only the owner driver confirms after checking the bank deposit against amount and reference. Unmatched transfers use existing booking support; unchanged cash fallback never blocks trip completion. No wallet or automatic reconciliation.
 
-### Emergency Contacts and SOS (confirmed 03/11/2026; mock UI only)
+### Emergency assistance
 
-- BR-07: a user with no Emergency Contact cannot enter the publish wizard or send a booking request; the flow opens "Liên hệ khẩn cấp" and returns after the first contact is added. Drafts are kept.
+- Emergency contact management is removed from Mobile. Do not collect contacts or require them for booking or publishing; this supersedes BR-07.
 - BR-50/BR-51: during an IN_PROGRESS trip, the driver or passenger holds SOS for 3 seconds on the active-trip screen; early release sends nothing. "Gọi 113" opens the real phone dialer.
-- Contacts are persisted on the device (SecureStore; localStorage on web) so a reload keeps them, and they are cleared on sign-out. A backend emergency-contacts API is still required for cross-device sync and real SOS alerts. SMS, GPS link, audio recording, CRITICAL marking and log freezing are simulated, and the SOS dialog must keep saying "Bản mô phỏng" until they are real.
+- SOS offers dialer assistance only. The user must confirm the call in the system dialer. No SMS, location sharing, recording or Admin alert is sent. Post-trip support remains separate.
+
+### Conduct decision history
+
+- "Lịch sử vi phạm" in Account shows only the signed-in user's server-recorded decisions, split by passenger and driver. Each role starts at 12 points and warns at four or fewer; zero blocks new activity in that role only. Expand a decision to see its reason, incident time if recorded, decision time in Vietnam time, and trip/booking references. Reversal is a separate visible record. Do not treat ratings or unverified reports as deductions.
 
 ### Trip history and real fare presentation (confirmed 04/11/2026)
 
@@ -1609,7 +1626,7 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - `tripScheduleChangeToleranceMinutes` uses `trip.schedule_change_tolerance_minutes`, default 30, a nonnegative integer. Exactly the tolerance keeps bookings; greater changes or actual route/rest changes atomically cancel and replace. Vehicle, seats, rate and approval mode remain fixed. Unchanged route submissions reuse the saved itinerary and do not force replacement.
 - Before shifting appointments, expire PENDING requests already due at their old authoritative deadline. Terminal booking times remain unchanged. Revision-aware reminder jobs ignore stale schedules; existing deadline checks and bounded lifecycle recovery cover missed enqueue.
 - Driver cancellation requires a reason and no historical BOARD, even on an active trip. Both parties' inbox and push outbox commit with booking/trip state. Post-commit Redis cleanup is best effort; canceled state immediately revokes GPS/code access. Cancellation and editing do not automatically assign fault.
-- Mobile supports recurring preview/publication, template weekday/time editing, impact confirmation, booking appointment deltas and replacement links. Replacement bookings require a fresh capacity/appointment preview and new request key. Admin oversight is read-only. SOS provides dialer assistance only; emergency contacts are user-entered and stored on the device only (SecureStore; localStorage on web), cleared on sign-out, until a backend emergency-contacts API exists. Onboard cancellation remains deferred.
+- Mobile supports recurring preview/publication, template weekday/time editing, impact confirmation, booking appointment deltas and replacement links. Replacement bookings require a fresh capacity/appointment preview and new request key. Admin oversight is read-only. Onboard cancellation remains deferred.
 - Runtime schema comes from Backend migrations `1793836800000-AddRecurringTripPublication` and `1793836801000-AddPublishedTripChanges`, not exported DBML. Applying migrations to an application/cloud database and successful two-device acceptance must be verified separately; implementation alone does not establish either.
 
 - Driver active sheets place breakdown and eligible pre-boarding cancellation in a compact upper-right overflow menu; keep next-stop and boarding/alighting actions primary. Opening the menu performs no mutation; retain explicit confirmations and existing server eligibility.
@@ -1617,8 +1634,6 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - “Khách quen” list layout (15/11/2026): a one-line explanation under the header ("Khách đã đi cùng bạn sẽ được giảm theo mức bạn đặt ở các lượt đặt mới trong chuyến của bạn. Phần giảm do bạn chi trả."). Each saved passenger is one row: identity on the left, a tappable pill on the right — "Giảm X%" (tag icon, effective rate) or "Đã tắt" — that opens the discount bottom sheet. No separate "Sửa" row and no bare "−X%". Other screens keep the plain "Sửa"/"Thêm" button.
 
 - Recurring template deletion archives the owner's template, stops future publication and reminders, and sends each affected passenger one notice. Preserve existing trips and bookings.
-
-- Emergency contacts are optional for trip publication and booking.
 
 - Show schedule conflicts as soon as the driver selects a vehicle and departure with a known route ETA, or the passenger has a pickup/dropoff ETA. Revalidate at write time. Driver and vehicle trips use the existing inclusive 30-minute buffer. Passenger bookings check against confirmed pickup-to-dropoff intervals without that buffer. Unpublished recurring templates do not reserve time.
 

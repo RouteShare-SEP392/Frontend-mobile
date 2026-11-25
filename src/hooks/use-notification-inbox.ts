@@ -91,6 +91,16 @@ export function useNotificationInbox() {
     if (!item) return;
     const fare = item.title === FARE_UPDATED_NOTIFICATION_TITLE;
     close();
+    if (
+      item.notificationType === 'conduct.passenger' ||
+      item.notificationType === 'conduct.driver'
+    ) {
+      router.push({
+        pathname: '/conduct-history',
+        params: { role: item.notificationType === 'conduct.driver' ? 'DRIVER' : 'PASSENGER' },
+      });
+      return;
+    }
     if (item.notificationType === 'enrollment.chat.message' && item.recurringEnrollmentId) {
       router.push({
         pathname: '/booking-chat',
@@ -102,7 +112,9 @@ export function useNotificationInbox() {
       router.push({ pathname: '/booking-chat', params: { bookingId: item.bookingId } });
       return;
     }
-    if (item.recurringEnrollmentId)
+    if (item.supportCaseId)
+      router.push({ pathname: '/support-cases', params: { id: item.supportCaseId } });
+    else if (item.recurringEnrollmentId)
       router.push({
         pathname: '/recurring-enrollment',
         params: { enrollmentId: item.recurringEnrollmentId },

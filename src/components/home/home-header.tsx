@@ -25,8 +25,8 @@ export const HomeHeader = React.memo(function HomeHeader({
   return (
     <View className="flex-row items-center">
       <View className="flex-1">
-        <Text className="text-primary-soft text-xs">{greeting}</Text>
-        <Text className="text-on-primary text-xl font-bold mt-0.5" numberOfLines={1}>
+        <Text className="text-muted text-xs">{greeting}</Text>
+        <Text className="text-ink text-xl font-bold mt-0.5" numberOfLines={1}>
           {displayName}
         </Text>
       </View>
@@ -34,16 +34,16 @@ export const HomeHeader = React.memo(function HomeHeader({
       {onPressNotification && (
         <Pressable
           onPress={onPressNotification}
-          className="w-11 h-11 rounded-full bg-primary-strong/60 border border-primary-border/30 items-center justify-center mr-3 relative active:bg-primary-strong"
+          className="w-11 h-11 rounded-full bg-surface/80 border border-primary-border/30 items-center justify-center mr-3 relative active:bg-primary-soft"
           accessibilityRole="button"
           accessibilityLabel="Thông báo"
         >
           <View className="relative">
-            <Icon icon={Bell} size="md" tone="on-primary" />
+            <Icon icon={Bell} size="md" tone="primary" />
             {hasUnreadNotifications && (
               <View
                 accessibilityLabel="Có thông báo chưa đọc"
-                className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-danger border-[1.5px] border-primary-strong"
+                className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-danger border-[1.5px] border-surface"
               />
             )}
           </View>

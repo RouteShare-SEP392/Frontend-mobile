@@ -61,5 +61,5 @@ export function bookingSearchInput(
     seatsNeeded > 4
   )
     throw new Error('Điểm tìm chuyến hoặc thời gian không hợp lệ.');
-  return { origin, destination, departureTime, seatsNeeded, timeWindowMinutes: 60 };
+  return { origin, destination, departureTime, seatsNeeded };
 }

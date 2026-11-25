@@ -5,7 +5,9 @@ import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { EndedReasonNote } from '@/components/trips/ended-reason-note';
 import { publishedTripStatusParts } from '@/lib/booking-status-copy';
 import { RouteMap } from '@/components/map/route-map';
-import { Badge, RecurringBadge } from '@/components/ui/primitives';
+import { Badge, ListRow, RecurringBadge } from '@/components/ui/primitives';
+import { useRouter } from 'expo-router';
+import { Headset } from 'lucide-react-native';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import type { PublishedTripDetail } from '@/hooks/use-published-trip-detail';
@@ -20,6 +22,7 @@ export function DriverTripHistoryDetail({
   trip: PublishedTripDetail;
   onReview: () => void;
 }) {
+  const router = useRouter();
   const { origin, destination, route, waypointMarkers } = storedTripMap(trip);
   const vehicleName = [trip.vehicle?.make, trip.vehicle?.model].filter(Boolean).join(' ');
   const endedReason = publishedTripStatusParts(trip);
@@ -132,6 +135,13 @@ export function DriverTripHistoryDetail({
         </View>
       </View>
 
+      {trip.actualStartedAt ? (
+        <ListRow
+          title="Báo cáo sự cố an toàn"
+          icon={Headset}
+          onPress={() => router.push({ pathname: '/support-cases', params: { tripId: trip.id } })}
+        />
+      ) : null}
       <DriverTripOperations
         tripId={trip.id}
         accepting={false}

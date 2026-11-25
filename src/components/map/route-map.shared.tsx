@@ -22,6 +22,9 @@ export interface RouteMapProps {
   endpointPins?: boolean;
   locationEnabled?: boolean;
   onMarkerPress?: (marker: GoongMapMarker) => void;
+  onUserZoom?: () => void;
+  androidFrameRateLimit?: 30 | 60;
+  mapStyleDetail?: 'full';
   showMapControls?: boolean;
   controlsTopInset?: number;
   waypointMarkers?: GoongMapMarker[];
@@ -53,6 +56,9 @@ export const RouteMap = React.memo(function RouteMap(props: RouteMapProps) {
 function SelectedRouteMap({
   height,
   onMarkerPress,
+  onUserZoom,
+  androidFrameRateLimit,
+  mapStyleDetail,
   controlsTopInset,
   showMapControls,
   waypointMarkers = EMPTY_WAYPOINT_MARKERS,
@@ -126,6 +132,9 @@ function SelectedRouteMap({
       locationEnabled={locationEnabled && (!fullscreen || expanded)}
       markers={markers}
       onMarkerPress={onMarkerPress}
+      onUserZoom={onUserZoom}
+      androidFrameRateLimit={androidFrameRateLimit}
+      mapStyleDetail={mapStyleDetail}
       polyline={polyline}
       height={expanded ? undefined : height}
       interactive={interactive}

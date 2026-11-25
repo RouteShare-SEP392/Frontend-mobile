@@ -18,7 +18,7 @@ export const ConversationRow = React.memo(function ConversationRow({ preview, on
   return (
     <Pressable
       onPress={handlePress}
-      className="flex-row items-center py-3 border-b border-neutral-100 min-h-[64px] active:opacity-70"
+      className="min-h-[64px] flex-row items-center py-3 active:opacity-70"
       accessibilityRole="button"
       accessibilityLabel={`Tin nhắn với ${preview.name}, ${roleLabel}${preview.isRecurring ? ', định kỳ' : ''}${
         hasUnread ? `, ${preview.unreadCount} tin chưa đọc` : ''
@@ -27,7 +27,12 @@ export const ConversationRow = React.memo(function ConversationRow({ preview, on
       <Avatar name={preview.name} uri={preview.avatarUrl} size={48} />
       <View className="min-w-0 flex-1 ml-3">
         <View className="flex-row flex-wrap items-center gap-1.5">
-          <Text className="min-w-0 shrink text-[15px] font-semibold text-ink">{preview.name}</Text>
+          <Text
+            className={`min-w-0 shrink text-[15px] text-ink ${hasUnread ? 'font-bold' : 'font-semibold'}`}
+            numberOfLines={1}
+          >
+            {preview.name}
+          </Text>
           <View className="shrink-0 flex-row items-center gap-0.5">
             <UberGlyph
               name={preview.counterpartIsDriver ? 'driver' : 'account'}

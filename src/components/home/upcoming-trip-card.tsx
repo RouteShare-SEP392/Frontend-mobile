@@ -16,8 +16,11 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
   onPress: (trip: UpcomingTrip) => void;
 }) {
   const driver = trip.kind === 'driver';
+  const dateTime = formatTripDateTime(trip.departureAt);
   const status = driver
-    ? 'Đã đăng'
+    ? trip.canStart
+      ? 'Có thể bắt đầu'
+      : 'Đã đăng'
     : trip.status === 'PENDING'
       ? 'Chờ tài xế duyệt'
       : 'Đã xác nhận';
@@ -26,7 +29,7 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
       onPress={() => onPress(trip)}
       className="mx-5 mt-3 bg-surface rounded-2xl px-4 py-4 border border-neutral-100 active:bg-surface-muted"
       accessibilityRole="button"
-      accessibilityLabel={`${driver ? 'Chuyến bạn lái' : 'Chuyến bạn đi'}, ${formatTripDateTime(trip.departureAt)}, ${status}${trip.isRecurring ? ', Định kỳ' : ''}`}
+      accessibilityLabel={`${driver ? 'Chuyến bạn lái' : 'Chuyến bạn đi'}, ${dateTime}, ${status}${trip.isRecurring ? ', Định kỳ' : ''}, ${trip.originLabel} đến ${trip.destinationLabel}`}
     >
       <View className="flex-row flex-wrap items-center justify-between gap-2">
         <TripRoleLabel isDriver={driver} />
@@ -39,16 +42,16 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
           />
         </View>
       </View>
-      <Text className="mt-3 mb-3 text-xl font-bold text-ink">
-        {formatTripDateTime(trip.departureAt)}
-      </Text>
-      <RouteEndpoints
-        origin={trip.originLabel}
-        destination={trip.destinationLabel}
-        originHint={trip.originHint}
-        destinationHint={trip.destinationHint}
-        smallOriginDot
-      />
+      <View className="mt-3 rounded-xl bg-selection-soft px-3 py-2.5">
+        <Text className="mb-2 text-lg font-bold text-primary">{dateTime}</Text>
+        <RouteEndpoints
+          origin={trip.originLabel}
+          destination={trip.destinationLabel}
+          originHint={trip.originHint}
+          destinationHint={trip.destinationHint}
+          smallOriginDot
+        />
+      </View>
       <View className="flex-row items-center justify-between gap-2 mt-3">
         <View className="flex-row items-center gap-1.5 flex-1">
           <Icon icon={Users} size="xs" tone="muted" />

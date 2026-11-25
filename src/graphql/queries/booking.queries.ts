@@ -11,6 +11,7 @@ export const BOOKING_FIELDS = gql`
     totalAmount
     collectionState
     receiptConfirmedAt
+    receiptMethod
     exemptionReason
     supportsDropoffSettlement
     boardedAt
@@ -36,6 +37,7 @@ export const BOOKING_FIELDS = gql`
     dropoffLongitude
     expiresAt
     requestedAt
+    confirmedAt
     rejectionReasonCode
     driverRejectionExplanation
     passengerDisplayName
@@ -54,6 +56,7 @@ export const BOOKING_FIELDS = gql`
 export const BOOKING_PREVIEW_QUERY = gql`
   query BookingPreview($input: BookingPreviewInput!) {
     bookingPreview(input: $input) {
+      segmentDistanceMeters
       segmentPolyline
       tripId
       pickupLabel

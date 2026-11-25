@@ -11,13 +11,18 @@ function keyExtractor(preview: ConversationPreview) {
   return preview.id;
 }
 
+function ConversationGap() {
+  return <View className="h-1.5" />;
+}
+
 export default function MessagesScreen() {
   const { user } = useAuth();
   return <MessagesInbox key={user?.id ?? 'guest'} />;
 }
 
 function MessagesInbox() {
-  const { previews, openChat, loadMore, refresh, loading, error } = useConversations();
+  const { previews, openChat, loadMore, refresh, loading, initialLoading, error } =
+    useConversations();
 
   const renderItem = useCallback<ListRenderItem<ConversationPreview>>(
     ({ item }) => <ConversationRow preview={item} onPress={openChat} />,
@@ -25,7 +30,7 @@ function MessagesInbox() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
       <View className="px-5 pt-4 pb-2">
         <View className="mb-2 flex-row items-center gap-2">
           <UberTileIcon name="chat" size={32} />
@@ -38,12 +43,13 @@ function MessagesInbox() {
         data={previews}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
+        ItemSeparatorComponent={ConversationGap}
         onEndReached={() => void loadMore()}
         refreshing={loading && previews.length > 0}
         onRefresh={refresh}
         contentContainerClassName="grow px-5"
         ListEmptyComponent={
-          loading ? (
+          initialLoading ? (
             <View className="flex-1 items-center justify-center">
               <LoadingState />
             </View>

@@ -19,7 +19,7 @@ describe('booking search contract', () => {
     expect(adaptBookingMatch({ ...match, trip: { availableSeats: 4 } })).toEqual(match);
   });
 
-  it('lets backend settings choose the search radius', () => {
+  it('lets backend settings choose both radii and the time window', () => {
     expect(
       bookingSearchInput(
         { latitude: 10, longitude: 106 },
@@ -27,7 +27,12 @@ describe('booking search contract', () => {
         '2030-01-01T00:00:00Z',
         1,
       ),
-    ).not.toHaveProperty('maxPickupRadiusKm');
+    ).toEqual({
+      origin: { latitude: 10, longitude: 106 },
+      destination: { latitude: 11, longitude: 107 },
+      departureTime: '2030-01-01T00:00:00Z',
+      seatsNeeded: 1,
+    });
   });
 
   it('rejects malformed route coordinates', () => {

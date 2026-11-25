@@ -112,6 +112,20 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
 
       try {
         if (
+          data?.notificationType === 'conduct.passenger' ||
+          data?.notificationType === 'conduct.driver'
+        ) {
+          router.push({
+            pathname: '/conduct-history',
+            params: { role: data.notificationType === 'conduct.driver' ? 'DRIVER' : 'PASSENGER' },
+          });
+          return;
+        }
+        if (typeof data?.supportCaseId === 'string') {
+          router.push({ pathname: '/support-cases', params: { id: data.supportCaseId } });
+          return;
+        }
+        if (
           data?.notificationType === 'enrollment.chat.message' &&
           typeof data.recurringEnrollmentId === 'string'
         ) {
@@ -196,6 +210,8 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
           include: 'active',
           onQueryUpdated: (query) =>
             query.queryName === 'MyNotifications' ||
+            (typeof data?.supportCaseId === 'string' &&
+              ['MySupportCases', 'MySupportCase'].includes(query.queryName ?? '')) ||
             (recurringChanged &&
               [
                 'RecurringSchedule',

@@ -183,13 +183,12 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
           ) : null
         }
         ListEmptyComponent={
-          trips.loading ? (
+          trips.initialLoading ? (
             <LoadingState />
-          ) : (
+          ) : trips.error ? null : (
             <EmptyState
               art={history ? 'history' : 'car-empty'}
               artSurface={Boolean(history)}
-              artSize={history ? 96 : 148}
               title={history ? 'Chưa có lịch sử chuyến đi' : 'Chưa có chuyến đi'}
               body={emptyMessage}
               action={!history ? <Button onPress={trips.openSearch}>Tìm chuyến</Button> : undefined}

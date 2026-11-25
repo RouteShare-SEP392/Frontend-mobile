@@ -1,10 +1,11 @@
 import { Text, View } from 'react-native';
 import { UberGlyph } from '@/components/ui/uber-glyph';
 
-export type PaymentMethod = 'CASH' | 'MOMO' | 'ZALOPAY';
+export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'MOMO' | 'ZALOPAY';
 
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   CASH: 'Tiền mặt',
+  BANK_TRANSFER: 'Chuyển khoản',
   MOMO: 'MoMo',
   ZALOPAY: 'ZaloPay',
 };
@@ -16,6 +17,7 @@ const ZALOPAY_COLOR = '#0068FF';
 
 export function PaymentMethodIcon({ method }: { method: PaymentMethod }) {
   if (method === 'CASH') return <UberGlyph name="cash" size={24} tone="primary" />;
+  if (method === 'BANK_TRANSFER') return <UberGlyph name="wallet" size={24} tone="primary" />;
 
   return (
     <View

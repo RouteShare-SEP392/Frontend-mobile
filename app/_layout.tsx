@@ -13,7 +13,6 @@ import { View, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { LoadingState } from '@/components/ui/states';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
-import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 import * as WebBrowser from 'expo-web-browser';
 import { preloadGoongMapStyle } from '@/utils/goong-style-cache';
 import { setupGoongMapLibre } from '@/utils/setup-goong-maplibre';
@@ -61,19 +60,6 @@ function NavigationGuard() {
       link.href = '/favicon.svg';
     }
   }, []);
-
-  // Contacts are saved on this device; never leave them for the next account.
-  // Wait for the async rehydration first, or it could restore them after the reset.
-  useEffect(() => {
-    if (isLoading || isAuthenticated) return;
-    const { persist } = useEmergencyContactsStore;
-    const reset = () => useEmergencyContactsStore.getState().resetContacts();
-    if (persist.hasHydrated()) {
-      reset();
-      return;
-    }
-    return persist.onFinishHydration(reset);
-  }, [isLoading, isAuthenticated]);
 
   useEffect(() => {
     if (showLoading || isMapEmbed || isPrototype) return;
@@ -127,9 +113,10 @@ function NavigationGuard() {
       <Stack.Screen name="published-trip-detail" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="trip-history" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="my-reviews" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="support-cases" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="conduct-history" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="driver-onboarding" />
       <Stack.Screen name="driver-document" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="emergency-contacts" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="add-vehicle" />
       <Stack.Screen name="profile-detail" />
       <Stack.Screen name="verify-phone" />

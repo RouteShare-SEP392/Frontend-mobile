@@ -27,6 +27,7 @@ interface Props {
   sheetRef?: React.RefObject<BottomSheet | null>;
   animateOnMount?: boolean;
   initialIndex?: number;
+  fitToInitialIndex?: boolean;
   ratios?: readonly number[];
   nativePanel?: boolean;
   onIndexChange?: (index: number) => void;
@@ -46,6 +47,7 @@ export function MapSheetLayout({
   sheetRef,
   animateOnMount = false,
   initialIndex = 1,
+  fitToInitialIndex = false,
   ratios = MAP_SHEET_RATIOS,
   nativePanel = false,
   onIndexChange,
@@ -73,16 +75,18 @@ export function MapSheetLayout({
     () => ({ index: sheetIndex, height: size.height, onSnap, onPosition, ratios }),
     [sheetIndex, size.height, onSnap, onPosition, ratios],
   );
+  const fitIndex = fitToInitialIndex ? initialIndex : sheetIndex;
+  const fitPosition = fitToInitialIndex ? null : position;
   const frame = useMemo(() => {
     const panelHeight =
-      position == null ? size.height * ratios[sheetIndex] : size.height - position;
+      fitPosition == null ? size.height * ratios[fitIndex] : size.height - fitPosition;
     const padding = getSheetFitPadding(
       size.height,
       panelHeight,
-      sheetIndex === 2 ? Math.min(topInset, 24) : topInset,
+      fitIndex === 2 ? Math.min(topInset, 24) : topInset,
     );
     return { ...size, padding, anchor: getVisibleMapAnchor(size.width, size.height, padding) };
-  }, [size, position, sheetIndex, topInset, ratios]);
+  }, [size, fitPosition, fitIndex, topInset, ratios]);
   return (
     <View
       cssInterop={false}

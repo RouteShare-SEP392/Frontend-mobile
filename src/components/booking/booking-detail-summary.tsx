@@ -5,7 +5,7 @@ import type { BookingApi } from '@/types/booking-api';
 import type { TripDetailStop } from '@/types/trip-detail';
 import { bookingStatusCopy } from '@/lib/booking-status-copy';
 import { bookingRests } from '@/lib/booking-rests';
-import { formatVnd } from '@/lib/cost-estimate';
+import { formatRecordedVnd, formatVnd } from '@/lib/cost-estimate';
 import { tripDateWeekdayLabel, formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import { colors, semanticColors } from '@/theme/colors';
 import { BookingDriverCard } from './booking-driver-card';
@@ -121,7 +121,9 @@ export function BookingDetailSummary({
             <Text style={styles.fareInlineLabel}>Chi phí:</Text>
             <Text style={styles.fareInlineValue}>
               {amount != null && Number.isFinite(amount)
-                ? `${formatVnd(amount)}${finalized ? '' : ' (dự kiến)'}`
+                ? finalized
+                  ? formatRecordedVnd(amount)
+                  : `${formatVnd(amount)} (dự kiến)`
                 : 'Chưa có ước tính'}
             </Text>
           </View>

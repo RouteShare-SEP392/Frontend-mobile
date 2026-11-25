@@ -1,3 +1,4 @@
+import { hasConfirmedBooking } from '@/lib/booking-status-copy';
 import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { DriverFareSummary } from '@/components/fare-breakdown/fare-breakdown-content';
 import React, { useCallback } from 'react';
@@ -178,7 +179,13 @@ export function DriverTripOperations({
       </TripSection>
       {historyLayout && (reportBooking || onReview) ? (
         <View className="overflow-hidden rounded-2xl border border-border bg-surface px-4">
-          {reportBooking ? <BookingIncidentAction bookingId={reportBooking.id} listRow /> : null}
+          {reportBooking ? (
+            <BookingIncidentAction
+              bookingId={reportBooking.id}
+              listRow
+              postTrip={hasConfirmedBooking(reportBooking)}
+            />
+          ) : null}
           {reportBooking && onReview ? <Divider /> : null}
           {onReview ? <ListRow title="Đánh giá khách" glyph="star" onPress={onReview} /> : null}
         </View>

@@ -49,8 +49,12 @@ export function DriverFareSummary({
   hasMoreBookings?: boolean;
 }) {
   if (historyLayout) {
-    const receivedInCash = Number(summary.collectedAmount) > 0;
     const finalized = bookings?.filter((booking) => booking.fareStatus === 'FINALIZED') ?? [];
+    const receivedInCash =
+      Number(summary.collectedAmount) > 0 &&
+      !!bookings?.length &&
+      !hasMoreBookings &&
+      !finalized.some((booking) => booking.receiptMethod === 'BANK_TRANSFER');
     return (
       <TripSection
         title="Tiền thực nhận"
@@ -109,7 +113,10 @@ export function DriverFareSummary({
 
 function HistoryFareBooking({ booking }: { booking: BookingApi }) {
   const [expanded, setExpanded] = useState(false);
-  const cash = booking.collectionState === 'RECEIVED' && Number(booking.totalAmount) > 0;
+  const method =
+    booking.collectionState === 'RECEIVED' && Number(booking.totalAmount) > 0
+      ? (booking.receiptMethod ?? 'CASH')
+      : null;
   const discount = Number(booking.discountAmount);
   const hasDiscount = Number.isFinite(discount) && discount > 0;
   const percent = Number(booking.discountPercent);
@@ -130,9 +137,9 @@ function HistoryFareBooking({ booking }: { booking: BookingApi }) {
           </View>
         ) : null}
       </View>
-      {cash ? (
-        <View accessible accessibilityLabel={PAYMENT_METHOD_LABEL.CASH} className="shrink-0">
-          <PaymentMethodIcon method="CASH" />
+      {method ? (
+        <View accessible accessibilityLabel={PAYMENT_METHOD_LABEL[method]} className="shrink-0">
+          <PaymentMethodIcon method={method} />
         </View>
       ) : null}
       <Text className="shrink-0 text-sm font-semibold text-ink">{amount}</Text>

@@ -77,7 +77,8 @@ export function NotificationDetail({
               </Pressable>
             )}
           </ScrollView>
-          {(item?.bookingId ||
+          {(item?.supportCaseId ||
+            item?.bookingId ||
             item?.tripId ||
             item?.recurringManagementId ||
             item?.recurringTemplateId ||
@@ -88,13 +89,18 @@ export function NotificationDetail({
               className="bg-primary rounded-xl min-h-12 flex-row items-center justify-center gap-2 px-4 py-3"
             >
               <Text className="font-bold text-on-primary">
-                {item?.recurringEnrollmentId
-                  ? 'Xem đăng ký định kỳ'
-                  : item?.recurringManagementId || item?.recurringTemplateId
-                    ? 'Xem lịch mới nhất'
-                    : item?.bookingId
-                      ? 'Xem đặt chỗ'
-                      : 'Xem chuyến đi'}
+                {item?.notificationType === 'conduct.passenger' ||
+                item?.notificationType === 'conduct.driver'
+                  ? 'Xem lịch sử vi phạm'
+                  : item?.supportCaseId
+                    ? 'Xem yêu cầu'
+                    : item?.recurringEnrollmentId
+                      ? 'Xem đăng ký định kỳ'
+                      : item?.recurringManagementId || item?.recurringTemplateId
+                        ? 'Xem lịch mới nhất'
+                        : item?.bookingId
+                          ? 'Xem đặt chỗ'
+                          : 'Xem chuyến đi'}
               </Text>
               <Icon icon={ArrowUpRight} size="md" tone="on-primary" />
             </Pressable>

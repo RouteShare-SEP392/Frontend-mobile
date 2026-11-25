@@ -1,7 +1,12 @@
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
+import type { ApolloLink } from '@apollo/client';
+import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors';
 import { apolloClient } from '@/graphql/apollo-client';
 
-let mockHandleError: (options: { error: unknown; operation: { operationName: string } }) => void;
+let mockHandleError: (options: {
+  error: unknown;
+  operation: Pick<ApolloLink.Operation, 'operationName'> &
+    Partial<Pick<ApolloLink.Operation, 'operationType'>>;
+}) => void;
 jest.mock('@apollo/client/link/error', () => {
   const { ErrorLink } = jest.requireActual('@apollo/client/link/error');
   return {
@@ -126,4 +131,21 @@ describe('Apollo sign-in logging', () => {
     });
     expect(log).toHaveBeenCalledTimes(1);
   });
+
+  it.each(['MyPublishedTrips', 'MyBookings', 'MyTripPendingBookingCounts', 'MyChatInbox'])(
+    'logs the final gateway status for %s without opening LogBox',
+    (operationName) => {
+      const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const info = jest.spyOn(console, 'info').mockImplementation(() => {});
+      mockHandleError({
+        operation: { operationName, operationType: 'query' },
+        error: new ServerError('Bad gateway', {
+          response: new Response(null, { status: 502 }),
+          bodyText: '',
+        }),
+      });
+      expect(log).not.toHaveBeenCalled();
+      expect(info).toHaveBeenCalledWith(expect.stringContaining('HTTP 502 after retry'));
+    },
+  );
 });

@@ -6,6 +6,7 @@ import {
   REPORT_BOOKING_UNPAID,
 } from '@/graphql/mutations/journey.mutations';
 import type { BookingApi } from '@/types/booking-api';
+import { CONFIRM_BOOKING_TRANSFER } from './use-direct-transfer';
 
 export function useBookingReceipt(bookingId: string) {
   const client = useApolloClient();
@@ -19,7 +20,7 @@ export function useBookingReceipt(bookingId: string) {
       mounted.current = false;
     };
   }, []);
-  const change = async (report: boolean) => {
+  const change = async (report: boolean, transfer = false) => {
     if (lock.current) return;
     lock.current = true;
     setPending(true);
@@ -28,7 +29,11 @@ export function useBookingReceipt(bookingId: string) {
       let failure: unknown;
       try {
         await client.mutate({
-          mutation: report ? REPORT_BOOKING_UNPAID : CONFIRM_BOOKING_RECEIPT,
+          mutation: report
+            ? REPORT_BOOKING_UNPAID
+            : transfer
+              ? CONFIRM_BOOKING_TRANSFER
+              : CONFIRM_BOOKING_RECEIPT,
           variables: { bookingId },
         });
       } catch (cause) {
@@ -39,7 +44,13 @@ export function useBookingReceipt(bookingId: string) {
         variables: { id: bookingId },
         fetchPolicy: 'network-only',
       });
-      if (failure && (report || state.data?.booking.collectionState !== 'RECEIVED')) throw failure;
+      if (
+        failure &&
+        (report ||
+          state.data?.booking.collectionState !== 'RECEIVED' ||
+          (transfer && state.data?.booking.receiptMethod !== 'BANK_TRANSFER'))
+      )
+        throw failure;
       await client
         .refetchQueries({
           include: 'active',
@@ -57,5 +68,11 @@ export function useBookingReceipt(bookingId: string) {
       if (mounted.current) setPending(false);
     }
   };
-  return { confirm: () => change(false), reportUnpaid: () => change(true), pending, error };
+  return {
+    confirm: () => change(false),
+    confirmTransfer: () => change(false, true),
+    reportUnpaid: () => change(true),
+    pending,
+    error,
+  };
 }

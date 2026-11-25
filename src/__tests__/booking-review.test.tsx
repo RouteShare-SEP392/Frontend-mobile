@@ -1,10 +1,11 @@
-import { useEmergencyContactsStore } from '@/stores/use-emergency-contacts-store';
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import BookingReviewScreen from '../../app/booking/review';
 import { useTripSearchStore as mockSearchStore } from '@/stores/use-search-store';
 
 const mockCreate = jest.fn();
+let mockInstantBooking = false;
+let mockLuggage: string | undefined;
 const mockRouter = {
   back: jest.fn(),
   replace: jest.fn(),
@@ -13,11 +14,8 @@ const mockRouter = {
   push: jest.fn(),
 };
 beforeEach(() => {
-  useEmergencyContactsStore.setState({
-    contacts: [
-      { id: 'contact-test', name: 'Liên hệ kiểm thử', phone: '0900000000', relationship: 'Bạn' },
-    ],
-  });
+  mockInstantBooking = false;
+  mockLuggage = 'MEDIUM';
   mockSearchStore.setState({
     origin: { label: 'Điểm đón', latitude: 10.8, longitude: 106.7 },
     destination: { label: 'Điểm trả', latitude: 10.9, longitude: 106.8 },
@@ -41,7 +39,8 @@ jest.mock('@apollo/client/react', () => ({
               stops: [],
               driver: { fullName: 'Tài xế' },
               vehicle: {},
-              isInstantBooking: false,
+              isInstantBooking: mockInstantBooking,
+              luggageAllowed: mockLuggage,
             },
           }
         : {
@@ -53,7 +52,7 @@ jest.mock('@apollo/client/react', () => ({
               requestedPickupLongitude: mockSearchStore.getState().origin!.longitude,
               requestedDropoffLatitude: mockSearchStore.getState().destination!.latitude,
               requestedDropoffLongitude: mockSearchStore.getState().destination!.longitude,
-              seatsBooked: 2,
+              seatsBooked: mockSearchStore.getState().seatsNeeded,
               availableSeatsOnSegment: 3,
               estimatedTotalAmount: '12000.00',
               originalEstimatedTotalAmount: '15000.00',
@@ -80,9 +79,20 @@ it('keeps the searched seat count and presents passenger ETA without a second se
     expect(view.getByText(/Đón bạn ·/)).toBeTruthy();
     expect(view.getByText('Dự kiến · 2 chỗ')).toBeTruthy();
     expect(view.getByText('Khách quen −20%')).toBeTruthy();
+    expect(view.getByText('Hành lý: Vali vừa')).toBeTruthy();
+    expect(view.getByText('Chờ tài xế duyệt')).toBeTruthy();
   } finally {
     mockSearchStore.setState({ seatsNeeded: 1 });
   }
+});
+
+it('distinguishes automatic approval without inventing missing luggage data', async () => {
+  mockInstantBooking = true;
+  mockLuggage = undefined;
+  const view = await render(<BookingReviewScreen />);
+  expect(view.getByText('Tự động xác nhận nếu đủ điều kiện')).toBeTruthy();
+  expect(view.queryByText('Chờ tài xế duyệt')).toBeNull();
+  expect(view.queryByText(/Hành lý:/)).toBeNull();
 });
 
 it('clears the search flow before opening the created booking above Home', async () => {

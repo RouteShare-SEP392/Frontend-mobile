@@ -34,7 +34,7 @@ const MENU: { name: UberGlyphName; title: string; subtitle?: string }[] = [
   { name: 'wallet', title: 'Ví RouteShare', subtitle: 'Số dư 450.000 đ' },
   { name: 'calendar', title: 'Lịch trình cố định' },
   { name: 'activity', title: 'Lịch sử chi phí' },
-  { name: 'shield', title: 'An toàn', subtitle: 'Liên hệ khẩn cấp, SOS' },
+  { name: 'shield', title: 'An toàn', subtitle: 'SOS' },
   { name: 'bell', title: 'Thông báo' },
   { name: 'settings', title: 'Cài đặt' },
   { name: 'info', title: 'Điều khoản & hỗ trợ' },

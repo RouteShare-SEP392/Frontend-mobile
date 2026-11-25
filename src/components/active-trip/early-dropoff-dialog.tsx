@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useEarlyDropoff } from '@/hooks/use-early-dropoff';
-import { formatVnd } from '@/lib/cost-estimate';
+import { formatRecordedVnd } from '@/lib/cost-estimate';
 import { colors } from '@/theme/colors';
 const PointMap = React.lazy(() =>
   import('@/components/map/goong-interactive-map').then((m) => ({
@@ -97,7 +97,7 @@ export function EarlyDropoffDialog({
               ) : quote ? (
                 <>
                   <Text className="text-xl font-bold text-ink mt-3">
-                    Cần trả: {formatVnd(Number(quote.totalAmount))}
+                    Cần trả: {formatRecordedVnd(Number(quote.totalAmount))}
                   </Text>
                   <Text className="text-muted mt-2">
                     Vẫn chịu phần chặng đã đặt còn lại. Tiền chốt không đổi khi có khách lên sau.

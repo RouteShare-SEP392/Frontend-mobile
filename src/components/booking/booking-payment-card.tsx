@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/primitives';
 import type { BookingApi } from '@/types/booking-api';
-import { formatVnd } from '@/lib/cost-estimate';
+import { formatRecordedVnd as formatVnd } from '@/lib/cost-estimate';
 
 export type PaymentBooking = Pick<
   BookingApi,
@@ -27,6 +27,7 @@ export function BookingPaymentCard({
   onReportUnpaid,
   pending = false,
   error,
+  transferAction,
 }: {
   booking: PaymentBooking;
   isOwnerDriver: boolean;
@@ -35,6 +36,7 @@ export function BookingPaymentCard({
   onReportUnpaid?: () => Promise<unknown>;
   pending?: boolean;
   error?: string | null;
+  transferAction?: React.ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
   if (booking.fareStatus !== 'FINALIZED' || booking.totalAmount == null) return null;
@@ -107,6 +109,7 @@ export function BookingPaymentCard({
           {`Xác nhận đã thu ${formatVnd(amount)}`}
         </Button>
       )}
+      {!free && !received && transferAction}
       {isOwnerDriver && !free && !received && onReportUnpaid && (
         <Button
           variant="ghost"

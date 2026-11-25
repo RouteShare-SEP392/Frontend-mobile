@@ -10,21 +10,9 @@ import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
 import { isWithinTripHorizon } from '@/lib/trip-calendar';
 import { SEARCH_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
 import { adaptBookingMatch, bookingSearchInput, BookingMatch } from '@/lib/booking-api-adapter';
+import { sortTripResults, type ResultsFilter } from '@/lib/trip-result-sort';
 
-export type ResultsFilter = 'best' | 'closest' | 'soonest';
-
-/** A departure within this many minutes of the requested time counts as "at your time". */
-const MATCH_WINDOW_MIN = 60;
-
-function byDeparture(a: TripResult, b: TripResult): number {
-  return a.departureAt.localeCompare(b.departureAt);
-}
-
-const SORTERS: Record<ResultsFilter, (a: TripResult, b: TripResult) => number> = {
-  best: (a, b) => Number(!!b.isBestMatch) - Number(!!a.isBestMatch) || byDeparture(a, b),
-  closest: (a, b) => a.nearestPickup.distanceKm - b.nearestPickup.distanceKm,
-  soonest: byDeparture,
-};
+export type { ResultsFilter } from '@/lib/trip-result-sort';
 
 const VEHICLE_FILTER_LABEL: Record<VehicleFilter, string | null> = {
   ALL: null,
@@ -174,20 +162,13 @@ export function useTripResults() {
   }, [data, destination, origin, validDate, seatsNeeded]);
 
   const sortedResults = useMemo(
-    () => results.filter((t) => matchesVehicle(t, vehicleFilter)).sort(SORTERS[filter]),
-    [results, vehicleFilter, filter],
-  );
-
-  // Honest about time: if nothing leaves near the requested time, say so
-  // instead of silently showing trips from another day.
-  const hasTripNearRequestedTime = useMemo(
     () =>
-      sortedResults.some(
-        (t) =>
-          Math.abs(new Date(t.departureAt).getTime() - requestedAt.getTime()) <=
-          MATCH_WINDOW_MIN * 60 * 1000,
+      sortTripResults(
+        results.filter((t) => matchesVehicle(t, vehicleFilter)),
+        filter,
+        requestedAt,
       ),
-    [sortedResults, requestedAt],
+    [results, vehicleFilter, filter, requestedAt],
   );
 
   const openTrip = useCallback(
@@ -215,7 +196,6 @@ export function useTripResults() {
     vehicleFilterLabel: VEHICLE_FILTER_LABEL[vehicleFilter],
     requestedAt,
     requestedLabel,
-    hasTripNearRequestedTime,
     filter,
     setFilter,
     results: sortedResults,

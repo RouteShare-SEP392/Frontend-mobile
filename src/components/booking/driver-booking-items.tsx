@@ -10,7 +10,7 @@ import { formatVnd } from '@/lib/cost-estimate';
 import { BookingPaymentPanel } from './booking-payment-panel';
 import { RepeatPassengerAction } from './repeat-passenger-action';
 import { bookingFare, collectionLabel, historyTime, moneyLabel } from '@/lib/fare-breakdown';
-import { bookingStatusCopy } from '@/lib/booking-status-copy';
+import { bookingStatusCopy, hasConfirmedBooking } from '@/lib/booking-status-copy';
 import { RecurringBadge } from '@/components/ui/primitives';
 
 export function BookingEstimatedFare({ amount, seats }: { amount: string | null; seats: number }) {
@@ -92,7 +92,13 @@ export function ConfirmedPassengerItem({
             {booking.pickupLabel} → {booking.dropoffLabel}
           </Text>
         </Pressable>
-        {showReport ? <BookingIncidentAction bookingId={booking.id} listRow /> : null}
+        {showReport ? (
+          <BookingIncidentAction
+            bookingId={booking.id}
+            listRow
+            postTrip={hasConfirmedBooking(booking)}
+          />
+        ) : null}
         {expanded && (
           <>
             {!!booking.alightedAt && <RepeatPassengerAction bookingId={booking.id} />}

@@ -1,4 +1,4 @@
-import { notificationSections } from '@/lib/notification-inbox';
+import { notificationBody, notificationSections } from '@/lib/notification-inbox';
 import type { InboxItem } from '@/types/notification-inbox';
 
 const item = (id: string, createdAt: string): InboxItem => ({
@@ -17,6 +17,10 @@ it('uses Vietnam midnight and yesterday rather than the device day or trip depar
     new Date('2026-11-04T17:05:00Z'),
   );
   expect(sections.map((s) => s.title)).toEqual(['Hôm nay', 'Hôm qua']);
+});
+
+it('does not round persisted receipt amounts again', () => {
+  expect(notificationBody('Đã thu: 15.749,99 đ.')).toBe('Đã thu: 15.749,99\u00a0đ.');
 });
 
 it('merges a day across cursor page boundaries without reordering notifications', () => {

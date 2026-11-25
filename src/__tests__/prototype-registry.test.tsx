@@ -20,9 +20,10 @@ describe('dev-only UI prototype registry', () => {
   it('has exactly one entry per mobile screen in RouteShare_Screen_List.md', () => {
     const registered = Object.keys(PROTOTYPE_REGISTRY).sort();
     expect(registered).toEqual([...PROTOTYPE_SCREEN_IDS].sort());
-    // 50 SRS 3.1.2 mobile screens (#1–#50) + 28 mobile supplements (B1, B2, B5–B30)
-    // + the design-system and Uber-style icon demos.
-    expect(registered).toHaveLength(80);
+    // Keep the registry and navigation in sync; retired screens are not part of either list.
+    expect(registered).not.toContain('emergency-contacts');
+    expect(registered).not.toContain('emergency-contact-gate');
+    expect(registered).toContain('sos');
     const refs = Object.values(PROTOTYPE_REGISTRY).map((entry) => entry.ref);
     expect(new Set(refs).size).toBe(refs.length);
   });

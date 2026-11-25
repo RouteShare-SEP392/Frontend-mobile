@@ -68,6 +68,7 @@
 - The location button follows the user; manual panning stops camera following while GPS keeps updating. GPS must not replace trip endpoints or repeatedly call routing/reverse geocoding.
 - Use the shared journey marker palette and shapes; keep map controls clear of content.
 - Shared map panels use 14%/50%/90%, initially 50%; update camera padding after settling without remounting the map. Android picker uses a hardware-accelerated Modal without competing entry animations; test repeated open/cancel and back navigation.
+- Trip search results are the exception: keep the camera fixed across panel snaps and lower the panel only for user zoom.
 
 - Driver capacity is displayed by partial route intervals from CONFIRMED bookings; published-trip summaries show offered seats rather than a fixed remaining-seat counter.
 
@@ -83,10 +84,13 @@
 
 - Publishing/search allow today plus the next seven Vietnam calendar days (through today + 7); recurring publication selects one nearest eligible date per chosen weekday, including today when its time meets the configured lead. See the master context.
 - Use typed GraphQL settings, never database keys in FE. BE owns defaults/validation; do not silently replace configuration errors with defaults.
+- Passenger search leaves default endpoint radii and pickup-time windows to backend policy; do not duplicate filtering by account or recurring enrollment in the app.
+- Search sort controls reorder the same server-filtered list. Rank time by absolute pickup offset; do not maintain a separate client search window.
 - Confirm the original route before adding rest stops. Show BE's allowed corridor, live pin feedback, and a visible confirmation action; BE remains authoritative. Consult the master context for the five-step wizard and configured limits.
 - Preserve chosen stop departures. Route/ETA changes that invalidate them must block publishing and request correction; do not silently change appointments or add itinerary content after publication.
 - Display the saved route and ordered rest schedule in trip details/search. Passenger segment ETA must include the applicable rests exactly once. Do not claim booking/settlement is implemented just because itinerary display works.
 - Booking review preserves searched seats and overlays the green passenger segment on the grey full planned route; no driver endpoint markers or legends. Use plain colored pins, initially fit the full route, and keep review read-only (no endpoint picker); no new Directions calls or live vehicle tracking.
+- Booking review shows one server-measured pickup-to-dropoff polyline distance, no endpoint offsets, and the published approval mode at the booking action.
 - Manual PENDING requests expire at planned pickup and do not reserve seats. After one booking is confirmed, the backend rejects other pending requests whose full route intervals no longer fit; show `SEATS_UNAVAILABLE` distinctly from driver rejection.
 - Put request review inside each PUBLISHED trip's detail. Driver rejection uses three editable FE text suggestions; live navigation and IN_PROGRESS booking are later scope.
 - Rest stops do not limit pickup/dropoff or automatic approval; drivers remain responsible for safe/legal stopping. Home's Publish action uses cached Me/driver approval to open publishing or driver profile; BE still enforces eligibility.
@@ -131,6 +135,7 @@
 - Voluntary early exit requires passenger consent to the point/amount/retained booked-route obligation plus driver exit confirmation. Remaining-interval base obligations cover later passengers even if unpaid; charge only uncovered costs, possibly zero. Distinguish financial obligations from physical occupancy and receipts; see master context.
 - Zero covered bookings require no receipt and add no duplicate platform fee. Breakdown waives onboard bookings only; preserve previously alighted finalized debts, including uncollected amounts, without automatic fault/refund.
 - Keep app labels short. Driver fee-remittance and provider integrations are deferred; no wallet/escrow or overdue publishing restriction is included.
+- For direct VietQR use only booking-authorized server data; scanning never confirms payment. Display the recorded receipt method in history.
 - Snapshot payable rounding on new bookings. Round to the nearest 100 VND after fees and discounts; keep prior settlement policy and per-kilometer rates. Apply the additive rounding migration before deploying booking writers.
 - Apply the additive settlement migration before upgraded writers; retain legacy behavior for existing versionless active trips. Native two-device acceptance remains required; do not imply the application/cloud DB was migrated.
 
@@ -154,7 +159,7 @@
 
 - Recurring template deletion archives the owner's template, stops future publication and reminders, and sends each affected passenger one notice. Preserve existing trips and bookings.
 
-- Emergency contacts are optional for trip publication and booking.
+- Do not collect emergency contacts or gate trip publication or booking on them. Keep active-trip SOS dialer-only and separate from post-trip support.
 
 - Show schedule conflicts as soon as the driver selects a vehicle and departure with a known route ETA, or the passenger has a pickup/dropoff ETA. Revalidate at write time. Driver and vehicle trips use the existing inclusive 30-minute buffer. Passenger bookings check against confirmed pickup-to-dropoff intervals without that buffer. Unpublished recurring templates do not reserve time.
 
@@ -164,3 +169,19 @@
 
 - Chat message alerts use transient push delivery and never create notifications inbox rows. Persist push delivery intents separately from inbox records. Booking and trip lifecycle notices retain their existing inbox behavior.
 - Chat overflow exposes reporting and a confirmed “Ẩn cuộc trò chuyện với tôi” action; the server owns participant visibility.
+
+- Post-trip support callbacks use only the verified account phone of the reporter. Mask it in the form and restrict full access to admins handling the case.
+- Post-trip support uses a DB-seeded, admin-managed topic and issue catalog. Keep payment and other primary topics visible at the top level. Other covers unmatched issues. Configure required answers per issue and allow immediate submission for safety issues.
+- Post-trip support is booking-scoped for passengers and for driver issues involving a specific booking. The owner driver may report a trip-wide safety issue from the detail of a trip that ran. Apply the one-open-case rule per reporter, subject and issue.
+- Let reporters reopen resolved post-trip support cases with a short reason, subject to the one-open-case rule.
+- Use a shared post-trip support queue with safety priority and one assigned admin per case.
+- Post-trip support shows three case states: "Đã tiếp nhận", "Đang xử lý" and "Đã có kết quả".
+- The assigned admin may reclassify a post-trip support case with a recorded reason while preserving the original reported issue.
+- Post-trip support starts with text-only intake. Defer reporter attachments.
+- Post-trip support records admin handling and results. Contact takes place outside the case workflow. Case actions leave fare, receipt and account state intact.
+- Publishing a post-trip support result requires a reporter-visible response and allows an optional admin-only note.
+- Allow post-trip reports for eligible trips and bookings in history without a separate submission deadline.
+- Allow booking-scoped post-trip support for previously confirmed bookings with a scheduled pickup, including later cancellations and recorded absence. A verified ALIGHT makes the booking eligible for post-trip support even while the trip remains active.
+- Track both passenger and driver support cases under "Tài khoản" > "Yêu cầu hỗ trợ". Trip history and case notifications link to the relevant case there.
+
+- Post-trip support follows existing mobile and admin UI patterns. Keep mobile intake compact and accessible, and give admins a filterable queue and case details with the evidence and handling history needed to resolve reports.

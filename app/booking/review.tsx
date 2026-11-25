@@ -7,11 +7,13 @@ import { BookingJourneyTimeline } from '@/components/booking/booking-journey-tim
 import { useBookingReview } from '@/hooks/use-booking-review';
 import { BookingDriverCard } from '@/components/booking/booking-driver-card';
 import { formatVnd } from '@/lib/cost-estimate';
+import { luggageAllowedLabel } from '@/lib/luggage-label';
 import { ChevronLeft, Tag } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 
 export default function BookingReviewScreen() {
   const r = useBookingReview();
+  const approval = r.trip?.isInstantBooking;
   if (!r.validTrip)
     return (
       <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
@@ -20,7 +22,7 @@ export default function BookingReviewScreen() {
     );
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
-      <View className="px-4 py-3 bg-surface border-b border-gray-100 flex-row items-center">
+      <View className="px-4 py-3 bg-surface border-b border-border flex-row items-center">
         <Pressable
           onPress={() => r.router.back()}
           accessibilityRole="button"
@@ -81,6 +83,7 @@ export default function BookingReviewScreen() {
               name={r.trip.driver?.fullName || 'Tài xế RouteShare'}
               vehicleLabel={[r.trip.vehicle?.make, r.trip.vehicle?.model].filter(Boolean).join(' ')}
               vehiclePlate={r.trip.vehicle?.plateNumber}
+              luggageLabel={luggageAllowedLabel(r.trip.luggageAllowed)}
               avatarUrl={r.trip.driver?.avatarUrl}
               driverStats={r.trip.driver}
               vehiclePhotoUrl={r.trip.vehicle?.photoUrl}
@@ -94,15 +97,10 @@ export default function BookingReviewScreen() {
                 onContinue={() => void r.refetch().catch(() => undefined)}
               />
             )}
-            <Text className="text-muted px-1 mb-4">
-              {r.trip.isInstantBooking
-                ? 'Tự động xác nhận khi đủ điều kiện'
-                : 'Tài xế sẽ xem và duyệt yêu cầu của bạn'}
-            </Text>
           </>
         )}
       </ScrollView>
-      <View className="gap-3 border-t border-gray-100 bg-surface px-4 pb-2 pt-3">
+      <View className="gap-3 border-t border-border bg-surface px-4 pb-2 pt-3">
         {r.preview && (
           <>
             <View className="flex-row flex-wrap items-end justify-between gap-3">
@@ -111,6 +109,11 @@ export default function BookingReviewScreen() {
                 <Text className="text-xs text-muted">
                   Còn {r.preview.availableSeatsOnSegment} chỗ trên chặng
                 </Text>
+                {typeof approval === 'boolean' && (
+                  <Text className="text-xs font-semibold text-ink">
+                    {approval ? 'Tự động xác nhận nếu đủ điều kiện' : 'Chờ tài xế duyệt'}
+                  </Text>
+                )}
               </View>
               <View className="ml-auto max-w-full items-end gap-1">
                 {r.preview.repeatPassengerDiscountPercent > 0 && (
@@ -140,9 +143,15 @@ export default function BookingReviewScreen() {
         <Pressable
           disabled={r.submitting || (!r.unknownOutcome && (!r.preview || !r.trip || !!r.tripError))}
           onPress={() => void r.submit()}
-          className={`min-h-12 rounded-2xl items-center justify-center ${r.preview && r.trip && !r.tripError && !r.submitting ? 'bg-brand-700' : 'bg-gray-300'}`}
+          className={`min-h-12 rounded-2xl items-center justify-center ${r.preview && r.trip && !r.tripError && !r.submitting ? 'bg-brand-700' : 'bg-neutral-300'}`}
           accessibilityRole="button"
-          accessibilityLabel="Gửi yêu cầu đặt chỗ"
+          accessibilityLabel={
+            r.unknownOutcome
+              ? 'Kiểm tra lại'
+              : approval
+                ? `Đặt ${r.seats} chỗ`
+                : 'Gửi yêu cầu đặt chỗ'
+          }
         >
           <Text className="text-on-primary font-bold">
             {r.submitting
