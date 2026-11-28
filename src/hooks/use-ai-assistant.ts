@@ -6,6 +6,34 @@ import type { BookingStatus } from '@/types';
 
 const CONVERSATION = gql`
   fragment AssistantConversationFields on AssistantConversation {
+    destination
+    publicationPreview {
+      id
+      departureTime
+      estimatedArrivalTime
+      origin
+      destination
+      originPoint {
+        latitude
+        longitude
+      }
+      destinationPoint {
+        latitude
+        longitude
+      }
+      route {
+        polyline
+        distanceMeters
+        durationSeconds
+      }
+      vehicle
+      seats
+      costPerKm
+      instantBooking
+      luggage
+      notes
+    }
+    chooseTripRole
     awaitingSearchAnswer
     id
     messages {
@@ -59,6 +87,15 @@ const CONVERSATION = gql`
     bookingReadPage {
       scope
       nextId
+      driverItems {
+        tripId
+        originLabel
+        destinationLabel
+        departureTime
+        seatsOffered
+        status
+        isRecurringTrip
+      }
       recurringItems {
         id
         pickupLabel
@@ -159,7 +196,27 @@ type BookingReadCard = {
   seatsBooked: number;
   isRecurringTrip: boolean;
 };
+export type PublicationPreview = {
+  id: string;
+  departureTime: string;
+  estimatedArrivalTime: string;
+  origin: string;
+  destination: string;
+  originPoint: { latitude: number; longitude: number };
+  destinationPoint: { latitude: number; longitude: number };
+  route: { polyline: string; distanceMeters: number; durationSeconds: number };
+  vehicle: string;
+  seats: number;
+  costPerKm: number;
+  instantBooking: boolean;
+  luggage: 'NO_LUGGAGE' | 'SMALL' | 'MEDIUM' | 'LARGE';
+  notes?: string;
+};
+
 type Conversation = {
+  publicationPreview?: PublicationPreview | null;
+  destination?: 'PUBLISH' | 'DRIVER_PROFILE' | null;
+  chooseTripRole?: boolean | null;
   awaitingSearchAnswer?: boolean;
   id: string;
   messages: Message[];
@@ -170,6 +227,17 @@ type Conversation = {
   results?: Match[] | null;
   bookingReadPrompt?: { id: string; scope: BookingReadScope } | null;
   bookingReadPage?: {
+    driverItems?:
+      | {
+          tripId: string;
+          originLabel: string;
+          destinationLabel: string;
+          departureTime: string;
+          seatsOffered: number;
+          status?: string | null;
+          isRecurringTrip: boolean;
+        }[]
+      | null;
     recurringItems?:
       | {
           id: string;
