@@ -11,7 +11,42 @@ export function PublishItinerarySummary({
   wizard: ReturnType<typeof usePublishTrip>;
   embedded?: boolean;
 }) {
-  const points = [w.origin, ...w.waypoints.map((p) => p.location), w.destination];
+  return (
+    <PublishItineraryCard
+      points={[w.origin, ...w.waypoints.map((p) => p.location), w.destination]}
+      stops={w.schedule.stops}
+      waypointErrors={w.schedule.waypointErrors}
+      vehicle={[w.selectedVehicle?.make, w.selectedVehicle?.model].filter(Boolean).join(' ')}
+      plate={w.selectedVehicle?.plateNumber}
+      seats={w.seatsOffered}
+      luggage={w.luggageAllowed}
+      distanceKm={w.routeData?.distanceKm}
+      embedded={embedded}
+    />
+  );
+}
+
+export function PublishItineraryCard({
+  points,
+  stops,
+  waypointErrors,
+  vehicle,
+  plate,
+  seats,
+  luggage,
+  distanceKm,
+  embedded = false,
+}: {
+  points: ({ label: string } | null | undefined)[];
+  stops: { arrivalIso: string; departureIso: string }[];
+  waypointErrors?: ReturnType<typeof usePublishTrip>['schedule']['waypointErrors'];
+  vehicle: string;
+  plate?: string;
+  seats: number;
+  luggage: ReturnType<typeof usePublishTrip>['luggageAllowed'];
+  distanceKm?: number;
+  embedded?: boolean;
+}) {
   return (
     <View cssInterop={false} style={[styles.card, embedded && { padding: 0, borderWidth: 0 }]}>
       <Text cssInterop={false} style={styles.title}>
@@ -19,7 +54,7 @@ export function PublishItinerarySummary({
       </Text>
       <View cssInterop={false}>
         {points.map((point, i) => {
-          const stop = w.schedule.stops[i];
+          const stop = stops[i];
           const last = i === points.length - 1;
           return (
             <View cssInterop={false} key={i} style={[styles.row, !last && styles.spacedRow]}>
@@ -35,7 +70,7 @@ export function PublishItinerarySummary({
                     {formatVietnamTimestamp(i === 0 ? stop.departureIso : stop.arrivalIso)}
                   </Text>
                 )}
-                {stop && i > 0 && !last && !w.schedule.waypointErrors?.[i - 1] && (
+                {stop && i > 0 && !last && !waypointErrors?.[i - 1] && (
                   <Text cssInterop={false} style={styles.hint}>
                     Rời: {formatVietnamTimestamp(stop.departureIso)} · nghỉ{' '}
                     {Math.round(
@@ -44,9 +79,9 @@ export function PublishItinerarySummary({
                     phút
                   </Text>
                 )}
-                {i > 0 && !last && w.schedule.waypointErrors?.[i - 1] && (
+                {i > 0 && !last && waypointErrors?.[i - 1] && (
                   <Text cssInterop={false} accessibilityRole="alert" style={styles.error}>
-                    {w.schedule.waypointErrors[i - 1]}
+                    {waypointErrors[i - 1]}
                   </Text>
                 )}
               </View>
@@ -60,23 +95,23 @@ export function PublishItinerarySummary({
       <View cssInterop={false} style={styles.vehicleDetails}>
         <View cssInterop={false} style={styles.vehicleRow}>
           <Text cssInterop={false} style={[styles.hint, styles.vehicleName]}>
-            {w.selectedVehicle?.make} {w.selectedVehicle?.model}
+            {vehicle}
           </Text>
           <Text cssInterop={false} style={styles.hint}>
-            {w.selectedVehicle?.plateNumber}
+            {plate}
           </Text>
         </View>
         <Text cssInterop={false} style={styles.hint}>
-          {w.seatsOffered} ghế trống ·{' '}
+          {seats} ghế trống ·{' '}
           {
             {
               NO_LUGGAGE: 'Không hành lý',
               SMALL: 'Balo nhỏ',
               MEDIUM: 'Vali vừa',
               LARGE: 'Vali lớn',
-            }[w.luggageAllowed]
+            }[luggage]
           }{' '}
-          · {w.routeData?.distanceKm.toFixed(1)} km
+          {distanceKm != null && ` · ${distanceKm.toFixed(1)} km`}
         </Text>
       </View>
     </View>

@@ -275,6 +275,7 @@ export function useAiAssistant(owner: string) {
   const inProgress = useRef(false);
   const [conversation, setConversation] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState('');
   const [error, setError] = useState<string>();
 
   async function open() {
@@ -334,11 +335,15 @@ export function useAiAssistant(owner: string) {
     });
   }
 
-  async function perform(operation: (revision: number) => Promise<boolean>) {
+  async function perform(
+    operation: (revision: number) => Promise<boolean>,
+    label = 'Đang kiểm tra thông tin…',
+  ) {
     if (!owner || inProgress.current) return false;
     inProgress.current = true;
     const revision = accountRevision;
     setBusy(true);
+    setBusyLabel(label);
     setError(undefined);
     try {
       return await operation(revision);
@@ -354,6 +359,14 @@ export function useAiAssistant(owner: string) {
   }
 
   async function submit(turn: Turn) {
+    const label =
+      'choiceId' in turn
+        ? 'Đang kiểm tra địa điểm…'
+        : 'action' in turn
+          ? 'Đang chuẩn bị thông tin…'
+          : /(?:^|\s)đăng\s+(?:(?:một|1)\s+)?chuyến(?=\s|[.!?]|$)/iu.test(turn.text)
+            ? 'Đang chuẩn bị thông tin chuyến đi…'
+            : 'Đang phân tích yêu cầu…';
     return perform(async (revision) => {
       const current = session.current ?? (await open());
       if (revision !== accountRevision) return false;
@@ -394,7 +407,7 @@ export function useAiAssistant(owner: string) {
       };
       setError(messages[status ?? ''] ?? 'Trợ lý chưa phản hồi. Vui lòng thử lại.');
       return false;
-    });
+    }, label);
   }
 
   function send(text: string) {
@@ -417,13 +430,14 @@ export function useAiAssistant(owner: string) {
       save(next);
       pending.current = undefined;
       return true;
-    });
+    }, 'Đang mở cuộc trò chuyện…');
   }
 
   return {
     available: Boolean(owner),
     conversation,
     busy,
+    busyLabel,
     error,
     send,
     selectPlace,

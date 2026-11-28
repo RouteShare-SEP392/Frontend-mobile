@@ -20,6 +20,7 @@ import {
   Mic,
   Pencil,
   Search,
+  Sparkles,
   Users,
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -71,6 +72,7 @@ function AssistantChat({ owner }: { owner: string }) {
     available,
     conversation,
     busy,
+    busyLabel,
     error,
     send,
     selectPlace,
@@ -668,7 +670,10 @@ function AssistantChat({ owner }: { owner: string }) {
           )}
           {busy && (
             <View className="flex-row items-center gap-2" accessibilityLiveRegion="polite">
-              <Text className="text-muted">Đang xử lý…</Text>
+              <View className="h-8 w-8 items-center justify-center rounded-full bg-primary-soft">
+                <Icon icon={Sparkles} tone="primary" size="sm" />
+              </View>
+              <Text className="shrink text-muted">{busyLabel}</Text>
             </View>
           )}
           {(selectionError || error) && (

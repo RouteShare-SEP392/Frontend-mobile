@@ -1,12 +1,15 @@
 import { gql } from '@apollo/client';
-import { useRef, useState } from 'react';
-import { Modal, ScrollView, Text } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Modal, Text, View } from 'react-native';
+import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RouteMap } from '@/components/map/route-map';
+import { MapSheetLayout } from '@/components/map/map-sheet-layout';
+import { PublishItineraryCard } from '@/components/publish/publish-itinerary-summary';
 import { Button } from '@/components/ui/button';
 import { apolloClient } from '@/graphql/apollo-client';
 import type { PublicationPreview } from '@/hooks/use-ai-assistant';
-import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { decodePolyline } from '@/utils/decode-polyline';
 
 const CONFIRM = gql`
@@ -14,12 +17,6 @@ const CONFIRM = gql`
     confirmAssistantPublication(id: $id)
   }
 `;
-const luggageLabels: Record<PublicationPreview['luggage'], string> = {
-  NO_LUGGAGE: 'Không mang hành lý',
-  SMALL: 'Hành lý nhỏ',
-  MEDIUM: 'Hành lý vừa',
-  LARGE: 'Hành lý lớn',
-};
 
 export function AssistantPublicationPreview({
   preview,
@@ -33,6 +30,13 @@ export function AssistantPublicationPreview({
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const route = useMemo(
+    () => ({
+      ...preview.route,
+      polyline: decodePolyline(preview.route.polyline),
+    }),
+    [preview.route],
+  );
   const confirm = async () => {
     if (lock.current) return;
     lock.current = true;
@@ -63,48 +67,69 @@ export function AssistantPublicationPreview({
         if (!lock.current) onEdit();
       }}
     >
-      <SafeAreaView className="flex-1 bg-surface">
-        <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-          <Text className="text-xl font-bold text-foreground">Xem trước chuyến đi</Text>
-          <RouteMap
-            height={235}
-            origin={{ ...preview.originPoint, label: preview.origin }}
-            destination={{ ...preview.destinationPoint, label: preview.destination }}
-            route={{ ...preview.route, polyline: decodePolyline(preview.route.polyline) }}
-            originRoleLabel="Xuất phát"
-            endpointPins
-          />
-          <Text className="font-semibold text-foreground">
-            {preview.origin} → {preview.destination}
-          </Text>
-          <Text className="text-foreground">
-            Khởi hành {formatVietnamDisplayTimestamp(preview.departureTime)}
-          </Text>
-          <Text className="text-foreground">
-            Đến dự kiến {formatVietnamDisplayTimestamp(preview.estimatedArrivalTime)}
-          </Text>
-          <Text className="text-foreground">
-            {preview.vehicle} · {preview.seats} ghế trống
-          </Text>
-          <Text className="text-foreground">{preview.costPerKm.toLocaleString('vi-VN')} đ/km</Text>
-          <Text className="text-foreground">{luggageLabels[preview.luggage]}</Text>
-          <Text className="text-foreground">
-            {preview.instantBooking ? 'Duyệt đặt chỗ tự động' : 'Duyệt đặt chỗ thủ công'}
-          </Text>
-          {preview.notes && <Text className="text-foreground">{preview.notes}</Text>}
-          {error && (
-            <Text accessibilityRole="alert" className="text-danger">
-              {error}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SafeAreaView className="flex-1 bg-surface">
+          <View className="border-b border-border px-4 py-3">
+            <Text accessibilityRole="header" className="text-xl font-bold text-foreground">
+              Xem trước chuyến đi
             </Text>
-          )}
-          <Button disabled={busy} onPress={() => void confirm()}>
-            {busy ? 'Đang đăng chuyến…' : 'Xác nhận đăng chuyến'}
-          </Button>
-          <Button disabled={busy} onPress={onEdit}>
-            Quay lại chỉnh sửa
-          </Button>
-        </ScrollView>
-      </SafeAreaView>
+          </View>
+          <MapSheetLayout
+            renderMap={(frame) => (
+              <RouteMap
+                itineraryMarkers
+                height={frame.height}
+                controlsTopInset={8}
+                origin={{ ...preview.originPoint, label: preview.origin }}
+                destination={{ ...preview.destinationPoint, label: preview.destination }}
+                route={route}
+                fitPadding={frame.padding}
+                allowFullscreen={false}
+                mapVariant="preview"
+              />
+            )}
+          >
+            <BottomSheetScrollView
+              contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 12 }}
+            >
+              <PublishItineraryCard
+                points={[{ label: preview.origin }, { label: preview.destination }]}
+                stops={[
+                  { arrivalIso: preview.departureTime, departureIso: preview.departureTime },
+                  {
+                    arrivalIso: preview.estimatedArrivalTime,
+                    departureIso: preview.estimatedArrivalTime,
+                  },
+                ]}
+                vehicle={preview.vehicle}
+                seats={preview.seats}
+                luggage={preview.luggage}
+                distanceKm={preview.route.distanceMeters / 1000}
+              />
+              <View className="gap-2 rounded-2xl border border-border bg-surface p-4">
+                <Text className="font-semibold text-foreground">
+                  {preview.costPerKm.toLocaleString('vi-VN')} đ/km
+                </Text>
+                <Text className="text-foreground">
+                  {preview.instantBooking ? 'Duyệt đặt chỗ tự động' : 'Duyệt đặt chỗ thủ công'}
+                </Text>
+                {preview.notes && <Text className="text-foreground">{preview.notes}</Text>}
+              </View>
+              {error && (
+                <Text accessibilityRole="alert" className="text-danger">
+                  {error}
+                </Text>
+              )}
+              <Button loading={busy} onPress={() => void confirm()}>
+                {busy ? 'Đang xác nhận và lưu chuyến…' : 'Xác nhận đăng chuyến'}
+              </Button>
+              <Button variant="outline" disabled={busy} onPress={onEdit}>
+                Quay lại chỉnh sửa
+              </Button>
+            </BottomSheetScrollView>
+          </MapSheetLayout>
+        </SafeAreaView>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
