@@ -42,7 +42,7 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
   const { hint: locationHint, markReady } = useMapLocationAvailability(visible);
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
-  const webViewRef = useRef<WebView>(null);
+  const webViewRef = useRef<WebView<unknown>>(null);
   const token = getMapboxAccessToken();
 
   const [pin, setPin] = useState<MapLocation>(
@@ -179,7 +179,7 @@ export function MapPickerModal({ visible, title, initialLocation, onClose, onCon
       <View style={styles.container}>
         {/* ── MAP COMPONENT ── */}
         {Platform.OS === 'android' ? (
-          <WebView
+          <WebView<unknown>
             ref={webViewRef}
             style={StyleSheet.absoluteFill as object}
             originWhitelist={['*']}

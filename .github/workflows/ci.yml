@@ -21,7 +21,9 @@ jobs:
         run: npm ci
 
       - name: Run tests
-        run: npm test -- --ci
+        run: |
+          npm test -- --ci
+          npm run test:goong-proxy
 
   lint-and-typecheck:
     runs-on: ubuntu-latest

@@ -212,7 +212,9 @@ export function RepeatPassengerAction({
         transparent
         animationType="slide"
         visible={open}
-        onRequestClose={() => !busy && setOpen(false)}
+        onRequestClose={() => {
+          if (!busy) setOpen(false);
+        }}
       >
         <View className="flex-1 justify-end bg-ink/40">
           <Pressable

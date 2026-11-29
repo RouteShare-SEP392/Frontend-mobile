@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, type ViewToken } from 'react-native';
+import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useMutation } from '@apollo/client/react';
 import { randomUUID } from 'expo-crypto';
@@ -69,7 +69,7 @@ export function useBookingChat({
   const [mark] = useMutation(MARK_BOOKING_CHAT_READ);
   const [visible, setVisible] = useState<BookingChatMessage>();
   const visibleChanged = useCallback(
-    ({ viewableItems }: { viewableItems: ViewToken<BookingChatMessage>[] }) => {
+    ({ viewableItems }: { viewableItems: { item: BookingChatMessage }[] }) => {
       const newest = mergeBookingChatMessages(
         [],
         viewableItems.map((item) => item.item),
