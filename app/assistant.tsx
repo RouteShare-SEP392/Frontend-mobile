@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -19,11 +19,19 @@ import {
   MapPin,
   Mic,
   Pencil,
+  Route,
   Search,
   Sparkles,
   Users,
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, {
+  cancelAnimation,
+  ReduceMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { AssistantMark } from '@/components/assistant/assistant-mark';
 import { AssistantMessageBubble } from '@/components/assistant/assistant-message-bubble';
 import { AssistantPublicationPreview } from '@/components/assistant/assistant-publication-preview';
@@ -37,6 +45,29 @@ import { formatEstimatedVnd } from '@/lib/cost-estimate';
 import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
 import { Badge, RecurringBadge, TripRoleLabel } from '@/components/ui/primitives';
 import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
+
+function AssistantProgress({ label }: { label: string }) {
+  const opacity = useSharedValue(1);
+  useEffect(() => {
+    opacity.value = withRepeat(
+      withTiming(0.65, { duration: 700 }),
+      -1,
+      true,
+      undefined,
+      ReduceMotion.System,
+    );
+    return () => cancelAnimation(opacity);
+  }, [opacity]);
+
+  return (
+    <View className="flex-row items-center gap-2" accessibilityLiveRegion="polite">
+      <Icon icon={Sparkles} tone="primary" size="sm" />
+      <Animated.Text className="shrink text-muted" style={{ opacity }}>
+        {label}
+      </Animated.Text>
+    </View>
+  );
+}
 
 function placeName(label: string, detail?: string | null) {
   const suffix = detail?.trim();
@@ -76,6 +107,7 @@ function AssistantChat({ owner }: { owner: string }) {
     error,
     send,
     selectPlace,
+    addPublicationStop,
     sendBookingAction,
     startNew,
     validateResult,
@@ -84,6 +116,13 @@ function AssistantChat({ owner }: { owner: string }) {
   const [publishedPreview, setPublishedPreview] = useState<string>();
   const preview = conversation?.publicationPreview;
   const messages = conversation?.messages ?? [];
+  const latestMessageId = messages[messages.length - 1]?.id;
+  useEffect(() => {
+    if (!focused || !latestMessageId) return;
+    followLatest.current = true;
+    const frame = requestAnimationFrame(() => scroll.current?.scrollToEnd({ animated: false }));
+    return () => cancelAnimationFrame(frame);
+  }, [focused, latestMessageId]);
   const choices = conversation?.placeChoices;
   const choiceId = conversation?.choiceId;
   const results = conversation?.results;
@@ -661,21 +700,20 @@ function AssistantChat({ owner }: { owner: string }) {
             <Button onPress={() => router.push('/(tabs)/publish')}>Mở Đăng chuyến</Button>
           )}
           {preview && preview.id === dismissedPreview && preview.id !== publishedPreview && (
-            <Button disabled={busy} onPress={() => setDismissedPreview(undefined)}>
+            <Button
+              variant="secondary"
+              leftIcon={Route}
+              className="self-start"
+              disabled={busy}
+              onPress={() => setDismissedPreview(undefined)}
+            >
               Mở lại bản xem trước
             </Button>
           )}
           {conversation?.destination === 'DRIVER_PROFILE' && (
             <Button onPress={() => router.push('/driver-onboarding')}>Mở hồ sơ tài xế</Button>
           )}
-          {busy && (
-            <View className="flex-row items-center gap-2" accessibilityLiveRegion="polite">
-              <View className="h-8 w-8 items-center justify-center rounded-full bg-primary-soft">
-                <Icon icon={Sparkles} tone="primary" size="sm" />
-              </View>
-              <Text className="shrink text-muted">{busyLabel}</Text>
-            </View>
-          )}
+          {busy && <AssistantProgress label={busyLabel} />}
           {(selectionError || error) && (
             <Text accessibilityRole="alert" className="text-danger">
               {selectionError || error}
@@ -821,6 +859,9 @@ function AssistantChat({ owner }: { owner: string }) {
         <AssistantPublicationPreview
           key={preview.id}
           preview={preview}
+          onAddStop={(location) => addPublicationStop(preview.id, location)}
+          busyAddingStop={busy}
+          latestReply={selectionError || error || messages[messages.length - 1]?.text}
           onEdit={() => setDismissedPreview(preview.id)}
           onPublished={(id) => {
             setPublishedPreview(preview.id);

@@ -1,4 +1,5 @@
 import { RouteMarker } from '@/components/common/route-marker';
+import { VehicleThumb } from '@/components/common/vehicle-summary';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
@@ -32,6 +33,8 @@ export function PublishItineraryCard({
   waypointErrors,
   vehicle,
   plate,
+  photoUrl,
+  vehicleType,
   seats,
   luggage,
   distanceKm,
@@ -42,6 +45,8 @@ export function PublishItineraryCard({
   waypointErrors?: ReturnType<typeof usePublishTrip>['schedule']['waypointErrors'];
   vehicle: string;
   plate?: string;
+  photoUrl?: string | null;
+  vehicleType?: string;
   seats: number;
   luggage: ReturnType<typeof usePublishTrip>['luggageAllowed'];
   distanceKm?: number;
@@ -94,12 +99,26 @@ export function PublishItineraryCard({
       </Text>
       <View cssInterop={false} style={styles.vehicleDetails}>
         <View cssInterop={false} style={styles.vehicleRow}>
-          <Text cssInterop={false} style={[styles.hint, styles.vehicleName]}>
-            {vehicle}
-          </Text>
-          <Text cssInterop={false} style={styles.hint}>
-            {plate}
-          </Text>
+          {vehicleType && (
+            <VehicleThumb
+              type={vehicleType}
+              photoUrl={photoUrl}
+              width={56}
+              height={42}
+              label={vehicle}
+              bare
+            />
+          )}
+          <View cssInterop={false} style={styles.flex}>
+            <Text cssInterop={false} style={[styles.hint, styles.vehicleName]}>
+              {vehicle}
+            </Text>
+            {plate && (
+              <Text cssInterop={false} style={styles.hint}>
+                {plate}
+              </Text>
+            )}
+          </View>
         </View>
         <Text cssInterop={false} style={styles.hint}>
           {seats} ghế trống ·{' '}

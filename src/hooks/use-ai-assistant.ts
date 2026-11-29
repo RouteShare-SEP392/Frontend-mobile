@@ -27,6 +27,16 @@ const CONVERSATION = gql`
         durationSeconds
       }
       vehicle
+      vehicleId
+      waypoints {
+        label
+        latitude
+        longitude
+      }
+      stops {
+        plannedArrivalTime
+        plannedDepartureTime
+      }
       seats
       costPerKm
       instantBooking
@@ -197,6 +207,9 @@ type BookingReadCard = {
   isRecurringTrip: boolean;
 };
 export type PublicationPreview = {
+  waypoints?: { label: string; latitude: number; longitude: number }[] | null;
+  stops: { plannedArrivalTime: string; plannedDepartureTime: string }[];
+  vehicleId?: string | null;
   id: string;
   departureTime: string;
   estimatedArrivalTime: string;
@@ -255,6 +268,15 @@ type Conversation = {
   } | null;
 };
 type Turn =
+  | {
+      publicationPreviewId: string;
+      publicationStop: {
+        stopName: string;
+        stopAddress: string;
+        latitude: number;
+        longitude: number;
+      };
+    }
   | { text: string }
   | { choiceId: string; placeId: string }
   | { action: BookingReadAction; actionId?: string };
@@ -360,13 +382,15 @@ export function useAiAssistant(owner: string) {
 
   async function submit(turn: Turn) {
     const label =
-      'choiceId' in turn
-        ? 'Đang kiểm tra địa điểm…'
-        : 'action' in turn
-          ? 'Đang chuẩn bị thông tin…'
-          : /(?:^|\s)đăng\s+(?:(?:một|1)\s+)?chuyến(?=\s|[.!?]|$)/iu.test(turn.text)
-            ? 'Đang chuẩn bị thông tin chuyến đi…'
-            : 'Đang phân tích yêu cầu…';
+      'publicationStop' in turn
+        ? 'Đang cập nhật tuyến qua điểm nghỉ…'
+        : 'choiceId' in turn
+          ? 'Đang kiểm tra địa điểm…'
+          : 'action' in turn
+            ? 'Đang chuẩn bị thông tin…'
+            : /(?:^|\s)đăng\s+(?:(?:một|1)\s+)?chuyến(?=\s|[.!?]|$)/iu.test(turn.text)
+              ? 'Đang chuẩn bị thông tin chuyến đi…'
+              : 'Đang phân tích yêu cầu…';
     return perform(async (revision) => {
       const current = session.current ?? (await open());
       if (revision !== accountRevision) return false;
@@ -441,6 +465,19 @@ export function useAiAssistant(owner: string) {
     error,
     send,
     selectPlace,
+    addPublicationStop: (
+      publicationPreviewId: string,
+      location: { label: string; latitude: number; longitude: number },
+    ) =>
+      submit({
+        publicationPreviewId,
+        publicationStop: {
+          stopName: location.label,
+          stopAddress: location.label,
+          latitude: location.latitude,
+          longitude: location.longitude,
+        },
+      }),
     sendBookingAction,
     startNew,
     validateResult,
