@@ -6,6 +6,44 @@ import type { BookingStatus } from '@/types';
 
 const CONVERSATION = gql`
   fragment AssistantConversationFields on AssistantConversation {
+    destination
+    publicationPreview {
+      id
+      departureTime
+      estimatedArrivalTime
+      origin
+      destination
+      originPoint {
+        latitude
+        longitude
+      }
+      destinationPoint {
+        latitude
+        longitude
+      }
+      route {
+        polyline
+        distanceMeters
+        durationSeconds
+      }
+      vehicle
+      vehicleId
+      waypoints {
+        label
+        latitude
+        longitude
+      }
+      stops {
+        plannedArrivalTime
+        plannedDepartureTime
+      }
+      seats
+      costPerKm
+      instantBooking
+      luggage
+      notes
+    }
+    chooseTripRole
     awaitingSearchAnswer
     id
     messages {
@@ -59,6 +97,15 @@ const CONVERSATION = gql`
     bookingReadPage {
       scope
       nextId
+      driverItems {
+        tripId
+        originLabel
+        destinationLabel
+        departureTime
+        seatsOffered
+        status
+        isRecurringTrip
+      }
       recurringItems {
         id
         pickupLabel
@@ -159,7 +206,30 @@ type BookingReadCard = {
   seatsBooked: number;
   isRecurringTrip: boolean;
 };
+export type PublicationPreview = {
+  waypoints?: { label: string; latitude: number; longitude: number }[] | null;
+  stops: { plannedArrivalTime: string; plannedDepartureTime: string }[];
+  vehicleId?: string | null;
+  id: string;
+  departureTime: string;
+  estimatedArrivalTime: string;
+  origin: string;
+  destination: string;
+  originPoint: { latitude: number; longitude: number };
+  destinationPoint: { latitude: number; longitude: number };
+  route: { polyline: string; distanceMeters: number; durationSeconds: number };
+  vehicle: string;
+  seats: number;
+  costPerKm: number;
+  instantBooking: boolean;
+  luggage: 'NO_LUGGAGE' | 'SMALL' | 'MEDIUM' | 'LARGE';
+  notes?: string;
+};
+
 type Conversation = {
+  publicationPreview?: PublicationPreview | null;
+  destination?: 'PUBLISH' | 'DRIVER_PROFILE' | null;
+  chooseTripRole?: boolean | null;
   awaitingSearchAnswer?: boolean;
   id: string;
   messages: Message[];
@@ -170,6 +240,17 @@ type Conversation = {
   results?: Match[] | null;
   bookingReadPrompt?: { id: string; scope: BookingReadScope } | null;
   bookingReadPage?: {
+    driverItems?:
+      | {
+          tripId: string;
+          originLabel: string;
+          destinationLabel: string;
+          departureTime: string;
+          seatsOffered: number;
+          status?: string | null;
+          isRecurringTrip: boolean;
+        }[]
+      | null;
     recurringItems?:
       | {
           id: string;
@@ -187,6 +268,15 @@ type Conversation = {
   } | null;
 };
 type Turn =
+  | {
+      publicationPreviewId: string;
+      publicationStop: {
+        stopName: string;
+        stopAddress: string;
+        latitude: number;
+        longitude: number;
+      };
+    }
   | { text: string }
   | { choiceId: string; placeId: string }
   | { action: BookingReadAction; actionId?: string };
@@ -207,6 +297,7 @@ export function useAiAssistant(owner: string) {
   const inProgress = useRef(false);
   const [conversation, setConversation] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState('');
   const [error, setError] = useState<string>();
 
   async function open() {
@@ -266,11 +357,15 @@ export function useAiAssistant(owner: string) {
     });
   }
 
-  async function perform(operation: (revision: number) => Promise<boolean>) {
+  async function perform(
+    operation: (revision: number) => Promise<boolean>,
+    label = 'Đang kiểm tra thông tin…',
+  ) {
     if (!owner || inProgress.current) return false;
     inProgress.current = true;
     const revision = accountRevision;
     setBusy(true);
+    setBusyLabel(label);
     setError(undefined);
     try {
       return await operation(revision);
@@ -286,6 +381,16 @@ export function useAiAssistant(owner: string) {
   }
 
   async function submit(turn: Turn) {
+    const label =
+      'publicationStop' in turn
+        ? 'Đang cập nhật tuyến qua điểm nghỉ…'
+        : 'choiceId' in turn
+          ? 'Đang kiểm tra địa điểm…'
+          : 'action' in turn
+            ? 'Đang chuẩn bị thông tin…'
+            : /(?:^|\s)đăng\s+(?:(?:một|1)\s+)?chuyến(?=\s|[.!?]|$)/iu.test(turn.text)
+              ? 'Đang chuẩn bị thông tin chuyến đi…'
+              : 'Đang phân tích yêu cầu…';
     return perform(async (revision) => {
       const current = session.current ?? (await open());
       if (revision !== accountRevision) return false;
@@ -326,7 +431,7 @@ export function useAiAssistant(owner: string) {
       };
       setError(messages[status ?? ''] ?? 'Trợ lý chưa phản hồi. Vui lòng thử lại.');
       return false;
-    });
+    }, label);
   }
 
   function send(text: string) {
@@ -349,16 +454,30 @@ export function useAiAssistant(owner: string) {
       save(next);
       pending.current = undefined;
       return true;
-    });
+    }, 'Đang mở cuộc trò chuyện…');
   }
 
   return {
     available: Boolean(owner),
     conversation,
     busy,
+    busyLabel,
     error,
     send,
     selectPlace,
+    addPublicationStop: (
+      publicationPreviewId: string,
+      location: { label: string; latitude: number; longitude: number },
+    ) =>
+      submit({
+        publicationPreviewId,
+        publicationStop: {
+          stopName: location.label,
+          stopAddress: location.label,
+          latitude: location.latitude,
+          longitude: location.longitude,
+        },
+      }),
     sendBookingAction,
     startNew,
     validateResult,

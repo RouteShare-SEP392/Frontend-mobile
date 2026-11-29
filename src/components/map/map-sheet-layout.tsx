@@ -31,6 +31,7 @@ interface Props {
   ratios?: readonly number[];
   nativePanel?: boolean;
   onIndexChange?: (index: number) => void;
+  onContainerHeightChange?: (height: number) => void;
 }
 const HandleContext = createContext<MapPanelHandleProps | null>(null);
 function SharedHandle() {
@@ -51,6 +52,7 @@ export function MapSheetLayout({
   ratios = MAP_SHEET_RATIOS,
   nativePanel = false,
   onIndexChange,
+  onContainerHeightChange,
 }: Props) {
   const window = useWindowDimensions();
   const [size, setSize] = useState({ width: window.width, height: window.height });
@@ -96,6 +98,7 @@ export function MapSheetLayout({
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
         if (width <= 0 || height <= 0) return;
+        onContainerHeightChange?.(height);
         // Native modals can briefly report an empty layout during opening/closing.
         // Mount the sheet only after its real container is measured, not the full window.
         containerLayout.value = { ...containerLayout.value, height };
