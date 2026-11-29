@@ -103,7 +103,7 @@
       "<rootDir>/.codex/"
     ],
     "testPathIgnorePatterns": [
-      "<rootDir>/scripts/goong-proxy.test.cjs$",
+      "[/\\\\]scripts[/\\\\]goong-proxy\\.test\\.cjs$",
       "/node_modules/",
       "<rootDir>/.review-fixes/",
       "\\.browser\\.tsx$",
