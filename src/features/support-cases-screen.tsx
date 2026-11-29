@@ -1,13 +1,18 @@
 import { gql } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { randomUUID } from 'expo-crypto';
+import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, Text, TextInput, View } from 'react-native';
+import { ChevronRight, ClipboardList, ImagePlus, Phone, X } from 'lucide-react-native';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
+import { useAzureUpload } from '@/hooks/use-azure-upload';
 
 const FIELDS = gql`
   fragment SupportCaseFields on SupportCase {
@@ -39,6 +44,7 @@ const DETAIL = gql`
       ...SupportCaseFields
       prompt
       answer
+      photoUrls
       responses {
         response
         createdAt
@@ -50,7 +56,6 @@ const DETAIL = gql`
 const CATALOG = gql`
   query PostTripSupportCatalog($bookingId: ID, $tripId: ID) {
     postTripSupportCatalog(bookingId: $bookingId, tripId: $tripId) {
-      phoneSuffix
       subject {
         departure
         pickup
@@ -102,6 +107,15 @@ type Issue = {
   topicKey: string;
   topicLabel: string;
   openCaseId?: string;
+};
+const DETAIL_TITLE = 'Cung cấp thông tin sự cố';
+const FOLLOW_UP_QUESTIONS: Record<string, string> = {
+  pickup_dropoff:
+    'Sự việc xảy ra lúc mấy giờ? Điểm hẹn và vị trí thực tế có gì khác nhau? Bạn đã liên hệ với bên còn lại chưa?',
+  payment: 'App hiển thị bao nhiêu? Bạn thực tế đã trả hoặc nhận bao nhiêu? Chuyện xảy ra lúc nào?',
+  lost_items: 'Món đồ có màu sắc hoặc đặc điểm gì? Bạn nhìn thấy lần cuối khi nào, ở đâu?',
+  safety: 'Sự việc xảy ra lúc nào, ở đâu? Ai có mặt? Điều gì xảy ra tiếp theo?',
+  conduct: 'Sự việc xảy ra lúc nào, ở đâu? Bên kia đã nói hoặc làm gì? Có ai chứng kiến không?',
 };
 const STATES = { QUEUED: 'Đã tiếp nhận', ASSIGNED: 'Đang xử lý', RESOLVED: 'Đã có kết quả' };
 const date = (value: string) => formatVietnamDisplayDate(value) || 'Không rõ ngày';
@@ -205,9 +219,10 @@ function CaseDetail({ id, open }: { id: string; open: (id: string) => void }) {
     mySupportCase: CaseRow & {
       prompt: string;
       answer: string;
+      photoUrls?: string[];
       responses: { response: string; createdAt: string }[];
     };
-  }>(DETAIL, { variables: { id }, fetchPolicy: 'network-only' });
+  }>(DETAIL, { variables: { id }, fetchPolicy: 'no-cache' });
   const [reason, setReason] = useState('');
   const [reopen, reopenState] = useMutation<{ reopenSupportCase: { id: string } }>(REOPEN);
   const row = data?.mySupportCase;
@@ -221,6 +236,18 @@ function CaseDetail({ id, open }: { id: string; open: (id: string) => void }) {
         <Text className="font-semibold text-primary">{STATES[row.status]}</Text>
         <SubjectInfo subject={row.subject} />
         {row.answer ? <Text className="text-ink">{row.answer}</Text> : null}
+        {row.photoUrls?.length ? (
+          <View className="flex-row gap-2">
+            {row.photoUrls.map((uri, index) => (
+              <Image
+                key={index}
+                source={{ uri }}
+                accessibilityLabel={`Ảnh sự cố ${index + 1}`}
+                className="h-16 w-16 rounded-lg bg-neutral-100"
+              />
+            ))}
+          </View>
+        ) : null}
       </View>
       {row.responses.map((result, index) => (
         <View key={`${result.createdAt}:${index}`} className="gap-2 rounded-2xl bg-surface p-4">
@@ -275,7 +302,6 @@ function Intake({
 }) {
   const { data, loading, error, refetch } = useQuery<{
     postTripSupportCatalog: {
-      phoneSuffix: string | null;
       issues: Issue[];
       subject: Subject;
     };
@@ -283,9 +309,38 @@ function Intake({
   const [topic, setTopic] = useState<string>();
   const [issue, setIssue] = useState<Issue>();
   const [answer, setAnswer] = useState('');
+  const [photos, setPhotos] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const uploadedKeys = useRef(new Map<ImagePicker.ImagePickerAsset, string>());
+  const [sending, setSending] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const { uploadAssetToAzure } = useAzureUpload();
+  const picking = useRef(false);
   const [submit, result] = useMutation<{ submitSupportCase: { id: string } }>(SUBMIT);
   const request = useRef<{ input: string; id: string } | undefined>(undefined);
   const pending = useRef(false);
+  const pickPhoto = async () => {
+    if (picking.current || pending.current || photos.length >= 3) return;
+    picking.current = true;
+    setPhotoError('');
+    try {
+      const selected = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+        exif: false,
+      });
+      const asset = selected.assets?.[0];
+      if (!asset) return;
+      if (asset.fileSize != null && asset.fileSize > 5 * 1024 * 1024) {
+        setPhotoError('Mỗi ảnh tối đa 5 MB.');
+        return;
+      }
+      setPhotos((current) => (current.length < 3 ? [...current, asset] : current));
+    } catch {
+      setPhotoError('Chưa mở được thư viện ảnh. Vui lòng thử lại.');
+    } finally {
+      picking.current = false;
+    }
+  };
   const catalog = data?.postTripSupportCatalog;
   if (loading) return <LoadingState />;
   if (error || !catalog)
@@ -293,7 +348,8 @@ function Intake({
   const topics = new Map(catalog.issues.map((item) => [item.topicKey, item.topicLabel]));
   return (
     <>
-      <View className="rounded-xl border border-border bg-surface p-4">
+      <View className="gap-2 rounded-xl border border-border bg-neutral-50 p-4">
+        <Text className="font-semibold text-ink">Chuyến đi liên quan</Text>
         <SubjectInfo subject={catalog.subject} />
       </View>
       {!topics.size ? <Text className="text-muted">Chưa có mục hỗ trợ phù hợp.</Text> : null}
@@ -304,17 +360,21 @@ function Intake({
             key={key}
             accessibilityRole="button"
             accessibilityState={{ selected: topic === key }}
+            disabled={sending}
             onPress={() => {
               setTopic(key);
               setIssue(undefined);
               setAnswer('');
             }}
-            className={`min-h-11 justify-center rounded-xl border px-3 py-2 ${topic === key ? 'border-primary bg-primary-soft' : 'border-border bg-surface'}`}
+            className={`min-h-11 justify-center rounded-full border px-3 py-2 ${topic === key ? 'border-ink bg-ink' : 'border-border bg-surface'}`}
           >
-            <Text className="font-semibold text-ink">{label}</Text>
+            <Text className={`font-semibold ${topic === key ? 'text-on-primary' : 'text-ink'}`}>
+              {label}
+            </Text>
           </Pressable>
         ))}
       </View>
+      {topic ? <Text className="font-bold text-ink">Chọn sự cố</Text> : null}
       {catalog.issues
         .filter((item) => item.topicKey === topic)
         .map((item) => (
@@ -322,6 +382,7 @@ function Intake({
             key={item.key}
             accessibilityRole="radio"
             accessibilityState={{ checked: issue?.key === item.key }}
+            disabled={sending}
             onPress={() => {
               if (item.openCaseId) open(item.openCaseId);
               else if (item.key !== issue?.key) {
@@ -329,63 +390,125 @@ function Intake({
                 setAnswer('');
               }
             }}
-            className={`rounded-xl border p-4 ${issue?.key === item.key ? 'border-primary bg-primary-soft' : 'border-border bg-surface'}`}
+            className={`min-h-12 flex-row items-center gap-3 rounded-xl border px-4 py-3 ${issue?.key === item.key ? 'border-ink bg-neutral-50' : 'border-border bg-surface'}`}
           >
-            <Text className="text-ink">{item.label}</Text>
-            {item.openCaseId ? (
-              <Text className="text-sm text-primary">Xem yêu cầu đang mở</Text>
-            ) : null}
+            <View className="min-w-0 flex-1 gap-1">
+              <Text className="text-ink">{item.label}</Text>
+              {item.openCaseId ? (
+                <Text className="text-sm text-primary">Xem yêu cầu đang mở</Text>
+              ) : null}
+            </View>
+            <Icon icon={ChevronRight} tone="muted" size="sm" />
           </Pressable>
         ))}
       {issue ? (
         <>
-          <Text className="text-ink">
-            {issue.prompt} {issue.answerRequired ? '(Bắt buộc)' : '(Tùy chọn)'}
-          </Text>
+          <Text className="font-bold text-ink">{DETAIL_TITLE}</Text>
           <TextInput
-            accessibilityLabel={issue.prompt}
+            accessibilityLabel={DETAIL_TITLE}
+            placeholder={`${issue.prompt}\n${FOLLOW_UP_QUESTIONS[issue.topicKey] ?? 'Sự việc xảy ra lúc nào, ở đâu? Bạn cần hỗ trợ gì?'}`}
             value={answer}
             onChangeText={setAnswer}
+            editable={!sending}
             maxLength={2000}
             multiline
-            className="min-h-20 rounded-xl border border-border bg-surface p-3 text-ink"
+            textAlignVertical="top"
+            className="min-h-36 rounded-xl border border-border bg-surface p-3 text-ink"
           />
-          {catalog.phoneSuffix ? (
-            <Text className="text-sm text-muted">
-              Điện thoại đã xác thực · •••• {catalog.phoneSuffix}
+          <Text className="font-bold text-ink">Ảnh sự cố · Tối đa 3 ảnh</Text>
+          <View className="flex-row gap-2">
+            {photos.map((asset, index) => (
+              <View key={index} className="relative h-16 w-16">
+                <Image
+                  source={{ uri: asset.uri }}
+                  accessibilityLabel={`Ảnh sự cố ${index + 1}`}
+                  className="h-16 w-16 rounded-lg bg-neutral-100"
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Xóa ảnh ${index + 1}`}
+                  disabled={sending}
+                  onPress={() => setPhotos((items) => items.filter((_, i) => i !== index))}
+                  hitSlop={8}
+                  className="absolute right-0 top-0 rounded-full bg-surface p-0.5"
+                >
+                  <Icon icon={X} tone="ink" size="sm" />
+                </Pressable>
+              </View>
+            ))}
+            {photos.length < 3 ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Thêm ảnh sự cố"
+                disabled={sending}
+                onPress={() => void pickPhoto()}
+                className="h-16 w-16 items-center justify-center rounded-lg border border-dashed border-border bg-neutral-50"
+              >
+                <Icon icon={ImagePlus} tone="muted" />
+              </Pressable>
+            ) : null}
+          </View>
+          {photoError ? (
+            <Text accessibilityRole="alert" className="text-danger">
+              {photoError}
             </Text>
           ) : null}
-          <Text className="text-sm text-muted">
-            Quản trị viên có thể xem tin nhắn liên quan để xử lý báo cáo.
-          </Text>
-          <Action
-            label={result.loading ? 'Đang gửi…' : 'Gửi yêu cầu'}
-            disabled={result.loading || (issue.answerRequired && !answer.trim())}
+          <View className="flex-row items-center gap-2">
+            <Icon icon={Phone} tone="muted" size="sm" />
+            <Text className="min-w-0 flex-1 text-sm text-muted">
+              Vui lòng để ý điện thoại để nhận cuộc gọi hỗ trợ khi cần.
+            </Text>
+          </View>
+          <Button
+            fullWidth
+            disabled={sending || (issue.answerRequired && !answer.trim())}
             onPress={() => {
-              if (pending.current) return;
-              const input = `${issue.key}:${answer.trim()}`;
-              if (request.current?.input !== input) request.current = { input, id: randomUUID() };
+              if (pending.current || picking.current) return;
               pending.current = true;
-              void submit({
-                variables: {
-                  input: {
-                    bookingId,
-                    tripId,
-                    issueKey: issue.key,
-                    answer: answer.trim(),
-                    clientRequestId: request.current.id,
+              setSending(true);
+              setPhotoError('');
+              void (async () => {
+                const photoKeys: string[] = [];
+                for (const photo of photos) {
+                  let key = uploadedKeys.current.get(photo);
+                  if (!key) {
+                    try {
+                      const uploaded = await uploadAssetToAzure(photo, 'SUPPORT_PHOTO');
+                      key = uploaded.storageKey;
+                      uploadedKeys.current.set(photo, key);
+                    } catch {
+                      setPhotoError('Chưa tải được ảnh. Hãy thử gửi lại hoặc xóa ảnh đó.');
+                      return;
+                    }
+                  }
+                  photoKeys.push(key);
+                }
+                const input = JSON.stringify([issue.key, answer.trim(), photoKeys]);
+                if (request.current?.input !== input) request.current = { input, id: randomUUID() };
+                await submit({
+                  variables: {
+                    input: {
+                      bookingId,
+                      tripId,
+                      issueKey: issue.key,
+                      answer: answer.trim(),
+                      ...(photoKeys.length ? { photoKeys } : {}),
+                      clientRequestId: request.current.id,
+                    },
                   },
-                },
-              })
-                .then(({ data: next }) => {
-                  if (next?.submitSupportCase.id) open(next.submitSupportCase.id);
                 })
-                .catch(() => undefined)
-                .finally(() => {
-                  pending.current = false;
-                });
+                  .then(({ data: next }) => {
+                    if (next?.submitSupportCase.id) open(next.submitSupportCase.id);
+                  })
+                  .catch(() => undefined);
+              })().finally(() => {
+                pending.current = false;
+                setSending(false);
+              });
             }}
-          />
+          >
+            {sending ? 'Đang gửi…' : 'Gửi yêu cầu'}
+          </Button>
           {result.error ? (
             <Text accessibilityRole="alert" className="text-danger">
               Chưa gửi được báo cáo. Vui lòng thử lại.
@@ -411,10 +534,12 @@ export default function SupportCasesScreen() {
     <Screen
       scroll
       keyboardAvoiding
+      background={intake ? 'surface' : 'canvas'}
       contentClassName="gap-3 p-4 pb-8"
       header={
         <ScreenHeader
           title={intake ? 'Báo cáo sự cố' : 'Yêu cầu hỗ trợ'}
+          leading={intake ? <Icon icon={ClipboardList} tone="ink" /> : undefined}
           onBack={id ? () => router.dismissTo('/support-cases') : undefined}
         />
       }
