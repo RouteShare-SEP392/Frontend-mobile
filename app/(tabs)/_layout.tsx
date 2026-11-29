@@ -6,7 +6,6 @@ import { PlatformPressable } from 'expo-router/react-navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/context/auth.context';
 import { useUnreadChatCount } from '@/hooks/use-unread-chat-count';
-import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
 import { UberGlyph } from '@/components/ui/uber-glyph';
 import { colors, semanticColors } from '@/theme/colors';
 
@@ -23,7 +22,7 @@ function TabGlassBackground() {
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="tab-gloss" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.primarySoft} />
+            <Stop offset="0" stopColor={colors.surface} />
             <Stop offset="1" stopColor={semanticColors['tab-glass']} />
           </LinearGradient>
         </Defs>
@@ -40,9 +39,6 @@ function HomeTabIcon({ focused }: TabIconProps) {
 }
 function MyTripsTabIcon({ focused }: TabIconProps) {
   return <UberGlyph name="car" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />;
-}
-function PublishTabIcon({ focused }: TabIconProps) {
-  return <UberGlyph name="publish" size={ICON_SIZE} tone={focused ? 'primary' : 'subtle'} />;
 }
 function MessagesTabIcon({ focused }: TabIconProps) {
   const { user } = useAuth();
@@ -80,7 +76,7 @@ function createTabLabel(title: string) {
         numberOfLines={2}
         style={{
           color,
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: focused ? '700' : '400',
           marginTop: 2,
           textAlign: 'center',
@@ -94,7 +90,6 @@ function createTabLabel(title: string) {
 
 const HomeTabLabel = createTabLabel('Trang chủ');
 const MyTripsTabLabel = createTabLabel('Chuyến đi');
-const PublishTabLabel = createTabLabel('Đăng chuyến');
 const MessagesTabLabel = createTabLabel('Tin nhắn');
 const ProfileTabLabel = createTabLabel('Tài khoản');
 
@@ -102,7 +97,6 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const extraLabelHeight = width / fontScale < 350 ? Math.ceil(16 * fontScale) : 0;
-  const isDriverApproved = useIsDriverApproved();
 
   return (
     <View style={styles.root}>
@@ -167,17 +161,7 @@ export default function TabLayout() {
             tabBarAccessibilityLabel: 'Chuyến đi của tôi',
           }}
         />
-        {/* Only verified drivers get the "Đăng chuyến" tab; passengers never see it. */}
-        <Tabs.Screen
-          name="publish"
-          options={{
-            title: 'Đăng chuyến',
-            href: isDriverApproved ? undefined : null,
-            tabBarIcon: PublishTabIcon,
-            tabBarLabel: PublishTabLabel,
-            tabBarAccessibilityLabel: 'Đăng chuyến',
-          }}
-        />
+        <Tabs.Screen name="publish" options={{ title: 'Đăng chuyến', href: null }} />
         <Tabs.Screen
           name="messages"
           options={{
