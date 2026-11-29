@@ -59,9 +59,9 @@ function AssistantChat({ owner }: { owner: string }) {
       return () => setFocused(false);
     }, []),
   );
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const followLatest = useRef(true);
-  const composer = useRef<TextInput>(null);
+  const composer = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [text, setText] = useState('');
   const dictation = useAssistantDictation(focused);
   const dictating = dictation.status !== 'idle';

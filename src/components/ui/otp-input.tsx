@@ -21,7 +21,7 @@ export function OtpInput({
   autoFocus = true,
   accessibilityLabel = 'Nhập mã xác thực 6 chữ số',
 }: OtpInputProps) {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
 
   const digits = value.replace(/[^0-9]/g, '').slice(0, length);

@@ -93,7 +93,7 @@ export const LocationSuggestionList = React.memo(function LocationSuggestionList
           </Text>
         ) : isTyping && !loading ? (
           <Text className="px-5 py-6 text-sm text-muted text-center">Không tìm thấy địa chỉ</Text>
-        ) : null
+        ) : undefined
       }
       ListFooterComponent={
         <Text className="px-5 py-6 text-xs text-muted text-center leading-relaxed">

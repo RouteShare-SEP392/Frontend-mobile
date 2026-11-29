@@ -20,7 +20,7 @@ interface Props {
 /** Bottom sheet of the chat: collapsible "Gợi ý trả lời" list above a rounded input + send. */
 export function ChatComposer({ value, onChangeText, canSend, onSend }: Props) {
   const insets = useSafeAreaInsets();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [open, setOpen] = useState(true);
 
   const pickSuggestion = (text: string) => {

@@ -37,7 +37,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     cameraMode = 'route',
     style,
   } = props;
-  const nodeRef = useRef<View>(null);
+  const nodeRef = useRef<React.ComponentRef<typeof View>>(null);
   const mapRef = useRef<Map | null>(null);
   const latest = useRef(props);
   const markerRefs = useRef<Marker[]>([]);

@@ -132,7 +132,9 @@ export default function TripSearchResultsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={Boolean(r.loading) && r.results.length > 0}
-            onRefresh={r.refetch}
+            onRefresh={async () => {
+              await r.refetch();
+            }}
             colors={[colors.primary]}
             tintColor={colors.primary}
           />

@@ -74,7 +74,7 @@ export default function NotificationsScreen() {
                 Các cập nhật chuyến đi sẽ xuất hiện tại đây.
               </Text>
             </View>
-          ) : null
+          ) : undefined
         }
         ListFooterComponent={
           inbox.page?.hasNextPage ? (
@@ -98,7 +98,7 @@ export default function NotificationsScreen() {
                 )}
               </Pressable>
             </View>
-          ) : null
+          ) : undefined
         }
       />
       <NotificationDetail

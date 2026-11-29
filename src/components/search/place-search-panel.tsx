@@ -189,7 +189,7 @@ export function PlaceSearchPanel(p: Props) {
             )}
           </>
         }
-        ListEmptyComponent={empty}
+        ListEmptyComponent={empty ?? undefined}
         contentContainerStyle={{ paddingBottom: 96 }}
       />
 
