@@ -79,7 +79,7 @@ const semantic = {
   'home-city-roof': '#E5E9E9',
   'home-city-wall': '#A9B8BA',
   'home-city-shadow': '#768B90',
-  'tab-glass': '#DCEFE9',
+  'tab-glass': '#EAF5F1',
 
   success: palette.green[700],
   'success-soft': palette.green[50],

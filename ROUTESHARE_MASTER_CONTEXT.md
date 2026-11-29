@@ -1,5 +1,12 @@
 # ================================================================================
 
+- Assistant account reads reuse existing owner authorization. Return ordinary data in chat and sensitive summaries with links to protected screens.
+- In-chat driver publication is limited to single trips. Confirm a complete route preview explicitly and reconcile retries to the same persisted trip. See the [assistant account data design](../docs/superpowers/specs/2026-11-28-assistant-owner-data-design.md).
+
+- Recurring template editing retains the saved vehicle when eligible. If it is unavailable, require an explicit selection from approved active vehicles before continuing.
+
+- Assistant history and upcoming reads require explicit consent and default to both owned driver trips and passenger bookings. A requested role limits the query and cards to that role.
+
 Commit convention (confirmed 29/10/2026): use natural English Conventional Commit messages and separate verifiable features with their focused tests. Fare finalization, receipt collection, voluntary early dropoff and breakdown should not be bundled into a single feature commit.
 
 Session isolation: logout, rejected credentials and account replacement cancel in-flight Apollo operations and clear the shared store without refetching old observers. Block network operations during credential changes, persist the new credential before exposing the new account, and reject late authentication results from superseded sessions. Preserve valid stored credentials on transient bootstrap network failures.
@@ -1190,17 +1197,12 @@ Ref: system_settings.updated_by > users.id
 One account, one navigation tree. Driver capability (isDriverApproved) only
 adds content; it never switches to a separate "driver mode" UI.
 
-Bottom tabs — passengers (4):
+Both roles use four bottom tabs:
 
     "Trang chủ" | "Chuyến đi" | "Tin nhắn" | "Tài khoản"
 
-Bottom tabs — approved drivers (5):
-
-    "Trang chủ" | "Chuyến đi" | "Đăng chuyến" | "Tin nhắn" | "Tài khoản"
-
-"Đăng chuyến" (Publish trip) appears ONLY after driver approval (KYC + vehicle); it is
-not on the Home service grid. Passengers become drivers via
-Account -> "Trở thành tài xế" (becomes "Hồ sơ tài xế" after approval).
+The Home service grid opens "Đăng chuyến" and the publishing flow checks driver eligibility.
+Passengers become drivers through Account → "Trở thành tài xế". After approval, the entry is "Hồ sơ tài xế".
 
 Driver onboarding (merge of feature/fit-icons-cas into feature/icons-car, 18/11/2026): the
 linear wizard below is the current flow. The checklist/requirements-check variant from

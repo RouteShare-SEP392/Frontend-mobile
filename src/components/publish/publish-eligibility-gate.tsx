@@ -1,7 +1,7 @@
-import { ActivityIndicator, Text, Pressable, View } from 'react-native';
+import { Text, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
-import { colors } from '@/theme/colors';
+import { LoadingState } from '@/components/ui/states';
 
 interface Props {
   checking: boolean;
@@ -19,35 +19,7 @@ export function PublishEligibilityGate({ checking, retrySeconds = 0, onRetry }: 
           </Text>
           <Text className="text-xs text-muted mt-1">Chuẩn bị thông tin chuyến đi</Text>
         </View>
-        <View className="px-4 pt-6" accessibilityState={{ busy: true }}>
-          <View
-            className="flex-row items-center gap-3 mb-5"
-            accessibilityRole="progressbar"
-            accessibilityLabel="Đang kiểm tra quyền đăng chuyến"
-          >
-            <ActivityIndicator size="small" color={colors.primary} />
-            <Text className="text-sm text-muted">Đang kiểm tra quyền đăng chuyến…</Text>
-          </View>
-          <View
-            accessible={false}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            className="gap-4"
-          >
-            {[0, 1].map((item) => (
-              <View key={item} className="bg-surface rounded-2xl p-5 border border-border gap-3">
-                <View className="flex-row items-center gap-3">
-                  <View className="h-11 w-11 rounded-xl bg-primary-soft" />
-                  <View className="flex-1 gap-2">
-                    <View className="h-3 w-2/3 rounded-full bg-surface-muted" />
-                    <View className="h-3 w-1/3 rounded-full bg-surface-muted" />
-                  </View>
-                </View>
-                <View className="h-3 w-5/6 rounded-full bg-surface-muted" />
-              </View>
-            ))}
-          </View>
-        </View>
+        <LoadingState message="Đang kiểm tra hồ sơ và quyền đăng chuyến…" />
       </SafeAreaView>
     );
   }

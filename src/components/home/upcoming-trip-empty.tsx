@@ -18,11 +18,11 @@ export function UpcomingTripEmpty({ onSearch }: { onSearch: () => void }) {
         </View>
         {width / fontScale >= 350 && (
           <View
-            className="h-16 w-16 items-center justify-center rounded-full bg-primary-soft"
+            className="h-16 w-16 shrink-0 items-center justify-center"
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
-            <UberTileIcon name="car-empty" size={50} fit />
+            <UberTileIcon name="car-empty" size={64} fit />
           </View>
         )}
       </View>

@@ -31,8 +31,8 @@ export const HomeSearchEntry = React.memo(function HomeSearchEntry({
           accessibilityRole="search"
           accessibilityLabel="Bạn muốn đi đâu? Mở tìm chuyến"
         >
-          <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary-soft">
-            <Icon icon={Search} size="md" tone="primary" />
+          <View className="h-9 w-9 shrink-0 items-center justify-center">
+            <Icon icon={Search} size="lg" tone="primary" />
           </View>
           <Text className="flex-1 text-base font-bold text-ink">Bạn muốn đi đâu?</Text>
           <Icon icon={ArrowRight} size="sm" tone="primary" />

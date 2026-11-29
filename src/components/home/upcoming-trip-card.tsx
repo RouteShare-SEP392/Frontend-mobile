@@ -42,7 +42,7 @@ export const UpcomingTripCard = React.memo(function UpcomingTripCard({
           />
         </View>
       </View>
-      <View className="mt-3 rounded-xl bg-selection-soft px-3 py-2.5">
+      <View className="mt-3 rounded-xl border border-border px-3 py-2.5">
         <Text className="mb-2 text-lg font-bold text-primary">{dateTime}</Text>
         <RouteEndpoints
           origin={trip.originLabel}
