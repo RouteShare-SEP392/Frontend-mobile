@@ -50,10 +50,14 @@ export function PublishRecurringConfirmation({
         };
   const review = (
     <View cssInterop={false} style={styles.review}>
-      {(batch.loading || (!template && !w.submissionError)) && <LoadingState />}
-      {!template && (
-        <Text cssInterop={false} style={w.submissionError ? styles.error : styles.hint}>
-          {w.submissionError ?? 'Đang chuẩn bị và kiểm tra lịch đã chọn…'}
+      {(batch.loading || (!template && !w.submissionError)) && (
+        <LoadingState
+          message={batch.publishing ? 'Đang tạo chuyến cho bạn…' : 'Đang kiểm tra lịch định kỳ…'}
+        />
+      )}
+      {!template && w.submissionError && (
+        <Text cssInterop={false} style={styles.error}>
+          {w.submissionError}
         </Text>
       )}
       {batch.preview && (

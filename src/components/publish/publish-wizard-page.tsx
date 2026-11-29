@@ -7,6 +7,7 @@ import { ScrollView, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CircleAlert } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
+import { LoadingState } from '@/components/ui/states';
 import { PublishStepHeader } from './publish-step-header';
 import { PublishLocationStep } from './publish-location-step';
 import { PublishRoutePreview } from './publish-route-preview';
@@ -106,6 +107,13 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
           ) : (
             <VehicleStep wizard={wizard} onAddVehicle={onAddVehicle} />
           ))}
+        {wizard.currentStep === 5 && wizard.isSubmitting && (
+          <LoadingState
+            message={
+              wizard.editingTrip ? 'Đang kiểm tra thay đổi chuyến…' : 'Đang tạo chuyến cho bạn…'
+            }
+          />
+        )}
         {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} showSubmit={false} />}
       </ScrollView>
       {wizard.currentStep === 1 && !wizard.editingTrip && <VehicleStepFooter wizard={wizard} />}

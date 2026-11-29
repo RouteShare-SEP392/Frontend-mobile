@@ -398,7 +398,11 @@ function BatchScreen({ templateId }: { templateId: string }) {
     <SafeAreaView className="flex-1 bg-surface">
       <ScreenHeader title={posted ? 'Đã đăng lịch chuyến' : 'Xác nhận lịch định kỳ'} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
-        {batch.loading && <LoadingState variant="inline" />}
+        {batch.loading && (
+          <LoadingState
+            message={batch.publishing ? 'Đang tạo chuyến cho bạn…' : 'Đang kiểm tra lịch định kỳ…'}
+          />
+        )}
         {batch.loadError && (
           <ErrorState
             variant="inline"
@@ -501,7 +505,8 @@ function BatchScreen({ templateId }: { templateId: string }) {
         {batch.error && <Text className="text-danger">{batch.error}</Text>}
         {!posted &&
           !batch.uncertain &&
-          batch.preview?.dates.some((row) => row.state === 'BLOCKED') && (
+          (batch.error?.includes('Phương tiện không còn đủ điều kiện đăng chuyến') ||
+            batch.preview?.dates.some((row) => row.state === 'BLOCKED')) && (
             <Pressable
               accessibilityRole="button"
               className="p-3"
@@ -529,9 +534,11 @@ function BatchScreen({ templateId }: { templateId: string }) {
             style={{ opacity: batch.loading || !batch.dates.length ? 0.5 : 1 }}
           >
             <Text className="text-on-primary font-bold">
-              {batch.uncertain
-                ? 'Thử lại xác nhận đăng'
-                : `Xác nhận đăng ${batch.dates.length} chuyến`}
+              {batch.publishing
+                ? 'Đang đăng chuyến…'
+                : batch.uncertain
+                  ? 'Thử lại xác nhận đăng'
+                  : `Xác nhận đăng ${batch.dates.length} chuyến`}
             </Text>
           </Pressable>
         </View>
