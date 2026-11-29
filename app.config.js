@@ -32,6 +32,7 @@ module.exports = {
     },
     newArchEnabled: true,
     plugins: [
+      './plugins/with-work-manager-proguard',
       'expo-asset',
       'expo-router',
       'expo-splash-screen',
