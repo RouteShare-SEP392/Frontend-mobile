@@ -28,7 +28,7 @@ export function DriverTripMenu({
 }) {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
-  const trigger = useRef<View>(null);
+  const trigger = useRef<React.ComponentRef<typeof View>>(null);
   const pendingBreakdown = useRef<(() => void) | null>(null);
   const { width, height } = useWindowDimensions();
   const [anchor, setAnchor] = useState({ top: 80, right: 16 });

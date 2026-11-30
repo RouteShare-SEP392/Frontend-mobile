@@ -52,7 +52,7 @@ function Content({ bookingId }: { bookingId?: string }) {
         ListEmptyComponent={
           loading ? (
             <LoadingState />
-          ) : error ? null : (
+          ) : error ? undefined : (
             <EmptyState
               art="star"
               title="Chưa có đánh giá đã gửi"
@@ -80,7 +80,7 @@ function Content({ bookingId }: { bookingId?: string }) {
                 </Text>
               </Pressable>
             </View>
-          ) : null
+          ) : undefined
         }
       />
     </SafeAreaView>

@@ -158,8 +158,9 @@ export function usePublishTrip(
   }, [vehicles]);
 
   const selectedVehicle = useMemo(() => {
-    return approvedVehicles.find((v) => v.id === selectedVehicleId) ?? approvedVehicles[0];
-  }, [approvedVehicles, selectedVehicleId]);
+    const vehicle = approvedVehicles.find((v) => v.id === selectedVehicleId);
+    return vehicle ?? (editingRecurringTemplate ? undefined : approvedVehicles[0]);
+  }, [approvedVehicles, editingRecurringTemplate, selectedVehicleId]);
 
   const luggageAllowed =
     selectedVehicle?.vehicleType === 'MOTORBIKE'
@@ -201,7 +202,7 @@ export function usePublishTrip(
     [departureIso, routeData, waypoints, maxStopWaitMinutes],
   );
   const scheduleVariables = {
-    vehicleId: (selectedVehicle ?? approvedVehicles[0])?.id ?? '',
+    vehicleId: selectedVehicle?.id ?? '',
     departureTime: departureIso ?? '',
     arrivalTime: schedule.estimatedArrivalIso ?? '',
   };
@@ -541,7 +542,7 @@ export function usePublishTrip(
         ).dates[0]?.departureIso
       : departureIso,
     settings?.minDepartureLeadMinutes,
-    selectedVehicle?.id ?? approvedVehicles[0]?.id,
+    selectedVehicle?.id,
     departureIso,
     recurringWeekdays,
     origin,
@@ -604,7 +605,7 @@ export function usePublishTrip(
     }
     const validationDeparture = publicationDeparture();
 
-    const vehicleToUse = selectedVehicle ?? approvedVehicles[0];
+    const vehicleToUse = selectedVehicle;
     if (!vehicleToUse) {
       setSubmissionError('Vui lòng chọn một phương tiện đã được phê duyệt.');
       return;

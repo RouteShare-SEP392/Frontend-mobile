@@ -37,7 +37,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     cameraMode = 'route',
     style,
   } = props;
-  const nodeRef = useRef<View>(null);
+  const nodeRef = useRef<React.ComponentRef<typeof View>>(null);
   const mapRef = useRef<Map | null>(null);
   const latest = useRef(props);
   const markerRefs = useRef<Marker[]>([]);
@@ -364,6 +364,20 @@ export function GoongInteractiveMap(props: GoongMapProps) {
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !cameraRequest) return;
+    if (cameraRequest.bounds) {
+      const [west, south, east, north] = cameraRequest.bounds;
+      map.fitBounds(
+        [
+          [west, south],
+          [east, north],
+        ],
+        {
+          padding: { top: 36, bottom: 36, left: 36, right: 36, ...latest.current.fitPadding },
+          duration: 300,
+        },
+      );
+      return;
+    }
     const node = nodeRef.current as unknown as HTMLDivElement | null;
     const mapHeight = node?.clientHeight || height || 400;
     const anchor = getVisibleMapAnchor(

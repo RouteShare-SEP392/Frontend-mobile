@@ -1,5 +1,16 @@
 # RouteShare Frontend-Mobile - Agent Rules
 
+- Assistant account reads reuse existing owner authorization. Return ordinary data in chat and sensitive summaries with links to protected screens.
+- In-chat driver publication is limited to single trips. Confirm a complete route preview explicitly and reconcile retries to the same persisted trip.
+
+- Require explicit replacement of an ineligible saved vehicle when editing a recurring template.
+
+- Assistant history and upcoming reads require explicit consent and default to both owned driver trips and passenger bookings. A requested role limits the query and cards to that role.
+
+- Android assistant dictation uses `vi-VN`, inserts editable text, and requires explicit send. Stop dictation on exit or backgrounding.
+
+- Open the same assistant chat from the Home header AI icon and Account tab. Show starter suggestions only in an empty chat and contextual controls during a conversation. Use Backend for chat and explicit confirmation. Keep criteria editable and open bookings by persisted ID.
+
 - For approved recurring enrollments, passengers may request weekday changes within the driver template through the enrollment card menu. Keep one pending revision per enrollment and preserve the approved weekdays until the owner driver approves the latest revision. Rejection preserves the approved schedule. Approval applies the selected weekdays to future booking work, evaluates eligible already-published trips for newly added weekdays under the existing booking mode, and preserves bookings already created. An empty weekday selection uses the separate stop action.
 
 ## Scope and source of truth

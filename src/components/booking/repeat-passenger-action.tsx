@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { gql } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { ChevronRight, Tag } from 'lucide-react-native';
@@ -82,6 +82,7 @@ export function RepeatPassengerAction({
     source: PreferenceResult | undefined;
     value: PreferenceResult;
   }>();
+  const { fontScale } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<number>();
   const [busy, setBusy] = useState(false);
@@ -212,7 +213,9 @@ export function RepeatPassengerAction({
         transparent
         animationType="slide"
         visible={open}
-        onRequestClose={() => !busy && setOpen(false)}
+        onRequestClose={() => {
+          if (!busy) setOpen(false);
+        }}
       >
         <View className="flex-1 justify-end bg-ink/40">
           <Pressable
@@ -241,9 +244,14 @@ export function RepeatPassengerAction({
                   accessibilityState={{ selected: selected === rate }}
                   disabled={busy}
                   onPress={() => setSelected(rate)}
-                  className={`px-3 min-h-11 justify-center rounded-xl ${selected === rate ? 'bg-primary' : 'bg-surface-muted'}`}
+                  style={{ minWidth: Math.max(44, Math.ceil(32 * fontScale + 8)) }}
+                  className={`min-h-11 flex-1 items-center justify-center rounded-xl px-1 py-2 ${selected === rate ? 'bg-primary' : 'bg-surface-muted'}`}
                 >
-                  <Text className={selected === rate ? 'text-on-primary' : 'text-ink'}>
+                  <Text
+                    className={
+                      selected === rate ? 'text-center text-on-primary' : 'text-center text-ink'
+                    }
+                  >
                     {rate}%
                   </Text>
                 </Pressable>
@@ -254,7 +262,24 @@ export function RepeatPassengerAction({
                 {error}
               </Text>
             )}
-            <View className="flex-row justify-end gap-3">
+            <View className="flex-row flex-wrap items-center justify-end gap-3">
+              {preference?.active && (
+                <Pressable
+                  disabled={busy}
+                  accessibilityRole="button"
+                  className="mr-auto min-h-11 justify-center py-2"
+                  onPress={() =>
+                    confirmDialog({
+                      title: 'Tắt ưu đãi cho các lượt đặt mới?',
+                      message: 'Các lượt đặt đã tạo vẫn giữ mức giảm.',
+                      confirmText: 'Tắt ưu đãi',
+                      onConfirm: () => void turnOff(),
+                    })
+                  }
+                >
+                  <Text className="text-danger">Tắt ưu đãi</Text>
+                </Pressable>
+              )}
               <Pressable
                 disabled={busy}
                 className="min-h-11 justify-center px-3"
@@ -271,22 +296,6 @@ export function RepeatPassengerAction({
                 <Text className="text-on-primary font-semibold">{busy ? 'Đang lưu…' : 'Lưu'}</Text>
               </Pressable>
             </View>
-            {preference?.active && (
-              <Pressable
-                disabled={busy}
-                className="min-h-11 justify-center"
-                onPress={() =>
-                  confirmDialog({
-                    title: 'Tắt ưu đãi cho các lượt đặt mới?',
-                    message: 'Các lượt đặt đã tạo vẫn giữ mức giảm.',
-                    confirmText: 'Tắt ưu đãi',
-                    onConfirm: () => void turnOff(),
-                  })
-                }
-              >
-                <Text className="text-danger">Tắt ưu đãi</Text>
-              </Pressable>
-            )}
           </View>
         </View>
       </Modal>

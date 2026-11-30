@@ -96,6 +96,25 @@ export function useGoongMapPicker(initial?: MapLocation) {
     if (!mounted.current) return;
     setCameraRequest((previous) => ({ center: point, zoom: 16, id: (previous?.id ?? 0) + 1 }));
   }, []);
+  const fitRoute = useCallback((points: GoongCameraState['center'][]) => {
+    if (points.length < 2) return;
+    let west = Infinity,
+      south = Infinity,
+      east = -Infinity,
+      north = -Infinity;
+    for (const { latitude, longitude } of points) {
+      west = Math.min(west, longitude);
+      south = Math.min(south, latitude);
+      east = Math.max(east, longitude);
+      north = Math.max(north, latitude);
+    }
+    setCameraRequest((previous) => ({
+      bounds: [west, south, east, north],
+      center: { latitude: (south + north) / 2, longitude: (west + east) / 2 },
+      zoom: 8,
+      id: (previous?.id ?? 0) + 1,
+    }));
+  }, []);
   const locateMe = useCallback(async () => {
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
@@ -129,6 +148,7 @@ export function useGoongMapPicker(initial?: MapLocation) {
     onCameraMove,
     locateMe,
     locateAt,
+    fitRoute,
     resolveForConfirmation,
   };
 }

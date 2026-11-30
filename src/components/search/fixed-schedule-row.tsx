@@ -39,13 +39,13 @@ export const FixedScheduleRow = React.memo(function FixedScheduleRow({
         accessibilityRole="button"
         accessibilityLabel={`Dùng lịch ${schedule.title}, ${days}, ${schedule.time}${route ? `, ${route}` : ''}`}
       >
-        <View className="h-9 w-9 items-center justify-center rounded-xl bg-primary-soft">
-          <Icon icon={Repeat} size="sm" tone="primary" />
+        <View className="h-9 w-9 shrink-0 items-center justify-center">
+          <Icon icon={Repeat} size="lg" tone="primary" />
         </View>
         <View className="min-w-0 flex-1">
           <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
             <Text className="shrink text-sm font-semibold text-ink">{schedule.title}</Text>
-            <Text className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary">
+            <Text className="rounded-full border border-primary-border px-2 py-0.5 text-xs font-bold text-primary">
               {schedule.time}
             </Text>
           </View>

@@ -51,6 +51,14 @@ export function VehicleStep({ wizard: w, onAddVehicle }: Props) {
         <Text cssInterop={false} style={styles.heading}>
           1. Chọn phương tiện
         </Text>
+        {w.editingRecurringTemplate &&
+          !w.loadingVehicles &&
+          !vehicle &&
+          w.approvedVehicles.length > 0 && (
+            <Text cssInterop={false} accessibilityRole="alert" style={styles.meta}>
+              Vui lòng chọn xe đang hoạt động và đã được duyệt cho các đợt sau.
+            </Text>
+          )}
         {w.loadingVehicles ? (
           <LoadingState />
         ) : w.approvedVehicles.length === 0 ? (

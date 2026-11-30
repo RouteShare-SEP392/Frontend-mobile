@@ -1,7 +1,7 @@
-import { ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft, LocateFixed, Route } from 'lucide-react-native';
 import { useWaypointMapPicker } from '@/hooks/use-waypoint-map-picker';
-import type { WaypointRouteContext } from './goong-map.types';
-import React, { useRef } from 'react';
+import type { GoongCoordinate, WaypointRouteContext } from './goong-map.types';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, Text, View, StyleSheet, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
@@ -13,6 +13,7 @@ import { colors } from '@/theme/colors';
 import { getGoongMaptilesKey } from '@/constants/map-tiles';
 
 export interface MapPickerProps {
+  restRoute?: GoongCoordinate[];
   visible: boolean;
   routeContext?: WaypointRouteContext;
   routeBusy?: boolean;
@@ -23,6 +24,7 @@ export interface MapPickerProps {
   onConfirm: (location: MapLocation) => void;
 }
 export function PickerContent({
+  restRoute,
   title,
   routeContext,
   routeBusy,
@@ -32,12 +34,28 @@ export function PickerContent({
   onConfirm,
 }: Omit<MapPickerProps, 'visible'>) {
   const inset = useSafeAreaInsets();
+  const [containerHeight, setContainerHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+  const restRatios =
+    containerHeight > 0 && contentHeight > 0
+      ? [
+          0.07,
+          Math.max(
+            0.08,
+            Math.min(0.8, Math.ceil(((contentHeight + 28) / containerHeight) * 100) / 100),
+          ),
+        ]
+      : REST_SHEET_RATIOS;
   const sheetRef = useRef<BottomSheet>(null);
   const { picker, livePoint, area, nearest, inRange, validateConfirmation } = useWaypointMapPicker(
     routeContext,
     initialLocation,
   );
   const coordinatePoint = picker.pin;
+  const { fitRoute, locateMe } = picker;
+  useEffect(() => {
+    if (restRoute) fitRoute(restRoute);
+  }, [fitRoute, restRoute]);
   const pinColor = routeContext ? (inRange ? colors.primary : colors.danger) : undefined;
   const confirm = (location: MapLocation) => {
     if (validateConfirmation(location)) onConfirm(location);
@@ -53,12 +71,16 @@ export function PickerContent({
     <MapSheetLayout
       initialIndex={1}
       sheetRef={sheetRef}
+      ratios={restRoute ? restRatios : undefined}
+      onContainerHeightChange={restRoute ? setContainerHeight : undefined}
+      fitToInitialIndex={Boolean(restRoute)}
       topInset={inset.top + 72}
       renderMap={(frame) => (
         <GoongInteractiveMap
           center={picker.center}
           controlsTopInset={inset.top + 52}
-          polyline={routeContext?.points}
+          polyline={restRoute ?? routeContext?.points}
+          showMapControls={!restRoute}
           markers={[
             ...(routeContext?.markers ?? []),
             ...(picker.pin
@@ -106,32 +128,62 @@ export function PickerContent({
           <Text cssInterop={false} style={styles.title}>
             {title}
           </Text>
-          {Platform.OS !== 'android' && (
-            <Pressable
-              cssInterop={false}
-              accessibilityLabel="Vị trí hiện tại"
-              onPress={picker.locateMe}
-              style={styles.smallButton}
-            >
-              <Text cssInterop={false}>◎ Vị trí của tôi</Text>
-            </Pressable>
+          {restRoute ? (
+            <View style={styles.controls}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Về toàn tuyến"
+                style={styles.smallButton}
+                onPress={() => fitRoute(restRoute)}
+              >
+                <Route size={22} color={colors.primary} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Vị trí hiện tại"
+                style={styles.smallButton}
+                onPress={() => void locateMe()}
+              >
+                <LocateFixed size={22} color={colors.primary} />
+              </Pressable>
+            </View>
+          ) : (
+            Platform.OS !== 'android' && (
+              <Pressable
+                cssInterop={false}
+                accessibilityLabel="Vị trí hiện tại"
+                onPress={picker.locateMe}
+                style={styles.smallButton}
+              >
+                <Text cssInterop={false}>◎ Vị trí của tôi</Text>
+              </Pressable>
+            )
           )}
         </View>
       }
     >
       <BottomSheetScrollView
-        contentContainerStyle={[styles.panel, { paddingBottom: inset.bottom + 24 }]}
+        onContentSizeChange={restRoute ? (_width, height) => setContentHeight(height) : undefined}
+        contentContainerStyle={[
+          styles.panel,
+          restRoute && styles.compactPanel,
+          { paddingBottom: inset.bottom + (restRoute ? 8 : 24) },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         <Text cssInterop={false} style={styles.title}>
           {picker.pin?.label || 'Chạm bản đồ để chọn địa điểm'}
         </Text>
         <Text cssInterop={false} style={styles.hint}>
-          {picker.resolving
-            ? 'Đang xác định địa chỉ...'
-            : 'Kéo bảng thông tin xuống để xem thêm bản đồ.'}
+          {restRoute && routeBusy && !routeError
+            ? 'Đang tải vùng cho phép…'
+            : picker.resolving
+              ? 'Đang xác định địa chỉ...'
+              : restRoute
+                ? 'Chạm vào vị trí dừng an toàn gần tuyến.'
+                : 'Kéo bảng thông tin xuống để xem thêm bản đồ.'}
         </Text>
-        {coordinatePoint && (
+        {coordinatePoint && !restRoute && (
           <Text
             cssInterop={false}
             style={styles.coordinates}
@@ -176,7 +228,7 @@ export function PickerContent({
               cssInterop={false}
               disabled={Boolean(disabled)}
               accessibilityRole="button"
-              accessibilityLabel={routeContext ? 'Xác nhận điểm nghỉ' : undefined}
+              accessibilityLabel={routeContext || restRoute ? 'Xác nhận điểm nghỉ' : undefined}
               style={[styles.confirm, disabled && styles.disabled]}
               onPress={() => {
                 if (disabled) return;
@@ -184,7 +236,7 @@ export function PickerContent({
               }}
             >
               <Text cssInterop={false} style={styles.confirmText}>
-                {routeContext
+                {routeContext || restRoute
                   ? 'Xác nhận điểm nghỉ'
                   : title.includes('đến') || title.includes('trả')
                     ? 'Xác nhận điểm đến'
@@ -193,9 +245,11 @@ export function PickerContent({
             </Pressable>
           </>
         )}
-        <Pressable cssInterop={false} onPress={onClose} style={styles.smallButton}>
-          <Text cssInterop={false}>Nhập địa chỉ thay vì chọn trên bản đồ</Text>
-        </Pressable>
+        {!restRoute && (
+          <Pressable cssInterop={false} onPress={onClose} style={styles.smallButton}>
+            <Text cssInterop={false}>Nhập địa chỉ thay vì chọn trên bản đồ</Text>
+          </Pressable>
+        )}
       </BottomSheetScrollView>
     </MapSheetLayout>
   );
@@ -210,9 +264,12 @@ export function MapPickerModal({ visible, ...props }: MapPickerProps) {
     </Modal>
   );
 }
+const REST_SHEET_RATIOS = [0.07, 0.2] as const;
 const styles = StyleSheet.create({
   root: { flex: 1 },
   panel: { padding: 24, gap: 16 },
+  compactPanel: { padding: 16, gap: 8 },
+  controls: { flexDirection: 'row' },
   title: { fontSize: 16, fontWeight: '700', color: colors.text },
   hint: { fontSize: 13, color: colors.textSecondary },
   coordinates: { color: colors.textSubtle, fontSize: 11 },

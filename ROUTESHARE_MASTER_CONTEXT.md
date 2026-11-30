@@ -1,10 +1,19 @@
 # ================================================================================
 
+- Assistant account reads reuse existing owner authorization. Return ordinary data in chat and sensitive summaries with links to protected screens.
+- In-chat driver publication is limited to single trips. Confirm a complete route preview explicitly and reconcile retries to the same persisted trip. See the [assistant account data design](../docs/superpowers/specs/2026-11-28-assistant-owner-data-design.md).
+
+- Recurring template editing retains the saved vehicle when eligible. If it is unavailable, require an explicit selection from approved active vehicles before continuing.
+
+- Assistant history and upcoming reads require explicit consent and default to both owned driver trips and passenger bookings. A requested role limits the query and cards to that role.
+
 Commit convention (confirmed 29/10/2026): use natural English Conventional Commit messages and separate verifiable features with their focused tests. Fare finalization, receipt collection, voluntary early dropoff and breakdown should not be bundled into a single feature commit.
 
 Session isolation: logout, rejected credentials and account replacement cancel in-flight Apollo operations and clear the shared store without refetching old observers. Block network operations during credential changes, persist the new credential before exposing the new account, and reject late authentication results from superseded sessions. Preserve valid stored credentials on transient bootstrap network failures.
 
 Home visual direction (confirmed 23/11/2026): preserve existing section order, actions and data. Use original static city relief artwork with subdued shadows fading into the canvas, not a live map. Apply one inset glass-style pill bar to all primary tabs, retaining existing destinations, driver eligibility and unread badges. Indicate selection with the green icon and bold label; do not show the default gray Android press ripple on the pill. Keep the bar in layout flow and above the system safe area so it does not cover list content or sticky actions. Standalone detail screens do not gain tabs. Do not introduce the reference app's services, advertisements or assets.
+
+AI assistant: Home header and Account open the same NestJS-backed chat. Show starter suggestions only in empty chat and contextual controls during active turns. Render editable search criteria, consented upcoming and history cards, and explicit confirmation with navigation by persisted booking ID. See the [workspace assistant design](../docs/superpowers/specs/2026-11-25-ai-assistant-local-design.md).
 # ROUTESHARE — MASTER ARCHITECTURE & DOMAIN SPECIFICATION (LIVING DOCUMENT)
 
 Trip-search results sort the same eligible list: “Phù hợp nhất” ranks the backend badge tier first, “Gần điểm đón” ranks pickup distance first, and “Giờ gần nhất” ranks absolute pickup-time offset from the selected time first. Ties use absolute pickup offset, earlier pickup, then trip ID. Describe the backend-filtered time window without a hardcoded client threshold; empty results still show the requested date/time.
@@ -1190,17 +1199,12 @@ Ref: system_settings.updated_by > users.id
 One account, one navigation tree. Driver capability (isDriverApproved) only
 adds content; it never switches to a separate "driver mode" UI.
 
-Bottom tabs — passengers (4):
+Both roles use four bottom tabs:
 
     "Trang chủ" | "Chuyến đi" | "Tin nhắn" | "Tài khoản"
 
-Bottom tabs — approved drivers (5):
-
-    "Trang chủ" | "Chuyến đi" | "Đăng chuyến" | "Tin nhắn" | "Tài khoản"
-
-"Đăng chuyến" (Publish trip) appears ONLY after driver approval (KYC + vehicle); it is
-not on the Home service grid. Passengers become drivers via
-Account -> "Trở thành tài xế" (becomes "Hồ sơ tài xế" after approval).
+The Home service grid opens "Đăng chuyến" and the publishing flow checks driver eligibility.
+Passengers become drivers through Account → "Trở thành tài xế". After approval, the entry is "Hồ sơ tài xế".
 
 Driver onboarding (merge of feature/fit-icons-cas into feature/icons-car, 18/11/2026): the
 linear wizard below is the current flow. The checklist/requirements-check variant from

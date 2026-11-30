@@ -67,13 +67,13 @@ function Content({ tripId }: { tripId: string }) {
               <Text accessibilityRole="alert" className="text-danger">
                 {error}
               </Text>
-            ) : null}
+            ) : undefined}
             {missingReason.length > 0 ? (
               <Text className="text-danger">
                 Cần nhập lý do đánh giá thấp cho:{' '}
                 {missingReason.map((i) => i.revieweeName).join(', ')}
               </Text>
-            ) : null}
+            ) : undefined}
             <Button
               size="lg"
               fullWidth
@@ -103,7 +103,7 @@ function Content({ tripId }: { tripId: string }) {
               <Text className="text-muted mb-4">
                 Đánh giá riêng từng người đặt chỗ. Khách chưa chọn sao sẽ được bỏ qua.
               </Text>
-            ) : null
+            ) : undefined
           }
           ListEmptyComponent={
             <EmptyState

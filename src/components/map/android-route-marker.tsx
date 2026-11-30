@@ -100,6 +100,7 @@ export function AndroidRouteMarker({
     >
       <RouteMarker
         kind={presentation.kind}
+        solidDestination
         index={presentation.index}
         compact={compact}
         surfaceColor="transparent"

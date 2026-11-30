@@ -101,7 +101,7 @@ export default function RepeatPassengers() {
             >
               {pageError ? 'Thử lại' : 'Xem thêm'}
             </Button>
-          ) : null
+          ) : undefined
         }
         renderItem={({ item }) => {
           const maxPercent = page?.maxPercent ?? item.discountPercent;

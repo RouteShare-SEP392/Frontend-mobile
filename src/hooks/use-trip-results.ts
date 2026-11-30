@@ -1,6 +1,5 @@
 import { bookingRests } from '@/lib/booking-rests';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { InteractionManager } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@apollo/client/react';
 import { useTripSearchStore, type VehicleFilter } from '@/stores/use-search-store';
@@ -52,11 +51,11 @@ export function useTripResults() {
   const [networkReady, setNetworkReady] = useState(false);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const interaction = InteractionManager.runAfterInteractions(() => {
+    const frame = requestAnimationFrame(() => {
       timer = setTimeout(() => setNetworkReady(true), 200);
     });
     return () => {
-      interaction.cancel();
+      cancelAnimationFrame(frame);
       if (timer) clearTimeout(timer);
     };
   }, []);

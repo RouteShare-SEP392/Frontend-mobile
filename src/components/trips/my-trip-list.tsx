@@ -180,12 +180,12 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
                 <Text style={styles.link}>Thử lại</Text>
               </Pressable>
             </View>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           trips.initialLoading ? (
             <LoadingState />
-          ) : trips.error ? null : (
+          ) : trips.error ? undefined : (
             <EmptyState
               art={history ? 'history' : 'car-empty'}
               artSurface={Boolean(history)}

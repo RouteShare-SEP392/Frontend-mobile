@@ -27,7 +27,8 @@ export function BookingStatusBadge({
   if (compact) {
     return (
       <Text
-        className={`text-right text-sm font-semibold ${tone === 'danger' ? 'text-danger' : 'text-muted'}`}
+        className={`text-sm font-semibold ${tone === 'danger' ? 'text-danger' : 'text-muted'}`}
+        textBreakStrategy="simple"
       >
         {label}
       </Text>
