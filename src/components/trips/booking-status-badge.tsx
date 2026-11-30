@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { BookingStatus } from '@/types';
 import { Badge, type BadgeTone } from '@/components/ui/primitives';
 
@@ -24,6 +24,14 @@ export function BookingStatusBadge({
   highlightCompletion = false,
 }: Props) {
   const { label, tone } = STATUS[status];
+  if (compact && status === BookingStatus.CANCELLED) {
+    return (
+      <View accessible accessibilityLabel={label} className="shrink-0 flex-row gap-1">
+        <Text className="text-sm font-semibold text-danger">Đã</Text>
+        <Text className="text-sm font-semibold text-danger">hủy</Text>
+      </View>
+    );
+  }
   if (compact) {
     return (
       <Text

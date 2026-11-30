@@ -110,7 +110,7 @@ test('keeps ended bookings accessible on the separate history screen', async () 
       <TripHistoryScreen />
     </MockedProvider>,
   );
-  await waitFor(() => expect(view.getByText('Đã hủy')).toBeTruthy());
+  expect(await view.findByLabelText('Đã hủy')).toBeTruthy();
   expect(view.queryByText('Yêu cầu đã được hủy.')).toBeNull();
   expect(view.getByText('Lịch sử chuyến đi')).toBeTruthy();
   const initialSearch = useTripSearchStore.getState();

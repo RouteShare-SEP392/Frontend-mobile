@@ -43,8 +43,9 @@ import { useAiAssistant } from '@/hooks/use-ai-assistant';
 import { useAssistantDictation } from '@/hooks/use-assistant-dictation';
 import { formatEstimatedVnd } from '@/lib/cost-estimate';
 import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
-import { Badge, RecurringBadge, TripRoleLabel } from '@/components/ui/primitives';
+import { Badge, RecurringBadge } from '@/components/ui/primitives';
 import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
+import { TripHistoryHeading } from '@/components/trips/trip-history-heading';
 
 function AssistantProgress({ label }: { label: string }) {
   const opacity = useSharedValue(1);
@@ -642,13 +643,11 @@ function AssistantChat({ owner }: { owner: string }) {
                     className="gap-2.5 rounded-2xl border border-border bg-surface p-3.5 active:bg-surface-muted"
                   >
                     {isHistory ? (
-                      <View className="flex-row flex-wrap items-center justify-between gap-2">
-                        <View className="max-w-full flex-row flex-wrap items-center gap-2">
-                          <TripRoleLabel isDriver={trip.role === 'Tài xế'} compact />
-                          {trip.recurring && <RecurringBadge />}
-                        </View>
-                        {outcome && <View className="ml-auto max-w-full shrink-0">{outcome}</View>}
-                      </View>
+                      <TripHistoryHeading
+                        isDriver={trip.role === 'Tài xế'}
+                        recurring={trip.recurring}
+                        outcome={outcome}
+                      />
                     ) : (
                       <View className="flex-row flex-wrap items-center gap-2">
                         <Badge label={trip.role} icon={false} tone="brand" />
