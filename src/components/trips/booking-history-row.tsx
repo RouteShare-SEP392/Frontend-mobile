@@ -1,15 +1,16 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { vehicleTile } from '@/lib/driver-kyc';
 import { formatVnd } from '@/lib/cost-estimate';
 import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { BookingStatus } from '@/types';
-import { Badge, RecurringBadge, TripRoleLabel } from '@/components/ui/primitives';
+import { Badge } from '@/components/ui/primitives';
 import type { PublishedTrip, PublishedTripStop } from '@/types/published-trip';
 import type { MyBooking } from '@/types/booking';
 import { BookingStatusBadge } from './booking-status-badge';
+import { TripHistoryHeading } from './trip-history-heading';
 
 const VEHICLE_ICON_SIZE = 45;
 const VEHICLE_GAP = 12;
@@ -167,8 +168,6 @@ function TripHistoryRow({
 }) {
   const origin = compactPlaceLabel(originLabel);
   const destination = compactPlaceLabel(destinationLabel);
-  const { width, fontScale } = useWindowDimensions();
-  const narrow = width / fontScale < 350;
   return (
     <View className="bg-surface" style={styles.item}>
       <Pressable
@@ -177,12 +176,8 @@ function TripHistoryRow({
         onPress={onOpen}
         className="bg-surface active:bg-surface-muted"
       >
-        <View style={[styles.heading, narrow && styles.narrowHeading]}>
-          <View style={styles.tags}>
-            <TripRoleLabel isDriver={isDriver} compact />
-            {recurring && <RecurringBadge />}
-          </View>
-          <View style={[styles.outcome, narrow && styles.narrowOutcome]}>{outcome}</View>
+        <View style={styles.heading}>
+          <TripHistoryHeading isDriver={isDriver} recurring={recurring} outcome={outcome} />
         </View>
         <View style={styles.row}>
           <View style={styles.vehicleIcon}>
@@ -229,31 +224,7 @@ const styles = StyleSheet.create({
   content: { flex: 1, minWidth: 0, gap: 3 },
   place: { fontSize: 16, lineHeight: 23 },
   secondaryText: { fontSize: 14, lineHeight: 20 },
-  heading: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 7,
-  },
-  tags: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    flexShrink: 0,
-    alignItems: 'center',
-    gap: 6,
-    maxWidth: '100%',
-  },
-  outcome: {
-    flexShrink: 0,
-    alignItems: 'flex-end',
-    maxWidth: '100%',
-    marginLeft: 'auto',
-    gap: 2,
-  },
-  narrowHeading: { flexDirection: 'column', alignItems: 'stretch' },
-  narrowOutcome: { marginLeft: 0, alignItems: 'flex-start' },
+  heading: { marginBottom: 7 },
   rebook: {
     alignSelf: 'flex-start',
     marginLeft: VEHICLE_ICON_SIZE + VEHICLE_GAP,
