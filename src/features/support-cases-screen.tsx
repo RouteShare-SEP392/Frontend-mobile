@@ -56,6 +56,7 @@ const DETAIL = gql`
 const CATALOG = gql`
   query PostTripSupportCatalog($bookingId: ID, $tripId: ID) {
     postTripSupportCatalog(bookingId: $bookingId, tripId: $tripId) {
+      phoneSuffix
       subject {
         departure
         pickup
@@ -302,6 +303,7 @@ function Intake({
 }) {
   const { data, loading, error, refetch } = useQuery<{
     postTripSupportCatalog: {
+      phoneSuffix: string | null;
       issues: Issue[];
       subject: Subject;
     };
@@ -318,6 +320,14 @@ function Intake({
   const [submit, result] = useMutation<{ submitSupportCase: { id: string } }>(SUBMIT);
   const request = useRef<{ input: string; id: string } | undefined>(undefined);
   const pending = useRef(false);
+  const clearIssueDraft = () => {
+    setAnswer('');
+    setPhotos([]);
+    setPhotoError('');
+    uploadedKeys.current.clear();
+    request.current = undefined;
+    result.reset();
+  };
   const pickPhoto = async () => {
     if (picking.current || pending.current || photos.length >= 3) return;
     picking.current = true;
@@ -362,9 +372,10 @@ function Intake({
             accessibilityState={{ selected: topic === key }}
             disabled={sending}
             onPress={() => {
+              if (pending.current || picking.current || key === topic) return;
               setTopic(key);
               setIssue(undefined);
-              setAnswer('');
+              clearIssueDraft();
             }}
             className={`min-h-11 justify-center rounded-full border px-3 py-2 ${topic === key ? 'border-ink bg-ink' : 'border-border bg-surface'}`}
           >
@@ -384,10 +395,11 @@ function Intake({
             accessibilityState={{ checked: issue?.key === item.key }}
             disabled={sending}
             onPress={() => {
+              if (pending.current || picking.current) return;
               if (item.openCaseId) open(item.openCaseId);
               else if (item.key !== issue?.key) {
                 setIssue(item);
-                setAnswer('');
+                clearIssueDraft();
               }
             }}
             className={`min-h-12 flex-row items-center gap-3 rounded-xl border px-4 py-3 ${issue?.key === item.key ? 'border-ink bg-neutral-50' : 'border-border bg-surface'}`}
@@ -403,7 +415,9 @@ function Intake({
         ))}
       {issue ? (
         <>
-          <Text className="font-bold text-ink">{DETAIL_TITLE}</Text>
+          <Text className="font-bold text-ink">
+            {DETAIL_TITLE} {issue.answerRequired ? '(Bắt buộc)' : '(Tùy chọn)'}
+          </Text>
           <TextInput
             accessibilityLabel={DETAIL_TITLE}
             placeholder={`${issue.prompt}\n${FOLLOW_UP_QUESTIONS[issue.topicKey] ?? 'Sự việc xảy ra lúc nào, ở đâu? Bạn cần hỗ trợ gì?'}`}
@@ -428,7 +442,11 @@ function Intake({
                   accessibilityRole="button"
                   accessibilityLabel={`Xóa ảnh ${index + 1}`}
                   disabled={sending}
-                  onPress={() => setPhotos((items) => items.filter((_, i) => i !== index))}
+                  onPress={() => {
+                    uploadedKeys.current.delete(asset);
+                    setPhotos((items) => items.filter((item) => item !== asset));
+                    setPhotoError('');
+                  }}
                   hitSlop={8}
                   className="absolute right-0 top-0 rounded-full bg-surface p-0.5"
                 >
@@ -456,7 +474,9 @@ function Intake({
           <View className="flex-row items-center gap-2">
             <Icon icon={Phone} tone="muted" size="sm" />
             <Text className="min-w-0 flex-1 text-sm text-muted">
-              Vui lòng để ý điện thoại để nhận cuộc gọi hỗ trợ khi cần.
+              {catalog.phoneSuffix
+                ? `Điện thoại đã xác thực · •••• ${catalog.phoneSuffix}. Vui lòng để ý cuộc gọi hỗ trợ.`
+                : 'Chưa có số điện thoại đã xác thực để hỗ trợ viên gọi lại.'}
             </Text>
           </View>
           <Button
