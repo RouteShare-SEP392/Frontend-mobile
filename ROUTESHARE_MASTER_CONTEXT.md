@@ -1127,7 +1127,9 @@ Ref: system_settings.updated_by > users.id
 
 ### 5.4 Payment & Settlement Flow
 - **Post-Trip Settlement**: After the trip finishes and the final fare is calculated, passengers pay via **VietQR, MoMo, or Cash**.
-- RouteShare does not implement an internal wallet or escrow. \`payments.status\` records external provider state (\`PENDING\`, \`PAID\`, \`REFUNDED\`).
+- Use separate labels and destinations for driver VietQR receipts and RouteShare fee top-ups. The app shows a receipt chart using server-provided hourly, daily, or monthly buckets in Vietnam time. Keep outstanding fares, fees and top-ups separate from confirmed receipts.
+- Drivers have a separate platform fee balance, not a passenger wallet or escrow. Account shows balance, low-balance guidance, monthly top-up to VND 100,000, pending reconciliation, and ledger history. Reports by Vietnam day, week, month and quarter separate fares, outstanding amounts, fees and deposits. Mode 1 blocks new publication only at a depleted balance; existing trips remain usable.
+- RouteShare does not implement a passenger wallet or escrow. \`payments.status\` records external provider state (\`PENDING\`, \`PAID\`, \`REFUNDED\`).
 
 ### 5.5 Recurring publication
 
@@ -1665,7 +1667,7 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Delete each message when it reaches the server-configured retention period (default 30 days from sending), including in open booking and enrollment conversations. Record each message's expiry when it is accepted. Retention setting changes apply only to new messages. ADMIN may save only selected relevant participant messages still available from the reported conversation. Evidence copies expire 30 days after they are saved. The original messages retain their own expiry. Reports remain available after message deletion.
 - Trip history has passenger and driver filters and a shared row layout. The filter bar progressively hides on downward scrolling and reappears on upward scrolling without changing the selection. Show the role icon and label, the Định kỳ badge for recurring trips, and the amount or status in the top row. Show finalized passenger fares as outgoing amounts and confirmed driver receipts as incoming amounts. Báo cáo sự cố in trip history targets the dated booking. The same action in recurring enrollment details targets incidents specific to the enrollment conversation. Reporting remains available after participant chat access ends. Submitting a report preserves the conversation's existing send and read lifecycle.
 - Users with the ADMIN role may view relevant messages from the reported conversation when handling the report. Access requires the ADMIN role and a valid report linked to the conversation.
-- The Báo cáo sự cố form displays: “Quản trị viên có thể xem tin nhắn liên quan để xử lý báo cáo.”
+- Post-trip support intake uses a neutral surface, topic-specific prompts in the description field and a full-width submit action. Show a compact row of square photo previews with one add tile until three optional images have been selected. Photos are stored with the case and signed only for the reporter or assigned admin. Conversation incident reports keep their separate evidence notice.
 
 - Chat message alerts use transient push delivery and never create notifications inbox rows. Persist push delivery intents separately from inbox records. Booking and trip lifecycle notices retain their existing inbox behavior.
 

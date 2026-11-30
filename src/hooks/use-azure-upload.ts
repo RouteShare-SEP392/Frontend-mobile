@@ -6,7 +6,12 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { GET_PRESIGNED_UPLOAD_URL, PresignedUrlData } from '@/graphql/queries/driver.queries';
 
 export type UploadPurpose =
-  'IDENTITY_CARD' | 'DRIVER_LICENSE' | 'VEHICLE_REGISTRATION' | 'AVATAR' | 'VEHICLE_PHOTO';
+  | 'IDENTITY_CARD'
+  | 'DRIVER_LICENSE'
+  | 'VEHICLE_REGISTRATION'
+  | 'AVATAR'
+  | 'VEHICLE_PHOTO'
+  | 'SUPPORT_PHOTO';
 
 export interface UploadResult {
   localUri: string;
@@ -134,7 +139,7 @@ export function useAzureUpload() {
             mimeType,
           },
         },
-        fetchPolicy: 'network-only',
+        fetchPolicy: purpose === 'SUPPORT_PHOTO' ? 'no-cache' : 'network-only',
       });
 
       if (!data?.getPresignedUploadUrl) {
@@ -274,5 +279,6 @@ export function useAzureUpload() {
     isUploading,
     uploadProgress,
     selectAndUpload,
+    uploadAssetToAzure,
   };
 }
