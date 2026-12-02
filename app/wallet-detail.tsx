@@ -6,6 +6,8 @@ import { Field } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
 import { useWalletOverview, useWalletBankAccounts, type Balance } from '@/hooks/use-wallet-detail';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { WalletTopupForm } from '@/components/payment/wallet-topup-form';
+import { useAuth } from '@/context/auth.context';
 
 const emptyAccount = { bankBin: '', accountNumber: '', accountHolder: '' };
 
@@ -14,6 +16,7 @@ function formattedVnd(value: string) {
 }
 
 export default function WalletDetailScreen() {
+  const { user } = useAuth();
   const { walletQuery, wallet, open, opening } = useWalletOverview();
   const profile = walletQuery.data?.myDriverProfile;
   const canOpen =
@@ -68,6 +71,9 @@ export default function WalletDetailScreen() {
               </Text>
             )}
           </View>
+          {user?.id && (
+            <WalletTopupForm key={user.id} ownerId={user.id} refreshWallet={walletQuery.refetch} />
+          )}
           <WalletBankAccounts />
         </>
       ) : walletQuery.loading ? (
