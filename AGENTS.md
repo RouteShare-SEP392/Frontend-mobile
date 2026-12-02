@@ -146,7 +146,6 @@
 - Show approved drivers their platform fee balance on Account, monthly replenishment and receipt-based reports. Never show a top-up request as credited before reconciliation.
 - Keep the driver's VietQR destination distinct from the RouteShare top-up account; chart only server-reported receipt buckets.
 - Snapshot payable rounding on new bookings. Round to the nearest 100 VND after fees and discounts; keep prior settlement policy and per-kilometer rates. Apply the additive rounding migration before deploying booking writers.
-- Round passenger payable totals to the nearest 100 VND throughout trip history display, including legacy fares. Preserve recorded settlement values.
 - Apply the additive settlement migration before upgraded writers; retain legacy behavior for existing versionless active trips. Native two-device acceptance remains required; do not imply the application/cloud DB was migrated.
 
 - Historical details reuse authorized persisted booking/driver totals; keep finalized fares separate from receipts, preserve missing data, and never display sample money. Show the saved route map directly above passenger journey points. In booking history details, show the booking timestamp in the header and the vehicle type, saved booked distance and actual or estimated duration below the map. Show times only in the itinerary, with estimated dropoff before actual dropoff. Driver history details use a scrollable summary with a compact saved-route map, itinerary, passenger bookings, and an expandable “Tiền thực nhận” row showing confirmed receipts minus their platform fees in both the history list and the collapsed detail row. Keep gross receipts and platform fees separate in the breakdown. Render compact booking rows with percentage-only discount tags and expand discounted rows for price details. Show cash for confirmed receipts under the cash-only flow. Keep reports scoped to individual bookings and show the driver’s submitted review inline. No historical GPS tracking or Directions requests.
@@ -195,3 +194,24 @@
 - Track both passenger and driver support cases under "Tài khoản" > "Yêu cầu hỗ trợ". Trip history and case notifications link to the relevant case there.
 
 - Post-trip support follows existing mobile and admin UI patterns. Keep mobile intake compact and accessible, and give admins a filterable queue and case details with the evidence and handling history needed to resolve reports.
+
+- Enable the existing passenger history “Xuất hóa đơn” PDF action per booking after recorded ALIGHT, fare finalization and driver receipt confirmation, independently of trip completion or driver fee balance.
+- Use a fixed conversion of 1 VND per wallet unit. Display wallet amounts with a dedicated RouteShare 3D or 2.5D coin icon in place of the written unit “xu”.
+- On withdrawal request, move the requested wallet units from available to pending withdrawal. Only available units can cover fees or another withdrawal. Eligible drivers initiate automatic bank withdrawals through payOS Payout. Complete the withdrawal on confirmed transfer success and release the hold on confirmed terminal failure. Retain the hold while the outcome is unresolved.
+- The minimum per wallet withdrawal request defaults to 10,000 VND. Apply the configured minimum at submission; later changes apply to new requests.
+- Drivers select a listed bank and verify the account number through Casso before saving. Display the returned beneficiary name read-only and clear verification when bank or account number changes. Enforce one saved destination per driver, bank BIN and account number. Drivers may withdraw to any of their verified destinations regardless of beneficiary name. Admins do not approve destinations. Snapshot the verified destination on the withdrawal request.
+- The planned minimum available wallet balance for new trip publication defaults to 50,000 VND and is configurable through system settings.
+- Use payOS collection to create a unique VietQR payment request for each wallet top-up. Offer a bank app picker through Casso Deeplink with payOS checkout as fallback. On provider-confirmed receipt, record the full deposit, settle outstanding platform fees first, and credit the remainder to available balance.
+- Keep the existing Wallet tab. Prioritize available balance, deposit and withdrawal actions, publication balance guidance, and the five latest transactions with access to full history.
+
+- Generate passenger receipt PDFs on demand through Redis Streams and reuse one private PDF per booking and document version.
+
+- Use original RouteShare branding, icons and artwork in passenger receipt PDFs.
+
+- Generate a new receipt PDF version on the next export after a passenger submits a review following the initial export.
+
+- Round the platform fee receivable for wallet collection once per booking to the nearest 100 VND, with 50 VND rounded up.
+
+- Use backend-provided amounts for fare estimates, finalized payables, confirmed receipts and wallet fees. Format monetary values in the frontend without rounding. Display recorded legacy amounts in booking history, details and receipt PDFs.
+
+- RouteShare bears payOS payout service charges. Hold and transfer the full requested withdrawal amount. Track provider charges separately from driver wallet balances.
