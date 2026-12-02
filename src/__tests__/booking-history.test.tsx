@@ -47,6 +47,7 @@ it('shows real money, saved map and actual journey while keeping the appointment
   await fireEvent.press(ui.getByLabelText(/Xem chi tiết thanh toán/));
   expect(ui.getByText('15.000 đ')).toBeTruthy();
   expect(ui.getByText('Tổng tiền đã chốt')).toBeTruthy();
+  expect(ui.getAllByText('12.345,67 đ')).toHaveLength(2);
   expect(ui.getByText('Chưa ghi nhận phương thức')).toBeTruthy();
   expect(ui.queryByText(/Giảm giá/)).toBeNull();
   await fireEvent.press(ui.getByText('Đóng'));

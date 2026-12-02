@@ -6,6 +6,7 @@ import {
   ScrollView,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -86,6 +87,8 @@ export default function AssistantScreen() {
 
 function AssistantChat({ owner }: { owner: string }) {
   const router = useRouter();
+  const { width, fontScale } = useWindowDimensions();
+  const stackActions = width < 40 + 320 * fontScale;
   const [focused, setFocused] = useState(false);
   useFocusEffect(
     useCallback(() => {
@@ -274,7 +277,7 @@ function AssistantChat({ owner }: { owner: string }) {
           <Pressable
             accessibilityRole="button"
             disabled={busy || dictating}
-            className="min-h-11 justify-center px-2"
+            className="min-h-11 max-w-[35%] shrink justify-center px-2"
             onPress={async () => {
               if (await startNew()) setText('');
             }}
@@ -650,7 +653,11 @@ function AssistantChat({ owner }: { owner: string }) {
                       />
                     ) : (
                       <View className="flex-row flex-wrap items-center gap-2">
-                        <Badge label={trip.role} icon={false} tone="brand" />
+                        <Badge
+                          label={trip.role.replace(/ /g, '\u00a0')}
+                          icon={false}
+                          tone="brand"
+                        />
                         {trip.recurring && <RecurringBadge />}
                       </View>
                     )}
@@ -727,26 +734,30 @@ function AssistantChat({ owner }: { owner: string }) {
                 {messages.length > 0 && (
                   <Text className="text-sm text-muted">Bạn muốn xem thêm gì?</Text>
                 )}
-                <View className="flex-row gap-2">
+                <View className={stackActions ? 'gap-2' : 'flex-row gap-2'}>
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => {
                       void sendBookingAction('VIEW_HISTORY');
                     }}
-                    className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border px-2 py-2 active:opacity-70"
+                    className={`min-h-11 min-w-0 flex-row items-center justify-center gap-2 rounded-xl border border-border px-2 py-2 active:opacity-70 ${stackActions ? '' : 'flex-1'}`}
                   >
                     <Icon icon={History} tone="primary" size="sm" />
-                    <Text className="shrink font-semibold text-primary">Lịch sử chuyến đi</Text>
+                    <Text className="shrink text-center font-semibold text-primary">
+                      Lịch sử chuyến đi
+                    </Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => {
                       void sendBookingAction('VIEW_UPCOMING');
                     }}
-                    className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border px-2 py-2 active:opacity-70"
+                    className={`min-h-11 min-w-0 flex-row items-center justify-center gap-2 rounded-xl border border-border px-2 py-2 active:opacity-70 ${stackActions ? '' : 'flex-1'}`}
                   >
                     <Icon icon={CalendarDays} tone="primary" size="sm" />
-                    <Text className="shrink font-semibold text-primary">Chuyến sắp tới</Text>
+                    <Text className="shrink text-center font-semibold text-primary">
+                      Chuyến sắp tới
+                    </Text>
                   </Pressable>
                 </View>
               </View>

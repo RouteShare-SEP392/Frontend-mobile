@@ -156,7 +156,7 @@ export default function TripSearchResultsScreen() {
             <EmptyState
               art="car-empty"
               artSurface={false}
-              artSize={56}
+              artSize={80}
               compact
               title={
                 r.vehicleFilterLabel

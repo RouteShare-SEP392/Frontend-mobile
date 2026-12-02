@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { vehicleTile } from '@/lib/driver-kyc';
-import { formatVnd } from '@/lib/cost-estimate';
+import { formatRecordedVnd, formatVnd } from '@/lib/cost-estimate';
 import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { BookingStatus } from '@/types';
 import { Badge } from '@/components/ui/primitives';
@@ -73,7 +73,9 @@ export function BookingHistoryRow({
   const rawAmount = booking.fareAmount?.trim();
   const amount = rawAmount ? Number(rawAmount) : NaN;
   const fare =
-    booking.fareFinalized && Number.isFinite(amount) && amount >= 0 ? formatVnd(amount) : null;
+    booking.fareFinalized && Number.isFinite(amount) && amount >= 0
+      ? formatRecordedVnd(amount)
+      : null;
   const rebookRoute = booking.rebookRoute;
   return (
     <TripHistoryRow

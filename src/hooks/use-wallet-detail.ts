@@ -1,0 +1,93 @@
+import { gql } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client/react';
+
+const WALLET = gql`
+  query WalletOverview {
+    myDriverWallet {
+      availableVnd
+      heldVnd
+    }
+    myDriverProfile {
+      verificationStatus
+      verifications {
+        type
+        status
+      }
+    }
+  }
+`;
+const BANKS = gql`
+  query WalletBankDetails {
+    receivingBanks {
+      bin
+      name
+    }
+    myWalletBankAccounts {
+      id
+      bankBin
+      lastFour
+      accountHolder
+      status
+    }
+  }
+`;
+const OPEN = gql`
+  mutation OpenDriverWallet {
+    openDriverWallet {
+      availableVnd
+      heldVnd
+    }
+  }
+`;
+const ADD = gql`
+  mutation AddWalletBank($bankBin: String!, $accountNumber: String!, $accountHolder: String!) {
+    submitWalletBankAccount(
+      bankBin: $bankBin
+      accountNumber: $accountNumber
+      accountHolder: $accountHolder
+    ) {
+      id
+    }
+  }
+`;
+const LOOKUP = gql`
+  mutation LookupWalletBankBeneficiary($bankBin: String!, $accountNumber: String!) {
+    lookupWalletBankBeneficiary(bankBin: $bankBin, accountNumber: $accountNumber)
+  }
+`;
+
+export type Balance = { availableVnd: string; heldVnd: string };
+type Profile = { verificationStatus: string; verifications: { type: string; status: string }[] };
+type BankDetails = {
+  receivingBanks: { bin: string; name: string }[];
+  myWalletBankAccounts: {
+    id: string;
+    bankBin: string;
+    lastFour: string;
+    accountHolder: string;
+    status: string;
+  }[];
+};
+
+export function useWalletOverview() {
+  const walletQuery = useQuery<{ myDriverWallet: Balance | null; myDriverProfile: Profile | null }>(
+    WALLET,
+    { fetchPolicy: 'no-cache' },
+  );
+  const wallet = walletQuery.data?.myDriverWallet;
+  const [open, opening] = useMutation<{ openDriverWallet: Balance }>(OPEN, {
+    fetchPolicy: 'no-cache',
+  });
+  return { walletQuery, wallet, open, opening };
+}
+
+export function useWalletBankAccounts() {
+  const query = useQuery<BankDetails>(BANKS, { fetchPolicy: 'no-cache' });
+  const [add, saving] = useMutation<{ submitWalletBankAccount: { id: string } }>(ADD, {
+    fetchPolicy: 'no-cache',
+  });
+  const [lookup, looking] = useMutation<{ lookupWalletBankBeneficiary: string }>(LOOKUP, {
+    fetchPolicy: 'no-cache',
+  });
+  return { query, add, saving, lookup, looking };
+}
