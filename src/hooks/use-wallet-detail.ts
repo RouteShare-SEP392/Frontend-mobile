@@ -50,6 +50,11 @@ const ADD = gql`
     }
   }
 `;
+const LOOKUP = gql`
+  mutation LookupWalletBankBeneficiary($bankBin: String!, $accountNumber: String!) {
+    lookupWalletBankBeneficiary(bankBin: $bankBin, accountNumber: $accountNumber)
+  }
+`;
 
 export type Balance = { availableVnd: string; heldVnd: string };
 type Profile = { verificationStatus: string; verifications: { type: string; status: string }[] };
@@ -81,5 +86,8 @@ export function useWalletBankAccounts() {
   const [add, saving] = useMutation<{ submitWalletBankAccount: { id: string } }>(ADD, {
     fetchPolicy: 'no-cache',
   });
-  return { query, add, saving };
+  const [lookup, looking] = useMutation<{ lookupWalletBankBeneficiary: string }>(LOOKUP, {
+    fetchPolicy: 'no-cache',
+  });
+  return { query, add, saving, lookup, looking };
 }
