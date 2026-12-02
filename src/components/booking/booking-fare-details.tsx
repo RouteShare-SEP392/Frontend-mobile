@@ -7,18 +7,12 @@ import { Text, View } from 'react-native';
 import { FareDetailsDisclosure, FareLine } from '@/components/fare-breakdown/fare-card';
 import { Badge } from '@/components/ui/primitives';
 import { UberGlyph } from '@/components/ui/uber-glyph';
-import {
-  bookingFare,
-  collectionLabel,
-  historyTime,
-  moneyLabel,
-  roundedPayableLabel,
-} from '@/lib/fare-breakdown';
+import { bookingFare, collectionLabel, historyTime, moneyLabel } from '@/lib/fare-breakdown';
 import type { BookingApi } from '@/types/booking-api';
 
 export function BookingFareDetails({ booking }: { booking: BookingApi }) {
   const fare = bookingFare(booking);
-  const amount = roundedPayableLabel(fare.amount);
+  const amount = moneyLabel(fare.amount);
   const status = collectionLabel(booking, false);
   const paid = status === 'Đã thanh toán';
   const method = paid && Number(fare.amount) > 0 ? (booking.receiptMethod ?? 'CASH') : null;
@@ -42,7 +36,7 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
       <FareLine
         label="Tạm tính lúc đặt"
         detail={booking.requestedAt ? historyTime(booking.requestedAt) : undefined}
-        value={roundedPayableLabel(booking.estimatedTotalAmount)}
+        value={moneyLabel(booking.estimatedTotalAmount)}
       />
       {fare.finalized && discount > 0 && Number.isFinite(discount) && (
         <>
@@ -61,7 +55,7 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
       )}
       <FareLine
         label="Tổng tiền đã chốt"
-        value={roundedPayableLabel(fare.finalized ? fare.amount : null)}
+        value={moneyLabel(fare.finalized ? fare.amount : null)}
         strong
       />
       <View className="my-3 h-px bg-border" />

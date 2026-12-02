@@ -1,25 +1,13 @@
 import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import type { BookingApi } from '@/types/booking-api';
-import { formatRecordedVnd, formatVnd } from '@/lib/cost-estimate';
+import { formatRecordedVnd } from '@/lib/cost-estimate';
 
 export const FARE_UPDATED_NOTIFICATION_TITLE = 'Biểu phí đã cập nhật';
 export function moneyLabel(value?: string | null, allowNegative = false): string {
-  return formatMoneyLabel(value, formatRecordedVnd, allowNegative);
-}
-
-export function roundedPayableLabel(value?: string | null): string {
-  return formatMoneyLabel(value, formatVnd);
-}
-
-function formatMoneyLabel(
-  value: string | null | undefined,
-  format: (amount: number) => string,
-  allowNegative = false,
-): string {
   if (value == null || !value.trim()) return 'Chưa có dữ liệu';
   const amount = Number(value);
   return Number.isFinite(amount) && (allowNegative || amount >= 0)
-    ? format(amount)
+    ? formatRecordedVnd(amount)
     : 'Chưa có dữ liệu';
 }
 
