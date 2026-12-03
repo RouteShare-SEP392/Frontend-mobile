@@ -1,3 +1,5 @@
+import { WalletHistory } from '@/components/payment/wallet-history';
+import { Button } from '@/components/ui/button';
 import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
 import { BookingChatHistoryLink, BookingChatLink } from '@/features/booking-chat/booking-chat-link';
@@ -60,13 +62,16 @@ export function ConfirmedPassengerItem({
   historical = false,
   historyLayout = false,
   showReport = false,
+  initiallyExpanded = false,
 }: {
   booking: BookingApi;
   historical?: boolean;
   historyLayout?: boolean;
   showReport?: boolean;
+  initiallyExpanded?: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(initiallyExpanded);
+  const [showWalletFees, setShowWalletFees] = useState(false);
   if (historical)
     return (
       <View style={styles.item}>
@@ -120,6 +125,14 @@ export function ConfirmedPassengerItem({
                 showOutstandingBadge={!historyLayout}
               />
             )}
+            {historyLayout && booking.collectionState === 'RECEIVED' ? (
+              <>
+                <Button variant="ghost" onPress={() => setShowWalletFees((visible) => !visible)}>
+                  {showWalletFees ? 'Ẩn bút toán ví' : 'Xem bút toán ví'}
+                </Button>
+                {showWalletFees ? <WalletHistory bookingId={booking.id} /> : null}
+              </>
+            ) : null}
           </>
         )}
       </View>

@@ -23,7 +23,7 @@ const SHEET_DEFAULT_RATIO = 0.52;
 
 export default function TripDetailScreen() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, bookingId } = useLocalSearchParams<{ id?: string; bookingId?: string }>();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ['16%', '52%', '90%'], []);
@@ -83,6 +83,7 @@ export default function TripDetailScreen() {
     return (
       <DriverTripHistoryDetail
         trip={trip}
+        focusedBookingId={bookingId}
         onReview={() => router.push({ pathname: '/trip-reviews', params: { tripId: trip.id } })}
       />
     );
