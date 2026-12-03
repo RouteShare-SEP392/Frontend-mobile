@@ -7,6 +7,7 @@ import { BookingCancelModal } from '@/components/booking/booking-cancel-modal';
 import { BookingDetailSummary } from '@/components/booking/booking-detail-summary';
 import { BookingHistorySummary } from '@/components/booking/booking-history-summary';
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
+import { BookingReceiptAction } from '@/components/booking/booking-receipt-action';
 import { BookingTransferAction } from '@/components/booking/booking-transfer-action';
 import { BookingReviewAction } from '@/components/reviews/booking-review-action';
 import { Button } from '@/components/ui/button';
@@ -167,8 +168,20 @@ export default function BookingDetailScreen() {
           ) : null}
           {historical ? (
             <View className="mt-2">
-              <ListRow title="Xuất hóa đơn" subtitle="Chưa hỗ trợ" glyph="download" disabled />
-              <Divider />
+              {currentUserId &&
+              !isDriverOfTrip &&
+              booking.alightedAt &&
+              booking.fareStatus === 'FINALIZED' &&
+              booking.collectionState === 'RECEIVED' &&
+              Number(booking.totalAmount) > 0 ? (
+                <>
+                  <BookingReceiptAction
+                    key={`${reviewKey}:${reviewRating?.key === reviewKey ? (reviewRating.rating ?? '') : ''}`}
+                    bookingId={booking.id}
+                  />
+                  <Divider />
+                </>
+              ) : null}
               <BookingIncidentAction
                 bookingId={booking.id}
                 listRow

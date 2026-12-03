@@ -195,7 +195,7 @@
 
 - Post-trip support follows existing mobile and admin UI patterns. Keep mobile intake compact and accessible, and give admins a filterable queue and case details with the evidence and handling history needed to resolve reports.
 
-- Enable the existing passenger history “Xuất hóa đơn” PDF action per booking after recorded ALIGHT, fare finalization and driver receipt confirmation, independently of trip completion or driver fee balance.
+- Use “Tải biên nhận PDF” for eligible passenger bookings. Label the payment method from persisted booking payment evidence.
 - Use a fixed conversion of 1 VND per wallet unit. Display wallet amounts with a dedicated RouteShare 3D or 2.5D coin icon in place of the written unit “xu”.
 - On withdrawal request, move the requested wallet units from available to pending withdrawal. Only available units can cover fees or another withdrawal. Eligible drivers initiate automatic bank withdrawals through payOS Payout. Complete the withdrawal on confirmed transfer success and release the hold on confirmed terminal failure. Retain the hold while the outcome is unresolved.
 - The minimum per wallet withdrawal request defaults to 10,000 VND. Apply the configured minimum at submission; later changes apply to new requests.
@@ -204,7 +204,7 @@
 - Use payOS collection to create a unique VietQR payment request for each wallet top-up. Offer a bank app picker through Casso Deeplink with payOS checkout as fallback. On provider-confirmed receipt, record the full deposit, settle outstanding platform fees first, and credit the remainder to available balance.
 - Keep the existing Wallet tab. Prioritize available balance, deposit and withdrawal actions, publication balance guidance, and the five latest transactions with access to full history.
 
-- Generate passenger receipt PDFs on demand through Redis Streams and reuse one private PDF per booking and document version.
+- Generate passenger receipt PDFs on demand through BullMQ. Use the PostgreSQL receipt record as durable work state, recover due records when queue work is lost, and reuse one private PDF per booking and document version.
 
 - Use original RouteShare branding, icons and artwork in passenger receipt PDFs.
 
