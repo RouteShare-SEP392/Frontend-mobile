@@ -11,8 +11,9 @@ import { Icon } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ErrorState, LoadingState } from '@/components/ui/states';
-import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
+import { formatVietnamDisplayDate, formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { useAzureUpload } from '@/hooks/use-azure-upload';
+import { RecentSupportSubjects } from '@/features/recent-support-subjects';
 
 const FIELDS = gql`
   fragment SupportCaseFields on SupportCase {
@@ -56,6 +57,8 @@ const DETAIL = gql`
 const CATALOG = gql`
   query PostTripSupportCatalog($bookingId: ID, $tripId: ID) {
     postTripSupportCatalog(bookingId: $bookingId, tripId: $tripId) {
+      bookingCode
+      counterpartName
       phoneSuffix
       subject {
         departure
@@ -121,11 +124,13 @@ const FOLLOW_UP_QUESTIONS: Record<string, string> = {
 const STATES = { QUEUED: 'Đã tiếp nhận', ASSIGNED: 'Đang xử lý', RESOLVED: 'Đã có kết quả' };
 const date = (value: string) => formatVietnamDisplayDate(value) || 'Không rõ ngày';
 
-function SubjectInfo({ subject }: { subject: Subject }) {
+function SubjectInfo({ subject, showTime = false }: { subject: Subject; showTime?: boolean }) {
+  const displayDate = showTime ? formatVietnamDisplayTimestamp(subject.departure) : '';
   return (
     <View className="gap-1">
       <Text className="text-sm text-muted">
-        {subject.role === 'DRIVER' ? 'Tài xế' : 'Hành khách'} · {date(subject.departure)}
+        {subject.role === 'DRIVER' ? 'Tài xế' : 'Hành khách'} ·{' '}
+        {displayDate || date(subject.departure)}
       </Text>
       {subject.pickup && subject.dropoff ? (
         <Text className="text-sm text-ink">
@@ -303,6 +308,8 @@ function Intake({
 }) {
   const { data, loading, error, refetch } = useQuery<{
     postTripSupportCatalog: {
+      bookingCode: string | null;
+      counterpartName: string | null;
       phoneSuffix: string | null;
       issues: Issue[];
       subject: Subject;
@@ -359,9 +366,26 @@ function Intake({
   return (
     <>
       <View className="gap-2 rounded-xl border border-border bg-neutral-50 p-4">
-        <Text className="font-semibold text-ink">Chuyến đi liên quan</Text>
-        <SubjectInfo subject={catalog.subject} />
+        <Text className="font-semibold text-ink">
+          {bookingId ? 'Lượt đặt đang báo cáo' : 'Chuyến đang báo cáo'}
+        </Text>
+        <SubjectInfo subject={catalog.subject} showTime />
+        {catalog.counterpartName ? (
+          <Text className="text-sm text-ink">
+            {catalog.subject.role === 'DRIVER' ? 'Hành khách' : 'Tài xế'}: {catalog.counterpartName}
+          </Text>
+        ) : null}
+        {catalog.bookingCode ? (
+          <Text className="text-sm text-muted">Mã đặt chỗ: {catalog.bookingCode}</Text>
+        ) : null}
+        <Text className="text-sm text-muted">
+          Nếu chưa đúng, quay lại để mở đúng {bookingId ? 'lượt đặt' : 'chuyến'}.
+        </Text>
       </View>
+      <Text className="text-sm text-muted">
+        Quản trị viên sẽ xem xét sự cố và phản hồi trong Yêu cầu hỗ trợ. Gửi báo cáo không tự động
+        trừ điểm.
+      </Text>
       {!topics.size ? <Text className="text-muted">Chưa có mục hỗ trợ phù hợp.</Text> : null}
       <Text className="font-bold text-ink">Chọn chủ đề</Text>
       <View className="flex-row flex-wrap gap-2">
@@ -527,7 +551,7 @@ function Intake({
               });
             }}
           >
-            {sending ? 'Đang gửi…' : 'Gửi yêu cầu'}
+            {sending ? 'Đang gửi…' : 'Gửi báo cáo sự cố'}
           </Button>
           {result.error ? (
             <Text accessibilityRole="alert" className="text-danger">
@@ -542,12 +566,14 @@ function Intake({
 
 export default function SupportCasesScreen() {
   const router = useRouter();
-  const { id, bookingId, tripId } = useLocalSearchParams<{
+  const { id, bookingId, tripId, pick } = useLocalSearchParams<{
     id?: string;
     bookingId?: string;
     tripId?: string;
+    pick?: string;
   }>();
   const intake = !id && Boolean(bookingId || tripId);
+  const pickingSubject = !id && !intake && pick === '1';
   const open = (caseId: string) =>
     router.replace({ pathname: '/support-cases', params: { id: caseId } });
   return (
@@ -558,7 +584,9 @@ export default function SupportCasesScreen() {
       contentClassName="gap-3 p-4 pb-8"
       header={
         <ScreenHeader
-          title={intake ? 'Báo cáo sự cố' : 'Yêu cầu hỗ trợ'}
+          title={
+            intake ? 'Báo cáo sự cố' : pickingSubject ? 'Tìm chuyến để báo cáo' : 'Yêu cầu hỗ trợ'
+          }
           leading={intake ? <Icon icon={ClipboardList} tone="ink" /> : undefined}
           onBack={id ? () => router.dismissTo('/support-cases') : undefined}
         />
@@ -568,10 +596,20 @@ export default function SupportCasesScreen() {
         <CaseDetail key={id} id={id} open={open} />
       ) : intake ? (
         <Intake key={bookingId ?? tripId} bookingId={bookingId} tripId={tripId} open={open} />
+      ) : pickingSubject ? (
+        <RecentSupportSubjects />
       ) : (
-        <CaseList
-          open={(caseId) => router.push({ pathname: '/support-cases', params: { id: caseId } })}
-        />
+        <>
+          <Button
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/support-cases', params: { pick: '1' } })}
+          >
+            Tìm chuyến để báo cáo
+          </Button>
+          <CaseList
+            open={(caseId) => router.push({ pathname: '/support-cases', params: { id: caseId } })}
+          />
+        </>
       )}
     </Screen>
   );

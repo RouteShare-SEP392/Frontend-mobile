@@ -154,6 +154,9 @@ export default function BookingDetailScreen() {
               onRating={showStarsInHeader ? onReviewRating : undefined}
             />
           ) : null}
+          {!historical && booking.alightedAt && hasConfirmedBooking(booking) ? (
+            <BookingIncidentAction bookingId={booking.id} listRow postTrip />
+          ) : null}
           {canCancel ? (
             <Button
               variant="danger"

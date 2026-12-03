@@ -93,11 +93,19 @@ export function ConfirmedPassengerItem({
           </Text>
         </Pressable>
         {showReport ? (
-          <BookingIncidentAction
-            bookingId={booking.id}
-            listRow
-            postTrip={hasConfirmedBooking(booking)}
-          />
+          <>
+            {!expanded ? (
+              <Text style={styles.caption}>
+                Giờ hẹn đón: {historyTime(booking.plannedPickupTime)} · Mã {booking.bookingCode}
+              </Text>
+            ) : null}
+            <BookingIncidentAction
+              bookingId={booking.id}
+              listRow
+              postTrip={hasConfirmedBooking(booking)}
+              label={`Báo cáo sự cố · ${booking.passengerDisplayName || 'Hành khách'}`}
+            />
+          </>
         ) : null}
         {expanded && (
           <>
@@ -134,6 +142,9 @@ export function ConfirmedPassengerItem({
       </View>
       {booking.status === 'CONFIRMED' && !booking.alightedAt ? (
         <BookingChatLink bookingId={booking.id} />
+      ) : null}
+      {(booking.alightedAt || booking.status === 'CANCELLED') && hasConfirmedBooking(booking) ? (
+        <BookingIncidentAction bookingId={booking.id} listRow postTrip />
       ) : null}
       {booking.fareStatus === 'FINALIZED' && booking.supportsDropoffSettlement ? (
         <BookingPaymentPanel booking={booking} isOwnerDriver />

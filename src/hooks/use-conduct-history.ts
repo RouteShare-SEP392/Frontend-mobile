@@ -5,6 +5,8 @@ export type ConductRole = 'PASSENGER' | 'DRIVER';
 interface Decision {
   id: string;
   title: string;
+  code: string;
+  topicLabel: string | null;
   delta: number;
   reason: string;
   createdAt: string;
@@ -24,6 +26,8 @@ const HISTORY: TypedDocumentNode<
       items {
         id
         title
+        code
+        topicLabel
         delta
         reason
         createdAt

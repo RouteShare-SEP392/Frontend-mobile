@@ -25,7 +25,8 @@ describe('SosButton', () => {
     await fireEvent(button(), 'pressIn');
     await act(async () => jest.advanceTimersByTime(3000));
     expect(screen.getByText('Hỗ trợ khẩn cấp')).toBeTruthy();
-    expect(screen.getByText(/chưa hỗ trợ gửi SMS/)).toBeTruthy();
+    expect(open).not.toHaveBeenCalled();
+    expect(screen.getByText(/Bạn cần bấm gọi trên điện thoại/)).toBeTruthy();
     expect(screen.queryByText(/Đã gửi SMS|Đang ghi âm/)).toBeNull();
     await fireEvent.press(screen.getByLabelText('Gọi 113'));
     expect(open).toHaveBeenCalledWith('tel:113');

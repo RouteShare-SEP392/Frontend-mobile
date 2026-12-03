@@ -53,9 +53,12 @@ export default function ConductHistoryScreen() {
             }
           >
             <Text className="text-sm text-muted">
-              Điểm tuân thủ · {role === 'PASSENGER' ? 'Hành khách' : 'Tài xế'}
+              Điểm tuân thủ tháng này · {role === 'PASSENGER' ? 'Hành khách' : 'Tài xế'}
             </Text>
             <Text className="text-2xl font-bold text-ink">{history.balance}/12 điểm</Text>
+            <Text className="mt-1 text-sm text-muted">
+              Điểm về 12 vào đầu tháng theo giờ Việt Nam. Lịch sử các tháng trước vẫn được lưu.
+            </Text>
             {history.balance <= 4 && (
               <Text className="mt-1 text-warning-strong">
                 {history.balance === 0
@@ -74,7 +77,7 @@ export default function ConductHistoryScreen() {
           )}
           {history.items.map((item) => {
             const expanded = open === item.id;
-            const label = `${item.delta < 0 ? '−' : '+'}${Math.abs(item.delta)} điểm`;
+            const label = item.delta < 0 ? `−${Math.abs(item.delta)} điểm` : 'Quyết định đảo';
             return (
               <Card key={item.id} className="p-0 border-border">
                 <Pressable
@@ -85,8 +88,11 @@ export default function ConductHistoryScreen() {
                 >
                   <View className="min-w-0 flex-1 gap-1">
                     <Text className="text-base font-bold text-ink">
-                      {item.delta > 0 ? 'Hoàn điểm: ' : ''}
+                      {item.delta > 0 ? 'Đảo quyết định: ' : ''}
                       {item.title}
+                    </Text>
+                    <Text className="text-sm text-muted">
+                      {item.topicLabel ?? 'Chưa phân nhóm'} · {item.code}
                     </Text>
                     <Text className="text-sm text-muted">
                       {date.format(new Date(item.createdAt))}
@@ -103,9 +109,14 @@ export default function ConductHistoryScreen() {
                 {expanded && (
                   <View className="gap-2 border-t border-border p-4">
                     <Text className="font-bold text-ink">
-                      {item.delta < 0 ? 'Lý do trừ điểm' : 'Lý do hoàn điểm'}
+                      {item.delta < 0 ? 'Lý do trừ điểm' : 'Lý do đảo quyết định'}
                     </Text>
                     <Text className="text-ink">{item.reason}</Text>
+                    {item.delta > 0 && (
+                      <Text className="text-muted">
+                        Đảo quyết định của tháng trước không cộng điểm vào tháng này.
+                      </Text>
+                    )}
                     {item.delta < 0 && (
                       <Text className="text-muted">
                         Thời điểm xảy ra:{' '}
