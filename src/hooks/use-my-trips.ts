@@ -125,7 +125,7 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
   );
   const openSearch = useCallback(() => router.push('/search'), [router]);
   const rebook = useRebookTrip();
-  const openPublish = useCallback(() => router.push('/(tabs)/publish'), [router]);
+  const openPublish = useCallback(() => router.push('/publish'), [router]);
   const refresh = useCallback(async () => {
     setNow(Date.now());
     await Promise.all([refetch(), refetchBookings(), refetchCounts()]);

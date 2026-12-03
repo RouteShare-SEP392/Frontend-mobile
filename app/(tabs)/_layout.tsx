@@ -161,7 +161,6 @@ export default function TabLayout() {
             tabBarAccessibilityLabel: 'Chuyến đi của tôi',
           }}
         />
-        <Tabs.Screen name="publish" options={{ title: 'Đăng chuyến', href: null }} />
         <Tabs.Screen
           name="messages"
           options={{

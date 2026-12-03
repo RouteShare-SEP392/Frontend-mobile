@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, waitFor, fireEvent } from '@testing-library/react-native';
-import PublishScreen from '../../app/(tabs)/publish';
+import PublishScreen from '../../app/publish';
 
 const mockRefetch = jest.fn();
 const mockReplace = jest.fn();

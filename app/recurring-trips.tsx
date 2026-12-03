@@ -127,7 +127,7 @@ function TemplateList() {
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/(tabs)/publish', params: { recurring: '1' } })}
+          onPress={() => router.push({ pathname: '/publish', params: { recurring: '1' } })}
           className="min-h-12 flex-row items-center justify-center gap-2 rounded-xl bg-brand-700 px-4"
         >
           <Plus size={18} color={colors.onPrimary} />
@@ -358,7 +358,7 @@ function TemplateList() {
                 onPress={() => {
                   setExpandedId(null);
                   router.push({
-                    pathname: '/(tabs)/publish',
+                    pathname: '/publish',
                     params: { recurringTemplateId: selectedTemplate.id },
                   });
                 }}
@@ -512,7 +512,7 @@ function BatchScreen({ templateId }: { templateId: string }) {
               className="p-3"
               onPress={() =>
                 router.push({
-                  pathname: '/(tabs)/publish',
+                  pathname: '/publish',
                   params: { recurringTemplateId: templateId },
                 })
               }
