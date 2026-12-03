@@ -52,6 +52,7 @@ export default function WalletDetailScreen() {
   const [openedWallet, setOpenedWallet] = useState<Balance>();
   const [action, setAction] = useState<'topup' | 'withdraw'>();
   const balance = wallet ?? openedWallet;
+  const publicationMinimum = walletQuery.data?.appSettings?.walletMinPublicationBalanceVnd;
 
   async function openWallet() {
     setError('');
@@ -103,6 +104,16 @@ export default function WalletDetailScreen() {
                     <WalletCoin size={24} />
                   </View>
                 </View>
+                {publicationMinimum != null ? (
+                  <View className="mt-1 flex-row flex-wrap items-center gap-x-1">
+                    <Text className="text-sm font-medium" style={{ color: palette.white }}>
+                      Tối thiểu để đăng chuyến: {formattedVnd(String(publicationMinimum))}
+                    </Text>
+                    <View accessible accessibilityLabel="xu">
+                      <WalletCoin size={14} />
+                    </View>
+                  </View>
+                ) : null}
               </View>
               <View accessible={false} className="shrink-0">
                 <UberTileIcon name="wallet" size={62} />
