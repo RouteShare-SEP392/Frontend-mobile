@@ -17,6 +17,7 @@ import { apolloClient } from '@/graphql/apollo-client';
 import type { PublicationPreview } from '@/hooks/use-ai-assistant';
 import { usePublishBaseline } from '@/hooks/use-publish-baseline';
 import { decodePolyline } from '@/utils/decode-polyline';
+import { useRouter } from 'expo-router';
 
 const CONFIRM = gql`
   mutation ConfirmAssistantPublication($id: ID!) {
@@ -51,9 +52,12 @@ export function AssistantPublicationPreview({
   busyAddingStop: boolean;
   latestReply?: string;
 }) {
+  const router = useRouter();
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const walletBlocked =
+    /^(Số dư ví khả dụng|Bạn chưa mở ví tài xế|Ví còn phí nền tảng|Vui lòng mở ví)/.test(error);
   const [pickingStop, setPickingStop] = useState(false);
   const { baseline, busy: baselineBusy, error: baselineError, prepare } = usePublishBaseline();
   const [attemptedStop, setAttemptedStop] = useState(false);
@@ -215,9 +219,16 @@ export function AssistantPublicationPreview({
                   )}
                 </View>
                 {error && (
-                  <Text accessibilityRole="alert" className="text-danger">
-                    {error}
-                  </Text>
+                  <View className="gap-2 rounded-xl bg-danger-soft p-3">
+                    <Text accessibilityRole="alert" className="text-danger">
+                      {error}
+                    </Text>
+                    {walletBlocked && (
+                      <Button variant="secondary" onPress={() => router.push('/wallet-detail')}>
+                        Mở Ví
+                      </Button>
+                    )}
+                  </View>
                 )}
                 {attemptedStop && !busyAddingStop && latestReply && (
                   <Text accessibilityLiveRegion="polite" className="text-muted">
