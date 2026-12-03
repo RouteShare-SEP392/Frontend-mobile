@@ -49,12 +49,6 @@ type Destination = {
   lastFour: string;
   accountHolder: string;
 };
-const statuses = {
-  QUEUED: 'Đang chờ xử lý',
-  PROCESSING: 'Đang xử lý',
-  SUCCEEDED: 'Thành công',
-  FAILED: 'Thất bại',
-};
 const money = (amount: string | number) => String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 function DestinationDetails({ bank }: { bank: Destination }) {
@@ -257,12 +251,6 @@ export function WalletWithdrawalForm({
           {error}
         </Text>
       ) : null}
-      {(history.data?.myWalletWithdrawals ?? []).map((item) => (
-        <View key={item.id} className="gap-1 border-t border-border pt-3">
-          <Text className="font-semibold text-ink">{money(item.amountVnd)} xu</Text>
-          <Text className="text-muted">{statuses[item.status]}</Text>
-        </View>
-      ))}
     </View>
   );
 }

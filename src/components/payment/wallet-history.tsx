@@ -168,6 +168,11 @@ export function WalletHistory() {
         const open = selected === key;
         const success = ['CREDITED', 'SUCCEEDED'].includes(entry.status);
         const closed = ['CANCELLED', 'EXPIRED', 'FAILED'].includes(entry.status);
+        const statusLabel =
+          entry.kind === 'WITHDRAWAL' && entry.status === 'FAILED'
+            ? 'Đã hoàn xu'
+            : (statuses[entry.status] ?? entry.status);
+        const pending = ['PENDING_PAYMENT', 'PROCESSING'].includes(entry.status);
         return (
           <View key={key} className="gap-1">
             {showDay && (
@@ -209,18 +214,16 @@ export function WalletHistory() {
                       </Text>
                       <WalletCoin size={16} />
                     </View>
-                    <View
-                      className={`self-end rounded-lg px-2 py-1 ${closed ? 'bg-danger-soft' : success ? 'bg-success-soft' : 'bg-surface-muted'}`}
-                    >
-                      <Text
-                        className={`text-right text-xs font-medium ${closed ? 'text-danger-strong' : success ? 'text-success' : 'text-muted'}`}
-                      >
-                        {entry.status === 'CANCELLED'
-                          ? 'Đã\u00a0hủy'
-                          : (statuses[entry.status] ?? entry.status)}
-                      </Text>
-                    </View>
                   </View>
+                </View>
+                <View
+                  className={`max-w-full self-end rounded-lg px-2 py-1 ${closed ? 'bg-danger-soft' : success ? 'bg-success-soft' : pending ? 'bg-warning-soft' : 'bg-surface-muted'}`}
+                >
+                  <Text
+                    className={`text-right text-xs font-medium ${closed ? 'text-danger-strong' : success ? 'text-success' : pending ? 'text-warning-strong' : 'text-muted'}`}
+                  >
+                    {statusLabel}
+                  </Text>
                 </View>
                 {open && (
                   <View className="gap-1 border-t border-border pt-2">
