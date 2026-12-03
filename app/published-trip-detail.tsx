@@ -235,9 +235,11 @@ export default function TripDetailScreen() {
                 size="lg"
                 fullWidth
                 accessibilityLabel="Chọn điểm và xem giá"
-                onPress={() =>
-                  router.push({ pathname: '/booking/review', params: { tripId: id ?? '' } })
-                }
+                disabled={!trip}
+                onPress={() => {
+                  if (trip)
+                    router.push({ pathname: '/booking/segment', params: { tripId: trip.id } });
+                }}
               >
                 Chọn điểm và xem giá
               </Button>

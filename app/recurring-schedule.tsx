@@ -75,7 +75,7 @@ function Schedule({ templateId }: { templateId: string }) {
               accessibilityRole="button"
               className="min-h-11 justify-center"
               onPress={() =>
-                router.push({ pathname: '/booking/review', params: { tripId: item.tripId } })
+                router.push({ pathname: '/booking/segment', params: { tripId: item.tripId } })
               }
             >
               <Text className="text-primary font-semibold">Kiểm tra chặng và ghế</Text>

@@ -174,6 +174,17 @@ export function PlaceSearchPanel(p: Props) {
 
   return (
     <View className="flex-1 bg-surface">
+      <View className="items-center px-4 py-2">
+        <Pressable
+          onPress={p.onOpenMap}
+          className="min-h-11 flex-row items-center rounded-full border border-border bg-surface px-4 active:bg-surface-muted"
+          accessibilityRole="button"
+          accessibilityLabel="Chọn trên bản đồ"
+        >
+          <UberGlyph name="map" size={16} tone="ink" />
+          <Text className="ml-2 text-sm font-semibold text-ink">Chọn trên bản đồ</Text>
+        </Pressable>
+      </View>
       <FlatList
         data={data}
         keyExtractor={(row) => row.key}
@@ -190,20 +201,8 @@ export function PlaceSearchPanel(p: Props) {
           </>
         }
         ListEmptyComponent={empty ?? undefined}
-        contentContainerStyle={{ paddingBottom: 96 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       />
-
-      <View className="absolute bottom-6 left-0 right-0 items-center" pointerEvents="box-none">
-        <Pressable
-          onPress={p.onOpenMap}
-          className="flex-row items-center h-10 px-4 rounded-full bg-surface border border-neutral-100 shadow-md active:bg-surface-muted"
-          accessibilityRole="button"
-          accessibilityLabel="Chọn trên bản đồ"
-        >
-          <UberGlyph name="map" size={16} tone="ink" />
-          <Text className="ml-2 text-sm font-semibold text-ink">Chọn trên bản đồ</Text>
-        </Pressable>
-      </View>
     </View>
   );
 }

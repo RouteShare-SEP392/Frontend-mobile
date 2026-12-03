@@ -44,7 +44,7 @@ export default function BookingReviewScreen() {
         <View className="bg-surface rounded-2xl px-4 py-3 mb-4 border border-border flex-row items-center justify-between">
           <Text className="font-semibold text-ink">Bạn đang đặt: {r.seats} chỗ</Text>
           <Pressable
-            onPress={() => r.router.navigate('/search')}
+            onPress={r.changeSelection}
             accessibilityRole="button"
             className="min-h-11 justify-center pl-3"
           >
@@ -59,6 +59,18 @@ export default function BookingReviewScreen() {
               <Text className="font-bold text-danger">Thử lại</Text>
             </Pressable>
           </View>
+        )}
+        {r.trip && (
+          <BookingDriverCard
+            name={r.trip.driver?.fullName || 'Chưa có thông tin tài xế'}
+            vehicleLabel={[r.trip.vehicle?.make, r.trip.vehicle?.model].filter(Boolean).join(' ')}
+            vehiclePlate={r.trip.vehicle?.plateNumber}
+            luggageLabel={luggageAllowedLabel(r.trip.luggageAllowed)}
+            avatarUrl={r.trip.driver?.avatarUrl}
+            driverStats={r.trip.driver}
+            vehiclePhotoUrl={r.trip.vehicle?.photoUrl}
+            vehicleType={r.trip.vehicle?.vehicleType}
+          />
         )}
         {r.preview && r.trip && (
           <>
@@ -77,27 +89,13 @@ export default function BookingReviewScreen() {
             </Pressable>
           </View>
         )}
-        {r.trip && (
-          <>
-            <BookingDriverCard
-              name={r.trip.driver?.fullName || 'Tài xế RouteShare'}
-              vehicleLabel={[r.trip.vehicle?.make, r.trip.vehicle?.model].filter(Boolean).join(' ')}
-              vehiclePlate={r.trip.vehicle?.plateNumber}
-              luggageLabel={luggageAllowedLabel(r.trip.luggageAllowed)}
-              avatarUrl={r.trip.driver?.avatarUrl}
-              driverStats={r.trip.driver}
-              vehiclePhotoUrl={r.trip.vehicle?.photoUrl}
-              vehicleType={r.trip.vehicle?.vehicleType}
-            />
-            {r.trip.recurringTemplateId && r.preview && (
-              <RequestRecurringEnrollment
-                key={r.trip.id}
-                templateId={r.trip.recurringTemplateId}
-                preview={r.preview}
-                onContinue={() => void r.refetch().catch(() => undefined)}
-              />
-            )}
-          </>
+        {r.trip?.recurringTemplateId && r.preview && (
+          <RequestRecurringEnrollment
+            key={r.trip.id}
+            templateId={r.trip.recurringTemplateId}
+            preview={r.preview}
+            onContinue={() => void r.refetch().catch(() => undefined)}
+          />
         )}
       </ScrollView>
       <View className="gap-3 border-t border-border bg-surface px-4 pb-2 pt-3">
@@ -158,7 +156,9 @@ export default function BookingReviewScreen() {
               ? 'Đang gửi yêu cầu...'
               : r.unknownOutcome
                 ? 'Kiểm tra lại'
-                : `Đặt ${r.seats} chỗ`}
+                : approval
+                  ? `Đặt ${r.seats} chỗ`
+                  : 'Gửi yêu cầu đặt chỗ'}
           </Text>
         </Pressable>
       </View>

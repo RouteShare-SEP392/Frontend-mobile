@@ -11,6 +11,7 @@ export function RouteMarker({
   smallDot = false,
   solidDestination = false,
   surfaceColor = colors.white,
+  pinColor: customPinColor,
 }: {
   kind: 'origin' | 'destination' | 'rest' | 'pickup' | 'rest-pin';
   compact?: boolean;
@@ -18,11 +19,13 @@ export function RouteMarker({
   solidDestination?: boolean;
   index?: number;
   surfaceColor?: string;
+  pinColor?: string;
 }) {
   const isPin = kind === 'destination' || kind === 'pickup' || kind === 'rest-pin';
   const outlined = kind === 'destination' && !solidDestination;
   const pinColor =
-    kind === 'rest-pin' ? colors.warning : kind === 'pickup' ? colors.primary : colors.danger;
+    customPinColor ??
+    (kind === 'rest-pin' ? colors.warning : kind === 'pickup' ? colors.primary : colors.danger);
   return (
     <View
       cssInterop={false}
