@@ -1,4 +1,5 @@
 import React from 'react';
+import { Alert } from 'react-native';
 import { PublishScheduleStep } from '../components/publish/publish-schedule-step';
 import { renderHook, act, render, waitFor, fireEvent } from '@testing-library/react-native';
 import { usePublishTrip } from '../hooks/use-publish-trip';
@@ -186,6 +187,32 @@ it('masks server errors and retains waypoints for retry', async () => {
   expect(result.current.waypoints).toHaveLength(1);
   expect(result.current.routeData).not.toBeNull();
   expect(result.current.isRouteCurrent).toBe(true);
+});
+
+it('opens wallet top-up from step five and retries the same trip draft', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  try {
+    const message =
+      'Cần có 12.000 đ trong ví để đăng chuyến (phí nền tảng dự kiến: 12.000 đ). Bạn cần nạp thêm 2.000 đ.';
+    mockMutation.mockRejectedValueOnce({
+      errors: [{ message, extensions: { code: 'DRIVER_FEE_BALANCE_EXHAUSTED' } }],
+    });
+    const { result } = await ready();
+    await act(async () => result.current.setCurrentStep(5));
+    await act(async () => result.current.handleSubmitTrip());
+    expect(result.current.currentStep).toBe(5);
+    expect(result.current.submissionError).toBe(message);
+    alert.mock.calls[0][2]?.find((button) => button.text === 'Mở Ví')?.onPress?.();
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/wallet-detail',
+      params: { fromPublish: '1' },
+    });
+    await act(async () => result.current.handleSubmitTrip());
+    expect(mockMutation.mock.calls[1][0]).toEqual(mockMutation.mock.calls[0][0]);
+    expect(result.current.submissionSuccess).toBe(true);
+  } finally {
+    alert.mockRestore();
+  }
 });
 
 it('shows suspension rejection without discarding the confirmed route or current step', async () => {

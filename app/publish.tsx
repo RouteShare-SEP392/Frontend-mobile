@@ -54,7 +54,7 @@ export default function PublishScreen() {
     );
   }
 
-  if (eligibility.status !== 'ready') {
+  if (eligibility.status !== 'ready' && (!eligibility.hasChecked || !isDriverApproved)) {
     return (
       <PublishEligibilityGate
         checking={eligibility.status === 'checking'}
@@ -114,5 +114,19 @@ export default function PublishScreen() {
     );
   }
 
-  return <PublishWizardPage wizard={wizard} onAddVehicle={openVehicleOnboarding} />;
+  const checkingEligibility = eligibility.status !== 'ready';
+  return (
+    <View className="flex-1 bg-canvas">
+      <View style={{ flex: 1, display: checkingEligibility ? 'none' : 'flex' }}>
+        <PublishWizardPage wizard={wizard} onAddVehicle={openVehicleOnboarding} />
+      </View>
+      {checkingEligibility && (
+        <PublishEligibilityGate
+          checking={eligibility.status === 'checking'}
+          retrySeconds={eligibility.retrySeconds}
+          onRetry={() => void eligibility.refresh()}
+        />
+      )}
+    </View>
+  );
 }

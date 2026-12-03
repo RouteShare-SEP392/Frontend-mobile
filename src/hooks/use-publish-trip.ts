@@ -14,10 +14,12 @@ import {
 } from '@/graphql/recurring/recurring-trips';
 import {
   isDefinitiveTripRejection,
+  isPublicationWalletError,
   publishTripError,
   tripRouteError,
 } from '@/lib/publish-trip-errors';
 import { usePublishBaseline } from './use-publish-baseline';
+import { usePublishWallet } from '@/hooks/use-publish-wallet';
 import { nearestRoutePoint, parseAllowedArea, isPointInAllowedArea } from '@/lib/route-proximity';
 import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import { useMutation, useLazyQuery, useQuery } from '@apollo/client/react';
@@ -44,6 +46,7 @@ export function usePublishTrip(
   refreshEligibility?: () => Promise<unknown>,
 ) {
   const router = useRouter();
+  const showWalletBlock = usePublishWallet();
   const params = useLocalSearchParams<{
     recurring?: string;
     editTripId?: string;
@@ -574,6 +577,7 @@ export function usePublishTrip(
       setTemplateSaveUncertain(false);
     }
     setSubmissionError(result.message);
+    if (isPublicationWalletError(error)) showWalletBlock(result.message);
     if (result.baselineInvalid) {
       invalidateRoute();
       invalidateBaseline();

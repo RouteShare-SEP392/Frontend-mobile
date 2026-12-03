@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/primitives';
 import type { BookingApi } from '@/types/booking-api';
@@ -24,7 +24,7 @@ export function BookingPaymentCard({
   isOwnerDriver,
   showOutstandingBadge = true,
   onReceived,
-  onReportUnpaid,
+  driverReceiptAction,
   pending = false,
   error,
   transferAction,
@@ -33,7 +33,7 @@ export function BookingPaymentCard({
   isOwnerDriver: boolean;
   showOutstandingBadge?: boolean;
   onReceived?: () => Promise<unknown>;
-  onReportUnpaid?: () => Promise<unknown>;
+  driverReceiptAction?: React.ReactNode;
   pending?: boolean;
   error?: string | null;
   transferAction?: React.ReactNode;
@@ -98,29 +98,32 @@ export function BookingPaymentCard({
           )}
         </View>
       )}
-      {isOwnerDriver && !free && !received && onReceived && booking.supportsDropoffSettlement && (
-        <Button
-          fullWidth
-          className="mt-3"
-          loading={pending}
-          accessibilityLabel={`Xác nhận đã thu ${formatVnd(amount)}`}
-          onPress={() => void onReceived().catch(() => {})}
-        >
-          {`Xác nhận đã thu ${formatVnd(amount)}`}
-        </Button>
-      )}
+      {isOwnerDriver &&
+        !free &&
+        !received &&
+        booking.supportsDropoffSettlement &&
+        (driverReceiptAction ??
+          (onReceived && (
+            <Button
+              fullWidth
+              className="mt-3"
+              loading={pending}
+              accessibilityLabel={`Xác nhận đã thu ${formatVnd(amount)}`}
+              onPress={() =>
+                Alert.alert(
+                  'Xác nhận đã thu tiền?',
+                  `Chỉ xác nhận khi đã nhận đủ ${formatVnd(amount)}.`,
+                  [
+                    { text: 'Để sau', style: 'cancel' },
+                    { text: 'Đã nhận tiền mặt', onPress: () => void onReceived().catch(() => {}) },
+                  ],
+                )
+              }
+            >
+              {`Xác nhận đã thu ${formatVnd(amount)}`}
+            </Button>
+          )))}
       {!free && !received && transferAction}
-      {isOwnerDriver && !free && !received && onReportUnpaid && (
-        <Button
-          variant="ghost"
-          fullWidth
-          className="mt-1"
-          disabled={pending}
-          onPress={() => void onReportUnpaid().catch(() => {})}
-        >
-          Hành khách chưa trả
-        </Button>
-      )}
       {!!error && (
         <Text accessibilityRole="alert" className="text-danger mt-2">
           {error}

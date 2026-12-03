@@ -139,6 +139,7 @@
 
 - Policy-versioned dropoff records ALIGHT and finalizes fare immediately; notify the passenger of the amount and revoke GPS. Owner-driver receipt confirmation is separate and can occur after trip completion. No passenger demo-payment button.
 - Preserve finalized fares and historical BOARD occupancy. Allow operational completion with "Chưa thu"; never infer receipt or passenger fault from lifecycle status.
+- Keep "Chưa thu" as a status only on the mobile receipt screen. Require explicit confirmation of the amount and actual receipt method; route payment disputes to support.
 - Voluntary early exit requires passenger consent to the point/amount/retained booked-route obligation plus driver exit confirmation. Remaining-interval base obligations cover later passengers even if unpaid; charge only uncovered costs, possibly zero. Distinguish financial obligations from physical occupancy and receipts; see master context.
 - Zero covered bookings require no receipt and add no duplicate platform fee. Breakdown waives onboard bookings only; preserve previously alighted finalized debts, including uncollected amounts, without automatic fault/refund.
 - Keep app labels short. Driver fee-remittance and provider integrations are deferred; no wallet/escrow or overdue publishing restriction is included.
@@ -203,6 +204,7 @@
 - The minimum per wallet withdrawal request defaults to 10,000 VND. Apply the configured minimum at submission; later changes apply to new requests.
 - Drivers select a listed bank and verify the account number through Casso before saving. Show saved withdrawal destinations as compact masked rows. Open destination entry in a modal and look up a valid account when its field loses focus. Display the returned beneficiary name read-only and clear verification when bank or account number changes. Enforce one saved destination per driver, bank BIN and account number. Drivers may withdraw to any of their verified destinations regardless of beneficiary name. Admins do not approve destinations. Snapshot the verified destination on the withdrawal request.
 - The planned minimum available wallet balance for new trip publication defaults to 50,000 VND and is configurable through system settings.
+- Handle wallet rejections on final publication. Push top-up over the existing draft and preserve step 5 and selected dates for explicit retry.
 - Use payOS collection to create a unique VietQR payment request for each wallet top-up. Offer a bank app picker through Casso Deeplink with payOS checkout as fallback. On provider-confirmed receipt, record the full deposit, settle outstanding platform fees first, and credit the remainder to available balance.
 - Keep the existing Wallet tab. Prioritize available balance, deposit and withdrawal actions, publication balance guidance, and the five latest transactions with access to full history.
 

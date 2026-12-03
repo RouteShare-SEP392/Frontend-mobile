@@ -11,18 +11,6 @@ export const CONFIRM_BOOKING_RECEIPT = gql`
     }
   }
 `;
-export const REPORT_BOOKING_UNPAID = gql`
-  mutation ReportBookingUnpaid($bookingId: ID!, $note: String) {
-    reportBookingUnpaid(bookingId: $bookingId, note: $note) {
-      bookingId
-      fareStatus
-      totalAmount
-      collectionState
-      receiptConfirmedAt
-      exemptionReason
-    }
-  }
-`;
 export const PROPOSE_EARLY_DROPOFF = gql`
   mutation ProposeEarlyDropoff(
     $bookingId: ID!

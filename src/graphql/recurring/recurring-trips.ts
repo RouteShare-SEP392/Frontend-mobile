@@ -52,6 +52,7 @@ export interface RecurringDate {
   departureTime: string;
   state: string;
   reason?: string | null;
+  reasonCode?: string | null;
   tripId?: string | null;
 }
 export interface BatchPreview {
@@ -180,6 +181,7 @@ export const PUBLISH_RECURRING_BATCH = gql`
         departureTime
         state
         reason
+        reasonCode
         tripId
       }
     }

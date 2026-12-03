@@ -109,6 +109,7 @@ export function usePublishEligibility(
 
   return {
     status,
+    hasChecked: checkedAt > 0,
     refresh,
     revalidate,
     retrySeconds,

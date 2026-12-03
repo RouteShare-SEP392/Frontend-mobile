@@ -25,18 +25,24 @@ export function BookingPaymentPanel({
       isOwnerDriver={isOwnerDriver}
       showOutstandingBadge={showOutstandingBadge}
       onReceived={receipt.confirm}
-      onReportUnpaid={receipt.reportUnpaid}
-      pending={receipt.pending}
-      error={receipt.error}
-      transferAction={
-        showTransfer ? (
+      driverReceiptAction={
+        showTransfer && isOwnerDriver ? (
           <BookingTransferAction
             key={booking.id}
             bookingId={booking.id}
-            driver={isOwnerDriver}
+            driver
+            amount={amount}
             pending={receipt.pending}
             confirm={receipt.confirmTransfer}
+            confirmCash={receipt.confirm}
           />
+        ) : undefined
+      }
+      pending={receipt.pending}
+      error={receipt.error}
+      transferAction={
+        showTransfer && !isOwnerDriver ? (
+          <BookingTransferAction key={booking.id} bookingId={booking.id} driver={false} />
         ) : undefined
       }
     />

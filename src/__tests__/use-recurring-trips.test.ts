@@ -14,9 +14,12 @@ jest.mock('@apollo/client/react', () => ({
   useMutation: () => [mockPublish, { loading: false }],
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'request-1' }));
+const mockShowWalletBlock = jest.fn();
+jest.mock('@/hooks/use-publish-wallet', () => ({ usePublishWallet: () => mockShowWalletBlock }));
 beforeEach(() => {
   mockPublish.mockReset();
   mockRefresh.mockReset();
+  mockShowWalletBlock.mockClear();
   mockPreview = {
     template: {
       id: 't',
@@ -33,6 +36,42 @@ beforeEach(() => {
       { localDate: '2026-11-11', departureTime: '2026-11-11T01:00:00Z', state: 'ELIGIBLE' },
     ],
   };
+});
+
+it('offers top-up on a wallet-blocked batch and preserves the selected request', async () => {
+  const { result } = await renderHook(() => useRecurringTrips('t'));
+  const reason = 'Bạn chưa mở ví tài xế. Mở ví để đăng chuyến.';
+  mockPublish.mockResolvedValueOnce({
+    data: {
+      publishRecurringBatch: {
+        batchId: 'b',
+        state: 'BLOCKED',
+        tripIds: [],
+        outcomes: [
+          {
+            ...mockPreview.dates[0],
+            state: 'BLOCKED',
+            reason,
+            reasonCode: 'DRIVER_FEE_BALANCE_EXHAUSTED',
+          },
+        ],
+      },
+    },
+  });
+  await act(async () => result.current.confirm());
+  expect(mockShowWalletBlock).toHaveBeenCalledWith(reason);
+  mockPublish.mockResolvedValueOnce({
+    data: {
+      publishRecurringBatch: {
+        batchId: 'b',
+        state: 'PUBLISHED',
+        tripIds: ['one', 'two'],
+        outcomes: [],
+      },
+    },
+  });
+  await act(async () => result.current.confirm());
+  expect(mockPublish.mock.calls[1][0]).toEqual(mockPublish.mock.calls[0][0]);
 });
 
 it('preserves selected dates after a blocked result instead of selecting a replacement next week', async () => {
