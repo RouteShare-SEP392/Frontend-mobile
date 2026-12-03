@@ -19,8 +19,14 @@ beforeEach(() => {
   mockInstantBooking = false;
   mockLuggage = 'MEDIUM';
   mockRouteParams = {
-    source: 'search', pickupLabel: 'Điểm đón', pickupLat: '10.8', pickupLng: '106.7',
-    dropoffLabel: 'Điểm trả', dropoffLat: '10.9', dropoffLng: '106.8', seats: '1',
+    source: 'search',
+    pickupLabel: 'Điểm đón',
+    pickupLat: '10.8',
+    pickupLng: '106.7',
+    dropoffLabel: 'Điểm trả',
+    dropoffLat: '10.9',
+    dropoffLng: '106.8',
+    seats: '1',
   };
   mockPreviewInput.mockClear();
   mockSearchStore.setState({
@@ -37,57 +43,68 @@ jest.mock('@/components/booking/booking-journey-map', () => ({ BookingJourneyMap
 jest.mock('@/components/map/map-picker-modal', () => ({ MapPickerModal: () => null }));
 jest.mock('@apollo/client/react', () => ({
   useMutation: () => [mockCreate],
-  useQuery: (query: { definitions: { name: { value: string } }[] }, options: { skip?: boolean; variables: { input?: unknown } }) => {
+  useQuery: (
+    query: { definitions: { name: { value: string } }[] },
+    options: { skip?: boolean; variables: { input?: unknown } },
+  ) => {
     if (options.skip) return { loading: false };
     if (options.variables.input) mockPreviewInput(options.variables.input);
-    return ({
-    data:
-      query.definitions[0].name.value === 'TripDetail'
-        ? {
-            tripDetail: {
-              id: mockTripId,
-              stops: [],
-              driver: { fullName: 'Tài xế' },
-              vehicle: {},
-              isInstantBooking: mockInstantBooking,
-              luggageAllowed: mockLuggage,
+    return {
+      data:
+        query.definitions[0].name.value === 'TripDetail'
+          ? {
+              tripDetail: {
+                id: mockTripId,
+                stops: [],
+                driver: { fullName: 'Tài xế' },
+                vehicle: {},
+                isInstantBooking: mockInstantBooking,
+                luggageAllowed: mockLuggage,
+              },
+            }
+          : {
+              bookingPreview: {
+                tripId: mockTripId,
+                pickupLabel: mockSearchStore.getState().origin!.label,
+                dropoffLabel: mockSearchStore.getState().destination!.label,
+                requestedPickupLatitude: mockSearchStore.getState().origin!.latitude,
+                requestedPickupLongitude: mockSearchStore.getState().origin!.longitude,
+                requestedDropoffLatitude: mockSearchStore.getState().destination!.latitude,
+                requestedDropoffLongitude: mockSearchStore.getState().destination!.longitude,
+                seatsBooked: mockSearchStore.getState().seatsNeeded,
+                availableSeatsOnSegment: 3,
+                estimatedTotalAmount: '12000.00',
+                originalEstimatedTotalAmount: '15000.00',
+                repeatPassengerDiscountPercent: 20,
+                plannedPickupTime: '2030-01-01T01:00:00Z',
+                plannedDropoffTime: '2030-01-01T02:00:00Z',
+              },
             },
-          }
-        : {
-            bookingPreview: {
-              tripId: mockTripId,
-              pickupLabel: mockSearchStore.getState().origin!.label,
-              dropoffLabel: mockSearchStore.getState().destination!.label,
-              requestedPickupLatitude: mockSearchStore.getState().origin!.latitude,
-              requestedPickupLongitude: mockSearchStore.getState().origin!.longitude,
-              requestedDropoffLatitude: mockSearchStore.getState().destination!.latitude,
-              requestedDropoffLongitude: mockSearchStore.getState().destination!.longitude,
-              seatsBooked: mockSearchStore.getState().seatsNeeded,
-              availableSeatsOnSegment: 3,
-              estimatedTotalAmount: '12000.00',
-              originalEstimatedTotalAmount: '15000.00',
-              repeatPassengerDiscountPercent: 20,
-              plannedPickupTime: '2030-01-01T01:00:00Z',
-              plannedDropoffTime: '2030-01-01T02:00:00Z',
-            },
-          },
-    refetch: jest.fn(),
-    loading: false,
-    });
+      refetch: jest.fn(),
+      loading: false,
+    };
   },
 }));
 
 it('previews the selected search coordinates and seats even when the global search draft differs', async () => {
   mockRouteParams = {
-    source: 'search', pickupLabel: 'Điểm A', pickupLat: '10.761', pickupLng: '106.652',
-    dropoffLabel: 'Điểm B', dropoffLat: '10.892', dropoffLng: '106.743', seats: '3',
+    source: 'search',
+    pickupLabel: 'Điểm A',
+    pickupLat: '10.761',
+    pickupLng: '106.652',
+    dropoffLabel: 'Điểm B',
+    dropoffLat: '10.892',
+    dropoffLng: '106.743',
+    seats: '3',
   };
   await render(<BookingReviewScreen />);
   expect(mockPreviewInput).toHaveBeenCalledWith({
     tripId: mockTripId,
     pickup: { latitude: 10.761, longitude: 106.652 },
     dropoff: { latitude: 10.892, longitude: 106.743 },
-    pickupLabel: 'Điểm A', dropoffLabel: 'Điểm B', seatsBooked: 3,
+    pickupLabel: 'Điểm A',
+    dropoffLabel: 'Điểm B',
+    seatsBooked: 3,
   });
 });
 

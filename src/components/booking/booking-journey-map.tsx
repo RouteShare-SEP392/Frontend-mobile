@@ -88,10 +88,20 @@ export function BookingJourneyMap({
       },
     ];
     const requestedPoints = [
-      { id: 'requested-pickup', title: 'Điểm đón bạn đã chọn', label: preview.pickupLabel,
-        latitude: preview.requestedPickupLatitude, longitude: preview.requestedPickupLongitude },
-      { id: 'requested-dropoff', title: 'Điểm trả bạn đã chọn', label: preview.dropoffLabel,
-        latitude: preview.requestedDropoffLatitude, longitude: preview.requestedDropoffLongitude },
+      {
+        id: 'requested-pickup',
+        title: 'Điểm đón bạn đã chọn',
+        label: preview.pickupLabel,
+        latitude: preview.requestedPickupLatitude,
+        longitude: preview.requestedPickupLongitude,
+      },
+      {
+        id: 'requested-dropoff',
+        title: 'Điểm trả bạn đã chọn',
+        label: preview.dropoffLabel,
+        latitude: preview.requestedDropoffLatitude,
+        longitude: preview.requestedDropoffLongitude,
+      },
     ];
     const matchedEndpoints = [points[0], points[points.length - 1]];
     for (const [index, requested] of requestedPoints.entries()) {
@@ -99,9 +109,15 @@ export function BookingJourneyMap({
       // Avoid overlapping markers for minor coordinate differences near the road.
       if (haversineDistanceMeters(requested, { ...matched, label: '' }) >= 30) {
         points.push({
-          id: requested.id, latitude: requested.latitude, longitude: requested.longitude,
-          title: requested.title, detail: requested.label, color: colors.textSecondary,
-          variant: 'pin', role: 'waypoint', compact: true,
+          id: requested.id,
+          latitude: requested.latitude,
+          longitude: requested.longitude,
+          title: requested.title,
+          detail: requested.label,
+          color: colors.textSecondary,
+          variant: 'pin',
+          role: 'waypoint',
+          compact: true,
         });
       } else {
         matched.detail = `${requested.label}\n${matched.detail}`;
@@ -113,9 +129,12 @@ export function BookingJourneyMap({
     () =>
       overview
         ? [...saved.route.polyline, ...markers]
-        : [...segment, ...markers.filter((m) =>
-            m.id === 'pickup' || m.id === 'dropoff' || m.id?.startsWith('requested-'),
-          )],
+        : [
+            ...segment,
+            ...markers.filter(
+              (m) => m.id === 'pickup' || m.id === 'dropoff' || m.id?.startsWith('requested-'),
+            ),
+          ],
     [overview, saved.route.polyline, markers, segment],
   );
   const selected = markers.find((marker) => marker.id === selectedId);
@@ -145,8 +164,8 @@ export function BookingJourneyMap({
       />
       {markers.some((marker) => marker.id?.startsWith('requested-')) && (
         <Text className="px-4 py-3 text-sm text-muted">
-          Ghim xám là địa chỉ bạn chọn. Ghim xanh và đỏ là điểm đón và trả trên tuyến;
-          hãy kiểm tra hai điểm này trước khi đặt.
+          Ghim xám là địa chỉ bạn chọn. Ghim xanh và đỏ là điểm đón và trả trên tuyến; hãy kiểm tra
+          hai điểm này trước khi đặt.
         </Text>
       )}
       {selected && (

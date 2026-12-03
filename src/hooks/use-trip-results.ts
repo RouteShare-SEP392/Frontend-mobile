@@ -168,12 +168,20 @@ export function useTripResults() {
   const openTrip = useCallback(
     (tripId: string) => {
       if (!origin || !destination || !searchInput) return;
-      router.push({ pathname: '/booking/review', params: {
-        tripId, source: 'search',
-        pickupLabel: origin.label, pickupLat: String(origin.latitude), pickupLng: String(origin.longitude),
-        dropoffLabel: destination.label, dropoffLat: String(destination.latitude), dropoffLng: String(destination.longitude),
-        seats: String(searchInput.seatsNeeded),
-      } });
+      router.push({
+        pathname: '/booking/review',
+        params: {
+          tripId,
+          source: 'search',
+          pickupLabel: origin.label,
+          pickupLat: String(origin.latitude),
+          pickupLng: String(origin.longitude),
+          dropoffLabel: destination.label,
+          dropoffLat: String(destination.latitude),
+          dropoffLng: String(destination.longitude),
+          seats: String(searchInput.seatsNeeded),
+        },
+      });
     },
     [router, origin, destination, searchInput],
   );

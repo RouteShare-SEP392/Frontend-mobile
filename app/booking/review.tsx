@@ -156,7 +156,9 @@ export default function BookingReviewScreen() {
               ? 'Đang gửi yêu cầu...'
               : r.unknownOutcome
                 ? 'Kiểm tra lại'
-                 : approval ? `Đặt ${r.seats} chỗ` : 'Gửi yêu cầu đặt chỗ'}
+                : approval
+                  ? `Đặt ${r.seats} chỗ`
+                  : 'Gửi yêu cầu đặt chỗ'}
           </Text>
         </Pressable>
       </View>

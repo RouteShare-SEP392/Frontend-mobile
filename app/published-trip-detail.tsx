@@ -237,7 +237,8 @@ export default function TripDetailScreen() {
                 accessibilityLabel="Chọn điểm và xem giá"
                 disabled={!trip}
                 onPress={() => {
-                  if (trip) router.push({ pathname: '/booking/segment', params: { tripId: trip.id } });
+                  if (trip)
+                    router.push({ pathname: '/booking/segment', params: { tripId: trip.id } });
                 }}
               >
                 Chọn điểm và xem giá

@@ -73,7 +73,8 @@ export function useBookingReview() {
     Math.abs(dropoff.latitude) <= 90 &&
     Math.abs(dropoff.longitude) <= 180 &&
     Number.isInteger(seats) &&
-    seats >= 1 && seats <= 4;
+    seats >= 1 &&
+    seats <= 4;
   const {
     data: tripData,
     loading: tripLoading,
@@ -174,7 +175,8 @@ export function useBookingReview() {
 
   return {
     router,
-    changeSelection: () => params.source === 'segment' ? router.back() : router.navigate('/search'),
+    changeSelection: () =>
+      params.source === 'segment' ? router.back() : router.navigate('/search'),
     validTrip,
     trip,
     preview,

@@ -84,20 +84,31 @@ it('shows both saved routes together with plain passenger pins, rest stops and n
 });
 
 it('keeps requested addresses separate from both confirmed route endpoints', async () => {
-  const view = await render(<BookingJourneyMap trip={trip} preview={{
-    ...preview, requestedPickupLatitude: 10.009, requestedDropoffLatitude: 11.013,
-  }} />);
-  expect(mockMapProps.markers).toEqual(expect.arrayContaining([
-    expect.objectContaining({ id: 'pickup', latitude: 10, variant: 'pin' }),
-    expect.objectContaining({ id: 'dropoff', latitude: 11, variant: 'pin' }),
-    expect.objectContaining({ id: 'requested-pickup', latitude: 10.009 }),
-    expect.objectContaining({ id: 'requested-dropoff', latitude: 11.013 }),
-  ]));
+  const view = await render(
+    <BookingJourneyMap
+      trip={trip}
+      preview={{
+        ...preview,
+        requestedPickupLatitude: 10.009,
+        requestedDropoffLatitude: 11.013,
+      }}
+    />,
+  );
+  expect(mockMapProps.markers).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ id: 'pickup', latitude: 10, variant: 'pin' }),
+      expect.objectContaining({ id: 'dropoff', latitude: 11, variant: 'pin' }),
+      expect.objectContaining({ id: 'requested-pickup', latitude: 10.009 }),
+      expect.objectContaining({ id: 'requested-dropoff', latitude: 11.013 }),
+    ]),
+  );
   await fireEvent.press(view.getByLabelText('Tập trung chặng của bạn'));
-  expect(mockMapProps.fitPoints).toEqual(expect.arrayContaining([
-    expect.objectContaining({ id: 'requested-pickup' }),
-    expect.objectContaining({ id: 'requested-dropoff' }),
-  ]));
+  expect(mockMapProps.fitPoints).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ id: 'requested-pickup' }),
+      expect.objectContaining({ id: 'requested-dropoff' }),
+    ]),
+  );
 });
 
 it('keeps outside-segment rests visible in route order without adding driver endpoint markers', async () => {

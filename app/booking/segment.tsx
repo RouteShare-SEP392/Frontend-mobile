@@ -47,7 +47,12 @@ export default function BookingSegmentScreen() {
 
   return (
     <Screen
-      header={<ScreenHeader title="Chọn chặng đi" onBack={picker.isEditing ? picker.stopEditing : () => router.back()} />}
+      header={
+        <ScreenHeader
+          title="Chọn chặng đi"
+          onBack={picker.isEditing ? picker.stopEditing : () => router.back()}
+        />
+      }
       contentClassName="p-4 gap-3"
       keyboardAvoiding
     >
@@ -77,7 +82,9 @@ export default function BookingSegmentScreen() {
         />
       ) : (
         <>
-          <Text className="text-muted">Chọn điểm đón và điểm trả để kiểm tra chặng trên chuyến này.</Text>
+          <Text className="text-muted">
+            Chọn điểm đón và điểm trả để kiểm tra chặng trên chuyến này.
+          </Text>
           <SeatsStepper
             seats={seats}
             max={4}

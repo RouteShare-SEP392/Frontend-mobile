@@ -90,9 +90,7 @@ export function BookingDriverCard({
             {stats ? <Text style={styles.vehicleDetails}>{stats}</Text> : null}
           </>
         )}
-        <Text style={[styles.vehicleName, showDriver && styles.vehicleRow]}>
-          {vehicle}
-        </Text>
+        <Text style={[styles.vehicleName, showDriver && styles.vehicleRow]}>{vehicle}</Text>
         {vehicleDetails ? <Text style={styles.vehicleDetails}>{vehicleDetails}</Text> : null}
         {luggageLabel ? <Text style={styles.vehicleDetails}>Hành lý: {luggageLabel}</Text> : null}
       </View>
