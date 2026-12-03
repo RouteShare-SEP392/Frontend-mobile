@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { randomUUID } from 'expo-crypto';
 import { isDefinitiveTripRejection, publishTripError } from '@/lib/publish-trip-errors';
+import { usePublishWallet } from '@/hooks/use-publish-wallet';
 import {
   PREVIEW_RECURRING_BATCH,
   PUBLISH_RECURRING_BATCH,
@@ -14,6 +15,7 @@ import {
   type RecurringOperation,
 } from '@/lib/recurring-trip-selection';
 export function useRecurringTrips(templateId: string, expectedVersion?: number) {
+  const showWalletBlock = usePublishWallet();
   const query = useQuery<{ previewRecurringBatch: BatchPreview }>(PREVIEW_RECURRING_BATCH, {
     variables: { templateId },
     skip: !templateId,
@@ -110,6 +112,10 @@ export function useRecurringTrips(templateId: string, expectedVersion?: number) 
       update({ selected: [...input.dates], uncertain: false });
       setResult(response.data.publishRecurringBatch);
       if (response.data.publishRecurringBatch.state !== 'PUBLISHED') {
+        const walletBlock = response.data.publishRecurringBatch.outcomes.find(
+          (row) => row.reasonCode === 'DRIVER_FEE_BALANCE_EXHAUSTED',
+        );
+        if (walletBlock?.reason) showWalletBlock(walletBlock.reason);
         // Refresh failure is not an uncertain publication result: BLOCKED is authoritative.
         try {
           await query.refetch();

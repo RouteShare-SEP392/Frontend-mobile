@@ -52,6 +52,9 @@ const publishBusinessMessages = new Set([
   'Chỉ được đăng hoặc tìm chuyến từ hôm nay đến hết 7 ngày tiếp theo.',
   'Lịch trình chuyến đi không hợp lệ.',
   'Không thể lưu chuyến đi. Vui lòng thử lại sau.',
+  'Bạn chưa mở ví tài xế. Mở ví để đăng chuyến.',
+  'Ví còn phí nền tảng chưa thanh toán. Mở Ví để kiểm tra khoản phí và nạp tiền.',
+  'Số dư phí nền tảng đã hết. Nạp thêm để đăng chuyến mới.',
   'Tài xế hoặc phương tiện đã có chuyến đi khác trong khung giờ này (cần cách tối thiểu 30 phút giữa các chuyến để đảm bảo an toàn nghỉ ngơi)',
 ]);
 
@@ -63,6 +66,9 @@ export function publishTripError(error: unknown): { message: string; baselineInv
   for (const message of errorMessages(error)) {
     if (
       publishBusinessMessages.has(message) ||
+      /^Cần có [\d.]+ đ trong ví để đăng chuyến \(phí nền tảng dự kiến: [\d.]+ đ\)\. Bạn cần nạp thêm [\d.]+ đ\.$/.test(
+        message,
+      ) ||
       /^Tài khoản tài xế của bạn đang bị tạm khóa quyền tạo chuyến đến [\d\s/:,]+ do vi phạm quy chế hoạt động\.$/.test(
         message,
       ) ||
@@ -89,6 +95,15 @@ export function publishTripError(error: unknown): { message: string; baselineInv
 }
 
 /** Internal GraphQL errors may still follow a commit; only recognized business rejections release a pending request. */
+export function isPublicationWalletError(error: unknown): boolean {
+  const source = error as { errors?: unknown; graphQLErrors?: unknown } | null;
+  const errors = source?.errors ?? source?.graphQLErrors;
+  return (
+    Array.isArray(errors) &&
+    errors.some((item) => item?.extensions?.code === 'DRIVER_FEE_BALANCE_EXHAUSTED')
+  );
+}
+
 export function isDefinitiveTripRejection(error: unknown): boolean {
   const source = error as { errors?: unknown; graphQLErrors?: unknown } | null;
   if (!Array.isArray(source?.errors) && !Array.isArray(source?.graphQLErrors)) return false;

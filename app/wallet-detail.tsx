@@ -28,7 +28,7 @@ import { WalletTopupForm } from '@/components/payment/wallet-topup-form';
 import { WalletHistory } from '@/components/payment/wallet-history';
 import { WalletWithdrawalForm } from '@/components/payment/wallet-withdrawal-form';
 import { useAuth } from '@/context/auth.context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 const emptyAccount = { bankBin: '', accountNumber: '', accountHolder: '' };
 
@@ -38,6 +38,7 @@ function formattedVnd(value: string) {
 
 export default function WalletDetailScreen() {
   const router = useRouter();
+  const { fromPublish } = useLocalSearchParams<{ fromPublish?: string }>();
   const { user } = useAuth();
   const { walletQuery, wallet, open, opening, refreshWallet } = useWalletOverview();
   const profile = walletQuery.data?.myDriverProfile;
@@ -50,7 +51,9 @@ export default function WalletDetailScreen() {
   const canOpen = profileApproved && identityApproved;
   const [error, setError] = useState('');
   const [openedWallet, setOpenedWallet] = useState<Balance>();
-  const [action, setAction] = useState<'topup' | 'withdraw'>();
+  const [action, setAction] = useState<'topup' | 'withdraw' | undefined>(
+    fromPublish === '1' ? 'topup' : undefined,
+  );
   const balance = wallet ?? openedWallet;
   const publicationMinimum = walletQuery.data?.appSettings?.walletMinPublicationBalanceVnd;
 
@@ -74,6 +77,11 @@ export default function WalletDetailScreen() {
         !balance && walletQuery.loading ? 'items-center justify-center' : 'gap-3 px-4 py-3'
       }
     >
+      {fromPublish === '1' && router.canGoBack() && (
+        <Button variant="outline" onPress={() => router.back()}>
+          Quay lại đăng chuyến
+        </Button>
+      )}
       {balance ? (
         <>
           <View className="overflow-hidden rounded-3xl bg-warning p-4">
