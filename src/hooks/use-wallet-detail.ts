@@ -1,5 +1,6 @@
 import { gql } from '@apollo/client';
-import { useMutation, useQuery } from '@apollo/client/react';
+import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
+import { useCallback } from 'react';
 
 const WALLET = gql`
   query WalletOverview {
@@ -70,6 +71,7 @@ type BankDetails = {
 };
 
 export function useWalletOverview() {
+  const client = useApolloClient();
   const walletQuery = useQuery<{ myDriverWallet: Balance | null; myDriverProfile: Profile | null }>(
     WALLET,
     { fetchPolicy: 'no-cache' },
@@ -78,7 +80,11 @@ export function useWalletOverview() {
   const [open, opening] = useMutation<{ openDriverWallet: Balance }>(OPEN, {
     fetchPolicy: 'no-cache',
   });
-  return { walletQuery, wallet, open, opening };
+  const refetchWallet = walletQuery.refetch;
+  const refreshWallet = useCallback(async () => {
+    await Promise.all([refetchWallet(), client.refetchQueries({ include: ['WalletHistory'] })]);
+  }, [client, refetchWallet]);
+  return { walletQuery, wallet, open, opening, refreshWallet };
 }
 
 export function useWalletBankAccounts() {

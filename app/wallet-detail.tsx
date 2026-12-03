@@ -1,14 +1,27 @@
+import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { colors } from '@/theme/colors';
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { Search, CircleCheck } from 'lucide-react-native';
-import { ReceivingBankPicker } from '@/components/payment/receiving-bank-picker';
+import {
+  ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
+import { CircleCheck, Plus, X } from 'lucide-react-native';
+import { WalletCoin, WalletMovementIcon } from '@/components/payment/wallet-movement-icon';
+import { BankLogo, ReceivingBankPicker } from '@/components/payment/receiving-bank-picker';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
 import { useWalletOverview, useWalletBankAccounts, type Balance } from '@/hooks/use-wallet-detail';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { WalletTopupForm } from '@/components/payment/wallet-topup-form';
+import { WalletHistory } from '@/components/payment/wallet-history';
 import { WalletWithdrawalForm } from '@/components/payment/wallet-withdrawal-form';
 import { useAuth } from '@/context/auth.context';
 
@@ -20,7 +33,7 @@ function formattedVnd(value: string) {
 
 export default function WalletDetailScreen() {
   const { user } = useAuth();
-  const { walletQuery, wallet, open, opening } = useWalletOverview();
+  const { walletQuery, wallet, open, opening, refreshWallet } = useWalletOverview();
   const profile = walletQuery.data?.myDriverProfile;
   const canOpen =
     profile?.verificationStatus === 'APPROVED' &&
@@ -29,6 +42,7 @@ export default function WalletDetailScreen() {
     );
   const [error, setError] = useState('');
   const [openedWallet, setOpenedWallet] = useState<Balance>();
+  const [action, setAction] = useState<'topup' | 'withdraw'>();
   const balance = wallet ?? openedWallet;
 
   async function openWallet() {
@@ -47,41 +61,67 @@ export default function WalletDetailScreen() {
       header={<ScreenHeader title="Ví" />}
       scroll
       keyboardAvoiding
-      contentClassName="gap-5 px-4 py-5"
+      contentClassName="gap-3 px-4 py-3"
     >
       {balance ? (
         <>
-          <View className="rounded-3xl bg-primary-soft p-5">
-            <Text className="text-base font-semibold text-primary">Số dư khả dụng</Text>
-            <View className="mt-2 flex-row flex-wrap items-center gap-3">
-              <Text
-                accessibilityLabel={formattedVnd(balance.availableVnd) + ' đồng'}
-                className="text-4xl font-bold text-ink"
-              >
-                {formattedVnd(balance.availableVnd)}
-              </Text>
-              <View
-                accessible={false}
-                className="h-9 w-9 items-center justify-center rounded-full border-2 border-amber-300 bg-amber-200"
-                style={{ borderBottomWidth: 5 }}
-              >
-                <Text className="font-bold text-amber-900">R</Text>
+          <View className="rounded-3xl border border-amber-500 bg-warning-soft p-4">
+            <View className="flex-row items-center gap-3">
+              <View className="min-w-0 flex-1 gap-1">
+                <Text className="font-semibold text-warning-strong">Số dư khả dụng</Text>
+                <View className="flex-row flex-wrap items-center gap-2">
+                  <Text className="text-4xl font-bold text-ink">
+                    {formattedVnd(balance.availableVnd)}
+                  </Text>
+                  <View accessible accessibilityLabel="xu">
+                    <WalletCoin />
+                  </View>
+                </View>
+                {BigInt(balance.heldVnd) > 0n && (
+                  <Text className="text-sm text-muted">
+                    Chờ rút · {formattedVnd(balance.heldVnd)} xu
+                  </Text>
+                )}
+              </View>
+              <View accessible={false} className="shrink-0">
+                <UberTileIcon name="wallet" size={62} />
               </View>
             </View>
-            {BigInt(balance.heldVnd) > 0n && (
-              <Text className="mt-3 text-sm text-ink">
-                Chờ rút · {formattedVnd(balance.heldVnd)} đ
-              </Text>
-            )}
           </View>
-          {user?.id && (
-            <WalletTopupForm key={user.id} ownerId={user.id} refreshWallet={walletQuery.refetch} />
+          <View className="flex-row flex-wrap gap-2">
+            {(
+              [
+                { key: 'topup', label: 'Nạp tiền' },
+                { key: 'withdraw', label: 'Rút tiền' },
+              ] as const
+            ).map(({ key, label }) => (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: action === key }}
+                onPress={() => setAction(action === key ? undefined : key)}
+                className={`min-h-14 min-w-32 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border px-2 py-2 ${key === 'topup' ? (action === key ? 'border-success bg-success-soft' : 'border-success bg-surface') : action === key ? 'border-danger bg-danger-soft' : 'border-danger bg-surface'}`}
+              >
+                <WalletMovementIcon incoming={key === 'topup'} />
+                <Text
+                  className={`shrink font-semibold ${key === 'topup' ? 'text-success' : 'text-danger-strong'}`}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          {user?.id && action === 'topup' && (
+            <WalletTopupForm key={user.id} ownerId={user.id} refreshWallet={refreshWallet} />
           )}
-          <WalletBankAccounts
-            ownerId={user?.id}
-            availableVnd={balance.availableVnd}
-            refreshWallet={walletQuery.refetch}
-          />
+          {user?.id && action === 'withdraw' && (
+            <WalletBankAccounts
+              ownerId={user.id}
+              availableVnd={balance.availableVnd}
+              refreshWallet={refreshWallet}
+            />
+          )}
+          {user?.id && <WalletHistory key={user.id} />}
         </>
       ) : walletQuery.loading ? (
         <ActivityIndicator accessibilityLabel="Đang tải ví" />
@@ -135,6 +175,7 @@ function WalletBankAccounts({
   const busy = saving.loading || looking.loading;
 
   async function findBeneficiary() {
+    if (!editing || !canLookUp || busy || account.accountHolder) return;
     setError('');
     setAccount((current) => ({ ...current, accountHolder: '' }));
     try {
@@ -148,8 +189,13 @@ function WalletBankAccounts({
           ? { ...current, accountHolder }
           : current,
       );
-    } catch {
-      setError('Chưa xác minh được người thụ hưởng. Kiểm tra số tài khoản và thử lại.');
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : '';
+      setError(
+        message.includes('Chưa xác minh được người thụ hưởng')
+          ? 'Chưa xác minh được người thụ hưởng. Kiểm tra ngân hàng và số tài khoản.'
+          : 'Dịch vụ tra cứu chưa khả dụng. Vui lòng thử lại sau.',
+      );
     }
   }
 
@@ -170,8 +216,20 @@ function WalletBankAccounts({
   }
 
   return (
-    <View className="gap-3">
-      <Text className="text-lg font-semibold text-ink">Tài khoản nhận tiền</Text>
+    <View className="gap-2">
+      <View className="flex-row items-center gap-2">
+        <Text className="flex-1 text-base font-semibold text-ink">Tài khoản nhận tiền rút ví</Text>
+        {banks.length > 0 && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Thêm tài khoản"
+            className="min-h-12 min-w-12 items-center justify-center"
+            onPress={() => setEditing(true)}
+          >
+            <Plus size={22} color={colors.primary} />
+          </Pressable>
+        )}
+      </View>
       {query.loading && !query.data ? (
         <ActivityIndicator accessibilityLabel="Đang tải tài khoản" />
       ) : null}
@@ -186,100 +244,134 @@ function WalletBankAccounts({
       {query.data && accounts.length === 0 ? (
         <Text className="text-muted">Chưa có tài khoản nhận tiền.</Text>
       ) : null}
-      {accounts.map((saved) => (
-        <View key={saved.id} className="gap-1 rounded-2xl border border-border bg-surface p-4">
-          <Text className="font-semibold text-ink">
-            {banks.find(({ bin }) => bin === saved.bankBin)?.name ?? saved.bankBin} · ••••{' '}
-            {saved.lastFour}
-          </Text>
-          <Text className="text-muted">{saved.accountHolder}</Text>
-          <Text className="text-sm text-muted">
-            {saved.status === 'APPROVED' ? 'Đã xác minh' : 'Cần xác minh lại'}
-          </Text>
-        </View>
-      ))}
-      {editing ? (
-        <View className="gap-3 rounded-2xl border border-border bg-surface p-4">
-          <ReceivingBankPicker
-            banks={banks}
-            value={account.bankBin}
-            disabled={busy}
-            onChange={(bankBin) => {
-              setError('');
-              setAccount((prev) => ({ ...prev, bankBin, accountHolder: '' }));
-            }}
-          />
-          <View className="flex-row items-end gap-2">
-            <View className="min-w-0 flex-1">
-              <Field
-                label="Số tài khoản"
-                keyboardType="number-pad"
-                maxLength={32}
-                editable={!busy}
-                value={account.accountNumber}
-                onChangeText={(accountNumber) => {
-                  setError('');
-                  setAccount((prev) => ({
-                    ...prev,
-                    accountNumber: accountNumber.replace(/\D/g, ''),
-                    accountHolder: '',
-                  }));
-                }}
-              />
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Kiểm tra tài khoản"
-              accessibilityState={{ disabled: busy || !canLookUp, busy: looking.loading }}
-              disabled={busy || !canLookUp}
-              onPress={() => void findBeneficiary()}
-              className="min-h-12 min-w-12 items-center justify-center rounded-xl bg-primary-soft disabled:opacity-50"
+      {accounts
+        .filter(({ status }) => status !== 'APPROVED')
+        .map((saved) => {
+          const bank = banks.find(({ bin }) => bin === saved.bankBin);
+          return (
+            <View
+              key={saved.id}
+              className="flex-row items-center gap-2 rounded-2xl border border-border bg-surface p-3"
             >
-              {looking.loading ? (
-                <ActivityIndicator />
-              ) : (
-                <Search size={21} color={colors.primary} />
-              )}
-            </Pressable>
-          </View>
-          {account.accountHolder ? (
-            <View className="flex-row items-center gap-3 rounded-xl bg-primary-soft p-3">
-              <CircleCheck size={20} color={colors.primary} />
-              <View className="min-w-0 flex-1">
-                <Text className="text-sm text-muted">Người thụ hưởng</Text>
-                <Text className="font-semibold text-ink">{account.accountHolder}</Text>
+              <BankLogo bank={bank} />
+              <View className="min-w-0 flex-1 gap-0.5">
+                <Text className="font-semibold text-ink">
+                  {bank?.name ?? saved.bankBin} · •••• {saved.lastFour}
+                </Text>
+                <Text className="text-sm text-muted">{saved.accountHolder}</Text>
+                {saved.status !== 'APPROVED' && (
+                  <Text className="text-sm text-muted">Cần xác minh lại</Text>
+                )}
               </View>
+              {saved.status === 'APPROVED' && (
+                <CircleCheck size={18} color={colors.primary} accessibilityLabel="Đã xác minh" />
+              )}
             </View>
-          ) : null}
-          {error ? (
-            <Text accessibilityRole="alert" className="text-danger">
-              {error}
-            </Text>
-          ) : null}
-          <Button
-            disabled={busy || !account.accountHolder}
-            loading={saving.loading}
-            onPress={() => void save()}
+          );
+        })}
+      <Modal
+        visible={editing}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => {
+          if (busy) return;
+          setEditing(false);
+          setAccount(emptyAccount);
+          setError('');
+        }}
+      >
+        <KeyboardAvoidingView
+          className="flex-1 bg-surface"
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView
+            className="flex-1"
+            contentContainerClassName="gap-2 p-4"
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
-            Lưu tài khoản
-          </Button>
-          <Button
-            variant="ghost"
-            disabled={busy}
-            onPress={() => {
-              setEditing(false);
-              setAccount(emptyAccount);
-              setError('');
-            }}
-          >
-            Hủy
-          </Button>
-        </View>
-      ) : banks.length ? (
-        <Button variant="outline" onPress={() => setEditing(true)}>
-          Thêm tài khoản
-        </Button>
-      ) : null}
+            <View className="flex-row items-center gap-2">
+              <Text className="flex-1 text-lg font-semibold text-ink">
+                Thêm tài khoản nhận tiền
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Đóng"
+                disabled={busy}
+                className="min-h-12 min-w-12 items-center justify-center"
+                onPress={() => {
+                  setEditing(false);
+                  setAccount(emptyAccount);
+                  setError('');
+                }}
+              >
+                <X size={20} color={colors.primary} />
+              </Pressable>
+            </View>
+            <ReceivingBankPicker
+              banks={banks}
+              value={account.bankBin}
+              disabled={busy}
+              onChange={(bankBin) => {
+                setError('');
+                setAccount((prev) => ({ ...prev, bankBin, accountHolder: '' }));
+              }}
+            />
+            <Field
+              label="Số tài khoản"
+              keyboardType="number-pad"
+              maxLength={32}
+              editable={!busy && Boolean(account.bankBin)}
+              value={account.accountNumber}
+              onBlur={() => void findBeneficiary()}
+              onSubmitEditing={Keyboard.dismiss}
+              onChangeText={(accountNumber) => {
+                setError('');
+                setAccount((prev) => ({
+                  ...prev,
+                  accountNumber: accountNumber.replace(/\D/g, ''),
+                  accountHolder: '',
+                }));
+              }}
+            />
+            {looking.loading && (
+              <ActivityIndicator accessibilityLabel="Đang tra cứu người thụ hưởng" />
+            )}
+            {account.accountHolder ? (
+              <View className="flex-row items-center gap-3 rounded-xl bg-primary-soft p-3">
+                <CircleCheck size={20} color={colors.primary} />
+                <View className="min-w-0 flex-1">
+                  <Text className="text-sm text-muted">Người thụ hưởng</Text>
+                  <Text className="font-semibold text-ink">{account.accountHolder}</Text>
+                </View>
+              </View>
+            ) : null}
+            {error ? (
+              <View className="gap-1">
+                <Text accessibilityRole="alert" className="text-danger">
+                  {error}
+                </Text>
+                {!account.accountHolder && (
+                  <Button
+                    variant="ghost"
+                    disabled={busy || !canLookUp}
+                    onPress={() => void findBeneficiary()}
+                  >
+                    Tra lại
+                  </Button>
+                )}
+              </View>
+            ) : null}
+            <Button
+              disabled={busy || !account.accountHolder}
+              loading={saving.loading}
+              onPress={() => void save()}
+            >
+              Lưu tài khoản
+            </Button>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </Modal>
       {ownerId && (
         <WalletWithdrawalForm
           key={ownerId}
