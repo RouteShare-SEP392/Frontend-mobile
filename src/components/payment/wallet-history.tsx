@@ -1,12 +1,12 @@
-import { gql } from '@apollo/client';
+import { gql, NetworkStatus } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { useFocusEffect } from 'expo-router';
 import { ReceiptText } from 'lucide-react-native';
 import { WalletCoin, WalletMovementIcon } from './wallet-movement-icon';
-import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Animated, Easing, Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
-import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
+import { formatVietnamDisplayDate, formatVietnamTimeHm, vietnamDayKey } from '@/lib/trip-calendar';
 import { colors } from '@/theme/colors';
 
 const HISTORY = gql`
@@ -33,6 +33,12 @@ const kinds = {
   WITHDRAWAL: 'Rút xu',
   FEE: 'Phí nền tảng',
 };
+const emptyLabels = {
+  ALL: 'Chưa có giao dịch ví',
+  TOPUP: 'Chưa có lần nạp xu',
+  WITHDRAWAL: 'Chưa có lần rút xu',
+  FEE: 'Chưa có khoản phí nền tảng',
+};
 const statuses: Record<string, string> = {
   CREDITED: 'Thành công',
   SUCCEEDED: 'Thành công',
@@ -42,7 +48,7 @@ const statuses: Record<string, string> = {
   PENDING_PAYMENT: 'Chờ thanh toán',
   RECONCILIATION: 'Đang đối soát',
   CREATING: 'Đang tạo',
-  CHECKOUT_UNAVAILABLE: 'Chưa có link',
+  CHECKOUT_UNAVAILABLE: 'Chờ thanh toán',
   CLOSED: 'Đã đóng',
   CANCELLED: 'Đã hủy',
   EXPIRED: 'Hết hạn',
@@ -60,38 +66,56 @@ const amount = (value: string) => value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 export function WalletHistory() {
   const [expanded, setExpanded] = useState(false);
+  const [filterHeight, setFilterHeight] = useState(0);
+  const [reveal] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const animation = Animated.timing(reveal, {
+      toValue: expanded ? 1 : 0,
+      duration: expanded ? 300 : 220,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [expanded, reveal]);
   const [kind, setKind] = useState<(typeof filters)[number][0]>('ALL');
   const [page, setPage] = useState(0);
   const [selected, select] = useState<string>();
-  const pageSize = expanded ? 15 : 5;
-  const { data, loading, error, refetch } = useQuery<{ myWalletHistory: Entry[] }>(HISTORY, {
+  const pageSize = 5;
+  const { data, loading, networkStatus, error, refetch } = useQuery<{
+    myWalletHistory: Entry[];
+  }>(HISTORY, {
     variables: { kind, limit: pageSize + 1, offset: page * pageSize },
     fetchPolicy: 'no-cache',
+    notifyOnNetworkStatusChange: true,
   });
   useFocusEffect(
     useCallback(() => {
       void refetch().catch(() => {});
     }, [refetch]),
   );
-  const entries = data?.myWalletHistory ?? [];
+  const waiting = loading && (!data || networkStatus === NetworkStatus.setVariables);
+  const entries = waiting ? [] : (data?.myWalletHistory ?? []);
+  const today = vietnamDayKey();
   return (
     <View className="gap-2">
       <View className="flex-row flex-wrap items-center justify-between gap-2">
         <Text className="text-base font-semibold text-ink">Lịch sử giao dịch</Text>
-        <Button
-          variant="ghost"
-          onPress={() => {
-            setExpanded(!expanded);
-            setKind('ALL');
-            setPage(0);
-            select(undefined);
-          }}
-        >
+        <Button variant="ghost" onPress={() => setExpanded((open) => !open)}>
           {expanded ? 'Thu gọn' : 'Xem tất cả'}
         </Button>
       </View>
-      {expanded && (
-        <View className="flex-row flex-wrap gap-2">
+      <Animated.View
+        className="overflow-hidden"
+        style={{ height: Animated.multiply(reveal, filterHeight), opacity: reveal }}
+        pointerEvents={expanded ? 'auto' : 'none'}
+        accessibilityElementsHidden={!expanded}
+        importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}
+      >
+        <View
+          className="absolute inset-x-0 top-0 flex-row flex-wrap gap-2"
+          onLayout={({ nativeEvent }) => setFilterHeight(nativeEvent.layout.height)}
+        >
           {filters.map(([value, label]) => (
             <Pressable
               key={value}
@@ -108,20 +132,36 @@ export function WalletHistory() {
             </Pressable>
           ))}
         </View>
-      )}
-      {error ? (
-        <Text className="text-sm text-muted">Chưa tải được lịch sử giao dịch.</Text>
-      ) : loading && !data ? (
-        <Text className="text-muted">Đang tải giao dịch…</Text>
-      ) : entries.length === 0 ? (
-        <Text className="text-muted">Chưa có giao dịch.</Text>
+      </Animated.View>
+      {waiting || entries.length === 0 ? (
+        <View
+          className="min-h-24 flex-row items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3"
+          accessibilityLiveRegion="polite"
+        >
+          <View className="h-10 w-10 items-center justify-center">
+            {waiting ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : kind === 'TOPUP' || kind === 'WITHDRAWAL' ? (
+              <WalletMovementIcon incoming={kind === 'TOPUP'} size={32} />
+            ) : (
+              <ReceiptText size={20} color={colors.primary} />
+            )}
+          </View>
+          <Text className="min-w-0 flex-1 font-medium text-ink">
+            {waiting
+              ? 'Đang tải giao dịch…'
+              : error
+                ? 'Chưa tải được lịch sử giao dịch'
+                : emptyLabels[kind]}
+          </Text>
+        </View>
       ) : null}
       {entries.slice(0, pageSize).map((entry, index) => {
-        const [time, day] = formatVietnamDisplayTimestamp(entry.createdAt).split(', ');
-        const previousDay = formatVietnamDisplayTimestamp(entries[index - 1]?.createdAt).split(
-          ', ',
-        )[1];
-        const showDay = index === 0 || day !== previousDay;
+        const time = formatVietnamTimeHm(entry.createdAt);
+        const dayKey = vietnamDayKey(entry.createdAt);
+        const previous = entries[index - 1];
+        const showDay = !previous || dayKey !== vietnamDayKey(previous.createdAt);
+        const day = dayKey === today ? 'Hôm nay' : formatVietnamDisplayDate(entry.createdAt);
         const label = kinds[entry.kind];
         const key = `${entry.kind}:${entry.id}`;
         const open = selected === key;
@@ -154,7 +194,7 @@ export function WalletHistory() {
                     <Text className="font-semibold text-ink">{label}</Text>
                     <Text className="text-sm text-muted">{time}</Text>
                   </View>
-                  <View className="items-end">
+                  <View className="max-w-full shrink items-end">
                     <View
                       className="flex-row items-center gap-1"
                       accessible
@@ -168,11 +208,17 @@ export function WalletHistory() {
                       </Text>
                       <WalletCoin size={16} />
                     </View>
-                    <Text
-                      className={`rounded-lg px-2 py-0.5 text-xs font-medium ${closed ? 'bg-danger-soft text-danger-strong' : success ? 'bg-success-soft text-success' : 'bg-surface-muted text-muted'}`}
+                    <View
+                      className={`self-end rounded-lg px-2 py-1 ${closed ? 'bg-danger-soft' : success ? 'bg-success-soft' : 'bg-surface-muted'}`}
                     >
-                      {statuses[entry.status] ?? entry.status}
-                    </Text>
+                      <Text
+                        className={`text-right text-xs font-medium ${closed ? 'text-danger-strong' : success ? 'text-success' : 'text-muted'}`}
+                      >
+                        {entry.status === 'CANCELLED'
+                          ? 'Đã\u00a0hủy'
+                          : (statuses[entry.status] ?? entry.status)}
+                      </Text>
+                    </View>
                   </View>
                 </View>
                 {open && (
@@ -200,7 +246,7 @@ export function WalletHistory() {
           </View>
         );
       })}
-      {expanded && (page > 0 || entries.length > pageSize) && (
+      {(page > 0 || entries.length > pageSize) && (
         <View className="flex-row flex-wrap gap-2">
           <Button
             variant="outline"

@@ -1,5 +1,8 @@
+import { LoadingState } from '@/components/ui/states';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { colors } from '@/theme/colors';
+import { art, palette } from '@/theme/tokens';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -59,33 +62,82 @@ export default function WalletDetailScreen() {
   return (
     <Screen
       header={<ScreenHeader title="Ví" />}
-      scroll
+      scroll={Boolean(balance) || !walletQuery.loading}
       keyboardAvoiding
-      contentClassName="gap-3 px-4 py-3"
+      contentClassName={
+        !balance && walletQuery.loading ? 'items-center justify-center' : 'gap-3 px-4 py-3'
+      }
     >
       {balance ? (
         <>
-          <View className="rounded-3xl border border-amber-500 bg-warning-soft p-4">
+          <View className="overflow-hidden rounded-3xl bg-warning p-4">
+            <View pointerEvents="none" className="absolute inset-0" accessible={false}>
+              <Svg width="100%" height="100%">
+                <Defs>
+                  <LinearGradient id="walletBalance" x1="0%" y1="75%" x2="100%" y2="15%">
+                    <Stop offset="0%" stopColor={palette.amber[600]} />
+                    <Stop offset="100%" stopColor={palette.amber[500]} />
+                  </LinearGradient>
+                </Defs>
+                <Rect width="100%" height="100%" fill="url(#walletBalance)" />
+              </Svg>
+            </View>
             <View className="flex-row items-center gap-3">
               <View className="min-w-0 flex-1 gap-1">
-                <Text className="font-semibold text-warning-strong">Số dư khả dụng</Text>
+                <Text className="font-semibold" style={{ color: palette.white }}>
+                  Số dư khả dụng
+                </Text>
                 <View className="flex-row flex-wrap items-center gap-2">
-                  <Text className="text-4xl font-bold text-ink">
+                  <Text
+                    className="text-4xl font-bold tabular-nums"
+                    style={{ color: palette.white }}
+                  >
                     {formattedVnd(balance.availableVnd)}
                   </Text>
                   <View accessible accessibilityLabel="xu">
-                    <WalletCoin />
+                    <WalletCoin size={24} />
                   </View>
                 </View>
-                {BigInt(balance.heldVnd) > 0n && (
-                  <Text className="text-sm text-muted">
-                    Chờ rút · {formattedVnd(balance.heldVnd)} xu
-                  </Text>
-                )}
               </View>
               <View accessible={false} className="shrink-0">
                 <UberTileIcon name="wallet" size={62} />
               </View>
+            </View>
+            <View className="mt-4 flex-row flex-wrap gap-3">
+              {[
+                { label: 'Tổng nạp', value: balance.depositedVnd, dot: art['amber-hi'] },
+                { label: 'Đã nhận', value: balance.withdrawnVnd, dot: art['green-hi'] },
+              ].map(({ label, value, dot }) => (
+                <View
+                  key={label}
+                  className="min-w-28 flex-1 flex-row items-center gap-2.5 px-3 py-3"
+                  style={{
+                    borderRadius: 16,
+                    borderWidth: 1,
+                    backgroundColor: `${palette.amber[700]}66`,
+                    borderColor: `${palette.white}66`,
+                  }}
+                >
+                  <View
+                    accessible={false}
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: dot }}
+                  />
+                  <View className="min-w-0 flex-1 gap-1">
+                    <Text className="shrink text-sm font-medium" style={{ color: palette.white }}>
+                      {label}
+                    </Text>
+                    <View className="flex-row flex-wrap items-center gap-1">
+                      <Text className="font-bold" style={{ color: palette.white }}>
+                        {formattedVnd(value)}
+                      </Text>
+                      <View accessible accessibilityLabel="xu">
+                        <WalletCoin size={14} />
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              ))}
             </View>
           </View>
           <View className="flex-row flex-wrap gap-2">
@@ -124,7 +176,7 @@ export default function WalletDetailScreen() {
           {user?.id && <WalletHistory key={user.id} />}
         </>
       ) : walletQuery.loading ? (
-        <ActivityIndicator accessibilityLabel="Đang tải ví" />
+        <LoadingState message="Đang tải ví…" />
       ) : walletQuery.error ? (
         <View className="gap-3">
           <Text className="text-ink">Chưa thể tải thông tin ví.</Text>

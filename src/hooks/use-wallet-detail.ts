@@ -7,6 +7,8 @@ const WALLET = gql`
     myDriverWallet {
       availableVnd
       heldVnd
+      withdrawnVnd
+      depositedVnd
     }
     myDriverProfile {
       verificationStatus
@@ -37,6 +39,8 @@ const OPEN = gql`
     openDriverWallet {
       availableVnd
       heldVnd
+      withdrawnVnd
+      depositedVnd
     }
   }
 `;
@@ -57,7 +61,12 @@ const LOOKUP = gql`
   }
 `;
 
-export type Balance = { availableVnd: string; heldVnd: string };
+export type Balance = {
+  availableVnd: string;
+  heldVnd: string;
+  withdrawnVnd: string;
+  depositedVnd: string;
+};
 type Profile = { verificationStatus: string; verifications: { type: string; status: string }[] };
 type BankDetails = {
   receivingBanks: { bin: string; name: string }[];

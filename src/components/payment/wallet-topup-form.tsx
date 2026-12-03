@@ -41,7 +41,7 @@ type Topup = {
 type Draft = { requestId: string; amount: string; id?: string };
 const labels: Record<Topup['state'], string> = {
   CREATING: 'Đang tạo yêu cầu nạp tiền.',
-  CHECKOUT_UNAVAILABLE: 'Yêu cầu này chưa có link thanh toán. Bạn có thể tạo yêu cầu mới.',
+  CHECKOUT_UNAVAILABLE: 'Chờ thanh toán. Chưa mở được trang thanh toán cho yêu cầu này.',
   PENDING_PAYMENT: 'Đang chờ xác nhận chuyển khoản.',
   CREDITED: 'Nạp tiền thành công.',
   RECONCILIATION: 'Giao dịch đang được đối soát.',
