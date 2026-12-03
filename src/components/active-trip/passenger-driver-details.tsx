@@ -44,7 +44,11 @@ export function PassengerDriverDetails({ bookingId }: { bookingId: string }) {
       </View>
       <BookingChatLink
         bookingId={bookingId}
-        label={booking?.driverDisplayName ? `Nhắn tin với ${booking.driverDisplayName}` : 'Nhắn tin với tài xế'}
+        label={
+          booking?.driverDisplayName
+            ? `Nhắn tin với ${booking.driverDisplayName}`
+            : 'Nhắn tin với tài xế'
+        }
         iconOnly
       />
     </View>
