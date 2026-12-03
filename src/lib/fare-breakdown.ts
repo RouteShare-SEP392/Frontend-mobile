@@ -1,8 +1,12 @@
 import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import type { BookingApi } from '@/types/booking-api';
-import { formatRecordedVnd } from '@/lib/cost-estimate';
+import { formatRecordedVnd, formatVnd } from '@/lib/cost-estimate';
 
 export const FARE_UPDATED_NOTIFICATION_TITLE = 'Biểu phí đã cập nhật';
+export function driverHistoryProceedsLabel(value?: string | null): string {
+  const amount = value?.trim() ? Number(value) : NaN;
+  return Number.isFinite(amount) ? formatVnd(amount) : moneyLabel(value, true);
+}
 export function moneyLabel(value?: string | null, allowNegative = false): string {
   if (value == null || !value.trim()) return 'Chưa có dữ liệu';
   const amount = Number(value);

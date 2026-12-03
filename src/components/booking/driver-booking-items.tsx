@@ -72,6 +72,7 @@ export function ConfirmedPassengerItem({
 }) {
   const [expanded, setExpanded] = useState(initiallyExpanded);
   const [showWalletFees, setShowWalletFees] = useState(false);
+  const passengerName = booking.passengerDisplayName || 'Hành khách';
   if (historical)
     return (
       <View style={styles.item}>
@@ -148,14 +149,22 @@ export function ConfirmedPassengerItem({
   return (
     <View style={styles.item}>
       <View style={styles.heading}>
-        <Text style={styles.name}>{booking.passengerDisplayName || 'Hành khách'}</Text>
-        {!!booking.alightedAt && <RepeatPassengerAction bookingId={booking.id} />}
-        {booking.recurringEnrollment && <RecurringBadge label="Khách định kỳ" />}
-        <Text style={styles.seats}>{booking.seatsBooked} chỗ</Text>
+        <View style={styles.passenger}>
+          <Text style={[styles.name, styles.passengerName]}>{passengerName}</Text>
+          <View style={styles.passengerBadges}>
+            <Text style={styles.seats}>{booking.seatsBooked} chỗ</Text>
+            {booking.recurringEnrollment && <RecurringBadge label="Khách định kỳ" />}
+          </View>
+        </View>
+        {booking.status === 'CONFIRMED' && !booking.alightedAt ? (
+          <BookingChatLink
+            bookingId={booking.id}
+            label={`Nhắn tin với ${passengerName}`}
+            iconOnly
+          />
+        ) : null}
       </View>
-      {booking.status === 'CONFIRMED' && !booking.alightedAt ? (
-        <BookingChatLink bookingId={booking.id} />
-      ) : null}
+      {!!booking.alightedAt && <RepeatPassengerAction bookingId={booking.id} />}
       {(booking.alightedAt || booking.status === 'CANCELLED') && hasConfirmedBooking(booking) ? (
         <BookingIncidentAction bookingId={booking.id} listRow postTrip />
       ) : null}
@@ -222,6 +231,9 @@ const styles = StyleSheet.create({
   },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 12, justifyContent: 'space-between' },
   name: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text, lineHeight: 21 },
+  passenger: { flex: 1, minWidth: 0, gap: 6 },
+  passengerName: { flex: 0 },
+  passengerBadges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   seats: {
     fontSize: 12,
     fontWeight: '600',

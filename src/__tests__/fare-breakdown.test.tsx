@@ -51,7 +51,7 @@ it('renders server driver totals separately from received money and preserves mi
   const summary = {
     finalizedTotalAmount: '20000',
     collectedAmount: '5000',
-    netCollectedAmount: '4500',
+    netCollectedAmount: '4522.25',
     collectedPlatformFee: '500',
     walletFeeDebited: '300',
     walletFeeOutstanding: '200',
