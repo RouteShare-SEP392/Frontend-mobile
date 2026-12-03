@@ -1693,3 +1693,9 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Use backend-provided amounts for fare estimates, finalized payables, confirmed receipts and wallet fees. Format monetary values in the frontend without rounding. Display recorded legacy amounts in booking history, details and receipt PDFs.
 
 - RouteShare bears payOS payout service charges. Hold and transfer the full requested withdrawal amount. Track provider charges separately from driver wallet balances.
+
+- In driver trip history, show “Sau phí nền tảng” as confirmed receipts minus the full platform fee due for those receipts. Show confirmed receipts, the fee due, amounts debited, and outstanding fees in the breakdown. Show passenger fares awaiting receipt separately. Wallet history lists each actual debit in posting order and offers a platform fee filter. Show the booking and trip references, fee base and rate, amount charged, and any outstanding amount in the debit detail. Link each debit to its booking in trip detail and link the booking back to its debit entries. Later debt collection adds its own linked wallet entry and leaves the trip proceeds after fees unchanged.
+
+- Show the passenger payment amount on the driver receipt confirmation screen. After confirmation, show the actual posted platform fee debit in wallet and trip history.
+
+- Place “Nhận cước qua VietQR” in the approved driver profile. The wallet contains the destination for withdrawing wallet funds. Show wallet opening requirements and a direct driver profile action before activation.
