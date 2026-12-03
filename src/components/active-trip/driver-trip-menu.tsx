@@ -121,8 +121,6 @@ const s = StyleSheet.create({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 22,
-    backgroundColor: colors.surfaceMuted,
   },
   menu: {
     position: 'absolute',
