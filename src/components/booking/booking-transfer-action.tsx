@@ -15,11 +15,15 @@ export function BookingTransferAction({
   driver,
   pending,
   confirm,
+  confirmCash,
+  amount,
 }: {
   bookingId: string;
   driver: boolean;
   pending?: boolean;
   confirm?: () => Promise<unknown>;
+  confirmCash?: () => Promise<unknown>;
+  amount?: number;
 }) {
   const { status, open, opening } = useDirectTransfer(bookingId, true);
   const [visible, setVisible] = useState<{
@@ -34,39 +38,65 @@ export function BookingTransferAction({
   }>();
   const [error, setError] = useState(false);
   const availability = status.data?.bookingTransferStatus;
-  const reference = availability?.reference;
+  const [checkingReceipt, setCheckingReceipt] = useState(false);
+  const receiptCheckInFlight = React.useRef(false);
 
+  if (driver) {
+    const label = `Xác nhận đã thu${amount == null ? '' : ` ${formatRecordedVnd(amount)}`}`;
+    return (
+      <Button
+        fullWidth
+        className="mt-3"
+        loading={pending || checkingReceipt}
+        onPress={async () => {
+          if (pending || receiptCheckInFlight.current) return;
+          receiptCheckInFlight.current = true;
+          setCheckingReceipt(true);
+          try {
+            const { data } = await status.refetch();
+            const reference = data?.bookingTransferStatus?.reference;
+            const reminder = `Chỉ xác nhận khi đã nhận đủ${amount == null ? ' tiền' : ` ${formatRecordedVnd(amount)}`}.`;
+            Alert.alert(
+              'Xác nhận đã thu tiền?',
+              reference
+                ? `${reminder} Nếu chuyển khoản, kiểm tra tiền đã vào tài khoản và đúng nội dung ${reference}.`
+                : reminder,
+              [
+                { text: 'Để sau', style: 'cancel' },
+                ...(confirmCash
+                  ? [
+                      {
+                        text: 'Đã nhận tiền mặt',
+                        onPress: () => void confirmCash().catch(() => {}),
+                      },
+                    ]
+                  : []),
+                ...(reference && confirm
+                  ? [
+                      {
+                        text: 'Đã nhận chuyển khoản',
+                        onPress: () => void confirm().catch(() => {}),
+                      },
+                    ]
+                  : []),
+              ],
+            );
+          } catch {
+            Alert.alert('Chưa thể kiểm tra phương thức thu tiền', 'Vui lòng thử lại.');
+          } finally {
+            receiptCheckInFlight.current = false;
+            setCheckingReceipt(false);
+          }
+        }}
+      >
+        {label}
+      </Button>
+    );
+  }
   if (status.error && !visible)
     return (
       <Button variant="ghost" onPress={() => void status.refetch().catch(() => {})}>
         Thử kiểm tra lại chuyển khoản
-      </Button>
-    );
-  if (driver)
-    return reference ? (
-      <Button
-        variant="secondary"
-        disabled={pending}
-        onPress={() =>
-          Alert.alert(
-            'Xác nhận đã nhận chuyển khoản?',
-            `Chỉ xác nhận khi đã thấy tiền vào tài khoản, đúng số tiền và nội dung ${reference}.`,
-            [
-              { text: 'Hủy', style: 'cancel' },
-              { text: 'Đã nhận đủ', onPress: () => void confirm?.().catch(() => {}) },
-            ],
-          )
-        }
-      >
-        Xác nhận đã nhận chuyển khoản
-      </Button>
-    ) : (
-      <Button
-        variant="ghost"
-        disabled={pending || status.loading}
-        onPress={() => void status.refetch().catch(() => {})}
-      >
-        Kiểm tra mã chuyển khoản của khách
       </Button>
     );
 

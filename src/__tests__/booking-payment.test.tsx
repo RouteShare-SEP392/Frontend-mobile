@@ -1,5 +1,6 @@
 import React from 'react';
-import { act, render, renderHook } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { act, fireEvent, render, renderHook } from '@testing-library/react-native';
 import { BookingPaymentCard } from '@/components/booking/booking-payment-card';
 import { useBookingReceipt } from '@/hooks/use-booking-receipt';
 import type { BookingApi } from '@/types/booking-api';
@@ -41,11 +42,22 @@ it('shows the finalized passenger payable without a passenger payment button', a
   expect(ui.queryByRole('button', { name: /Xác nhận đã thu/ })).toBeNull();
 });
 it('keeps the owner-driver receipt action next to an uncollected fare', async () => {
-  const ui = await render(
-    <BookingPaymentCard booking={booking} isOwnerDriver onReceived={async () => {}} />,
-  );
-  expect(ui.getByText('Chưa thu')).toBeTruthy();
-  expect(ui.getByRole('button', { name: /Xác nhận đã thu/ })).toBeTruthy();
+  const confirm = jest.fn().mockResolvedValue(undefined);
+  const dialog = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  try {
+    const ui = await render(
+      <BookingPaymentCard booking={booking} isOwnerDriver onReceived={confirm} />,
+    );
+    expect(ui.getByText('Chưa thu')).toBeTruthy();
+    expect(ui.queryByRole('button', { name: 'Hành khách chưa trả' })).toBeNull();
+    await fireEvent.press(ui.getByRole('button', { name: /Xác nhận đã thu/ }));
+    expect(dialog.mock.calls[0][1]).toContain('120.000 đ');
+    expect(confirm).not.toHaveBeenCalled();
+    dialog.mock.calls[0][2]?.find(({ text }) => text === 'Đã nhận tiền mặt')?.onPress?.();
+    expect(confirm).toHaveBeenCalledTimes(1);
+  } finally {
+    dialog.mockRestore();
+  }
 });
 it('treats zero as no payment required instead of a missing amount or cash receipt', async () => {
   const ui = await render(

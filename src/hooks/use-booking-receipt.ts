@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApolloClient } from '@apollo/client/react';
 import { BOOKING_QUERY } from '@/graphql/queries/booking.queries';
-import {
-  CONFIRM_BOOKING_RECEIPT,
-  REPORT_BOOKING_UNPAID,
-} from '@/graphql/mutations/journey.mutations';
+import { CONFIRM_BOOKING_RECEIPT } from '@/graphql/mutations/journey.mutations';
 import type { BookingApi } from '@/types/booking-api';
 import { CONFIRM_BOOKING_TRANSFER } from './use-direct-transfer';
 
@@ -20,7 +17,7 @@ export function useBookingReceipt(bookingId: string) {
       mounted.current = false;
     };
   }, []);
-  const change = async (report: boolean, transfer = false) => {
+  const change = async (transfer: boolean) => {
     if (lock.current) return;
     lock.current = true;
     setPending(true);
@@ -29,11 +26,7 @@ export function useBookingReceipt(bookingId: string) {
       let failure: unknown;
       try {
         await client.mutate({
-          mutation: report
-            ? REPORT_BOOKING_UNPAID
-            : transfer
-              ? CONFIRM_BOOKING_TRANSFER
-              : CONFIRM_BOOKING_RECEIPT,
+          mutation: transfer ? CONFIRM_BOOKING_TRANSFER : CONFIRM_BOOKING_RECEIPT,
           variables: { bookingId },
         });
       } catch (cause) {
@@ -46,8 +39,7 @@ export function useBookingReceipt(bookingId: string) {
       });
       if (
         failure &&
-        (report ||
-          state.data?.booking.collectionState !== 'RECEIVED' ||
+        (state.data?.booking.collectionState !== 'RECEIVED' ||
           (transfer && state.data?.booking.receiptMethod !== 'BANK_TRANSFER'))
       )
         throw failure;
@@ -70,8 +62,7 @@ export function useBookingReceipt(bookingId: string) {
   };
   return {
     confirm: () => change(false),
-    confirmTransfer: () => change(false, true),
-    reportUnpaid: () => change(true),
+    confirmTransfer: () => change(true),
     pending,
     error,
   };
