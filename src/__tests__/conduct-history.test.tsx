@@ -22,6 +22,8 @@ it('shows the API decision for the selected role and reveals the user-facing rea
                 {
                   id: 'decision',
                   title: 'Không có mặt tại điểm đón',
+                  code: 'P01',
+                  topicLabel: 'Đón khách và đúng giờ',
                   delta: -2,
                   reason: 'Đã đối chiếu giờ hẹn',
                   createdAt: '2026-01-16T03:00:00.000Z',
@@ -37,6 +39,7 @@ it('shows the API decision for the selected role and reveals the user-facing rea
   }));
   await render(<ConductHistoryScreen />);
   expect(screen.getByText(/Bạn chưa thể đặt chuyến mới/)).toBeTruthy();
+  expect(screen.getByText('Đón khách và đúng giờ · P01')).toBeTruthy();
   expect(screen.queryByText('Đã đối chiếu giờ hẹn')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: /^Không có mặt tại điểm đón/ }));
   expect(screen.getByText('Đã đối chiếu giờ hẹn')).toBeTruthy();
@@ -45,4 +48,5 @@ it('shows the API decision for the selected role and reveals the user-facing rea
   await fireEvent.press(screen.getByRole('tab', { name: 'Tài xế' }));
   expect(screen.queryByText('Đã đối chiếu giờ hẹn')).toBeNull();
   expect(screen.getByText('12/12 điểm')).toBeTruthy();
+  expect(screen.queryByText('Đón khách và đúng giờ · P01')).toBeNull();
 });

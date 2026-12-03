@@ -41,7 +41,7 @@ export function DriverTripOperations({
   const confirmed = useQuery<{ driverTripBookings: CursorPage<BookingApi> }>(
     DRIVER_TRIP_BOOKINGS_QUERY,
     {
-      variables: { tripId, ...(completed ? {} : { status: 'CONFIRMED' }), first: 20 },
+      variables: { tripId, ...(accepting ? { status: 'CONFIRMED' } : {}), first: 20 },
       skip: !visible,
       fetchPolicy: 'cache-and-network',
     },
@@ -54,8 +54,17 @@ export function DriverTripOperations({
   );
   const summary = overview.data?.driverTripSummary;
   const page = confirmed.data?.driverTripBookings;
+  const visibleBookings = page?.items.filter(
+    (booking) =>
+      completed ||
+      booking.status === 'CONFIRMED' ||
+      (hasConfirmedBooking(booking) &&
+        (Boolean(booking.alightedAt) || booking.status === 'CANCELLED')),
+  );
   const reportBooking =
     historyLayout && page?.items.length === 1 && !page.hasNextPage ? page.items[0] : undefined;
+  const showReportPerBooking =
+    historyLayout && !!page && (page.items.length > 1 || page.hasNextPage);
   const pending = summary
     ? summary.pendingCount === 0
       ? 'Không có yêu cầu chờ'
@@ -114,16 +123,16 @@ export function DriverTripOperations({
           </Pressable>
         )}
         {!page && confirmed.loading && <Text className="text-muted">Đang tải hành khách...</Text>}
-        {page?.items.length === 0 && (
+        {visibleBookings?.length === 0 && !page?.hasNextPage && (
           <Text className="text-muted">Chưa có khách được xác nhận.</Text>
         )}
-        {page?.items.map((booking) => (
+        {visibleBookings?.map((booking) => (
           <ConfirmedPassengerItem
             key={booking.id}
             booking={booking}
             historical={completed}
             historyLayout={historyLayout}
-            showReport={historyLayout && (page.items.length > 1 || page.hasNextPage)}
+            showReport={showReportPerBooking}
           />
         ))}
         {page?.hasNextPage && (
