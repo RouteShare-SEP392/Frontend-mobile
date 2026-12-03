@@ -28,8 +28,8 @@ export function SosModal({ visible, onClose }: Props) {
           </Text>
           <View className="bg-warning-soft rounded-xl p-3 mt-3">
             <Text accessibilityRole="alert" className="text-sm font-semibold text-warning-text">
-              Ứng dụng chưa hỗ trợ gửi SMS, ghi âm hoặc báo khẩn cấp cho quản trị viên. Nếu nguy
-              cấp, hãy gọi {EMERGENCY_NUMBER}.
+              Nút bên dưới mở trình gọi với số {EMERGENCY_NUMBER}. Bạn cần bấm gọi trên điện thoại.
+              RouteShare không gửi cảnh báo khẩn cấp.
             </Text>
           </View>
           <Button
