@@ -203,42 +203,44 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                 accessibilityState={{ expanded: open }}
                 onPress={() => select(open ? undefined : key)}
               >
-                <View className="flex-row flex-wrap items-center gap-2">
-                  <View className="h-9 w-9 items-center justify-center">
-                    {entry.kind === 'FEE' ? (
-                      <ReceiptText size={20} color={colors.primary} />
-                    ) : (
-                      <WalletMovementIcon incoming={entry.kind === 'TOPUP'} size={26} />
-                    )}
+                <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
+                  <View className="min-w-24 max-w-full grow flex-row items-center gap-2">
+                    <View className="h-9 w-9 shrink-0 items-center justify-center">
+                      {entry.kind === 'FEE' ? (
+                        <ReceiptText size={20} color={colors.primary} />
+                      ) : (
+                        <WalletMovementIcon incoming={entry.kind === 'TOPUP'} size={26} />
+                      )}
+                    </View>
+                    <View className="min-w-0 shrink">
+                      <Text className="font-semibold text-ink">{label}</Text>
+                      <Text className="text-sm text-muted">{time}</Text>
+                    </View>
                   </View>
-                  <View className="min-w-24 flex-1">
-                    <Text className="font-semibold text-ink">{label}</Text>
-                    <Text className="text-sm text-muted">{time}</Text>
-                  </View>
-                  <View className="max-w-full shrink items-end">
+                  <View className="ml-auto max-w-full flex-row flex-wrap items-center justify-end gap-x-2 gap-y-1">
                     <View
-                      className="flex-row items-center gap-1"
+                      className="max-w-full flex-row items-center gap-1"
                       accessible
                       accessibilityLabel={`${success ? (entry.kind === 'TOPUP' ? 'Cộng ' : 'Trừ ') : ''}${amount(entry.amountVnd)} xu`}
                     >
                       <Text
-                        className={`font-bold tabular-nums ${success ? (entry.kind === 'TOPUP' ? 'text-success' : 'text-danger') : 'text-ink'}`}
+                        className={`shrink text-right font-bold tabular-nums ${success ? (entry.kind === 'TOPUP' ? 'text-success' : 'text-danger') : 'text-ink'}`}
                       >
                         {success ? (entry.kind === 'TOPUP' ? '+' : '−') : ''}
                         {amount(entry.amountVnd)}
                       </Text>
                       <WalletCoin size={16} />
                     </View>
+                    <View
+                      className={`max-w-full rounded-lg px-2 py-1 ${closed ? 'bg-danger-soft' : success ? 'bg-success-soft' : pending ? 'bg-warning-soft' : 'bg-surface-muted'}`}
+                    >
+                      <Text
+                        className={`text-right text-xs font-medium ${closed ? 'text-danger-strong' : success ? 'text-success' : pending ? 'text-warning-strong' : 'text-muted'}`}
+                      >
+                        {statusLabel}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-                <View
-                  className={`max-w-full self-end rounded-lg px-2 py-1 ${closed ? 'bg-danger-soft' : success ? 'bg-success-soft' : pending ? 'bg-warning-soft' : 'bg-surface-muted'}`}
-                >
-                  <Text
-                    className={`text-right text-xs font-medium ${closed ? 'text-danger-strong' : success ? 'text-success' : pending ? 'text-warning-strong' : 'text-muted'}`}
-                  >
-                    {statusLabel}
-                  </Text>
                 </View>
                 {open && (
                   <View className="gap-1 border-t border-border pt-2">
