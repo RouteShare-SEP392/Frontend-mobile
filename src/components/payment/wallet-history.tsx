@@ -217,7 +217,7 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                       <Text className="text-sm text-muted">{time}</Text>
                     </View>
                   </View>
-                  <View className="ml-auto max-w-full flex-row flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                  <View className="ml-auto max-w-full shrink-0 items-end gap-1">
                     <View
                       className="max-w-full flex-row items-center gap-1"
                       accessible
@@ -229,7 +229,9 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                         {success ? (entry.kind === 'TOPUP' ? '+' : '−') : ''}
                         {amount(entry.amountVnd)}
                       </Text>
-                      <WalletCoin size={16} />
+                      <View className="shrink-0">
+                        <WalletCoin size={16} />
+                      </View>
                     </View>
                     <View
                       className={`max-w-full rounded-lg px-2 py-1 ${closed ? 'bg-danger-soft' : success ? 'bg-success-soft' : pending ? 'bg-warning-soft' : 'bg-surface-muted'}`}
