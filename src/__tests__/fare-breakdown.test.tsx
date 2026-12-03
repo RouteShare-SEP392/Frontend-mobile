@@ -91,7 +91,7 @@ it('renders server driver totals separately from received money and preserves mi
   expect(ui.getByText('300 đ')).toBeTruthy();
   expect(ui.getByText('Phí nền tảng còn thiếu')).toBeTruthy();
   expect(ui.getByText('200 đ')).toBeTruthy();
-  expect(ui.getByLabelText('Tiền mặt')).toBeTruthy();
+  expect(ui.queryByLabelText('Tiền mặt')).toBeNull();
   expect(ui.getByText('−10%')).toBeTruthy();
   expect(ui.queryByText('Giá gốc')).toBeNull();
   await fireEvent.press(ui.getByRole('button', { name: 'Chi tiết giá Hành khách' }));

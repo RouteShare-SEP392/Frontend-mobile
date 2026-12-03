@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@apollo/client/react';
 type Account = { bankBin: string; accountNumber: string; accountHolder: string; enabled: boolean };
 type Bank = { bin: string; name: string };
 type Transfer = {
+  bankBin: string;
   bankName: string;
   accountNumber: string;
   accountHolder: string;
@@ -47,6 +48,7 @@ const STATUS = gql`
 const OPEN = gql`
   mutation OpenBookingTransfer($bookingId: ID!) {
     openBookingTransfer(bookingId: $bookingId) {
+      bankBin
       bankName
       accountNumber
       accountHolder

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { ChevronRight, Headset, ShieldAlert } from 'lucide-react-native';
 import { AssistantMark } from '@/components/assistant/assistant-mark';
 import { ProfileMenuRow, ProfileMenuSection } from '@/components/profile/profile-menu';
@@ -12,12 +12,21 @@ import { Star } from '@/components/ui/solid-icons';
 import { UberGlyph } from '@/components/ui/uber-glyph';
 import { useProfile } from '@/hooks/use-profile';
 import { useIsDriverApproved } from '@/hooks/use-is-driver-approved';
+import { useWalletOverview } from '@/hooks/use-wallet-detail';
+import { formatRecordedVnd } from '@/lib/cost-estimate';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const { ratingUser, fullName, phone, avatarUrl, initials, handleSignOut } = useProfile();
   const isDriverApproved = useIsDriverApproved();
+  const { wallet, walletQuery } = useWalletOverview();
+  const { refetch } = walletQuery;
+  useFocusEffect(
+    React.useCallback(() => {
+      void refetch().catch(() => {});
+    }, [refetch]),
+  );
 
   const isImageFailed = Boolean(avatarUrl && failedAvatarUrl === avatarUrl);
 
@@ -93,13 +102,13 @@ export default function ProfileScreen() {
             label="Đánh giá của tôi"
             onPress={() => router.push('/my-reviews')}
           />
-          {!isDriverApproved ? (
-            <ProfileMenuRow
-              glyph="wallet"
-              label="Ví"
-              onPress={() => router.push('/wallet-detail')}
-            />
-          ) : null}
+          <ProfileMenuRow
+            glyph="wallet"
+            label={
+              wallet ? `Ví · ${formatRecordedVnd(Number(wallet.availableVnd))} khả dụng` : 'Ví'
+            }
+            onPress={() => router.push('/wallet-detail')}
+          />
         </ProfileMenuSection>
 
         <ProfileMenuSection title="Tài xế">
