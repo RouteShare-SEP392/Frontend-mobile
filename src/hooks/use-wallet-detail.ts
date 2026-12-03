@@ -4,6 +4,9 @@ import { useCallback } from 'react';
 
 const WALLET = gql`
   query WalletOverview {
+    appSettings {
+      walletMinPublicationBalanceVnd
+    }
     myDriverWallet {
       availableVnd
       heldVnd
@@ -81,10 +84,11 @@ type BankDetails = {
 
 export function useWalletOverview() {
   const client = useApolloClient();
-  const walletQuery = useQuery<{ myDriverWallet: Balance | null; myDriverProfile: Profile | null }>(
-    WALLET,
-    { fetchPolicy: 'no-cache' },
-  );
+  const walletQuery = useQuery<{
+    appSettings: { walletMinPublicationBalanceVnd: number };
+    myDriverWallet: Balance | null;
+    myDriverProfile: Profile | null;
+  }>(WALLET, { fetchPolicy: 'no-cache' });
   const wallet = walletQuery.data?.myDriverWallet;
   const [open, opening] = useMutation<{ openDriverWallet: Balance }>(OPEN, {
     fetchPolicy: 'no-cache',
