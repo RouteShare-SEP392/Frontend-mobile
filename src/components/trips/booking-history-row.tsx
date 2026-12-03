@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { vehicleTile } from '@/lib/driver-kyc';
-import { formatRecordedVnd, formatVnd } from '@/lib/cost-estimate';
+import { formatRecordedVnd } from '@/lib/cost-estimate';
+import { driverHistoryProceedsLabel } from '@/lib/fare-breakdown';
 import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 import { BookingStatus } from '@/types';
 import { Badge } from '@/components/ui/primitives';
@@ -122,7 +123,10 @@ export function DriverTripHistoryRow({
       onOpen={() => onOpen(trip.id)}
       outcome={
         Number.isFinite(amount) ? (
-          <HistoryAmount fare={formatVnd(amount)} incoming={amount > 0} />
+          <HistoryAmount
+            fare={driverHistoryProceedsLabel(trip.historyNetCollectedAmount)}
+            incoming={amount > 0}
+          />
         ) : (
           <Badge
             label={badge}

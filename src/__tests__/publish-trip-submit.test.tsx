@@ -220,7 +220,10 @@ it('disables the screen submit button when a selected departure is invalid', asy
   await act(async () => result.current.setWaypointDeparture(id, result.current.departureIso!));
   const screen = await render(<PublishScheduleStep wizard={result.current} />);
   expect(screen.getByLabelText('Đăng chuyến đi')).toBeDisabled();
-  expect(screen.getByRole('alert')).toBeTruthy();
+  expect(screen.getByText('Lịch trình dự kiến')).toBeTruthy();
+  expect(
+    screen.getByText('Lịch trình chưa hợp lệ. Kiểm tra giờ và điểm nghỉ ở trên.'),
+  ).toBeTruthy();
 });
 
 it('blocks final submission when effective policy cannot be loaded', async () => {

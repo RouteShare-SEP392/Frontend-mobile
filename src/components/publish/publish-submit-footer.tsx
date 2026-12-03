@@ -85,8 +85,7 @@ export function PublishSubmitFooter({
 const styles = StyleSheet.create({
   footer: {
     backgroundColor: colors.white,
-    borderTopWidth: 1,
-    borderColor: colors.border,
+    borderRadius: 18,
     paddingHorizontal: 20,
     paddingVertical: 12,
     gap: 6,

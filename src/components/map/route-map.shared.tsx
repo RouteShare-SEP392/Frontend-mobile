@@ -13,7 +13,7 @@ import {
 import { GoongInteractiveMap } from './goong-interactive-map';
 import { useComputedRoute } from '@/hooks/use-computed-route';
 import { type MapLocation } from '@/constants/map-locations';
-import type { GoongRoutePreview, GoongMapMarker } from './goong-map.types';
+import type { GoongRoutePreview, GoongMapMarker, GoongMapProps } from './goong-map.types';
 import type { MapPadding } from '@/lib/map-viewport';
 import { colors } from '@/theme/colors';
 
@@ -33,6 +33,7 @@ export interface RouteMapProps {
   origin?: MapLocation;
   destination?: MapLocation;
   route?: GoongRoutePreview;
+  allowedArea?: GoongMapProps['allowedArea'];
   showDetailTags?: boolean;
   interactive?: boolean;
   fitPadding?: MapPadding;
@@ -66,6 +67,7 @@ function SelectedRouteMap({
   origin,
   destination,
   route,
+  allowedArea,
   showDetailTags = false,
   interactive = true,
   fitPadding,
@@ -139,6 +141,7 @@ function SelectedRouteMap({
       height={expanded ? undefined : height}
       interactive={interactive}
       fitPadding={expanded ? { top: 80, bottom: 48 } : fitPadding}
+      allowedArea={allowedArea}
       mapVariant={mapVariant}
       isEstimatedRoute={!route && computed.isEstimated}
       style={styles.fill}

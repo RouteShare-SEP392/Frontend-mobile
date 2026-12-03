@@ -4,7 +4,12 @@ import { ChevronDown, ChevronUp, Tag } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { Pressable, Text, View } from 'react-native';
 import { FareCard, FareLine } from './fare-card';
-import { bookingFare, collectionLabel, moneyLabel } from '@/lib/fare-breakdown';
+import {
+  bookingFare,
+  collectionLabel,
+  driverHistoryProceedsLabel,
+  moneyLabel,
+} from '@/lib/fare-breakdown';
 import type { BookingApi } from '@/types/booking-api';
 import type { DriverTripSummary } from '@/types/driver-trip-summary';
 import { TripSection } from '@/components/trip-detail/trip-section';
@@ -59,7 +64,7 @@ export function DriverFareSummary({
       <TripSection
         title="Tiền thực nhận"
         summary="Sau phí nền tảng"
-        amount={moneyLabel(summary.netCollectedAmount, true)}
+        amount={driverHistoryProceedsLabel(summary.netCollectedAmount)}
         tone="cost"
         leading={receivedInCash ? <PaymentMethodIcon method="CASH" /> : undefined}
       >

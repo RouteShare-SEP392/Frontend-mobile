@@ -1,5 +1,4 @@
 import { PublishRecurringConfirmation } from './publish-recurring-confirmation';
-import { PublishSubmitFooter } from './publish-submit-footer';
 import { PublishModePicker } from './publish-mode-picker';
 import { useRouter } from 'expo-router';
 import { TripChangeConfirmation } from '@/components/trip-detail/trip-change-confirmation';
@@ -114,10 +113,9 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
             }
           />
         )}
-        {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} showSubmit={false} />}
+        {wizard.currentStep === 5 && <PublishScheduleStep wizard={wizard} />}
       </ScrollView>
       {wizard.currentStep === 1 && !wizard.editingTrip && <VehicleStepFooter wizard={wizard} />}
-      {wizard.currentStep === 5 && <PublishSubmitFooter wizard={wizard} />}
       <TripChangeConfirmation flow={wizard.changeFlow} />
     </SafeAreaView>
   );
