@@ -6,7 +6,6 @@ import { AssistantMark } from '@/components/assistant/assistant-mark';
 import { ProfileMenuRow, ProfileMenuSection } from '@/components/profile/profile-menu';
 import { ProfileRatingSummary } from '@/components/profile/profile-rating-summary';
 import { ProfileWash } from '@/components/profile/profile-wash';
-import { DriverFeeCard } from '@/components/profile/driver-fee-card';
 import { Icon } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
 import { Star } from '@/components/ui/solid-icons';
@@ -58,7 +57,6 @@ export default function ProfileScreen() {
       </View>
 
       <View className="px-5">
-        {isDriverApproved ? <DriverFeeCard /> : null}
         <ProfileMenuSection title="Hoạt động">
           <Pressable
             onPress={() => router.push('/assistant')}
@@ -120,7 +118,7 @@ export default function ProfileScreen() {
           {isDriverApproved ? (
             <ProfileMenuRow
               glyph="wallet"
-              label="Tài khoản nhận chuyển khoản"
+              label="Tài khoản nhận tiền chuyến"
               onPress={() => router.push('/receiving-account')}
             />
           ) : null}

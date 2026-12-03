@@ -25,7 +25,7 @@ const normalize = (value: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd');
 
-function BankLogo({ bank }: { bank?: Bank }) {
+export function BankLogo({ bank }: { bank?: Bank }) {
   const logo = bank ? logos[bank.bin] : undefined;
   return (
     <View className="h-10 w-20 shrink-0 items-center justify-center rounded-lg bg-surface">
