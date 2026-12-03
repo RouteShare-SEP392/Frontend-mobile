@@ -76,9 +76,7 @@ export default function TripChangeScreen() {
             Xem thay đổi
           </Button>
           <Pressable
-            onPress={() =>
-              router.push({ pathname: '/(tabs)/publish', params: { editTripId: tripId } })
-            }
+            onPress={() => router.push({ pathname: '/publish', params: { editTripId: tripId } })}
             className="p-3"
           >
             <Text className="text-primary font-semibold">Cập nhật tuyến đường →</Text>

@@ -703,7 +703,7 @@ function AssistantChat({ owner }: { owner: string }) {
             </View>
           )}
           {conversation?.destination === 'PUBLISH' && (
-            <Button onPress={() => router.push('/(tabs)/publish')}>Mở Đăng chuyến</Button>
+            <Button onPress={() => router.push('/publish')}>Mở Đăng chuyến</Button>
           )}
           {preview && preview.id === dismissedPreview && preview.id !== publishedPreview && (
             <Button

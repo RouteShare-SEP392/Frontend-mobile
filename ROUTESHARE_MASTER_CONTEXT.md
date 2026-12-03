@@ -1203,7 +1203,7 @@ Both roles use four bottom tabs:
 
     "Trang chủ" | "Chuyến đi" | "Tin nhắn" | "Tài khoản"
 
-The Home service grid opens "Đăng chuyến" and the publishing flow checks driver eligibility.
+The Home service grid opens "Đăng chuyến" at `/publish` in the root stack. Keep publishing outside the tab navigator: hidden Expo Router tabs redirect to the first visible tab. The publish screen checks driver eligibility and shows the appropriate onboarding, review, or publishing view.
 Passengers become drivers through Account → "Trở thành tài xế". After approval, the entry is "Hồ sơ tài xế".
 
 Driver onboarding (merge of feature/fit-icons-cas into feature/icons-car, 18/11/2026): the
@@ -1374,7 +1374,7 @@ separate from the passenger /trip-detail.
 - Driver reset is a dev/test-only, explicit-target maintenance operation: preview by default, one transaction for apply, rollback on any error, refuse accounts with trip/violation history rather than erase accountability.
 
 ## Home Publish navigation - 10/10/2026
-- Home opens /(tabs)/publish when isDriverApproved is true, otherwise /driver-profile. Reuse cached/session Me state; BE still enforces publishing authorization.
+- Home opens `/publish`; the publish screen checks driver eligibility and links to `/driver-onboarding` when needed. The backend still enforces publishing authorization.
 
 ## Shared Goong maps and location UX — 10/10/2026
 - Android dev client and web use Goong for trip search and publishing, including route preview and map picker; no silent Mapbox/Google provider fallback in these flows.
