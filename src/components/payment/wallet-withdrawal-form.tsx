@@ -93,8 +93,14 @@ export function WalletWithdrawalForm({
   const selected = destinations.find(({ id }) => id === (draft?.bankAccountId ?? bankId));
   const minimum = history.data?.appSettings.walletMinWithdrawalVnd;
   const entered = /^[1-9]\d{0,11}$/.test(amount) ? BigInt(amount) : 0n;
-  const exceedsBalance = entered > BigInt(availableVnd);
-  const valid = selected && minimum !== undefined && entered >= BigInt(minimum) && !exceedsBalance;
+  const available = BigInt(availableVnd);
+  const exceedsBalance = entered > available;
+  const valid =
+    selected &&
+    minimum !== undefined &&
+    entered > 0n &&
+    !exceedsBalance &&
+    (entered >= BigInt(minimum) || entered === available);
 
   useEffect(() => {
     let mounted = true;
@@ -181,7 +187,7 @@ export function WalletWithdrawalForm({
       <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <Text className="text-lg font-semibold text-ink">Rút tiền</Text>
         {minimum !== undefined && (
-          <Text className="text-sm text-muted">Tối thiểu {money(minimum)} xu</Text>
+          <Text className="text-sm text-muted">Rút một phần từ {money(minimum)} đ</Text>
         )}
       </View>
       {destinations.length === 0 && !draft && (
@@ -208,10 +214,10 @@ export function WalletWithdrawalForm({
       {!draft && !review && destinations.length > 0 && (
         <>
           <View className="gap-1.5">
-            <Text className="text-sm font-medium text-ink">Số xu muốn rút</Text>
+            <Text className="text-sm font-medium text-ink">Số tiền muốn rút</Text>
             <View className="flex-row items-center gap-2 rounded-xl border border-border bg-surface px-3">
               <TextInput
-                accessibilityLabel="Số xu muốn rút"
+                accessibilityLabel="Số tiền muốn rút"
                 className="min-h-[48px] min-w-0 flex-1 text-[15px] text-ink"
                 value={money(amount)}
                 keyboardType="number-pad"
@@ -220,6 +226,17 @@ export function WalletWithdrawalForm({
               <WalletCoin size={18} />
             </View>
           </View>
+          <Button
+            variant="secondary"
+            disabled={available <= 0n}
+            onPress={() => setAmount(availableVnd)}
+          >
+            Rút toàn bộ số dư khả dụng
+          </Button>
+          <Text className="text-sm text-muted">
+            Bạn có thể rút toàn bộ khi ngừng chạy. Nếu số dư không đủ khi đăng chuyến mới, bạn cần
+            nạp lại.
+          </Text>
           {exceedsBalance && <Text className="text-danger">Số dư khả dụng không đủ.</Text>}
           <Button disabled={!valid || !ready} onPress={() => setReview(true)}>
             Xem lại yêu cầu

@@ -7,6 +7,7 @@ import { useDirectTransfer } from '@/hooks/use-direct-transfer';
 import { formatRecordedVnd } from '@/lib/cost-estimate';
 import { colors } from '@/theme/colors';
 import { PaymentCard, PaymentField } from '@/components/payment/payment-card';
+import { BankLogo } from '@/components/payment/receiving-bank-picker';
 import { Card } from '@/components/ui/primitives';
 
 export function BookingTransferAction({
@@ -22,6 +23,7 @@ export function BookingTransferAction({
 }) {
   const { status, open, opening } = useDirectTransfer(bookingId, true);
   const [visible, setVisible] = useState<{
+    bankBin: string;
     bankName: string;
     accountNumber: string;
     accountHolder: string;
@@ -84,7 +86,12 @@ export function BookingTransferAction({
               <Path d={visible.path} fill={colors.black} />
             </Svg>
           </View>
-          <PaymentField label="Ngân hàng" value={visible.bankName} />
+          <View className="flex-row items-center gap-3">
+            <BankLogo bank={{ bin: visible.bankBin, name: visible.bankName }} />
+            <View className="flex-1">
+              <PaymentField label="Ngân hàng" value={visible.bankName} />
+            </View>
+          </View>
           <PaymentField label="Số tài khoản" value={visible.accountNumber} />
           <PaymentField label="Chủ tài khoản" value={visible.accountHolder} />
           <PaymentField label="Nội dung chuyển khoản" value={visible.reference} />

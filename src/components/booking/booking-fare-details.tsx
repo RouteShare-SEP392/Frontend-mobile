@@ -15,7 +15,7 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
   const amount = moneyLabel(fare.amount);
   const status = collectionLabel(booking, false);
   const paid = status === 'Đã thanh toán';
-  const method = paid && Number(fare.amount) > 0 ? (booking.receiptMethod ?? 'CASH') : null;
+  const method = paid && Number(fare.amount) > 0 ? booking.receiptMethod : null;
   const discount = Number(booking.discountAmount);
   const discountPercent = Number(booking.discountPercent);
   const receiptTime = booking.receiptConfirmedAt

@@ -55,11 +55,14 @@ export function DriverFareSummary({
 }) {
   if (historyLayout) {
     const finalized = bookings?.filter((booking) => booking.fareStatus === 'FINALIZED') ?? [];
+    const collected = finalized.filter(
+      (booking) => booking.collectionState === 'RECEIVED' && Number(booking.totalAmount) > 0,
+    );
     const receivedInCash =
       Number(summary.collectedAmount) > 0 &&
-      !!bookings?.length &&
+      collected.length > 0 &&
       !hasMoreBookings &&
-      !finalized.some((booking) => booking.receiptMethod === 'BANK_TRANSFER');
+      collected.every((booking) => booking.receiptMethod === 'CASH');
     return (
       <TripSection
         title="Tiền thực nhận"
@@ -132,7 +135,7 @@ function HistoryFareBooking({ booking }: { booking: BookingApi }) {
   const [expanded, setExpanded] = useState(false);
   const method =
     booking.collectionState === 'RECEIVED' && Number(booking.totalAmount) > 0
-      ? (booking.receiptMethod ?? 'CASH')
+      ? booking.receiptMethod
       : null;
   const discount = Number(booking.discountAmount);
   const hasDiscount = Number.isFinite(discount) && discount > 0;
