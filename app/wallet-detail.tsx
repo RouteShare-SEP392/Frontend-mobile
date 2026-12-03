@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { CircleCheck, Plus, X } from 'lucide-react-native';
 import { WalletCoin, WalletMovementIcon } from '@/components/payment/wallet-movement-icon';
+import { EmptyWalletIcon } from '@/components/payment/empty-wallet-icon';
 import { BankLogo, ReceivingBankPicker } from '@/components/payment/receiving-bank-picker';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/primitives';
@@ -27,6 +28,7 @@ import { WalletTopupForm } from '@/components/payment/wallet-topup-form';
 import { WalletHistory } from '@/components/payment/wallet-history';
 import { WalletWithdrawalForm } from '@/components/payment/wallet-withdrawal-form';
 import { useAuth } from '@/context/auth.context';
+import { useRouter } from 'expo-router';
 
 const emptyAccount = { bankBin: '', accountNumber: '', accountHolder: '' };
 
@@ -35,14 +37,17 @@ function formattedVnd(value: string) {
 }
 
 export default function WalletDetailScreen() {
+  const router = useRouter();
   const { user } = useAuth();
   const { walletQuery, wallet, open, opening, refreshWallet } = useWalletOverview();
   const profile = walletQuery.data?.myDriverProfile;
-  const canOpen =
-    profile?.verificationStatus === 'APPROVED' &&
-    profile.verifications?.some(
+  const profileApproved = profile?.verificationStatus === 'APPROVED';
+  const identityApproved = Boolean(
+    profile?.verifications?.some(
       ({ type, status }) => type === 'IDENTITY_CARD' && status === 'APPROVED',
-    );
+    ),
+  );
+  const canOpen = profileApproved && identityApproved;
   const [error, setError] = useState('');
   const [openedWallet, setOpenedWallet] = useState<Balance>();
   const [action, setAction] = useState<'topup' | 'withdraw'>();
@@ -103,6 +108,16 @@ export default function WalletDetailScreen() {
                 <UberTileIcon name="wallet" size={62} />
               </View>
             </View>
+            {BigInt(balance.heldVnd) > 0n ? (
+              <View className="mt-3 flex-row flex-wrap items-center gap-1">
+                <Text className="font-medium" style={{ color: palette.white }}>
+                  Chờ rút · {formattedVnd(balance.heldVnd)}
+                </Text>
+                <View accessible accessibilityLabel="xu">
+                  <WalletCoin size={14} />
+                </View>
+              </View>
+            ) : null}
             <View className="mt-4 flex-row flex-wrap gap-3">
               {[
                 { label: 'Tổng nạp', value: balance.depositedVnd, dot: art['amber-hi'] },
@@ -185,18 +200,48 @@ export default function WalletDetailScreen() {
           </Button>
         </View>
       ) : (
-        <View className="gap-3 rounded-2xl border border-border bg-surface p-5">
-          <Text className="text-xl font-semibold text-ink">Mở ví tài xế</Text>
-          <Text className="text-muted">
-            {canOpen
-              ? 'Quản lý số dư và tài khoản nhận tiền.'
-              : 'Bạn cần hồ sơ tài xế và CCCD đã duyệt để mở ví.'}
-          </Text>
+        <View className="gap-4 pt-2">
+          <View className="overflow-hidden rounded-3xl bg-primary-soft p-5">
+            <View className="mb-3 items-center">
+              <EmptyWalletIcon />
+            </View>
+            <Text accessibilityRole="header" className="text-3xl font-bold text-ink">
+              Ví tài xế
+            </Text>
+            <Text className="mt-2 text-base text-muted">
+              Theo dõi số dư, nạp rút tiền và đối chiếu phí nền tảng theo chuyến.
+            </Text>
+          </View>
+          {!canOpen ? (
+            <View className="gap-3 rounded-2xl border border-border bg-surface p-4">
+              <Text accessibilityRole="header" className="font-bold text-ink">
+                Điều kiện mở ví
+              </Text>
+              {[
+                { label: 'Hồ sơ tài xế', approved: profileApproved },
+                { label: 'Căn cước công dân', approved: identityApproved },
+              ].map(({ label, approved }) => (
+                <View
+                  key={label}
+                  className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1"
+                >
+                  <Text className="shrink font-medium text-ink">{label}</Text>
+                  <Text className={approved ? 'text-success' : 'text-muted'}>
+                    {approved ? 'Đã duyệt' : 'Chưa được duyệt'}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
           {error ? (
             <Text accessibilityRole="alert" className="text-danger">
               {error}
             </Text>
-          ) : null}
+          ) : (
+            <Button size="lg" onPress={() => router.push('/driver-onboarding')}>
+              {profile ? 'Xem hồ sơ tài xế' : 'Đăng ký tài xế'}
+            </Button>
+          )}
           {canOpen ? (
             <Button loading={opening.loading} onPress={() => void openWallet()}>
               Mở ví

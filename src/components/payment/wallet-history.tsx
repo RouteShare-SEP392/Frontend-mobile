@@ -1,6 +1,6 @@
 import { gql, NetworkStatus } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight, ReceiptText } from 'lucide-react-native';
 import { WalletCoin, WalletMovementIcon } from './wallet-movement-icon';
 import { useCallback, useEffect, useState } from 'react';
@@ -11,8 +11,8 @@ import { formatVietnamDisplayDate, formatVietnamTimeHm, vietnamDayKey } from '@/
 import { colors } from '@/theme/colors';
 
 const HISTORY = gql`
-  query WalletHistory($kind: String!, $limit: Int!, $offset: Int!) {
-    myWalletHistory(kind: $kind, limit: $limit, offset: $offset) {
+  query WalletHistory($kind: String!, $limit: Int!, $offset: Int!, $bookingId: ID) {
+    myWalletHistory(kind: $kind, limit: $limit, offset: $offset, bookingId: $bookingId) {
       id
       kind
       amountVnd
@@ -20,6 +20,8 @@ const HISTORY = gql`
       createdAt
       reference
       feesVnd
+      bookingId
+      tripId
     }
   }
 `;
@@ -62,10 +64,13 @@ type Entry = {
   createdAt: string;
   reference: string | null;
   feesVnd: string | null;
+  bookingId: string | null;
+  tripId: string | null;
 };
 const amount = (value: string) => value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-export function WalletHistory() {
+export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: string } = {}) {
+  const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const [filterHeight, setFilterHeight] = useState(0);
   const [reveal] = useState(() => new Animated.Value(0));
@@ -86,7 +91,12 @@ export function WalletHistory() {
   const { data, loading, networkStatus, error, refetch } = useQuery<{
     myWalletHistory: Entry[];
   }>(HISTORY, {
-    variables: { kind, limit: pageSize + 1, offset: page * pageSize },
+    variables: {
+      kind: filterBookingId ? 'FEE' : kind,
+      limit: pageSize + 1,
+      offset: page * pageSize,
+      bookingId: filterBookingId,
+    },
     fetchPolicy: 'no-cache',
     notifyOnNetworkStatusChange: true,
   });
@@ -101,10 +111,14 @@ export function WalletHistory() {
   return (
     <View className="gap-2">
       <View className="flex-row flex-wrap items-center justify-between gap-2">
-        <Text className="text-base font-semibold text-ink">Lịch sử giao dịch</Text>
-        <Button variant="ghost" onPress={() => setExpanded((open) => !open)}>
-          {expanded ? 'Thu gọn' : 'Xem tất cả'}
-        </Button>
+        <Text className="text-base font-semibold text-ink">
+          {filterBookingId ? 'Bút toán phí nền tảng' : 'Lịch sử giao dịch'}
+        </Text>
+        {!filterBookingId ? (
+          <Button variant="ghost" onPress={() => setExpanded((open) => !open)}>
+            {expanded ? 'Thu gọn' : 'Xem tất cả'}
+          </Button>
+        ) : null}
       </View>
       <Animated.View
         className="overflow-hidden"
@@ -153,7 +167,7 @@ export function WalletHistory() {
               ? 'Đang tải giao dịch…'
               : error
                 ? 'Chưa tải được lịch sử giao dịch'
-                : emptyLabels[kind]}
+                : emptyLabels[filterBookingId ? 'FEE' : kind]}
           </Text>
         </View>
       ) : null}
@@ -166,6 +180,7 @@ export function WalletHistory() {
         const label = kinds[entry.kind];
         const key = `${entry.kind}:${entry.id}`;
         const open = selected === key;
+        const { tripId, bookingId } = entry;
         const success = ['CREDITED', 'SUCCEEDED'].includes(entry.status);
         const closed = ['CANCELLED', 'EXPIRED', 'FAILED'].includes(entry.status);
         const statusLabel =
@@ -188,42 +203,46 @@ export function WalletHistory() {
                 accessibilityState={{ expanded: open }}
                 onPress={() => select(open ? undefined : key)}
               >
-                <View className="flex-row flex-wrap items-center gap-2">
-                  <View className="h-9 w-9 items-center justify-center">
-                    {entry.kind === 'FEE' ? (
-                      <ReceiptText size={20} color={colors.primary} />
-                    ) : (
-                      <WalletMovementIcon incoming={entry.kind === 'TOPUP'} size={26} />
-                    )}
+                <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
+                  <View className="min-w-24 max-w-full grow flex-row items-center gap-2">
+                    <View className="h-9 w-9 shrink-0 items-center justify-center">
+                      {entry.kind === 'FEE' ? (
+                        <ReceiptText size={20} color={colors.primary} />
+                      ) : (
+                        <WalletMovementIcon incoming={entry.kind === 'TOPUP'} size={26} />
+                      )}
+                    </View>
+                    <View className="min-w-0 shrink">
+                      <Text className="font-semibold text-ink">{label}</Text>
+                      <Text className="text-sm text-muted">{time}</Text>
+                    </View>
                   </View>
-                  <View className="min-w-24 flex-1">
-                    <Text className="font-semibold text-ink">{label}</Text>
-                    <Text className="text-sm text-muted">{time}</Text>
-                  </View>
-                  <View className="max-w-full shrink items-end">
+                  <View className="ml-auto max-w-full shrink-0 items-end gap-1">
                     <View
-                      className="flex-row items-center gap-1"
+                      className="max-w-full flex-row items-center gap-1"
                       accessible
                       accessibilityLabel={`${success ? (entry.kind === 'TOPUP' ? 'Cộng ' : 'Trừ ') : ''}${amount(entry.amountVnd)} xu`}
                     >
                       <Text
-                        className={`font-bold tabular-nums ${success ? (entry.kind === 'TOPUP' ? 'text-success' : 'text-danger') : 'text-ink'}`}
+                        className={`shrink text-right font-bold tabular-nums ${success ? (entry.kind === 'TOPUP' ? 'text-success' : 'text-danger') : 'text-ink'}`}
                       >
                         {success ? (entry.kind === 'TOPUP' ? '+' : '−') : ''}
                         {amount(entry.amountVnd)}
                       </Text>
-                      <WalletCoin size={16} />
+                      <View className="shrink-0">
+                        <WalletCoin size={16} />
+                      </View>
+                    </View>
+                    <View
+                      className={`max-w-full rounded-lg px-2 py-1 ${closed ? 'bg-danger-soft' : success ? 'bg-success-soft' : pending ? 'bg-warning-soft' : 'bg-surface-muted'}`}
+                    >
+                      <Text
+                        className={`text-right text-xs font-medium ${closed ? 'text-danger-strong' : success ? 'text-success' : pending ? 'text-warning-strong' : 'text-muted'}`}
+                      >
+                        {statusLabel}
+                      </Text>
                     </View>
                   </View>
-                </View>
-                <View
-                  className={`max-w-full self-end rounded-lg px-2 py-1 ${closed ? 'bg-danger-soft' : success ? 'bg-success-soft' : pending ? 'bg-warning-soft' : 'bg-surface-muted'}`}
-                >
-                  <Text
-                    className={`text-right text-xs font-medium ${closed ? 'text-danger-strong' : success ? 'text-success' : pending ? 'text-warning-strong' : 'text-muted'}`}
-                  >
-                    {statusLabel}
-                  </Text>
                 </View>
                 {open && (
                   <View className="gap-1 border-t border-border pt-2">
@@ -246,6 +265,19 @@ export function WalletHistory() {
                   </View>
                 )}
               </Pressable>
+              {open && tripId && bookingId && !filterBookingId ? (
+                <Button
+                  variant="ghost"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/published-trip-detail',
+                      params: { id: tripId, bookingId },
+                    })
+                  }
+                >
+                  Xem chuyến đi
+                </Button>
+              ) : null}
             </View>
           </View>
         );

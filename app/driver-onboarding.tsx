@@ -180,6 +180,11 @@ export default function DriverOnboardingScreen() {
           summary={summary}
           refreshing={refreshing && !initialLoading}
           onRefresh={() => void refetch()}
+          onOpenReceivingAccount={
+            profile?.verificationStatus === 'APPROVED'
+              ? () => router.push('/receiving-account')
+              : undefined
+          }
           onOpenStep={(step, options) =>
             setActiveTarget({
               step,

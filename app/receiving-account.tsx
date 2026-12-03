@@ -21,7 +21,7 @@ import { Field } from '@/components/ui/primitives';
 import { colors } from '@/theme/colors';
 
 const empty = { bankBin: '', accountNumber: '', accountHolder: '', enabled: true };
-const title = 'Tài khoản nhận tiền chuyến';
+const title = 'Nhận cước qua VietQR';
 const accountInput =
   'min-h-12 rounded-xl border border-border-strong bg-surface px-3 py-2 text-base text-ink';
 

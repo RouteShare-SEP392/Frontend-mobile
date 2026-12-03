@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, RefreshControl } from 'react-native';
-import { ChevronRight, Plus } from 'lucide-react-native';
+import { ChevronRight, Plus, QrCode } from 'lucide-react-native';
 import { FileText, IdCard, Star } from '@/components/ui/solid-icons';
 import { Icon as UiIcon } from '@/components/ui/icon';
 import { Avatar } from '@/components/ui/primitives';
@@ -38,6 +38,7 @@ interface Props {
   ) => void;
   /** Opens the detail page of a submitted CCCD or GPLX. */
   onOpenDocument: (doc: DriverVerificationItem) => void;
+  onOpenReceivingAccount?: () => void;
 }
 
 /**
@@ -123,6 +124,7 @@ export function DriverKycHub({
   onRefresh,
   onOpenStep,
   onOpenDocument,
+  onOpenReceivingAccount,
 }: Props) {
   // Read once per render of the list; used for expiry and suspension checks.
   const [now] = useState(() => Date.now());
@@ -192,6 +194,19 @@ export function DriverKycHub({
         </Pressable>
 
         {/* ── Driver documents ── */}
+        {onOpenReceivingAccount ? (
+          <>
+            <HubSection title="Thanh toán" />
+            <DocumentRow
+              icon={QrCode}
+              title="Nhận cước qua VietQR"
+              subtitle="Khách chuyển khoản trực tiếp cho bạn"
+              onPress={onOpenReceivingAccount}
+              last
+            />
+          </>
+        ) : null}
+
         <HubSection title="Giấy tờ tài xế" />
         <View className="bg-surface rounded-[20px] border border-border overflow-hidden mb-3">
           <DocumentItem

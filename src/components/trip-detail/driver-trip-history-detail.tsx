@@ -1,6 +1,10 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { DriverTripOperations } from '@/components/booking/driver-trip-operations';
+import { ConfirmedPassengerItem } from '@/components/booking/driver-booking-items';
+import { useQuery } from '@apollo/client/react';
+import { BOOKING_QUERY } from '@/graphql/queries/booking.queries';
+import type { BookingApi } from '@/types/booking-api';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { EndedReasonNote } from '@/components/trips/ended-reason-note';
 import { publishedTripStatusParts } from '@/lib/booking-status-copy';
@@ -18,11 +22,19 @@ import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-c
 export function DriverTripHistoryDetail({
   trip,
   onReview,
+  focusedBookingId,
 }: {
   trip: PublishedTripDetail;
   onReview: () => void;
+  focusedBookingId?: string;
 }) {
   const router = useRouter();
+  const focused = useQuery<{ booking: BookingApi }>(BOOKING_QUERY, {
+    variables: { id: focusedBookingId },
+    skip: !focusedBookingId,
+    fetchPolicy: 'network-only',
+  });
+  const booking = focused.data?.booking;
   const { origin, destination, route, waypointMarkers } = storedTripMap(trip);
   const vehicleName = [trip.vehicle?.make, trip.vehicle?.model].filter(Boolean).join(' ');
   const endedReason = publishedTripStatusParts(trip);
@@ -58,6 +70,24 @@ export function DriverTripHistoryDetail({
         />
       }
     >
+      {focusedBookingId ? (
+        <View className="mb-4 rounded-2xl border border-border bg-surface-muted p-4">
+          <Text className="mb-2 font-semibold text-ink">Lượt đặt liên quan</Text>
+          {booking?.tripId === trip.id ? (
+            <ConfirmedPassengerItem
+              key={booking.id}
+              booking={booking}
+              historical
+              historyLayout
+              initiallyExpanded
+            />
+          ) : (
+            <Text className="text-muted">
+              {focused.loading ? 'Đang tải lượt đặt…' : 'Chưa tải được lượt đặt liên quan.'}
+            </Text>
+          )}
+        </View>
+      ) : null}
       <View className="mb-4 flex-row items-start justify-between gap-3">
         <View className="min-w-0 flex-1">
           <Text className="text-xs text-muted">Mã chuyến</Text>

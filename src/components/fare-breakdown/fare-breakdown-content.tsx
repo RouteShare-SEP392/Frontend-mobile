@@ -64,7 +64,19 @@ export function DriverFareSummary({
         leading={receivedInCash ? <PaymentMethodIcon method="CASH" /> : undefined}
       >
         <FareLine label="Khách đã thanh toán" value={moneyLabel(summary.collectedAmount)} />
-        <FareLine label="Phí nền tảng cả chuyến" value={moneyLabel(summary.platformFee)} />
+        <FareLine
+          label="Phí nền tảng của khoản đã thu"
+          value={moneyLabel(summary.collectedPlatformFee)}
+        />
+        {Number(summary.walletFeeDebited) > 0 ? (
+          <FareLine label="Đã trừ từ ví" value={moneyLabel(summary.walletFeeDebited)} />
+        ) : null}
+        {Number(summary.walletFeeOutstanding) > 0 ? (
+          <FareLine
+            label="Phí nền tảng còn thiếu"
+            value={moneyLabel(summary.walletFeeOutstanding)}
+          />
+        ) : null}
         {Number(summary.uncollectedAmount) > 0 ? (
           <FareLine label="Khoản chờ thanh toán" value={moneyLabel(summary.uncollectedAmount)} />
         ) : null}

@@ -141,6 +141,8 @@ export const DRIVER_TRIP_SUMMARY_QUERY = gql`
       driverEarnings
       collectedAmount
       netCollectedAmount
+      walletFeeDebited
+      walletFeeOutstanding
       collectedPlatformFee
       uncollectedAmount
       mapBookings {
