@@ -119,12 +119,17 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
         (location) => {
           if (stopped) return;
           const { coords, timestamp } = location;
+          const sampledAt = new Date(timestamp);
+          const sampleSequence = sampledAt.getTime();
+          if (!Number.isSafeInteger(sampleSequence) || sampleSequence < 1) return;
           const sample = {
             latitude: coords.latitude,
             longitude: coords.longitude,
             accuracyMeters: coords.accuracy ?? 10000,
-            sampledAt: new Date(timestamp).toISOString(),
-            ...(coords.heading != null && coords.heading >= 0 ? { bearing: coords.heading } : {}),
+            sampledAt: sampledAt.toISOString(),
+            ...(coords.heading != null && coords.heading >= 0 && coords.heading <= 360
+              ? { bearing: coords.heading }
+              : {}),
           };
           setLocalPosition(sample);
           if (role !== 'DRIVER' || inFlight.current) return;
@@ -133,7 +138,7 @@ export function useActiveTrip(tripId: string, bookingId?: string) {
           if (Date.now() - lastSent < interval) return;
           lastSent = Date.now();
           inFlight.current = true;
-          void publish({ variables: { tripId, input: { ...sample, sampleSequence: timestamp } } })
+          void publish({ variables: { tripId, input: { ...sample, sampleSequence } } })
             .then(() => {
               if (!stopped) setLocationError(null);
             })

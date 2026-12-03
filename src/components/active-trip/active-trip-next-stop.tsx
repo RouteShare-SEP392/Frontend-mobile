@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BookingChatLink } from '@/features/booking-chat/booking-chat-link';
 import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Clock3, MapPin, Phone } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
@@ -6,10 +7,18 @@ import type { ActiveTripView } from '@/types/active-trip';
 import { activeTime } from '@/lib/active-trip-presentation';
 import { colors } from '@/theme/colors';
 
-export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fresh: boolean }) {
+export function ActiveTripNextStop({
+  view,
+  fresh,
+  menu,
+}: {
+  view: ActiveTripView;
+  fresh: boolean;
+  menu?: React.ReactNode;
+}) {
   const next = view.milestones[0];
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
-  if (!next) return null;
+  if (!next) return menu ? <View style={s.menu}>{menu}</View> : null;
   const labels: Record<string, string> = {
     PICKUP: 'Đón khách',
     DROPOFF: 'Trả khách',
@@ -19,11 +28,15 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
   const phone = next.passengerPhone?.replace(/[\s().-]/g, '');
   const callable = phone && /^\+?\d{8,15}$/.test(phone);
   const avatar = next.passengerAvatarUrl;
+  const passengerName = next.passengerName || 'Hành khách';
   return (
     <View>
-      <View style={s.typeRow}>
-        <Icon icon={MapPin} size="sm" tone="primary" />
-        <Text style={s.type}>{labels[next.type] ?? 'Điểm tiếp theo'}</Text>
+      <View style={s.header}>
+        <View style={s.typeRow}>
+          <Icon icon={MapPin} size="sm" tone="primary" />
+          <Text style={s.type}>{labels[next.type] ?? 'Điểm tiếp theo'}</Text>
+        </View>
+        {menu}
       </View>
       <Text style={s.place}>{next.label}</Text>
       <View style={s.times}>
@@ -44,11 +57,11 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
           </Text>
         )}
       </View>
-      {!!next.passengerName && (
+      {(!!next.passengerName || !!next.bookingId) && (
         <View style={s.customer}>
           {avatar && failedAvatar !== avatar ? (
             <Image
-              accessibilityLabel={`Ảnh ${next.passengerName}`}
+              accessibilityLabel={`Ảnh ${passengerName}`}
               source={{ uri: avatar }}
               style={s.avatar}
               onError={() => setFailedAvatar(avatar)}
@@ -56,7 +69,7 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
           ) : (
             <View style={[s.avatar, s.fallback]}>
               <Text style={s.initials}>
-                {next.passengerName
+                {passengerName
                   .trim()
                   .split(/\s+/)
                   .map((part) => part[0])
@@ -68,15 +81,22 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
           )}
           <View style={s.identity}>
             <Text style={s.name}>
-              {next.passengerName}
-              <Text style={s.muted}> · {next.seats} chỗ</Text>
+              {passengerName}
+              {next.seats != null && <Text style={s.muted}> · {next.seats} chỗ</Text>}
             </Text>
             {!!next.passengerPhone && <Text style={s.number}>{next.passengerPhone}</Text>}
           </View>
+          {next.bookingId && (
+            <BookingChatLink
+              bookingId={next.bookingId}
+              label={`Nhắn tin với ${passengerName}`}
+              iconOnly
+            />
+          )}
           {!!callable && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Gọi khách ${next.passengerName}`}
+              accessibilityLabel={`Gọi khách ${passengerName}`}
               style={s.call}
               onPress={() => {
                 void Linking.openURL(`tel:${phone}`).catch(() =>
@@ -93,7 +113,9 @@ export function ActiveTripNextStop({ view, fresh }: { view: ActiveTripView; fres
   );
 }
 const s = StyleSheet.create({
-  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  menu: { alignItems: 'flex-end' },
+  typeRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   type: { color: colors.primary, fontSize: 12, fontWeight: '600' },
   place: { fontSize: 20, fontWeight: '700', color: colors.text, marginTop: 6, marginBottom: 8 },
   times: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 4 },
@@ -115,16 +137,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: { fontSize: 11, color: colors.textMuted, fontWeight: '600' },
-  identity: { flex: 1 },
+  identity: { flex: 1, minWidth: 0 },
   name: { fontSize: 13, fontWeight: '600', color: colors.text },
   number: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   call: {
     width: 44,
     height: 44,
-    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
   },
 });

@@ -1,4 +1,4 @@
-import { BookingChatLink } from '@/features/booking-chat/booking-chat-link';
+import { PassengerDriverDetails } from './passenger-driver-details';
 import { ActiveTripNextStop } from './active-trip-next-stop';
 import { DriverJourneyActions } from './driver-journey-actions';
 import { driverActions } from '@/lib/journey-actions';
@@ -74,6 +74,9 @@ export function ActiveTripSheet({
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 4, paddingBottom: 40 }}
     >
+      {view.role === 'PASSENGER' && view.bookingId && (
+        <PassengerDriverDetails bookingId={view.bookingId} />
+      )}
       {view.role === 'PASSENGER' && (
         <Text className="text-xl font-bold text-ink">
           {view.boardedAt
@@ -84,7 +87,21 @@ export function ActiveTripSheet({
         </Text>
       )}
 
-      {!fresh && (
+      {view.role === 'DRIVER' && (
+        <ActiveTripNextStop
+          view={view}
+          fresh={fresh}
+          menu={
+            <DriverTripMenu
+              tripId={view.tripId}
+              canCancel={!!view.canCancelBeforeBoarding}
+              canReportBreakdown={!!view.supportsDropoffSettlement}
+              onChanged={onRefresh}
+            />
+          }
+        />
+      )}
+      {!fresh && view.role === 'DRIVER' && (
         <Text className="text-warning-text mt-3">
           {view.positionQuality === 'OFF_ROUTE'
             ? 'Xe đang ngoài tuyến dự kiến.'
@@ -92,24 +109,14 @@ export function ActiveTripSheet({
           Giờ xe tới đang cập nhật.
         </Text>
       )}
-      {view.position && view.role === 'PASSENGER' && (
+      {view.role === 'PASSENGER' && (
         <Text className="text-xs text-muted mt-1">
-          Cập nhật lúc {activeTime(view.position.sampledAt)}
+          {view.positionQuality === 'OFF_ROUTE'
+            ? 'Xe đang ngoài tuyến dự kiến.'
+            : fresh && view.position
+              ? `Vị trí xe cập nhật lúc ${activeTime(view.position.sampledAt)}`
+              : 'Đang chờ vị trí từ thiết bị tài xế.'}
         </Text>
-      )}
-      {view.role === 'DRIVER' && (
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, zIndex: 20 }}>
-          <View style={{ flex: 1 }}>
-            <ActiveTripNextStop view={view} fresh={fresh} />
-            {next?.bookingId && <BookingChatLink bookingId={next.bookingId} />}
-          </View>
-          <DriverTripMenu
-            tripId={view.tripId}
-            canCancel={!!view.canCancelBeforeBoarding}
-            canReportBreakdown={!!view.supportsDropoffSettlement}
-            onChanged={onRefresh}
-          />
-        </View>
       )}
       {next && view.role === 'PASSENGER' && (
         <View className="bg-primary-soft rounded-2xl p-4 mt-4 border border-primary-border">
@@ -170,12 +177,6 @@ export function ActiveTripSheet({
           onRefresh={onRefresh}
           onComplete={onComplete}
         />
-      )}
-      {view.role === 'PASSENGER' && view.bookingId && (
-        <View className="flex-row items-center justify-between gap-3">
-          <Text className="flex-1 font-semibold text-ink">Tài xế của bạn</Text>
-          <BookingChatLink bookingId={view.bookingId} iconOnly />
-        </View>
       )}
       {!finishing && collection}
       {view.role === 'PASSENGER' && !view.boardedAt && view.bookingId && (
