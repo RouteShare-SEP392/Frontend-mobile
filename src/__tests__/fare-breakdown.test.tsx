@@ -53,6 +53,8 @@ it('renders server driver totals separately from received money and preserves mi
     collectedAmount: '5000',
     netCollectedAmount: '4500',
     collectedPlatformFee: '500',
+    walletFeeDebited: '300',
+    walletFeeOutstanding: '200',
     uncollectedAmount: '15000',
     platformFee: '2000',
     driverEarnings: null,
@@ -83,6 +85,12 @@ it('renders server driver totals separately from received money and preserves mi
   expect(ui.queryByText('15.000 đ')).toBeNull();
   await fireEvent.press(ui.getByRole('button', { name: 'Tiền thực nhận, 4.500 đ' }));
   expect(ui.getByText('Khách đã thanh toán')).toBeTruthy();
+  expect(ui.getByText('Phí nền tảng của khoản đã thu')).toBeTruthy();
+  expect(ui.getByText('500 đ')).toBeTruthy();
+  expect(ui.getByText('Đã trừ từ ví')).toBeTruthy();
+  expect(ui.getByText('300 đ')).toBeTruthy();
+  expect(ui.getByText('Phí nền tảng còn thiếu')).toBeTruthy();
+  expect(ui.getByText('200 đ')).toBeTruthy();
   expect(ui.getByLabelText('Tiền mặt')).toBeTruthy();
   expect(ui.getByText('−10%')).toBeTruthy();
   expect(ui.queryByText('Giá gốc')).toBeNull();
