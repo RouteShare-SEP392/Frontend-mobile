@@ -84,17 +84,20 @@ it('keeps the cached session on a transient verification error', async () => {
   expect(mockStorage.get(PROFILE)).toBe(JSON.stringify(cachedUser));
 });
 
-it('removes the session when the server explicitly rejects authentication', async () => {
-  mockFetchMe.mockRejectedValue(
-    new CombinedGraphQLErrors({
-      errors: [{ message: 'Phiên đã hết hạn', extensions: { code: 'UNAUTHENTICATED' } }],
-    }),
-  );
-  const hook = await renderHook(() => useAuth(), { wrapper: AuthProvider });
-  expect(hook.result.current.token).toBeNull();
-  expect(mockStorage.has(TOKEN)).toBe(false);
-  expect(mockStorage.has(PROFILE)).toBe(false);
-});
+it.each([{ code: 'UNAUTHENTICATED' }, { code: 'BAD_REQUEST', status: 401 }])(
+  'removes the session when authentication is rejected with %j',
+  async (extensions) => {
+    mockFetchMe.mockRejectedValue(
+      new CombinedGraphQLErrors({
+        errors: [{ message: 'Phiên đã hết hạn', extensions }],
+      }),
+    );
+    const hook = await renderHook(() => useAuth(), { wrapper: AuthProvider });
+    expect(hook.result.current.token).toBeNull();
+    expect(mockStorage.has(TOKEN)).toBe(false);
+    expect(mockStorage.has(PROFILE)).toBe(false);
+  },
+);
 
 it('refreshes a successfully verified profile', async () => {
   mockFetchMe.mockResolvedValue({ data: { me: { ...cachedUser, fullName: 'Đã cập nhật' } } });

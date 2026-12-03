@@ -142,8 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!current()) return;
 
         if (storedToken && storedUser) {
-          setToken(storedToken);
-          setUser(JSON.parse(storedUser));
+          const cachedUser = JSON.parse(storedUser);
 
           // Silently verify and refresh latest user data
           try {
@@ -161,19 +160,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             );
             if (!current()) return;
             if (data?.me) {
+              setToken(storedToken);
               setUser(data.me);
               await persist(async () => {
                 if (current()) await authStorage.setItem(USER_KEY, JSON.stringify(data.me));
               });
             } else if (data?.me === null) {
               await clearInvalidSession();
+            } else {
+              setToken(storedToken);
+              setUser(cachedUser);
             }
           } catch (error) {
+            if (!current()) return;
             const rejected = CombinedGraphQLErrors.is(error)
-              ? error.errors.some((e) => e.extensions?.code === 'UNAUTHENTICATED')
+              ? error.errors.some(
+                  (e) => e.extensions?.code === 'UNAUTHENTICATED' || e.extensions?.status === 401,
+                )
               : ServerError.is(error) && error.statusCode === 401;
-            if (rejected) await clearInvalidSession();
-            // Network failures and timeouts do not invalidate a stored credential.
+            if (rejected) {
+              await clearInvalidSession();
+            } else {
+              // Keep the stored session through a temporary outage.
+              setToken(storedToken);
+              setUser(cachedUser);
+            }
           }
         }
       } catch {
