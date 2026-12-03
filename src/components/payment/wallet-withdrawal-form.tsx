@@ -3,10 +3,13 @@ import { useMutation, useQuery } from '@apollo/client/react';
 import { randomUUID } from 'expo-crypto';
 import { useFocusEffect } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
+import { Circle, CircleCheck } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, Text, TextInput, View } from 'react-native';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/primitives';
+import { Icon } from '@/components/ui/icon';
+import { BankLogo } from './receiving-bank-picker';
+import { WalletCoin } from './wallet-movement-icon';
 
 const HISTORY = gql`
   query WalletWithdrawals {
@@ -39,14 +42,34 @@ type Withdrawal = {
   status: 'QUEUED' | 'PROCESSING' | 'SUCCEEDED' | 'FAILED';
 };
 type Draft = { requestId: string; bankAccountId: string; amount: string };
-type Destination = { id: string; bankName: string; lastFour: string; accountHolder: string };
+type Destination = {
+  id: string;
+  bankBin: string;
+  bankName: string;
+  lastFour: string;
+  accountHolder: string;
+};
 const statuses = {
   QUEUED: 'Đang chờ xử lý',
   PROCESSING: 'Đang xử lý',
   SUCCEEDED: 'Thành công',
   FAILED: 'Thất bại',
 };
-const money = (amount: string | number) => BigInt(amount).toLocaleString('vi-VN');
+const money = (amount: string | number) => String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+function DestinationDetails({ bank }: { bank: Destination }) {
+  return (
+    <>
+      <BankLogo bank={{ bin: bank.bankBin, name: bank.bankName }} />
+      <View className="min-w-0 flex-1 gap-0.5">
+        <Text className="font-semibold text-ink">
+          {bank.bankName} · •••• {bank.lastFour}
+        </Text>
+        <Text className="text-sm text-muted">{bank.accountHolder}</Text>
+      </View>
+    </>
+  );
+}
 
 export function WalletWithdrawalForm({
   ownerId,
@@ -161,8 +184,12 @@ export function WalletWithdrawalForm({
 
   return (
     <View className="gap-3 rounded-2xl border border-border bg-surface p-4">
-      <Text className="text-lg font-semibold text-ink">Rút tiền</Text>
-      {minimum !== undefined && <Text className="text-muted">Tối thiểu {money(minimum)} xu</Text>}
+      <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <Text className="text-lg font-semibold text-ink">Rút tiền</Text>
+        {minimum !== undefined && (
+          <Text className="text-sm text-muted">Tối thiểu {money(minimum)} xu</Text>
+        )}
+      </View>
       {destinations.length === 0 && !draft && (
         <Text className="text-muted">Thêm tài khoản nhận đã xác minh để rút tiền.</Text>
       )}
@@ -174,23 +201,31 @@ export function WalletWithdrawalForm({
             accessibilityRole="radio"
             accessibilityState={{ checked: bankId === bank.id }}
             onPress={() => selectBank(bank.id)}
-            className={`gap-1 rounded-xl border p-3 ${bankId === bank.id ? 'border-primary bg-primary-soft' : 'border-border'}`}
+            className={`flex-row items-center gap-2 rounded-xl border p-2 ${bankId === bank.id ? 'border-primary bg-primary-soft' : 'border-border'}`}
           >
-            <Text className="font-semibold text-ink">
-              {bank.bankName} · •••• {bank.lastFour}
-            </Text>
-            <Text className="text-muted">{bank.accountHolder}</Text>
+            <DestinationDetails bank={bank} />
+            <Icon
+              icon={bankId === bank.id ? CircleCheck : Circle}
+              tone={bankId === bank.id ? 'primary' : 'muted'}
+              size="sm"
+            />
           </Pressable>
         ))}
       {!draft && !review && destinations.length > 0 && (
         <>
-          <Field
-            label="Số xu muốn rút"
-            value={amount}
-            keyboardType="number-pad"
-            maxLength={12}
-            onChangeText={(value) => setAmount(value.replace(/\D/g, ''))}
-          />
+          <View className="gap-1.5">
+            <Text className="text-sm font-medium text-ink">Số xu muốn rút</Text>
+            <View className="flex-row items-center gap-2 rounded-xl border border-border bg-surface px-3">
+              <TextInput
+                accessibilityLabel="Số xu muốn rút"
+                className="min-h-[48px] min-w-0 flex-1 text-[15px] text-ink"
+                value={money(amount)}
+                keyboardType="number-pad"
+                onChangeText={(value) => setAmount(value.replace(/\D/g, '').slice(0, 12))}
+              />
+              <WalletCoin size={18} />
+            </View>
+          </View>
           {exceedsBalance && <Text className="text-danger">Số dư khả dụng không đủ.</Text>}
           <Button disabled={!valid || !ready} onPress={() => setReview(true)}>
             Xem lại yêu cầu
@@ -200,9 +235,9 @@ export function WalletWithdrawalForm({
       {(review || draft) && (
         <>
           {selected && (
-            <Text className="text-ink">
-              {selected.accountHolder} · {selected.bankName} · •••• {selected.lastFour}
-            </Text>
+            <View className="flex-row items-center gap-2 rounded-xl border border-border p-2">
+              <DestinationDetails bank={selected} />
+            </View>
           )}
           <Text className="font-semibold text-ink">
             Tiền thực nhận {money(draft?.amount ?? amount)} đ
@@ -228,12 +263,6 @@ export function WalletWithdrawalForm({
           <Text className="text-muted">{statuses[item.status]}</Text>
         </View>
       ))}
-      <Button
-        variant="outline"
-        onPress={() => void refresh().catch(() => setError('Chưa thể tải trạng thái rút tiền.'))}
-      >
-        Cập nhật trạng thái
-      </Button>
     </View>
   );
 }

@@ -31,7 +31,7 @@ import { useAuth } from '@/context/auth.context';
 const emptyAccount = { bankBin: '', accountNumber: '', accountHolder: '' };
 
 function formattedVnd(value: string) {
-  return BigInt(value).toLocaleString('vi-VN');
+  return value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
 export default function WalletDetailScreen() {

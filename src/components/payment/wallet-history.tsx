@@ -1,11 +1,12 @@
 import { gql, NetworkStatus } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { useFocusEffect } from 'expo-router';
-import { ReceiptText } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, ReceiptText } from 'lucide-react-native';
 import { WalletCoin, WalletMovementIcon } from './wallet-movement-icon';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { formatVietnamDisplayDate, formatVietnamTimeHm, vietnamDayKey } from '@/lib/trip-calendar';
 import { colors } from '@/theme/colors';
 
@@ -247,21 +248,21 @@ export function WalletHistory() {
         );
       })}
       {(page > 0 || entries.length > pageSize) && (
-        <View className="flex-row flex-wrap gap-2">
-          <Button
+        <View className="flex-row flex-wrap justify-end gap-2">
+          <IconButton
+            icon={ChevronLeft}
+            accessibilityLabel="Trang trước"
             variant="outline"
             disabled={page === 0 || loading}
             onPress={() => setPage(page - 1)}
-          >
-            Trang trước
-          </Button>
-          <Button
+          />
+          <IconButton
+            icon={ChevronRight}
+            accessibilityLabel="Trang sau"
             variant="outline"
             disabled={entries.length <= pageSize || loading}
             onPress={() => setPage(page + 1)}
-          >
-            Trang sau
-          </Button>
+          />
         </View>
       )}
     </View>

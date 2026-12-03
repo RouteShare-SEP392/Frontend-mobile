@@ -26,6 +26,11 @@ const STATUS = gql`
     }
   }
 `;
+const CHECK = gql`
+  mutation RequestWalletTopupCheck($id: ID!) {
+    requestWalletTopupCheck(id: $id)
+  }
+`;
 
 type Topup = {
   id: string;
@@ -72,6 +77,8 @@ export function WalletTopupForm({
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [checkRevision, setCheckRevision] = useState(0);
+  const [checking, setChecking] = useState(false);
   const inFlight = useRef(false);
   const refreshed = useRef<string | undefined>(undefined);
   const [active, setActive] = useState(AppState.currentState === 'active');
@@ -105,7 +112,7 @@ export function WalletTopupForm({
       !focused ||
       state === 'CREDITED' ||
       state === 'CLOSED' ||
-      state === 'CHECKOUT_UNAVAILABLE'
+      (state === 'CHECKOUT_UNAVAILABLE' && !checking)
     )
       return;
     let stopped = false;
@@ -118,18 +125,22 @@ export function WalletTopupForm({
           variables: { id },
           fetchPolicy: 'no-cache',
         });
-        if (!stopped && data) setTopup(data.myWalletTopup);
+        if (!stopped && data) {
+          setTopup(data.myWalletTopup);
+          if (['CREDITED', 'CLOSED'].includes(data.myWalletTopup.state)) setChecking(false);
+        }
       } catch {
         // Keep the last known status while bounded background checks retry.
       }
-      if (!stopped && ++attempts < 12) timer = setTimeout(check, 5000);
+      if (!stopped && ++attempts < 12) timer = setTimeout(check, checking ? 2500 : 5000);
+      else if (!stopped && checking) setChecking(false);
     }
     void check();
     return () => {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [active, client, focused, id, state]);
+  }, [active, checkRevision, checking, client, focused, id, state]);
 
   useEffect(() => {
     if (!id || state !== 'CREDITED' || refreshed.current === id) return;
@@ -172,6 +183,12 @@ export function WalletTopupForm({
   }
 
   async function checkNow() {
+    if (!id) return;
+    if (state !== 'CREDITED' && state !== 'CLOSED') {
+      await client.mutate({ mutation: CHECK, variables: { id } });
+      setChecking(true);
+      setCheckRevision((value) => value + 1);
+    }
     const { data } = await client.query<{ myWalletTopup: Topup }>({
       query: STATUS,
       variables: { id },
@@ -251,8 +268,8 @@ export function WalletTopupForm({
         </Button>
       )}
       {id && state !== 'CLOSED' && (
-        <Button variant="outline" disabled={busy} onPress={() => void run(checkNow)}>
-          Kiểm tra giao dịch
+        <Button variant="outline" disabled={busy || checking} onPress={() => void run(checkNow)}>
+          {checking ? 'Đang kiểm tra với payOS…' : 'Kiểm tra giao dịch'}
         </Button>
       )}
       {(state === 'CREDITED' || state === 'CLOSED' || state === 'CHECKOUT_UNAVAILABLE') && (
