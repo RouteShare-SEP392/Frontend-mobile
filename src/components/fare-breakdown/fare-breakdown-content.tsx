@@ -68,7 +68,7 @@ export function DriverFareSummary({
           label="Phí nền tảng của khoản đã thu"
           value={moneyLabel(summary.collectedPlatformFee)}
         />
-        {summary.walletFeeDebited != null ? (
+        {Number(summary.walletFeeDebited) > 0 ? (
           <FareLine label="Đã trừ từ ví" value={moneyLabel(summary.walletFeeDebited)} />
         ) : null}
         {Number(summary.walletFeeOutstanding) > 0 ? (
