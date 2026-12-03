@@ -10,6 +10,7 @@ import { TripSection } from './trip-section';
 import { Badge, type BadgeTone } from '@/components/ui/primitives';
 import { publishedTripStatusParts } from '@/lib/booking-status-copy';
 import { EndedReasonNote } from '@/components/trips/ended-reason-note';
+import { VehicleSummary } from '@/components/common/vehicle-summary';
 
 function tripStatusTone(status: string): BadgeTone {
   switch (status) {
@@ -39,7 +40,14 @@ interface Props {
     totalDurationMinutes: number;
     stops: ScheduledTripStop[];
     driverNotes?: string;
-    vehicle?: { make: string; model: string; plateNumber: string };
+    vehicle?: {
+      make: string;
+      model: string;
+      plateNumber: string;
+      vehicleType?: string | null;
+      color?: string | null;
+      photoUrl?: string | null;
+    };
     pricing?: { baseCostPerKm: number; totalEstimatedFare: number };
   };
   statusLabel: string;
@@ -106,11 +114,13 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
         tone="cost"
         summary={`${trip.vehicle ? `${trip.vehicle.make} ${trip.vehicle.model}` : 'Xe đã đăng ký'}${trip.pricing ? ` · ${formatVndRate(trip.pricing.baseCostPerKm)}/km` : ''}`}
       >
-        <Text className="text-ink font-semibold">
-          {trip.vehicle
-            ? `${trip.vehicle.make} ${trip.vehicle.model} · ${trip.vehicle.plateNumber}`
-            : 'Xe đã đăng ký'}
-        </Text>
+        <VehicleSummary
+          type={trip.vehicle?.vehicleType}
+          label={trip.vehicle ? `${trip.vehicle.make} ${trip.vehicle.model}` : null}
+          plate={trip.vehicle?.plateNumber}
+          color={trip.vehicle?.color}
+          photoUrl={trip.vehicle?.photoUrl}
+        />
         {trip.pricing && (
           <Text className="text-primary font-semibold mt-3">
             Mức chia sẻ: {formatVndRate(trip.pricing.baseCostPerKm)}/km
