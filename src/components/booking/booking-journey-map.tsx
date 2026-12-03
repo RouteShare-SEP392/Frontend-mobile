@@ -11,6 +11,7 @@ import { Maximize2, Minimize2, X } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { bookingRests } from '@/lib/booking-rests';
+import { haversineDistanceMeters } from '@/lib/geo';
 
 export function BookingJourneyMap({
   trip,
@@ -50,10 +51,10 @@ export function BookingJourneyMap({
         longitude: preview.pickupLongitude,
         color: colors.primary,
         role: 'origin',
-        variant: 'itinerary',
+        variant: 'pin',
         compact: true,
         title: 'Đón bạn',
-        detail: preview.pickupLabel + '\n' + formatVietnamTimestamp(preview.plannedPickupTime),
+        detail: 'Điểm đón trên tuyến · ' + formatVietnamTimestamp(preview.plannedPickupTime),
       },
       ...displayed.map((s) => {
         const restIndex = rests.findIndex((rest) => rest.id === s.id);
@@ -80,21 +81,41 @@ export function BookingJourneyMap({
         longitude: preview.dropoffLongitude,
         color: colors.danger,
         role: 'destination',
-        variant: 'itinerary',
+        variant: 'pin',
         compact: true,
         title: 'Trả bạn',
-        detail: preview.dropoffLabel + '\n' + formatVietnamTimestamp(preview.plannedDropoffTime),
+        detail: 'Điểm trả trên tuyến · ' + formatVietnamTimestamp(preview.plannedDropoffTime),
       },
     ];
+    const requestedPoints = [
+      { id: 'requested-pickup', title: 'Điểm đón bạn đã chọn', label: preview.pickupLabel,
+        latitude: preview.requestedPickupLatitude, longitude: preview.requestedPickupLongitude },
+      { id: 'requested-dropoff', title: 'Điểm trả bạn đã chọn', label: preview.dropoffLabel,
+        latitude: preview.requestedDropoffLatitude, longitude: preview.requestedDropoffLongitude },
+    ];
+    const matchedEndpoints = [points[0], points[points.length - 1]];
+    for (const [index, requested] of requestedPoints.entries()) {
+      const matched = matchedEndpoints[index];
+      // Avoid overlapping markers for minor coordinate differences near the road.
+      if (haversineDistanceMeters(requested, { ...matched, label: '' }) >= 30) {
+        points.push({
+          id: requested.id, latitude: requested.latitude, longitude: requested.longitude,
+          title: requested.title, detail: requested.label, color: colors.textSecondary,
+          variant: 'pin', role: 'waypoint', compact: true,
+        });
+      } else {
+        matched.detail = `${requested.label}\n${matched.detail}`;
+      }
+    }
     return points;
   }, [trip.stops, preview]);
   const bounds = useMemo(
     () =>
       overview
         ? [...saved.route.polyline, ...markers]
-        : segment.length > 1
-          ? segment
-          : markers.filter((m) => m.id === 'pickup' || m.id === 'dropoff'),
+        : [...segment, ...markers.filter((m) =>
+            m.id === 'pickup' || m.id === 'dropoff' || m.id?.startsWith('requested-'),
+          )],
     [overview, saved.route.polyline, markers, segment],
   );
   const selected = markers.find((marker) => marker.id === selectedId);
@@ -122,6 +143,12 @@ export function BookingJourneyMap({
         controlsTopInset={0}
         fitPadding={{ top: 40, bottom: 40, left: 50, right: 50 }}
       />
+      {markers.some((marker) => marker.id?.startsWith('requested-')) && (
+        <Text className="px-4 py-3 text-sm text-muted">
+          Ghim xám là địa chỉ bạn chọn. Ghim xanh và đỏ là điểm đón và trả trên tuyến;
+          hãy kiểm tra hai điểm này trước khi đặt.
+        </Text>
+      )}
       {selected && (
         <View className="px-4 py-3 flex-row items-start">
           <View className="flex-1">

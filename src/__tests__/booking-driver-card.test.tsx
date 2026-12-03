@@ -10,10 +10,10 @@ it('falls back on failed photos and accepts a refreshed signed URL', async () =>
     />,
   );
   await fireEvent(screen.getByLabelText('Ảnh đại diện tài xế Phạm Phúc'), 'error');
-  await fireEvent(screen.getByLabelText('Ảnh xe Xe đã đăng ký'), 'error');
+  await fireEvent(screen.getByLabelText('Ảnh xe Chưa có thông tin xe'), 'error');
   expect(screen.getByText('PP')).toBeTruthy();
   // A failed vehicle photo falls back to the vehicle-type icon instead of an empty box.
-  expect(screen.queryByLabelText('Ảnh xe Xe đã đăng ký')).toBeNull();
+  expect(screen.queryByLabelText('Ảnh xe Chưa có thông tin xe')).toBeNull();
   await screen.rerender(
     <BookingDriverCard
       name="Phạm Phúc"
@@ -23,5 +23,19 @@ it('falls back on failed photos and accepts a refreshed signed URL', async () =>
     />,
   );
   expect(screen.getByLabelText('Ảnh đại diện tài xế Phạm Phúc')).toBeTruthy();
-  expect(screen.getByLabelText('Ảnh xe Xe đã đăng ký')).toBeTruthy();
+  expect(screen.getByLabelText('Ảnh xe Xe 7 chỗ')).toBeTruthy();
+});
+
+it('shows the registered vehicle model, type and plate together', async () => {
+  const screen = await render(
+    <BookingDriverCard
+      name="Phạm Phúc"
+      vehicleLabel="Toyota Innova"
+      vehicleType="CAR_7_SEATS"
+      vehiclePlate="51A-12345"
+    />,
+  );
+  expect(screen.getByText('Phạm Phúc')).toBeTruthy();
+  expect(screen.getByText('Toyota Innova')).toBeTruthy();
+  expect(screen.getByText('Xe 7 chỗ · 51A-12345')).toBeTruthy();
 });

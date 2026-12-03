@@ -101,7 +101,7 @@ export function BookingJourneyTimeline({
           <Text className="font-bold text-primary">{journeyTime(preview.plannedPickupTime)}</Text>
           {pickupDate && <Text className="text-xs">{` · ${pickupDate}`}</Text>}
         </Text>
-        <Text className="text-ink mt-1">{preview.pickupLabel}</Text>
+        <Text className="text-ink mt-1">Địa chỉ bạn chọn: {preview.pickupLabel}</Text>
       </TimelineRow>
       {rests.map((stop, index) => {
         const arrival = Math.max(
@@ -138,7 +138,7 @@ export function BookingJourneyTimeline({
             <Text className="text-xs">{` · ${dropoffDate}`}</Text>
           )}
         </Text>
-        <Text className="text-ink mt-1">{preview.dropoffLabel}</Text>
+        <Text className="text-ink mt-1">Địa chỉ bạn chọn: {preview.dropoffLabel}</Text>
       </TimelineRow>
     </View>
   );

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Star } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
-import { VehicleThumb } from '@/components/common/vehicle-summary';
+import { VehicleThumb, vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import type { TripDetailDriver } from '@/types/trip-detail';
 interface Props {
   name: string;
@@ -42,7 +42,11 @@ export function BookingDriverCard({
     .map((part) => part[0])
     .join('')
     .toUpperCase();
-  const vehicle = vehicleLabel?.trim() || 'Xe đã đăng ký';
+  const typeLabel = vehicleTypeLabel(vehicleType);
+  const vehicle = vehicleLabel?.trim() || typeLabel || 'Chưa có thông tin xe';
+  const vehicleDetails = [typeLabel !== vehicle ? typeLabel : '', vehiclePlate]
+    .filter(Boolean)
+    .join(' · ');
   const reviewCount = driverStats?.reviewCountAsDriver;
   const rating = driverStats?.ratingAsDriver;
   const showRating = !!reviewCount && typeof rating === 'number' && Number.isFinite(rating);
@@ -88,8 +92,8 @@ export function BookingDriverCard({
         )}
         <Text style={[styles.vehicleName, showDriver && styles.vehicleRow]}>
           {vehicle}
-          {vehiclePlate ? ` · ${vehiclePlate}` : ''}
         </Text>
+        {vehicleDetails ? <Text style={styles.vehicleDetails}>{vehicleDetails}</Text> : null}
         {luggageLabel ? <Text style={styles.vehicleDetails}>Hành lý: {luggageLabel}</Text> : null}
       </View>
       <VehicleThumb

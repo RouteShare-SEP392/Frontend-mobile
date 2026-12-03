@@ -10,6 +10,7 @@ import { isWithinTripHorizon } from '@/lib/trip-calendar';
 import { SEARCH_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
 import { adaptBookingMatch, bookingSearchInput, BookingMatch } from '@/lib/booking-api-adapter';
 import { sortTripResults, type ResultsFilter } from '@/lib/trip-result-sort';
+import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
 
 export type { ResultsFilter } from '@/lib/trip-result-sort';
 
@@ -99,13 +100,7 @@ export function useTripResults() {
       const vehicleMake = trip.vehicle?.make || '';
       const vehicleModel = trip.vehicle?.model || '';
       const vehicleType: string | undefined = trip.vehicle?.vehicleType ?? undefined;
-      const vehicleName =
-        `${vehicleMake} ${vehicleModel}`.trim() ||
-        (vehicleType === 'MOTORBIKE'
-          ? 'Xe máy'
-          : vehicleType === 'CAR_7_SEATS'
-            ? 'Xe 7 chỗ'
-            : 'Xe 4 chỗ');
+      const vehicleName = `${vehicleMake} ${vehicleModel}`.trim();
 
       return {
         id: trip.id,
@@ -128,7 +123,7 @@ export function useTripResults() {
           rating: Number(trip.driver?.ratingAsDriver ?? 0),
           reviewCount: trip.driver?.reviewCountAsDriver,
           phone: trip.driver?.phone || '',
-          vehicleName,
+          vehicleName: vehicleName || (vehicleTypeLabel(vehicleType) ? '' : 'Chưa có thông tin xe'),
           vehiclePlate: trip.vehicle?.plateNumber || '',
           vehicleColor: trip.vehicle?.color,
           vehiclePhotoUrl: trip.vehicle?.photoUrl ?? null,
@@ -171,8 +166,16 @@ export function useTripResults() {
   );
 
   const openTrip = useCallback(
-    (tripId: string) => router.push({ pathname: '/booking/review', params: { tripId } }),
-    [router],
+    (tripId: string) => {
+      if (!origin || !destination || !searchInput) return;
+      router.push({ pathname: '/booking/review', params: {
+        tripId, source: 'search',
+        pickupLabel: origin.label, pickupLat: String(origin.latitude), pickupLng: String(origin.longitude),
+        dropoffLabel: destination.label, dropoffLat: String(destination.latitude), dropoffLng: String(destination.longitude),
+        seats: String(searchInput.seatsNeeded),
+      } });
+    },
+    [router, origin, destination, searchInput],
   );
 
   // The search form is the previous screen — editing the search just goes back.

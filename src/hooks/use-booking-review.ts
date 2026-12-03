@@ -4,7 +4,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import * as Crypto from 'expo-crypto';
-import { useTripSearchStore } from '@/stores/use-search-store';
 import type { MapLocation } from '@/constants/map-locations';
 import type { BookingApi, BookingPreviewApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
@@ -34,7 +33,7 @@ function bookingInput(preview: BookingPreviewApi, clientRequestId: string) {
 
 function routePoint(label?: string, lat?: string, lng?: string): MapLocation {
   return {
-    label: label ?? '',
+    label: label?.trim() ?? '',
     latitude: lat?.trim() ? Number(lat) : NaN,
     longitude: lng?.trim() ? Number(lng) : NaN,
   };
@@ -53,23 +52,14 @@ export function useBookingReview() {
     seats?: string;
   }>();
   const { tripId } = params;
-  const fromAssistant = params.source === 'assistant';
   const router = useRouter();
-  const searchOrigin = useTripSearchStore((s) => s.origin);
-  const searchDestination = useTripSearchStore((s) => s.destination);
   const [pickup] = useState<MapLocation>(() =>
-    fromAssistant
-      ? routePoint(params.pickupLabel, params.pickupLat, params.pickupLng)
-      : (searchOrigin ?? routePoint()),
+    routePoint(params.pickupLabel, params.pickupLat, params.pickupLng),
   );
   const [dropoff] = useState<MapLocation>(() =>
-    fromAssistant
-      ? routePoint(params.dropoffLabel, params.dropoffLat, params.dropoffLng)
-      : (searchDestination ?? routePoint()),
+    routePoint(params.dropoffLabel, params.dropoffLat, params.dropoffLng),
   );
-  const [seats] = useState(() =>
-    fromAssistant ? Number(params.seats) : useTripSearchStore.getState().seatsNeeded,
-  );
+  const [seats] = useState(() => Number(params.seats));
   const submittingRef = useRef(false);
   const requestKey = useRef<RequestKey | null>(null);
   const retryInput = useRef<ReturnType<typeof bookingInput> | null>(null);
@@ -83,7 +73,7 @@ export function useBookingReview() {
     Math.abs(dropoff.latitude) <= 90 &&
     Math.abs(dropoff.longitude) <= 180 &&
     Number.isInteger(seats) &&
-    seats > 0;
+    seats >= 1 && seats <= 4;
   const {
     data: tripData,
     loading: tripLoading,
@@ -184,6 +174,7 @@ export function useBookingReview() {
 
   return {
     router,
+    changeSelection: () => params.source === 'segment' ? router.back() : router.navigate('/search'),
     validTrip,
     trip,
     preview,

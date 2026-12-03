@@ -65,8 +65,8 @@ it('shows only the server route distance even when both endpoints are offset', a
   const view = await render(<BookingJourneyTimeline preview={preview} stops={[]} />);
   expect(view.getByText('Từ điểm đón đến điểm trả: 3,5 km')).toBeTruthy();
   expect(view.getByText(/Đón bạn · 01:00 · 26 Th11 2026/)).toBeTruthy();
-  expect(view.getByText('Địa chỉ A')).toBeTruthy();
-  expect(view.getByText('Địa chỉ B')).toBeTruthy();
+  expect(view.getByText('Địa chỉ bạn chọn: Địa chỉ A')).toBeTruthy();
+  expect(view.getByText('Địa chỉ bạn chọn: Địa chỉ B')).toBeTruthy();
   expect(view.queryByText(/Điểm hẹn trên tuyến|đường chim bay/)).toBeNull();
 });
 

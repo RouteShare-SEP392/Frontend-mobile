@@ -104,6 +104,7 @@ export function AndroidRouteMarker({
         index={presentation.index}
         compact={compact}
         surfaceColor="transparent"
+        pinColor={variant === 'pin' ? color : undefined}
       />
     </View>
   );
