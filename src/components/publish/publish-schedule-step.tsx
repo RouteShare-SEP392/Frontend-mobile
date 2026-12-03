@@ -3,8 +3,6 @@ import { recurringCalendar } from '@/lib/recurring-calendar';
 import { RouteMarker } from '@/components/common/route-marker';
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, Switch, StyleSheet } from 'react-native';
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
-import { Icon } from '@/components/ui/icon';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { PublishItinerarySummary } from './publish-itinerary-summary';
@@ -27,10 +25,6 @@ export function PublishScheduleStep({
     calendarNow,
     w.settings?.minDepartureLeadMinutes ?? 0,
   );
-  const [notesOpen, setNotesOpen] = useState(false);
-  const [itineraryOpen, setItineraryOpen] = useState(false);
-  const NotesChevron = notesOpen ? ChevronUp : ChevronDown;
-  const RouteChevron = itineraryOpen ? ChevronUp : ChevronDown;
   return (
     <View cssInterop={false} style={styles.root}>
       <View cssInterop={false} style={styles.summary}>
@@ -59,7 +53,6 @@ export function PublishScheduleStep({
               <Text
                 cssInterop={false}
                 accessibilityLabel={`${i === 0 ? 'Xuất phát' : 'Điểm đến'}: ${point?.label ?? ''}`}
-                numberOfLines={1}
                 style={styles.place}
               >
                 {point?.label}
@@ -132,64 +125,35 @@ export function PublishScheduleStep({
             trackColor={{ true: colors.primary }}
           />
         </View>
-        <Pressable
-          cssInterop={false}
-          accessibilityRole="button"
-          accessibilityState={{ expanded: notesOpen }}
-          onPress={() => setNotesOpen(!notesOpen)}
-          style={styles.option}
-        >
-          <View cssInterop={false} style={styles.flex}>
-            <Text cssInterop={false} style={styles.title}>
-              Ghi chú cho khách
-            </Text>
-            <Text cssInterop={false} numberOfLines={1} style={styles.hint}>
-              {w.driverNotes || (w.editingTrip ? 'Không có ghi chú' : 'Thêm ghi chú (tùy chọn)')}
-            </Text>
-          </View>
-          <Icon icon={NotesChevron} size="md" tone="muted" />
-        </Pressable>
-        {notesOpen && (
-          <TextInput
-            cssInterop={false}
-            accessibilityLabel="Ghi chú cho hành khách"
-            editable={!w.isSubmitting && !w.editingTrip}
-            multiline
-            value={w.driverNotes}
-            onChangeText={w.setDriverNotes}
-            placeholder="Ví dụ: hành lý gọn, không hút thuốc…"
-            placeholderTextColor={colors.textSubtle}
-            style={styles.input}
-          />
-        )}
-        <Pressable
-          cssInterop={false}
-          accessibilityRole="button"
-          accessibilityState={{ expanded: itineraryOpen }}
-          onPress={() => setItineraryOpen(!itineraryOpen)}
-          style={[styles.option, styles.lastOption]}
-        >
-          <View cssInterop={false} style={styles.flex}>
-            <Text cssInterop={false} style={styles.title}>
-              Lộ trình & điểm nghỉ
-            </Text>
+        <View cssInterop={false} style={styles.detail}>
+          <PublishItinerarySummary wizard={w} embedded />
+        </View>
+        <View cssInterop={false} style={styles.detail}>
+          <Text cssInterop={false} style={styles.title}>
+            Ghi chú cho khách
+          </Text>
+          {w.editingTrip ? (
             <Text cssInterop={false} style={styles.hint}>
-              {w.waypoints.length
-                ? `${w.waypoints.length} điểm nghỉ · Xem giờ đến và rời`
-                : 'Không có điểm nghỉ · Xem lịch trình'}
+              {w.driverNotes || 'Không có ghi chú'}
             </Text>
-          </View>
-          <Icon icon={RouteChevron} size="md" tone="muted" />
-        </Pressable>
-        {itineraryOpen && (
-          <View cssInterop={false} style={styles.detail}>
-            <PublishItinerarySummary wizard={w} embedded />
-          </View>
-        )}
+          ) : (
+            <TextInput
+              cssInterop={false}
+              accessibilityLabel="Ghi chú cho hành khách"
+              editable={!w.isSubmitting}
+              multiline
+              value={w.driverNotes}
+              onChangeText={w.setDriverNotes}
+              placeholder="Thêm ghi chú (tùy chọn)"
+              placeholderTextColor={colors.textSubtle}
+              style={styles.input}
+            />
+          )}
+        </View>
       </View>
       {!w.schedule.isValid && (
         <Text cssInterop={false} accessibilityRole="alert" style={styles.error}>
-          Lịch trình chưa hợp lệ. Mở lộ trình để kiểm tra giờ và điểm nghỉ.
+          Lịch trình chưa hợp lệ. Kiểm tra giờ và điểm nghỉ ở trên.
         </Text>
       )}
       {w.settingsError && (
@@ -231,7 +195,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
-  lastOption: { borderBottomWidth: 0 },
   flex: { flex: 1, gap: 5 },
   title: { fontSize: 14, fontWeight: '600', color: colors.text },
   hint: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
@@ -242,7 +205,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.canvas,
     color: colors.text,
     textAlignVertical: 'top',
-    marginBottom: 12,
   },
   notice: {
     flexDirection: 'row',
@@ -253,6 +215,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   noticeTitle: { color: colors.primary, fontSize: 12, fontWeight: '600' },
-  detail: { paddingBottom: 16 },
+  detail: { paddingVertical: 14, gap: 8 },
   error: { color: colors.danger, fontSize: 12 },
 });

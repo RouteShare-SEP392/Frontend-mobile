@@ -186,8 +186,8 @@ export function PublishRecurringConfirmation({
           showSubmit={false}
           recurringReview={review}
         />
+        <PublishSubmitFooter wizard={w} action={action} />
       </ScrollView>
-      <PublishSubmitFooter wizard={w} action={action} />
     </SafeAreaView>
   );
 }

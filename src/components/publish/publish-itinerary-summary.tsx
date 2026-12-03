@@ -19,6 +19,8 @@ export function PublishItinerarySummary({
       waypointErrors={w.schedule.waypointErrors}
       vehicle={[w.selectedVehicle?.make, w.selectedVehicle?.model].filter(Boolean).join(' ')}
       plate={w.selectedVehicle?.plateNumber}
+      photoUrl={w.selectedVehicle?.photoUrl}
+      vehicleType={w.selectedVehicle?.vehicleType}
       seats={w.seatsOffered}
       luggage={w.luggageAllowed}
       distanceKm={w.routeData?.distanceKm}
@@ -103,8 +105,8 @@ export function PublishItineraryCard({
             <VehicleThumb
               type={vehicleType}
               photoUrl={photoUrl}
-              width={56}
-              height={42}
+              width={72}
+              height={54}
               label={vehicle}
               bare
             />
@@ -157,19 +159,18 @@ const styles = StyleSheet.create({
   },
   flex: { flex: 1, gap: 4 },
   vehicleDetails: {
-    gap: 6,
+    gap: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
-    paddingTop: 10,
+    paddingTop: 16,
   },
   vehicleRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    alignItems: 'center',
     gap: 12,
     flexWrap: 'wrap',
   },
-  vehicleName: { flexShrink: 1 },
+  vehicleName: { flexShrink: 1, color: colors.text, fontSize: 14, fontWeight: '600' },
   title: { color: colors.text, fontSize: 16, fontWeight: '700' },
   label: { color: colors.text, fontSize: 13, fontWeight: '600' },
   error: { color: colors.danger, fontSize: 12 },

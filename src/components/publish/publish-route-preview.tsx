@@ -1,4 +1,5 @@
 import { MAP_SHEET_RATIOS } from '@/lib/map-viewport';
+import { parseAllowedArea } from '@/lib/route-proximity';
 import React, { useMemo, useEffect, useRef, useState } from 'react';
 import type BottomSheet from '@gorhom/bottom-sheet';
 import { Pressable, StyleSheet, Text, ActivityIndicator, View } from 'react-native';
@@ -32,6 +33,15 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
     }
   }, [w.currentStep]);
   const pricing = w.currentStep === 4;
+  const rawArea = w.baseline.baseline?.allowedAreaGeoJson;
+  const allowedArea = useMemo(() => {
+    if (pricing || !rawArea) return undefined;
+    try {
+      return parseAllowedArea(rawArea);
+    } catch {
+      return undefined;
+    }
+  }, [pricing, rawArea]);
   const data = w.routeData ?? w.baseline.baseline?.route;
   const markers = useMemo(
     () =>
@@ -93,6 +103,7 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
               destination={w.destination ?? undefined}
               waypointMarkers={markers}
               route={route}
+              allowedArea={allowedArea}
               fitPadding={frame.padding}
               allowFullscreen={false}
               mapVariant="preview"
@@ -100,7 +111,7 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
           )}
         >
           <BottomSheetScrollView
-            contentContainerStyle={styles.panel}
+            contentContainerStyle={[styles.panel, pricing && styles.pricingPanel]}
             onContentSizeChange={(_width, height) => {
               if (!w.baseline.isConfirmed) setContentHeight(height);
             }}
@@ -167,6 +178,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
   map: { flex: 1 },
   panel: { padding: 16, paddingBottom: 24, gap: 14 },
+  pricingPanel: { paddingTop: 22, paddingBottom: 40, gap: 20 },
   title: { color: colors.text, fontSize: 17, fontWeight: '700' },
   hint: { color: colors.textSecondary, fontSize: 12 },
   error: { color: colors.danger },

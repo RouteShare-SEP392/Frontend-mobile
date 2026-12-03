@@ -46,20 +46,24 @@ export function PublishCostFields({ wizard: w }: { wizard: ReturnType<typeof use
           Nhập đơn giá trong khoảng cho phép để tiếp tục.
         </Text>
       )}
-      <Text cssInterop={false} style={styles.title}>
-        Tổng phần san sẻ dự kiến: {valid ? formatVnd(w.estimatedFareTotal) : '—'}
-      </Text>
-      <Text cssInterop={false} style={styles.hint}>
-        Đây là tổng phần san sẻ trên tuyến, không phải giá mỗi hành khách. Quyết toán theo chặng và
-        hành khách thực tế.
-      </Text>
+      <View cssInterop={false} style={styles.total}>
+        <Text cssInterop={false} style={styles.hint}>
+          Tổng phần san sẻ dự kiến
+        </Text>
+        <Text cssInterop={false} style={styles.amount}>
+          {valid ? formatVnd(w.estimatedFareTotal) : '—'}
+        </Text>
+        <Text cssInterop={false} style={styles.hint}>
+          Tổng cho cả tuyến. Quyết toán theo chặng và số khách thực tế.
+        </Text>
+      </View>
     </View>
   );
 }
 const styles = StyleSheet.create({
   card: {
     padding: 16,
-    gap: 10,
+    gap: 14,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,
@@ -77,6 +81,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   title: { color: colors.text, fontSize: 15, fontWeight: '700' },
-  hint: { color: colors.textSecondary, fontSize: 12 },
+  total: {
+    paddingTop: 14,
+    gap: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+  amount: { color: colors.primary, fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  hint: { color: colors.textSecondary, fontSize: 12, lineHeight: 18 },
   error: { color: colors.danger, fontSize: 12 },
 });
