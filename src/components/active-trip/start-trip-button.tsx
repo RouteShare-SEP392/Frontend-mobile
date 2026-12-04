@@ -117,7 +117,7 @@ export function StartTripButton({
                   : 'Không xác định được giờ xuất phát'}
         </Text>
       </Pressable>
-      {overdue && (
+      {overdue && onRefresh && (
         <Text className="text-xs text-muted text-center mx-4 mb-2">
           {exhausted
             ? 'Chưa đồng bộ được trạng thái chuyến. Vui lòng cập nhật lại.'
