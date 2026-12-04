@@ -30,7 +30,6 @@ export function StartTripButton({
   useEffect(() => {
     request.current = { tripId, started: false };
   }, [tripId]);
-  if (!__DEV__) return null;
   if (status === 'IN_PROGRESS')
     return (
       <Pressable
