@@ -25,7 +25,7 @@ export function useStartTripStatus({
   const sync = useRef({ key: '', last: -Infinity, attempts: 0, inFlight: false });
   const refresh = useCallback(
     async (manual = false) => {
-      if (!__DEV__ || !focused || !active || status !== 'PUBLISHED' || !onRefresh) return;
+      if (!focused || !active || status !== 'PUBLISHED' || !onRefresh) return;
       const key = `${tripId}:${departureTime}`;
       if (sync.current.key !== key)
         sync.current = { key, last: -Infinity, attempts: 0, inFlight: false };
@@ -62,7 +62,7 @@ export function useStartTripStatus({
     };
   }, []);
   useEffect(() => {
-    if (!__DEV__ || !focused || !active || status !== 'PUBLISHED') return;
+    if (!focused || !active || status !== 'PUBLISHED') return;
     const timer = setInterval(() => setNow(Date.now()), 1_000);
     return () => clearInterval(timer);
   }, [focused, active, status, tripId, departureTime]);

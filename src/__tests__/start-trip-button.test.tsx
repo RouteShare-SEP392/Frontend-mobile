@@ -5,12 +5,15 @@ import { StartTripButton } from '@/components/active-trip/start-trip-button';
 const mockStart = jest.fn(async () => ({ data: { startTrip: { id: 'trip' } } }));
 const mockPush = jest.fn();
 const originalAppState = Object.getOwnPropertyDescriptor(AppState, 'currentState');
+const runtime = globalThis as typeof globalThis & { __DEV__: boolean };
+const originalDev = runtime.__DEV__;
 jest.mock('@apollo/client/react', () => ({ useMutation: () => [mockStart, { loading: false }] }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
   useIsFocused: () => true,
 }));
 beforeEach(() => {
+  runtime.__DEV__ = false;
   jest.clearAllMocks();
   Object.defineProperty(AppState, 'currentState', {
     configurable: true,
@@ -21,9 +24,30 @@ beforeEach(() => {
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 });
 afterEach(() => {
+  runtime.__DEV__ = originalDev;
   jest.restoreAllMocks();
   jest.useRealTimers();
   if (originalAppState) Object.defineProperty(AppState, 'currentState', originalAppState);
+});
+it('opens a trip already in progress without submitting another start', async () => {
+  const ui = await render(
+    <StartTripButton tripId="trip" status="IN_PROGRESS" departureTime="2026-10-23T03:00:00Z" />,
+  );
+  await fireEvent.press(ui.getByRole('button', { name: 'Mở chuyến đang diễn ra' }));
+  expect(mockStart).not.toHaveBeenCalled();
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/active-trip', params: { tripId: 'trip' } });
+});
+it('enables start at the opening boundary without reopening the screen', async () => {
+  jest.mocked(Date.now).mockRestore();
+  jest.useFakeTimers({ now: Date.parse('2026-10-23T02:44:58Z'), advanceTimers: true });
+  const ui = await render(
+    <StartTripButton tripId="trip" status="PUBLISHED" departureTime="2026-10-23T03:00:00Z" />,
+  );
+  expect(ui.getByRole('button')).toBeDisabled();
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(2_000);
+  });
+  expect(ui.getByRole('button', { name: 'Bắt đầu chuyến' })).toBeEnabled();
 });
 it('requires confirmation, starts once and opens the active trip', async () => {
   const ui = await render(

@@ -14,6 +14,7 @@ import type { MyTripEntry, MyTripSection } from '@/lib/my-trip-list';
 import { BookingCard } from './booking-card';
 import { BookingHistoryRow, DriverTripHistoryRow } from './booking-history-row';
 import { PublishedTripCard } from './published-trip-card';
+import { StartTripButton } from '@/components/active-trip/start-trip-button';
 import { colors } from '@/theme/colors';
 import { EmptyState } from '@/components/ui/primitives';
 import { LoadingState } from '@/components/ui/states';
@@ -61,11 +62,20 @@ export function MyTripList({ trips, emptyMessage, history }: Props) {
       ) : history ? (
         <DriverTripHistoryRow trip={item.trip} onOpen={openPublishedTrip} />
       ) : (
-        <PublishedTripCard
-          trip={item.trip}
-          onOpen={openPublishedTrip}
-          pendingCount={trips.pendingCountByTrip[item.trip.id] ?? 0}
-        />
+        <View>
+          <PublishedTripCard
+            trip={item.trip}
+            onOpen={openPublishedTrip}
+            pendingCount={trips.pendingCountByTrip[item.trip.id] ?? 0}
+          />
+          {(item.trip.status === 'PUBLISHED' || item.trip.status === 'IN_PROGRESS') && (
+            <StartTripButton
+              tripId={item.trip.id}
+              status={item.trip.status}
+              departureTime={item.trip.departureTime}
+            />
+          )}
+        </View>
       ),
     [openBooking, openChat, openPublishedTrip, rebook, trips.pendingCountByTrip, history],
   );
