@@ -5,10 +5,17 @@ import DriverOnboardingScreen from '../../app/driver-onboarding';
 import type { DriverKycSummary } from '@/lib/driver-kyc';
 
 const mockBack = jest.fn();
+const mockDismissTo = jest.fn();
 let mockSummary: DriverKycSummary;
 
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, canGoBack: () => true, replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({
+    back: mockBack,
+    canGoBack: () => true,
+    dismissTo: mockDismissTo,
+    replace: jest.fn(),
+    push: jest.fn(),
+  }),
   useLocalSearchParams: () => ({}),
 }));
 jest.mock('@/context/auth.context', () => ({
@@ -54,6 +61,7 @@ const pending = { status: 'PENDING' } as DriverKycSummary['identity'];
 
 beforeEach(() => {
   mockBack.mockClear();
+  mockDismissTo.mockClear();
   // Profile + CCCD submitted: the wizard resumes at GPLX.
   mockSummary = {
     hasProfile: true,
@@ -68,6 +76,14 @@ beforeEach(() => {
     hasApprovedVehicle: false,
     nextStep: 'license',
   };
+});
+
+it('provides a direct Home exit from the license step without walking back through the wizard', async () => {
+  const screen = await render(<DriverOnboardingScreen />);
+  expect(screen.getByText('step:DRIVER_LICENSE')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Trang chủ' }));
+  expect(mockDismissTo).toHaveBeenCalledWith('/(tabs)');
+  expect(mockBack).not.toHaveBeenCalled();
 });
 
 it('walks back one step at a time with the header arrow, then leaves', async () => {

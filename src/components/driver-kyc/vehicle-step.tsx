@@ -10,22 +10,14 @@ import { UploadProgressBanner } from './upload-progress-banner';
 import { VehicleFormFields } from './vehicle-form-fields';
 
 interface Props {
-  licenseClass?: string | null;
-  licenseClasses?: (DriverVerificationItem | string | null | undefined)[];
+  licenses?: DriverVerificationItem[];
   existingVehicle?: VehicleItem | null;
   onDone: () => void;
   onSkip?: () => void;
 }
 
-export function VehicleStep({
-  licenseClass,
-  licenseClasses,
-  existingVehicle,
-  onDone,
-  onSkip,
-}: Props) {
-  const allLicenses = licenseClasses ?? (licenseClass ? [licenseClass] : []);
-  const allowedTypes = getVehicleTypesForLicenses(allLicenses);
+export function VehicleStep({ licenses = [], existingVehicle, onDone, onSkip }: Props) {
+  const allowedTypes = getVehicleTypesForLicenses(licenses);
   const previousRegistration = latestVerification(
     (existingVehicle?.verifications ?? []).filter((v) => v.documentType === 'VEHICLE_REGISTRATION'),
   );
@@ -39,6 +31,7 @@ export function VehicleStep({
     if (await form.submit()) onDone();
   };
 
+  const blocked = !existingVehicle && allowedTypes.length === 0;
   return (
     <>
       {form.isUploading && <UploadProgressBanner message={form.uploadProgress} />}
@@ -61,17 +54,24 @@ export function VehicleStep({
           </View>
         )}
 
-        <VehicleFormFields
-          form={form}
-          allowedTypes={allowedTypes}
-          licenseHint={
-            allLicenses.length > 0 && allowedTypes.length < 3
-              ? allowedTypes.includes('MOTORBIKE')
-                ? 'Chỉ hiện loại xe phù hợp với bằng lái của bạn.'
-                : 'Bổ sung bằng lái xe máy (A1, A2 hoặc A) trong Hồ sơ tài xế để đăng ký xe máy.'
-              : undefined
-          }
-        />
+        {blocked ? (
+          <Text className="text-sm text-muted">
+            Bạn cần giấy phép lái xe đã được duyệt trước khi đăng ký xe. Xem trạng thái trong Hồ sơ
+            tài xế.
+          </Text>
+        ) : (
+          <VehicleFormFields
+            form={form}
+            allowedTypes={allowedTypes}
+            licenseHint={
+              !existingVehicle && allowedTypes.length < 3
+                ? allowedTypes.includes('MOTORBIKE')
+                  ? 'Chỉ hiện loại xe phù hợp với bằng lái của bạn.'
+                  : 'Bổ sung bằng lái xe máy (A1, A2 hoặc A) trong Hồ sơ tài xế để đăng ký xe máy.'
+                : undefined
+            }
+          />
+        )}
         {form.registrationUnchanged && (
           <Text className="text-sm text-muted mt-4 leading-5">
             Đây là cà-vẹt bạn đã nộp. Sửa số hoặc chụp lại ảnh để gửi bản cập nhật.
@@ -82,7 +82,7 @@ export function VehicleStep({
         primaryLabel={existingVehicle ? 'Nộp cà-vẹt' : 'Hoàn tất'}
         onPrimary={handleNext}
         loading={form.submitting}
-        disabled={form.isUploading || form.registrationUnchanged}
+        disabled={blocked || form.isUploading || form.registrationUnchanged}
         secondaryLabel={onSkip ? 'Để sau' : undefined}
         onSecondary={onSkip}
       />

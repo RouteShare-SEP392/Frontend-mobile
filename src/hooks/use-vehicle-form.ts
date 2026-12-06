@@ -28,8 +28,11 @@ interface Options {
 export function useVehicleForm({ allowedTypes, existingVehicleId, previousRegistration }: Options) {
   const firstType = VEHICLE_TYPES.find((t) => allowedTypes.includes(t.id)) ?? VEHICLE_TYPES[0];
 
-  const [vehicleType, setVehicleType] = useState<VehicleType>(firstType.id);
-  const [seatCapacity, setSeatCapacity] = useState(String(firstType.defaultSeats));
+  const [selection, setSelection] = useState<{ type: VehicleType; seats: string } | null>(null);
+  const currentSelection = selection && allowedTypes.includes(selection.type) ? selection : null;
+  const vehicleType = currentSelection?.type ?? firstType.id;
+  const seatCapacity = currentSelection?.seats ?? String(firstType.defaultSeats);
+  const setSeatCapacity = (seats: string) => setSelection({ type: vehicleType, seats });
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
   const [year, setYear] = useState('');
@@ -69,9 +72,9 @@ export function useVehicleForm({ allowedTypes, existingVehicleId, previousRegist
   const [createdVehicleId, setCreatedVehicleId] = useState<string | null>(null);
 
   const selectType = (type: VehicleType) => {
-    setVehicleType(type);
+    if (!allowedTypes.includes(type) || createdVehicleId) return;
     const option = VEHICLE_TYPES.find((t) => t.id === type);
-    if (option) setSeatCapacity(String(option.defaultSeats));
+    if (option) setSelection({ type, seats: String(option.defaultSeats) });
   };
 
   const toggleComfort = (feature: string) =>
@@ -93,6 +96,13 @@ export function useVehicleForm({ allowedTypes, existingVehicleId, previousRegist
   };
 
   const validateVehicle = (): boolean => {
+    if (!allowedTypes.includes(vehicleType)) {
+      Alert.alert(
+        'Loại xe chưa phù hợp',
+        'Hãy chọn loại xe phù hợp với giấy phép lái xe đã được duyệt.',
+      );
+      return false;
+    }
     const option = VEHICLE_TYPES.find((t) => t.id === vehicleType);
     const seats = Number(seatCapacity);
     const currentYear = new Date().getFullYear();
@@ -165,8 +175,11 @@ export function useVehicleForm({ allowedTypes, existingVehicleId, previousRegist
         },
       });
       return vehicleId;
-    } catch (err: any) {
-      Alert.alert('Không thể đăng ký xe', err.message || 'Vui lòng thử lại sau.');
+    } catch {
+      Alert.alert(
+        'Không thể đăng ký xe',
+        'Kiểm tra lại thông tin xe và trạng thái giấy phép lái xe rồi thử lại.',
+      );
       return null;
     }
   };

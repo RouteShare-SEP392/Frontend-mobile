@@ -13,10 +13,12 @@ const labels = [
 export function PublishStepHeader({
   step,
   onBack,
+  backLabel = 'Quay lại bước trước',
   title = 'Đăng chuyến đi',
 }: {
   step: number;
   onBack?: () => void;
+  backLabel?: string;
   title?: string;
 }) {
   return (
@@ -26,7 +28,7 @@ export function PublishStepHeader({
           <Pressable
             cssInterop={false}
             accessibilityRole="button"
-            accessibilityLabel="Quay lại bước trước"
+            accessibilityLabel={backLabel}
             onPress={onBack}
             style={styles.back}
           >

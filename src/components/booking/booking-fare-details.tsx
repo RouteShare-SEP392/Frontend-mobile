@@ -32,12 +32,9 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
       accessibilityLabel={'Xem chi tiết thanh toán, ' + amount}
       headingBadge={paid ? <Badge label={status} tone="success" variant="outline" icon /> : null}
     >
-      <Text className="text-sm font-semibold text-ink">Diễn biến giá</Text>
-      <FareLine
-        label="Tạm tính lúc đặt"
-        detail={booking.requestedAt ? historyTime(booking.requestedAt) : undefined}
-        value={moneyLabel(booking.estimatedTotalAmount)}
-      />
+      {fare.finalized && booking.estimatedTotalAmount != null && (
+        <FareLine label="Tạm tính lúc đặt" value={moneyLabel(booking.estimatedTotalAmount)} />
+      )}
       {fare.finalized && discount > 0 && Number.isFinite(discount) && (
         <>
           {booking.originalFareAmount != null && (
@@ -54,30 +51,34 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
         </>
       )}
       <FareLine
-        label="Tổng tiền đã chốt"
-        value={moneyLabel(fare.finalized ? fare.amount : null)}
+        label={fare.finalized ? 'Tổng tiền đã chốt' : 'Tổng dự kiến'}
+        value={amount}
         strong
       />
-      <View className="my-3 h-px bg-border" />
-      <View className="flex-row items-center gap-3">
-        {method ? (
-          <PaymentMethodIcon method={method} />
-        ) : (
-          <UberGlyph name="wallet" size={22} tone="muted" />
-        )}
-        <View className="flex-1">
-          <Text className="text-sm font-semibold text-ink">Phương thức thanh toán</Text>
-          <Text className="text-sm text-muted">
-            {method ? PAYMENT_METHOD_LABEL[method] : 'Chưa ghi nhận phương thức'}
-          </Text>
-        </View>
-      </View>
-      {paid ? (
-        receiptTime ? (
-          <FareLine label="Xác nhận thu" value={receiptTime} />
-        ) : null
-      ) : (
-        <FareLine label="Trạng thái" detail={receiptTime} value={status} />
+      {fare.finalized && (
+        <>
+          <View className="my-3 h-px bg-border" />
+          <View className="flex-row items-center gap-3">
+            {method ? (
+              <PaymentMethodIcon method={method} />
+            ) : (
+              <UberGlyph name="wallet" size={22} tone="muted" />
+            )}
+            <View className="flex-1">
+              <Text className="text-sm font-semibold text-ink">Phương thức thanh toán</Text>
+              <Text className="text-sm text-muted">
+                {method ? PAYMENT_METHOD_LABEL[method] : 'Chưa ghi nhận phương thức'}
+              </Text>
+            </View>
+          </View>
+          {paid ? (
+            receiptTime ? (
+              <FareLine label="Xác nhận thu" value={receiptTime} />
+            ) : null
+          ) : (
+            <FareLine label="Trạng thái" detail={receiptTime} value={status} />
+          )}
+        </>
       )}
     </FareDetailsDisclosure>
   );

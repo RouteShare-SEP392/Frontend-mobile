@@ -21,12 +21,13 @@ interface Props {
 
 export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
   const router = useRouter();
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
   if (wizard.editingTrip && wizard.editWindow.blocked)
     return (
       <SafeAreaView className="flex-1 bg-canvas px-5 justify-center gap-4">
         <Text className="text-xl font-bold text-ink">Không thể chỉnh sửa chuyến</Text>
         <Text className="text-muted">{wizard.editWindow.message}</Text>
-        <Pressable onPress={() => router.back()} className="bg-primary rounded-xl p-4">
+        <Pressable onPress={leave} className="bg-primary rounded-xl p-4">
           <Text className="text-on-primary text-center font-bold">Giữ chuyến</Text>
         </Pressable>
         <Pressable
@@ -66,7 +67,8 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
                   : 'Xác nhận chuyến lẻ'
               : undefined
           }
-          onBack={wizard.currentStep === 5 ? () => wizard.setCurrentStep(4) : undefined}
+          onBack={wizard.currentStep === 5 ? () => wizard.setCurrentStep(4) : leave}
+          backLabel={wizard.currentStep === 5 ? undefined : 'Quay lại'}
         />
         <View className="h-4" />
         {!wizard.editingTrip && !wizard.editingRecurringTemplate && wizard.currentStep === 1 && (
@@ -78,7 +80,7 @@ export function PublishWizardPage({ wizard, onAddVehicle }: Props) {
           />
         )}
         {wizard.scheduleConflict && (
-          <Text accessibilityRole="alert" className="mb-4 text-red-700">
+          <Text accessibilityRole="alert" className="mb-4 text-danger">
             {wizard.scheduleConflict}
           </Text>
         )}

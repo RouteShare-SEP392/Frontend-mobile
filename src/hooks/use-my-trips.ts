@@ -104,7 +104,7 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
       : activeTab === 'today'
         ? [
             ...(lists.ongoing.length ? [{ title: 'Đang diễn ra', data: lists.ongoing }] : []),
-            ...(lists.today.length ? [{ title: days[0].label, data: lists.today }] : []),
+            ...(lists.today.length ? [{ title: 'Hôm nay', data: lists.today }] : []),
           ]
         : groupTripDays(
             lists.upcoming.filter(

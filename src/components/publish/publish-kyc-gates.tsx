@@ -8,6 +8,8 @@ import { Icon } from '@/components/ui/icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Car, CircleX, Clock, RefreshCw, ShieldCheck } from '@/components/ui/solid-icons';
 import { colors } from '@/theme/colors';
+import { VERIFICATION_STATUS_LABEL } from '@/components/driver-kyc/kyc-status-badge';
+import type { VerificationStatus } from '@/graphql/queries/driver.queries';
 
 function PublishGateHeader() {
   const router = useRouter();
@@ -20,9 +22,8 @@ function PublishGateHeader() {
 }
 
 interface KycSummary {
-  identityStatus?: string | null;
-  licenseStatus?: string | null;
-  hasApprovedVehicle?: boolean;
+  identityStatus?: VerificationStatus | null;
+  licenseStatus?: VerificationStatus | null;
 }
 
 export function PublishPendingReviewView({
@@ -56,27 +57,21 @@ export function PublishPendingReviewView({
           </Text>
 
           <Text className="text-xs text-muted text-center mt-2 mb-6 leading-5">
-            Hồ sơ đăng ký tài xế (CCCD, GPLX, Phương tiện) của bạn đã được gửi thành công và đang
-            được quản trị viên kiểm tra. Bạn sẽ có thể tạo chuyến đi ngay sau khi được duyệt.
+            Xem trạng thái từng giấy tờ trong hồ sơ tài xế. Bạn có thể đăng ký xe khi có giấy phép
+            lái xe phù hợp đã được duyệt.
           </Text>
 
           <View className="w-full bg-warning-soft/60 rounded-2xl p-4 mb-6 space-y-2.5">
             <View className="flex-row items-center justify-between">
               <Text className="text-xs text-ink font-medium">Căn cước công dân (CCCD)</Text>
               <Text className="text-xs font-bold text-warning-text">
-                {summary.identityStatus === 'APPROVED' ? '✅ Đã duyệt' : '⏳ Chờ duyệt'}
+                {VERIFICATION_STATUS_LABEL[summary.identityStatus ?? 'NOT_SUBMITTED']}
               </Text>
             </View>
             <View className="flex-row items-center justify-between">
               <Text className="text-xs text-ink font-medium">Giấy phép lái xe (GPLX)</Text>
               <Text className="text-xs font-bold text-warning-text">
-                {summary.licenseStatus === 'APPROVED' ? '✅ Đã duyệt' : '⏳ Chờ duyệt'}
-              </Text>
-            </View>
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs text-ink font-medium">Phương tiện & Cà-vẹt</Text>
-              <Text className="text-xs font-bold text-warning-text">
-                {summary.hasApprovedVehicle ? '✅ Đã duyệt' : '⏳ Chờ duyệt'}
+                {VERIFICATION_STATUS_LABEL[summary.licenseStatus ?? 'NOT_SUBMITTED']}
               </Text>
             </View>
           </View>

@@ -84,8 +84,6 @@ export default function BookingReviewScreen() {
               payable={r.preview.estimatedTotalAmount}
               details={r.preview.estimatedFareDetails}
               seats={r.seats}
-              pickup={r.preview.pickupLabel}
-              dropoff={r.preview.dropoffLabel}
               discountPercent={r.preview.repeatPassengerDiscountPercent}
             />
           </View>

@@ -218,6 +218,7 @@
 - Round the platform fee receivable for wallet collection once per booking to the nearest 100 VND, with 50 VND rounded up.
 
 - Use backend-provided amounts for fare estimates, finalized payables, confirmed receipts and wallet fees. Format monetary values in the frontend without rounding. Display recorded legacy amounts in booking history, details and receipt PDFs.
+- Show concise fare totals in search and use one information disclosure for passenger booking fare details. New vehicle registration only offers types supported by an approved license.
 
 - RouteShare bears payOS payout service charges. Hold and transfer the full requested withdrawal amount. Track provider charges separately from driver wallet balances.
 

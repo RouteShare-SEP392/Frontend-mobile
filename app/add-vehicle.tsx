@@ -10,11 +10,12 @@ import { VehicleStep } from '@/components/driver-kyc/vehicle-step';
 /** Add another vehicle later on — same form as the onboarding vehicle step. */
 export default function AddVehicleScreen() {
   const router = useRouter();
-  const { summary, initialLoading } = useDriverKyc();
+  const { profile, summary, initialLoading } = useDriverKyc();
 
   if (initialLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
+      <SafeAreaView className="flex-1 bg-canvas">
+        <ScreenHeader title="Thêm phương tiện" />
         <LoadingState />
       </SafeAreaView>
     );
@@ -25,17 +26,16 @@ export default function AddVehicleScreen() {
 
   const handleDone = () =>
     Alert.alert('Đã gửi', 'Phương tiện đã được gửi và đang chờ duyệt cà-vẹt.', [
-      { text: 'OK', onPress: () => router.back() },
+      {
+        text: 'OK',
+        onPress: () => (router.canGoBack() ? router.back() : router.replace('/(tabs)')),
+      },
     ]);
 
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'bottom']}>
       <ScreenHeader title="Thêm phương tiện" />
-      <VehicleStep
-        licenseClass={summary.license?.licenseClass}
-        licenseClasses={summary.licenses}
-        onDone={handleDone}
-      />
+      <VehicleStep licenses={profile?.verifications} onDone={handleDone} />
     </SafeAreaView>
   );
 }

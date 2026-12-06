@@ -50,7 +50,7 @@ export default function BookingSegmentScreen() {
       header={
         <ScreenHeader
           title="Chọn chặng đi"
-          onBack={picker.isEditing ? picker.stopEditing : () => router.back()}
+          onBack={picker.isEditing ? picker.stopEditing : undefined}
         />
       }
       contentClassName="p-4 gap-3"

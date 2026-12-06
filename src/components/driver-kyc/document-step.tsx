@@ -8,6 +8,7 @@ import { RejectionNotice } from './rejection-notice';
 import { FIELD_INPUT_CLASS, FieldLabel, StepHeading } from './step-heading';
 import { StepFooter } from './step-footer';
 import { UploadProgressBanner } from './upload-progress-banner';
+import { KycStatusBadge } from './kyc-status-badge';
 
 const COPY: Record<
   DriverDocumentType,
@@ -41,6 +42,27 @@ export function DocumentStep({ type, previous, update = false, onDone, onBack }:
   const handleNext = async () => {
     if (await form.submit()) onDone();
   };
+
+  if (
+    type === 'DRIVER_LICENSE' &&
+    !update &&
+    (previous?.status === 'APPROVED' || previous?.status === 'PENDING')
+  ) {
+    return (
+      <>
+        <ScrollView className="flex-1 px-5 pt-5">
+          <StepHeading step="license" />
+          <View className="flex-row flex-wrap items-center gap-2">
+            {previous.licenseClass && (
+              <Text className="font-semibold text-ink">Hạng {previous.licenseClass}</Text>
+            )}
+            <KycStatusBadge status={previous.status} />
+          </View>
+        </ScrollView>
+        <StepFooter primaryLabel="Tiếp tục" onPrimary={onDone} />
+      </>
+    );
+  }
 
   return (
     <>

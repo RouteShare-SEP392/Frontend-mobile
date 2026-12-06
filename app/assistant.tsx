@@ -536,8 +536,7 @@ function AssistantChat({ owner }: { owner: string }) {
                         payable={trip.estimatedTotalAmount}
                         details={trip.estimatedFareDetails}
                         seats={criteria.seatsNeeded}
-                        pickup={criteria.pickup?.label ?? criteria.pickupText}
-                        dropoff={criteria.destination?.label ?? criteria.destinationText}
+                        compact
                         discountPercent={trip.repeatPassengerDiscountPercent}
                       />
                     )}

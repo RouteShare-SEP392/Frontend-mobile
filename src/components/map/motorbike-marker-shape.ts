@@ -1,4 +1,4 @@
-// Top-down silhouette, facing north: wheels, fairing/seat, and handlebars.
+// Original top-down scooter: a narrow front wheel, swept handlebars and a wider rear body.
 export const MOTORBIKE_SILHOUETTE =
-  'M12 2a2.5 2.5 0 0 1 2.5 2.5V9H19a1.5 1.5 0 0 1 0 3h-2.8l1.2 6.5-2.7 5.2v9.8a2.7 2.7 0 0 1-5.4 0v-9.8l-2.7-5.2L7.8 12H5a1.5 1.5 0 0 1 0-3h4.5V4.5A2.5 2.5 0 0 1 12 2Z';
-export const MOTORBIKE_SEAT = 'M10 19h4l-.6 9h-2.8Z';
+  'M12 2c1.7 0 2.6 1.4 2.6 3.2v3.2l5 2a1.7 1.7 0 0 1-1.2 3.2l-3.1-1.1-.6 4.1c3 2.2 4.6 5.5 4.6 9v4.2c0 3-1.6 4.8-4.6 5.4v.4a2.7 2.7 0 0 1-5.4 0v-.4c-3-.6-4.6-2.4-4.6-5.4v-4.2c0-3.5 1.6-6.8 4.6-9l-.6-4.1-3.1 1.1a1.7 1.7 0 0 1-1.2-3.2l5-2V5.2C9.4 3.4 10.3 2 12 2Z';
+export const MOTORBIKE_SEAT = 'M9 22c0-2 1.2-3 3-3s3 1 3 3l1 7c.2 1.8-1 3-4 3s-4.2-1.2-4-3Z';
