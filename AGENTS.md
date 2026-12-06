@@ -207,6 +207,7 @@
 - Handle wallet rejections on final publication. Push top-up over the existing draft and preserve step 5 and selected dates for explicit retry.
 - Use payOS collection to create a unique VietQR payment request for each wallet top-up. Offer a bank app picker through Casso Deeplink with payOS checkout as fallback. On provider-confirmed receipt, record the full deposit, settle outstanding platform fees first, and credit the remainder to available balance.
 - Keep the existing Wallet tab. Prioritize available balance, deposit and withdrawal actions, publication balance guidance, and the five latest transactions with access to full history.
+- Show the current available balance on the withdrawal form. Display server-provided transaction codes and timestamps in history; show a refund only on journal-backed evidence.
 
 - Generate passenger receipt PDFs on demand through BullMQ. Use the PostgreSQL receipt record as durable work state, recover due records when queue work is lost, and reuse one private PDF per booking and document version.
 
