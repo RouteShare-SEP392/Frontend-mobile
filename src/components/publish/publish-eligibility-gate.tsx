@@ -2,6 +2,7 @@ import { Text, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { LoadingState } from '@/components/ui/states';
+import { ScreenHeader } from '@/components/ui/screen-header';
 
 interface Props {
   checking: boolean;
@@ -13,20 +14,16 @@ export function PublishEligibilityGate({ checking, retrySeconds = 0, onRetry }: 
   if (checking) {
     return (
       <SafeAreaView className="flex-1 bg-canvas" edges={['top', 'left', 'right']}>
-        <View className="bg-surface rounded-b-2xl px-4 py-4">
-          <Text accessibilityRole="header" className="text-xl font-bold text-ink">
-            Đăng chuyến đi
-          </Text>
-          <Text className="text-xs text-muted mt-1">Chuẩn bị thông tin chuyến đi</Text>
-        </View>
+        <ScreenHeader title="Đăng chuyến đi" subtitle="Chuẩn bị thông tin chuyến đi" />
         <LoadingState message="Đang kiểm tra hồ sơ và quyền đăng chuyến…" />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas px-5 justify-center">
-      <View className="bg-surface rounded-3xl p-6 border border-warning/40 items-center">
+    <SafeAreaView className="flex-1 bg-canvas">
+      <ScreenHeader title="Đăng chuyến đi" />
+      <View className="mx-5 mt-5 bg-surface rounded-3xl p-6 border border-warning/40 items-center">
         <UberTileIcon name="shield" size={48} />
         <Text accessibilityRole="header" className="text-xl font-bold text-ink text-center mt-4">
           Chưa thể kiểm tra quyền đăng chuyến
