@@ -67,8 +67,13 @@ it('only enables driver confirmation after passenger consent', async () => {
   await fireEvent.press(confirm());
   expect(beforeConsent).not.toHaveBeenCalled();
 
-  const afterConsent = showQuote({ ...quote, passengerAccepted: true });
+  const afterConsent = showQuote({
+    ...quote,
+    passengerAccepted: true,
+    walletDriverCreditVnd: '9000',
+  });
   await screen.rerender(<EarlyDropoffDialog {...props} isDriver />);
+  expect(screen.getByText('Dự kiến vào ví tài xế: 9.000 xu')).toBeTruthy();
   expect(confirm()).toBeEnabled();
   await fireEvent.press(confirm());
   expect(afterConsent).toHaveBeenCalledTimes(1);

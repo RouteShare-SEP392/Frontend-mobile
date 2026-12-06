@@ -8,6 +8,7 @@ export interface EarlyDropoffQuote {
   totalAmount: string;
   remainingObligationAmount: string;
   passengerAccepted: boolean;
+  walletDriverCreditVnd?: string | null;
   latitude?: number | null;
   longitude?: number | null;
 }
@@ -22,6 +23,7 @@ export const EARLY_DROPOFF_QUOTE = gql`
       totalAmount
       remainingObligationAmount
       passengerAccepted
+      walletDriverCreditVnd
       latitude
       longitude
     }
