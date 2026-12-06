@@ -515,11 +515,6 @@ export function usePublishTrip(
     };
   }, [baseline.isConfirmed, recomputeRoute]);
 
-  const estimatedFareTotal = useMemo(() => {
-    const km = routeData?.distanceKm ?? 0;
-    return Math.round(km * costPerKm);
-  }, [routeData, costPerKm]);
-
   const submitInFlight = useRef(false);
   const setRecurring = (value: boolean) => {
     if (
@@ -866,7 +861,6 @@ export function usePublishTrip(
     costPerKm,
     setCostPerKm: editingTrip ? () => {} : setCostPerKm,
     routeData,
-    estimatedFareTotal,
     // Step 4
     departureDate,
     setDepartureDate,

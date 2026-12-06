@@ -76,6 +76,12 @@ jest.mock('@apollo/client/react', () => ({
                 estimatedTotalAmount: '12000.00',
                 originalEstimatedTotalAmount: '15000.00',
                 repeatPassengerDiscountPercent: 20,
+                estimatedFareDetails: {
+                  baseAmount: '13636.36',
+                  platformFee: '1363.64',
+                  discountAmount: '3000.00',
+                  roundingAdjustment: '0.00',
+                },
                 plannedPickupTime: '2030-01-01T01:00:00Z',
                 plannedDropoffTime: '2030-01-01T02:00:00Z',
               },
@@ -126,8 +132,11 @@ it('keeps the searched seat count and presents passenger ETA without a second se
     expect(view.queryByLabelText('Chỉnh điểm trả')).toBeNull();
     expect(view.queryByText('Không có điểm nghỉ trong chặng')).toBeNull();
     expect(view.getByText(/Đón bạn ·/)).toBeTruthy();
-    expect(view.getByText('Dự kiến · 2 chỗ')).toBeTruthy();
-    expect(view.getByText('Khách quen −20%')).toBeTruthy();
+    expect(view.getByText('Tổng dự kiến · 2 ghế')).toBeTruthy();
+    expect(view.getByText('Ưu đãi khách quen (20%)')).toBeTruthy();
+    expect(view.getByText('1.363,64 đ')).toBeTruthy();
+    expect(view.getByText('12.000 đ')).toBeTruthy();
+    expect(view.queryByText('Điều chỉnh làm tròn')).toBeNull();
     expect(view.getByText('Hành lý: Vali vừa')).toBeTruthy();
     expect(view.getByText('Chờ tài xế duyệt')).toBeTruthy();
   } finally {

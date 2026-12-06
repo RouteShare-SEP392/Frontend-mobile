@@ -105,12 +105,14 @@ export function useTripResults() {
       return {
         id: trip.id,
         fareEstimate:
-          match.originalEstimatedTotalAmount != null && match.estimatedTotalAmount != null
+          match.estimatedTotalAmount != null
             ? {
-                original: match.originalEstimatedTotalAmount,
                 payable: match.estimatedTotalAmount,
+                details: match.estimatedFareDetails,
                 discountPercent: match.repeatPassengerDiscountPercent ?? 0,
                 seats: Number(seatsNeeded) || 1,
+                pickup: origin.label,
+                dropoff: destination.label,
               }
             : undefined,
         recurringTemplateId: trip.recurringTemplateId,
@@ -168,6 +170,9 @@ export function useTripResults() {
   const openTrip = useCallback(
     (tripId: string) => {
       if (!origin || !destination || !searchInput) return;
+      const match = data?.searchTrips?.find(
+        (result: { trip: { id: string } }) => result.trip.id === tripId,
+      );
       router.push({
         pathname: '/booking/review',
         params: {
@@ -180,10 +185,14 @@ export function useTripResults() {
           dropoffLat: String(destination.latitude),
           dropoffLng: String(destination.longitude),
           seats: String(searchInput.seatsNeeded),
+          pickupTripLegId: match?.pickupTripLegId,
+          pickupFraction: match?.pickupFraction,
+          dropoffTripLegId: match?.dropoffTripLegId,
+          dropoffFraction: match?.dropoffFraction,
         },
       });
     },
-    [router, origin, destination, searchInput],
+    [router, origin, destination, searchInput, data],
   );
 
   // The search form is the previous screen — editing the search just goes back.

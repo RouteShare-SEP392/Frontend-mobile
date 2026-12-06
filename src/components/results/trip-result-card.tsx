@@ -2,10 +2,11 @@ import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
 import { colors } from '@/theme/colors';
-import { ChevronRight, Luggage, Tag } from 'lucide-react-native';
+import { ChevronRight, Luggage } from 'lucide-react-native';
 import { BadgeCheck, Clock, MapPin, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
-import { formatKm, formatEstimatedVnd } from '@/lib/cost-estimate';
+import { formatKm } from '@/lib/cost-estimate';
+import { EstimatedFare } from '@/components/fare-breakdown/estimated-fare';
 import { luggageAllowedLabel } from '@/lib/luggage-label';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
@@ -173,30 +174,8 @@ export const TripResultCard = React.memo(function TripResultCard({
           ))}
         </View>
       )}
-      <View className="mt-3 flex-row flex-wrap items-end justify-between gap-2">
-        {trip.fareEstimate && (
-          <View className="gap-1">
-            {trip.fareEstimate.discountPercent > 0 && (
-              <View className="self-start flex-row items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1">
-                <Tag size={12} color={colors.primary} />
-                <Text className="text-xs font-semibold text-primary">
-                  Khách quen · Giảm {trip.fareEstimate.discountPercent}%
-                </Text>
-              </View>
-            )}
-            <Text className="text-xs text-muted">Tạm tính cho {trip.fareEstimate.seats} ghế</Text>
-            <View className="flex-row flex-wrap items-center gap-2">
-              {trip.fareEstimate.discountPercent > 0 && (
-                <Text className="text-xs text-muted line-through">
-                  {formatEstimatedVnd(Number(trip.fareEstimate.original))}
-                </Text>
-              )}
-              <Text className="font-bold text-brand-700">
-                {formatEstimatedVnd(Number(trip.fareEstimate.payable))}
-              </Text>
-            </View>
-          </View>
-        )}
+      <View className="mt-3 gap-2">
+        {trip.fareEstimate && <EstimatedFare {...trip.fareEstimate} />}
         <View className="ml-auto flex-row items-center gap-0.5">
           <Text className="text-sm font-bold text-brand-700">Xem chi tiết</Text>
           <ChevronRight size={16} color={colors.primaryDark} />

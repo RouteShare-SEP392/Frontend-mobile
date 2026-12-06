@@ -81,9 +81,9 @@ it('renders server driver totals separately from received money and preserves mi
     />,
   );
   expect(ui.getByText('Tiền thực nhận')).toBeTruthy();
-  expect(ui.getByText('4.500 đ')).toBeTruthy();
+  expect(ui.getByText('4.522,25 đ')).toBeTruthy();
   expect(ui.queryByText('15.000 đ')).toBeNull();
-  await fireEvent.press(ui.getByRole('button', { name: 'Tiền thực nhận, 4.500 đ' }));
+  await fireEvent.press(ui.getByRole('button', { name: 'Tiền thực nhận, 4.522,25 đ' }));
   expect(ui.getByText('Khách đã thanh toán')).toBeTruthy();
   expect(ui.getByText('Phí nền tảng của khoản đã thu')).toBeTruthy();
   expect(ui.getByText('500 đ')).toBeTruthy();

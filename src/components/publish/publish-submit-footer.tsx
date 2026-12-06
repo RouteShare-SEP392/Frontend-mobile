@@ -3,7 +3,6 @@ import React from 'react';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { colors } from '@/theme/colors';
-import { formatVnd } from '@/lib/cost-estimate';
 
 export function PublishSubmitFooter({
   wizard: w,
@@ -47,20 +46,8 @@ export function PublishSubmitFooter({
     (action?.requiresValidDraft !== false && !valid) ||
     Boolean(action?.disabled) ||
     (w.recurring && !action && !w.submissionError);
-  const money = (value: number) => (Number.isFinite(value) ? value.toLocaleString('vi-VN') : '—');
   return (
     <View cssInterop={false} style={styles.footer}>
-      <View cssInterop={false} style={styles.row}>
-        <Text cssInterop={false} style={styles.hint}>
-          Tổng san sẻ dự kiến / chuyến
-        </Text>
-        <Text cssInterop={false} style={styles.total}>
-          {Number.isFinite(w.estimatedFareTotal) ? formatVnd(w.estimatedFareTotal) : '—'}
-        </Text>
-      </View>
-      <Text cssInterop={false} style={styles.hint}>
-        {money(w.costPerKm)} đ/km · Ước tính khi đi hết tuyến
-      </Text>
       <Pressable
         cssInterop={false}
         accessibilityRole="button"
@@ -90,15 +77,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 6,
   },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 4,
-  },
-  hint: { fontSize: 11, color: colors.textSecondary },
-  total: { color: colors.primary, fontWeight: '700', fontSize: 15 },
   button: {
     minHeight: 48,
     borderRadius: 14,

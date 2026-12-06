@@ -8,21 +8,17 @@ import { Text, View, StyleSheet, Pressable } from 'react-native';
 import type { BookingApi } from '@/types/booking-api';
 import type { DriverTripSummary } from '@/types/driver-trip-summary';
 import { colors } from '@/theme/colors';
-import { formatVnd } from '@/lib/cost-estimate';
 import { BookingPaymentPanel } from './booking-payment-panel';
 import { RepeatPassengerAction } from './repeat-passenger-action';
 import { bookingFare, collectionLabel, historyTime, moneyLabel } from '@/lib/fare-breakdown';
+import { dropoffTimeLabel } from '@/lib/dropoff-time-label';
 import { bookingStatusCopy, hasConfirmedBooking } from '@/lib/booking-status-copy';
 import { RecurringBadge } from '@/components/ui/primitives';
-
 export function BookingEstimatedFare({ amount, seats }: { amount: string | null; seats: number }) {
-  const value = amount == null ? NaN : Number(amount);
   return (
     <View style={styles.fareRow} accessibilityLabel={`Tổng chi phí dự kiến cho ${seats} chỗ`}>
       <Text style={styles.fareLabel}>Khách dự kiến trả</Text>
-      <Text style={styles.fareAmount}>
-        {Number.isFinite(value) ? formatVnd(value) : 'Chưa có ước tính'}
-      </Text>
+      <Text style={styles.fareAmount}>{moneyLabel(amount)}</Text>
     </View>
   );
 }
@@ -73,6 +69,7 @@ export function ConfirmedPassengerItem({
   const [expanded, setExpanded] = useState(initiallyExpanded);
   const [showWalletFees, setShowWalletFees] = useState(false);
   const passengerName = booking.passengerDisplayName || 'Hành khách';
+  const dropoffTiming = dropoffTimeLabel(booking.plannedDropoffTime, booking.alightedAt);
   if (historical)
     return (
       <View style={styles.item}>
@@ -123,7 +120,11 @@ export function ConfirmedPassengerItem({
               Giờ hẹn đón: {historyTime(booking.plannedPickupTime)}
             </Text>
             <Text style={styles.caption}>Đã đón: {historyTime(booking.boardedAt)}</Text>
-            <Text style={styles.caption}>Đã trả: {historyTime(booking.alightedAt)}</Text>
+            <Text style={styles.caption}>
+              Giờ trả dự kiến: {historyTime(booking.plannedDropoffTime)}
+            </Text>
+            <Text style={styles.caption}>Thực tế trả khách: {historyTime(booking.alightedAt)}</Text>
+            {dropoffTiming && <Text style={styles.caption}>{dropoffTiming}</Text>}
             <Text selectable style={styles.code}>
               Mã đặt chỗ · {booking.bookingCode}
             </Text>

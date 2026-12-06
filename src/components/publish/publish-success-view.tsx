@@ -8,6 +8,7 @@ import { IconButton } from '@/components/ui/icon-button';
 import { Screen } from '@/components/ui/screen';
 import { Bell, CircleCheck, Pencil, Share2, Users } from '@/components/ui/solid-icons';
 import { formatTripDateTime } from '@/lib/format-date';
+import { formatVndRate } from '@/lib/cost-estimate';
 import type { LucideIcon } from 'lucide-react-native';
 
 interface PublishSuccessViewProps {
@@ -47,7 +48,7 @@ export function PublishSuccessView({
   onClose,
 }: PublishSuccessViewProps) {
   const departureLabel = departureIso ? formatTripDateTime(departureIso) : 'Chưa rõ giờ đi';
-  const costPerKmLabel = `${costPerKm.toLocaleString('vi-VN')} đ/km`;
+  const costPerKmLabel = `${formatVndRate(costPerKm)}/km`;
 
   const shareTrip = async () => {
     try {

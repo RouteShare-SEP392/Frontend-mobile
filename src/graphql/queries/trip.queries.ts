@@ -112,6 +112,15 @@ export const SEARCH_TRIPS_QUERY = gql`
     searchTrips: searchTripsForPassenger(input: $input) {
       originalEstimatedTotalAmount
       estimatedTotalAmount
+      estimatedFareDetails {
+        distanceMeters
+        costPerKm
+        platformFeePercent
+        baseAmount
+        platformFee
+        discountAmount
+        roundingAdjustment
+      }
       repeatPassengerDiscountPercent
       pickupTripLegId
       pickupFraction

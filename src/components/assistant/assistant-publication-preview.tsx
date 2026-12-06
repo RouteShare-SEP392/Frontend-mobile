@@ -18,6 +18,7 @@ import type { PublicationPreview } from '@/hooks/use-ai-assistant';
 import { usePublishBaseline } from '@/hooks/use-publish-baseline';
 import { decodePolyline } from '@/utils/decode-polyline';
 import { useRouter } from 'expo-router';
+import { formatVndRate } from '@/lib/cost-estimate';
 
 const CONFIRM = gql`
   mutation ConfirmAssistantPublication($id: ID!) {
@@ -206,7 +207,7 @@ export function AssistantPublicationPreview({
                 <View className="gap-2 rounded-2xl border border-border bg-surface px-4 py-3">
                   <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <Text className="shrink font-semibold text-foreground">
-                      {preview.costPerKm.toLocaleString('vi-VN')} đ/km
+                      {formatVndRate(preview.costPerKm)}/km
                     </Text>
                     <Text className="shrink text-sm text-muted">
                       {preview.instantBooking ? 'Duyệt đặt chỗ tự động' : 'Duyệt đặt chỗ thủ công'}
