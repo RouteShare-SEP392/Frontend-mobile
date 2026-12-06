@@ -13,9 +13,14 @@ import { CREATE_BOOKING_MUTATION } from '@/graphql/mutations/booking.mutations';
 import { requestKeyForDraft, type RequestKey } from '@/lib/booking-request-key';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function bookingInput(preview: BookingPreviewApi, clientRequestId: string) {
+function bookingInput(
+  preview: BookingPreviewApi,
+  clientRequestId: string,
+  walletQuoteReference?: string,
+) {
   return {
     clientRequestId,
+    ...(walletQuoteReference ? { walletQuoteReference } : {}),
     tripId: preview.tripId,
     acceptedPickupTime: preview.plannedPickupTime,
     acceptedRepeatPassengerDiscountPercent: preview.repeatPassengerDiscountPercent || undefined,
@@ -112,6 +117,7 @@ export function useBookingReview() {
     { variables: { input: previewInput }, skip: !validTrip, fetchPolicy: 'network-only' },
   );
   const [create] = useMutation<{ createBooking: BookingApi }>(CREATE_BOOKING_MUTATION);
+  const [walletSelection, setWalletSelection] = useState<string>();
   const result = data?.bookingPreview;
   const preview =
     !loading &&
@@ -130,9 +136,25 @@ export function useBookingReview() {
   const trip = tripData?.tripDetail;
   const acceptedPickupTime = preview?.plannedPickupTime;
   const acceptedDiscount = preview?.repeatPassengerDiscountPercent || undefined;
+  const walletQuote = preview?.walletQuote;
+  const walletSelected = walletSelection !== undefined;
+  const walletQuoteChanged = walletSelected && walletSelection !== walletQuote?.reference;
+  const walletShortfall =
+    walletSelected && walletQuote
+      ? BigInt(walletQuote.maximumVnd) - BigInt(walletQuote.availableVnd)
+      : 0n;
   const signature = useMemo(
-    () => JSON.stringify([tripId, pickup, dropoff, seats, acceptedPickupTime, acceptedDiscount]),
-    [tripId, pickup, dropoff, seats, acceptedPickupTime, acceptedDiscount],
+    () =>
+      JSON.stringify([
+        tripId,
+        pickup,
+        dropoff,
+        seats,
+        acceptedPickupTime,
+        acceptedDiscount,
+        walletSelection,
+      ]),
+    [tripId, pickup, dropoff, seats, acceptedPickupTime, acceptedDiscount, walletSelection],
   );
 
   const submit = async () => {
@@ -140,7 +162,8 @@ export function useBookingReview() {
     if (!retryInput.current && preview) {
       const key = requestKeyForDraft(requestKey.current, signature, Crypto.randomUUID);
       requestKey.current = key;
-      retryInput.current = bookingInput(preview, key.id);
+      if (walletQuoteChanged || walletShortfall > 0n) return;
+      retryInput.current = bookingInput(preview, key.id, walletSelection);
     }
     const input = retryInput.current;
     if (!input) return;
@@ -192,6 +215,14 @@ export function useBookingReview() {
     validTrip,
     trip,
     preview,
+    walletQuote,
+    walletSelected,
+    walletQuoteChanged,
+    walletShortfall,
+    selectWallet: (selected: boolean) => {
+      if (submittingRef.current || retryInput.current) return;
+      setWalletSelection(selected ? walletQuote?.reference : undefined);
+    },
     seats,
     pickup,
     dropoff,

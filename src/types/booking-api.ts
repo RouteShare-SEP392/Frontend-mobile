@@ -22,7 +22,10 @@ export interface BookingApi {
   driverEarnings?: string | null;
   collectionState?: 'UNFINALIZED' | 'UNCONFIRMED' | 'RECEIVED' | 'NOT_REQUIRED' | null;
   receiptConfirmedAt?: string | null;
-  receiptMethod?: 'CASH' | 'BANK_TRANSFER' | null;
+  receiptMethod?: 'CASH' | 'BANK_TRANSFER' | 'WALLET' | null;
+  walletHeldVnd?: string | null;
+  walletReleasedVnd?: string | null;
+  walletDriverCreditVnd?: string | null;
   exemptionReason?: string | null;
   supportsDropoffSettlement?: boolean | null;
   boardedAt?: string | null;
@@ -55,6 +58,7 @@ export interface BookingApi {
 }
 
 export interface BookingPreviewApi {
+  walletQuote?: { maximumVnd: string; availableVnd: string; reference: string } | null;
   segmentDistanceMeters: number | null;
   originalEstimatedTotalAmount: string;
   estimatedFareDetails?: import('@/types/trip-result').EstimatedFareDetails | null;

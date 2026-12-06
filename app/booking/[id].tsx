@@ -7,6 +7,7 @@ import { BookingCancelModal } from '@/components/booking/booking-cancel-modal';
 import { BookingDetailSummary } from '@/components/booking/booking-detail-summary';
 import { BookingHistorySummary } from '@/components/booking/booking-history-summary';
 import { BookingPaymentPanel } from '@/components/booking/booking-payment-panel';
+import { BookingWalletStatus } from '@/components/payment/booking-wallet-status';
 import { BookingReceiptAction } from '@/components/booking/booking-receipt-action';
 import { BookingTransferAction } from '@/components/booking/booking-transfer-action';
 import { BookingReviewAction } from '@/components/reviews/booking-review-action';
@@ -93,6 +94,7 @@ export default function BookingDetailScreen() {
       ) : null}
       {booking && !isDriverOfTrip ? (
         <>
+          <BookingWalletStatus booking={booking} refresh={refetch} />
           {booking.replacementTripId ? (
             <Pressable
               accessibilityRole="button"

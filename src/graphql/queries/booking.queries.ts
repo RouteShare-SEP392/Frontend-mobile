@@ -12,6 +12,9 @@ export const BOOKING_FIELDS = gql`
     collectionState
     receiptConfirmedAt
     receiptMethod
+    walletHeldVnd
+    walletReleasedVnd
+    walletDriverCreditVnd
     exemptionReason
     supportsDropoffSettlement
     boardedAt
@@ -56,6 +59,11 @@ export const BOOKING_FIELDS = gql`
 export const BOOKING_PREVIEW_QUERY = gql`
   query BookingPreview($input: BookingPreviewInput!) {
     bookingPreview(input: $input) {
+      walletQuote {
+        maximumVnd
+        availableVnd
+        reference
+      }
       segmentDistanceMeters
       segmentPolyline
       tripId

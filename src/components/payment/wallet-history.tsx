@@ -37,6 +37,10 @@ const kinds = {
   TOPUP: 'Nạp xu',
   WITHDRAWAL: 'Rút xu',
   FEE: 'Phí nền tảng',
+  BOOKING_HOLD: 'Tạm giữ tiền chuyến',
+  BOOKING_RELEASE: 'Đã giải phóng xu',
+  BOOKING_PAYMENT: 'Thanh toán chuyến',
+  BOOKING_INCOME: 'Thu nhập chuyến',
 };
 const emptyLabels = {
   ALL: 'Chưa có giao dịch ví',
@@ -186,6 +190,7 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
         const open = selected === key;
         const { tripId, bookingId } = entry;
         const success = ['CREDITED', 'SUCCEEDED'].includes(entry.status);
+        const incoming = ['TOPUP', 'BOOKING_RELEASE', 'BOOKING_INCOME'].includes(entry.kind);
         const closed = ['CANCELLED', 'EXPIRED', 'FAILED'].includes(entry.status);
         const statusLabel =
           entry.kind === 'WITHDRAWAL' && entry.status === 'FAILED'
@@ -215,7 +220,7 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                       {entry.kind === 'FEE' ? (
                         <ReceiptText size={20} color={colors.primary} />
                       ) : (
-                        <WalletMovementIcon incoming={entry.kind === 'TOPUP'} size={26} />
+                        <WalletMovementIcon incoming={incoming} size={26} />
                       )}
                     </View>
                     <View className="min-w-0 shrink">
@@ -227,12 +232,12 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                     <View
                       className="max-w-full flex-row items-center gap-1"
                       accessible
-                      accessibilityLabel={`${success ? (entry.kind === 'TOPUP' ? 'Cộng ' : 'Trừ ') : ''}${amount(entry.amountVnd)} xu`}
+                      accessibilityLabel={`${success ? (incoming ? 'Cộng ' : 'Trừ ') : ''}${amount(entry.amountVnd)} xu`}
                     >
                       <Text
-                        className={`shrink text-right font-bold tabular-nums ${success ? (entry.kind === 'TOPUP' ? 'text-success' : 'text-danger') : 'text-ink'}`}
+                        className={`shrink text-right font-bold tabular-nums ${success ? (incoming ? 'text-success' : 'text-danger') : 'text-ink'}`}
                       >
-                        {success ? (entry.kind === 'TOPUP' ? '+' : '−') : ''}
+                        {success ? (incoming ? '+' : '−') : ''}
                         {amount(entry.amountVnd)}
                       </Text>
                       <View className="shrink-0">
