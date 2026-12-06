@@ -16,6 +16,7 @@ import { type MapLocation } from '@/constants/map-locations';
 import type { GoongRoutePreview, GoongMapMarker, GoongMapProps } from './goong-map.types';
 import type { MapPadding } from '@/lib/map-viewport';
 import { colors } from '@/theme/colors';
+import { Button } from '@/components/ui/button';
 
 export interface RouteMapProps {
   itineraryMarkers?: boolean;
@@ -27,6 +28,7 @@ export interface RouteMapProps {
   mapStyleDetail?: 'full';
   showMapControls?: boolean;
   controlsTopInset?: number;
+  routeErrorTopInset?: number;
   waypointMarkers?: GoongMapMarker[];
   height?: number;
   style?: StyleProp<ViewStyle>;
@@ -61,6 +63,7 @@ function SelectedRouteMap({
   androidFrameRateLimit,
   mapStyleDetail,
   controlsTopInset,
+  routeErrorTopInset,
   showMapControls,
   waypointMarkers = EMPTY_WAYPOINT_MARKERS,
   style,
@@ -80,6 +83,18 @@ function SelectedRouteMap({
 }: RouteMapProps & { origin: MapLocation; destination: MapLocation }) {
   const computed = useComputedRoute(origin, destination, !route);
   const [fullscreen, setFullscreen] = useState(false);
+  const [routeErrorHeight, setRouteErrorHeight] = useState(0);
+  const routeErrorBottom =
+    routeErrorTopInset !== undefined && computed.routeUnavailable
+      ? routeErrorTopInset + routeErrorHeight + 12
+      : 0;
+  const mapPadding = useMemo(
+    () =>
+      routeErrorBottom > (fitPadding?.top ?? 0)
+        ? { ...fitPadding, top: routeErrorBottom }
+        : fitPadding,
+    [fitPadding, routeErrorBottom],
+  );
   const polyline = route?.polyline ?? computed.polyline;
   const distance = route?.distanceMeters ?? computed.distanceMeters;
   const seconds = route?.durationSeconds ?? computed.durationSeconds;
@@ -140,7 +155,7 @@ function SelectedRouteMap({
       polyline={polyline}
       height={expanded ? undefined : height}
       interactive={interactive}
-      fitPadding={expanded ? { top: 80, bottom: 48 } : fitPadding}
+      fitPadding={expanded ? { top: 80, bottom: 48 } : mapPadding}
       allowedArea={allowedArea}
       mapVariant={mapVariant}
       isEstimatedRoute={!route && computed.isEstimated}
@@ -153,6 +168,22 @@ function SelectedRouteMap({
       style={[height == null ? styles.fill : { height }, styles.root, style]}
     >
       {map(false)}
+      {routeErrorTopInset !== undefined && computed.routeUnavailable && (
+        <View
+          className="absolute left-3 right-3 flex-row flex-wrap items-center gap-2 rounded-xl bg-surface px-3 py-2"
+          style={{ top: routeErrorTopInset }}
+          onLayout={(event) => setRouteErrorHeight(event.nativeEvent.layout.height)}
+        >
+          <Text className="min-w-0 flex-1 text-sm text-ink">Không thể tải đường đi.</Text>
+          <Button
+            variant="secondary"
+            accessibilityLabel="Thử tải lại đường đi"
+            onPress={() => void computed.refetch().catch(() => {})}
+          >
+            Thử lại
+          </Button>
+        </View>
+      )}
       {showDetailTags && (
         <View cssInterop={false} style={styles.summary}>
           <Text cssInterop={false} style={styles.text} numberOfLines={2}>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderHook, render } from '@testing-library/react-native';
+import { fireEvent, renderHook, render } from '@testing-library/react-native';
 import { RouteMap } from '@/components/map/route-map.shared';
 import { useQuery } from '@apollo/client/react';
 import { useComputedRoute } from '../hooks/use-computed-route';
@@ -22,7 +22,12 @@ jest.mock('../utils/map-perf-log', () => ({
 }));
 const origin = { latitude: 10.7735, longitude: 106.6942, label: 'Điểm đón' };
 const destination = { latitude: 10.8753, longitude: 106.8006, label: 'Điểm đến' };
-beforeEach(() => jest.clearAllMocks());
+const mockUseQuery = jest.mocked(useQuery);
+const idleQuery = { data: undefined, loading: false, error: undefined };
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockUseQuery.mockReset().mockReturnValue(idleQuery as ReturnType<typeof useQuery>);
+});
 it('does not mount a map or request directions before endpoints are selected', async () => {
   await render(<RouteMap />);
   expect(mockRenderedMap).not.toHaveBeenCalled();
@@ -40,6 +45,48 @@ it('keeps diagnostic request metadata free of GPS coordinates', async () => {
   const log = JSON.stringify((mapPerfMark as jest.Mock).mock.calls);
   expect(log).not.toContain('10.7735');
   expect(log).not.toContain('106.8006');
+});
+
+it('keeps both search pins without drawing a line when Goong fails and lets the user retry', async () => {
+  const refetch = jest.fn().mockResolvedValue(undefined);
+  const turn = { latitude: 10.8, longitude: 106.695 };
+  const viewForRoute = (inset: number) => (
+    <RouteMap origin={origin} destination={destination} routeErrorTopInset={inset} />
+  );
+  mockUseQuery.mockReturnValue({
+    ...idleQuery,
+    loading: false,
+    error: new Error('Directions unavailable'),
+    refetch,
+  } as unknown as ReturnType<typeof useQuery>);
+  const view = await render(viewForRoute(80));
+  expect(mockRenderedMap.mock.lastCall![0].polyline).toEqual([]);
+  expect(mockRenderedMap.mock.lastCall![0].markers).toEqual([
+    expect.objectContaining(origin),
+    expect.objectContaining(destination),
+  ]);
+  await fireEvent.press(view.getByLabelText('Thử tải lại đường đi'));
+  expect(refetch).toHaveBeenCalledTimes(1);
+
+  mockUseQuery.mockReturnValue({
+    ...idleQuery,
+    loading: false,
+    data: { computeRoute: { points: [origin, turn, destination] } },
+    refetch,
+  } as unknown as ReturnType<typeof useQuery>);
+  await view.rerender(viewForRoute(81));
+  expect(mockRenderedMap.mock.lastCall![0].polyline).toEqual([origin, turn, destination]);
+  expect(view.queryByLabelText('Thử tải lại đường đi')).toBeNull();
+});
+
+it('does not treat a two-point routing response as a road route', async () => {
+  jest.mocked(useQuery).mockReturnValueOnce({
+    loading: false,
+    data: { computeRoute: { points: [origin, destination] } },
+  } as ReturnType<typeof useQuery>);
+  const { result } = await renderHook(() => useComputedRoute(origin, destination));
+  expect(result.current.polyline).toEqual([]);
+  expect(result.current.routeUnavailable).toBe(true);
 });
 it('preserves selected endpoint coordinates when a road route is snapped elsewhere', async () => {
   await render(
