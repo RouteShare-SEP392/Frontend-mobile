@@ -125,7 +125,7 @@ export function ActiveTripSheet({
             {next.type === 'PICKUP'
               ? 'Đón khách'
               : next.type === 'DROPOFF'
-                ? 'Trả khách'
+                ? 'Điểm trả'
                 : next.type === 'REST'
                   ? 'Nghỉ'
                   : 'Điểm đến'}

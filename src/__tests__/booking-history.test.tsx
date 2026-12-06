@@ -55,7 +55,8 @@ it('shows real money, saved map and actual journey while keeping the appointment
   expect(ui.getAllByText('RS123')).toHaveLength(1);
   expect(ui.getByText(/Hẹn đón:.*08:00/)).toBeTruthy();
   expect(ui.getByText(/Đã đón:.*08:10/)).toBeTruthy();
-  expect(ui.getByText(/Đã trả:.*09:05/)).toBeTruthy();
+  expect(ui.getByText(/Đã xuống xe:.*09:05/)).toBeTruthy();
+  expect(ui.getByText(/Muộn hơn giờ dự kiến/)).toBeTruthy();
   expect(ui.queryByLabelText('Bản đồ hành trình')).toBeNull();
 });
 
@@ -92,16 +93,21 @@ it('keeps canceled debts and reported absence separate from successful rides', a
   expect(ui.getByText(/chưa phải kết luận lỗi/)).toBeTruthy();
   expect(ui.getByText('12.345,67 đ')).toBeTruthy();
   expect(ui.queryByText('Hoàn thành')).toBeNull();
+  expect(ui.queryByText(/(?:Sớm hơn|Đúng|Muộn hơn) giờ dự kiến/)).toBeNull();
 });
 it('keeps driver passenger details compact and receipt controls accessible after completion', async () => {
   mockPayment.mockClear();
   const ui = await render(
-    <ConfirmedPassengerItem booking={{ ...booking, passengerDisplayName: 'Khách B' }} historical />,
+    <ConfirmedPassengerItem
+      booking={{ ...booking, passengerDisplayName: 'Khách B', alightedAt: '2026-11-04T02:00:45Z' }}
+      historical
+    />,
   );
   expect(ui.getByText('12.345,67 đ')).toBeTruthy();
   expect(mockPayment).not.toHaveBeenCalled();
   await fireEvent.press(ui.getByLabelText('Chi tiết khách Khách B'));
   expect(ui.getByText(/Đã đón:.*08:10/)).toBeTruthy();
+  expect(ui.getByText('Đúng giờ dự kiến')).toBeTruthy();
   expect(mockPayment).toHaveBeenCalledWith(
     expect.objectContaining({ booking: expect.objectContaining({ id: 'b' }), isOwnerDriver: true }),
   );

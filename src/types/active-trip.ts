@@ -1,3 +1,5 @@
+import type { VehicleType } from '@/types';
+
 export type JourneyAction =
   'ARRIVE_PICKUP' | 'BOARD' | 'ABSENCE' | 'ALIGHT' | 'ARRIVE_REST' | 'DEPART_REST' | 'COMPLETE';
 export interface ActivePosition {
@@ -26,6 +28,7 @@ export interface ActiveMilestone {
   bookingId?: string | null;
 }
 export interface ActiveTripView {
+  vehicleType?: VehicleType | null;
   canCancelBeforeBoarding?: boolean;
   supportsDropoffSettlement?: boolean | null;
   uncollectedBookings?:

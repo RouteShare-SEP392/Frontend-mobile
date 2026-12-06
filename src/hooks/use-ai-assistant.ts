@@ -78,8 +78,22 @@ const CONVERSATION = gql`
     results {
       tripId
       plannedPickupTime
+      pickupTripLegId
+      pickupFraction
+      dropoffTripLegId
+      dropoffFraction
       availableSeatsOnSegment
       estimatedTotalAmount
+      estimatedFareDetails {
+        distanceMeters
+        costPerKm
+        platformFeePercent
+        baseAmount
+        platformFee
+        discountAmount
+        roundingAdjustment
+      }
+      repeatPassengerDiscountPercent
       plannedDropoffTime
       nearestPickupLabel
       driverName
@@ -178,8 +192,14 @@ type AssistantRoutePoint = {
 type Match = {
   tripId: string;
   plannedPickupTime: string;
+  pickupTripLegId?: string | null;
+  pickupFraction?: string | null;
+  dropoffTripLegId?: string | null;
+  dropoffFraction?: string | null;
   availableSeatsOnSegment: number;
   estimatedTotalAmount?: string | null;
+  estimatedFareDetails?: import('@/types/trip-result').EstimatedFareDetails | null;
+  repeatPassengerDiscountPercent?: number | null;
   plannedDropoffTime?: string | null;
   nearestPickupLabel?: string | null;
   driverName?: string | null;

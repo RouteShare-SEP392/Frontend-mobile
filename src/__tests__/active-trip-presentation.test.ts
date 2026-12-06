@@ -1,5 +1,6 @@
 import { buildActiveTripMarkers, activeTripCamera } from '@/lib/active-trip-markers';
 import { groupMilestones, currentVehiclePosition } from '@/lib/active-trip-presentation';
+import { VehicleType } from '@/types';
 const at = '2026-10-23T03:00:00Z';
 it('groups same occurrence, orders dropoff before pickup and preserves loop visits', () => {
   const point = { latitude: 10, longitude: 106, label: 'A', routeMeters: 100 };
@@ -51,7 +52,16 @@ it('never substitutes passenger GPS for a stale vehicle and frames the fixed pic
   expect(camera!.bounds![2]).toBeGreaterThanOrEqual(106.02);
 });
 
-it('shows driver GPS as one navigation arrow without a duplicate', () => {
+it('passes the trip vehicle type only to the moving vehicle marker for each role', () => {
+  const view = { ...markerView, vehicleType: VehicleType.MOTORBIKE };
+  const passenger = buildActiveTripMarkers(view, gps, Date.parse(at));
+  expect(passenger.find((m) => m.id === 'vehicle')?.vehicleType).toBe(VehicleType.MOTORBIKE);
+  expect(passenger.find((m) => m.id === 'me')?.vehicleType).toBeUndefined();
+  const driver = buildActiveTripMarkers({ ...view, role: 'DRIVER' }, gps, Date.parse(at));
+  expect(driver.find((m) => m.id === 'me')?.vehicleType).toBe(VehicleType.MOTORBIKE);
+});
+
+it('shows driver GPS as one navigation marker without a duplicate', () => {
   const local = { ...gps, longitude: 106.01 };
   const markers = buildActiveTripMarkers({ ...markerView, role: 'DRIVER' }, local, Date.parse(at));
   expect(markers.filter((m) => m.variant === 'navigation')).toHaveLength(1);

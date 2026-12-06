@@ -30,10 +30,12 @@ const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
   fitPadding,
   height,
   onUserZoom,
+  routeErrorTopInset,
 }: {
   height: number;
   fitPadding: MapPadding;
   onUserZoom: () => void;
+  routeErrorTopInset: number;
 }) {
   const origin = useTripSearchStore((state) => state.origin);
   const destination = useTripSearchStore((state) => state.destination);
@@ -48,6 +50,7 @@ const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
       allowFullscreen={false}
       fitPadding={fitPadding}
       onUserZoom={onUserZoom}
+      routeErrorTopInset={routeErrorTopInset}
       androidFrameRateLimit={60}
       mapStyleDetail="full"
       mapVariant="preview"
@@ -91,6 +94,7 @@ export default function TripSearchResultsScreen() {
           fitPadding={frame.padding}
           height={frame.height}
           onUserZoom={collapseForZoom}
+          routeErrorTopInset={insets.top + OVERLAY_HEIGHT}
         />
       )}
       overlay={

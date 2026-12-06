@@ -6,9 +6,9 @@ import { RequestRecurringEnrollment } from '@/components/recurring/request-recur
 import { BookingJourneyTimeline } from '@/components/booking/booking-journey-timeline';
 import { useBookingReview } from '@/hooks/use-booking-review';
 import { BookingDriverCard } from '@/components/booking/booking-driver-card';
-import { formatVnd } from '@/lib/cost-estimate';
+import { EstimatedFare } from '@/components/fare-breakdown/estimated-fare';
 import { luggageAllowedLabel } from '@/lib/luggage-label';
-import { ChevronLeft, Tag } from 'lucide-react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 
 export default function BookingReviewScreen() {
@@ -78,6 +78,18 @@ export default function BookingReviewScreen() {
             <BookingJourneyTimeline preview={r.preview} stops={r.trip.stops} />
           </>
         )}
+        {r.preview && (
+          <View className="mt-3">
+            <EstimatedFare
+              payable={r.preview.estimatedTotalAmount}
+              details={r.preview.estimatedFareDetails}
+              seats={r.seats}
+              pickup={r.preview.pickupLabel}
+              dropoff={r.preview.dropoffLabel}
+              discountPercent={r.preview.repeatPassengerDiscountPercent}
+            />
+          </View>
+        )}
         {r.error && (
           <View className="p-4 bg-danger-soft rounded-2xl mb-4 border border-danger/40">
             <Text className="text-danger">Chưa tải được giá mới nhất</Text>
@@ -87,6 +99,11 @@ export default function BookingReviewScreen() {
             >
               <Text className="font-bold text-danger">Thử lại</Text>
             </Pressable>
+            {r.hasSearchPassage && (
+              <Pressable onPress={r.changeSelection} className="min-h-11 justify-center">
+                <Text className="font-semibold text-primary">Tìm lại chuyến</Text>
+              </Pressable>
+            )}
           </View>
         )}
         {r.trip?.recurringTemplateId && r.preview && (
@@ -101,9 +118,8 @@ export default function BookingReviewScreen() {
       <View className="gap-3 border-t border-border bg-surface px-4 pb-2 pt-3">
         {r.preview && (
           <>
-            <View className="flex-row flex-wrap items-end justify-between gap-3">
-              <View className="max-w-full grow gap-1">
-                <Text className="text-sm font-semibold text-ink">Dự kiến · {r.seats} chỗ</Text>
+            <View className="gap-2">
+              <View className="gap-1">
                 <Text className="text-xs text-muted">
                   Còn {r.preview.availableSeatsOnSegment} chỗ trên chặng
                 </Text>
@@ -112,28 +128,6 @@ export default function BookingReviewScreen() {
                     {approval ? 'Tự động xác nhận nếu đủ điều kiện' : 'Chờ tài xế duyệt'}
                   </Text>
                 )}
-              </View>
-              <View className="ml-auto max-w-full items-end gap-1">
-                {r.preview.repeatPassengerDiscountPercent > 0 && (
-                  <View className="flex-row flex-wrap items-center justify-end gap-2">
-                    <Text className="text-xs text-muted line-through">
-                      {formatVnd(Number(r.preview.originalEstimatedTotalAmount))}
-                    </Text>
-                    <View
-                      accessible
-                      accessibilityLabel={`Ưu đãi khách quen giảm ${r.preview.repeatPassengerDiscountPercent}%`}
-                      className="max-w-full flex-row items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5"
-                    >
-                      <Tag size={12} color={colors.primary} />
-                      <Text className="shrink text-xs font-bold text-brand-700">
-                        Khách quen −{r.preview.repeatPassengerDiscountPercent}%
-                      </Text>
-                    </View>
-                  </View>
-                )}
-                <Text className="text-xl font-bold text-brand-700">
-                  {formatVnd(Number(r.preview.estimatedTotalAmount))}
-                </Text>
               </View>
             </View>
           </>

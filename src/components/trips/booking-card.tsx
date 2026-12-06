@@ -45,9 +45,7 @@ export const BookingCard = React.memo(function BookingCard({
   const avatarUrl = booking.driver.avatarUrl;
   const completed = status === BookingStatus.COMPLETED;
   const pickupAt = completed ? booking.boardedAt || booking.departureAt : booking.departureAt;
-  const dropoffAt = completed
-    ? booking.alightedAt || booking.plannedDropoffTime
-    : booking.plannedDropoffTime;
+  const dropoffAt = booking.alightedAt || booking.plannedDropoffTime;
   const handleOpen = useCallback(() => onOpen(booking.id), [onOpen, booking.id]);
   const handleChat = useCallback(() => {
     if (conversationId) onOpenChat(conversationId);
@@ -112,7 +110,9 @@ export const BookingCard = React.memo(function BookingCard({
             originHint={isActive ? booking.pickupNote : undefined}
             originTime={flat ? formatVietnamTimeHm(pickupAt) : undefined}
             destinationTime={flat ? formatVietnamTimeHm(dropoffAt) : undefined}
-            destinationTimeHint={flat && !completed && dropoffAt ? 'Dự kiến' : undefined}
+            destinationTimeHint={
+              flat && dropoffAt ? (booking.alightedAt ? 'Đã xuống xe' : 'Dự kiến') : undefined
+            }
           />
         </View>
 

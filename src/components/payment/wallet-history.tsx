@@ -18,6 +18,8 @@ const HISTORY = gql`
       amountVnd
       status
       createdAt
+      transactionCode
+      refundedAt
       reference
       feesVnd
       bookingId
@@ -62,6 +64,8 @@ type Entry = {
   amountVnd: string;
   status: string;
   createdAt: string;
+  transactionCode: string;
+  refundedAt: string | null;
   reference: string | null;
   feesVnd: string | null;
   bookingId: string | null;
@@ -185,7 +189,9 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
         const closed = ['CANCELLED', 'EXPIRED', 'FAILED'].includes(entry.status);
         const statusLabel =
           entry.kind === 'WITHDRAWAL' && entry.status === 'FAILED'
-            ? 'Đã hoàn xu'
+            ? entry.refundedAt
+              ? 'Đã hoàn xu'
+              : 'Rút thất bại · Cần kiểm tra hoàn xu'
             : (statuses[entry.status] ?? entry.status);
         const pending = ['PENDING_PAYMENT', 'PROCESSING'].includes(entry.status);
         return (
@@ -246,9 +252,27 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                 </View>
                 {open && (
                   <View className="gap-1 border-t border-border pt-2">
+                    <Text selectable className="text-sm text-ink">
+                      Mã giao dịch RouteShare: {entry.transactionCode}
+                    </Text>
+                    <Text className="text-sm text-muted">
+                      Ngày giờ giao dịch: {time}, {formatVietnamDisplayDate(entry.createdAt)}
+                    </Text>
+                    {entry.refundedAt && (
+                      <Text className="text-sm text-muted">
+                        Hoàn xu lúc: {formatVietnamTimeHm(entry.refundedAt)},{' '}
+                        {formatVietnamDisplayDate(entry.refundedAt)}
+                      </Text>
+                    )}
+                    {entry.kind !== 'FEE' && (
+                      <Text className="text-sm text-muted">
+                        Tra mã này tại Admin → Giao dịch ví & Đối soát.
+                      </Text>
+                    )}
                     {entry.reference && (
                       <Text selectable className="text-sm text-muted">
-                        Mã lệnh {entry.reference}
+                        {entry.kind === 'TOPUP' ? 'Mã đơn payOS' : 'Tham chiếu lệnh rút payOS'}:{' '}
+                        {entry.reference}
                       </Text>
                     )}
                     {entry.feesVnd !== null && (

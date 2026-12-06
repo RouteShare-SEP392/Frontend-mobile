@@ -190,6 +190,10 @@ export function WalletWithdrawalForm({
           <Text className="text-sm text-muted">Rút một phần từ {money(minimum)} đ</Text>
         )}
       </View>
+      <View className="flex-row flex-wrap items-center gap-1">
+        <Text className="text-sm text-ink">Số dư khả dụng hiện tại: {money(availableVnd)}</Text>
+        <WalletCoin size={16} />
+      </View>
       {destinations.length === 0 && !draft && (
         <Text className="text-muted">Thêm tài khoản nhận đã xác minh để rút tiền.</Text>
       )}

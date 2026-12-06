@@ -3,6 +3,7 @@ import React from 'react';
 import { render } from '@testing-library/react-native';
 import { AndroidRouteMarker } from '../components/map/android-route-marker';
 import { colors } from '../theme/colors';
+import { VehicleType } from '@/types';
 it.each([
   ['origin', 'A', 'Điểm đón'],
   ['destination', 'B', 'Điểm đến'],
@@ -43,6 +44,23 @@ it('renders semantic vehicle and user identities without endpoint letters', asyn
   expect(user.getByLabelText('Vị trí hiện tại của bạn')).toBeTruthy();
   await user.unmount();
 });
+
+it.each(['vehicle', 'navigation'] as const)(
+  'uses the motorbike icon and map-relative heading for %s markers',
+  async (variant) => {
+    const marker = { role: 'waypoint', variant, bearing: 90, mapBearing: 45 } as const;
+    const view = await render(
+      <AndroidRouteMarker {...marker} vehicleType={VehicleType.MOTORBIKE} />,
+    );
+    expect(view.getByTestId('live-motorbike-marker')).toHaveStyle({
+      transform: [{ rotate: '45deg' }],
+    });
+    for (const vehicleType of [VehicleType.CAR_4_SEATS, VehicleType.CAR_7_SEATS, null]) {
+      await view.rerender(<AndroidRouteMarker {...marker} vehicleType={vehicleType} />);
+      expect(view.queryByTestId('live-motorbike-marker')).toBeNull();
+    }
+  },
+);
 
 it('anchors shared circles at their centers and pickup/dropoff pins at their tips', () => {
   expect(routeMarkerPresentation({ role: 'origin', color: colors.primary })).toMatchObject({

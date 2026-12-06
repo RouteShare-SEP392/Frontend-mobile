@@ -9,6 +9,7 @@ import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
 import { EndedReasonNote } from '@/components/trips/ended-reason-note';
 import { bookingStatusParts } from '@/lib/booking-status-copy';
 import { bookingRests } from '@/lib/booking-rests';
+import { dropoffTimeLabel } from '@/lib/dropoff-time-label';
 import { formatVietnamTimeHm } from '@/lib/trip-calendar';
 
 import { BookingDriverCard } from './booking-driver-card';
@@ -114,7 +115,8 @@ export function BookingHistorySummary({
               .join('\n')}
             destinationHint={[
               timeHint('Dự kiến', booking.plannedDropoffTime),
-              timeHint('Đã trả', booking.alightedAt),
+              timeHint('Đã xuống xe', booking.alightedAt),
+              dropoffTimeLabel(booking.plannedDropoffTime, booking.alightedAt),
             ]
               .filter(Boolean)
               .join('\n')}

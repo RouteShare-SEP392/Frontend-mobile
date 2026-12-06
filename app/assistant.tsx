@@ -42,7 +42,7 @@ import { Icon } from '@/components/ui/icon';
 import { useAuth } from '@/context/auth.context';
 import { useAiAssistant } from '@/hooks/use-ai-assistant';
 import { useAssistantDictation } from '@/hooks/use-assistant-dictation';
-import { formatEstimatedVnd } from '@/lib/cost-estimate';
+import { EstimatedFare } from '@/components/fare-breakdown/estimated-fare';
 import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
 import { Badge, RecurringBadge } from '@/components/ui/primitives';
 import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
@@ -178,6 +178,7 @@ function AssistantChat({ owner }: { owner: string }) {
     const { pickup, destination, seatsNeeded } = criteria ?? {};
     if (!pickup || !destination || !seatsNeeded) return false;
     if (!(await validateResult(tripId, conversation?.resultSetId))) return false;
+    const match = results?.find((result) => result.tripId === tripId);
     router.push({
       pathname: '/booking/review',
       params: {
@@ -190,6 +191,10 @@ function AssistantChat({ owner }: { owner: string }) {
         dropoffLat: String(destination.latitude),
         dropoffLng: String(destination.longitude),
         seats: String(seatsNeeded),
+        pickupTripLegId: match?.pickupTripLegId ?? undefined,
+        pickupFraction: match?.pickupFraction ?? undefined,
+        dropoffTripLegId: match?.dropoffTripLegId ?? undefined,
+        dropoffFraction: match?.dropoffFraction ?? undefined,
       },
     });
     return true;
@@ -458,9 +463,6 @@ function AssistantChat({ owner }: { owner: string }) {
                 const vehicle = [trip.vehicleModel, vehicleTypeLabel(trip.vehicleType)]
                   .filter(Boolean)
                   .join(' · ');
-                const amount = trip.estimatedTotalAmount?.trim()
-                  ? Number(trip.estimatedTotalAmount)
-                  : NaN;
                 const canOpen = Boolean(
                   criteria.pickup && criteria.destination && criteria.seatsNeeded,
                 );
@@ -500,14 +502,6 @@ function AssistantChat({ owner }: { owner: string }) {
                           </View>
                         )}
                       </View>
-                      {Number.isFinite(amount) && amount >= 0 && (
-                        <View className="max-w-[45%] shrink items-end">
-                          <Text className="text-right font-semibold text-primary">
-                            {formatEstimatedVnd(amount)}
-                          </Text>
-                          <Text className="text-right text-xs text-muted">Tổng ước tính</Text>
-                        </View>
-                      )}
                     </View>
                     <View className="flex-row items-start gap-3">
                       <View className="flex-1 gap-0.5">
@@ -536,6 +530,16 @@ function AssistantChat({ owner }: { owner: string }) {
                       <Text className="text-sm text-muted">
                         Điểm dừng trên tuyến: {trip.routeStops.join(' → ')}
                       </Text>
+                    )}
+                    {trip.estimatedTotalAmount != null && (
+                      <EstimatedFare
+                        payable={trip.estimatedTotalAmount}
+                        details={trip.estimatedFareDetails}
+                        seats={criteria.seatsNeeded}
+                        pickup={criteria.pickup?.label ?? criteria.pickupText}
+                        dropoff={criteria.destination?.label ?? criteria.destinationText}
+                        discountPercent={trip.repeatPassengerDiscountPercent}
+                      />
                     )}
                     <View className="flex-row items-center gap-2 border-t border-border pt-2">
                       <Icon icon={Users} tone="subtle" size="sm" />

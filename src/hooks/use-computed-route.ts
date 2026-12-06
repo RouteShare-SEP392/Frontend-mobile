@@ -14,6 +14,7 @@ export interface RouteCoordinate {
 
 const ESTIMATED_AVERAGE_SPEED_KMH = 30;
 const ROUTE_QUERY_LABEL = 'computeRoute';
+const EMPTY_POLYLINE: RouteCoordinate[] = [];
 
 function routePointsFromResponse(route: {
   points?: RouteCoordinate[];
@@ -58,7 +59,7 @@ export function useComputedRoute(
     };
   }, [hasValidCoords, originLat, originLng, destLat, destLng]);
 
-  const { data, loading, error } = useQuery<any>(COMPUTE_ROUTE, {
+  const { data, loading, error, refetch } = useQuery<any>(COMPUTE_ROUTE, {
     variables,
     skip: !hasValidCoords || !enabled,
     fetchPolicy: 'cache-first',
@@ -81,7 +82,7 @@ export function useComputedRoute(
     const rawPoints = route ? routePointsFromResponse(route) : [];
     const isRoadRoute = rawPoints.length > 2;
 
-    if (route && isRoadRoute) {
+    if (route && isRoadRoute && !error) {
       mapPerfEnd(ROUTE_QUERY_LABEL, {
         points: rawPoints.length,
         distanceKm: route.distanceKm,
@@ -95,19 +96,13 @@ export function useComputedRoute(
         source: 'error',
         errorType: error.name,
       });
-      mapPerfMark(`${ROUTE_QUERY_LABEL}:fallback`, {
-        reason: 'GraphQL error — drawing straight line estimate',
-      });
       return;
     }
 
     if (route && !isRoadRoute) {
       mapPerfEnd(ROUTE_QUERY_LABEL, {
-        source: 'straight-line-api',
+        source: 'insufficient-geometry',
         points: rawPoints.length,
-      });
-      mapPerfMark(`${ROUTE_QUERY_LABEL}:fallback`, {
-        reason: 'API returned only 2 points — check Backend GOONG_API_KEY / port 3001',
       });
       return;
     }
@@ -119,45 +114,22 @@ export function useComputedRoute(
 
   const route = data?.computeRoute;
   const roadPoints = useMemo(() => (route ? routePointsFromResponse(route) : []), [route]);
-  const hasRoadRoute = roadPoints.length > 2;
+  const hasRoadRoute = enabled && hasValidCoords && !error && roadPoints.length > 2;
+  const routeUnavailable = enabled && hasValidCoords && !loading && !hasRoadRoute;
 
-  const polyline: RouteCoordinate[] = useMemo(() => {
-    if (hasRoadRoute) {
-      return simplifyPolyline(roadPoints, maxPolylinePoints);
-    }
-    // Do not draw a misleading straight line while the routing API is still loading.
-    if (loading) {
-      return [];
-    }
-    if (hasValidCoords) {
-      return [
-        { latitude: originLat!, longitude: originLng! },
-        { latitude: destLat!, longitude: destLng! },
-      ];
-    }
-    return [];
-  }, [
-    hasRoadRoute,
-    roadPoints,
-    loading,
-    hasValidCoords,
-    originLat,
-    originLng,
-    destLat,
-    destLng,
-    maxPolylinePoints,
-  ]);
+  const polyline = useMemo(
+    () => (hasRoadRoute ? simplifyPolyline(roadPoints, maxPolylinePoints) : EMPTY_POLYLINE),
+    [hasRoadRoute, roadPoints, maxPolylinePoints],
+  );
+
+  const state = { loading, error, refetch, routeUnavailable, polyline, origin, destination };
 
   if (hasRoadRoute) {
     return {
-      loading,
-      error,
-      polyline,
+      ...state,
       distanceMeters: route.distanceMeters as number,
       durationSeconds: route.durationSeconds as number,
       isEstimated: false,
-      origin,
-      destination,
     };
   }
 
@@ -167,13 +139,9 @@ export function useComputedRoute(
     (estimatedDistanceMeters / 1000 / ESTIMATED_AVERAGE_SPEED_KMH) * 3600;
 
   return {
-    loading,
-    error,
-    polyline,
+    ...state,
     distanceMeters: estimatedDistanceMeters,
     durationSeconds: estimatedDurationSeconds,
     isEstimated: true,
-    origin,
-    destination,
   };
 }

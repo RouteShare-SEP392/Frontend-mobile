@@ -5,7 +5,7 @@ import type { BookingApi } from '@/types/booking-api';
 import type { TripDetailStop } from '@/types/trip-detail';
 import { bookingStatusCopy } from '@/lib/booking-status-copy';
 import { bookingRests } from '@/lib/booking-rests';
-import { formatRecordedVnd, formatVnd } from '@/lib/cost-estimate';
+import { formatRecordedVnd } from '@/lib/cost-estimate';
 import { tripDateWeekdayLabel, formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import { colors, semanticColors } from '@/theme/colors';
 import { BookingDriverCard } from './booking-driver-card';
@@ -94,7 +94,7 @@ export function BookingDetailSummary({
   const finalized = booking.fareStatus === 'FINALIZED';
   const state =
     booking.alightedAt && booking.status === 'CONFIRMED'
-      ? { ...status.CONFIRMED, label: 'Đã trả khách' }
+      ? { ...status.CONFIRMED, label: 'Đã xuống xe' }
       : status[booking.status];
   const rests = bookingRests(stops, booking.plannedPickupTime, booking.plannedDropoffTime);
   const pickupDay = day(booking.plannedPickupTime);
@@ -106,7 +106,7 @@ export function BookingDetailSummary({
   const statusNote =
     booking.alightedAt && booking.status === 'CONFIRMED'
       ? booking.supportsDropoffSettlement
-        ? 'Đã đến điểm trả.'
+        ? 'Tài xế đã xác nhận bạn xuống xe.'
         : 'Chi phí sẽ được chốt khi kết thúc chuyến.'
       : booking.status === 'PENDING'
         ? 'Yêu cầu chưa giữ chỗ.'
@@ -123,7 +123,7 @@ export function BookingDetailSummary({
               {amount != null && Number.isFinite(amount)
                 ? finalized
                   ? formatRecordedVnd(amount)
-                  : `${formatVnd(amount)} (dự kiến)`
+                  : `${formatRecordedVnd(amount)} (dự kiến)`
                 : 'Chưa có ước tính'}
             </Text>
           </View>

@@ -50,6 +50,10 @@ export function useBookingReview() {
     dropoffLat?: string;
     dropoffLng?: string;
     seats?: string;
+    pickupTripLegId?: string;
+    pickupFraction?: string;
+    dropoffTripLegId?: string;
+    dropoffFraction?: string;
   }>();
   const { tripId } = params;
   const router = useRouter();
@@ -60,6 +64,12 @@ export function useBookingReview() {
     routePoint(params.dropoffLabel, params.dropoffLat, params.dropoffLng),
   );
   const [seats] = useState(() => Number(params.seats));
+  const [searchPassage] = useState(() => {
+    const { pickupTripLegId, pickupFraction, dropoffTripLegId, dropoffFraction } = params;
+    if (!pickupTripLegId || !pickupFraction || !dropoffTripLegId || !dropoffFraction)
+      return undefined;
+    return { pickupTripLegId, pickupFraction, dropoffTripLegId, dropoffFraction };
+  });
   const submittingRef = useRef(false);
   const requestKey = useRef<RequestKey | null>(null);
   const retryInput = useRef<ReturnType<typeof bookingInput> | null>(null);
@@ -93,8 +103,9 @@ export function useBookingReview() {
       dropoff: { latitude: dropoff.latitude, longitude: dropoff.longitude },
       dropoffLabel: dropoff.label,
       seatsBooked: seats,
+      ...(searchPassage ? { searchPassage } : {}),
     }),
-    [tripId, pickup, dropoff, seats],
+    [tripId, pickup, dropoff, seats, searchPassage],
   );
   const { data, loading, error, refetch } = useQuery<{ bookingPreview: BookingPreviewApi }>(
     BOOKING_PREVIEW_QUERY,
@@ -175,6 +186,7 @@ export function useBookingReview() {
 
   return {
     router,
+    hasSearchPassage: Boolean(searchPassage),
     changeSelection: () =>
       params.source === 'segment' ? router.back() : router.navigate('/search'),
     validTrip,

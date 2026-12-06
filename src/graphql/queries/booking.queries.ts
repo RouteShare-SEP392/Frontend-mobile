@@ -79,6 +79,15 @@ export const BOOKING_PREVIEW_QUERY = gql`
       seatsBooked
       estimatedTotalAmount
       originalEstimatedTotalAmount
+      estimatedFareDetails {
+        distanceMeters
+        costPerKm
+        platformFeePercent
+        baseAmount
+        platformFee
+        discountAmount
+        roundingAdjustment
+      }
       repeatPassengerDiscountPercent
     }
   }
