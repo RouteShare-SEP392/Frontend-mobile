@@ -36,6 +36,7 @@ beforeEach(() => {
 });
 const mockTripId = '11111111-1111-4111-8111-111111111111';
 jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
   useLocalSearchParams: () => ({ tripId: mockTripId, ...mockRouteParams }),
   useRouter: () => mockRouter,
 }));

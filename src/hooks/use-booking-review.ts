@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import * as Crypto from 'expo-crypto';
@@ -118,6 +118,14 @@ export function useBookingReview() {
   );
   const [create] = useMutation<{ createBooking: BookingApi }>(CREATE_BOOKING_MUTATION);
   const [walletSelection, setWalletSelection] = useState<string>();
+  const returningFromWallet = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (!returningFromWallet.current) return;
+      returningFromWallet.current = false;
+      void refetch().catch(() => undefined);
+    }, [refetch]),
+  );
   const result = data?.bookingPreview;
   const preview =
     !loading &&
@@ -219,6 +227,10 @@ export function useBookingReview() {
     walletSelected,
     walletQuoteChanged,
     walletShortfall,
+    openWallet: () => {
+      returningFromWallet.current = true;
+      router.push('/wallet-detail');
+    },
     selectWallet: (selected: boolean) => {
       if (submittingRef.current || retryInput.current) return;
       setWalletSelection(selected ? walletQuote?.reference : undefined);

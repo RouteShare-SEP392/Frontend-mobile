@@ -114,7 +114,7 @@ export default function BookingReviewScreen() {
           shortfall={r.walletShortfall}
           disabled={r.submitting || r.unknownOutcome}
           onSelect={r.selectWallet}
-          onOpenWallet={() => r.router.push('/wallet-detail')}
+          onOpenWallet={r.openWallet}
         />
         {r.trip?.recurringTemplateId && r.preview && (
           <RequestRecurringEnrollment
