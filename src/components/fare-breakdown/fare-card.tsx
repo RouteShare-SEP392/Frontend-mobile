@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { Info } from 'lucide-react-native';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { UberGlyph } from '@/components/ui/uber-glyph';
@@ -92,7 +92,7 @@ export function FareDetailsDisclosure({
         >
           {amount}
         </Text>
-        <Icon icon={ChevronRight} size="sm" tone="muted" />
+        <Icon icon={Info} size="sm" tone="muted" />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
         <View className="flex-1 justify-center bg-ink/40 px-5 py-12">

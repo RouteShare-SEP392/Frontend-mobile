@@ -7,6 +7,7 @@ import { BadgeCheck, Clock, MapPin, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
 import { formatKm } from '@/lib/cost-estimate';
 import { EstimatedFare } from '@/components/fare-breakdown/estimated-fare';
+import { moneyLabel } from '@/lib/fare-breakdown';
 import { luggageAllowedLabel } from '@/lib/luggage-label';
 import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
@@ -50,6 +51,9 @@ export const TripResultCard = React.memo(function TripResultCard({
   const isOtherDay = !isSameDay(departure, requestedAt);
   const driverRating = displayRating(trip.driver.rating, trip.driver.reviewCount);
   const luggageLabel = luggageAllowedLabel(trip.luggageAllowed);
+  const fareLabel = trip.fareEstimate
+    ? `. Tổng dự kiến: ${moneyLabel(trip.fareEstimate.payable)}`
+    : '';
 
   return (
     <Pressable
@@ -58,7 +62,7 @@ export const TripResultCard = React.memo(function TripResultCard({
         trip.isBestMatch ? 'border-primary-border' : 'border-border'
       }`}
       accessibilityRole="button"
-      accessibilityLabel={`${trip.isBestMatch ? 'Phù hợp nhất. ' : ''}Chuyến của ${trip.driver.name}, khởi hành ${trip.departureTime} ${dayLabel}, đón gần bạn nhất tại ${nearestPickup.label}`}
+      accessibilityLabel={`${trip.isBestMatch ? 'Phù hợp nhất. ' : ''}Chuyến của ${trip.driver.name}, khởi hành ${trip.departureTime} ${dayLabel}, đón gần bạn nhất tại ${nearestPickup.label}${fareLabel}`}
     >
       {/* Driver */}
       <View className="flex-row items-center">
@@ -175,7 +179,7 @@ export const TripResultCard = React.memo(function TripResultCard({
         </View>
       )}
       <View className="mt-3 gap-2">
-        {trip.fareEstimate && <EstimatedFare {...trip.fareEstimate} />}
+        {trip.fareEstimate && <EstimatedFare {...trip.fareEstimate} compact />}
         <View className="ml-auto flex-row items-center gap-0.5">
           <Text className="text-sm font-bold text-brand-700">Xem chi tiết</Text>
           <ChevronRight size={16} color={colors.primaryDark} />
