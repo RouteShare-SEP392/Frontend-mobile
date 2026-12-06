@@ -561,6 +561,7 @@ function GoongMapLibreMapInner({
                     variant={marker.variant}
                     compact={marker.compact}
                     bearing={marker.bearing}
+                    vehicleType={marker.vehicleType}
                     mapBearing={markerMapBearing}
                     title={marker.title}
                     label={marker.label}

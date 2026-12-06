@@ -4,7 +4,7 @@ import { mapColors } from '@/theme/colors';
 import { currentVehiclePosition, groupMilestones } from './active-trip-presentation';
 type MarkerView = Pick<
   ActiveTripView,
-  'role' | 'position' | 'milestones' | 'gpsMaxAgeSeconds' | 'boardedAt'
+  'role' | 'position' | 'milestones' | 'gpsMaxAgeSeconds' | 'boardedAt' | 'vehicleType'
 >;
 const validBearing = (v: number | null | undefined) =>
   v != null && Number.isFinite(v) && v >= 0 && v <= 360 ? v : undefined;
@@ -67,8 +67,8 @@ export function buildActiveTripMarkers(
       ...vehicle,
       bearing: validBearing(vehicle.bearing),
       id: 'vehicle',
-      // A car icon (not a navigation arrow) so the passenger sees which marker is their ride.
       variant: 'vehicle',
+      vehicleType: view.vehicleType,
       color: mapColors.user,
       title: 'Vị trí xe cập nhật gần nhất',
     });
@@ -78,6 +78,7 @@ export function buildActiveTripMarkers(
       bearing: view.role === 'DRIVER' ? validBearing(own.bearing) : undefined,
       id: 'me',
       variant: view.role === 'DRIVER' ? 'navigation' : 'user',
+      vehicleType: view.role === 'DRIVER' ? view.vehicleType : undefined,
       color: mapColors.user,
       title: 'Vị trí hiện tại của bạn',
     });

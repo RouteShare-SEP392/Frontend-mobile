@@ -1,3 +1,5 @@
+import type { VehicleType } from '@/types';
+
 export interface GoongMapMarker {
   variant?:
     | 'pin'
@@ -10,6 +12,7 @@ export interface GoongMapMarker {
     | 'driver-mixed-stop';
   compact?: boolean;
   bearing?: number;
+  vehicleType?: VehicleType | null;
   accuracyMeters?: number;
   id?: string;
   latitude: number;

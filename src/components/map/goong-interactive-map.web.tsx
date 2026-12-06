@@ -17,6 +17,7 @@ import {
   ORIGIN_DOT,
   driverPinStyle,
 } from '@/lib/route-marker-presentation';
+import { MOTORBIKE_SEAT, MOTORBIKE_SILHOUETTE } from './motorbike-marker-shape';
 import { colors, mapColors } from '@/theme/colors';
 
 const EMPTY_POINTS: NonNullable<GoongMapProps['polyline']> = [];
@@ -239,6 +240,17 @@ export function GoongInteractiveMap(props: GoongMapProps) {
           border: '0',
           zIndex: '22',
         });
+      } else if (
+        (marker.variant === 'navigation' || marker.variant === 'vehicle') &&
+        marker.vehicleType === 'MOTORBIKE'
+      ) {
+        element.innerHTML = `<svg width="44" height="44" viewBox="0 0 24 38"><path d="${MOTORBIKE_SILHOUETTE}" fill="${mapColors.vehicle}" stroke="${mapColors.vehicleOutline}" stroke-width="1.6" stroke-linejoin="round"/><path d="${MOTORBIKE_SEAT}" fill="${mapColors.vehicleOutline}"/></svg>`;
+        Object.assign(element.style, {
+          backgroundColor: 'transparent',
+          border: '0',
+          width: '44px',
+          height: '44px',
+        });
       } else if (marker.variant === 'navigation') {
         element.textContent = '';
         element.innerHTML =
@@ -302,7 +314,11 @@ export function GoongInteractiveMap(props: GoongMapProps) {
       return new goongjs.Marker({
         element,
         anchor: marker.variant === 'pin' || driverPin ? 'bottom' : 'center',
-        rotation: marker.variant === 'navigation' ? (marker.bearing ?? 0) : 0,
+        rotation:
+          marker.variant === 'navigation' ||
+          (marker.variant === 'vehicle' && marker.vehicleType === 'MOTORBIKE')
+            ? (marker.bearing ?? 0)
+            : 0,
         rotationAlignment: 'map',
       })
         .setLngLat([marker.longitude, marker.latitude])

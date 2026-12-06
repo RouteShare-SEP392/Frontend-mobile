@@ -2,6 +2,7 @@ import { gql } from '@apollo/client';
 export const ACTIVE_TRIP_FIELDS = gql`
   fragment ActiveTripFields on ActiveTripView {
     tripId
+    vehicleType
     supportsDropoffSettlement
     uncollectedBookings {
       baseAmount
