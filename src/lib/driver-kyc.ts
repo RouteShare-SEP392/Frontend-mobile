@@ -98,7 +98,11 @@ export function getDriverKycSummary(
   if (!profile) nextStep = 'intro';
   else if (identityStatus === 'NOT_SUBMITTED') nextStep = 'identity';
   else if (licenseStatus === 'NOT_SUBMITTED') nextStep = 'license';
-  else if (!vehicleList.some((v) => v.verificationStatus !== 'NOT_SUBMITTED')) nextStep = 'vehicle';
+  else if (
+    licenseStatus === 'APPROVED' &&
+    !vehicleList.some((v) => v.verificationStatus !== 'NOT_SUBMITTED')
+  )
+    nextStep = 'vehicle';
 
   return {
     hasProfile: !!profile,
@@ -140,24 +144,14 @@ export function getStepAfter(current: OnboardingStep, summary: DriverKycSummary)
   return 'done';
 }
 
-/** Vehicle types allowed based on all driver licenses combined. */
+/** Creation choices mirror the backend's approved-license compatibility check. */
 export function getVehicleTypesForLicenses(
-  licensesOrClasses?: (DriverVerificationItem | string | null | undefined)[],
+  licenses: readonly DriverVerificationItem[],
 ): VehicleType[] {
-  if (!licensesOrClasses || licensesOrClasses.length === 0) {
-    return ['CAR_4_SEATS', 'CAR_7_SEATS', 'MOTORBIKE'];
-  }
-
-  const classes: string[] = licensesOrClasses
-    .map((item) => (typeof item === 'string' ? item : item?.licenseClass))
-    .filter((c): c is string => Boolean(c));
-
-  if (classes.length === 0) {
-    return ['CAR_4_SEATS', 'CAR_7_SEATS', 'MOTORBIKE'];
-  }
-
   const allowed = new Set<VehicleType>();
-  for (const cls of classes) {
+  for (const license of licenses) {
+    const cls = license.licenseClass;
+    if (license.type !== 'DRIVER_LICENSE' || license.status !== 'APPROVED' || !cls) continue;
     if (MOTORBIKE_LICENSE_CLASSES.includes(cls)) {
       allowed.add('MOTORBIKE');
     }
@@ -167,12 +161,7 @@ export function getVehicleTypesForLicenses(
     }
   }
 
-  return allowed.size > 0 ? Array.from(allowed) : ['CAR_4_SEATS', 'CAR_7_SEATS', 'MOTORBIKE'];
-}
-
-/** Vehicle types the driver may register with this licence class (all types when unknown). */
-export function getVehicleTypesForLicense(licenseClass?: string | null): VehicleType[] {
-  return getVehicleTypesForLicenses(licenseClass ? [licenseClass] : []);
+  return Array.from(allowed);
 }
 
 /** Normalizes a plate the way it is printed: upper-case, no inner spaces. */

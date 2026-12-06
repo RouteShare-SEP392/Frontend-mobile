@@ -1,7 +1,11 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import { VehicleStep } from '@/components/driver-kyc/vehicle-step';
-import type { VehicleItem, VehicleVerificationItem } from '@/graphql/queries/driver.queries';
+import type {
+  DriverVerificationItem,
+  VehicleItem,
+  VehicleVerificationItem,
+} from '@/graphql/queries/driver.queries';
 
 jest.mock('@apollo/client/react', () => ({ useMutation: () => [jest.fn(), { loading: false }] }));
 jest.mock('@/hooks/use-azure-upload', () => ({
@@ -75,4 +79,26 @@ it('keeps the number but asks for new photos after a rejection', async () => {
   expect(screen.getByRole('button', { name: 'Nộp cà-vẹt' }).props.accessibilityState).toMatchObject(
     { disabled: false },
   );
+});
+
+it('blocks new registration until approval, then offers only the licensed vehicle type', async () => {
+  const license: DriverVerificationItem = {
+    id: 'license-1',
+    type: 'DRIVER_LICENSE',
+    licenseClass: 'A1',
+    status: 'PENDING',
+    documentNumber: 'test-license',
+    frontPhotoUrl: 'https://example.com/front.jpg',
+  };
+  const onDone = jest.fn();
+  const screen = await render(<VehicleStep licenses={[license]} onDone={onDone} />);
+  expect(screen.queryAllByRole('radio')).toHaveLength(0);
+  expect(screen.getByRole('button', { name: 'Hoàn tất' })).toBeDisabled();
+
+  await screen.rerender(
+    <VehicleStep licenses={[{ ...license, status: 'APPROVED' }]} onDone={onDone} />,
+  );
+  expect(screen.getAllByRole('radio')).toHaveLength(1);
+  expect(screen.getByRole('radio', { name: 'Xe máy', selected: true })).toBeTruthy();
+  expect(screen.getByDisplayValue('2')).toHaveProp('editable', false);
 });

@@ -2,7 +2,6 @@ import {
   getDriverKycSummary,
   getStepAfter,
   isStepSubmitted,
-  getVehicleTypesForLicense,
   getVehicleTypesForLicenses,
   latestVerification,
   normalizePlateNumber,
@@ -65,7 +64,12 @@ describe('getDriverKycSummary — nextStep', () => {
       doc('IDENTITY_CARD', 'PENDING', '2026-10-01T00:00:00Z'),
       doc('DRIVER_LICENSE', 'PENDING', '2026-10-01T00:00:00Z'),
     ]);
-    expect(getDriverKycSummary(withBoth, []).nextStep).toBe('vehicle');
+    expect(getDriverKycSummary(withBoth, []).nextStep).toBeNull();
+    const withApprovedLicense = profile([
+      ...(withBoth.verifications ?? []),
+      { ...doc('DRIVER_LICENSE', 'APPROVED', '2026-10-02'), licenseClass: 'A1' },
+    ]);
+    expect(getDriverKycSummary(withApprovedLicense, []).nextStep).toBe('vehicle');
     expect(getDriverKycSummary(withBoth, [vehicle]).nextStep).toBeNull();
   });
 
@@ -85,7 +89,7 @@ describe('getStepAfter', () => {
     const summary = getDriverKycSummary(
       profile([
         doc('IDENTITY_CARD', 'PENDING', '2026-10-01T00:00:00Z'),
-        doc('DRIVER_LICENSE', 'PENDING', '2026-10-01T00:00:00Z'),
+        { ...doc('DRIVER_LICENSE', 'APPROVED', '2026-10-01T00:00:00Z'), licenseClass: 'A1' },
       ]),
       [{ ...vehicle, verificationStatus: 'NOT_SUBMITTED' }],
     );
@@ -121,26 +125,24 @@ describe('getStepAfter', () => {
   });
 });
 
-describe('getVehicleTypesForLicense', () => {
-  it('limits motorbike licences to motorbikes', () => {
-    expect(getVehicleTypesForLicense('A1')).toEqual(['MOTORBIKE']);
-  });
+describe('getVehicleTypesForLicenses', () => {
+  const car = { ...doc('DRIVER_LICENSE', 'APPROVED', '2026-10-01'), licenseClass: 'B2' };
+  const bike = { ...doc('DRIVER_LICENSE', 'APPROVED', '2026-10-02'), licenseClass: 'A1' };
 
-  it('limits car licences to cars', () => {
-    expect(getVehicleTypesForLicense('B2')).toEqual(['CAR_4_SEATS', 'CAR_7_SEATS']);
-  });
-
-  it('allows every type when the licence is unknown', () => {
-    expect(getVehicleTypesForLicense(null)).toHaveLength(3);
-  });
-});
-
-describe('getVehicleTypesForLicenses (đa bằng lái)', () => {
-  it('allows both motorbikes and cars when driver holds A1 and B2', () => {
-    const types = getVehicleTypesForLicenses(['A1', 'B2']);
-    expect(types).toContain('MOTORBIKE');
-    expect(types).toContain('CAR_4_SEATS');
-    expect(types).toContain('CAR_7_SEATS');
+  it('requires an approved class for each offered vehicle type', () => {
+    expect(getVehicleTypesForLicenses([])).toEqual([]);
+    expect(getVehicleTypesForLicenses([bike])).toEqual(['MOTORBIKE']);
+    expect(getVehicleTypesForLicenses([car, bike])).toEqual([
+      'CAR_4_SEATS',
+      'CAR_7_SEATS',
+      'MOTORBIKE',
+    ]);
+    for (const status of ['PENDING', 'REJECTED'] as const) {
+      expect(getVehicleTypesForLicenses([car, { ...bike, status }])).toEqual([
+        'CAR_4_SEATS',
+        'CAR_7_SEATS',
+      ]);
+    }
   });
 });
 

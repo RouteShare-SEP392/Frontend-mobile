@@ -100,6 +100,7 @@ export function VehicleFormFields({ form, allowedTypes, licenseHint }: Props) {
               <TextInput
                 value={form.seatCapacity}
                 onChangeText={form.setSeatCapacity}
+                editable={form.vehicleType !== 'MOTORBIKE'}
                 keyboardType="number-pad"
                 maxLength={1}
                 placeholder="VD: 5"

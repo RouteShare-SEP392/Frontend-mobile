@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, Pressable } from 'react-native';
+import { BackHandler, Pressable, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { RefreshCw } from '@/components/ui/solid-icons';
@@ -73,6 +73,7 @@ export default function DriverOnboardingScreen() {
       router.replace('/(tabs)');
     }
   };
+  const goHome = () => router.dismissTo('/(tabs)');
 
   /** Previous wizard step; the first step goes back to the intro (no profile yet) or leaves. */
   const goToPreviousStep = () => {
@@ -97,7 +98,8 @@ export default function DriverOnboardingScreen() {
 
   if (initialLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
+      <SafeAreaView className="flex-1 bg-canvas">
+        <ScreenHeader title="Hồ sơ tài xế" onBack={goHome} />
         <LoadingState message="Đang tải hồ sơ tài xế..." />
       </SafeAreaView>
     );
@@ -127,8 +129,12 @@ export default function DriverOnboardingScreen() {
     // Walk forward one step at a time so steps revisited with "Quay lại" are not skipped.
     // A vehicle already sent for review is never re-created, so that step closes the wizard.
     const next = WIZARD_STEPS[WIZARD_STEPS.indexOf(completed) + 1] ?? 'done';
-    if (next === 'done' || (next === 'vehicle' && isStepSubmitted('vehicle', summary))) {
-      setActiveTarget(null);
+    if (
+      next === 'done' ||
+      (next === 'vehicle' &&
+        (summary.licenseStatus !== 'APPROVED' || isStepSubmitted('vehicle', summary)))
+    ) {
+      setActiveTarget({ step: 'done' });
     } else {
       setActiveTarget({ step: next });
     }
@@ -168,7 +174,15 @@ export default function DriverOnboardingScreen() {
             >
               <Icon icon={RefreshCw} size="md" tone="primary" />
             </Pressable>
-          ) : undefined
+          ) : (
+            <Pressable
+              onPress={goHome}
+              accessibilityRole="button"
+              className="min-h-11 justify-center px-2"
+            >
+              <Text className="font-semibold text-primary">Trang chủ</Text>
+            </Pressable>
+          )
         }
       />
 
@@ -240,11 +254,10 @@ export default function DriverOnboardingScreen() {
           )}
           {currentStep === 'vehicle' && (
             <VehicleStep
-              licenseClass={summary.license?.licenseClass}
-              licenseClasses={summary.licenses}
+              licenses={profile?.verifications}
               existingVehicle={resubmitVehicle}
               onDone={() => advance('vehicle')}
-              onSkip={isSingleStep ? undefined : () => setActiveTarget(null)}
+              onSkip={isSingleStep ? undefined : () => setActiveTarget({ step: 'done' })}
             />
           )}
         </>
