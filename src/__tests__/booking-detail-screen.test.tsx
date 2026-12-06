@@ -56,7 +56,7 @@ it('shows the trip date, signed vehicle photo and one-tap Home in booking histor
   const screen = await render(<BookingDetailScreen />);
   expect(screen.getByText('23:58, 31 Th12 2029')).toBeTruthy();
   expect(screen.getByText('12 km · 27 phút')).toBeTruthy();
-  expect(screen.getByText('Dự kiến: 09:00\nĐã trả: 08:29')).toBeTruthy();
+  expect(screen.getByText('Dự kiến: 09:00\nĐã xuống xe: 08:29\nSớm hơn giờ dự kiến')).toBeTruthy();
   expect(screen.getByText('Hẹn đón: 08:00\nĐã đón: 08:02')).toBeTruthy();
   expect(screen.queryByLabelText('Ảnh đại diện tài xế Phạm Phúc')).toBeNull();
   expect(screen.getByLabelText('Ảnh xe Toyota Vios').props.source.uri).toBe(

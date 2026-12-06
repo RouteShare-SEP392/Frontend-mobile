@@ -165,7 +165,9 @@ export function DriverJourneyActions({
               </Text>
             )}
             {dialog === 'ALIGHT' && (
-              <Text className="text-muted mt-3">Xác nhận khách đã xuống tại điểm trả đã đặt.</Text>
+              <Text className="text-muted mt-3">
+                Chỉ xác nhận khi khách đã xuống xe tại điểm trả đã đặt.
+              </Text>
             )}
             {error && (
               <Text accessibilityRole="alert" className="text-danger mt-3">

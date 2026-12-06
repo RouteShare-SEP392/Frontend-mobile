@@ -40,6 +40,12 @@ export function EarlyDropoffDialog({
     onChanged,
     onAccepted: () => setOpen(false),
   });
+  const requestLabel = isDriver ? 'Đề nghị trả khách sớm' : 'Xin xuống sớm';
+  const actionLabel = !quote
+    ? 'Gửi yêu cầu'
+    : isDriver
+      ? 'Xác nhận đã trả khách sớm'
+      : 'Đồng ý xuống sớm';
   return (
     <>
       <Pressable
@@ -52,7 +58,7 @@ export function EarlyDropoffDialog({
         className="min-h-11 justify-center"
       >
         <Text className="text-primary font-semibold">
-          {quote ? 'Yêu cầu xuống sớm' : 'Xuống sớm'}
+          {quote ? 'Xem yêu cầu xuống sớm' : requestLabel}
         </Text>
       </Pressable>
       <Modal
@@ -69,8 +75,13 @@ export function EarlyDropoffDialog({
             style={{ maxHeight: '90%' }}
           >
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20 }}>
-              <Text className="text-xl font-bold text-ink">Xuống sớm</Text>
-              <Text className="text-muted mt-3">Điểm xuống: vị trí xe khi gửi yêu cầu.</Text>
+              <Text className="text-xl font-bold text-ink">
+                {quote ? 'Yêu cầu xuống sớm' : requestLabel}
+              </Text>
+              <Text className="text-muted mt-3">
+                Điểm trả đề xuất là vị trí xe lúc gửi yêu cầu. Chỉ ghi nhận khi tài xế xác nhận
+                khách đã xuống xe.
+              </Text>
               {open && quote?.latitude != null && quote.longitude != null && (
                 <React.Suspense fallback={<Text className="text-muted">Đang tải bản đồ…</Text>}>
                   <PointMap
@@ -86,7 +97,7 @@ export function EarlyDropoffDialog({
                         longitude: quote.longitude,
                         color: colors.danger,
                         variant: 'pin',
-                        title: 'Điểm xuống',
+                        title: 'Điểm trả đề xuất',
                       },
                     ]}
                   />
@@ -102,9 +113,11 @@ export function EarlyDropoffDialog({
                   <Text className="text-muted mt-2">
                     Vẫn chịu phần chặng đã đặt còn lại. Tiền chốt không đổi khi có khách lên sau.
                   </Text>
-                  {isDriver && !quote.passengerAccepted && (
-                    <Text className="text-warning-text mt-2">Chờ khách đồng ý.</Text>
-                  )}
+                  <Text className="text-warning-text mt-2">
+                    {quote.passengerAccepted
+                      ? 'Khách đã đồng ý. Chờ tài xế xác nhận trả khách.'
+                      : 'Chờ hành khách đồng ý xuống sớm.'}
+                  </Text>
                 </>
               ) : (
                 <TextInput
@@ -134,21 +147,23 @@ export function EarlyDropoffDialog({
                   <Text className="text-primary font-semibold">Cập nhật yêu cầu</Text>
                 </Pressable>
               )}
-              <Pressable
-                accessibilityRole="button"
-                disabled={
-                  busy ||
-                  loading ||
-                  !!queryError ||
-                  (!!quote && isDriver && !quote.passengerAccepted)
-                }
-                onPress={() => void run()}
-                className="min-h-11 items-center justify-center bg-primary rounded-xl p-3 mt-4 disabled:opacity-40"
-              >
-                <Text className="text-on-primary font-bold">
-                  {busy ? 'Đang lưu…' : !quote ? 'Gửi yêu cầu' : isDriver ? 'Trả khách' : 'Đồng ý'}
-                </Text>
-              </Pressable>
+              {(!quote || isDriver || !quote.passengerAccepted) && (
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={
+                    busy ||
+                    loading ||
+                    !!queryError ||
+                    (!!quote && isDriver && !quote.passengerAccepted)
+                  }
+                  onPress={() => void run()}
+                  className="min-h-11 items-center justify-center bg-primary rounded-xl p-3 mt-4 disabled:opacity-40"
+                >
+                  <Text className="text-on-primary font-bold">
+                    {busy ? 'Đang lưu…' : actionLabel}
+                  </Text>
+                </Pressable>
+              )}
               <Pressable
                 accessibilityRole="button"
                 disabled={busy}
