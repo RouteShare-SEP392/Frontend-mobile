@@ -138,6 +138,7 @@ export function BookingJourneyMap({
     [overview, saved.route.polyline, markers, segment],
   );
   const selected = markers.find((marker) => marker.id === selectedId);
+  const hasSeparatePickup = markers.some((marker) => marker.id === 'requested-pickup');
   return (
     <View className="bg-surface rounded-3xl overflow-hidden mb-4 border border-border">
       <View className="px-4 flex-row items-center justify-between">
@@ -164,8 +165,9 @@ export function BookingJourneyMap({
       />
       {markers.some((marker) => marker.id?.startsWith('requested-')) && (
         <Text className="px-4 py-3 text-sm text-muted">
-          Ghim xám là địa chỉ bạn chọn. Ghim xanh và đỏ là điểm đón và trả trên tuyến; hãy kiểm tra
-          hai điểm này trước khi đặt.
+          {hasSeparatePickup
+            ? 'Tài xế đón bạn tại ghim xanh trên tuyến. Ghim xám là địa chỉ bạn chọn; bạn cần đến ghim xanh để lên xe.'
+            : 'Ghim xám là địa chỉ trả bạn chọn. Tài xế trả bạn tại ghim đỏ trên tuyến.'}
         </Text>
       )}
       {selected && (

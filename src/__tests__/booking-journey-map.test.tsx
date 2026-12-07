@@ -89,7 +89,7 @@ it('keeps requested addresses separate from both confirmed route endpoints', asy
       trip={trip}
       preview={{
         ...preview,
-        requestedPickupLatitude: 10.009,
+        requestedPickupLatitude: 9.991,
         requestedDropoffLatitude: 11.013,
       }}
     />,
@@ -98,10 +98,11 @@ it('keeps requested addresses separate from both confirmed route endpoints', asy
     expect.arrayContaining([
       expect.objectContaining({ id: 'pickup', latitude: 10, variant: 'pin' }),
       expect.objectContaining({ id: 'dropoff', latitude: 11, variant: 'pin' }),
-      expect.objectContaining({ id: 'requested-pickup', latitude: 10.009 }),
+      expect.objectContaining({ id: 'requested-pickup', latitude: 9.991 }),
       expect.objectContaining({ id: 'requested-dropoff', latitude: 11.013 }),
     ]),
   );
+  expect(view.getByText(/Tài xế đón bạn tại ghim xanh trên tuyến/)).toBeTruthy();
   await fireEvent.press(view.getByLabelText('Tập trung chặng của bạn'));
   expect(mockMapProps.fitPoints).toEqual(
     expect.arrayContaining([
