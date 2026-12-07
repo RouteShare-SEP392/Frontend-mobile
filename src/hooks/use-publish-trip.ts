@@ -107,7 +107,7 @@ export function usePublishTrip(
   const routeVersion = useRef(0);
 
   // Step 3: Pricing & Route Computation
-  const [costPerKm, setCostPerKm] = useState<number>(1200); // 1.200đ / km mặc định
+  const [costPerKm, setCostPerKm] = useState<number>(Number.NaN);
   const [isRouteCurrent, setRouteCurrent] = useState(false);
   const [routeBusy, setRouteBusy] = useState(false);
   const [routeData, setRouteData] = useState<PublishRouteData | null>(null);
@@ -792,6 +792,7 @@ export function usePublishTrip(
     setSubmissionError(null);
     setOrigin(null);
     setDestination(null);
+    setCostPerKm(Number.NaN);
     waypointDraft.resetWaypoints();
     setCurrentStep(1);
   };
