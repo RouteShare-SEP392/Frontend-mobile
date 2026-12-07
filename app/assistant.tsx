@@ -47,6 +47,7 @@ import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-c
 import { Badge, RecurringBadge } from '@/components/ui/primitives';
 import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
 import { TripHistoryHeading } from '@/components/trips/trip-history-heading';
+import { useTripSearchStore } from '@/stores/use-search-store';
 
 function AssistantProgress({ label }: { label: string }) {
   const opacity = useSharedValue(1);
@@ -769,7 +770,10 @@ function AssistantChat({ owner }: { owner: string }) {
             <View className="flex-row gap-2">
               <Pressable
                 accessibilityRole="button"
-                onPress={() => router.push('/search')}
+                onPress={() => {
+                  useTripSearchStore.getState().reset();
+                  router.push('/search');
+                }}
                 className="min-h-12 min-w-0 flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-primary-soft px-2 py-3 active:opacity-80"
               >
                 <Icon icon={Search} tone="primary" size="sm" />
