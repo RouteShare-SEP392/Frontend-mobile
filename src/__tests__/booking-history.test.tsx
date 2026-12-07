@@ -81,7 +81,9 @@ it('shows real money, saved map and actual journey while keeping the appointment
   expect(ui.getByText('Còn phải trả')).toBeTruthy();
   expect(ui.getByText('Chưa ghi nhận phương thức')).toBeTruthy();
   expect(ui.queryByText(/Giảm giá/)).toBeNull();
-  await fireEvent.press(ui.getByRole('button', { name: /Xem chi tiết thanh toán/, expanded: true }));
+  await fireEvent.press(
+    ui.getByRole('button', { name: /Xem chi tiết thanh toán/, expanded: true }),
+  );
   expect(ui.queryByText('Còn phải trả')).toBeNull();
   expect(mockMap).toHaveBeenCalled();
   expect(ui.getAllByText('RS123')).toHaveLength(1);
