@@ -77,10 +77,12 @@ it('shows real money, saved map and actual journey while keeping the appointment
   await fireEvent.press(ui.getByLabelText(/Xem chi tiết thanh toán/));
   expect(ui.getByText('15.000 đ')).toBeTruthy();
   expect(ui.getByText('Tổng tiền đã chốt')).toBeTruthy();
-  expect(ui.getAllByText('12.345,67 đ')).toHaveLength(2);
+  expect(ui.getAllByText('12.345,67 đ')).toHaveLength(3);
+  expect(ui.getByText('Còn phải trả')).toBeTruthy();
   expect(ui.getByText('Chưa ghi nhận phương thức')).toBeTruthy();
   expect(ui.queryByText(/Giảm giá/)).toBeNull();
-  await fireEvent.press(ui.getByText('Đóng'));
+  await fireEvent.press(ui.getByRole('button', { name: /Xem chi tiết thanh toán/, expanded: true }));
+  expect(ui.queryByText('Còn phải trả')).toBeNull();
   expect(mockMap).toHaveBeenCalled();
   expect(ui.getAllByText('RS123')).toHaveLength(1);
   expect(ui.getByText(/Hẹn đón:.*08:00/)).toBeTruthy();
@@ -105,7 +107,7 @@ it('shows the saved discount separately from the finalized amount', async () => 
   await fireEvent.press(ui.getByLabelText(/Xem chi tiết thanh toán/));
   expect(ui.getByText('Giá trước giảm')).toBeTruthy();
   expect(ui.getByText('14.000 đ')).toBeTruthy();
-  expect(ui.getByText('Giảm giá (10%)')).toBeTruthy();
+  expect(ui.getByText('Giảm giá khách quen (10%)')).toBeTruthy();
   expect(ui.getByText('−1.400 đ')).toBeTruthy();
 });
 it('keeps canceled debts and reported absence separate from successful rides', async () => {
