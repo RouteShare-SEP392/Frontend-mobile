@@ -142,7 +142,7 @@ export function DriverTripHistoryRow({
 function HistoryAmount({ fare, incoming = false }: { fare: string; incoming?: boolean }) {
   return (
     <Text
-      className={incoming ? 'text-base font-normal text-primary' : 'text-base font-normal text-ink'}
+      className={`text-right text-lg font-bold tabular-nums ${incoming ? 'text-primary' : 'text-ink'}`}
     >
       {incoming ? '+' : ''}
       {fare.replace(/ đ$/, '')}
