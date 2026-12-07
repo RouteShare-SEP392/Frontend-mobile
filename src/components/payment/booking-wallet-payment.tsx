@@ -39,7 +39,6 @@ export function BookingWalletPayment({
 }) {
   const [showHoldNote, setShowHoldNote] = useState(false);
   const walletChecked = selected && !changed;
-  if (!quote && !selected) return null;
   return (
     <Card className="gap-2 p-3">
       <Text accessibilityRole="header" className="mb-1 font-bold text-ink">
