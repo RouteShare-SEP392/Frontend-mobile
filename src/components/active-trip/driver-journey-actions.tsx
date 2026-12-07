@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -10,6 +9,9 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Button } from '@/components/ui/button';
+import { PaymentMethodIcon } from '@/components/fare-breakdown/payment-method-icon';
+import { WalletCoin } from '@/components/payment/wallet-movement-icon';
 import { useApolloClient } from '@apollo/client/react';
 import { gql } from '@apollo/client';
 import type { ActiveTripView } from '@/types/active-trip';
@@ -39,6 +41,7 @@ export function DriverJourneyActions({
     [input, setInput] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null);
+  const [credited, setCredited] = useState<string | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -94,7 +97,7 @@ export function DriverJourneyActions({
           },
         });
       if (!mounted.current) return;
-      if (action === 'ALIGHT' && walletCredit != null && next.bookingId) {
+      if (action === 'ALIGHT' && next.bookingId) {
         void client
           .query<{ bookingWalletDropoffCredit: string | null }>({
             query: WALLET_DROPOFF_CREDIT,
@@ -104,10 +107,7 @@ export function DriverJourneyActions({
           .then(({ data }) => {
             const credited = data?.bookingWalletDropoffCredit;
             if (mounted.current && credited != null && BigInt(credited) > 0n) {
-              Alert.alert(
-                'Đã nhận tiền chuyến qua ví',
-                `${BigInt(credited).toLocaleString('vi-VN')} xu đã được cộng vào ví.`,
-              );
+              setCredited(credited);
             }
           })
           .catch(() => undefined);
@@ -133,6 +133,36 @@ export function DriverJourneyActions({
   };
   return (
     <View className="mt-3">
+      {credited != null && (
+        <Modal transparent animationType="fade" onRequestClose={() => setCredited(null)}>
+          <View className="flex-1 justify-center bg-ink/40 p-5">
+            <View accessibilityViewIsModal className="gap-4 rounded-3xl bg-surface p-5">
+              <View className="flex-row items-center gap-3">
+                <PaymentMethodIcon method="WALLET" />
+                <Text accessibilityRole="header" className="flex-1 text-lg font-bold text-ink">
+                  Đã nhận tiền chuyến qua ví
+                </Text>
+              </View>
+              <View className="gap-1 rounded-2xl bg-primary-soft p-4">
+                <Text className="text-sm text-primary">Đã cộng vào Ví RouteShare</Text>
+                <View
+                  className="flex-row items-center gap-2"
+                  accessible
+                  accessibilityLabel={`Đã cộng ${BigInt(credited).toLocaleString('vi-VN')} xu`}
+                >
+                  <Text className="text-2xl font-bold text-primary">
+                    +{BigInt(credited).toLocaleString('vi-VN')}
+                  </Text>
+                  <WalletCoin />
+                </View>
+              </View>
+              <Button fullWidth onPress={() => setCredited(null)}>
+                Đóng
+              </Button>
+            </View>
+          </View>
+        </Modal>
+      )}
       {!actions.length && (
         <Text className="text-xs text-muted">
           {view.actionBlockedReason ?? 'Cần cập nhật trạng thái và GPS trước khi thao tác.'}

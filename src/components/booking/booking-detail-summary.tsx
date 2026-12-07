@@ -112,7 +112,14 @@ export function BookingDetailSummary({
   return (
     <>
       <View style={styles.card}>
-        <Badge label={state.label} tone={state.tone} variant="outline" />
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <Badge label={state.label} tone={state.tone} variant="outline" />
+          {booking.bookingCode && (
+            <Text selectable className="text-xs text-muted">
+              Mã đặt chỗ · {booking.bookingCode}
+            </Text>
+          )}
+        </View>
         {showStatusCopy && <Text style={styles.statusCopy}>{statusNote}</Text>}
         {booking.status === 'PENDING' && deadline && (
           <View style={styles.deadline}>

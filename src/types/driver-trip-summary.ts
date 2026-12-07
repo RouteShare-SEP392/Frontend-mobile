@@ -2,6 +2,10 @@ export interface DriverTripSummary {
   collectedAmount?: string | null;
   netCollectedAmount?: string | null;
   collectedPlatformFee?: string | null;
+  driverWalletCredit?: string | null;
+  walletPlatformCredit?: string | null;
+  cashCollectedAmount?: string | null;
+  cashPlatformFee?: string | null;
   walletFeeDebited?: string | null;
   walletFeeOutstanding?: string | null;
   uncollectedAmount?: string | null;

@@ -16,7 +16,11 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
   const amount = moneyLabel(fare.amount);
   const status = collectionLabel(booking, false);
   const paid = status === 'Đã thanh toán';
-  const method = paid && Number(fare.amount) > 0 ? booking.receiptMethod : null;
+  const method = booking.walletHeldVnd != null ? 'WALLET' : booking.receiptMethod;
+  const held = booking.walletOriginalHoldVnd ?? booking.walletHeldVnd;
+  const released = booking.walletReleasedVnd;
+  const settledByWallet = paid && method === 'WALLET';
+  const feePercent = booking.farePlatformFeePercent;
   const discount = Number(booking.discountAmount);
   const discountPercent = Number(booking.discountPercent);
   const receiptTime = booking.receiptConfirmedAt
@@ -47,15 +51,28 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
       {fare.finalized && booking.estimatedTotalAmount != null && (
         <FareLine label="Tạm tính lúc đặt" value={moneyLabel(booking.estimatedTotalAmount)} />
       )}
+      {fare.finalized && booking.baseAmount != null && (
+        <FareLine label="Phần chia thực tế" value={moneyLabel(booking.baseAmount)} />
+      )}
+      {fare.finalized && booking.platformFee != null && Number(booking.platformFee) > 0 && (
+        <FareLine
+          label={
+            feePercent == null
+              ? 'Phí nền tảng'
+              : `Phí nền tảng (${Number(feePercent).toLocaleString('vi-VN')}%)`
+          }
+          value={moneyLabel(booking.platformFee)}
+        />
+      )}
       {fare.finalized && discount > 0 && Number.isFinite(discount) && (
         <>
-          {booking.originalFareAmount != null && (
+          {booking.baseAmount == null && booking.originalFareAmount != null && (
             <FareLine label="Giá trước giảm" value={moneyLabel(booking.originalFareAmount)} />
           )}
           <FareLine
             label={
               Number.isFinite(discountPercent) && discountPercent > 0
-                ? `Giảm giá (${discountPercent.toLocaleString('vi-VN')}%)`
+                ? `Giảm giá khách quen (${discountPercent.toLocaleString('vi-VN')}%)`
                 : 'Giảm giá'
             }
             value={'−' + moneyLabel(booking.discountAmount)}
@@ -67,6 +84,23 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
         value={amount}
         strong
       />
+      {held != null && (
+        <FareLine
+          label={booking.walletHeldVnd != null ? 'Đang tạm giữ' : 'Đã tạm giữ lúc đặt'}
+          value={moneyLabel(held)}
+        />
+      )}
+      {settledByWallet && <FareLine label="Dùng từ khoản tạm giữ" value={amount} />}
+      {released != null && Number(released) > 0 && (
+        <FareLine label="Đã trả lại ví" value={moneyLabel(released)} />
+      )}
+      {fare.finalized && fare.amount != null && booking.collectionState != null && (
+        <FareLine
+          label="Còn phải trả"
+          value={paid || booking.collectionState === 'NOT_REQUIRED' ? moneyLabel('0') : amount}
+          strong
+        />
+      )}
       {fare.finalized && (
         <>
           <View className="my-3 h-px bg-border" />

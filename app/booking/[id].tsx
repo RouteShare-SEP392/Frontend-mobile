@@ -201,11 +201,7 @@ export default function BookingDetailScreen() {
                 onPress={rebookRoute ? () => rebook(rebookRoute) : undefined}
               />
             </View>
-          ) : (
-            <Text selectable className="text-xs text-muted text-center mt-4">
-              Mã đặt chỗ · {booking.bookingCode}
-            </Text>
-          )}
+          ) : null}
         </>
       ) : null}
     </Screen>

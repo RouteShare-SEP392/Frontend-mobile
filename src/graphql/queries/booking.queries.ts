@@ -14,6 +14,8 @@ export const BOOKING_FIELDS = gql`
     receiptMethod
     walletHeldVnd
     walletReleasedVnd
+    walletOriginalHoldVnd
+    farePlatformFeePercent
     walletDriverCreditVnd
     exemptionReason
     supportsDropoffSettlement
@@ -163,6 +165,10 @@ export const DRIVER_TRIP_SUMMARY_QUERY = gql`
       driverEarnings
       collectedAmount
       netCollectedAmount
+      driverWalletCredit
+      walletPlatformCredit
+      cashCollectedAmount
+      cashPlatformFee
       walletFeeDebited
       walletFeeOutstanding
       collectedPlatformFee

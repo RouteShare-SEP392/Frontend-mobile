@@ -1,32 +1,16 @@
+import { WalletCoin } from './wallet-movement-icon';
+import { Badge } from '@/components/ui/primitives';
 import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { PaymentMethodIcon } from '@/components/fare-breakdown/payment-method-icon';
 import type { BookingApi } from '@/types/booking-api';
-import { WalletCoin } from './wallet-movement-icon';
 
 const SWITCH_TO_CASH = gql`
   mutation SwitchBookingWalletToCash($id: ID!) {
     switchBookingWalletToCash(id: $id)
   }
 `;
-
-function WalletStatusAmount({ label, amount }: { label: string; amount: string }) {
-  const formatted = amount.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${label} ${formatted} xu`}
-      className="flex-row flex-wrap items-center gap-x-1"
-    >
-      <Text className="text-muted">{label}</Text>
-      <View className="flex-row items-center gap-1">
-        <Text className="font-semibold text-ink">{formatted}</Text>
-        <WalletCoin size={16} />
-      </View>
-    </View>
-  );
-}
 
 export function BookingWalletStatus({
   booking,
@@ -60,15 +44,41 @@ export function BookingWalletStatus({
   };
   return (
     <View className="mb-4 gap-2 rounded-2xl border border-border p-3">
-      <View className="flex-row items-center gap-2">
+      <View className="flex-row flex-wrap items-center gap-2">
         <PaymentMethodIcon method="WALLET" />
-        <Text className="flex-1 font-bold text-ink">
-          Ví RouteShare · {paid ? 'Đã thanh toán' : 'Đang tạm giữ'}
-        </Text>
+        <Text className="grow font-bold text-ink">Ví RouteShare</Text>
+        <Badge
+          tone={paid ? 'success' : 'warning'}
+          label={paid ? 'Đã thanh toán' : 'Đang tạm giữ'}
+        />
       </View>
-      {held != null && <WalletStatusAmount label="Đã tạm giữ" amount={held} />}
+      {held != null && (
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <Text className="text-muted">Khoản đang giữ</Text>
+          <View
+            className="flex-row items-center gap-1"
+            accessible
+            accessibilityLabel={`${BigInt(held).toLocaleString('vi-VN')} xu`}
+          >
+            <Text className="font-semibold text-ink">{BigInt(held).toLocaleString('vi-VN')}</Text>
+            <WalletCoin size={16} />
+          </View>
+        </View>
+      )}
       {released != null && BigInt(released) > 0n && (
-        <WalletStatusAmount label="Đã trả về số dư khả dụng" amount={released} />
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <Text className="text-muted">Đã trả lại ví</Text>
+          <View
+            className="flex-row items-center gap-1"
+            accessible
+            accessibilityLabel={`${BigInt(released).toLocaleString('vi-VN')} xu`}
+          >
+            <Text className="font-semibold text-success">
+              +{BigInt(released).toLocaleString('vi-VN')}
+            </Text>
+            <WalletCoin size={16} />
+          </View>
+        </View>
       )}
       {canChange && (
         <Pressable
