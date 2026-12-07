@@ -76,8 +76,31 @@ export function DriverFareSummary({
           label="Phí nền tảng của khoản đã thu"
           value={moneyLabel(summary.collectedPlatformFee)}
         />
+        {summary.driverWalletCredit != null && (
+          <FareLine
+            label="Đã cộng vào ví tài xế"
+            value={moneyLabel(summary.driverWalletCredit)}
+            strong
+          />
+        )}
+        {Number(summary.walletPlatformCredit) > 0 && (
+          <FareLine
+            label="Phí đã khấu trừ khi thanh toán qua ví"
+            value={moneyLabel(summary.walletPlatformCredit)}
+          />
+        )}
+        {summary.cashCollectedAmount != null && (
+          <FareLine
+            label="Đã thu tiền mặt"
+            value={moneyLabel(summary.cashCollectedAmount)}
+            strong
+          />
+        )}
+        {Number(summary.cashPlatformFee) > 0 && (
+          <FareLine label="Phí nền tảng của tiền mặt" value={moneyLabel(summary.cashPlatformFee)} />
+        )}
         {Number(summary.walletFeeDebited) > 0 ? (
-          <FareLine label="Đã trừ từ ví" value={moneyLabel(summary.walletFeeDebited)} />
+          <FareLine label="Đã trừ phí từ ví tài xế" value={moneyLabel(summary.walletFeeDebited)} />
         ) : null}
         {Number(summary.walletFeeOutstanding) > 0 ? (
           <FareLine
@@ -140,6 +163,7 @@ function HistoryFareBooking({ booking }: { booking: BookingApi }) {
   const discount = Number(booking.discountAmount);
   const hasDiscount = Number.isFinite(discount) && discount > 0;
   const percent = Number(booking.discountPercent);
+  const expandable = hasDiscount || method != null || booking.platformFee != null;
   const name = booking.passengerDisplayName || 'Hành khách';
   const amount = moneyLabel(booking.totalAmount);
   const row = (
@@ -167,7 +191,7 @@ function HistoryFareBooking({ booking }: { booking: BookingApi }) {
   );
   return (
     <View className="border-b border-border">
-      {hasDiscount ? (
+      {expandable ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={'Chi tiết giá ' + name}
@@ -181,11 +205,32 @@ function HistoryFareBooking({ booking }: { booking: BookingApi }) {
       ) : (
         <View className="min-h-11 flex-row items-center gap-2 py-2">{row}</View>
       )}
-      {hasDiscount && expanded ? (
+      {expandable && expanded ? (
         <View className="pb-2">
-          <FareLine label="Giá gốc" value={moneyLabel(booking.originalFareAmount)} />
-          <FareLine label="Giảm giá" value={'−' + moneyLabel(booking.discountAmount)} />
-          <FareLine label="Khách phải trả" value={amount} strong />
+          {method && <FareLine label="Phương thức" value={PAYMENT_METHOD_LABEL[method]} />}
+          {hasDiscount && booking.originalFareAmount != null && (
+            <FareLine label="Giá trước giảm" value={moneyLabel(booking.originalFareAmount)} />
+          )}
+          {hasDiscount && (
+            <FareLine
+              label="Giảm giá khách quen"
+              value={'−' + moneyLabel(booking.discountAmount)}
+            />
+          )}
+          {Number(booking.platformFee) > 0 && (
+            <FareLine label="Phí nền tảng" value={moneyLabel(booking.platformFee)} />
+          )}
+          <FareLine
+            label={booking.collectionState === 'RECEIVED' ? 'Khách đã trả' : 'Cước đã chốt'}
+            value={amount}
+          />
+          {method === 'WALLET' && booking.walletDriverCreditVnd != null && (
+            <FareLine
+              label="Đã cộng vào ví tài xế"
+              value={moneyLabel(booking.walletDriverCreditVnd)}
+              strong
+            />
+          )}
         </View>
       ) : null}
     </View>

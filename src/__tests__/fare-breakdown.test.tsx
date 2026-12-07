@@ -4,6 +4,7 @@ import {
   BookingFareSummary,
   DriverFareSummary,
 } from '@/components/fare-breakdown/fare-breakdown-content';
+import { BookingFareDetails } from '@/components/booking/booking-fare-details';
 import { bookingFare, moneyLabel, collectionLabel } from '@/lib/fare-breakdown';
 import type { BookingApi } from '@/types/booking-api';
 import type { DriverTripSummary } from '@/types/driver-trip-summary';
@@ -39,6 +40,26 @@ it('keeps collection separate from completion, including zero and legacy unknown
   expect(bookingFare(booking({ status: 'CANCELLED' })).amount).toBe('15302.49');
   expect(bookingFare(booking({ status: 'CANCELLED', fareStatus: 'ESTIMATED' })).amount).toBeNull();
 });
+it('shows the recorded amount returned from a completed wallet booking', async () => {
+  const ui = await render(
+    <BookingFareDetails
+      booking={booking({
+        receiptMethod: 'WALLET',
+        collectionState: 'RECEIVED',
+        totalAmount: '9500',
+        estimatedTotalAmount: '28500',
+        walletOriginalHoldVnd: '28500',
+        walletReleasedVnd: '19000',
+      })}
+    />,
+  );
+  expect(ui.queryByText('Đã trả lại ví')).toBeNull();
+  await fireEvent.press(ui.getByRole('button', { name: 'Xem chi tiết thanh toán, 9.500 đ' }));
+  expect(ui.getByText('Dùng từ khoản tạm giữ')).toBeTruthy();
+  expect(ui.getByText('19.000 đ')).toBeTruthy();
+  expect(ui.getByText('0 đ')).toBeTruthy();
+});
+
 it('renders a different real amount for each booking and no mock discounts', async () => {
   const ui = await render(<BookingFareSummary booking={booking()} />);
   expect(ui.getByText('15.302,49 đ')).toBeTruthy();
@@ -53,6 +74,10 @@ it('renders server driver totals separately from received money and preserves mi
     collectedAmount: '5000',
     netCollectedAmount: '4522.25',
     collectedPlatformFee: '500',
+    driverWalletCredit: '1900',
+    walletPlatformCredit: '100',
+    cashCollectedAmount: '3000',
+    cashPlatformFee: '400',
     walletFeeDebited: '300',
     walletFeeOutstanding: '200',
     uncollectedAmount: '15000',
@@ -85,18 +110,22 @@ it('renders server driver totals separately from received money and preserves mi
   expect(ui.queryByText('15.000 đ')).toBeNull();
   await fireEvent.press(ui.getByRole('button', { name: 'Tiền thực nhận, 4.522,25 đ' }));
   expect(ui.getByText('Khách đã thanh toán')).toBeTruthy();
+  expect(ui.getByText('Đã cộng vào ví tài xế')).toBeTruthy();
+  expect(ui.getByText('1.900 đ')).toBeTruthy();
+  expect(ui.getByText('Đã thu tiền mặt')).toBeTruthy();
+  expect(ui.getByText('3.000 đ')).toBeTruthy();
   expect(ui.getByText('Phí nền tảng của khoản đã thu')).toBeTruthy();
   expect(ui.getByText('500 đ')).toBeTruthy();
-  expect(ui.getByText('Đã trừ từ ví')).toBeTruthy();
+  expect(ui.getByText('Đã trừ phí từ ví tài xế')).toBeTruthy();
   expect(ui.getByText('300 đ')).toBeTruthy();
   expect(ui.getByText('Phí nền tảng còn thiếu')).toBeTruthy();
   expect(ui.getByText('200 đ')).toBeTruthy();
   expect(ui.queryByLabelText('Tiền mặt')).toBeNull();
   expect(ui.getByText('−10%')).toBeTruthy();
-  expect(ui.queryByText('Giá gốc')).toBeNull();
+  expect(ui.queryByText('Giá trước giảm')).toBeNull();
   await fireEvent.press(ui.getByRole('button', { name: 'Chi tiết giá Hành khách' }));
-  expect(ui.getByText('Giá gốc')).toBeTruthy();
+  expect(ui.getByText('Giá trước giảm')).toBeTruthy();
   expect(ui.getByText('16.302,49 đ')).toBeTruthy();
   expect(ui.getByText('−1.000 đ')).toBeTruthy();
-  expect(ui.getByText('Khách phải trả')).toBeTruthy();
+  expect(ui.getByText('Khách đã trả')).toBeTruthy();
 });

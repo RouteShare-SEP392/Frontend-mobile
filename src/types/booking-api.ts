@@ -25,6 +25,8 @@ export interface BookingApi {
   receiptMethod?: 'CASH' | 'BANK_TRANSFER' | 'WALLET' | null;
   walletHeldVnd?: string | null;
   walletReleasedVnd?: string | null;
+  walletOriginalHoldVnd?: string | null;
+  farePlatformFeePercent?: string | null;
   walletDriverCreditVnd?: string | null;
   exemptionReason?: string | null;
   supportsDropoffSettlement?: boolean | null;

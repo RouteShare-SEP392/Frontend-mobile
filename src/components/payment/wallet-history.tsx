@@ -1,7 +1,13 @@
 import { gql, NetworkStatus } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ChevronLeft, ChevronRight, ReceiptText } from 'lucide-react-native';
+import {
+  ChevronLeft,
+  ChevronRight,
+  LockKeyhole,
+  ReceiptText,
+  RotateCcw,
+} from 'lucide-react-native';
 import { WalletCoin, WalletMovementIcon } from './wallet-movement-icon';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Pressable, Text, View } from 'react-native';
@@ -16,6 +22,7 @@ const HISTORY = gql`
       id
       kind
       amountVnd
+      availableDeltaVnd
       status
       createdAt
       transactionCode
@@ -34,11 +41,11 @@ const filters = [
   ['FEE', 'Phí'],
 ] as const;
 const kinds = {
-  TOPUP: 'Nạp xu',
-  WITHDRAWAL: 'Rút xu',
+  TOPUP: 'Nạp tiền',
+  WITHDRAWAL: 'Rút tiền',
   FEE: 'Phí nền tảng',
   BOOKING_HOLD: 'Tạm giữ tiền chuyến',
-  BOOKING_RELEASE: 'Đã giải phóng xu',
+  BOOKING_RELEASE: 'Trả lại ví',
   BOOKING_PAYMENT: 'Thanh toán chuyến',
   BOOKING_INCOME: 'Thu nhập chuyến',
 };
@@ -66,6 +73,7 @@ type Entry = {
   id: string;
   kind: keyof typeof kinds;
   amountVnd: string;
+  availableDeltaVnd: string | null;
   status: string;
   createdAt: string;
   transactionCode: string;
@@ -191,6 +199,26 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
         const { tripId, bookingId } = entry;
         const success = ['CREDITED', 'SUCCEEDED'].includes(entry.status);
         const incoming = ['TOPUP', 'BOOKING_RELEASE', 'BOOKING_INCOME'].includes(entry.kind);
+        const fromHold = entry.kind === 'BOOKING_PAYMENT';
+        const delta = entry.availableDeltaVnd;
+        const sign =
+          fromHold || !success
+            ? ''
+            : delta == null
+              ? incoming
+                ? '+'
+                : '−'
+              : delta === '0'
+                ? ''
+                : delta.startsWith('-')
+                  ? '−'
+                  : '+';
+        const MovementIcon =
+          entry.kind === 'BOOKING_HOLD'
+            ? LockKeyhole
+            : entry.kind === 'BOOKING_RELEASE'
+              ? RotateCcw
+              : ReceiptText;
         const closed = ['CANCELLED', 'EXPIRED', 'FAILED'].includes(entry.status);
         const statusLabel =
           entry.kind === 'WITHDRAWAL' && entry.status === 'FAILED'
@@ -217,8 +245,11 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                 <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
                   <View className="min-w-24 max-w-full grow flex-row items-center gap-2">
                     <View className="h-9 w-9 shrink-0 items-center justify-center">
-                      {entry.kind === 'FEE' ? (
-                        <ReceiptText size={20} color={colors.primary} />
+                      {entry.kind === 'FEE' ||
+                      fromHold ||
+                      entry.kind === 'BOOKING_HOLD' ||
+                      entry.kind === 'BOOKING_RELEASE' ? (
+                        <MovementIcon size={20} color={colors.primary} />
                       ) : (
                         <WalletMovementIcon incoming={incoming} size={26} />
                       )}
@@ -232,12 +263,12 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                     <View
                       className="max-w-full flex-row items-center gap-1"
                       accessible
-                      accessibilityLabel={`${success ? (incoming ? 'Cộng ' : 'Trừ ') : ''}${amount(entry.amountVnd)} xu`}
+                      accessibilityLabel={`${sign === '+' ? 'Cộng ' : sign === '−' ? 'Trừ ' : ''}${amount(entry.amountVnd)} xu`}
                     >
                       <Text
-                        className={`shrink text-right font-bold tabular-nums ${success ? (incoming ? 'text-success' : 'text-danger') : 'text-ink'}`}
+                        className={`shrink text-right font-bold tabular-nums ${sign === '+' ? 'text-success' : sign === '−' ? 'text-danger' : 'text-ink'}`}
                       >
-                        {success ? (incoming ? '+' : '−') : ''}
+                        {sign}
                         {amount(entry.amountVnd)}
                       </Text>
                       <View className="shrink-0">
@@ -257,6 +288,28 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                 </View>
                 {open && (
                   <View className="gap-1 border-t border-border pt-2">
+                    {fromHold && (
+                      <View className="gap-1">
+                        <View className="flex-row flex-wrap items-center justify-between gap-1">
+                          <Text className="text-sm text-ink">Dùng từ khoản tạm giữ</Text>
+                          <View className="flex-row items-center gap-1">
+                            <Text className="font-semibold text-ink">
+                              {amount(entry.amountVnd)}
+                            </Text>
+                            <WalletCoin size={16} />
+                          </View>
+                        </View>
+                        {delta != null && BigInt(delta) > 0n && (
+                          <View className="flex-row flex-wrap items-center justify-between gap-1">
+                            <Text className="text-sm text-ink">Trả lại ví</Text>
+                            <View className="flex-row items-center gap-1">
+                              <Text className="font-semibold text-success">+{amount(delta)}</Text>
+                              <WalletCoin size={16} />
+                            </View>
+                          </View>
+                        )}
+                      </View>
+                    )}
                     <Text selectable className="text-sm text-ink">
                       Mã giao dịch RouteShare: {entry.transactionCode}
                     </Text>
@@ -298,13 +351,14 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                 <Button
                   variant="ghost"
                   onPress={() =>
-                    router.push({
-                      pathname: '/published-trip-detail',
-                      params: { id: tripId, bookingId },
-                    })
+                    router.push(
+                      entry.kind === 'FEE' || entry.kind === 'BOOKING_INCOME'
+                        ? { pathname: '/published-trip-detail', params: { id: tripId, bookingId } }
+                        : { pathname: '/booking/[id]', params: { id: bookingId } },
+                    )
                   }
                 >
-                  Xem chuyến đi
+                  Xem chi tiết đặt chỗ
                 </Button>
               ) : null}
             </View>
