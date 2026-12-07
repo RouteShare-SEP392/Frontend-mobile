@@ -99,7 +99,7 @@ jobs:
           set -euo pipefail
           entries=$(unzip -Z1 "artifacts/routeshare-${GITHUB_SHA::12}.apk")
           for abi in arm64-v8a x86_64; do
-            for library in libreactnative.so libhermes.so; do
+            for library in libreactnative.so libhermesvm.so; do
               if ! grep -Fxq "lib/$abi/$library" <<< "$entries"; then
                 echo "::error::Signed APK is missing $library for $abi."
                 exit 1
