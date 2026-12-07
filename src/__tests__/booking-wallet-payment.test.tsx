@@ -3,6 +3,21 @@ import { BookingWalletPayment } from '@/components/payment/booking-wallet-paymen
 
 const quote = { maximumVnd: '90000', availableVnd: '70000', reference: 'quote' };
 
+it('shows cash as the default even when the wallet is unavailable', async () => {
+  await render(
+    <BookingWalletPayment
+      selected={false}
+      changed={false}
+      shortfall={0n}
+      disabled={false}
+      onSelect={jest.fn()}
+      onOpenWallet={jest.fn()}
+    />,
+  );
+  expect(screen.getByRole('radio', { name: 'Tiền mặt', checked: true })).toBeTruthy();
+  expect(screen.queryByRole('radio', { name: 'Ví RouteShare' })).toBeNull();
+});
+
 it('keeps cash selected until the passenger explicitly chooses the wallet', async () => {
   const onSelect = jest.fn();
   await render(
