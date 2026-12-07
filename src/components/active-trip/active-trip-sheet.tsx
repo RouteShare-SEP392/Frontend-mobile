@@ -1,6 +1,7 @@
 import { PassengerDriverDetails } from './passenger-driver-details';
 import { PassengerTripCancel } from './passenger-trip-cancel';
 import { ActiveTripNextStop } from './active-trip-next-stop';
+import { PassengerNextStop } from './passenger-next-stop';
 import { DriverJourneyActions } from './driver-journey-actions';
 import { driverActions } from '@/lib/journey-actions';
 import { PassengerBoardingCode } from './passenger-boarding-code';
@@ -40,9 +41,7 @@ export function ActiveTripSheet({
     !!currentVehiclePosition(view.position, view.gpsMaxAgeSeconds, now) &&
     view.positionQuality === 'USABLE';
   const next = view.milestones[0];
-  const upcoming = groupMilestones(
-    view.milestones.filter((m) => view.role !== 'DRIVER' || m.id !== next?.id),
-  );
+  const upcoming = groupMilestones(view.milestones.filter((m) => m.id !== next?.id));
   const actions = view.role === 'DRIVER' ? driverActions(view, now) : [];
   const atThisPoint = groupMilestones(view.milestones)[0]?.items.filter((m) => m.bookingId) ?? [];
   const collection =
@@ -120,33 +119,7 @@ export function ActiveTripSheet({
         </Text>
       )}
       {next && view.role === 'PASSENGER' && (
-        <View className="bg-primary-soft rounded-2xl p-4 mt-4 border border-primary-border">
-          <Text className="font-bold text-primary">
-            Điểm tiếp theo ·{' '}
-            {next.type === 'PICKUP'
-              ? 'Đón khách'
-              : next.type === 'DROPOFF'
-                ? 'Điểm trả'
-                : next.type === 'REST'
-                  ? 'Nghỉ'
-                  : 'Điểm đến'}
-          </Text>
-          {!!next.passengerName && (
-            <Text className="font-bold text-ink mt-2">
-              {next.passengerName} · {next.seats} chỗ
-            </Text>
-          )}
-          <Text className="text-ink mt-1">{next.label}</Text>
-          {!!next.appointment && (
-            <Text className="mt-1 text-ink">Giờ hẹn: {activeTime(next.appointment)}</Text>
-          )}
-          <Text className="text-ink">
-            Xe dự kiến tới: {fresh ? activeTime(next.eta) : 'Đang cập nhật'}
-          </Text>
-          {fresh && view.distanceToNextMeters != null && (
-            <Text className="text-muted">{(view.distanceToNextMeters / 1000).toFixed(1)} km</Text>
-          )}
-        </View>
+        <PassengerNextStop stop={next} fresh={fresh} distanceMeters={view.distanceToNextMeters} />
       )}
       {view.role === 'DRIVER' && atThisPoint.length > 1 && (
         <Text className="text-xs text-muted mt-2">
@@ -238,7 +211,9 @@ export function ActiveTripSheet({
           <Text className="text-warning-text">Cần cập nhật vị trí xe trước khi duyệt.</Text>
         ))}
       {upcoming.length > 0 && (
-        <Text className="font-bold text-ink mt-5 mb-2">Các điểm tiếp theo</Text>
+        <Text className="font-bold text-ink mt-5 mb-2">
+          {view.role === 'PASSENGER' ? 'Các điểm sau đó' : 'Các điểm tiếp theo'}
+        </Text>
       )}
       {upcoming.map((g) => (
         <View key={g.id} className="border-b border-border py-3">
