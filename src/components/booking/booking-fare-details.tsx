@@ -94,13 +94,16 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
       {released != null && Number(released) > 0 && (
         <FareLine label="Đã trả lại ví" value={moneyLabel(released)} />
       )}
-      {fare.finalized && fare.amount != null && booking.collectionState != null && (
-        <FareLine
-          label="Còn phải trả"
-          value={paid || booking.collectionState === 'NOT_REQUIRED' ? moneyLabel('0') : amount}
-          strong
-        />
-      )}
+      {fare.finalized &&
+        fare.amount != null &&
+        booking.collectionState != null &&
+        !(paid && method === 'CASH') && (
+          <FareLine
+            label="Còn phải trả"
+            value={paid || booking.collectionState === 'NOT_REQUIRED' ? moneyLabel('0') : amount}
+            strong
+          />
+        )}
       {fare.finalized && (
         <>
           <View className="my-3 h-px bg-border" />
