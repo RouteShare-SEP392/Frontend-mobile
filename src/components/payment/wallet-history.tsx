@@ -193,7 +193,6 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
         const previous = entries[index - 1];
         const showDay = !previous || dayKey !== vietnamDayKey(previous.createdAt);
         const day = dayKey === today ? 'Hôm nay' : formatVietnamDisplayDate(entry.createdAt);
-        const label = kinds[entry.kind];
         const key = `${entry.kind}:${entry.id}`;
         const open = selected === key;
         const { tripId, bookingId } = entry;
@@ -201,8 +200,19 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
         const incoming = ['TOPUP', 'BOOKING_RELEASE', 'BOOKING_INCOME'].includes(entry.kind);
         const fromHold = entry.kind === 'BOOKING_PAYMENT';
         const delta = entry.availableDeltaVnd;
+        const returned = fromHold && success && delta != null && BigInt(delta) > 0n;
+        const label = returned
+          ? 'Trả lại tiền tạm giữ'
+          : fromHold
+            ? 'Thanh toán từ khoản tạm giữ'
+            : kinds[entry.kind];
+        const headlineAmount = fromHold
+          ? success && delta != null && delta !== '0'
+            ? delta.replace(/^-/, '')
+            : null
+          : entry.amountVnd;
         const sign =
-          fromHold || !success
+          !success || headlineAmount == null
             ? ''
             : delta == null
               ? incoming
@@ -216,7 +226,7 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
         const MovementIcon =
           entry.kind === 'BOOKING_HOLD'
             ? LockKeyhole
-            : entry.kind === 'BOOKING_RELEASE'
+            : returned || entry.kind === 'BOOKING_RELEASE'
               ? RotateCcw
               : ReceiptText;
         const closed = ['CANCELLED', 'EXPIRED', 'FAILED'].includes(entry.status);
@@ -256,25 +266,38 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                     </View>
                     <View className="min-w-0 shrink">
                       <Text className="font-semibold text-ink">{label}</Text>
+                      {fromHold && (
+                        <Text className="text-sm text-muted">
+                          Cước đã chốt {amount(entry.amountVnd)} xu
+                        </Text>
+                      )}
                       <Text className="text-sm text-muted">{time}</Text>
                     </View>
                   </View>
                   <View className="ml-auto max-w-full shrink-0 items-end gap-1">
-                    <View
-                      className="max-w-full flex-row items-center gap-1"
-                      accessible
-                      accessibilityLabel={`${sign === '+' ? 'Cộng ' : sign === '−' ? 'Trừ ' : ''}${amount(entry.amountVnd)} xu`}
-                    >
-                      <Text
-                        className={`shrink text-right font-bold tabular-nums ${sign === '+' ? 'text-success' : sign === '−' ? 'text-danger' : 'text-ink'}`}
+                    {headlineAmount != null ? (
+                      <View
+                        className="max-w-full flex-row items-center gap-1"
+                        accessible
+                        accessibilityLabel={`${sign === '+' ? 'Cộng ' : sign === '−' ? 'Trừ ' : ''}${amount(headlineAmount)} xu`}
                       >
-                        {sign}
-                        {amount(entry.amountVnd)}
-                      </Text>
-                      <View className="shrink-0">
-                        <WalletCoin size={16} />
+                        <Text
+                          className={`shrink text-right font-bold tabular-nums ${sign === '+' ? 'text-success' : sign === '−' ? 'text-danger' : 'text-ink'}`}
+                        >
+                          {sign}
+                          {amount(headlineAmount)}
+                        </Text>
+                        <View className="shrink-0">
+                          <WalletCoin size={16} />
+                        </View>
                       </View>
-                    </View>
+                    ) : fromHold && success ? (
+                      <Text className="text-right text-sm text-muted">
+                        {delta === '0'
+                          ? 'Số dư khả dụng không đổi'
+                          : 'Chưa có dữ liệu biến động số dư'}
+                      </Text>
+                    ) : null}
                     <View
                       className={`max-w-full rounded-lg px-2 py-1 ${closed ? 'bg-danger-soft' : success ? 'bg-success-soft' : pending ? 'bg-warning-soft' : 'bg-surface-muted'}`}
                     >
@@ -291,18 +314,20 @@ export function WalletHistory({ bookingId: filterBookingId }: { bookingId?: stri
                     {fromHold && (
                       <View className="gap-1">
                         <View className="flex-row flex-wrap items-center justify-between gap-1">
-                          <Text className="text-sm text-ink">Dùng từ khoản tạm giữ</Text>
-                          <View className="flex-row items-center gap-1">
+                          <Text className="min-w-40 flex-1 text-sm text-ink">
+                            Dùng từ khoản tạm giữ
+                          </Text>
+                          <View className="ml-auto flex-row items-center gap-1">
                             <Text className="font-semibold text-ink">
                               {amount(entry.amountVnd)}
                             </Text>
                             <WalletCoin size={16} />
                           </View>
                         </View>
-                        {delta != null && BigInt(delta) > 0n && (
+                        {returned && delta != null && (
                           <View className="flex-row flex-wrap items-center justify-between gap-1">
-                            <Text className="text-sm text-ink">Trả lại ví</Text>
-                            <View className="flex-row items-center gap-1">
+                            <Text className="min-w-24 flex-1 text-sm text-ink">Trả lại ví</Text>
+                            <View className="ml-auto flex-row items-center gap-1">
                               <Text className="font-semibold text-success">+{amount(delta)}</Text>
                               <WalletCoin size={16} />
                             </View>
