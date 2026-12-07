@@ -143,7 +143,7 @@
 - Flow 6 requires authoritative BOARD/ALIGHT and COMPLETED bookings for v2; legacy CONFIRMED bookings remain eligible without rewriting historical fare inputs. Drivers also require Trip COMPLETED. Reviews never gate completion/payment or automatically change conduct eligibility. Keep journey continuation in Flow 5.
 
 - Policy-versioned dropoff records ALIGHT and finalizes fare immediately; notify the passenger of the amount and revoke GPS. Owner-driver receipt confirmation is separate and can occur after trip completion. No passenger demo-payment button.
-- Preserve finalized fares and historical BOARD occupancy. Allow operational completion with "Chưa thu"; never infer receipt or passenger fault from lifecycle status.
+- Preserve finalized fares and historical BOARD occupancy. Require receipt confirmation for payable finalized fares before completing a dropoff-settlement trip; never infer receipt or passenger fault from lifecycle status.
 - Keep "Chưa thu" as a status only on the mobile receipt screen. Require explicit confirmation of the amount and actual receipt method; route payment disputes to support.
 - Voluntary early exit requires passenger consent to the point/amount/retained booked-route obligation plus driver exit confirmation. Remaining-interval base obligations cover later passengers even if unpaid; charge only uncovered costs, possibly zero. Distinguish financial obligations from physical occupancy and receipts; see master context.
 - Zero covered bookings require no receipt and add no duplicate platform fee. Breakdown waives onboard bookings only; preserve previously alighted finalized debts, including uncollected amounts, without automatic fault/refund.

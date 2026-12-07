@@ -18,3 +18,12 @@ it('uses server permission without inventing additional actions', () => {
 it('disables a previously allowed operation when telemetry becomes stale', () => {
   expect(driverActions(view, now + 31000)).toEqual([]);
 });
+
+it('withholds completion while the server still lists an uncollected fare', () => {
+  const finish = { ...view, allowedActions: ['COMPLETE'] } as ActiveTripView;
+  const uncollectedBookings = [{ bookingId: 'booking', totalAmount: '9600' }] as NonNullable<
+    ActiveTripView['uncollectedBookings']
+  >;
+  expect(driverActions({ ...finish, uncollectedBookings }, now)).toEqual([]);
+  expect(driverActions({ ...finish, uncollectedBookings: [] }, now)).toEqual(['COMPLETE']);
+});

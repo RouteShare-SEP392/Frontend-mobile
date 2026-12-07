@@ -9,7 +9,10 @@ export function driverActions(view: ActiveTripView, now: number): JourneyAction[
     view.nextMilestoneId !== view.milestones[0]?.id
   )
     return [];
-  return view.allowedActions ?? [];
+  const allowed = view.allowedActions ?? [];
+  return view.uncollectedBookings?.length
+    ? allowed.filter((action) => action !== 'COMPLETE')
+    : allowed;
 }
 export const JOURNEY_LABELS: Record<JourneyAction, string> = {
   ARRIVE_PICKUP: 'Đã đến điểm đón',

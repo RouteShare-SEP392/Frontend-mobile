@@ -3,7 +3,6 @@ import { PassengerTripCancel } from './passenger-trip-cancel';
 import { ActiveTripNextStop } from './active-trip-next-stop';
 import { PassengerNextStop } from './passenger-next-stop';
 import { DriverJourneyActions } from './driver-journey-actions';
-import { driverActions } from '@/lib/journey-actions';
 import { PassengerBoardingCode } from './passenger-boarding-code';
 import React from 'react';
 import { Text, View, Pressable, ScrollView } from 'react-native';
@@ -42,33 +41,33 @@ export function ActiveTripSheet({
     view.positionQuality === 'USABLE';
   const next = view.milestones[0];
   const upcoming = groupMilestones(view.milestones.filter((m) => m.id !== next?.id));
-  const actions = view.role === 'DRIVER' ? driverActions(view, now) : [];
   const atThisPoint = groupMilestones(view.milestones)[0]?.items.filter((m) => m.bookingId) ?? [];
   const collection =
-    view.role === 'DRIVER' &&
-    view.uncollectedBookings?.map((b) => (
-      <View key={b.bookingId}>
-        <View className="flex-row items-center justify-between mt-4">
-          <Text className="font-semibold text-ink flex-1" numberOfLines={1}>
-            {b.passengerName}
-          </Text>
-          <RepeatPassengerAction bookingId={b.bookingId} />
-        </View>
-        <BookingPaymentPanel
-          booking={{
-            ...b,
-            id: b.bookingId,
-            fareStatus: 'FINALIZED',
-            totalAmount: b.totalAmount,
-            collectionState: 'UNCONFIRMED',
-            supportsDropoffSettlement: true,
-          }}
-          isOwnerDriver
-        />
-      </View>
-    ));
+    view.role === 'DRIVER'
+      ? (view.uncollectedBookings ?? []).map((b) => (
+          <View key={b.bookingId}>
+            <View className="flex-row items-center justify-between mt-4">
+              <Text className="font-semibold text-ink flex-1" numberOfLines={1}>
+                {b.passengerName}
+              </Text>
+              <RepeatPassengerAction bookingId={b.bookingId} />
+            </View>
+            <BookingPaymentPanel
+              booking={{
+                ...b,
+                id: b.bookingId,
+                fareStatus: 'FINALIZED',
+                totalAmount: b.totalAmount,
+                collectionState: 'UNCONFIRMED',
+                supportsDropoffSettlement: true,
+              }}
+              isOwnerDriver
+            />
+          </View>
+        ))
+      : [];
   // At the final step the driver settles fares first, so the irreversible end action sits last.
-  const finishing = actions.length > 0 && actions.every((a) => a === 'COMPLETE');
+  const finishing = view.role === 'DRIVER' && next?.type === 'DESTINATION';
   return (
     <ScrollContainer
       style={{ flex: 1 }}
@@ -141,6 +140,12 @@ export function ActiveTripSheet({
           <Text className="text-sm font-semibold text-primary">{view.pendingCount}</Text>
           <Text className="text-sm font-semibold text-primary ml-auto">Xem ›</Text>
         </Pressable>
+      )}
+      {finishing && collection.length > 0 && (
+        <Text className="mt-3 font-semibold text-warning-text">
+          Còn {collection.length} khoản chưa xác nhận thu. Vui lòng xác nhận đã nhận tiền trước khi
+          kết thúc chuyến.
+        </Text>
       )}
       {finishing && collection}
       {view.role === 'DRIVER' && (
