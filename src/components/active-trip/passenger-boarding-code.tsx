@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, Text, View } from 'react-native';
+import { Info } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { ActivityIndicator, AppState, Pressable, Text, View } from 'react-native';
 import { useApolloClient } from '@apollo/client/react';
 import { useAuth } from '@/context/auth.context';
 import { BOARDING_CODE_QUERY } from '@/graphql/mutations/journey.mutations';
@@ -17,6 +19,7 @@ export function PassengerBoardingCode({ bookingId }: { bookingId: string }) {
   });
   const [revision, setRevision] = useState(0);
   const userId = user?.id;
+  const [showHelp, setShowHelp] = useState(false);
   useEffect(() => {
     const listener = AppState.addEventListener('change', (status) => {
       if (status === 'active') setRevision((current) => current + 1);
@@ -65,13 +68,26 @@ export function PassengerBoardingCode({ bookingId }: { bookingId: string }) {
   }, [userId, bookingId, revision, client]);
   return (
     <View className="bg-surface rounded-2xl border border-border p-4 mt-4">
-      <Text className="font-bold text-ink">Mã xác nhận đón</Text>
-      <Text className="text-3xl font-bold tracking-widest text-primary my-2">
+      <View className="flex-row items-center justify-between gap-2">
+        <Text className="flex-1 font-bold text-ink">Mã xác nhận đón</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cách dùng mã xác nhận đón"
+          accessibilityState={{ expanded: showHelp }}
+          onPress={() => setShowHelp(!showHelp)}
+          className="h-12 w-12 items-center justify-center"
+        >
+          <Icon icon={Info} size="sm" tone="muted" />
+        </Pressable>
+      </View>
+      <Text className="text-3xl font-bold text-center tracking-widest text-primary mb-2">
         {state.code ?? '— — — —'}
       </Text>
-      <Text className="text-muted text-xs">
-        Chỉ cung cấp mã khi bạn lên đúng xe. Mã dùng cho toàn bộ đặt chỗ.
-      </Text>
+      {showHelp && (
+        <Text className="text-muted text-xs">
+          Chỉ cung cấp mã khi bạn lên đúng xe. Mã dùng cho toàn bộ đặt chỗ.
+        </Text>
+      )}
       {state.offline && (
         <Text className="text-warning-text mt-2">
           {state.code
