@@ -78,6 +78,44 @@ it('shows the saved trip media and falls back when an image fails to load', asyn
   expect(ui.getByText('Honda Vision')).toBeTruthy();
 });
 
+it('shows the dropoff once and keeps its appointment when the live position becomes unavailable', async () => {
+  const dropoff = {
+    id: 'dropoff',
+    type: 'DROPOFF',
+    label: 'Nhà Văn hóa Sinh viên TP.HCM, Đông Hòa, Hồ Chí Minh',
+    latitude: 10.8,
+    longitude: 106.8,
+    routeMeters: 7600,
+    appointment: '2026-12-07T15:00:00Z',
+    eta: '2026-12-07T15:03:00Z',
+  };
+  const currentView: ActiveTripView = {
+    ...view,
+    boardedAt: '2026-12-07T14:45:00Z',
+    milestones: [dropoff],
+    distanceToNextMeters: 7600,
+    positionQuality: 'USABLE',
+    position: {
+      latitude: 10.8,
+      longitude: 106.7,
+      accuracyMeters: 5,
+      sampledAt: new Date(0).toISOString(),
+    },
+  };
+  const ui = await render(sheet(currentView));
+  expect(ui.getAllByText(dropoff.label)).toHaveLength(1);
+  expect(ui.queryByText('Các điểm sau đó')).toBeNull();
+  expect(ui.getByText('22:00')).toBeTruthy();
+  expect(ui.getByText('22:03')).toBeTruthy();
+  expect(ui.getByText('7,6 km')).toBeTruthy();
+
+  await ui.rerender(sheet({ ...currentView, positionQuality: 'UNAVAILABLE' }));
+  expect(ui.getByText('22:00')).toBeTruthy();
+  expect(ui.getByText('Đang cập nhật')).toBeTruthy();
+  expect(ui.queryByText('22:03')).toBeNull();
+  expect(ui.queryByText('7,6 km')).toBeNull();
+});
+
 it('cancels only the passenger booking after explicit confirmation', async () => {
   mockCancel.mockResolvedValueOnce({
     data: { cancelBooking: { id: 'booking', status: 'CANCELLED' } },

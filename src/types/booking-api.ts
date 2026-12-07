@@ -34,6 +34,10 @@ export interface BookingApi {
   cancellationExplanation?: string | null;
   seatsBooked: number;
   estimatedTotalAmount: string | null;
+  estimatedFareDetails?: Pick<
+    import('@/types/trip-result').EstimatedFareDetails,
+    'baseAmount' | 'platformFee' | 'discountAmount'
+  > | null;
   plannedPickupTime: string;
   originalAcceptedPickupTime?: string | null;
   replacementTripId?: string | null;

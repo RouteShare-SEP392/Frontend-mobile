@@ -72,7 +72,7 @@ jobs:
       - run: npx expo prebuild --platform android --clean --no-install
       - name: Build APK
         working-directory: android
-        run: bash ./gradlew :app:assembleRelease --build-cache -PreactNativeArchitectures=arm64-v8a
+        run: bash ./gradlew :app:assembleRelease --build-cache -PreactNativeArchitectures=arm64-v8a,x86_64
       - name: Sign and verify APK
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -94,6 +94,18 @@ jobs:
             --out "artifacts/routeshare-${GITHUB_SHA::12}.apk" \
             android/app/build/outputs/apk/release/app-release.apk
           "$signer" verify --print-certs artifacts/*.apk
+      - name: Verify device and emulator libraries
+        run: |
+          set -euo pipefail
+          entries=$(unzip -Z1 "artifacts/routeshare-${GITHUB_SHA::12}.apk")
+          for abi in arm64-v8a x86_64; do
+            for library in libreactnative.so libhermes.so; do
+              if ! grep -Fxq "lib/$abi/$library" <<< "$entries"; then
+                echo "::error::Signed APK is missing $library for $abi."
+                exit 1
+              fi
+            done
+          done
       - uses: actions/upload-artifact@v4
         id: upload
         with:

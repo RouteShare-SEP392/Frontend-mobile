@@ -107,6 +107,11 @@ export const BOOKING_QUERY = gql`
       ...BookingFields
       bookedDistanceMeters
       originalFareAmount
+      estimatedFareDetails {
+        baseAmount
+        platformFee
+        discountAmount
+      }
     }
   }
   ${BOOKING_FIELDS}

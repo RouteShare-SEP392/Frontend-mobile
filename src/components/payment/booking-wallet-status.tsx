@@ -3,12 +3,30 @@ import { useMutation } from '@apollo/client/react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { PaymentMethodIcon } from '@/components/fare-breakdown/payment-method-icon';
 import type { BookingApi } from '@/types/booking-api';
+import { WalletCoin } from './wallet-movement-icon';
 
 const SWITCH_TO_CASH = gql`
   mutation SwitchBookingWalletToCash($id: ID!) {
     switchBookingWalletToCash(id: $id)
   }
 `;
+
+function WalletStatusAmount({ label, amount }: { label: string; amount: string }) {
+  const formatted = amount.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${label} ${formatted} xu`}
+      className="flex-row flex-wrap items-center gap-x-1"
+    >
+      <Text className="text-muted">{label}</Text>
+      <View className="flex-row items-center gap-1">
+        <Text className="font-semibold text-ink">{formatted}</Text>
+        <WalletCoin size={16} />
+      </View>
+    </View>
+  );
+}
 
 export function BookingWalletStatus({
   booking,
@@ -48,13 +66,9 @@ export function BookingWalletStatus({
           Ví RouteShare · {paid ? 'Đã thanh toán' : 'Đang tạm giữ'}
         </Text>
       </View>
-      {held != null && (
-        <Text className="text-muted">Đã tạm giữ {BigInt(held).toLocaleString('vi-VN')} xu</Text>
-      )}
+      {held != null && <WalletStatusAmount label="Đã tạm giữ" amount={held} />}
       {released != null && BigInt(released) > 0n && (
-        <Text className="text-muted">
-          Đã trả về số dư khả dụng {BigInt(released).toLocaleString('vi-VN')} xu
-        </Text>
+        <WalletStatusAmount label="Đã trả về số dư khả dụng" amount={released} />
       )}
       {canChange && (
         <Pressable

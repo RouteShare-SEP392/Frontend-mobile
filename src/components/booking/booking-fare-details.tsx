@@ -5,6 +5,7 @@ import {
 import React from 'react';
 import { Text, View } from 'react-native';
 import { FareDetailsDisclosure, FareLine } from '@/components/fare-breakdown/fare-card';
+import { EstimatedFare } from '@/components/fare-breakdown/estimated-fare';
 import { Badge } from '@/components/ui/primitives';
 import { UberGlyph } from '@/components/ui/uber-glyph';
 import { bookingFare, collectionLabel, historyTime, moneyLabel } from '@/lib/fare-breakdown';
@@ -22,9 +23,20 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
     ? historyTime(booking.receiptConfirmedAt)
     : undefined;
 
+  if (!fare.finalized && fare.amount != null) {
+    return (
+      <EstimatedFare
+        bookingDetail
+        payable={fare.amount}
+        details={booking.estimatedFareDetails}
+        discountPercent={discountPercent}
+      />
+    );
+  }
+
   return (
     <FareDetailsDisclosure
-      label={fare.finalized || fare.amount == null ? 'Tổng tiền' : 'Tạm tính'}
+      label="Tổng tiền"
       amount={amount}
       leading={method ? <PaymentMethodIcon method={method} /> : undefined}
       caption={fare.finalized ? status : undefined}
