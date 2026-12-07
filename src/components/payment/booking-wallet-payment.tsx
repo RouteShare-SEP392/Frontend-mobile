@@ -80,7 +80,9 @@ export function BookingWalletPayment({
             <View className="flex-row flex-wrap items-center gap-x-1">
               <Text className="text-sm text-muted">Khả dụng</Text>
               <View className="flex-row items-center gap-1">
-                <Text className="text-sm font-semibold text-ink">{walletAmount(quote.availableVnd)}</Text>
+                <Text className="text-sm font-semibold text-ink">
+                  {walletAmount(quote.availableVnd)}
+                </Text>
                 <WalletCoin size={16} />
               </View>
             </View>
@@ -128,7 +130,9 @@ export function BookingWalletPayment({
               onPress={onOpenWallet}
               className="min-h-11 flex-row flex-wrap items-center gap-1 border-t border-border py-2"
             >
-              <Text className="font-bold text-primary">Mở ví · Cần thêm {walletAmount(shortfall)}</Text>
+              <Text className="font-bold text-primary">
+                Mở ví · Cần thêm {walletAmount(shortfall)}
+              </Text>
               <WalletCoin size={16} />
             </Pressable>
           )}

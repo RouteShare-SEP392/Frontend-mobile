@@ -49,10 +49,16 @@ it('expands the saved estimate inline without changing the total or inferring mi
   expect(ui.queryByText('Phí nền tảng')).toBeNull();
 
   await ui.rerender(
-    <BookingFareDetails booking={{
-      ...pendingFare,
-      estimatedFareDetails: { baseAmount: '12048.40', platformFee: '3012.10', discountAmount: '60.50' },
-    }} />,
+    <BookingFareDetails
+      booking={{
+        ...pendingFare,
+        estimatedFareDetails: {
+          baseAmount: '12048.40',
+          platformFee: '3012.10',
+          discountAmount: '60.50',
+        },
+      }}
+    />,
   );
   expect(ui.getByText('15.000 đ')).toBeTruthy();
   expect(ui.getByText('Phần chia chi phí')).toBeTruthy();

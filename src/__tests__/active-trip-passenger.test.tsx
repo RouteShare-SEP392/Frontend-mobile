@@ -95,7 +95,12 @@ it('shows the dropoff once and keeps its appointment when the live position beco
     milestones: [dropoff],
     distanceToNextMeters: 7600,
     positionQuality: 'USABLE',
-    position: { latitude: 10.8, longitude: 106.7, accuracyMeters: 5, sampledAt: new Date(0).toISOString() },
+    position: {
+      latitude: 10.8,
+      longitude: 106.7,
+      accuracyMeters: 5,
+      sampledAt: new Date(0).toISOString(),
+    },
   };
   const ui = await render(sheet(currentView));
   expect(ui.getAllByText(dropoff.label)).toHaveLength(1);
