@@ -140,7 +140,13 @@ it('keeps the searched seat count and presents passenger ETA without a second se
       view.getByRole('button', { name: /Chi tiết giá dự kiến/, expanded: false }),
     );
     expect(view.getByText('Ưu đãi khách quen (20%)')).toBeTruthy();
-    expect(view.getByText('1.363,64 đ')).toBeTruthy();
+    expect(view.getByText('13.626 đ')).toBeTruthy();
+    expect(view.getByText('1.364 đ')).toBeTruthy();
+    expect(view.queryByText(/Giá dự kiến dựa trên chặng đi/)).toBeNull();
+    await fireEvent.press(view.getByRole('button', { name: 'Giải thích giá dự kiến' }));
+    expect(view.getByText(/Giá dự kiến dựa trên chặng đi/)).toBeTruthy();
+    await fireEvent.press(view.getByRole('button', { name: 'Giải thích giá dự kiến' }));
+    expect(view.queryByText(/Giá dự kiến dựa trên chặng đi/)).toBeNull();
     expect(view.queryByText('Làm tròn')).toBeNull();
     expect(view.getByText('12.000 đ')).toBeTruthy();
     await fireEvent.press(

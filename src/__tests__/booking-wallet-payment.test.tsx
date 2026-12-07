@@ -17,7 +17,7 @@ it('keeps cash selected until the passenger explicitly chooses the wallet', asyn
     />,
   );
   expect(screen.getByRole('radio', { name: 'Tiền mặt', checked: true })).toBeTruthy();
-  expect(screen.queryByText('Tạm giữ ngay 90.000 xu')).toBeNull();
+  expect(screen.queryByLabelText('Tạm giữ khi đặt chỗ 90.000 xu')).toBeNull();
   await fireEvent.press(screen.getByText('Ví RouteShare'));
   expect(onSelect).toHaveBeenCalledWith(true);
 });
@@ -35,7 +35,11 @@ it('shows the quoted hold and opens the wallet for the shortfall', async () => {
       onOpenWallet={onOpenWallet}
     />,
   );
-  expect(screen.getByText('Tạm giữ ngay 90.000 xu')).toBeTruthy();
+  expect(screen.getByRole('radio', { name: 'Ví RouteShare', checked: true })).toBeTruthy();
+  expect(screen.getByLabelText('Tạm giữ khi đặt chỗ 90.000 xu')).toBeTruthy();
+  expect(screen.queryByText(/Chốt tiền khi bạn xuống xe/)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Giải thích khoản tạm giữ' }));
+  expect(screen.getByText(/Chốt tiền khi bạn xuống xe/)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Mở ví · Cần thêm 20.000 xu' }));
   expect(onOpenWallet).toHaveBeenCalledTimes(1);
 });

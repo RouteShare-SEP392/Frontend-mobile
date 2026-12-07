@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { BookingHistorySummary } from '@/components/booking/booking-history-summary';
+import { BookingFareDetails } from '@/components/booking/booking-fare-details';
 import { ConfirmedPassengerItem } from '@/components/booking/driver-booking-items';
 import type { BookingApi } from '@/types/booking-api';
 jest.mock('@/features/booking-chat/booking-chat-link', () => ({
@@ -39,6 +40,29 @@ const booking = {
   pickupLabel: 'Điểm A',
   dropoffLabel: 'Điểm B',
 } as BookingApi;
+
+it('expands the saved estimate inline without changing the total or inferring missing fees', async () => {
+  const pendingFare: BookingApi = { ...booking, status: 'CONFIRMED', fareStatus: 'UNFINALIZED' };
+  const ui = await render(<BookingFareDetails booking={pendingFare} />);
+  await fireEvent.press(ui.getByRole('button', { name: /Tổng tiền dự kiến/, expanded: false }));
+  expect(ui.getByText('Đặt chỗ này chưa có bảng chi tiết giá.')).toBeTruthy();
+  expect(ui.queryByText('Phí nền tảng')).toBeNull();
+
+  await ui.rerender(
+    <BookingFareDetails booking={{
+      ...pendingFare,
+      estimatedFareDetails: { baseAmount: '12048.40', platformFee: '3012.10', discountAmount: '60.50' },
+    }} />,
+  );
+  expect(ui.getByText('15.000 đ')).toBeTruthy();
+  expect(ui.getByText('Phần chia chi phí')).toBeTruthy();
+  expect(ui.getByText('12.048 đ')).toBeTruthy();
+  expect(ui.getByText('Phí nền tảng')).toBeTruthy();
+  expect(ui.getByText('3.012 đ')).toBeTruthy();
+  expect(ui.queryByText('Chi tiết thanh toán')).toBeNull();
+  await fireEvent.press(ui.getByRole('button', { name: /Tổng tiền dự kiến/, expanded: true }));
+  expect(ui.queryByText('Phí nền tảng')).toBeNull();
+});
 it('shows real money, saved map and actual journey while keeping the appointment distinct', async () => {
   mockMap.mockClear();
   const ui = await render(<BookingHistorySummary booking={booking} />);
