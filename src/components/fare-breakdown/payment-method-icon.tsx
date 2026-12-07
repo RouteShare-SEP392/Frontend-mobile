@@ -17,9 +17,15 @@ const MOMO_COLOR = '#A50064';
 // eslint-disable-next-line routeshare/design-tokens
 const ZALOPAY_COLOR = '#0068FF';
 
-export function PaymentMethodIcon({ method }: { method: PaymentMethod }) {
+export function PaymentMethodIcon({
+  method,
+  compact = false,
+}: {
+  method: PaymentMethod;
+  compact?: boolean;
+}) {
   if (method === 'CASH') return <UberGlyph name="cash" size={24} tone="primary" />;
-  if (method === 'WALLET') return <UberTileIcon name="wallet" size={32} />;
+  if (method === 'WALLET') return <UberTileIcon name="wallet" size={compact ? 21 : 32} />;
   if (method === 'BANK_TRANSFER') return <UberGlyph name="wallet" size={24} tone="primary" />;
 
   return (

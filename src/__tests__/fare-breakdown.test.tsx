@@ -109,15 +109,16 @@ it('renders server driver totals separately from received money and preserves mi
   expect(ui.getByText('4.522,25 đ')).toBeTruthy();
   expect(ui.queryByText('15.000 đ')).toBeNull();
   await fireEvent.press(ui.getByRole('button', { name: 'Tiền thực nhận, 4.522,25 đ' }));
-  expect(ui.getByText('Khách đã thanh toán')).toBeTruthy();
+  expect(ui.queryByText('Khách đã thanh toán')).toBeNull();
   expect(ui.getByText('Đã cộng vào ví tài xế')).toBeTruthy();
-  expect(ui.getByText('1.900 đ')).toBeTruthy();
+  expect(ui.getByText('+1.900 đ')).toBeTruthy();
   expect(ui.getByText('Đã thu tiền mặt')).toBeTruthy();
-  expect(ui.getByText('3.000 đ')).toBeTruthy();
-  expect(ui.getByText('Phí nền tảng của khoản đã thu')).toBeTruthy();
-  expect(ui.getByText('500 đ')).toBeTruthy();
+  expect(ui.getByText('+3.000 đ')).toBeTruthy();
+  expect(ui.queryByText('Tổng phí nền tảng')).toBeNull();
+  expect(ui.getByText('−100 đ')).toBeTruthy();
+  expect(ui.getByText('−400 đ')).toBeTruthy();
   expect(ui.getByText('Đã trừ phí từ ví tài xế')).toBeTruthy();
-  expect(ui.getByText('300 đ')).toBeTruthy();
+  expect(ui.getByText('−300 đ')).toBeTruthy();
   expect(ui.getByText('Phí nền tảng còn thiếu')).toBeTruthy();
   expect(ui.getByText('200 đ')).toBeTruthy();
   expect(ui.queryByLabelText('Tiền mặt')).toBeNull();
@@ -128,4 +129,30 @@ it('renders server driver totals separately from received money and preserves mi
   expect(ui.getByText('16.302,49 đ')).toBeTruthy();
   expect(ui.getByText('−1.000 đ')).toBeTruthy();
   expect(ui.getByText('Khách đã trả')).toBeTruthy();
+});
+
+it('shows a fully debited cash fee once and preserves unclassified receipt totals', async () => {
+  const summary = {
+    collectedAmount: '28600',
+    netCollectedAmount: '22800',
+    collectedPlatformFee: '5800',
+    cashCollectedAmount: '28600',
+    cashPlatformFee: '5800',
+    walletFeeDebited: '5800',
+    walletFeeOutstanding: '0',
+  } as DriverTripSummary;
+  const ui = await render(<DriverFareSummary summary={summary} historyLayout />);
+  await fireEvent.press(ui.getByRole('button', { name: 'Tiền thực nhận, 22.800 đ' }));
+  expect(ui.getByText('+28.600 đ')).toBeTruthy();
+  expect(ui.getByText('−5.800 đ')).toBeTruthy();
+  expect(ui.getByText('Đã trừ từ ví tài xế')).toBeTruthy();
+  expect(ui.queryByText('Khách đã thanh toán')).toBeNull();
+  await ui.rerender(
+    <DriverFareSummary
+      summary={{ ...summary, collectedAmount: '30000', collectedPlatformFee: '6000' }}
+      historyLayout
+    />,
+  );
+  expect(ui.getByText('30.000 đ')).toBeTruthy();
+  expect(ui.getByText('−6.000 đ')).toBeTruthy();
 });

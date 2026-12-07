@@ -63,44 +63,92 @@ export function DriverFareSummary({
       collected.length > 0 &&
       !hasMoreBookings &&
       collected.every((booking) => booking.receiptMethod === 'CASH');
+    const cashFees = Number(summary.cashPlatformFee ?? 0);
+    const debitedFees = Number(summary.walletFeeDebited ?? 0);
+    const outstandingFees = Number(summary.walletFeeOutstanding ?? 0);
+    // Compare the breakdown with the server totals before hiding aggregate rows.
+    // Older receipts and other payment methods may not be covered by the split.
+    const hasMethodBreakdown =
+      summary.cashCollectedAmount != null || summary.driverWalletCredit != null;
+    const showTotalReceipts =
+      !hasMethodBreakdown ||
+      summary.collectedAmount == null ||
+      Math.abs(
+        Number(summary.collectedAmount) -
+          (Number(summary.cashCollectedAmount ?? 0) +
+            Number(summary.driverWalletCredit ?? 0) +
+            Number(summary.walletPlatformCredit ?? 0)),
+      ) >= 0.005;
+    const showTotalFees =
+      !hasMethodBreakdown ||
+      summary.collectedPlatformFee == null ||
+      Math.abs(
+        Number(summary.collectedPlatformFee) -
+          (cashFees + Number(summary.walletPlatformCredit ?? 0)),
+      ) >= 0.005;
+    const cashFeeFullyDebited =
+      cashFees > 0 && cashFees === debitedFees && outstandingFees === 0 && !showTotalFees;
     return (
       <TripSection
         title="Tiền thực nhận"
-        summary="Sau phí nền tảng"
         amount={driverHistoryProceedsLabel(summary.netCollectedAmount)}
         tone="cost"
         leading={receivedInCash ? <PaymentMethodIcon method="CASH" /> : undefined}
       >
-        <FareLine label="Khách đã thanh toán" value={moneyLabel(summary.collectedAmount)} />
-        <FareLine
-          label="Phí nền tảng của khoản đã thu"
-          value={moneyLabel(summary.collectedPlatformFee)}
-        />
+        {showTotalReceipts && (
+          <FareLine label="Khách đã thanh toán" value={moneyLabel(summary.collectedAmount)} />
+        )}
+        {showTotalFees && Number(summary.collectedPlatformFee) > 0 && (
+          <FareLine
+            label="Tổng phí nền tảng"
+            value={'−' + moneyLabel(summary.collectedPlatformFee)}
+            valueTone="deduction"
+          />
+        )}
         {summary.driverWalletCredit != null && (
           <FareLine
             label="Đã cộng vào ví tài xế"
-            value={moneyLabel(summary.driverWalletCredit)}
+            valueTone={Number(summary.driverWalletCredit) > 0 ? 'credit' : undefined}
+            value={
+              (Number(summary.driverWalletCredit) > 0 ? '+' : '') +
+              moneyLabel(summary.driverWalletCredit)
+            }
             strong
           />
         )}
         {Number(summary.walletPlatformCredit) > 0 && (
           <FareLine
-            label="Phí đã khấu trừ khi thanh toán qua ví"
-            value={moneyLabel(summary.walletPlatformCredit)}
+            label="Phí thanh toán qua ví"
+            detail="Đã khấu trừ trước khi cộng vào ví"
+            value={'−' + moneyLabel(summary.walletPlatformCredit)}
+            valueTone="deduction"
           />
         )}
         {summary.cashCollectedAmount != null && (
           <FareLine
             label="Đã thu tiền mặt"
-            value={moneyLabel(summary.cashCollectedAmount)}
+            valueTone={Number(summary.cashCollectedAmount) > 0 ? 'credit' : undefined}
+            value={
+              (Number(summary.cashCollectedAmount) > 0 ? '+' : '') +
+              moneyLabel(summary.cashCollectedAmount)
+            }
             strong
           />
         )}
-        {Number(summary.cashPlatformFee) > 0 && (
-          <FareLine label="Phí nền tảng của tiền mặt" value={moneyLabel(summary.cashPlatformFee)} />
+        {cashFees > 0 && (
+          <FareLine
+            label="Phí trên tiền mặt"
+            detail={cashFeeFullyDebited ? 'Đã trừ từ ví tài xế' : undefined}
+            value={'−' + moneyLabel(summary.cashPlatformFee)}
+            valueTone="deduction"
+          />
         )}
-        {Number(summary.walletFeeDebited) > 0 ? (
-          <FareLine label="Đã trừ phí từ ví tài xế" value={moneyLabel(summary.walletFeeDebited)} />
+        {debitedFees > 0 && !cashFeeFullyDebited ? (
+          <FareLine
+            label="Đã trừ phí từ ví tài xế"
+            value={'−' + moneyLabel(summary.walletFeeDebited)}
+            valueTone="deduction"
+          />
         ) : null}
         {Number(summary.walletFeeOutstanding) > 0 ? (
           <FareLine
@@ -182,8 +230,12 @@ function HistoryFareBooking({ booking }: { booking: BookingApi }) {
         ) : null}
       </View>
       {method ? (
-        <View accessible accessibilityLabel={PAYMENT_METHOD_LABEL[method]} className="shrink-0">
-          <PaymentMethodIcon method={method} />
+        <View
+          accessible
+          accessibilityLabel={PAYMENT_METHOD_LABEL[method]}
+          className="h-6 w-6 shrink-0 items-center justify-center"
+        >
+          <PaymentMethodIcon method={method} compact />
         </View>
       ) : null}
       <Text className="shrink-0 text-sm font-semibold text-ink">{amount}</Text>
@@ -218,7 +270,11 @@ function HistoryFareBooking({ booking }: { booking: BookingApi }) {
             />
           )}
           {Number(booking.platformFee) > 0 && (
-            <FareLine label="Phí nền tảng" value={moneyLabel(booking.platformFee)} />
+            <FareLine
+              label="Phí nền tảng"
+              value={'−' + moneyLabel(booking.platformFee)}
+              valueTone="deduction"
+            />
           )}
           <FareLine
             label={booking.collectionState === 'RECEIVED' ? 'Khách đã trả' : 'Cước đã chốt'}
@@ -227,7 +283,11 @@ function HistoryFareBooking({ booking }: { booking: BookingApi }) {
           {method === 'WALLET' && booking.walletDriverCreditVnd != null && (
             <FareLine
               label="Đã cộng vào ví tài xế"
-              value={moneyLabel(booking.walletDriverCreditVnd)}
+              valueTone={Number(booking.walletDriverCreditVnd) > 0 ? 'credit' : undefined}
+              value={
+                (Number(booking.walletDriverCreditVnd) > 0 ? '+' : '') +
+                moneyLabel(booking.walletDriverCreditVnd)
+              }
               strong
             />
           )}

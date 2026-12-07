@@ -18,25 +18,29 @@ export function FareLine({
   detail,
   value,
   strong = false,
+  valueTone = 'default',
 }: {
   label: string;
   detail?: string;
   value: string;
   strong?: boolean;
+  valueTone?: 'default' | 'credit' | 'deduction';
 }) {
+  const valueStyle =
+    valueTone === 'credit'
+      ? 'font-bold text-success'
+      : valueTone === 'deduction'
+        ? 'text-sm font-medium text-danger-strong'
+        : strong
+          ? 'font-bold text-ink'
+          : 'text-sm text-ink';
   return (
     <View className="flex-row flex-wrap items-start justify-between gap-x-3 gap-y-1 py-1.5">
       <View className="grow shrink basis-auto">
         <Text className={strong ? 'text-ink font-bold' : 'text-ink text-sm'}>{label}</Text>
         {!!detail && <Text className="text-muted text-xs mt-0.5">{detail}</Text>}
       </View>
-      <Text
-        className={
-          strong ? 'ml-auto text-right text-ink font-bold' : 'ml-auto text-right text-ink text-sm'
-        }
-      >
-        {value}
-      </Text>
+      <Text className={`ml-auto text-right tabular-nums ${valueStyle}`}>{value}</Text>
     </View>
   );
 }
