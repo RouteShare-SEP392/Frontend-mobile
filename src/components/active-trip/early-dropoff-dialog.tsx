@@ -110,6 +110,12 @@ export function EarlyDropoffDialog({
                   <Text className="text-xl font-bold text-ink mt-3">
                     Cần trả: {formatRecordedVnd(Number(quote.totalAmount))}
                   </Text>
+                  {isDriver && quote.walletDriverCreditVnd != null && (
+                    <Text className="mt-2 font-semibold text-primary">
+                      Dự kiến vào ví tài xế:{' '}
+                      {BigInt(quote.walletDriverCreditVnd).toLocaleString('vi-VN')} xu
+                    </Text>
+                  )}
                   <Text className="text-muted mt-2">
                     Vẫn chịu phần chặng đã đặt còn lại. Tiền chốt không đổi khi có khách lên sau.
                   </Text>

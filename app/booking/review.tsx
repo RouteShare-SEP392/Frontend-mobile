@@ -10,6 +10,7 @@ import { EstimatedFare } from '@/components/fare-breakdown/estimated-fare';
 import { luggageAllowedLabel } from '@/lib/luggage-label';
 import { ChevronLeft } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
+import { BookingWalletPayment } from '@/components/payment/booking-wallet-payment';
 
 export default function BookingReviewScreen() {
   const r = useBookingReview();
@@ -104,6 +105,15 @@ export default function BookingReviewScreen() {
             )}
           </View>
         )}
+        <BookingWalletPayment
+          quote={r.walletQuote}
+          selected={r.walletSelected}
+          changed={r.walletQuoteChanged}
+          shortfall={r.walletShortfall}
+          disabled={r.submitting || r.unknownOutcome}
+          onSelect={r.selectWallet}
+          onOpenWallet={r.openWallet}
+        />
         {r.trip?.recurringTemplateId && r.preview && (
           <RequestRecurringEnrollment
             key={r.trip.id}
@@ -131,7 +141,15 @@ export default function BookingReviewScreen() {
           </>
         )}
         <Pressable
-          disabled={r.submitting || (!r.unknownOutcome && (!r.preview || !r.trip || !!r.tripError))}
+          disabled={
+            r.submitting ||
+            (!r.unknownOutcome &&
+              (!r.preview ||
+                !r.trip ||
+                !!r.tripError ||
+                r.walletQuoteChanged ||
+                r.walletShortfall > 0n))
+          }
           onPress={() => void r.submit()}
           className={`min-h-12 rounded-2xl items-center justify-center ${r.preview && r.trip && !r.tripError && !r.submitting ? 'bg-brand-700' : 'bg-neutral-300'}`}
           accessibilityRole="button"

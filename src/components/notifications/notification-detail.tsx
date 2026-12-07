@@ -77,7 +77,8 @@ export function NotificationDetail({
               </Pressable>
             )}
           </ScrollView>
-          {(item?.supportCaseId ||
+          {(item?.notificationType?.startsWith('wallet.') ||
+            item?.supportCaseId ||
             item?.bookingId ||
             item?.tripId ||
             item?.recurringManagementId ||
@@ -89,18 +90,21 @@ export function NotificationDetail({
               className="bg-primary rounded-xl min-h-12 flex-row items-center justify-center gap-2 px-4 py-3"
             >
               <Text className="font-bold text-on-primary">
-                {item?.notificationType === 'conduct.passenger' ||
-                item?.notificationType === 'conduct.driver'
-                  ? 'Xem lịch sử vi phạm'
-                  : item?.supportCaseId
-                    ? 'Xem yêu cầu'
-                    : item?.recurringEnrollmentId
-                      ? 'Xem đăng ký định kỳ'
-                      : item?.recurringManagementId || item?.recurringTemplateId
-                        ? 'Xem lịch mới nhất'
-                        : item?.bookingId
-                          ? 'Xem đặt chỗ'
-                          : 'Xem chuyến đi'}
+                {item?.notificationType?.startsWith('wallet.') &&
+                (!item.bookingId || item.notificationType === 'wallet.booking_settled')
+                  ? 'Xem ví'
+                  : item?.notificationType === 'conduct.passenger' ||
+                      item?.notificationType === 'conduct.driver'
+                    ? 'Xem lịch sử vi phạm'
+                    : item?.supportCaseId
+                      ? 'Xem yêu cầu'
+                      : item?.recurringEnrollmentId
+                        ? 'Xem đăng ký định kỳ'
+                        : item?.recurringManagementId || item?.recurringTemplateId
+                          ? 'Xem lịch mới nhất'
+                          : item?.bookingId
+                            ? 'Xem đặt chỗ'
+                            : 'Xem chuyến đi'}
               </Text>
               <Icon icon={ArrowUpRight} size="md" tone="on-primary" />
             </Pressable>

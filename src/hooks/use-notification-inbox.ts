@@ -92,6 +92,13 @@ export function useNotificationInbox() {
     const fare = item.title === FARE_UPDATED_NOTIFICATION_TITLE;
     close();
     if (
+      item.notificationType?.startsWith('wallet.') &&
+      (!item.bookingId || item.notificationType === 'wallet.booking_settled')
+    ) {
+      router.push('/wallet-detail');
+      return;
+    }
+    if (
       item.notificationType === 'conduct.passenger' ||
       item.notificationType === 'conduct.driver'
     ) {

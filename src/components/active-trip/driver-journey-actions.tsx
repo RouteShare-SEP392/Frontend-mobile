@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -10,10 +11,18 @@ import {
   View,
 } from 'react-native';
 import { useApolloClient } from '@apollo/client/react';
+import { gql } from '@apollo/client';
 import type { ActiveTripView } from '@/types/active-trip';
 import { driverActions, JOURNEY_LABELS, type JourneyAction } from '@/lib/journey-actions';
 import { journeyError } from '@/lib/journey-errors';
 import { JOURNEY_MUTATIONS } from '@/graphql/mutations/journey.mutations';
+
+const WALLET_DROPOFF_CREDIT = gql`
+  query BookingWalletDropoffCredit($bookingId: ID!) {
+    bookingWalletDropoffCredit(bookingId: $bookingId)
+  }
+`;
+
 export function DriverJourneyActions({
   view,
   now,
@@ -40,6 +49,32 @@ export function DriverJourneyActions({
   const lock = useRef(false);
   const next = view.milestones[0],
     actions = driverActions(view, now);
+  const [walletEstimate, setWalletEstimate] = useState<{
+    bookingId: string;
+    credit: string | null;
+  }>();
+  const walletCredit =
+    walletEstimate && walletEstimate.bookingId === next?.bookingId ? walletEstimate.credit : null;
+  useEffect(() => {
+    let current = true;
+    const bookingId = next?.bookingId;
+    if (dialog === 'ALIGHT' && bookingId) {
+      void client
+        .query<{ bookingWalletDropoffCredit: string | null }>({
+          query: WALLET_DROPOFF_CREDIT,
+          variables: { bookingId },
+          fetchPolicy: 'no-cache',
+        })
+        .then(({ data }) => {
+          if (current)
+            setWalletEstimate({ bookingId, credit: data?.bookingWalletDropoffCredit ?? null });
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      current = false;
+    };
+  }, [client, dialog, next?.bookingId]);
   const run = async (action: JourneyAction) => {
     if (lock.current || !next || !actions.includes(action)) return;
     lock.current = true;
@@ -59,6 +94,24 @@ export function DriverJourneyActions({
           },
         });
       if (!mounted.current) return;
+      if (action === 'ALIGHT' && walletCredit != null && next.bookingId) {
+        void client
+          .query<{ bookingWalletDropoffCredit: string | null }>({
+            query: WALLET_DROPOFF_CREDIT,
+            variables: { bookingId: next.bookingId },
+            fetchPolicy: 'no-cache',
+          })
+          .then(({ data }) => {
+            const credited = data?.bookingWalletDropoffCredit;
+            if (mounted.current && credited != null && BigInt(credited) > 0n) {
+              Alert.alert(
+                'Đã nhận tiền chuyến qua ví',
+                `${BigInt(credited).toLocaleString('vi-VN')} xu đã được cộng vào ví.`,
+              );
+            }
+          })
+          .catch(() => undefined);
+      }
       setDialog(null);
       setInput('');
       if (action !== 'COMPLETE') await onRefresh();
@@ -75,6 +128,7 @@ export function DriverJourneyActions({
   const open = (action: JourneyAction) => {
     setError(null);
     setInput('');
+    setWalletEstimate(undefined);
     setDialog(action);
   };
   return (
@@ -125,6 +179,11 @@ export function DriverJourneyActions({
               {next?.passengerName ?? next?.label}
               {next?.seats ? ` · ${next.seats} chỗ` : ''}
             </Text>
+            {dialog === 'ALIGHT' && walletCredit != null && (
+              <Text className="font-semibold text-primary mt-3">
+                Dự kiến vào ví tài xế: {BigInt(walletCredit).toLocaleString('vi-VN')} xu
+              </Text>
+            )}
             {dialog === 'BOARD' && (
               <>
                 <Text className="text-muted mt-3">

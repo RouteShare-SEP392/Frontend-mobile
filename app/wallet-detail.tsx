@@ -198,7 +198,11 @@ export default function WalletDetailScreen() {
             ))}
           </View>
           {user?.id && action === 'topup' && (
-            <WalletTopupForm key={user.id} ownerId={user.id} refreshWallet={refreshWallet} />
+            <WalletTopupForm
+              key={`wallet-topup:${user.id}`}
+              ownerId={user.id}
+              refreshWallet={refreshWallet}
+            />
           )}
           {user?.id && action === 'withdraw' && (
             <WalletBankAccounts
@@ -207,7 +211,7 @@ export default function WalletDetailScreen() {
               refreshWallet={refreshWallet}
             />
           )}
-          {user?.id && <WalletHistory key={user.id} />}
+          {user?.id && <WalletHistory key={`wallet-history:${user.id}`} />}
         </>
       ) : walletQuery.loading ? (
         <LoadingState message="Đang tải ví…" />
