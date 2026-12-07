@@ -14,6 +14,7 @@ import { appendPage } from '@/lib/booking-pagination';
 import type { PublishedTrip } from '@/types/published-trip';
 import { groupTripDays, organizeMyTrips, type MyTripSection } from '@/lib/my-trip-list';
 import { tripDayOptions, vietnamDayKey } from '@/lib/trip-calendar';
+import { useTripSearchStore } from '@/stores/use-search-store';
 import { useTabRevisitRefresh } from './use-tab-revisit-refresh';
 
 export type MyTripsTab = 'today' | 'upcoming';
@@ -123,7 +124,10 @@ export function useMyTrips(mode: 'active' | 'history' = 'active') {
     (id: string) => router.push({ pathname: '/published-trip-detail', params: { id } }),
     [router],
   );
-  const openSearch = useCallback(() => router.push('/search'), [router]);
+  const openSearch = useCallback(() => {
+    useTripSearchStore.getState().reset();
+    router.push('/search');
+  }, [router]);
   const rebook = useRebookTrip();
   const openPublish = useCallback(() => router.push('/publish'), [router]);
   const refresh = useCallback(async () => {

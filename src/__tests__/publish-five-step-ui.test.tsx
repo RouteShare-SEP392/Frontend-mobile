@@ -37,7 +37,10 @@ beforeEach(() => {
   base.setCostPerKm.mockClear();
 });
 it('lets the driver type a price and explains the allowed range', async () => {
-  const ui = await render(<PublishCostFields wizard={base as never} />);
+  const ui = await render(
+    <PublishCostFields wizard={{ ...base, costPerKm: Number.NaN } as never} />,
+  );
+  expect(ui.getByPlaceholderText('Nhập đơn giá')).toHaveProp('value', '');
   expect(ui.getByText('Cho phép: 800 – 2.500 đ/km')).toBeTruthy();
   expect(ui.queryByText('14.400 đ')).toBeNull();
   await fireEvent.changeText(ui.getByLabelText('Nhập đơn giá san sẻ mỗi km'), '1350');
@@ -56,11 +59,14 @@ it('advances stop editing to price review and price review to final confirmation
   expect(price.queryByText('Đăng chuyến đi', { exact: true })).toBeTruthy();
   expect(price.queryByText('14.400 đ')).toBeNull();
 });
-it('blocks continuing with an invalid price instead of silently adjusting it', async () => {
-  const ui = await render(
-    <PublishRoutePreview wizard={{ ...base, currentStep: 4, costPerKm: 799 } as never} />,
-  );
-  await fireEvent.press(ui.getByLabelText('Tiếp tục đến xác nhận đăng'));
-  expect(base.setCurrentStep).not.toHaveBeenCalled();
-  expect(ui.getByText('Nhập đơn giá trong khoảng cho phép để tiếp tục.')).toBeTruthy();
-});
+it.each([Number.NaN, 799])(
+  'blocks continuing with an empty or invalid price (%s)',
+  async (costPerKm) => {
+    const ui = await render(
+      <PublishRoutePreview wizard={{ ...base, currentStep: 4, costPerKm } as never} />,
+    );
+    await fireEvent.press(ui.getByLabelText('Tiếp tục đến xác nhận đăng'));
+    expect(base.setCurrentStep).not.toHaveBeenCalled();
+    expect(ui.getByText('Nhập đơn giá trong khoảng cho phép để tiếp tục.')).toBeTruthy();
+  },
+);

@@ -264,10 +264,12 @@ export function Avatar({
   name,
   uri,
   size = 44,
+  accessibilityLabel,
 }: {
   name: string;
   uri?: string | null;
   size?: number;
+  accessibilityLabel?: string;
 }) {
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const initials =
@@ -289,6 +291,7 @@ export function Avatar({
       {showImage && uri ? (
         <Image
           source={{ uri }}
+          accessibilityLabel={accessibilityLabel}
           style={{ width: size, height: size }}
           resizeMode="cover"
           onError={() => setFailedUri(uri)}

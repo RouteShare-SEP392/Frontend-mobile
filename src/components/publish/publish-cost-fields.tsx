@@ -21,6 +21,8 @@ export function PublishCostFields({ wizard: w }: { wizard: ReturnType<typeof use
         <TextInput
           cssInterop={false}
           accessibilityLabel="Nhập đơn giá san sẻ mỗi km"
+          placeholder="Nhập đơn giá"
+          placeholderTextColor={colors.textSecondary}
           keyboardType="number-pad"
           editable={!w.editingTrip && !w.isSubmitting}
           value={w.editingTrip ? String(w.costPerKm) : value}
@@ -38,7 +40,9 @@ export function PublishCostFields({ wizard: w }: { wizard: ReturnType<typeof use
       <Text cssInterop={false} style={styles.hint}>
         {w.editingTrip
           ? 'Giữ nguyên đơn giá đã đăng.'
-          : `Cho phép: ${min?.toLocaleString('vi-VN')} – ${max?.toLocaleString('vi-VN')} đ/km`}
+          : min !== undefined && max !== undefined
+            ? `Cho phép: ${min.toLocaleString('vi-VN')} – ${max.toLocaleString('vi-VN')} đ/km`
+            : 'Chưa tải được khoảng đơn giá cho phép.'}
       </Text>
       {!valid && (
         <Text cssInterop={false} style={styles.error}>

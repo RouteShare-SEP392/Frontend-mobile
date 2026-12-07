@@ -78,9 +78,10 @@ export function useHomeScreen() {
 
   const navigate = useCallback((href: Href) => router.push(href), [router]);
 
-  // Every Home entry into search starts as "Tất cả"; only the Ô tô / Xe máy tiles preselect a type.
+  // A fresh search starts without endpoints; the Ô tô / Xe máy tiles preselect only a type.
   const searchWithVehicle = useCallback(
     (vehicle: VehicleFilter) => {
+      useTripSearchStore.getState().reset();
       setVehicleFilter(vehicle);
       router.push({ pathname: '/search', params: { focus: 'destination' } });
     },
@@ -91,11 +92,11 @@ export function useHomeScreen() {
   // Saved-place chips ("Nhà", "Công ty") prefill the destination.
   const openSearchToPlace = useCallback(
     (place: SavedPlace) => {
+      useTripSearchStore.getState().reset();
       setDestination(place.location);
-      setVehicleFilter('ALL');
       router.push('/search');
     },
-    [setDestination, setVehicleFilter, router],
+    [setDestination, router],
   );
 
   // Recent routes open the form prefilled so date/time can still be adjusted.

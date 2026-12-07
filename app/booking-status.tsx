@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/primitives';
+import { useTripSearchStore } from '@/stores/use-search-store';
 
 export default function BookingStatusRedirect() {
   const router = useRouter();
@@ -19,7 +20,10 @@ export default function BookingStatusRedirect() {
           fullWidth
           className="mt-5"
           accessibilityLabel="Tìm chuyến"
-          onPress={() => router.replace('/search')}
+          onPress={() => {
+            useTripSearchStore.getState().reset();
+            router.replace('/search');
+          }}
         >
           Tìm chuyến
         </Button>

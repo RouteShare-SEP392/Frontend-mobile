@@ -23,7 +23,7 @@
 
 ## Working agreement
 
-- Runtime UI and services must not fabricate trips, bookings, messages, personal places/contacts, balances, fares, upload URLs or successful provider actions. Use real API/user-entered data or explicit unavailable/empty states. Approved exceptions: retain local frequent-route presets and prefilled search endpoints; these are not published trips or bookings. Unit-test doubles belong only to tests. SOS currently offers dialer assistance only; no simulated SMS, recording or admin alert. Unconfigured storage rejects upload/read requests instead of returning mock URLs.
+- Runtime UI and services must not fabricate trips, bookings, messages, personal places/contacts, balances, fares, upload URLs or successful provider actions. Use real API/user-entered data or explicit unavailable/empty states. Retain local frequent-route presets; fresh passenger searches start with blank endpoints. Unit-test doubles belong only to tests. SOS currently offers dialer assistance only; no simulated SMS, recording or admin alert. Unconfigured storage rejects upload/read requests instead of returning mock URLs.
 
 - Work inline; do not spawn subagents for normal interactive tasks. Read only the files and context relevant to the request.
 - Use YAGNI, DRY, and KISS. Explain meaningful benefits, costs, alternatives, and delivery risks; consider the March 2027 deadline and the 4-5 person team.
@@ -91,6 +91,7 @@
 
 - Publishing/search allow today plus the next seven Vietnam calendar days (through today + 7); recurring publication selects one nearest eligible date per chosen weekday, including today when its time meets the configured lead. See the master context.
 - Use typed GraphQL settings, never database keys in FE. BE owns defaults/validation; do not silently replace configuration errors with defaults.
+- New publishing drafts leave the per-km rate blank and require a driver-entered value within the backend-configured range.
 - Passenger search leaves default endpoint radii and pickup-time windows to backend policy; do not duplicate filtering by account or recurring enrollment in the app.
 - Search sort controls reorder the same server-filtered list. Rank time by absolute pickup offset; do not maintain a separate client search window.
 - Confirm the original route before adding rest stops. Show BE's allowed corridor, live pin feedback, and a visible confirmation action; BE remains authoritative. Consult the master context for the five-step wizard and configured limits.
@@ -122,6 +123,7 @@
 
 - Platform fee defaults to 10% per booking through system settings; snapshot the rate when publishing and add the fee before applying the driver-funded discount. See master context.
 - Driver active panels use a compact expandable sheet with visible pending-request count; passenger phone/avatar projection is owner-driver-only. Preserve shared map defaults; see master context.
+- Passenger active panels show the driver avatar and vehicle photo with fallbacks and offer confirmed booking cancellation only before verified boarding.
 - Start controls must distinguish early, eligible and overdue states; keep the 15-minute window, backend-authoritative terminal states and bounded foreground synchronization. See master context.
 
 - Booking appointments come from the accepted, server-validated pickup preview; search time and live ETA must never overwrite them. See master context.
@@ -218,7 +220,7 @@
 - Round the platform fee receivable for wallet collection once per booking to the nearest 100 VND, with 50 VND rounded up.
 
 - Use backend-provided amounts for fare estimates, finalized payables, confirmed receipts and wallet fees. Format monetary values in the frontend without rounding. Display recorded legacy amounts in booking history, details and receipt PDFs.
-- Show concise fare totals in search and use one information disclosure for passenger booking fare details. New vehicle registration only offers types supported by an approved license.
+- Show concise fare totals in search. On booking review, expand the fare inline with a chevron and omit the rounding row. New vehicle registration only offers types supported by an approved license.
 
 - RouteShare bears payOS payout service charges. Hold and transfer the full requested withdrawal amount. Track provider charges separately from driver wallet balances.
 

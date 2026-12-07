@@ -105,13 +105,14 @@ beforeEach(() => {
   mockPreview.mockReset().mockResolvedValue({ data: { previewTripRoute: route } });
   mockConfig.error = undefined;
 });
-async function ready(refreshEligibility?: () => Promise<unknown>) {
+async function ready(refreshEligibility?: () => Promise<unknown>, price = 1350) {
   const hook = await renderHook(() =>
     usePublishTrip([vehicle] as never, false, refreshEligibility),
   );
   await act(async () => {
     hook.result.current.setOrigin(a);
     hook.result.current.setDestination(b);
+    if (Number.isFinite(price)) hook.result.current.setCostPerKm(price);
   });
   await act(async () => {
     await hook.result.current.computeAndGoToStep3();
@@ -137,9 +138,21 @@ it('submits selected waypoint departures, omits derived arrival and preserves au
   expect(mockMutation).toHaveBeenCalledTimes(1);
   const input = mockMutation.mock.calls[0][0].variables.input;
   expect(input.isInstantBooking).toBe(true);
+  expect(input.costPerKm).toBe(1350);
   expect(input.waypoints[0]).toMatchObject({ plannedDepartureTime: chosen });
   expect(input.waypoints[0].plannedArrivalTime).toBeUndefined();
   expect(result.current.submissionSuccess).toBe(true);
+});
+it('requires an explicit price for a new trip and clears it for a fresh draft', async () => {
+  const { result } = await ready(undefined, Number.NaN);
+  expect(result.current.costPerKm).toBeNaN();
+  await act(async () => result.current.handleSubmitTrip());
+  expect(mockMutation).not.toHaveBeenCalled();
+  expect(result.current.submissionError).toContain('Đơn giá');
+
+  await act(async () => result.current.setCostPerKm(1350));
+  await act(async () => result.current.clearDraft());
+  expect(result.current.costPerKm).toBeNaN();
 });
 it('blocks invalid selected time and keeps it in the draft', async () => {
   const { result } = await ready();

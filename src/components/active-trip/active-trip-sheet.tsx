@@ -1,4 +1,5 @@
 import { PassengerDriverDetails } from './passenger-driver-details';
+import { PassengerTripCancel } from './passenger-trip-cancel';
 import { ActiveTripNextStop } from './active-trip-next-stop';
 import { DriverJourneyActions } from './driver-journey-actions';
 import { driverActions } from '@/lib/journey-actions';
@@ -75,7 +76,7 @@ export function ActiveTripSheet({
       contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 4, paddingBottom: 40 }}
     >
       {view.role === 'PASSENGER' && view.bookingId && (
-        <PassengerDriverDetails bookingId={view.bookingId} />
+        <PassengerDriverDetails bookingId={view.bookingId} tripId={view.tripId} />
       )}
       {view.role === 'PASSENGER' && (
         <Text className="text-xl font-bold text-ink">
@@ -182,6 +183,16 @@ export function ActiveTripSheet({
       {view.role === 'PASSENGER' && !view.boardedAt && view.bookingId && (
         <PassengerBoardingCode bookingId={view.bookingId} />
       )}
+      {view.role === 'PASSENGER' &&
+        view.status === 'IN_PROGRESS' &&
+        !view.boardedAt &&
+        view.bookingId && (
+          <PassengerTripCancel
+            bookingId={view.bookingId}
+            userId={view.viewerId}
+            onRefresh={onRefresh}
+          />
+        )}
       {view.supportsDropoffSettlement &&
         view.role === 'PASSENGER' &&
         view.boardedAt &&

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { STUDENT_CULTURAL_HOUSE, FPT_HCMC, MapLocation } from '@/constants/map-locations';
+import type { MapLocation } from '@/constants/map-locations';
 
 function getLocalDateString(date: Date): string {
   const yyyy = date.getFullYear();
@@ -62,8 +62,8 @@ export interface TripSearchState {
 }
 
 export const useTripSearchStore = create<TripSearchState>((set) => ({
-  origin: FPT_HCMC,
-  destination: STUDENT_CULTURAL_HOUSE,
+  origin: null,
+  destination: null,
   departureDate: getLocalDateString(new Date()),
   fixedTime: getNextQuarterHour(new Date()),
   seatsNeeded: 1,
@@ -111,8 +111,8 @@ export const useTripSearchStore = create<TripSearchState>((set) => ({
     }),
   reset: () =>
     set({
-      origin: FPT_HCMC,
-      destination: STUDENT_CULTURAL_HOUSE,
+      origin: null,
+      destination: null,
       departureDate: getLocalDateString(new Date()),
       fixedTime: getNextQuarterHour(new Date()),
       seatsNeeded: 1,

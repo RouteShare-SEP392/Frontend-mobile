@@ -75,13 +75,13 @@ jest.mock('@apollo/client/react', () => ({
                 seatsBooked: mockSearchStore.getState().seatsNeeded,
                 availableSeatsOnSegment: 3,
                 estimatedTotalAmount: '12000.00',
-                originalEstimatedTotalAmount: '15000.00',
+                originalEstimatedTotalAmount: '14990.00',
                 repeatPassengerDiscountPercent: 20,
                 estimatedFareDetails: {
-                  baseAmount: '13636.36',
+                  baseAmount: '13626.36',
                   platformFee: '1363.64',
-                  discountAmount: '3000.00',
-                  roundingAdjustment: '0.00',
+                  discountAmount: '2998.00',
+                  roundingAdjustment: '8.00',
                 },
                 plannedPickupTime: '2030-01-01T01:00:00Z',
                 plannedDropoffTime: '2030-01-01T02:00:00Z',
@@ -135,11 +135,18 @@ it('keeps the searched seat count and presents passenger ETA without a second se
     expect(view.getByText(/Đón bạn ·/)).toBeTruthy();
     expect(view.getByText('Tổng dự kiến · 2 ghế')).toBeTruthy();
     expect(view.queryByText('Ưu đãi khách quen (20%)')).toBeNull();
-    await fireEvent.press(view.getByRole('button', { name: /Chi tiết giá dự kiến/ }));
+    expect(view.getByText('12.000 đ')).toBeTruthy();
+    await fireEvent.press(
+      view.getByRole('button', { name: /Chi tiết giá dự kiến/, expanded: false }),
+    );
     expect(view.getByText('Ưu đãi khách quen (20%)')).toBeTruthy();
     expect(view.getByText('1.363,64 đ')).toBeTruthy();
-    expect(view.getByText('Tổng dự kiến')).toBeTruthy();
     expect(view.queryByText('Làm tròn')).toBeNull();
+    expect(view.getByText('12.000 đ')).toBeTruthy();
+    await fireEvent.press(
+      view.getByRole('button', { name: /Chi tiết giá dự kiến/, expanded: true }),
+    );
+    expect(view.queryByText('Phí nền tảng')).toBeNull();
     expect(view.getByText('Hành lý: Vali vừa')).toBeTruthy();
     expect(view.getByText('Chờ tài xế duyệt')).toBeTruthy();
   } finally {

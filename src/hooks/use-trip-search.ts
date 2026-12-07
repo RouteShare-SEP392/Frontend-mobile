@@ -385,7 +385,7 @@ export function useTripSearch() {
     selectFixedSchedule,
     isSavedSchedule,
     saveAsFixedSchedule,
-    canSearch: !isSameLocation,
+    canSearch: !!origin && !!destination && !isSameLocation,
     handleSearch,
     goBack,
   };

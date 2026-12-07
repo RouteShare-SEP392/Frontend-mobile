@@ -1,17 +1,31 @@
 import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { VehicleThumb } from '@/components/common/vehicle-summary';
+import { Avatar } from '@/components/ui/primitives';
 import { BookingChatLink } from '@/features/booking-chat/booking-chat-link';
 import type { BookingApi } from '@/types/booking-api';
+import type { TripDetail } from '@/types/trip-detail';
 
 const DRIVER_DETAILS = gql`
-  query ActiveTripDriverDetails($id: ID!) {
-    booking(id: $id) {
+  query ActiveTripDriverDetails($bookingId: ID!, $tripId: ID!) {
+    booking(id: $bookingId) {
       id
       driverDisplayName
       driverAvatarUrl
       vehicleLabel
       vehiclePlate
+    }
+    tripDetail(id: $tripId) {
+      id
+      driver {
+        avatarUrl
+        fullName
+      }
+      vehicle {
+        photoUrl
+        vehicleType
+      }
     }
   }
 `;
@@ -21,34 +35,55 @@ type DriverDetails = Pick<
   'id' | 'driverDisplayName' | 'driverAvatarUrl' | 'vehicleLabel' | 'vehiclePlate'
 >;
 
-export function PassengerDriverDetails({ bookingId }: { bookingId: string }) {
-  const { data, loading } = useQuery<{ booking: DriverDetails }>(DRIVER_DETAILS, {
-    variables: { id: bookingId },
-    fetchPolicy: 'no-cache',
-  });
+type TripMedia = Pick<TripDetail, 'id'> & {
+  driver: Pick<NonNullable<TripDetail['driver']>, 'avatarUrl' | 'fullName'> | null;
+  vehicle: Pick<NonNullable<TripDetail['vehicle']>, 'photoUrl' | 'vehicleType'> | null;
+};
+
+export function PassengerDriverDetails({
+  bookingId,
+  tripId,
+}: {
+  bookingId: string;
+  tripId: string;
+}) {
+  const { data, loading } = useQuery<{ booking: DriverDetails; tripDetail: TripMedia }>(
+    DRIVER_DETAILS,
+    {
+      variables: { bookingId, tripId },
+      fetchPolicy: 'no-cache',
+      errorPolicy: 'all',
+    },
+  );
   const booking = data?.booking?.id === bookingId ? data.booking : undefined;
+  const trip = data?.tripDetail?.id === tripId ? data.tripDetail : undefined;
+  const name = booking?.driverDisplayName || trip?.driver?.fullName;
   const vehicle = [booking?.vehicleLabel, booking?.vehiclePlate].filter(Boolean).join(' · ');
   return (
     <View className="flex-row items-center gap-3 border-b border-border pb-3">
-      {!!booking?.driverAvatarUrl && (
-        <Image source={{ uri: booking.driverAvatarUrl }} className="h-10 w-10 rounded-full" />
-      )}
+      <Avatar
+        name={name || 'Tài xế'}
+        uri={booking?.driverAvatarUrl || trip?.driver?.avatarUrl}
+        size={40}
+        accessibilityLabel="Ảnh đại diện tài xế"
+      />
       <View className="min-w-0 flex-1 gap-1">
         <Text className="text-xs text-muted">Tài xế của bạn</Text>
-        {!!booking?.driverDisplayName && (
-          <Text className="font-semibold text-ink">{booking.driverDisplayName}</Text>
-        )}
+        {!!name && <Text className="font-semibold text-ink">{name}</Text>}
         <Text className="text-sm text-muted">
           {vehicle || (loading ? 'Đang tải thông tin xe…' : 'Chưa tải được thông tin xe.')}
         </Text>
       </View>
+      <VehicleThumb
+        photoUrl={trip?.vehicle?.photoUrl}
+        type={trip?.vehicle?.vehicleType}
+        width={52}
+        height={36}
+        label={booking?.vehicleLabel || undefined}
+      />
       <BookingChatLink
         bookingId={bookingId}
-        label={
-          booking?.driverDisplayName
-            ? `Nhắn tin với ${booking.driverDisplayName}`
-            : 'Nhắn tin với tài xế'
-        }
+        label={name ? `Nhắn tin với ${name}` : 'Nhắn tin với tài xế'}
         iconOnly
       />
     </View>
