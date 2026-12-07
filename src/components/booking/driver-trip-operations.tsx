@@ -172,7 +172,7 @@ export function DriverTripOperations({
       >
         <Text className="text-muted text-xs mb-3">
           {completed
-            ? 'Phân bổ chỗ đã đặt trên từng chặng của chuyến đi.'
+            ? 'Các điểm trả liên tiếp trong vòng 100 m dọc tuyến có thể được gộp. Mỗi chặng hiển thị số ghế trống thấp nhất.'
             : 'Chỉ đặt chỗ đã xác nhận giữ ghế. Ghế được dùng lại sau điểm trả khách.'}
         </Text>
         {summary?.intervals.map((row) => (

@@ -78,6 +78,7 @@
 - Trip search results are the exception: keep the camera fixed across panel snaps and lower the panel only for user zoom.
 
 - Driver capacity is displayed by partial route intervals from CONFIRMED bookings; published-trip summaries show offered seats rather than a fixed remaining-seat counter.
+- Use server-grouped dropoff intervals only in completed driver seat history; preserve actual map pins.
 
 - Booking approval mode is selected when publishing; do not expose post-publication mode changes or a booking-closure control.
 
