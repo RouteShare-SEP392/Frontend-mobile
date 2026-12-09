@@ -1,6 +1,8 @@
 import { WalletHistory } from '@/components/payment/wallet-history';
 import { Button } from '@/components/ui/button';
-import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
+import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { BookingIncidentAction } from '@/features/booking-chat/booking-incident-action';
 import { BookingChatHistoryLink, BookingChatLink } from '@/features/booking-chat/booking-chat-link';
 import React, { useState } from 'react';
@@ -10,7 +12,7 @@ import type { DriverTripSummary } from '@/types/driver-trip-summary';
 import { colors } from '@/theme/colors';
 import { BookingPaymentPanel } from './booking-payment-panel';
 import { RepeatPassengerAction } from './repeat-passenger-action';
-import { bookingFare, collectionLabel, historyTime, moneyLabel } from '@/lib/fare-breakdown';
+import { collectionLabel, moneyLabel } from '@/lib/fare-breakdown';
 import { dropoffTimeLabel } from '@/lib/dropoff-time-label';
 import { bookingStatusCopy, hasConfirmedBooking } from '@/lib/booking-status-copy';
 import { RecurringBadge } from '@/components/ui/primitives';
@@ -24,6 +26,14 @@ export function BookingEstimatedFare({ amount, seats }: { amount: string | null;
 }
 
 const time = (value: string) => formatVietnamDisplayTimestamp(value);
+
+/** "hẹn 02:55 · đã đón 02:58"; entries without a recorded time are dropped. */
+function timesLine(parts: [string, string | null | undefined][]): string | null {
+  const shown = parts
+    .filter(([, value]) => value && Number.isFinite(Date.parse(value)))
+    .map(([label, value]) => `${label} ${formatVietnamTimeHm(value)}`);
+  return shown.length ? shown.join(' · ') : null;
+}
 function Point({
   label,
   address,
@@ -70,72 +80,66 @@ export function ConfirmedPassengerItem({
   const [showWalletFees, setShowWalletFees] = useState(false);
   const passengerName = booking.passengerDisplayName || 'Hành khách';
   const dropoffTiming = dropoffTimeLabel(booking.plannedDropoffTime, booking.alightedAt);
-  if (historical)
+  if (historical) {
+    const cancelled = booking.status === 'CANCELLED';
+    const showCollection = !cancelled && (!historyLayout || booking.collectionState === 'RECEIVED');
+    const statusLine = cancelled ? 'Đã hủy' : showCollection ? collectionLabel(booking, true) : '';
+    const reportable = Boolean(booking.alightedAt) || (cancelled && hasConfirmedBooking(booking));
+    const pickupTimes = timesLine([
+      ['hẹn', booking.plannedPickupTime],
+      ['đã đón', booking.boardedAt],
+    ]);
+    const dropoffTimes = timesLine([
+      ['dự kiến', booking.plannedDropoffTime],
+      ['thực tế', booking.alightedAt],
+    ]);
     return (
       <View style={styles.item}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Chi tiết khách ${booking.passengerDisplayName || 'Hành khách'}`}
+          accessibilityLabel={`Chi tiết khách ${passengerName}`}
           accessibilityState={{ expanded }}
           onPress={() => setExpanded(!expanded)}
           style={{ minHeight: 44 }}
         >
           <View style={styles.heading}>
             <Text style={styles.name}>
-              {booking.passengerDisplayName || 'Hành khách'} · {booking.seatsBooked} chỗ
+              {passengerName} · {booking.seatsBooked} chỗ
             </Text>
-            <Text style={styles.fareAmount}>{moneyLabel(bookingFare(booking).amount)}</Text>
+            <View style={styles.headingEnd}>
+              <Icon icon={expanded ? ChevronUp : ChevronDown} size="md" tone="muted" />
+            </View>
           </View>
-          <Text style={styles.caption}>
-            {(!historyLayout || booking.collectionState === 'RECEIVED') &&
-              collectionLabel(booking, true) + ' · '}
-            {expanded ? 'Thu gọn' : 'Chi tiết'}
-          </Text>
+          {statusLine ? <Text style={styles.caption}>{statusLine}</Text> : null}
           <Text style={styles.address} numberOfLines={2}>
             {booking.pickupLabel} → {booking.dropoffLabel}
           </Text>
         </Pressable>
-        {showReport ? (
-          <>
-            {!expanded ? (
-              <Text style={styles.caption}>
-                Giờ hẹn đón: {historyTime(booking.plannedPickupTime)} · Mã {booking.bookingCode}
-              </Text>
-            ) : null}
-            <BookingIncidentAction
-              bookingId={booking.id}
-              listRow
-              postTrip={hasConfirmedBooking(booking)}
-              label={`Báo cáo sự cố · ${booking.passengerDisplayName || 'Hành khách'}`}
-            />
-          </>
+        {showReport && reportable ? (
+          <BookingIncidentAction
+            bookingId={booking.id}
+            listRow
+            postTrip={hasConfirmedBooking(booking)}
+            label={`Báo cáo sự cố · ${passengerName}`}
+          />
         ) : null}
         {expanded && (
-          <>
+          <View style={styles.details}>
             {!!booking.alightedAt && <RepeatPassengerAction bookingId={booking.id} />}
             <BookingChatHistoryLink bookingId={booking.id} />
             {!historyLayout ? <BookingIncidentAction bookingId={booking.id} /> : null}
             <Text style={styles.address}>{bookingStatusCopy(booking)}</Text>
-            <Text style={styles.caption}>
-              Giờ hẹn đón: {historyTime(booking.plannedPickupTime)}
-            </Text>
-            <Text style={styles.caption}>Đã đón: {historyTime(booking.boardedAt)}</Text>
-            <Text style={styles.caption}>
-              Giờ trả dự kiến: {historyTime(booking.plannedDropoffTime)}
-            </Text>
-            <Text style={styles.caption}>Thực tế trả khách: {historyTime(booking.alightedAt)}</Text>
+            {pickupTimes ? <Text style={styles.caption}>Đón: {pickupTimes}</Text> : null}
+            {dropoffTimes ? <Text style={styles.caption}>Trả: {dropoffTimes}</Text> : null}
             {dropoffTiming && <Text style={styles.caption}>{dropoffTiming}</Text>}
-            <Text selectable style={styles.code}>
-              Mã đặt chỗ · {booking.bookingCode}
-            </Text>
-            {booking.fareStatus === 'FINALIZED' && (
+            {!cancelled && booking.fareStatus === 'FINALIZED' && (
               <BookingPaymentPanel
                 booking={booking}
                 isOwnerDriver
                 showOutstandingBadge={!historyLayout}
               />
             )}
-            {historyLayout && booking.collectionState === 'RECEIVED' ? (
+            {historyLayout && booking.collectionState === 'RECEIVED' && !cancelled ? (
               <>
                 <Button variant="ghost" onPress={() => setShowWalletFees((visible) => !visible)}>
                   {showWalletFees ? 'Ẩn bút toán ví' : 'Xem bút toán ví'}
@@ -143,10 +147,14 @@ export function ConfirmedPassengerItem({
                 {showWalletFees ? <WalletHistory bookingId={booking.id} /> : null}
               </>
             ) : null}
-          </>
+            <Text selectable style={styles.code}>
+              Mã đặt chỗ · {booking.bookingCode}
+            </Text>
+          </View>
         )}
       </View>
     );
+  }
   return (
     <View style={styles.item}>
       <View style={styles.heading}>
@@ -231,6 +239,8 @@ const styles = StyleSheet.create({
     paddingBottom: 4,
   },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 12, justifyContent: 'space-between' },
+  headingEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  details: { gap: 6, marginTop: 8 },
   name: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text, lineHeight: 21 },
   passenger: { flex: 1, minWidth: 0, gap: 6 },
   passengerName: { flex: 0 },
