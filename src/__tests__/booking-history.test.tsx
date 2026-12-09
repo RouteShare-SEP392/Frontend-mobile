@@ -137,10 +137,10 @@ it('keeps driver passenger details compact and receipt controls accessible after
       historical
     />,
   );
-  expect(ui.getByText('12.345,67 đ')).toBeTruthy();
+  expect(ui.queryByText('12.345,67 đ')).toBeNull();
   expect(mockPayment).not.toHaveBeenCalled();
   await fireEvent.press(ui.getByLabelText('Chi tiết khách Khách B'));
-  expect(ui.getByText(/Đã đón:.*08:10/)).toBeTruthy();
+  expect(ui.getByText(/đã đón 08:10/)).toBeTruthy();
   expect(ui.getByText('Đúng giờ dự kiến')).toBeTruthy();
   expect(mockPayment).toHaveBeenCalledWith(
     expect.objectContaining({ booking: expect.objectContaining({ id: 'b' }), isOwnerDriver: true }),

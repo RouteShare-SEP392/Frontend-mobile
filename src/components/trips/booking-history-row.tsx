@@ -1,22 +1,16 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
-import { UberTileIcon } from '@/components/ui/uber-tile-icon';
-import { vehicleTile } from '@/lib/driver-kyc';
+import type { MyBooking } from '@/types/booking';
+import type { PublishedTrip, PublishedTripStop } from '@/types/published-trip';
+import { BookingStatus } from '@/types';
 import { formatRecordedVnd } from '@/lib/cost-estimate';
 import { driverHistoryProceedsLabel } from '@/lib/fare-breakdown';
-import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
-import { BookingStatus } from '@/types';
-import { Badge } from '@/components/ui/primitives';
-import type { PublishedTrip, PublishedTripStop } from '@/types/published-trip';
-import type { MyBooking } from '@/types/booking';
-import { BookingStatusBadge } from './booking-status-badge';
-import { TripHistoryHeading } from './trip-history-heading';
+import { outcomeForStatus } from '@/lib/my-trip-list';
+import { publishedTripStatusParts } from '@/lib/booking-status-copy';
+import { HistoryAmount, TripHistoryRow } from './trip-history-row';
 
-const VEHICLE_ICON_SIZE = 45;
-const VEHICLE_GAP = 12;
 const CITY_SUFFIX = /^(?:thành phố\s+|tp\.?\s*)?(?:hồ chí minh|ho chi minh|hcm)$/iu;
 const STREET_NUMBER = /^\d+[a-z]?(?:\/\d+[a-z]?)*\s+\p{L}/iu;
+const SCHEDULE_OR_ROUTE_CHANGE = ['DRIVER_SCHEDULE_CHANGED', 'DRIVER_ROUTE_CHANGED'];
 
 function compactPlaceLabel(label: string): string {
   const [first, ...area] = label.split(',').map((part) => part.trim());
@@ -78,23 +72,20 @@ export function BookingHistoryRow({
       ? formatRecordedVnd(amount)
       : null;
   const rebookRoute = booking.rebookRoute;
+  const origin = compactPlaceLabel(booking.originLabel);
+  const destination = compactPlaceLabel(booking.destinationLabel);
   return (
     <TripHistoryRow
       isDriver={false}
       recurring={booking.isRecurringTrip === true}
-      vehicleType={booking.driver.vehicleType}
-      originLabel={booking.originLabel}
-      destinationLabel={booking.destinationLabel}
+      outcome={outcomeForStatus(booking.status)}
+      origin={originWithoutSharedSuffix(origin, destination)}
+      destination={destination}
       date={pickupAt}
+      vehicleLabel={booking.driver.vehicleLabel || booking.driver.vehiclePlate}
+      amount={fare && completed ? <HistoryAmount fare={fare} /> : undefined}
       onOpen={() => onOpen(booking.id)}
       onRebook={rebookRoute ? () => onRebook(rebookRoute) : undefined}
-      outcome={
-        fare && completed ? (
-          <HistoryAmount fare={fare} />
-        ) : (
-          <BookingStatusBadge status={booking.status} compact />
-        )
-      }
     />
   );
 }
@@ -110,131 +101,32 @@ export function DriverTripHistoryRow({
   const destination = trip.stops?.find((stop) => stop.stopType === 'DESTINATION');
   const amount =
     trip.historyNetCollectedAmount == null ? NaN : Number(trip.historyNetCollectedAmount);
-  const badge =
-    trip.status === 'COMPLETED' ? 'Hoàn thành' : trip.status === 'CANCELLED' ? 'Đã hủy' : 'Hết hạn';
+  const reasonLine =
+    trip.status === 'CANCELLED' && SCHEDULE_OR_ROUTE_CHANGE.includes(trip.cancellationReason ?? '')
+      ? publishedTripStatusParts(trip)?.summary
+      : undefined;
+  const vehicleLabel = trip.vehicle
+    ? `${trip.vehicle.make} ${trip.vehicle.model} · ${trip.vehicle.plateNumber}`
+    : 'Xe cá nhân';
   return (
     <TripHistoryRow
       isDriver
       recurring={Boolean(trip.recurringTemplateId)}
-      vehicleType={trip.vehicle?.vehicleType}
-      originLabel={driverStopLabel(origin, 'Điểm xuất phát')}
-      destinationLabel={driverStopLabel(destination, 'Điểm đến')}
+      outcome={outcomeForStatus(trip.status)}
+      origin={driverStopLabel(origin, 'Điểm xuất phát')}
+      destination={driverStopLabel(destination, 'Điểm đến')}
       date={trip.actualStartedAt || trip.departureTime}
-      onOpen={() => onOpen(trip.id)}
-      outcome={
+      vehicleLabel={vehicleLabel}
+      reasonLine={reasonLine}
+      amount={
         Number.isFinite(amount) ? (
           <HistoryAmount
             fare={driverHistoryProceedsLabel(trip.historyNetCollectedAmount)}
             incoming={amount > 0}
           />
-        ) : (
-          <Badge
-            label={badge}
-            tone={trip.status === 'CANCELLED' ? 'danger' : 'neutral'}
-            variant="outline"
-          />
-        )
+        ) : undefined
       }
+      onOpen={() => onOpen(trip.id)}
     />
   );
 }
-
-function HistoryAmount({ fare, incoming = false }: { fare: string; incoming?: boolean }) {
-  return (
-    <Text
-      className={`text-right text-lg font-semibold tabular-nums ${incoming ? 'text-primary' : 'text-ink'}`}
-    >
-      {incoming ? '+' : ''}
-      {fare.replace(/ đ$/, '')}
-      <Text className="underline">đ</Text>
-    </Text>
-  );
-}
-
-function TripHistoryRow({
-  isDriver,
-  recurring,
-  vehicleType,
-  originLabel,
-  destinationLabel,
-  date,
-  onOpen,
-  onRebook,
-  outcome,
-}: {
-  isDriver: boolean;
-  recurring: boolean;
-  vehicleType?: string | null;
-  originLabel: string;
-  destinationLabel: string;
-  date: string;
-  onOpen: () => void;
-  onRebook?: () => void;
-  outcome: React.ReactNode;
-}) {
-  const origin = compactPlaceLabel(originLabel);
-  const destination = compactPlaceLabel(destinationLabel);
-  return (
-    <View className="bg-surface" style={styles.item}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint="Mở chi tiết chuyến đi"
-        onPress={onOpen}
-        className="bg-surface active:bg-surface-muted"
-      >
-        <View style={styles.heading}>
-          <TripHistoryHeading isDriver={isDriver} recurring={recurring} outcome={outcome} />
-        </View>
-        <View style={styles.row}>
-          <View style={styles.vehicleIcon}>
-            <UberTileIcon
-              name={vehicleTypeLabel(vehicleType) ? vehicleTile(vehicleType) : 'history'}
-              size={VEHICLE_ICON_SIZE}
-            />
-          </View>
-          <View style={styles.content}>
-            <Text className="font-semibold text-ink" style={styles.place}>
-              {isDriver ? origin : originWithoutSharedSuffix(origin, destination)}
-            </Text>
-            <Text className="font-semibold text-ink" style={styles.place}>
-              → {destination}
-            </Text>
-            <Text className="mt-1 text-muted" style={styles.secondaryText}>
-              {formatVietnamDisplayTimestamp(date)}
-            </Text>
-          </View>
-        </View>
-      </Pressable>
-      {onRebook && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint="Tìm chuyến mới với điểm đón và điểm trả này"
-          onPress={onRebook}
-          style={styles.rebook}
-        >
-          <Text className="text-base font-semibold text-primary">Đặt lại →</Text>
-        </Pressable>
-      )}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  item: { paddingHorizontal: 20, paddingVertical: 14 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    columnGap: VEHICLE_GAP,
-  },
-  vehicleIcon: { marginTop: 11 },
-  content: { flex: 1, minWidth: 0, gap: 3 },
-  place: { fontSize: 16, lineHeight: 23 },
-  secondaryText: { fontSize: 14, lineHeight: 20 },
-  heading: { marginBottom: 7 },
-  rebook: {
-    alignSelf: 'flex-start',
-    marginLeft: VEHICLE_ICON_SIZE + VEHICLE_GAP,
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-});
