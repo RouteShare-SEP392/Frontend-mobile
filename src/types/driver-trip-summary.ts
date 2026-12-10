@@ -35,6 +35,8 @@ export interface DriverMapBooking {
   seatsBooked: number;
   pickupLabel: string;
   dropoffLabel: string;
+  pickupMeetingLabel?: string | null;
+  dropoffMeetingLabel?: string | null;
   plannedPickupTime: string;
   plannedDropoffTime: string;
   pickupLatitude: number | null;

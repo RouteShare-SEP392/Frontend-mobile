@@ -8,6 +8,7 @@ export interface GoongMapMarker {
     | 'navigation'
     | 'itinerary'
     | 'rest-dot'
+    | 'requested-dot'
     | 'driver-pickup'
     | 'driver-dropoff'
     | 'driver-mixed-stop';
@@ -60,6 +61,7 @@ export interface GoongMapProps {
   routeColor?: string;
   /** Optional saved whole-trip geometry, drawn in grey behind the passenger segment. */
   contextPolyline?: GoongCoordinate[];
+  accessLines?: GoongCoordinate[][];
   /** Bounds only; does not change the visible route geometry. */
   fitPoints?: GoongCoordinate[];
   onMarkerPress?: (marker: GoongMapMarker) => void;

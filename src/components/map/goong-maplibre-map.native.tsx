@@ -61,6 +61,7 @@ function GoongMapLibreMapInner({
   markers = EMPTY_MARKERS,
   polyline = EMPTY_POINTS,
   contextPolyline = EMPTY_POINTS,
+  accessLines,
   routeColor,
   fitPoints,
   onMarkerPress,
@@ -507,6 +508,31 @@ function GoongMapLibreMapInner({
                 type="line"
                 paint={{ 'line-color': mapColors.routeContext, 'line-width': 3 }}
                 layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+              />
+            </GeoJSONSource>
+          )}
+          {mapReady && !!accessLines?.length && (
+            <GeoJSONSource
+              id="booking-access"
+              data={{
+                type: 'Feature',
+                properties: {},
+                geometry: {
+                  type: 'MultiLineString',
+                  coordinates: accessLines.map((line) =>
+                    line.map((p) => [p.longitude, p.latitude]),
+                  ),
+                },
+              }}
+            >
+              <Layer
+                id="booking-access-line"
+                type="line"
+                paint={{
+                  'line-color': colors.textSecondary,
+                  'line-width': 3,
+                  'line-dasharray': [1, 2],
+                }}
               />
             </GeoJSONSource>
           )}

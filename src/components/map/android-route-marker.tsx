@@ -39,8 +39,8 @@ export function AndroidRouteMarker({
   mapBearing = 0,
   mapZoom = 14,
 }: Props) {
-  if (variant === 'rest-dot') {
-    const size = restDotSize(mapZoom);
+  if (variant === 'rest-dot' || variant === 'requested-dot') {
+    const size = variant === 'requested-dot' ? 12 : restDotSize(mapZoom);
     return (
       <View
         style={{

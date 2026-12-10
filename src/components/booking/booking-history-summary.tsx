@@ -105,8 +105,8 @@ export function BookingHistorySummary({
           ) : null}
           <RouteEndpoints
             timeline
-            origin={booking.pickupLabel}
-            destination={booking.dropoffLabel}
+            origin={booking.pickupMeetingLabel || 'Điểm đón trên tuyến'}
+            destination={booking.dropoffMeetingLabel || 'Điểm trả trên tuyến'}
             originHint={[
               timeHint('Hẹn đón', booking.plannedPickupTime),
               timeHint('Đã đón', booking.boardedAt),

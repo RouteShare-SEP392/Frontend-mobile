@@ -31,6 +31,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     markers = EMPTY_MARKERS,
     polyline = EMPTY_POINTS,
     contextPolyline = EMPTY_POINTS,
+    accessLines,
     routeColor = colors.primary,
     fitPoints,
     fitPadding,
@@ -169,6 +170,30 @@ export function GoongInteractiveMap(props: GoongMapProps) {
       if (map.getLayer('route-context-line')) map.removeLayer('route-context-line');
       if (map.getSource('route-context')) map.removeSource('route-context');
     }
+    if (accessLines?.length) {
+      const data = {
+        type: 'Feature' as const,
+        properties: {},
+        geometry: {
+          type: 'MultiLineString' as const,
+          coordinates: accessLines.map((line) => line.map((p) => [p.longitude, p.latitude])),
+        },
+      };
+      const source = map.getSource('booking-access') as GeoJSONSource | undefined;
+      if (source) source.setData(data);
+      else {
+        map.addSource('booking-access', { type: 'geojson', data });
+        map.addLayer({
+          id: 'booking-access-line',
+          type: 'line',
+          source: 'booking-access',
+          paint: { 'line-color': colors.textSecondary, 'line-width': 3, 'line-dasharray': [1, 2] },
+        });
+      }
+    } else {
+      if (map.getLayer('booking-access-line')) map.removeLayer('booking-access-line');
+      if (map.getSource('booking-access')) map.removeSource('booking-access');
+    }
     if (polyline.length > 1) {
       const data = {
         type: 'Feature' as const,
@@ -270,6 +295,14 @@ export function GoongInteractiveMap(props: GoongMapProps) {
           width: '40px',
           height: '40px',
         });
+      } else if (marker.variant === 'requested-dot') {
+        Object.assign(element.style, {
+          width: '12px',
+          height: '12px',
+          border: `2px solid ${colors.white}`,
+          backgroundColor: marker.color,
+          boxSizing: 'border-box',
+        });
       } else if (marker.variant === 'rest-dot') {
         const updateSize = () => {
           const size = `${restDotSize(map.getZoom())}px`;
@@ -341,7 +374,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
         .setLngLat([marker.longitude, marker.latitude])
         .addTo(map);
     });
-  }, [ready, polyline, contextPolyline, markers, routeColor]);
+  }, [ready, polyline, contextPolyline, accessLines, markers, routeColor]);
 
   const top = fitPadding?.top ?? 48,
     bottom = fitPadding?.bottom ?? 48;

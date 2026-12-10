@@ -28,6 +28,7 @@ export type TripResult = TripSearchResult & {
   /** ISO datetime of this departure (date + time — never time alone). */
   departureAt: string;
   nearestPickup: NearestPickup;
+  dropoffAccessDistanceKm?: number;
   /** CAR_4_SEATS | CAR_7_SEATS | MOTORBIKE; undefined when the trip has no vehicle attached. */
   vehicleType?: string;
   luggageAllowed?: string;
