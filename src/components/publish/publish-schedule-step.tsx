@@ -105,6 +105,66 @@ export function PublishScheduleStep({
           )}
         </View>
       )}
+      {!w.recurring && !w.editingTrip && (
+        <View cssInterop={false} style={styles.card}>
+          <Text cssInterop={false} style={styles.title}>
+            Điểm đón và trả khách
+          </Text>
+          {(
+            [
+              ['PUBLISHED_STOPS_V1', 'Theo điểm công bố'],
+              ['ALONG_ROUTE_V1', 'Dọc lộ trình'],
+            ] as const
+          ).map(([policy, label]) => (
+            <Pressable
+              key={policy}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: w.bookingPointPolicy === policy }}
+              disabled={w.isSubmitting}
+              style={styles.option}
+              onPress={() => w.setBookingPointPolicy(policy)}
+            >
+              <Text cssInterop={false} style={styles.title}>
+                {w.bookingPointPolicy === policy ? '✓ ' : ''}
+                {label}
+              </Text>
+            </Pressable>
+          ))}
+          {w.bookingPointPolicy === 'PUBLISHED_STOPS_V1' &&
+            w.waypoints.map((point) => (
+              <View key={point.id} cssInterop={false} style={styles.option}>
+                <Text cssInterop={false} style={[styles.hint, styles.flex]}>
+                  {point.location.label}
+                </Text>
+                {(['pickup', 'dropoff'] as const).map((kind) => {
+                  const action = kind === 'pickup' ? 'Đón' : 'Trả';
+                  const checked = !!w.meetingStops[point.id]?.[kind];
+                  return (
+                    <Pressable
+                      key={kind}
+                      accessibilityRole="checkbox"
+                      accessibilityLabel={`${action} khách tại ${point.location.label}`}
+                      accessibilityState={{ checked }}
+                      disabled={w.isSubmitting}
+                      className="min-h-11 justify-center px-2"
+                      onPress={() =>
+                        w.setMeetingStops((previous) => ({
+                          ...previous,
+                          [point.id]: { ...previous[point.id], [kind]: !checked },
+                        }))
+                      }
+                    >
+                      <Text cssInterop={false} style={styles.title}>
+                        {checked ? '✓ ' : ''}
+                        {action}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ))}
+        </View>
+      )}
       <View cssInterop={false} style={styles.card}>
         <View cssInterop={false} style={styles.option}>
           <View cssInterop={false} style={styles.flex}>
