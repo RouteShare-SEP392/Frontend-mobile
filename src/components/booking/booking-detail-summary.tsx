@@ -1,8 +1,8 @@
 import { appointmentChangeLabel } from '@/lib/appointment-change';
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Clipboard, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { BookingApi } from '@/types/booking-api';
-import type { TripDetailStop } from '@/types/trip-detail';
+import type { TripDetailStop, TripDetail } from '@/types/trip-detail';
 import { bookingStatusCopy } from '@/lib/booking-status-copy';
 import { bookingRests } from '@/lib/booking-rests';
 import { tripDateWeekdayLabel, formatVietnamDisplayDate } from '@/lib/trip-calendar';
@@ -11,6 +11,8 @@ import { BookingDriverCard } from './booking-driver-card';
 import { BookingChatLink } from '@/features/booking-chat/booking-chat-link';
 import { RouteMarker } from '@/components/common/route-marker';
 import { Badge, type BadgeTone } from '@/components/ui/primitives';
+import { HistoryRouteMap } from './history-route-map';
+
 import { BookingFareDetails } from './booking-fare-details';
 
 const status: Record<BookingApi['status'], { label: string; tone: BadgeTone }> = {
@@ -40,6 +42,7 @@ function JourneyRow({
   color,
   markerKind,
   restIndex,
+  copyValue = address,
   last = false,
 }: {
   at: string;
@@ -50,8 +53,10 @@ function JourneyRow({
   color: string;
   markerKind: 'origin' | 'rest' | 'destination';
   restIndex?: number;
+  copyValue?: string;
   last?: boolean;
 }) {
+  const [copied, setCopied] = useState(false);
   return (
     <View style={styles.row}>
       <View style={styles.timeColumn}>
@@ -69,7 +74,22 @@ function JourneyRow({
       </View>
       <View style={[styles.milestone, last && styles.lastMilestone]}>
         <Text style={[styles.milestoneTitle, { color }]}>{title}</Text>
-        <Text style={styles.address}>{address}</Text>
+        <Text selectable style={styles.address}>
+          {address}
+        </Text>
+        {!!copyValue && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Sao chép vị trí: ${address}`}
+            className="min-h-11 justify-center self-start"
+            onPress={() => {
+              Clipboard.setString(copyValue);
+              setCopied(true);
+            }}
+          >
+            <Text className="text-sm text-primary">{copied ? 'Đã sao chép' : 'Sao chép'}</Text>
+          </Pressable>
+        )}
         {detail && <Text style={styles.detail}>{detail}</Text>}
       </View>
     </View>
@@ -78,6 +98,7 @@ function JourneyRow({
 
 export function BookingDetailSummary({
   booking,
+  trip,
   stops,
   driverAvatarUrl,
   driverStats,
@@ -85,6 +106,7 @@ export function BookingDetailSummary({
   vehicleType,
 }: {
   booking: BookingApi;
+  trip?: TripDetail;
   stops: TripDetailStop[];
   driverAvatarUrl?: string | null;
   driverStats?: React.ComponentProps<typeof BookingDriverCard>['driverStats'];
@@ -95,7 +117,10 @@ export function BookingDetailSummary({
     booking.alightedAt && booking.status === 'CONFIRMED'
       ? { ...status.CONFIRMED, label: 'Đã xuống xe' }
       : status[booking.status];
-  const rests = bookingRests(stops, booking.plannedPickupTime, booking.plannedDropoffTime);
+  const [showMap, setShowMap] = useState(false);
+  const [mapError, setMapError] = useState(false);
+  const [showRests, setShowRests] = useState(false);
+  const rests = bookingRests(stops, booking.plannedPickupTime, booking.plannedDropoffTime, booking);
   const pickupDay = day(booking.plannedPickupTime);
   const name = booking.driverDisplayName || 'Tài xế RouteShare';
   const deadline = booking.expiresAt;
@@ -141,12 +166,50 @@ export function BookingDetailSummary({
             <Text style={styles.seatsText}>{booking.seatsBooked} chỗ</Text>
           </View>
         </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showMap }}
+          className="min-h-11 justify-center"
+          onPress={() => setShowMap((shown) => !shown)}
+        >
+          <Text className="font-semibold text-primary">
+            {showMap ? 'Thu gọn bản đồ' : 'Xem bản đồ chặng đi'}
+          </Text>
+        </Pressable>
+        {showMap && (
+          <>
+            <HistoryRouteMap booking={booking} trip={trip} interactive />
+            {booking.pickupLatitude != null && booking.pickupLongitude != null && (
+              <Pressable
+                accessibilityRole="button"
+                className="min-h-11 justify-center"
+                onPress={() => {
+                  setMapError(false);
+                  const destination = encodeURIComponent(
+                    `${booking.pickupLatitude},${booking.pickupLongitude}`,
+                  );
+                  void Linking.openURL(
+                    `https://www.google.com/maps/dir/?api=1&destination=${destination}`,
+                  ).catch(() => setMapError(true));
+                }}
+              >
+                <Text className="font-semibold text-primary">Mở điểm đón trong Google Maps</Text>
+              </Pressable>
+            )}
+            {mapError && <Text className="text-danger">Không mở được Google Maps.</Text>}
+          </>
+        )}
         <Text style={styles.journeyDate}>{tripDateWeekdayLabel(booking.plannedPickupTime)}</Text>
         <JourneyRow
           at={booking.plannedPickupTime}
           startDay={pickupDay}
           title="Giờ hẹn đón"
           address={booking.pickupLabel}
+          copyValue={
+            booking.pickupLatitude != null && booking.pickupLongitude != null
+              ? `${booking.pickupLatitude},${booking.pickupLongitude}`
+              : booking.pickupLabel
+          }
           color={colors.primary}
           markerKind="origin"
         />
@@ -155,24 +218,46 @@ export function BookingDetailSummary({
             {appointmentChangeLabel(booking.plannedPickupTime, booking.originalAcceptedPickupTime)}
           </Text>
         )}
-        {rests.map((stop, idx) => (
+        {(showRests ? rests : rests.slice(0, 2)).map((stop, idx) => (
           <JourneyRow
             key={stop.id}
             at={stop.plannedArrivalTime}
             startDay={pickupDay}
             title="Điểm nghỉ"
             address={stop.stopName || stop.stopAddress}
-            detail={`Đến ${time(stop.plannedArrivalTime)} · Rời ${time(stop.plannedDepartureTime)}${day(stop.plannedDepartureTime) !== day(stop.plannedArrivalTime) ? ` · ${day(stop.plannedDepartureTime)}` : ''}`}
+            copyValue={`${stop.latitude},${stop.longitude}`}
+            detail={
+              Date.parse(stop.plannedArrivalTime) === Date.parse(stop.plannedDepartureTime)
+                ? undefined
+                : `Rời ${time(stop.plannedDepartureTime)}${day(stop.plannedDepartureTime) !== day(stop.plannedArrivalTime) ? ` · ${day(stop.plannedDepartureTime)}` : ''}`
+            }
             color={semanticColors['warning-strong']}
             markerKind="rest"
             restIndex={idx + 1}
           />
         ))}
+        {rests.length > 2 && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showRests }}
+            className="min-h-11 justify-center"
+            onPress={() => setShowRests((shown) => !shown)}
+          >
+            <Text className="font-semibold text-primary">
+              {showRests ? 'Thu gọn điểm nghỉ' : `Xem thêm ${rests.length - 2} điểm nghỉ`}
+            </Text>
+          </Pressable>
+        )}
         <JourneyRow
           at={booking.plannedDropoffTime}
           startDay={pickupDay}
           title="Dự kiến trả bạn"
           address={booking.dropoffLabel}
+          copyValue={
+            booking.dropoffLatitude != null && booking.dropoffLongitude != null
+              ? `${booking.dropoffLatitude},${booking.dropoffLongitude}`
+              : booking.dropoffLabel
+          }
           color={colors.danger}
           markerKind="destination"
           last

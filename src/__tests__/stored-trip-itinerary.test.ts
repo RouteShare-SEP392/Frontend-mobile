@@ -1,4 +1,8 @@
-import { storedTripMap, restStopsOnSegment } from '@/lib/stored-trip-itinerary';
+import {
+  savedBookingSegment,
+  storedTripMap,
+  restStopsOnSegment,
+} from '@/lib/stored-trip-itinerary';
 const a = {
   id: 'a',
   sequenceOrder: 0,
@@ -44,7 +48,7 @@ it('renders the saved detour and numbered intermediate markers in order', () => 
     { latitude: 43.252, longitude: -126.453 },
   ]);
   expect(result.waypointMarkers).toEqual([
-    expect.objectContaining({ id: 'b', label: '1', role: 'waypoint', latitude: 40.7 }),
+    expect.objectContaining({ id: 'b', variant: 'rest-dot', role: 'waypoint', latitude: 40.7 }),
   ]);
   expect(result.origin?.label).toBe('A');
   expect(result.destination?.label).toBe('C');
@@ -63,4 +67,16 @@ it('does not invent a direct A-B route when an older trip has no saved polyline'
   });
   expect(result.route.polyline).toEqual([]);
   expect(result.waypointMarkers).toHaveLength(1);
+});
+
+it('highlights only the booked interval of a saved route', () => {
+  const point = (longitude: number) => ({ latitude: 10, longitude });
+  const route = [point(106), point(106.01), point(106.02)];
+  const segment = savedBookingSegment(route, point(106.005), point(106.015));
+  expect(segment.map(({ longitude }) => longitude.toFixed(3))).toEqual([
+    '106.005',
+    '106.010',
+    '106.015',
+  ]);
+  expect(savedBookingSegment(route, point(106.015), point(106.005))).toEqual([]);
 });

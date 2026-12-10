@@ -40,10 +40,20 @@ export function BookingJourneyMap({
     }
   }, [preview.segmentPolyline]);
   const markers = useMemo(() => {
-    const rests = bookingRests(trip.stops, preview.plannedPickupTime, preview.plannedDropoffTime);
+    const rests = bookingRests(
+      trip.stops,
+      preview.plannedPickupTime,
+      preview.plannedDropoffTime,
+      preview,
+    );
+    const mergedRests = new Set(
+      bookingRests(trip.stops, preview.plannedPickupTime, preview.plannedDropoffTime)
+        .filter((stop) => !rests.some((rest) => rest.id === stop.id))
+        .map((stop) => stop.id),
+    );
     const displayed = [...trip.stops]
       .sort((a, b) => a.sequenceOrder - b.sequenceOrder)
-      .filter((s) => s.stopType === 'INTERMEDIATE_STOP');
+      .filter((s) => s.stopType === 'INTERMEDIATE_STOP' && !mergedRests.has(s.id));
     const points: GoongMapMarker[] = [
       {
         id: 'pickup',
@@ -64,8 +74,7 @@ export function BookingJourneyMap({
           longitude: Number(s.longitude),
           color: restIndex >= 0 ? colors.warning : colors.textSecondary,
           role: 'waypoint' as const,
-          variant: 'pin' as const,
-          label: restIndex >= 0 ? String(restIndex + 1) : '',
+          variant: 'rest-dot' as const,
           compact: true,
           title: 'Nghỉ: ' + (s.stopName || s.stopAddress),
           detail:

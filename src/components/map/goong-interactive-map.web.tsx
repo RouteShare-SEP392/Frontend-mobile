@@ -16,6 +16,7 @@ import {
   DROPOFF_NEEDLE_PATH,
   ORIGIN_DOT,
   driverPinStyle,
+  restDotSize,
 } from '@/lib/route-marker-presentation';
 import { MOTORBIKE_SEAT, MOTORBIKE_SILHOUETTE } from './motorbike-marker-shape';
 import { colors, mapColors } from '@/theme/colors';
@@ -113,6 +114,13 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     map.on('error', onError);
     map.on('click', onPress);
     map.on('movestart', onMove);
+    const resizeRestDots = () => {
+      const size = `${restDotSize(map.getZoom())}px`;
+      node.querySelectorAll<HTMLElement>('[data-rest-dot]').forEach((element) => {
+        Object.assign(element.style, { width: size, height: size });
+      });
+    };
+    map.on('zoomend', resizeRestDots);
     map.on('zoomstart', onZoomStart);
     map.on('moveend', onIdle);
     if (map.loaded()) onLoad();
@@ -121,6 +129,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
       map.off('error', onError);
       map.off('click', onPress);
       map.off('movestart', onMove);
+      map.off('zoomend', resizeRestDots);
       map.off('zoomstart', onZoomStart);
       map.off('moveend', onIdle);
       markerRefs.current.forEach((marker) => marker.remove());
@@ -261,6 +270,14 @@ export function GoongInteractiveMap(props: GoongMapProps) {
           width: '40px',
           height: '40px',
         });
+      } else if (marker.variant === 'rest-dot') {
+        const updateSize = () => {
+          const size = `${restDotSize(map.getZoom())}px`;
+          Object.assign(element.style, { width: size, height: size });
+        };
+        Object.assign(element.style, { backgroundColor: marker.color, boxSizing: 'border-box' });
+        updateSize();
+        element.dataset.restDot = 'true';
       } else if (
         marker.variant === 'itinerary' &&
         marker.role === 'waypoint' &&

@@ -127,6 +127,7 @@ function GoongMapLibreMapInner({
   const mapRef = useRef<MapRef>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const cameraVersion = useRef(0);
+  const [markerZoom, setMarkerZoom] = useState(14);
   const [markerMapBearing, setMarkerMapBearing] = useState(0);
   const cameraRequestId = useRef<number | undefined>(undefined);
   const [retryVersion, setRetryVersion] = useState(0);
@@ -437,6 +438,7 @@ function GoongMapLibreMapInner({
             }
           }}
           onRegionDidChange={async (event) => {
+            setMarkerZoom(event.nativeEvent.zoom);
             notifyUserZoom(event.nativeEvent.zoom, event.nativeEvent.userInteraction);
             gestureStartZoom.current = null;
             setMarkerMapBearing(event.nativeEvent.bearing);
@@ -563,6 +565,7 @@ function GoongMapLibreMapInner({
                     bearing={marker.bearing}
                     vehicleType={marker.vehicleType}
                     mapBearing={markerMapBearing}
+                    mapZoom={markerZoom}
                     title={marker.title}
                     label={marker.label}
                     color={marker.color}

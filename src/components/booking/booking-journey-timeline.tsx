@@ -56,7 +56,8 @@ export function BookingJourneyTimeline({
   preview: BookingPreviewApi;
   stops: TripDetailStop[];
 }) {
-  const rests = bookingRests(stops, preview.plannedPickupTime, preview.plannedDropoffTime);
+  const rests = bookingRests(stops, preview.plannedPickupTime, preview.plannedDropoffTime, preview);
+  const [showRests, setShowRests] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const duration = Math.round(
     (Date.parse(preview.plannedDropoffTime) - Date.parse(preview.plannedPickupTime)) / 60000,
@@ -103,7 +104,7 @@ export function BookingJourneyTimeline({
         </Text>
         <Text className="text-ink mt-1">Địa chỉ bạn chọn: {preview.pickupLabel}</Text>
       </TimelineRow>
-      {rests.map((stop, index) => {
+      {(showRests ? rests : rests.slice(0, 2)).map((stop, index) => {
         const arrival = Math.max(
           Date.parse(stop.plannedArrivalTime),
           Date.parse(preview.plannedPickupTime),
@@ -115,21 +116,32 @@ export function BookingJourneyTimeline({
         const wait = Math.max(0, Math.round((departure - arrival) / 60000));
         return (
           <TimelineRow key={stop.id} kind="rest" index={index + 1}>
-            <Text className="font-bold text-ink">
-              Nghỉ {index + 1} · {stop.stopName || stop.stopAddress}
-            </Text>
+            <Text className="font-bold text-ink">{stop.stopName || stop.stopAddress}</Text>
             {/* The driver's name for a stop can be short ("chợ"); the address says which one. */}
             {stop.stopAddress && stop.stopAddress !== stop.stopName ? (
               <Text className="text-ink mt-1">{stop.stopAddress}</Text>
             ) : null}
             <Text className="text-muted mt-1">
-              Đến {journeyTime(stop.plannedArrivalTime)} · Rời{' '}
-              {journeyTime(stop.plannedDepartureTime)}
+              {Date.parse(stop.plannedArrivalTime) === Date.parse(stop.plannedDepartureTime)
+                ? `Dự kiến ${journeyTime(stop.plannedArrivalTime)}`
+                : `Đến ${journeyTime(stop.plannedArrivalTime)} · Rời ${journeyTime(stop.plannedDepartureTime)}`}
             </Text>
             {wait > 0 && <Text className="text-muted mt-1">Thời gian nghỉ: {wait} phút</Text>}
           </TimelineRow>
         );
       })}
+      {rests.length > 2 && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showRests }}
+          className="min-h-11 justify-center"
+          onPress={() => setShowRests((shown) => !shown)}
+        >
+          <Text className="font-semibold text-primary">
+            {showRests ? 'Thu gọn điểm nghỉ' : `Xem thêm ${rests.length - 2} điểm nghỉ`}
+          </Text>
+        </Pressable>
+      )}
       <TimelineRow kind="destination">
         <Text className="text-sm text-muted">
           Trả bạn ·{' '}

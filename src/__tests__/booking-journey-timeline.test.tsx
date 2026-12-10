@@ -32,7 +32,7 @@ it('shows saved rest arrival and departure without adding wait time to the saved
     />,
   );
   expect(view.queryByText(/Từ điểm đón đến điểm trả/)).toBeNull();
-  expect(view.getByText(/Nghỉ 1 · Trong chặng/)).toBeTruthy();
+  expect(view.getByText(/Trong chặng/)).toBeTruthy();
   expect(view.queryByText(/Ngoài chặng/)).toBeNull();
   expect(view.getByText('Thời gian nghỉ: 10 phút')).toBeTruthy();
   expect(view.getByText(/Đến .*23:45.*Rời .*23:55/)).toBeTruthy();
@@ -95,6 +95,6 @@ it('shows the rest stop address under a short stop name so the passenger knows w
       ]}
     />,
   );
-  expect(view.getByText('Nghỉ 1 · chợ')).toBeTruthy();
+  expect(view.getByText('chợ')).toBeTruthy();
   expect(view.getByText('Chợ Bà Chiểu, Bình Thạnh, Hồ Chí Minh')).toBeTruthy();
 });

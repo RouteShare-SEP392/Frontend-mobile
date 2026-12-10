@@ -17,12 +17,16 @@ interface Props {
   height?: number;
   center: { latitude: number; longitude: number };
   zoom?: number;
+  contextPolyline?: { latitude: number; longitude: number }[];
   markers?: GoongMapMarker[];
   polyline?: { latitude: number; longitude: number }[];
   interactive?: boolean;
   onMapPress?: (latitude: number, longitude: number) => void;
   style?: ViewStyle;
 }
+
+const EMPTY_POINTS: NonNullable<Props['polyline']> = [];
+const EMPTY_MARKERS: GoongMapMarker[] = [];
 
 function regionFromCenter(center: { latitude: number; longitude: number }, zoom = 12): Region {
   const delta = 360 / 2 ** zoom;
@@ -39,23 +43,26 @@ export function GoongExpoGoMap({
   height,
   center,
   zoom = 12,
-  markers = [],
-  polyline = [],
+  markers = EMPTY_MARKERS,
+  polyline = EMPTY_POINTS,
+  contextPolyline = EMPTY_POINTS,
   interactive = true,
   onMapPress,
   style,
 }: Props) {
   const mapRef = useRef<MapView>(null);
+  const [markerZoom, setMarkerZoom] = useState(zoom);
   const [mapReady, setMapReady] = useState(false);
 
   const fitPoints = useMemo(() => {
     const points = [
+      ...contextPolyline,
       ...polyline,
       ...markers.map((m) => ({ latitude: m.latitude, longitude: m.longitude })),
     ];
     if (points.length > 0) return points;
     return [{ latitude: center.latitude, longitude: center.longitude }];
-  }, [polyline, markers, center.latitude, center.longitude]);
+  }, [contextPolyline, polyline, markers, center.latitude, center.longitude]);
 
   const fitMap = useCallback(() => {
     if (!mapRef.current) return;
@@ -96,6 +103,7 @@ export function GoongExpoGoMap({
         style={StyleSheet.absoluteFill as object}
         initialRegion={regionFromCenter(center, zoom)}
         onPress={handlePress}
+        onRegionChangeComplete={(region) => setMarkerZoom(Math.log2(360 / region.longitudeDelta))}
         onMapReady={() => setMapReady(true)}
         loadingEnabled
         showsUserLocation={false}
@@ -106,6 +114,13 @@ export function GoongExpoGoMap({
         pitchEnabled={false}
         toolbarEnabled={false}
       >
+        {contextPolyline.length > 1 && (
+          <Polyline
+            coordinates={contextPolyline}
+            strokeColor={mapColors.routeContext}
+            strokeWidth={4}
+          />
+        )}
         {polyline.length > 1 && (
           <Polyline
             coordinates={polyline}
@@ -133,7 +148,11 @@ export function GoongExpoGoMap({
             }}
           >
             {(marker.role || marker.variant) && (
-              <AndroidRouteMarker {...marker} role={marker.role ?? 'waypoint'} />
+              <AndroidRouteMarker
+                {...marker}
+                mapZoom={markerZoom}
+                role={marker.role ?? 'waypoint'}
+              />
             )}
           </Marker>
         ))}

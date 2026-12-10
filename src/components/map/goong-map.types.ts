@@ -7,6 +7,7 @@ export interface GoongMapMarker {
     | 'vehicle'
     | 'navigation'
     | 'itinerary'
+    | 'rest-dot'
     | 'driver-pickup'
     | 'driver-dropoff'
     | 'driver-mixed-stop';
