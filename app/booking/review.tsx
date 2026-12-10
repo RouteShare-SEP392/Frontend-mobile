@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ScrollView, Text, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoadingState } from '@/components/ui/states';
@@ -14,6 +15,10 @@ import { BookingWalletPayment } from '@/components/payment/booking-wallet-paymen
 
 export default function BookingReviewScreen() {
   const r = useBookingReview();
+  const [showStops, setShowStops] = useState(false);
+  const alternatives = r.preview?.stopOptions?.filter((option) =>
+    option.pickupStopId !== r.preview?.pickupStopId || option.dropoffStopId !== r.preview?.dropoffStopId,
+  ) ?? [];
   const approval = r.trip?.isInstantBooking;
   if (!r.validTrip)
     return (
@@ -75,6 +80,36 @@ export default function BookingReviewScreen() {
         )}
         {r.preview && r.trip && (
           <>
+            {alternatives.length > 0 && (
+              <View className="mb-3 rounded-2xl border border-border bg-surface px-4">
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showStops }}
+                  onPress={() => setShowStops(!showStops)}
+                  className="min-h-11 justify-center"
+                >
+                  <Text className="font-semibold text-primary">
+                    {showStops ? 'Ẩn điểm hẹn khác' : 'Chọn điểm hẹn khác'}
+                  </Text>
+                </Pressable>
+                {showStops && alternatives.map((option) => (
+                  <Pressable
+                    key={option.pickupStopId + ':' + option.dropoffStopId}
+                    accessibilityRole="button"
+                    disabled={r.submitting || r.unknownOutcome}
+                    className="min-h-11 border-t border-border py-3"
+                    onPress={() => {
+                      r.selectStopOption(option);
+                      setShowStops(false);
+                    }}
+                  >
+                    <Text className="text-ink">Đón tại {option.pickupMeetingLabel}</Text>
+                    <Text className="text-ink">Trả tại {option.dropoffMeetingLabel}</Text>
+                    <Text className="text-muted">{option.availableSeatsOnSegment} chỗ</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
             <BookingJourneyMap trip={r.trip} preview={r.preview} />
             <BookingJourneyTimeline
               preview={r.preview}

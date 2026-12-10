@@ -65,7 +65,25 @@ export interface BookingApi {
   vehiclePlate: string | null;
 }
 
+export interface BookingStopOption {
+  pickupStopId: string;
+  dropoffStopId: string;
+  pickupTripLegId: string;
+  dropoffTripLegId: string;
+  pickupFraction: string;
+  dropoffFraction: string;
+  pickupMeetingLabel: string;
+  dropoffMeetingLabel: string;
+  plannedPickupTime: string;
+  plannedDropoffTime: string;
+  availableSeatsOnSegment: number;
+}
+
 export interface BookingPreviewApi {
+  pickupStopId?: string | null;
+  dropoffStopId?: string | null;
+  pickupStopArrivalTime?: string | null;
+  stopOptions?: BookingStopOption[] | null;
   walletQuote?: { maximumVnd: string; availableVnd: string; reference: string } | null;
   segmentDistanceMeters: number | null;
   originalEstimatedTotalAmount: string;

@@ -5,7 +5,7 @@ import { useMutation, useQuery } from '@apollo/client/react';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import * as Crypto from 'expo-crypto';
 import type { MapLocation } from '@/constants/map-locations';
-import type { BookingApi, BookingPreviewApi } from '@/types/booking-api';
+import type { BookingApi, BookingPreviewApi, BookingStopOption } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
 import { TRIP_DETAIL_QUERY } from '@/graphql/queries/trip.queries';
 import { BOOKING_PREVIEW_QUERY } from '@/graphql/queries/booking.queries';
@@ -69,7 +69,7 @@ export function useBookingReview() {
     routePoint(params.dropoffLabel, params.dropoffLat, params.dropoffLng),
   );
   const [seats] = useState(() => Number(params.seats));
-  const [searchPassage] = useState(() => {
+  const [searchPassage, setSearchPassage] = useState(() => {
     const { pickupTripLegId, pickupFraction, dropoffTripLegId, dropoffFraction } = params;
     if (!pickupTripLegId || !pickupFraction || !dropoffTripLegId || !dropoffFraction)
       return undefined;
@@ -142,6 +142,12 @@ export function useBookingReview() {
       ? result
       : null;
   const trip = tripData?.tripDetail;
+  const selectStopOption = ({ pickupTripLegId, pickupFraction, dropoffTripLegId, dropoffFraction }: BookingStopOption) => {
+    if (submittingRef.current || retryInput.current) return;
+    setWalletSelection(undefined);
+    requestKey.current = null;
+    setSearchPassage({ pickupTripLegId, pickupFraction, dropoffTripLegId, dropoffFraction });
+  };
   const acceptedPickupTime = preview?.plannedPickupTime;
   const acceptedDiscount = preview?.repeatPassengerDiscountPercent || undefined;
   const walletQuote = preview?.walletQuote;
@@ -217,6 +223,7 @@ export function useBookingReview() {
 
   return {
     router,
+    selectStopOption,
     hasSearchPassage: Boolean(searchPassage),
     changeSelection: () =>
       params.source === 'segment' ? router.back() : router.navigate('/search'),
