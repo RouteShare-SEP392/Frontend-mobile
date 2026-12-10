@@ -66,12 +66,67 @@ export function storedTripMap(trip: {
       distanceMeters: Number(trip.totalDistanceKm) * 1000,
       durationSeconds: Number(trip.totalDurationMinutes) * 60,
     },
-    waypointMarkers: restStopsOnSegment(stops).map((s, i) => ({
+    waypointMarkers: restStopsOnSegment(stops).map((s) => ({
       ...location(s)!,
       id: s.id,
-      label: String(i + 1),
+      variant: 'rest-dot' as const,
       role: 'waypoint' as const,
       color: colors.warning,
     })),
   };
+}
+
+type RoutePoint = { latitude: number; longitude: number };
+
+/** Visual clipping only. Ambiguous or missing matches leave the route as context. */
+export function savedBookingSegment(route: RoutePoint[], pickup: RoutePoint, dropoff: RoutePoint) {
+  const locate = (point: RoutePoint) => {
+    const matches: { position: number; distance: number; point: RoutePoint }[] = [];
+    const scale = Math.cos((point.latitude * Math.PI) / 180);
+    for (let index = 0; index < route.length - 1; index++) {
+      const from = route[index];
+      const to = route[index + 1];
+      const x = (to.longitude - from.longitude) * scale;
+      const y = to.latitude - from.latitude;
+      if (x === 0 && y === 0) continue;
+      const fraction = Math.max(
+        0,
+        Math.min(
+          1,
+          ((point.longitude - from.longitude) * scale * x + (point.latitude - from.latitude) * y) /
+            (x * x + y * y),
+        ),
+      );
+      const snapped = {
+        latitude: from.latitude + fraction * (to.latitude - from.latitude),
+        longitude: from.longitude + fraction * (to.longitude - from.longitude),
+      };
+      const distance = Math.hypot(
+        (point.longitude - snapped.longitude) * scale,
+        point.latitude - snapped.latitude,
+      );
+      matches.push({ position: index + fraction, distance, point: snapped });
+    }
+    matches.sort((a, b) => a.distance - b.distance);
+    const best = matches[0];
+    if (
+      !best ||
+      best.distance > 0.00005 ||
+      matches.some(
+        (match) =>
+          match.distance <= best.distance + 0.000005 &&
+          Math.abs(match.position - best.position) > 1,
+      )
+    )
+      return undefined;
+    return best;
+  };
+  const start = locate(pickup);
+  const end = locate(dropoff);
+  if (!start || !end || start.position >= end.position) return [];
+  return [
+    start.point,
+    ...route.slice(Math.floor(start.position) + 1, Math.ceil(end.position)),
+    end.point,
+  ];
 }

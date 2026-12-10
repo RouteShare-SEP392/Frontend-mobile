@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import * as Location from 'expo-location';
+import { useGoongMapPicker } from '@/hooks/use-goong-map-picker';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Star } from 'lucide-react-native';
@@ -22,6 +24,16 @@ import { Button } from '@/components/ui/button';
 export default function SearchScreen() {
   const s = useTripSearch();
   const loc = useLocationSearch();
+  const currentLocation = useGoongMapPicker();
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState(false);
+  const isPickingOrigin = useRef(false);
+  useEffect(() => {
+    isPickingOrigin.current = loc.editingTarget === 'origin';
+    return () => {
+      isPickingOrigin.current = false;
+    };
+  }, [loc.editingTarget]);
   const focused = useIsFocused();
   useForegroundLocation({ enabled: focused && loc.isMapOpen });
 
@@ -92,6 +104,44 @@ export default function SearchScreen() {
 
       {loc.isEditing && loc.editingTarget ? (
         <View className="flex-1 mt-2">
+          {loc.editingTarget === 'origin' && (
+            <View className="px-5">
+              <Pressable
+                accessibilityRole="button"
+                disabled={locating}
+                className="min-h-11 justify-center"
+                onPress={async () => {
+                  setLocating(true);
+                  setLocationError(false);
+                  try {
+                    const permission = await Location.requestForegroundPermissionsAsync();
+                    if (permission.status !== 'granted') throw new Error();
+                    const { coords } = await Location.getCurrentPositionAsync({
+                      accuracy: Location.Accuracy.Balanced,
+                    });
+                    const point = await currentLocation.resolveForConfirmation({
+                      latitude: coords.latitude,
+                      longitude: coords.longitude,
+                    });
+                    if (point && isPickingOrigin.current) await loc.selectLocation(point);
+                  } catch {
+                    setLocationError(true);
+                  } finally {
+                    setLocating(false);
+                  }
+                }}
+              >
+                <Text className="font-semibold text-primary">
+                  {locating ? 'Đang lấy vị trí…' : 'Vị trí hiện tại của bạn'}
+                </Text>
+              </Pressable>
+              {(locationError || currentLocation.locationError) && (
+                <Text className="text-danger">
+                  Không lấy được vị trí. Hãy kiểm tra quyền định vị hoặc nhập địa chỉ.
+                </Text>
+              )}
+            </View>
+          )}
           <PlaceSearchPanel
             rows={loc.rows}
             query={loc.query}

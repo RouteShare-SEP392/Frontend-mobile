@@ -4,11 +4,19 @@ import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
 import type { GoongMapMarker } from '@/components/map/goong-map.types';
 import type { BookingApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
-import { storedTripMap } from '@/lib/stored-trip-itinerary';
+import { savedBookingSegment, storedTripMap } from '@/lib/stored-trip-itinerary';
 import { bookingRests } from '@/lib/booking-rests';
 import { colors } from '@/theme/colors';
 
-export function HistoryRouteMap({ booking, trip }: { booking: BookingApi; trip?: TripDetail }) {
+export function HistoryRouteMap({
+  booking,
+  trip,
+  interactive = false,
+}: {
+  booking: BookingApi;
+  trip?: TripDetail;
+  interactive?: boolean;
+}) {
   const saved = useMemo(() => (trip ? storedTripMap(trip) : null), [trip]);
   const markers = useMemo(() => {
     const points: GoongMapMarker[] = [
@@ -32,18 +40,21 @@ export function HistoryRouteMap({ booking, trip }: { booking: BookingApi; trip?:
         color: colors.danger,
         title: booking.dropoffLabel,
       },
-      ...bookingRests(trip?.stops ?? [], booking.plannedPickupTime, booking.plannedDropoffTime).map(
-        (stop) => ({
-          id: stop.id,
-          latitude: Number(stop.latitude),
-          longitude: Number(stop.longitude),
-          role: 'waypoint' as const,
-          variant: 'pin' as const,
-          label: '',
-          color: colors.warning,
-          title: stop.stopName || stop.stopAddress,
-        }),
-      ),
+      ...bookingRests(
+        trip?.stops ?? [],
+        booking.plannedPickupTime,
+        booking.plannedDropoffTime,
+        booking,
+      ).map((stop) => ({
+        id: stop.id,
+        latitude: Number(stop.latitude),
+        longitude: Number(stop.longitude),
+        role: 'waypoint' as const,
+        variant: 'rest-dot' as const,
+        label: '',
+        color: colors.warning,
+        title: stop.stopName || stop.stopAddress,
+      })),
     ];
     return points.filter(
       (p) =>
@@ -57,6 +68,13 @@ export function HistoryRouteMap({ booking, trip }: { booking: BookingApi; trip?:
         Math.abs(p.longitude) <= 180,
     );
   }, [booking, trip]);
+  const segment = useMemo(() => {
+    const pickup = markers.find((marker) => marker.id === 'pickup');
+    const dropoff = markers.find((marker) => marker.id === 'dropoff');
+    return saved && pickup && dropoff
+      ? savedBookingSegment(saved.route.polyline, pickup, dropoff)
+      : [];
+  }, [markers, saved]);
   if (!markers.length)
     return <Text className="px-4 pt-4 text-sm text-muted">Chưa có tọa độ cho chặng này.</Text>;
   return (
@@ -65,12 +83,13 @@ export function HistoryRouteMap({ booking, trip }: { booking: BookingApi; trip?:
         height={200}
         center={markers[0]}
         markers={markers}
-        polyline={saved?.route.polyline}
+        polyline={segment}
+        contextPolyline={saved?.route.polyline}
         routeColor={colors.primary}
         fitPoints={markers}
         locationEnabled={false}
         showMapControls={false}
-        interactive={false}
+        interactive={interactive}
         fitPadding={{ top: 32, bottom: 32, left: 32, right: 32 }}
       />
     </View>

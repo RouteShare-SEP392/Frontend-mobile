@@ -53,6 +53,20 @@ export function DriverTripOperations({
     [refetchOverview, refetchConfirmed],
   );
   const summary = overview.data?.driverTripSummary;
+  const intervals: NonNullable<typeof summary>['intervals'] = [];
+  for (const row of summary?.intervals ?? []) {
+    const previous = intervals[intervals.length - 1];
+    if (
+      !historyLayout &&
+      previous &&
+      previous.toLabel === row.fromLabel &&
+      previous.availableSeats === row.availableSeats
+    ) {
+      intervals[intervals.length - 1] = { ...previous, toLabel: row.toLabel };
+    } else {
+      intervals.push(row);
+    }
+  }
   const page = confirmed.data?.driverTripBookings;
   const visibleBookings = page?.items.filter(
     (booking) =>
@@ -166,7 +180,7 @@ export function DriverTripOperations({
         tone="seats"
         summary={
           summary
-            ? `Chia sẻ ${summary.totalSeats} ghế · ${summary.intervals.length} đoạn trên tuyến`
+            ? `Chia sẻ ${summary.totalSeats} ghế · ${intervals.length} đoạn trên tuyến`
             : 'Đang tải ghế theo chặng'
         }
       >
@@ -175,14 +189,15 @@ export function DriverTripOperations({
             ? 'Các điểm trả liên tiếp trong vòng 100 m dọc tuyến có thể được gộp. Mỗi chặng hiển thị số ghế trống thấp nhất.'
             : 'Chỉ đặt chỗ đã xác nhận giữ ghế. Ghế được dùng lại sau điểm trả khách.'}
         </Text>
-        {summary?.intervals.map((row) => (
-          <SeatIntervalItem
-            key={`${row.tripLegId}-${row.startFraction}`}
-            interval={row}
-            total={summary.totalSeats}
-          />
-        ))}
-        {summary?.intervals.length === 0 && (
+        {summary &&
+          intervals.map((row) => (
+            <SeatIntervalItem
+              key={`${row.tripLegId}-${row.startFraction}`}
+              interval={row}
+              total={summary.totalSeats}
+            />
+          ))}
+        {summary && intervals.length === 0 && (
           <Text className="text-muted">Chưa có dữ liệu chặng đường.</Text>
         )}
       </TripSection>

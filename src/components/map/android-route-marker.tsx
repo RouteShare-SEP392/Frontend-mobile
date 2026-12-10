@@ -3,6 +3,7 @@ import {
   DROPOFF_HEAD_PATH,
   DROPOFF_NEEDLE_PATH,
   driverPinStyle,
+  restDotSize,
   routeMarkerPresentation,
 } from '@/lib/route-marker-presentation';
 import { RouteMarker } from '@/components/common/route-marker';
@@ -19,6 +20,7 @@ interface Props {
   compact?: boolean;
   bearing?: number;
   mapBearing?: number;
+  mapZoom?: number;
   role: 'origin' | 'destination' | 'waypoint' | 'user';
   label?: string;
   title?: string;
@@ -35,7 +37,23 @@ export function AndroidRouteMarker({
   bearing,
   compact,
   mapBearing = 0,
+  mapZoom = 14,
 }: Props) {
+  if (variant === 'rest-dot') {
+    const size = restDotSize(mapZoom);
+    return (
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: color ?? colors.warning,
+          borderColor: colors.white,
+          borderWidth: 1,
+        }}
+      />
+    );
+  }
   if (variant === 'navigation' || variant === 'vehicle') {
     const heading = bearing != null && Number.isFinite(bearing) ? bearing : 0;
     const rotation = heading - mapBearing;
