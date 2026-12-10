@@ -6,13 +6,22 @@ import { Icon } from '@/components/ui/icon';
 
 interface Props {
   routeLabel: string;
+  originLabel?: string;
+  destinationLabel?: string;
   whenLabel: string;
   onBack: () => void;
   onEdit: () => void;
 }
 
 /** Read-only summary of the search — editing happens on the search screen, like everywhere else. */
-export function SearchSummaryBar({ routeLabel, whenLabel, onBack, onEdit }: Props) {
+export function SearchSummaryBar({
+  routeLabel,
+  originLabel,
+  destinationLabel,
+  whenLabel,
+  onBack,
+  onEdit,
+}: Props) {
   return (
     <View className="mx-4 mt-2 bg-surface rounded-2xl pl-1 pr-3 py-1.5 border border-neutral-200 shadow-md flex-row items-center">
       <Pressable
@@ -30,9 +39,20 @@ export function SearchSummaryBar({ routeLabel, whenLabel, onBack, onEdit }: Prop
         accessibilityLabel={`Sửa tìm kiếm: ${routeLabel}, ${whenLabel}`}
       >
         <View className="flex-1 mr-2">
-          <Text className="text-sm font-bold text-ink" numberOfLines={1}>
-            {routeLabel}
-          </Text>
+          {originLabel && destinationLabel ? (
+            <>
+              <Text className="text-sm font-bold text-ink" numberOfLines={1}>
+                Từ: {originLabel}
+              </Text>
+              <Text className="text-sm font-bold text-ink" numberOfLines={1}>
+                Đến: {destinationLabel}
+              </Text>
+            </>
+          ) : (
+            <Text className="text-sm font-bold text-ink" numberOfLines={1}>
+              {routeLabel}
+            </Text>
+          )}
           <Text className="text-xs text-muted mt-0.5" numberOfLines={1}>
             {whenLabel}
           </Text>

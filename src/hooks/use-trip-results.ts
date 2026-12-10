@@ -143,6 +143,7 @@ export function useTripResults() {
         pickupPoint: match.nearestPickupLabel || origin?.label,
         dropoffPoint: destination?.label,
         availableSeats: match.availableSeatsOnSegment,
+        dropoffAccessDistanceKm: match.nearestDropoffDistanceKm,
         match: adaptBookingMatch(match),
         totalDistanceKm: trip.totalDistanceKm,
         isBestMatch: match.isBestMatch,

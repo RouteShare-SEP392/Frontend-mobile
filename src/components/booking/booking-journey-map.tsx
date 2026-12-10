@@ -64,7 +64,9 @@ export function BookingJourneyMap({
         variant: 'pin',
         compact: true,
         title: 'Đón bạn',
-        detail: 'Điểm đón trên tuyến · ' + formatVietnamTimestamp(preview.plannedPickupTime),
+        detail: [preview.pickupMeetingLabel, formatVietnamTimestamp(preview.plannedPickupTime)]
+          .filter(Boolean)
+          .join(' · '),
       },
       ...displayed.map((s) => {
         const restIndex = rests.findIndex((rest) => rest.id === s.id);
@@ -93,20 +95,22 @@ export function BookingJourneyMap({
         variant: 'pin',
         compact: true,
         title: 'Trả bạn',
-        detail: 'Điểm trả trên tuyến · ' + formatVietnamTimestamp(preview.plannedDropoffTime),
+        detail: [preview.dropoffMeetingLabel, formatVietnamTimestamp(preview.plannedDropoffTime)]
+          .filter(Boolean)
+          .join(' · '),
       },
     ];
     const requestedPoints = [
       {
         id: 'requested-pickup',
-        title: 'Điểm đón bạn đã chọn',
+        title: 'Nơi bạn muốn đi từ',
         label: preview.pickupLabel,
         latitude: preview.requestedPickupLatitude,
         longitude: preview.requestedPickupLongitude,
       },
       {
         id: 'requested-dropoff',
-        title: 'Điểm trả bạn đã chọn',
+        title: 'Nơi bạn muốn đến',
         label: preview.dropoffLabel,
         latitude: preview.requestedDropoffLatitude,
         longitude: preview.requestedDropoffLongitude,
@@ -116,7 +120,7 @@ export function BookingJourneyMap({
     for (const [index, requested] of requestedPoints.entries()) {
       const matched = matchedEndpoints[index];
       // Avoid overlapping markers for minor coordinate differences near the road.
-      if (haversineDistanceMeters(requested, { ...matched, label: '' }) >= 30) {
+      if (haversineDistanceMeters(requested, { ...matched, label: '' }) >= 5) {
         points.push({
           id: requested.id,
           latitude: requested.latitude,
@@ -124,12 +128,12 @@ export function BookingJourneyMap({
           title: requested.title,
           detail: requested.label,
           color: colors.textSecondary,
-          variant: 'pin',
+          variant: 'requested-dot',
           role: 'waypoint',
           compact: true,
         });
       } else {
-        matched.detail = `${requested.label}\n${matched.detail}`;
+        matched.detail = `${matched.detail}\nGần địa chỉ bạn chọn: ${requested.label}`;
       }
     }
     return points;
@@ -146,12 +150,23 @@ export function BookingJourneyMap({
           ],
     [overview, saved.route.polyline, markers, segment],
   );
+  const accessLines = useMemo(() => {
+    const pairs = [
+      ['requested-pickup', 'pickup'],
+      ['dropoff', 'requested-dropoff'],
+    ];
+    return pairs.flatMap(([from, to]) => {
+      const start = markers.find((marker) => marker.id === from);
+      const end = markers.find((marker) => marker.id === to);
+      return start && end ? [[start, end]] : [];
+    });
+  }, [markers]);
   const selected = markers.find((marker) => marker.id === selectedId);
   const hasSeparatePickup = markers.some((marker) => marker.id === 'requested-pickup');
   return (
     <View className="bg-surface rounded-3xl overflow-hidden mb-4 border border-border">
       <View className="px-4 flex-row items-center justify-between">
-        <Text className="font-bold text-ink">Lộ trình dự kiến</Text>
+        <Text className="font-bold text-ink">Chặng đi của bạn</Text>
         <Pressable
           onPress={() => setOverview((value) => !value)}
           accessibilityRole="button"
@@ -166,6 +181,7 @@ export function BookingJourneyMap({
         center={{ latitude: preview.pickupLatitude, longitude: preview.pickupLongitude }}
         polyline={segment}
         contextPolyline={saved.route.polyline}
+        accessLines={accessLines}
         fitPoints={bounds}
         markers={markers}
         onMarkerPress={(marker) => setSelectedId(marker.id ?? null)}
@@ -175,8 +191,9 @@ export function BookingJourneyMap({
       {markers.some((marker) => marker.id?.startsWith('requested-')) && (
         <Text className="px-4 py-3 text-sm text-muted">
           {hasSeparatePickup
-            ? 'Tài xế đón bạn tại ghim xanh trên tuyến. Ghim xám là địa chỉ bạn chọn; bạn cần đến ghim xanh để lên xe.'
-            : 'Ghim xám là địa chỉ trả bạn chọn. Tài xế trả bạn tại ghim đỏ trên tuyến.'}
+            ? 'Tài xế đón bạn tại ghim xanh trên tuyến. Chấm xám là địa chỉ bạn chọn.'
+            : 'Chấm xám là đích bạn chọn. Tài xế trả bạn tại ghim đỏ trên tuyến.'}
+          {' Đường nét đứt nối các điểm theo đường thẳng.'}
         </Text>
       )}
       {selected && (

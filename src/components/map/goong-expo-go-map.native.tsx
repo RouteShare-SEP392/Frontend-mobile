@@ -10,13 +10,14 @@ import MapView, {
   Region,
 } from 'react-native-maps';
 
-import { GoongMapMarker } from '@/components/map/goong-map.types';
+import { GoongMapMarker, GoongMapProps } from '@/components/map/goong-map.types';
 import { colors, mapColors } from '@/theme/colors';
 
 interface Props {
   height?: number;
   center: { latitude: number; longitude: number };
   zoom?: number;
+  accessLines?: GoongMapProps['accessLines'];
   contextPolyline?: { latitude: number; longitude: number }[];
   markers?: GoongMapMarker[];
   polyline?: { latitude: number; longitude: number }[];
@@ -46,6 +47,7 @@ export function GoongExpoGoMap({
   markers = EMPTY_MARKERS,
   polyline = EMPTY_POINTS,
   contextPolyline = EMPTY_POINTS,
+  accessLines,
   interactive = true,
   onMapPress,
   style,
@@ -121,6 +123,15 @@ export function GoongExpoGoMap({
             strokeWidth={4}
           />
         )}
+        {accessLines?.map((line, i) => (
+          <Polyline
+            key={i}
+            coordinates={line}
+            strokeColor={colors.textSecondary}
+            strokeWidth={3}
+            lineDashPattern={[4, 6]}
+          />
+        ))}
         {polyline.length > 1 && (
           <Polyline
             coordinates={polyline}

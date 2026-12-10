@@ -112,7 +112,8 @@ export function ConfirmedPassengerItem({
           </View>
           {statusLine ? <Text style={styles.caption}>{statusLine}</Text> : null}
           <Text style={styles.address} numberOfLines={2}>
-            {booking.pickupLabel} → {booking.dropoffLabel}
+            {booking.pickupMeetingLabel || 'Điểm đón trên tuyến'} →{' '}
+            {booking.dropoffMeetingLabel || 'Điểm trả trên tuyến'}
           </Text>
         </Pressable>
         {showReport && reportable ? (
@@ -185,13 +186,13 @@ export function ConfirmedPassengerItem({
       <View style={styles.journey}>
         <Point
           label="Đón"
-          address={booking.pickupLabel}
+          address={booking.pickupMeetingLabel || 'Điểm đón trên tuyến'}
           at={booking.plannedPickupTime}
           accent={colors.info}
         />
         <Point
           label="Trả"
-          address={booking.dropoffLabel}
+          address={booking.dropoffMeetingLabel || 'Điểm trả trên tuyến'}
           at={booking.plannedDropoffTime}
           accent={colors.info}
           last

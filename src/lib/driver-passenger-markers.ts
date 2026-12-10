@@ -36,7 +36,7 @@ export function driverPassengerMarkers(bookings: readonly DriverMapBooking[]) {
       group.entries.push({
         kind,
         at,
-        detail: `${booking.passengerName} · ${booking.seatsBooked} chỗ\n${action} ${time(at)} · ${booking[`${kind}Label`]}`,
+        detail: `${booking.passengerName} · ${booking.seatsBooked} chỗ\n${action} ${time(at)} · ${booking[`${kind}MeetingLabel`] || (kind === 'pickup' ? 'Điểm đón trên tuyến' : 'Điểm trả trên tuyến')}`,
       });
       groups.set(key, group);
     }
