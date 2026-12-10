@@ -111,6 +111,7 @@ jobs:
         with:
           name: routeshare-android-${{ github.sha }}
           path: artifacts/*.apk
+          retention-days: 3
           if-no-files-found: error
 
   notify:
