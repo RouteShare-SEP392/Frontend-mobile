@@ -139,7 +139,8 @@ export function DriverRequestSection({
             className="text-ink mt-1 leading-5"
             numberOfLines={detailsId === booking.id ? undefined : 2}
           >
-            {booking.pickupLabel} → {booking.dropoffLabel}
+            {booking.pickupMeetingLabel || 'Điểm đón trên tuyến'} →{' '}
+            {booking.dropoffMeetingLabel || 'Điểm trả trên tuyến'}
           </Text>
           <Text className="text-muted text-xs mt-1">
             Đón {formatVietnamDisplayTimestamp(booking.plannedPickupTime)}

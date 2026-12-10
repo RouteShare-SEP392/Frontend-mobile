@@ -98,11 +98,23 @@ it('keeps requested addresses separate from both confirmed route endpoints', asy
     expect.arrayContaining([
       expect.objectContaining({ id: 'pickup', latitude: 10, variant: 'pin' }),
       expect.objectContaining({ id: 'dropoff', latitude: 11, variant: 'pin' }),
-      expect.objectContaining({ id: 'requested-pickup', latitude: 9.991 }),
-      expect.objectContaining({ id: 'requested-dropoff', latitude: 11.013 }),
+      expect.objectContaining({
+        id: 'requested-pickup',
+        latitude: 9.991,
+        variant: 'requested-dot',
+      }),
+      expect.objectContaining({
+        id: 'requested-dropoff',
+        latitude: 11.013,
+        variant: 'requested-dot',
+      }),
     ]),
   );
   expect(view.getByText(/Tài xế đón bạn tại ghim xanh trên tuyến/)).toBeTruthy();
+  expect(mockMapProps.accessLines?.map((line) => line.map((point) => point.latitude))).toEqual([
+    [9.991, 10],
+    [11, 11.013],
+  ]);
   await fireEvent.press(view.getByLabelText('Tập trung chặng của bạn'));
   expect(mockMapProps.fitPoints).toEqual(
     expect.arrayContaining([

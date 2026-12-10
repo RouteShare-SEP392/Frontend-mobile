@@ -46,6 +46,8 @@ export interface BookingApi {
   plannedDropoffTime: string;
   pickupLabel: string;
   dropoffLabel: string;
+  pickupMeetingLabel?: string | null;
+  dropoffMeetingLabel?: string | null;
   pickupLatitude: number | null;
   pickupLongitude: number | null;
   dropoffLatitude: number | null;
@@ -73,6 +75,8 @@ export interface BookingPreviewApi {
   tripId: string;
   pickupLabel: string;
   dropoffLabel: string;
+  pickupMeetingLabel?: string | null;
+  dropoffMeetingLabel?: string | null;
   requestedPickupLatitude: number;
   requestedPickupLongitude: number;
   requestedDropoffLatitude: number;

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
 import type { GoongMapMarker } from '@/components/map/goong-map.types';
 import type { BookingApi } from '@/types/booking-api';
@@ -28,7 +28,7 @@ export function HistoryRouteMap({
         variant: 'pin',
         label: '',
         color: colors.primary,
-        title: booking.pickupLabel,
+        title: booking.pickupMeetingLabel || 'Điểm đón trên tuyến',
       },
       {
         id: 'dropoff',
@@ -38,7 +38,7 @@ export function HistoryRouteMap({
         variant: 'pin',
         label: '',
         color: colors.danger,
-        title: booking.dropoffLabel,
+        title: booking.dropoffMeetingLabel || 'Điểm trả trên tuyến',
       },
       ...bookingRests(
         trip?.stops ?? [],
@@ -92,6 +92,33 @@ export function HistoryRouteMap({
         interactive={interactive}
         fitPadding={{ top: 32, bottom: 32, left: 32, right: 32 }}
       />
+      {!interactive && (
+        <View className="flex-row flex-wrap gap-x-4 px-4">
+          {markers
+            .filter(
+              (marker) =>
+                (marker.id === 'pickup' && !booking.pickupMeetingLabel) ||
+                (marker.id === 'dropoff' && !booking.dropoffMeetingLabel),
+            )
+            .map((marker) => (
+              <Pressable
+                key={marker.id}
+                accessibilityRole="button"
+                className="min-h-11 justify-center"
+                onPress={() => {
+                  const query = encodeURIComponent(`${marker.latitude},${marker.longitude}`);
+                  void Linking.openURL(
+                    `https://www.google.com/maps/search/?api=1&query=${query}`,
+                  ).catch(() => Alert.alert('Không mở được Google Maps.'));
+                }}
+              >
+                <Text className="text-sm font-semibold text-primary">
+                  {marker.id === 'pickup' ? 'Xem ghim đón' : 'Xem ghim trả'}
+                </Text>
+              </Pressable>
+            ))}
+        </View>
+      )}
     </View>
   );
 }

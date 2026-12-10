@@ -130,12 +130,12 @@ export function useBookingDetail(id?: string) {
     ) {
       const search = useTripSearchStore.getState();
       search.setOrigin({
-        label: booking.pickupLabel,
+        label: booking.pickupMeetingLabel || 'Điểm đón trên tuyến',
         latitude: booking.pickupLatitude,
         longitude: booking.pickupLongitude,
       });
       search.setDestination({
-        label: booking.dropoffLabel,
+        label: booking.dropoffMeetingLabel || 'Điểm trả trên tuyến',
         latitude: booking.dropoffLatitude,
         longitude: booking.dropoffLongitude,
       });

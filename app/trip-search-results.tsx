@@ -19,7 +19,7 @@ import { EmptyState } from '@/components/ui/primitives';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 
 /** Height of the summary bar overlay below the status bar. */
-const OVERLAY_HEIGHT = 80;
+const OVERLAY_HEIGHT = 96;
 
 function keyExtractor(trip: TripResult) {
   return trip.id;
@@ -42,6 +42,7 @@ const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
 
   return (
     <RouteMap
+      key={`${origin?.latitude},${origin?.longitude}:${destination?.latitude},${destination?.longitude}`}
       height={height}
       origin={origin ?? undefined}
       destination={destination ?? undefined}
@@ -101,6 +102,8 @@ export default function TripSearchResultsScreen() {
         <SafeAreaView edges={['top']} style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <SearchSummaryBar
             routeLabel={r.routeLabel}
+            originLabel={r.origin?.label}
+            destinationLabel={r.destination?.label}
             whenLabel={r.whenLabel}
             onBack={r.editSearch}
             onEdit={r.editSearch}

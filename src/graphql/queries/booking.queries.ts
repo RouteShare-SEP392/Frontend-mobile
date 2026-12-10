@@ -36,6 +36,8 @@ export const BOOKING_FIELDS = gql`
     plannedDropoffTime
     pickupLabel
     dropoffLabel
+    pickupMeetingLabel
+    dropoffMeetingLabel
     pickupLatitude
     pickupLongitude
     dropoffLatitude
@@ -71,6 +73,8 @@ export const BOOKING_PREVIEW_QUERY = gql`
       tripId
       pickupLabel
       dropoffLabel
+      pickupMeetingLabel
+      dropoffMeetingLabel
       requestedPickupLatitude
       requestedPickupLongitude
       requestedDropoffLatitude
@@ -179,6 +183,8 @@ export const DRIVER_TRIP_SUMMARY_QUERY = gql`
         seatsBooked
         pickupLabel
         dropoffLabel
+        pickupMeetingLabel
+        dropoffMeetingLabel
         plannedPickupTime
         plannedDropoffTime
         pickupLatitude

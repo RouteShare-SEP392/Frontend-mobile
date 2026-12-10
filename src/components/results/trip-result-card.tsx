@@ -143,10 +143,15 @@ export const TripResultCard = React.memo(function TripResultCard({
           <Text className="min-w-0 flex-1 text-xs text-muted">{nearestPickup.label}</Text>
           {nearestPickup.distanceKm > 0 && (
             <Text className={isFar ? 'text-xs text-amber-700' : 'text-xs text-muted'}>
-              {formatKm(nearestPickup.distanceKm)}
+              {formatKm(nearestPickup.distanceKm)} theo đường thẳng
             </Text>
           )}
         </View>
+        {typeof trip.dropoffAccessDistanceKm === 'number' && trip.dropoffAccessDistanceKm > 0 && (
+          <Text className="text-xs text-muted">
+            Từ điểm trả đến đích: {formatKm(trip.dropoffAccessDistanceKm)} theo đường thẳng
+          </Text>
+        )}
         {luggageLabel && (
           <View className="flex-row items-center gap-2">
             <Luggage size={14} color={colors.textMuted} />

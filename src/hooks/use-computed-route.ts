@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useQuery } from '@apollo/client/react';
 import { COMPUTE_ROUTE } from '@/graphql/queries/routing.queries';
 import { MapLocation } from '@/constants/map-locations';
-import { estimateRoadDistanceMeters } from '@/lib/geo';
+import { estimateRoadDistanceMeters, haversineDistanceMeters } from '@/lib/geo';
 import { decodePolyline } from '@/utils/decode-polyline';
 import { mapPerfEnd, mapPerfMark, mapPerfStart } from '@/utils/map-perf-log';
 import { simplifyPolyline } from '@/utils/simplify-polyline';
@@ -114,7 +114,18 @@ export function useComputedRoute(
 
   const route = data?.computeRoute;
   const roadPoints = useMemo(() => (route ? routePointsFromResponse(route) : []), [route]);
-  const hasRoadRoute = enabled && hasValidCoords && !error && roadPoints.length > 2;
+  const first = roadPoints[0];
+  const last = roadPoints[roadPoints.length - 1];
+  // Discard cached or provider geometry for a different pair of endpoints.
+  const matchesEndpoints =
+    origin &&
+    destination &&
+    first &&
+    last &&
+    haversineDistanceMeters(origin, { ...first, label: '' }) <= 150 &&
+    haversineDistanceMeters(destination, { ...last, label: '' }) <= 150;
+  const hasRoadRoute =
+    enabled && hasValidCoords && !error && roadPoints.length > 2 && Boolean(matchesEndpoints);
   const routeUnavailable = enabled && hasValidCoords && !loading && !hasRoadRoute;
 
   const polyline = useMemo(

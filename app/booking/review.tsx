@@ -76,7 +76,11 @@ export default function BookingReviewScreen() {
         {r.preview && r.trip && (
           <>
             <BookingJourneyMap trip={r.trip} preview={r.preview} />
-            <BookingJourneyTimeline preview={r.preview} stops={r.trip.stops} />
+            <BookingJourneyTimeline
+              preview={r.preview}
+              stops={r.trip.stops}
+              vehicleType={r.trip.vehicle?.vehicleType}
+            />
           </>
         )}
         {r.preview && (
@@ -161,14 +165,14 @@ export default function BookingReviewScreen() {
                 : 'Gửi yêu cầu đặt chỗ'
           }
         >
-          <Text className="text-on-primary font-bold">
+          <Text className="text-on-primary font-bold text-center">
             {r.submitting
               ? 'Đang gửi yêu cầu...'
               : r.unknownOutcome
                 ? 'Kiểm tra lại'
                 : approval
-                  ? `Đặt ${r.seats} chỗ`
-                  : 'Gửi yêu cầu đặt chỗ'}
+                  ? `Xác nhận điểm hẹn và đặt ${r.seats} chỗ`
+                  : 'Xác nhận điểm hẹn và gửi yêu cầu'}
           </Text>
         </Pressable>
       </View>
