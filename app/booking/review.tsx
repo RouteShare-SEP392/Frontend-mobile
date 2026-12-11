@@ -16,9 +16,12 @@ import { BookingWalletPayment } from '@/components/payment/booking-wallet-paymen
 export default function BookingReviewScreen() {
   const r = useBookingReview();
   const [showStops, setShowStops] = useState(false);
-  const alternatives = r.preview?.stopOptions?.filter((option) =>
-    option.pickupStopId !== r.preview?.pickupStopId || option.dropoffStopId !== r.preview?.dropoffStopId,
-  ) ?? [];
+  const alternatives =
+    r.preview?.stopOptions?.filter(
+      (option) =>
+        option.pickupStopId !== r.preview?.pickupStopId ||
+        option.dropoffStopId !== r.preview?.dropoffStopId,
+    ) ?? [];
   const approval = r.trip?.isInstantBooking;
   if (!r.validTrip)
     return (
@@ -92,22 +95,23 @@ export default function BookingReviewScreen() {
                     {showStops ? 'Ẩn điểm hẹn khác' : 'Chọn điểm hẹn khác'}
                   </Text>
                 </Pressable>
-                {showStops && alternatives.map((option) => (
-                  <Pressable
-                    key={option.pickupStopId + ':' + option.dropoffStopId}
-                    accessibilityRole="button"
-                    disabled={r.submitting || r.unknownOutcome}
-                    className="min-h-11 border-t border-border py-3"
-                    onPress={() => {
-                      r.selectStopOption(option);
-                      setShowStops(false);
-                    }}
-                  >
-                    <Text className="text-ink">Đón tại {option.pickupMeetingLabel}</Text>
-                    <Text className="text-ink">Trả tại {option.dropoffMeetingLabel}</Text>
-                    <Text className="text-muted">{option.availableSeatsOnSegment} chỗ</Text>
-                  </Pressable>
-                ))}
+                {showStops &&
+                  alternatives.map((option) => (
+                    <Pressable
+                      key={option.pickupStopId + ':' + option.dropoffStopId}
+                      accessibilityRole="button"
+                      disabled={r.submitting || r.unknownOutcome}
+                      className="min-h-11 border-t border-border py-3"
+                      onPress={() => {
+                        r.selectStopOption(option);
+                        setShowStops(false);
+                      }}
+                    >
+                      <Text className="text-ink">Đón tại {option.pickupMeetingLabel}</Text>
+                      <Text className="text-ink">Trả tại {option.dropoffMeetingLabel}</Text>
+                      <Text className="text-muted">{option.availableSeatsOnSegment} chỗ</Text>
+                    </Pressable>
+                  ))}
               </View>
             )}
             <BookingJourneyMap trip={r.trip} preview={r.preview} />

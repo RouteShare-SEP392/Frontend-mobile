@@ -142,7 +142,12 @@ export function useBookingReview() {
       ? result
       : null;
   const trip = tripData?.tripDetail;
-  const selectStopOption = ({ pickupTripLegId, pickupFraction, dropoffTripLegId, dropoffFraction }: BookingStopOption) => {
+  const selectStopOption = ({
+    pickupTripLegId,
+    pickupFraction,
+    dropoffTripLegId,
+    dropoffFraction,
+  }: BookingStopOption) => {
     if (submittingRef.current || retryInput.current) return;
     setWalletSelection(undefined);
     requestKey.current = null;
