@@ -99,6 +99,12 @@ export function usePublishTrip(
   const [requestedLuggage, setLuggageAllowed] = useState<
     'NO_LUGGAGE' | 'SMALL' | 'MEDIUM' | 'LARGE'
   >('MEDIUM');
+  const [bookingPointPolicy, setBookingPointPolicy] = useState<
+    'PUBLISHED_STOPS_V1' | 'ALONG_ROUTE_V1'
+  >('PUBLISHED_STOPS_V1');
+  const [meetingStops, setMeetingStops] = useState<
+    Record<string, { pickup?: boolean; dropoff?: boolean }>
+  >({});
   const [isInstantBooking, setIsInstantBooking] = useState<boolean>(false);
 
   // Step 2: Route Points
@@ -662,6 +668,7 @@ export function usePublishTrip(
         totalSeatsOffered: seatsOffered,
         luggageAllowed: luggageAllowed,
         isInstantBooking,
+        ...(!editingTrip && !recurring ? { bookingPointPolicy } : {}),
         driverNotes: driverNotes.trim() || undefined,
         origin: {
           stopName: origin.label.split(',')[0],
@@ -676,6 +683,12 @@ export function usePublishTrip(
           longitude: destination.longitude,
         },
         waypoints: waypoints.map((p) => ({
+          ...(!editingTrip && !recurring && bookingPointPolicy === 'PUBLISHED_STOPS_V1'
+            ? {
+                allowsPickup: !!meetingStops[p.id]?.pickup,
+                allowsDropoff: !!meetingStops[p.id]?.dropoff,
+              }
+            : {}),
           stopName: p.location.label.split(',')[0],
           stopAddress: p.location.label,
           latitude: p.location.latitude,
@@ -823,6 +836,10 @@ export function usePublishTrip(
     luggageAllowed: luggageAllowed,
     setLuggageAllowed,
     isInstantBooking,
+    bookingPointPolicy,
+    setBookingPointPolicy,
+    meetingStops,
+    setMeetingStops,
     setIsInstantBooking: editingTrip ? () => {} : setIsInstantBooking,
     // Step 2
     ...waypointDraft,

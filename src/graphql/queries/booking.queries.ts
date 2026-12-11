@@ -63,6 +63,22 @@ export const BOOKING_FIELDS = gql`
 export const BOOKING_PREVIEW_QUERY = gql`
   query BookingPreview($input: BookingPreviewInput!) {
     bookingPreview(input: $input) {
+      pickupStopId
+      dropoffStopId
+      pickupStopArrivalTime
+      stopOptions {
+        pickupStopId
+        dropoffStopId
+        pickupTripLegId
+        dropoffTripLegId
+        pickupFraction
+        dropoffFraction
+        pickupMeetingLabel
+        dropoffMeetingLabel
+        plannedPickupTime
+        plannedDropoffTime
+        availableSeatsOnSegment
+      }
       walletQuote {
         maximumVnd
         availableVnd
