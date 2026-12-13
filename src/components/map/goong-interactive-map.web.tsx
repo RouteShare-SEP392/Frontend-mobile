@@ -95,7 +95,9 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     const onError = () => setError('Không tải được bản đồ. Vui lòng kiểm tra kết nối và thử lại.');
     const onPress = (event: MapMouseEvent) =>
       latest.current.onMapPress?.(event.lngLat.lat, event.lngLat.lng);
-    const onMove = () => latest.current.onCameraMove?.();
+    const onMove = (event: { originalEvent?: unknown }) => {
+      if (event.originalEvent) latest.current.onCameraMove?.();
+    };
     const onZoomStart = (event: { originalEvent?: Event }) => {
       if (event.originalEvent) latest.current.onUserZoom?.();
     };
