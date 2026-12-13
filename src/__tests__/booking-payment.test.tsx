@@ -77,8 +77,8 @@ it('shows and confirms the exact recorded legacy fare', async () => {
       onReceived={jest.fn().mockResolvedValue(undefined)}
     />,
   );
-  expect(ui.getByText('66.666,67 đ')).toBeTruthy();
-  expect(ui.getByRole('button', { name: 'Xác nhận đã thu 66.666,67 đ' })).toBeTruthy();
+  expect(ui.getByText('66.667 đ')).toBeTruthy();
+  expect(ui.getByRole('button', { name: 'Xác nhận đã thu 66.667 đ' })).toBeTruthy();
 });
 it('recovers receipt success from authoritative state after a lost mutation response', async () => {
   mockMutate.mockRejectedValue(new Error('Network request failed'));

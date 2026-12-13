@@ -1,10 +1,9 @@
-/** Money is shown to the nearest 100 đ: 15.748,78 → 15.700 đ, 15.750 → 15.800 đ. */
 export function roundVnd(amount: number): number {
-  const rounded = Math.sign(amount) * Math.round(Math.abs(amount) / 100) * 100;
+  const rounded = Math.sign(amount) * Math.round(Math.abs(amount));
   return rounded === 0 ? 0 : rounded; // avoid "-0"
 }
 
-/** Amounts of money (fares, totals, fees, balances, discounts), rounded to hundreds. */
+/** Amounts of money (fares, totals, fees, balances, discounts), rounded to whole đồng. */
 export function formatVnd(amount: number): string {
   return `${roundVnd(amount).toLocaleString('vi-VN')} đ`;
 }
@@ -13,12 +12,12 @@ export function formatEstimatedVnd(amount: number): string {
   return formatVnd(amount);
 }
 
-/** Finalized fares and receipts already reflect the server's rounding policy. */
+/** Display recorded amounts in whole đồng while preserving the stored amount. */
 export function formatRecordedVnd(amount: number): string {
-  return `${amount.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} đ`;
+  return formatVnd(amount);
 }
 
-/** Unit prices such as đ/km are shown as entered (whole đồng), never rounded to hundreds. */
+/** Unit prices such as đ/km are shown as entered (whole đồng), never rounded to whole đồng. */
 export function formatVndRate(amount: number): string {
   return `${Math.round(amount).toLocaleString('vi-VN')} đ`;
 }

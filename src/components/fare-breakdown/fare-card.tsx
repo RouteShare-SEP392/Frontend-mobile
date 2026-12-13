@@ -1,3 +1,4 @@
+import { colors } from '@/theme/colors';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
@@ -24,23 +25,30 @@ export function FareLine({
   detail?: string;
   value: string;
   strong?: boolean;
-  valueTone?: 'default' | 'credit' | 'deduction';
+  valueTone?: 'default' | 'credit' | 'deduction' | 'hold';
 }) {
   const valueStyle =
     valueTone === 'credit'
       ? 'font-bold text-success'
       : valueTone === 'deduction'
         ? 'text-sm font-medium text-danger-strong'
-        : strong
-          ? 'font-bold text-ink'
-          : 'text-sm text-ink';
+        : valueTone === 'hold'
+          ? 'text-sm font-semibold'
+          : strong
+            ? 'font-bold text-ink'
+            : 'text-sm text-ink';
   return (
     <View className="flex-row flex-wrap items-start justify-between gap-x-3 gap-y-1 py-1.5">
       <View className="grow shrink basis-auto">
         <Text className={strong ? 'text-ink font-bold' : 'text-ink text-sm'}>{label}</Text>
         {!!detail && <Text className="text-muted text-xs mt-0.5">{detail}</Text>}
       </View>
-      <Text className={`ml-auto text-right tabular-nums ${valueStyle}`}>{value}</Text>
+      <Text
+        className={`ml-auto text-right tabular-nums ${valueStyle}`}
+        style={valueTone === 'hold' ? { color: colors.warningStrong } : undefined}
+      >
+        {value}
+      </Text>
     </View>
   );
 }
