@@ -1,5 +1,5 @@
 import { RouteMarker } from '@/components/common/route-marker';
-import { VehicleThumb } from '@/components/common/vehicle-summary';
+import { VehicleCard } from '@/components/common/vehicle-summary';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
@@ -100,40 +100,21 @@ export function PublishItineraryCard({
         Đã bao gồm thời gian nghỉ, thời gian thực tế có thể bị thay đổi.
       </Text>
       <View cssInterop={false} style={styles.vehicleDetails}>
-        <View cssInterop={false} style={styles.vehicleRow}>
-          {vehicleType && (
-            <VehicleThumb
-              type={vehicleType}
-              photoUrl={photoUrl}
-              width={72}
-              height={54}
-              label={vehicle}
-              bare
-            />
-          )}
-          <View cssInterop={false} style={styles.flex}>
-            <Text cssInterop={false} style={[styles.hint, styles.vehicleName]}>
-              {vehicle}
-            </Text>
-            {plate && (
-              <Text cssInterop={false} style={styles.hint}>
-                {plate}
-              </Text>
-            )}
-          </View>
-        </View>
-        <Text cssInterop={false} style={styles.hint}>
-          {seats} ghế trống ·{' '}
-          {
+        <VehicleCard type={vehicleType} photoUrl={photoUrl} label={vehicle} details={plate} />
+        {!embedded && (
+          <Text cssInterop={false} style={styles.hint}>
+            {seats} ghế trống ·{' '}
             {
-              NO_LUGGAGE: 'Không hành lý',
-              SMALL: 'Balo nhỏ',
-              MEDIUM: 'Vali vừa',
-              LARGE: 'Vali lớn',
-            }[luggage]
-          }{' '}
-          {distanceKm != null && ` · ${distanceKm.toFixed(1)} km`}
-        </Text>
+              {
+                NO_LUGGAGE: 'Không hành lý',
+                SMALL: 'Balo nhỏ',
+                MEDIUM: 'Vali vừa',
+                LARGE: 'Vali lớn',
+              }[luggage]
+            }{' '}
+            {distanceKm != null && ` · ${distanceKm.toFixed(1)} km`}
+          </Text>
+        )}
       </View>
     </View>
   );
@@ -160,17 +141,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: 4 },
   vehicleDetails: {
     gap: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    paddingTop: 16,
   },
-  vehicleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    flexWrap: 'wrap',
-  },
-  vehicleName: { flexShrink: 1, color: colors.text, fontSize: 14, fontWeight: '600' },
   title: { color: colors.text, fontSize: 16, fontWeight: '700' },
   label: { color: colors.text, fontSize: 13, fontWeight: '600' },
   error: { color: colors.danger, fontSize: 12 },

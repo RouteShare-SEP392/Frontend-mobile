@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Image, Text, View } from 'react-native';
+import Svg, { Path, Circle } from 'react-native-svg';
+import { colors } from '@/theme/colors';
+import { Image, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { vehicleTile } from '@/lib/driver-kyc';
 
@@ -57,7 +59,110 @@ export function VehicleThumb({
   );
 }
 
-/** One row: vehicle thumb, "<make> <model>", then type · plate · colour. */
+export function VehicleCard({
+  type,
+  label,
+  photoUrl,
+  details,
+  compact = false,
+  trailing,
+}: {
+  type?: string | null;
+  label?: string | null;
+  photoUrl?: string | null;
+  details?: string | null;
+  compact?: boolean;
+  trailing?: React.ReactNode;
+}) {
+  const { width, fontScale } = useWindowDimensions();
+  const small = compact || width / fontScale < 370;
+  const name = label?.trim() || vehicleTypeLabel(type) || 'Chưa có thông tin xe';
+  return (
+    <View style={[styles.vehicleRow, small && styles.compact]}>
+      <View
+        pointerEvents="none"
+        accessible={false}
+        style={[styles.scenery, small && { width: '36%' }]}
+      >
+        <Svg width="100%" height="100%" viewBox="0 0 184 76" preserveAspectRatio="xMaxYMax meet">
+          <Path
+            d="M0 76Q36 64 61 47T117 39Q146 46 184 11V76Z"
+            fill={colors.primary}
+            fillOpacity={0.05}
+          />
+          <Path
+            d="M67 55V38H79V26H93V41H102V18H119V31H132V55Z"
+            fill={colors.primary}
+            fillOpacity={0.11}
+          />
+          <Path
+            d="M83 31h6m-6 6h6m18-13h7m-7 6h7m-7 6h7m9 1h5"
+            stroke={colors.primarySoft}
+            strokeWidth={3}
+          />
+          <Path d="M15 76Q58 44 94 49T148 32L184 16V76Z" fill={colors.primary} fillOpacity={0.06} />
+          <Path d="M46 76Q71 55 103 59T154 48L184 25V76Z" fill={colors.primary} fillOpacity={0.1} />
+          <Path
+            d="M48 80C78 46 155 78 143 47S169 29 191 6"
+            stroke={colors.white}
+            strokeWidth={10}
+            fill="none"
+          />
+          <Path
+            d="M48 80C78 46 155 78 143 47S169 29 191 6"
+            stroke={colors.primary}
+            strokeOpacity={0.45}
+            strokeWidth={1.6}
+            strokeDasharray="4 5"
+            fill="none"
+          />
+          <Circle cx={144} cy={50} r={6} fill={colors.white} />
+          <Circle cx={144} cy={50} r={3.5} fill={colors.primary} />
+        </Svg>
+      </View>
+
+      <VehicleThumb
+        type={type}
+        photoUrl={photoUrl}
+        width={small ? 48 : 72}
+        height={small ? 36 : 54}
+        label={name}
+        bare
+      />
+      <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+        <Text style={{ fontSize: compact ? 13 : 14, fontWeight: '600', color: colors.text }}>
+          {name}
+        </Text>
+        {!!details && details !== name && (
+          <Text style={{ fontSize: 12, color: colors.textSecondary }}>{details}</Text>
+        )}
+        {trailing}
+      </View>
+    </View>
+  );
+}
+const styles = StyleSheet.create({
+  vehicleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    width: '100%',
+    padding: 10,
+    paddingRight: '23%',
+    backgroundColor: colors.primarySoft,
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  scenery: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: '51%',
+  },
+  compact: { padding: 8, paddingRight: '18%', gap: 9, borderRadius: 12 },
+});
+
 export function VehicleSummary({
   type,
   label,
@@ -71,27 +176,24 @@ export function VehicleSummary({
   plate?: string | null;
   color?: string | null;
   photoUrl?: string | null;
-  /** Optional element on the right, e.g. seats left. */
+  /** Optional supporting element, e.g. seats left. */
   trailing?: React.ReactNode;
 }) {
   const name = label?.trim() || vehicleTypeLabel(type) || 'Xe đã đăng ký';
-  const details = [vehicleTypeLabel(type), plate, color ? `Màu ${color}` : null]
+  const details = [
+    name === vehicleTypeLabel(type) ? null : vehicleTypeLabel(type),
+    plate,
+    color ? `Màu ${color}` : null,
+  ]
     .filter(Boolean)
     .join(' · ');
   return (
-    <View className="flex-row items-center">
-      <VehicleThumb type={type} photoUrl={photoUrl} width={64} height={44} label={name} />
-      <View className="ml-3 flex-1">
-        <Text className="text-sm font-semibold text-ink" numberOfLines={1}>
-          {name}
-        </Text>
-        {details ? (
-          <Text className="mt-0.5 text-xs text-muted" numberOfLines={1}>
-            {details}
-          </Text>
-        ) : null}
-      </View>
-      {trailing}
-    </View>
+    <VehicleCard
+      type={type}
+      label={name}
+      details={details}
+      photoUrl={photoUrl}
+      trailing={trailing}
+    />
   );
 }

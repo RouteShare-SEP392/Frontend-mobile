@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { Star } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
-import { VehicleThumb, vehicleTypeLabel } from '@/components/common/vehicle-summary';
+import { VehicleCard, vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import type { TripDetailDriver } from '@/types/trip-detail';
 interface Props {
   name: string;
@@ -33,8 +33,6 @@ export function BookingDriverCard({
   vehicleType,
 }: Props) {
   const [failedAvatar, setFailedAvatar] = useState<string>();
-  const { width, fontScale } = useWindowDimensions();
-  const compact = width / fontScale < 370;
   const initials = name
     .trim()
     .split(/\s+/)
@@ -57,9 +55,9 @@ export function BookingDriverCard({
     .filter(Boolean)
     .join(' · ');
   return (
-    <View style={[styles.card, styles.row]}>
-      {showDriver ? (
-        <>
+    <View style={styles.card}>
+      {showDriver && (
+        <View style={styles.row}>
           {avatarUrl && failedAvatar !== avatarUrl ? (
             <Image
               source={{ uri: avatarUrl }}
@@ -72,11 +70,7 @@ export function BookingDriverCard({
               <Text style={styles.initialsText}>{initials}</Text>
             </View>
           )}
-        </>
-      ) : null}
-      <View style={styles.info}>
-        {showDriver && (
-          <>
+          <View style={styles.info}>
             <View style={styles.nameRow}>
               <Text style={styles.name}>{name}</Text>
               {showRating && (
@@ -88,24 +82,22 @@ export function BookingDriverCard({
               {driverAction}
             </View>
             {stats ? <Text style={styles.vehicleDetails}>{stats}</Text> : null}
-          </>
-        )}
-        <Text style={[styles.vehicleName, showDriver && styles.vehicleRow]}>{vehicle}</Text>
-        {vehicleDetails ? <Text style={styles.vehicleDetails}>{vehicleDetails}</Text> : null}
-        {luggageLabel ? <Text style={styles.vehicleDetails}>Hành lý: {luggageLabel}</Text> : null}
-      </View>
-      <VehicleThumb
+          </View>
+        </View>
+      )}
+      <VehicleCard
         type={vehicleType}
-        photoUrl={vehiclePhotoUrl}
-        width={compact ? 52 : 72}
-        height={compact ? 36 : 48}
         label={vehicle}
+        photoUrl={vehiclePhotoUrl}
+        details={vehicleDetails}
       />
+      {luggageLabel ? <Text style={styles.vehicleDetails}>Hành lý: {luggageLabel}</Text> : null}
     </View>
   );
 }
 const styles = StyleSheet.create({
   card: {
+    gap: 10,
     backgroundColor: colors.white,
     borderRadius: 20,
     padding: 16,
@@ -120,8 +112,6 @@ const styles = StyleSheet.create({
   initialsText: { color: colors.primary, fontWeight: '700', fontSize: 16 },
   nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },
   name: { color: colors.text, fontWeight: '700', fontSize: 16 },
-  vehicleRow: { marginTop: 6 },
-  vehicleName: { color: colors.text, fontWeight: '600', fontSize: 14 },
   vehicleDetails: { color: colors.textSecondary, fontSize: 12, marginTop: 3 },
   statsRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });
