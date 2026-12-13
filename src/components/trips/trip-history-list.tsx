@@ -161,7 +161,10 @@ export function TripHistoryList({ trips, emptyMessage }: Props) {
         sections={sections}
         renderItem={renderItem}
         renderSectionHeader={({ section }) => (
-          <Text style={styles.sectionTitle}>{section.title}</Text>
+          <View>
+            {section !== sections[0] && <View className="mx-5 h-px bg-neutral-100" />}
+            <Text style={styles.sectionTitle}>{section.title}</Text>
+          </View>
         )}
         keyExtractor={(item) => item.id}
         style={styles.list}

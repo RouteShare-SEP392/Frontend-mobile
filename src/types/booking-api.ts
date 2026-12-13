@@ -38,7 +38,7 @@ export interface BookingApi {
   estimatedTotalAmount: string | null;
   estimatedFareDetails?: Pick<
     import('@/types/trip-result').EstimatedFareDetails,
-    'baseAmount' | 'platformFee' | 'discountAmount'
+    'baseAmount' | 'platformFee' | 'platformFeePercent' | 'discountAmount'
   > | null;
   plannedPickupTime: string;
   originalAcceptedPickupTime?: string | null;
@@ -59,6 +59,7 @@ export interface BookingApi {
   driverRejectionExplanation: string | null;
   passengerDisplayName: string | null;
   driverDisplayName: string | null;
+  vehiclePhotoUrl?: string | null;
   driverAvatarUrl?: string | null;
   vehicleLabel: string | null;
   vehicleType?: string | null;

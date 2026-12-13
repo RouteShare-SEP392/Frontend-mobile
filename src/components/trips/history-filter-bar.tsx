@@ -30,15 +30,21 @@ function FilterChip({
   return (
     <Pressable
       accessibilityRole="tab"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
       className={
-        'min-h-11 flex-row items-center gap-1.5 rounded-full border px-3 ' +
+        'min-h-11 min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border px-1 py-2 ' +
         (selected ? 'border-primary bg-primary-soft' : 'border-border bg-surface')
       }
     >
       {glyph && <UberGlyph name={glyph} size={18} tone={selected ? 'primary' : 'muted'} />}
-      <Text className={selected ? 'font-semibold text-primary' : 'font-semibold text-ink'}>
+      <Text
+        className={
+          'text-center text-sm leading-5 ' +
+          (selected ? 'font-semibold text-primary' : 'font-semibold text-ink')
+        }
+      >
         {label}
       </Text>
     </Pressable>
@@ -60,7 +66,7 @@ export function HistoryFilterBar({ role, onRole, outcome, onOutcome, onLayout }:
       onLayout={({ nativeEvent }) => onLayout(nativeEvent.layout.height)}
       className="bg-surface"
     >
-      <View className="flex-row flex-wrap gap-2 px-5 pb-2 pt-3">
+      <View className="flex-row items-stretch gap-2 px-5 pb-2 pt-3">
         {ROLE_CHIPS.map((chip) => (
           <FilterChip
             key={chip.role}
@@ -71,7 +77,7 @@ export function HistoryFilterBar({ role, onRole, outcome, onOutcome, onLayout }:
           />
         ))}
       </View>
-      <View className="flex-row flex-wrap gap-2 px-5 pb-3">
+      <View className="flex-row items-stretch gap-2 px-5 pb-3">
         {OUTCOME_CHIPS.map((chip) => (
           <FilterChip
             key={chip.outcome}

@@ -1,15 +1,16 @@
+import { formatRecordedVnd } from '@/lib/cost-estimate';
 import React, { type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { UberGlyph } from '@/components/ui/uber-glyph';
 import { Badge, RecurringBadge, type BadgeTone } from '@/components/ui/primitives';
-import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
+import { formatVietnamTimeHm } from '@/lib/trip-calendar';
 import type { HistoryOutcome } from '@/lib/my-trip-list';
 import { colors } from '@/theme/colors';
 
 const OUTCOME_BADGE: Record<HistoryOutcome, { label: string; tone: BadgeTone }> = {
   COMPLETED: { label: 'Hoàn thành', tone: 'neutral' },
-  CANCELLED: { label: 'Đã hủy', tone: 'danger' },
+  CANCELLED: { label: 'Đã hủy', tone: 'neutral' },
   EXPIRED: { label: 'Hết hạn', tone: 'warning' },
 };
 
@@ -22,13 +23,13 @@ export function HistoryOutcomeBadge({ outcome }: { outcome: HistoryOutcome }) {
   );
 }
 
-export function HistoryAmount({ fare, incoming = false }: { fare: string; incoming?: boolean }) {
+export function HistoryAmount({ amount }: { amount: number }) {
+  const sign = amount > 0 ? '+' : amount < 0 ? '-' : '';
+  const color = amount > 0 ? 'text-primary' : amount < 0 ? 'text-danger' : 'text-ink';
   return (
-    <Text
-      className={`text-base font-semibold tabular-nums ${incoming ? 'text-primary' : 'text-ink'}`}
-    >
-      {incoming ? '+' : ''}
-      {fare}
+    <Text className={`text-base font-semibold tabular-nums ${color}`}>
+      {sign}
+      {formatRecordedVnd(Math.abs(amount))}
     </Text>
   );
 }
@@ -48,7 +49,7 @@ interface TripHistoryRowProps {
   onRebook?: () => void;
 }
 
-/** One history entry: role and status on top, route in the middle, time, vehicle and amount below. */
+/** One history entry: role and outcome on top, route, time and vehicle below. */
 export function TripHistoryRow({
   isDriver,
   recurring,
@@ -78,27 +79,33 @@ export function TripHistoryRow({
             </View>
             {recurring && <RecurringBadge />}
           </View>
-          <HistoryOutcomeBadge outcome={outcome} />
+          {outcome === 'COMPLETED' ? amount : <HistoryOutcomeBadge outcome={outcome} />}
         </View>
         <RouteEndpoints origin={origin} destination={destination} numberOfLines={1} />
-        <View style={styles.footer}>
-          <Text style={styles.meta} numberOfLines={1}>
-            {formatVietnamDisplayTimestamp(date)} · {vehicleLabel}
-          </Text>
-          {amount}
-        </View>
         {reasonLine ? <Text style={styles.reason}>{reasonLine}</Text> : null}
       </Pressable>
-      {onRebook && (
+      <View style={styles.footer}>
         <Pressable
           accessibilityRole="button"
-          accessibilityHint="Tìm chuyến mới với điểm đón và điểm trả này"
-          onPress={onRebook}
-          style={styles.rebook}
+          accessibilityHint="Mở chi tiết chuyến đi"
+          onPress={onOpen}
+          style={styles.tripMeta}
         >
-          <Text className="text-base font-semibold text-primary">Đặt lại →</Text>
+          <Text style={styles.meta} numberOfLines={1}>
+            {[formatVietnamTimeHm(date), vehicleLabel].filter(Boolean).join(' · ')}
+          </Text>
         </Pressable>
-      )}
+        {onRebook && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint="Tìm chuyến mới với điểm đón và điểm trả này"
+            onPress={onRebook}
+            style={styles.rebook}
+          >
+            <Text className="text-base font-semibold text-primary">Đặt lại →</Text>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
@@ -124,5 +131,6 @@ const styles = StyleSheet.create({
   },
   meta: { flexShrink: 1, fontSize: 13, color: colors.textMuted },
   reason: { marginTop: 6, fontSize: 13, color: colors.textSecondary },
-  rebook: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  tripMeta: { flex: 1, minWidth: 0 },
+  rebook: { minHeight: 44, justifyContent: 'center' },
 });

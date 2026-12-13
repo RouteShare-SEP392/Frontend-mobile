@@ -1,3 +1,4 @@
+import { pickupWithoutSharedCity, withoutRepeatedCity } from '@/lib/booking-address-display';
 import { appointmentChangeLabel } from '@/lib/appointment-change';
 import Svg, { Path } from 'react-native-svg';
 import React, { useState } from 'react';
@@ -204,7 +205,10 @@ export function BookingDetailSummary({
           at={booking.plannedPickupTime}
           startDay={pickupDay}
           title="Giờ hẹn đón"
-          address={booking.pickupMeetingLabel || 'Điểm đón trên tuyến'}
+          address={pickupWithoutSharedCity(
+            booking.pickupMeetingLabel || 'Điểm đón trên tuyến',
+            booking.dropoffMeetingLabel,
+          )}
           color={colors.primary}
           markerKind="origin"
         />
@@ -246,7 +250,7 @@ export function BookingDetailSummary({
           at={booking.plannedDropoffTime}
           startDay={pickupDay}
           title="Dự kiến trả bạn"
-          address={booking.dropoffMeetingLabel || 'Điểm trả trên tuyến'}
+          address={withoutRepeatedCity(booking.dropoffMeetingLabel || 'Điểm trả trên tuyến')}
           color={colors.danger}
           markerKind="destination"
           last

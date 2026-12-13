@@ -55,7 +55,7 @@ export function BookingDriverCard({
     .filter(Boolean)
     .join(' · ');
   return (
-    <View style={styles.card}>
+    <View style={showDriver ? styles.card : styles.vehicleOnly}>
       {showDriver && (
         <View style={styles.row}>
           {avatarUrl && failedAvatar !== avatarUrl ? (
@@ -96,6 +96,7 @@ export function BookingDriverCard({
   );
 }
 const styles = StyleSheet.create({
+  vehicleOnly: { gap: 8 },
   card: {
     gap: 10,
     backgroundColor: colors.white,

@@ -1,9 +1,10 @@
+import { pickupWithoutSharedCity, withoutRepeatedCity } from '@/lib/booking-address-display';
+import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import React from 'react';
 import { Text, View } from 'react-native';
 import type { BookingApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
 import { BookingStatus } from '@/types';
-import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import { RouteEndpoints } from '@/components/common/route-endpoints';
 import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
 import { EndedReasonNote } from '@/components/trips/ended-reason-note';
@@ -44,7 +45,19 @@ export function BookingHistorySummary({
     booking.plannedPickupTime,
     booking.plannedDropoffTime,
   );
-  const vehicleType = vehicleTypeLabel(trip?.vehicle?.vehicleType ?? booking.vehicleType);
+  const savedVehicleType = vehicleTypeLabel(trip?.vehicle?.vehicleType)
+    ? trip?.vehicle?.vehicleType
+    : booking.vehicleType;
+  const vehicleLabel = [
+    booking.vehicleLabel,
+    [trip?.vehicle?.make, trip?.vehicle?.model].filter(Boolean).join(' '),
+  ]
+    .map((label) => label?.trim())
+    .find((label) => label && !/^xe$/i.test(label));
+  const pickupMeetingLabel = booking.pickupMeetingLabel?.trim();
+  const dropoffMeetingLabel = booking.dropoffMeetingLabel?.trim();
+  const requestedPickup = booking.pickupLabel?.trim();
+  const requestedDropoff = booking.dropoffLabel?.trim();
   const distance = booking.bookedDistanceMeters;
   const actualMinutes = durationMinutes(booking.boardedAt, booking.alightedAt);
   const plannedMinutes = durationMinutes(booking.plannedPickupTime, booking.plannedDropoffTime);
@@ -86,27 +99,28 @@ export function BookingHistorySummary({
       <BookingDriverCard
         showDriver={false}
         name={booking.driverDisplayName || 'Tài xế RouteShare'}
-        vehicleLabel={booking.vehicleLabel}
+        vehicleLabel={vehicleLabel}
         vehiclePlate={booking.vehiclePlate}
         avatarUrl={trip?.driver?.avatarUrl ?? booking.driverAvatarUrl}
-        vehiclePhotoUrl={trip?.vehicle?.photoUrl}
-        vehicleType={trip?.vehicle?.vehicleType ?? booking.vehicleType}
+        vehiclePhotoUrl={booking.vehiclePhotoUrl || trip?.vehicle?.photoUrl}
+        vehicleType={savedVehicleType}
       />
-      <View className="mb-3 overflow-hidden rounded-2xl border border-border bg-surface">
+      <View className="mb-3 mt-3 overflow-hidden rounded-2xl border border-border bg-surface">
         <HistoryRouteMap booking={booking} trip={trip} />
         <View className="p-4">
-          {vehicleType || metrics ? (
-            <View className="mb-3 flex-row items-start justify-between gap-2">
-              <Text className="shrink text-sm font-semibold text-ink">{vehicleType}</Text>
-              {metrics ? (
-                <Text className="shrink text-right text-sm text-muted">{metrics}</Text>
-              ) : null}
-            </View>
-          ) : null}
+          <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2">
+            <Text className="text-sm font-semibold text-ink">Hành trình</Text>
+            {metrics ? <Text className="shrink text-sm text-muted">{metrics}</Text> : null}
+          </View>
           <RouteEndpoints
             timeline
-            origin={booking.pickupMeetingLabel || 'Điểm đón trên tuyến'}
-            destination={booking.dropoffMeetingLabel || 'Điểm trả trên tuyến'}
+            origin={pickupWithoutSharedCity(
+              pickupMeetingLabel || requestedPickup || 'Điểm đón trên tuyến',
+              dropoffMeetingLabel || requestedDropoff,
+            )}
+            destination={withoutRepeatedCity(
+              dropoffMeetingLabel || requestedDropoff || 'Điểm trả trên tuyến',
+            )}
             originHint={[
               timeHint('Hẹn đón', booking.plannedPickupTime),
               timeHint('Đã đón', booking.boardedAt),

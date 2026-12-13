@@ -25,6 +25,12 @@ export const BOOKING_FIELDS = gql`
     cancellationExplanation
     seatsBooked
     estimatedTotalAmount
+    estimatedFareDetails {
+      baseAmount
+      platformFee
+      platformFeePercent
+      discountAmount
+    }
     baseAmount
     discountPercent
     discountAmount
@@ -54,6 +60,7 @@ export const BOOKING_FIELDS = gql`
       mode
     }
     driverDisplayName
+    vehiclePhotoUrl
     driverAvatarUrl
     vehicleLabel
     vehiclePlate

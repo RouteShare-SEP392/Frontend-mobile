@@ -1,5 +1,9 @@
 # RouteShare Frontend-Mobile - Agent Rules
 
+- Mobile trip scheduling shares one 24-hour picker with one-minute precision. The publication sharing-rate controls step by 500 VND/km within server limits and preserve existing rates.
+
+- Either mode supports automatic or manual approval. Both roles use the passenger-confirmed on-route meeting points; requested address labels are separate. Legacy trips retain along-route matching and existing bookings retain saved endpoints. For published stops, scheduled pickup departure is the appointment and booking/approval deadline; scheduled dropoff arrival is the estimated dropoff.
+
 - Assistant account reads reuse existing owner authorization. Return ordinary data in chat and sensitive summaries with links to protected screens.
 - In-chat driver publication is limited to single trips. Confirm a complete route preview explicitly and reconcile retries to the same persisted trip.
 
@@ -108,7 +112,7 @@
 
 - Driver maps show all CONFIRMED passenger pickup/dropoff points through owner-authorized data, independently of list pagination; reuse saved route geometry.
 
-- Map pickers select only on explicit map taps; panning, zooming and GPS camera following must not change the selected point or reverse-geocode it.
+- Passenger and driver map pickers use a lifted pin at the visible map center during gestures. Resolve the settled point once after motion stops. Keep route validation and explicit confirmation before changing the form. Size the sheet to its content.
 
 - After booking creation, clear search/review history and keep Home directly below booking detail. Reuse signed avatar/vehicle-photo URLs; push the persisted notification title/body.
 
@@ -151,7 +155,7 @@
 - For direct VietQR use only booking-authorized server data; scanning never confirms payment. Display the recorded receipt method in history.
 - Show approved drivers their platform fee balance on Account, monthly replenishment and receipt-based reports. Never show a top-up request as credited before reconciliation.
 - Keep the driver's VietQR destination distinct from the RouteShare top-up account; chart only server-reported receipt buckets.
-- Snapshot payable rounding on new bookings. Round to the nearest 100 VND after fees and discounts; keep prior settlement policy and per-kilometer rates. Apply the additive rounding migration before deploying booking writers.
+- Snapshot payable rounding on new bookings. Round the base, fee, and discount for new bookings to whole VND and sum those values for the payable and receipt. Preserve prior booking policies and finalized settlements. Apply the additive rounding migration before deploying booking writers.
 - Apply the additive settlement migration before upgraded writers; retain legacy behavior for existing versionless active trips. Native two-device acceptance remains required; do not imply the application/cloud DB was migrated.
 
 - Historical details reuse authorized persisted booking/driver totals; keep finalized fares separate from receipts, preserve missing data, and never display sample money. Show the saved route map directly above passenger journey points. In booking history details, show the booking timestamp in the header and the vehicle type, saved booked distance and actual or estimated duration below the map. Show times only in the itinerary, with estimated dropoff before actual dropoff. Driver history details use a scrollable summary with a compact saved-route map, itinerary, passenger bookings, and an expandable “Sau phí nền tảng” row showing confirmed receipts minus the full platform fee due in both the history list and the collapsed detail row. Keep gross receipts and platform fees separate in the breakdown. Render compact booking rows with percentage-only discount tags and expand discounted rows for price details. Show cash for confirmed receipts under the cash-only flow. Keep reports scoped to individual bookings and show the driver’s submitted review inline. No historical GPS tracking or Directions requests.
@@ -235,10 +239,12 @@
 
 - Planned passenger wallet fare payments apply to individual bookings requested on the planned pickup date in Vietnam time, including those on trips published from a recurring template. Enrollment-generated bookings do not use wallet holds. Reserve the consented maximum fare when creating the booking request. Insufficient funds prevent request creation. Release the hold when a request is rejected, expires, or is canceled. Passengers may change payment method before verified boarding. If a driver schedule change moves a retained wallet booking outside its eligible pickup day, release the hold, switch to cash, and notify the passenger. If the finalized fare exceeds the hold, release it in full and mark the booking as unpaid cash. On successful wallet settlement, allocate the fare to the driver and platform wallets and release the unused hold to the passenger. Settle on driver-confirmed alighting and reuse post-trip incident reporting. Release any wallet hold immediately when the booking ends without a fare due. Passengers may request withdrawal of their available wallet balance.
 
-- Either mode supports automatic or manual approval. Both roles use the passenger-confirmed on-route meeting points; requested address labels are separate. Legacy trips retain along-route matching and existing bookings retain saved endpoints. For published stops, scheduled pickup departure is the appointment and booking/approval deadline; scheduled dropoff arrival is the estimated dropoff.
+- Before handing off UI changes, review the rendered flow when available and iterate on hierarchy, readability, spacing, and action clarity. Check narrow widths and larger text. Report any visual checks still pending.
+
+- Group related changes for each delivery phase on one feature branch per affected repository. Add focused commits to that branch and use one pull request into main for the phase.
 
 - New publication drafts default to the server minimum sharing rate per km. Preserve manually entered and saved rates.
 
-- New trips default to along-route meeting points without intermediate stops and published stops only with intermediate stops. Drivers may override either default. Search uses the saved policy, with unchanged interval cost sharing.
-
 - Rank eligible meeting pairs within a trip by combined Goong bike access distance. Show both paths as references, with walking time estimated at 75 m/min. Never use vehicle duration or estimated walking time to deny booking. Label straight-line fallback explicitly and preserve confirmed endpoints.
+
+- New trips default to along-route meeting points without intermediate stops and published stops only with intermediate stops. Drivers may override either default. Search uses the saved policy, with unchanged interval cost sharing.

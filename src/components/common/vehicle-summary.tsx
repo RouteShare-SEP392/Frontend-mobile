@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Svg, { Path, Circle } from 'react-native-svg';
+import Svg, { Path, Circle, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { colors } from '@/theme/colors';
 import { Image, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
@@ -24,6 +24,7 @@ export function VehicleThumb({
   height,
   label,
   bare = false,
+  fillHeight = false,
 }: {
   type?: string | null;
   photoUrl?: string | null;
@@ -32,19 +33,20 @@ export function VehicleThumb({
   height: number;
   label?: string;
   bare?: boolean;
+  fillHeight?: boolean;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const showPhoto = Boolean(photoUrl && failed !== photoUrl);
   return (
     <View
-      style={{ width: width ?? '100%', height }}
-      className={`items-center justify-center overflow-hidden rounded-xl ${bare ? '' : 'bg-surface-muted'}`}
+      style={{ width: width ?? '100%', height: fillHeight ? '100%' : height }}
+      className={`items-center justify-center overflow-hidden ${fillHeight ? '' : 'rounded-xl'} ${bare ? '' : 'bg-surface-muted'}`}
     >
       {showPhoto && photoUrl ? (
         <Image
           source={{ uri: photoUrl }}
           accessibilityLabel={label ? `Ảnh xe ${label}` : 'Ảnh xe'}
-          style={{ width: width ?? '100%', height }}
+          style={{ width: '100%', height: '100%' }}
           resizeMode="cover"
           onError={() => setFailed(photoUrl)}
         />
@@ -76,15 +78,39 @@ export function VehicleCard({
 }) {
   const { width, fontScale } = useWindowDimensions();
   const small = compact || width / fontScale < 370;
+  const photoWidth = small ? 68 : 88;
+  const photoHeight = small ? 56 : 70;
   const name = label?.trim() || vehicleTypeLabel(type) || 'Chưa có thông tin xe';
   return (
-    <View style={[styles.vehicleRow, small && styles.compact]}>
+    <View
+      style={[
+        styles.vehicleRow,
+        small && styles.compact,
+        { minHeight: photoHeight, paddingLeft: photoWidth + 12 },
+      ]}
+    >
       <View
         pointerEvents="none"
         accessible={false}
-        style={[styles.scenery, small && { width: '36%' }]}
+        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
       >
-        <Svg width="100%" height="100%" viewBox="0 0 184 76" preserveAspectRatio="xMaxYMax meet">
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="vehicleBackground" x1="0%" y1="0%" x2="100%" y2="100%">
+              <Stop offset="0%" stopColor={colors.primary} stopOpacity={0} />
+              <Stop offset="55%" stopColor={colors.primary} stopOpacity={0.04} />
+              <Stop offset="100%" stopColor={colors.primary} stopOpacity={0.16} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#vehicleBackground)" />
+        </Svg>
+      </View>
+      <View
+        pointerEvents="none"
+        accessible={false}
+        style={[styles.scenery, small && { width: '51%' }]}
+      >
+        <Svg width="100%" height="100%" viewBox="0 0 184 76" preserveAspectRatio="none">
           <Path
             d="M0 76Q36 64 61 47T117 39Q146 46 184 11V76Z"
             fill={colors.primary}
@@ -116,19 +142,30 @@ export function VehicleCard({
             strokeDasharray="4 5"
             fill="none"
           />
-          <Circle cx={144} cy={50} r={6} fill={colors.white} />
-          <Circle cx={144} cy={50} r={3.5} fill={colors.primary} />
+          <Circle cx={138} cy={54} r={10} fill={colors.white} />
+          <Path
+            d="M132 54l2-4h7l3 4v4h-12z"
+            fill={colors.primary}
+            stroke={colors.primary}
+            strokeWidth={1.5}
+            strokeLinejoin="round"
+          />
+          <Path d="M135 51h5l1.5 2.5h-8z" fill={colors.primarySoft} />
+          <Circle cx={134.5} cy={58.5} r={1.5} fill={colors.primary} />
+          <Circle cx={141.5} cy={58.5} r={1.5} fill={colors.primary} />
         </Svg>
       </View>
 
-      <VehicleThumb
-        type={type}
-        photoUrl={photoUrl}
-        width={small ? 48 : 72}
-        height={small ? 36 : 54}
-        label={name}
-        bare
-      />
+      <View style={[styles.photo, { width: photoWidth }]}>
+        <VehicleThumb
+          type={type}
+          photoUrl={photoUrl}
+          height={photoHeight}
+          label={name}
+          bare
+          fillHeight
+        />
+      </View>
       <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
         <Text style={{ fontSize: compact ? 13 : 14, fontWeight: '600', color: colors.text }}>
           {name}
@@ -153,12 +190,18 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
   },
+  photo: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+  },
   scenery: {
     position: 'absolute',
     right: 0,
     top: 0,
     bottom: 0,
-    width: '51%',
+    width: '62%',
   },
   compact: { padding: 8, paddingRight: '18%', gap: 9, borderRadius: 12 },
 });
