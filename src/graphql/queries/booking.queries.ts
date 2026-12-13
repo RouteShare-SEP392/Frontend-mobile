@@ -85,6 +85,16 @@ export const BOOKING_PREVIEW_QUERY = gql`
         reference
       }
       segmentDistanceMeters
+      pickupWalk {
+        meters
+        seconds
+        polyline
+      }
+      dropoffWalk {
+        meters
+        seconds
+        polyline
+      }
       segmentPolyline
       tripId
       pickupLabel

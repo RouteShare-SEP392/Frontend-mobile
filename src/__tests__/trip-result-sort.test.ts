@@ -30,3 +30,20 @@ it('breaks equal distances by pickup offset, then equal offsets by earlier picku
     tooEarly,
   ]);
 });
+
+it('breaks equivalent matches by both access legs and closest by pickup alone', () => {
+  const a = {
+    ...best,
+    id: 'a',
+    pickupWalk: { meters: 100, seconds: 80 },
+    dropoffWalk: { meters: 900, seconds: 720 },
+  };
+  const b = {
+    ...best,
+    id: 'b',
+    pickupWalk: { meters: 200, seconds: 160 },
+    dropoffWalk: { meters: 300, seconds: 240 },
+  };
+  expect(sortTripResults([a, b], 'best', requested)).toEqual([b, a]);
+  expect(sortTripResults([b, a], 'closest', requested)).toEqual([a, b]);
+});

@@ -24,11 +24,14 @@ export type TripResult = TripSearchResult & {
     pickup?: string;
     dropoff?: string;
   };
+  bookingPointPolicy?: 'PUBLISHED_STOPS_V1' | 'ALONG_ROUTE_V1' | null;
   recurringTemplateId?: string | null;
   /** ISO datetime of this departure (date + time — never time alone). */
   departureAt: string;
   nearestPickup: NearestPickup;
   dropoffAccessDistanceKm?: number;
+  pickupWalk?: import('@/lib/walking').Walk | null;
+  dropoffWalk?: import('@/lib/walking').Walk | null;
   /** CAR_4_SEATS | CAR_7_SEATS | MOTORBIKE; undefined when the trip has no vehicle attached. */
   vehicleType?: string;
   luggageAllowed?: string;

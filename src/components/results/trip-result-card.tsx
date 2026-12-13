@@ -1,9 +1,8 @@
-import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
 import { colors } from '@/theme/colors';
-import { ChevronRight, Luggage } from 'lucide-react-native';
-import { BadgeCheck, Clock, MapPin, Star } from '@/components/ui/solid-icons';
+import { ChevronRight, Luggage, Footprints, Car, Bike } from 'lucide-react-native';
+import { BadgeCheck, Clock, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
 import { formatKm } from '@/lib/cost-estimate';
 import { EstimatedFare } from '@/components/fare-breakdown/estimated-fare';
@@ -13,7 +12,7 @@ import { displayRating, ratingUnavailableLabel } from '@/lib/review-rules';
 import { formatShortDay, isSameDay } from '@/lib/format-date';
 import { Icon } from '@/components/ui/icon';
 import { RecurringBadge } from '@/components/ui/primitives';
-import { VehicleThumb, vehicleTypeLabel } from '@/components/common/vehicle-summary';
+import { VehicleCard, vehicleTypeLabel } from '@/components/common/vehicle-summary';
 
 interface Props {
   trip: TripResult;
@@ -22,8 +21,13 @@ interface Props {
   onOpen: (tripId: string) => void;
 }
 
-/** Walking distance to the nearest pickup above which it is flagged as far. */
-const FAR_KM = 2;
+function accessText(meters?: number, km?: number) {
+  if (meters != null) return meters.toLocaleString('vi-VN') + ' m';
+  if (km == null) return 'Chưa rõ';
+  return km < 0.005
+    ? 'Tại điểm'
+    : 'Đường thẳng ' + Math.round(km * 1000).toLocaleString('vi-VN') + ' m';
+}
 
 export const TripResultCard = React.memo(function TripResultCard({
   trip,
@@ -35,7 +39,17 @@ export const TripResultCard = React.memo(function TripResultCard({
   const avatarUrl = trip.driver.avatarUrl;
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string>();
   const showAvatar = Boolean(avatarUrl && avatarUrl !== failedAvatarUrl);
-  const isFar = nearestPickup.distanceKm > FAR_KM;
+  const mode = trip.bookingPointPolicy === 'PUBLISHED_STOPS_V1' ? 'Theo điểm dừng' : 'Dọc lộ trình';
+  const rideMeters = trip.fareEstimate?.details?.distanceMeters;
+  const ride =
+    rideMeters != null
+      ? rideMeters < 1000
+        ? Math.round(rideMeters) + ' m'
+        : formatKm(rideMeters / 1000).replace('.', ',')
+      : '—';
+  const access = accessText(trip.pickupWalk?.meters, nearestPickup.distanceKm);
+  const exit = accessText(trip.dropoffWalk?.meters, trip.dropoffAccessDistanceKm);
+  const Vehicle = trip.vehicleType === 'MOTORBIKE' ? Bike : Car;
   const departure = new Date(trip.departureAt);
   const dayLabel = formatShortDay(departure);
   const dropoff = trip.match ? new Date(trip.match.plannedDropoffTime) : null;
@@ -62,7 +76,7 @@ export const TripResultCard = React.memo(function TripResultCard({
         trip.isBestMatch ? 'border-primary-border' : 'border-border'
       }`}
       accessibilityRole="button"
-      accessibilityLabel={`${trip.isBestMatch ? 'Phù hợp nhất. ' : ''}Chuyến của ${trip.driver.name}, khởi hành ${trip.departureTime} ${dayLabel}, đón gần bạn nhất tại ${nearestPickup.label}${fareLabel}`}
+      accessibilityLabel={`${trip.isBestMatch ? 'Phù hợp nhất. ' : ''}Chuyến của ${trip.driver.name}, khởi hành ${trip.departureTime} ${dayLabel}, ${mode}, đến điểm đón ${access}, đi xe ${ride}, từ điểm trả ${exit}${fareLabel}`}
     >
       {/* Driver */}
       <View className="flex-row items-center">
@@ -105,24 +119,19 @@ export const TripResultCard = React.memo(function TripResultCard({
               </Text>
             )}
           </View>
-          <View className="flex-row items-center mt-1.5">
-            <VehicleThumb
-              type={trip.vehicleType}
-              photoUrl={trip.driver.vehiclePhotoUrl}
-              width={34}
-              height={24}
-              label={trip.driver.vehicleName}
-            />
-            <Text className="text-xs text-muted ml-2 min-w-0 flex-1">
-              {[trip.driver.vehicleName, vehicleTypeLabel(trip.vehicleType)]
-                .filter(Boolean)
-                .join(' · ')}{' '}
-              · <Text className="text-brand-700 font-semibold">Còn {trip.availableSeats} chỗ</Text>
-            </Text>
-          </View>
         </View>
       </View>
-
+      <View className="mt-3">
+        <VehicleCard
+          compact
+          type={trip.vehicleType}
+          photoUrl={trip.driver.vehiclePhotoUrl}
+          label={trip.driver.vehicleName}
+          details={[vehicleTypeLabel(trip.vehicleType), 'Còn ' + trip.availableSeats + ' chỗ']
+            .filter(Boolean)
+            .join(' · ')}
+        />
+      </View>
       <View className="mt-3 gap-1.5 rounded-xl bg-canvas px-3 py-2">
         <View className="flex-row items-center gap-2">
           <Clock size={14} color={colors.primary} />
@@ -138,19 +147,42 @@ export const TripResultCard = React.memo(function TripResultCard({
             )}
           </View>
         </View>
-        <View className="flex-row items-center gap-2">
-          <MapPin size={14} color={colors.primary} />
-          <Text className="min-w-0 flex-1 text-xs text-muted">{nearestPickup.label}</Text>
-          {nearestPickup.distanceKm > 0 && (
-            <Text className={isFar ? 'text-xs text-amber-700' : 'text-xs text-muted'}>
-              {formatKm(nearestPickup.distanceKm)} theo đường thẳng
-            </Text>
+        <View className="flex-row items-center flex-wrap gap-2">
+          <Text className="text-xs font-semibold text-brand-700">{mode}</Text>
+          {!!trip.scheduledRestStops?.length && (
+            <Text className="text-xs text-muted">· {trip.scheduledRestStops.length} điểm nghỉ</Text>
           )}
         </View>
-        {typeof trip.dropoffAccessDistanceKm === 'number' && trip.dropoffAccessDistanceKm > 0 && (
-          <Text className="text-xs text-muted">
-            Từ điểm trả đến đích: {formatKm(trip.dropoffAccessDistanceKm)} theo đường thẳng
-          </Text>
+        <View className="flex-row flex-wrap items-center gap-2">
+          {(
+            [
+              ['Đến điểm đón', access, Footprints],
+              ['Đi xe', ride, Vehicle],
+              ['Đến đích', exit, Footprints],
+            ] as const
+          ).map(([label, value, SegmentIcon], index) => (
+            <View key={label} style={{ flexGrow: 1, flexBasis: 80, gap: 3 }}>
+              <Text className="text-xs text-muted">{label}</Text>
+              <View className="flex-row items-center gap-1">
+                <SegmentIcon
+                  size={16}
+                  color={index === 1 ? colors.primary : colors.textSecondary}
+                />
+                <Text
+                  style={{
+                    flexShrink: 1,
+                    fontWeight: '600',
+                    color: index === 1 ? colors.primary : colors.text,
+                  }}
+                >
+                  {value}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </View>
+        {(trip.pickupWalk || trip.dropoffWalk) && (
+          <Text className="text-xs text-muted">Quãng đi bộ ước tính theo đường xe máy</Text>
         )}
         {luggageLabel && (
           <View className="flex-row items-center gap-2">
@@ -159,30 +191,6 @@ export const TripResultCard = React.memo(function TripResultCard({
           </View>
         )}
       </View>
-      {!!trip.scheduledRestStops?.length && (
-        <View className="mt-3 gap-1">
-          <Text className="text-xs font-bold text-ink">
-            Điểm nghỉ trong chặng · {trip.scheduledRestStops.length} điểm
-          </Text>
-          {trip.scheduledRestStops.map((stop, index) => (
-            <View key={stop.id}>
-              <Text className="text-xs text-ink">
-                {index + 1}. {stop.stopName || stop.stopAddress}
-              </Text>
-              <Text className="text-xs text-muted">
-                Đến{' '}
-                {stop.plannedArrivalTime
-                  ? formatVietnamTimestamp(stop.plannedArrivalTime)
-                  : 'chưa có giờ'}
-                {' · Rời '}
-                {stop.plannedDepartureTime
-                  ? formatVietnamTimestamp(stop.plannedDepartureTime)
-                  : 'chưa có giờ'}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
       <View className="mt-3 gap-2">
         {trip.fareEstimate && <EstimatedFare {...trip.fareEstimate} compact />}
         <View className="ml-auto flex-row items-center gap-0.5">

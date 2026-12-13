@@ -1,6 +1,8 @@
 import { TripDetail } from './trip-detail';
 
 export interface TripSearchMatchGql {
+  pickupWalk?: import('@/lib/walking').Walk | null;
+  dropoffWalk?: import('@/lib/walking').Walk | null;
   isBestMatch: boolean;
   nearestPickupDistanceKm: number;
   nearestDropoffDistanceKm: number;

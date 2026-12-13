@@ -4,6 +4,8 @@ export interface BookingPoint {
 }
 
 export interface BookingMatch {
+  pickupWalk?: import('@/lib/walking').Walk | null;
+  dropoffWalk?: import('@/lib/walking').Walk | null;
   pickupTripLegId: string;
   pickupFraction: string;
   pickupLatitude: number;

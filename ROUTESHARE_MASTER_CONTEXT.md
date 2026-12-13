@@ -1722,3 +1722,5 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 - Either mode supports automatic or manual approval. Both roles use the passenger-confirmed on-route meeting points; requested address labels are separate. Legacy trips retain along-route matching and existing bookings retain saved endpoints. For published stops, scheduled pickup departure is the appointment and booking/approval deadline; scheduled dropoff arrival is the estimated dropoff.
 
 - New trips default to along-route meeting points without intermediate stops and published stops only with intermediate stops. Drivers may override either default. Search uses the saved policy, with unchanged interval cost sharing.
+
+- Rank eligible meeting pairs within a trip by combined Goong bike access distance. Show both paths as references, with walking time estimated at 75 m/min. Never use vehicle duration or estimated walking time to deny booking. Label straight-line fallback explicitly and preserve confirmed endpoints.

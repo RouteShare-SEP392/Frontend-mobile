@@ -80,6 +80,8 @@ export interface BookingStopOption {
 }
 
 export interface BookingPreviewApi {
+  pickupWalk?: import('@/lib/walking').Walk | null;
+  dropoffWalk?: import('@/lib/walking').Walk | null;
   pickupStopId?: string | null;
   dropoffStopId?: string | null;
   pickupStopArrivalTime?: string | null;

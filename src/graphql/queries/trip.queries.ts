@@ -135,6 +135,14 @@ export const SEARCH_TRIPS_QUERY = gql`
       availableSeatsOnSegment
       isBestMatch
       nearestPickupDistanceKm
+      pickupWalk {
+        meters
+        seconds
+      }
+      dropoffWalk {
+        meters
+        seconds
+      }
       nearestDropoffDistanceKm
       nearestPickupLabel
       trip {
@@ -146,6 +154,7 @@ export const SEARCH_TRIPS_QUERY = gql`
         availableSeats
         luggageAllowed
         isInstantBooking
+        bookingPointPolicy
         totalDistanceKm
         totalDurationMinutes
         status

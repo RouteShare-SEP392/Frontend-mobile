@@ -111,10 +111,7 @@ it('keeps requested addresses separate from both confirmed route endpoints', asy
     ]),
   );
   expect(view.getByText(/Tài xế đón bạn tại ghim xanh trên tuyến/)).toBeTruthy();
-  expect(mockMapProps.accessLines?.map((line) => line.map((point) => point.latitude))).toEqual([
-    [9.991, 10],
-    [11, 11.013],
-  ]);
+  expect(mockMapProps.accessLines).toEqual([]);
   await fireEvent.press(view.getByLabelText('Tập trung chặng của bạn'));
   expect(mockMapProps.fitPoints).toEqual(
     expect.arrayContaining([
@@ -152,4 +149,20 @@ it('does not invent a route when saved segment geometry is unavailable', async (
       'Chưa có đường vẽ cho chặng này. Điểm đón/trả và lịch dự kiến vẫn hiển thị bên dưới.',
     ),
   ).toBeTruthy();
+});
+
+it('fits both access paths including intermediate bends', async () => {
+  const routed = {
+    ...preview,
+    requestedPickupLatitude: 9.99,
+    requestedDropoffLatitude: 11.01,
+    pickupWalk: { meters: 1200, seconds: 900, polyline: 'od~{@_c~eSg^gEg^fE' },
+    dropoffWalk: { meters: 1300, seconds: 920, polyline: '_mcbA_malSg^gEg^fE' },
+  };
+  await render(<BookingJourneyMap trip={trip} preview={routed} />);
+  expect(mockMapProps.accessLines?.map((line) => line.map((p) => p.latitude))).toEqual([
+    [9.99, 9.995, 10],
+    [11, 11.005, 11.01],
+  ]);
+  expect(mockMapProps.fitPoints).toContainEqual({ latitude: 9.995, longitude: 106.001 });
 });

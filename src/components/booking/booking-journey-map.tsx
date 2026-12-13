@@ -138,6 +138,15 @@ export function BookingJourneyMap({
     }
     return points;
   }, [trip.stops, preview]);
+  const accessLines = useMemo(
+    () =>
+      [preview.pickupWalk, preview.dropoffWalk].flatMap((walk) => {
+        if (!walk?.polyline) return [];
+        const line = decodePolyline(walk.polyline);
+        return line.length >= 2 ? [line] : [];
+      }),
+    [preview.pickupWalk, preview.dropoffWalk],
+  );
   const bounds = useMemo(
     () =>
       overview
@@ -150,17 +159,7 @@ export function BookingJourneyMap({
           ],
     [overview, saved.route.polyline, markers, segment],
   );
-  const accessLines = useMemo(() => {
-    const pairs = [
-      ['requested-pickup', 'pickup'],
-      ['dropoff', 'requested-dropoff'],
-    ];
-    return pairs.flatMap(([from, to]) => {
-      const start = markers.find((marker) => marker.id === from);
-      const end = markers.find((marker) => marker.id === to);
-      return start && end ? [[start, end]] : [];
-    });
-  }, [markers]);
+  const fitPoints = useMemo(() => [...bounds, ...accessLines.flat()], [bounds, accessLines]);
   const selected = markers.find((marker) => marker.id === selectedId);
   const hasSeparatePickup = markers.some((marker) => marker.id === 'requested-pickup');
   return (
@@ -182,7 +181,7 @@ export function BookingJourneyMap({
         polyline={segment}
         contextPolyline={saved.route.polyline}
         accessLines={accessLines}
-        fitPoints={bounds}
+        fitPoints={fitPoints}
         markers={markers}
         onMarkerPress={(marker) => setSelectedId(marker.id ?? null)}
         controlsTopInset={0}
@@ -193,7 +192,9 @@ export function BookingJourneyMap({
           {hasSeparatePickup
             ? 'Tài xế đón bạn tại ghim xanh trên tuyến. Chấm xám là địa chỉ bạn chọn.'
             : 'Chấm xám là đích bạn chọn. Tài xế trả bạn tại ghim đỏ trên tuyến.'}
-          {' Đường nét đứt nối các điểm theo đường thẳng.'}
+          {accessLines.length > 0
+            ? ' Nét đứt theo tuyến xe máy, chỉ để tham khảo khi đi bộ.'
+            : ' Chưa có đường tham khảo.'}
         </Text>
       )}
       {selected && (
