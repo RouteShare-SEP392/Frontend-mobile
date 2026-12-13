@@ -9,6 +9,17 @@ function time(value?: string | null) {
     ? formatVietnamTimestamp(value)
     : 'Chưa có giờ dự kiến';
 }
+function addressWithoutStopName(name?: string | null, address?: string | null): string {
+  const title = name?.trim();
+  const fullAddress = address?.trim() ?? '';
+  if (!title) return '';
+  const lowerAddress = fullAddress.toLocaleLowerCase('vi-VN');
+  const lowerTitle = title.toLocaleLowerCase('vi-VN');
+  if (lowerAddress === lowerTitle) return '';
+  if (!lowerAddress.startsWith(lowerTitle)) return fullAddress;
+  const suffix = fullAddress.slice(title.length);
+  return /^\s*[,·–—-]/u.test(suffix) ? suffix.replace(/^\s*[,·–—-]+\s*/u, '') : fullAddress;
+}
 export function TripItinerary({
   stops,
   title = 'Lộ trình đã đăng',
@@ -35,6 +46,7 @@ export function TripItinerary({
       )}
       <View cssInterop={false}>
         {ordered.map((stop, i) => {
+          const address = addressWithoutStopName(stop.stopName, stop.stopAddress);
           const rest = stop.stopType === 'INTERMEDIATE_STOP';
           const arrival = Date.parse(stop.plannedArrivalTime ?? ''),
             departure = Date.parse(stop.plannedDepartureTime ?? '');
@@ -60,11 +72,11 @@ export function TripItinerary({
                 <Text cssInterop={false} style={styles.label}>
                   {stop.stopName || stop.stopAddress}
                 </Text>
-                {stop.stopAddress && stop.stopAddress !== stop.stopName && (
+                {address ? (
                   <Text cssInterop={false} style={styles.hint}>
-                    {stop.stopAddress}
+                    {address}
                   </Text>
-                )}
+                ) : null}
                 <Text cssInterop={false} style={styles.hint}>
                   {stop.stopType === 'ORIGIN' ? 'Xuất phát' : 'Đến dự kiến'}:{' '}
                   {time(

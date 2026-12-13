@@ -2,8 +2,6 @@ import React from 'react';
 import type { MyBooking } from '@/types/booking';
 import type { PublishedTrip, PublishedTripStop } from '@/types/published-trip';
 import { BookingStatus } from '@/types';
-import { formatRecordedVnd } from '@/lib/cost-estimate';
-import { driverHistoryProceedsLabel } from '@/lib/fare-breakdown';
 import { outcomeForStatus } from '@/lib/my-trip-list';
 import { publishedTripStatusParts } from '@/lib/booking-status-copy';
 import { HistoryAmount, TripHistoryRow } from './trip-history-row';
@@ -67,10 +65,6 @@ export function BookingHistoryRow({
   const pickupAt = completed ? booking.boardedAt || booking.departureAt : booking.departureAt;
   const rawAmount = booking.fareAmount?.trim();
   const amount = rawAmount ? Number(rawAmount) : NaN;
-  const fare =
-    booking.fareFinalized && Number.isFinite(amount) && amount >= 0
-      ? formatRecordedVnd(amount)
-      : null;
   const rebookRoute = booking.rebookRoute;
   const origin = compactPlaceLabel(booking.originLabel);
   const destination = compactPlaceLabel(booking.destinationLabel);
@@ -83,7 +77,11 @@ export function BookingHistoryRow({
       destination={destination}
       date={pickupAt}
       vehicleLabel={booking.driver.vehicleLabel || booking.driver.vehiclePlate}
-      amount={fare && completed ? <HistoryAmount fare={fare} /> : undefined}
+      amount={
+        completed && booking.fareFinalized && Number.isFinite(amount) && amount >= 0 ? (
+          <HistoryAmount amount={-amount} />
+        ) : undefined
+      }
       onOpen={() => onOpen(booking.id)}
       onRebook={rebookRoute ? () => onRebook(rebookRoute) : undefined}
     />
@@ -99,8 +97,9 @@ export function DriverTripHistoryRow({
 }) {
   const origin = trip.stops?.find((stop) => stop.stopType === 'ORIGIN');
   const destination = trip.stops?.find((stop) => stop.stopType === 'DESTINATION');
-  const amount =
-    trip.historyNetCollectedAmount == null ? NaN : Number(trip.historyNetCollectedAmount);
+  const amount = trip.historyNetCollectedAmount?.trim()
+    ? Number(trip.historyNetCollectedAmount)
+    : NaN;
   const reasonLine =
     trip.status === 'CANCELLED' && SCHEDULE_OR_ROUTE_CHANGE.includes(trip.cancellationReason ?? '')
       ? publishedTripStatusParts(trip)?.summary
@@ -118,14 +117,7 @@ export function DriverTripHistoryRow({
       date={trip.actualStartedAt || trip.departureTime}
       vehicleLabel={vehicleLabel}
       reasonLine={reasonLine}
-      amount={
-        Number.isFinite(amount) ? (
-          <HistoryAmount
-            fare={driverHistoryProceedsLabel(trip.historyNetCollectedAmount)}
-            incoming={amount > 0}
-          />
-        ) : undefined
-      }
+      amount={Number.isFinite(amount) ? <HistoryAmount amount={amount} /> : undefined}
       onOpen={() => onOpen(trip.id)}
     />
   );

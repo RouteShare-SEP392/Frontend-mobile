@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Alert, Linking, Pressable, Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
 import type { GoongMapMarker } from '@/components/map/goong-map.types';
 import type { BookingApi } from '@/types/booking-api';
@@ -78,47 +78,18 @@ export function HistoryRouteMap({
   if (!markers.length)
     return <Text className="px-4 pt-4 text-sm text-muted">Chưa có tọa độ cho chặng này.</Text>;
   return (
-    <View>
-      <GoongInteractiveMap
-        height={200}
-        center={markers[0]}
-        markers={markers}
-        polyline={segment}
-        contextPolyline={saved?.route.polyline}
-        routeColor={colors.primary}
-        fitPoints={markers}
-        locationEnabled={false}
-        showMapControls={false}
-        interactive={interactive}
-        fitPadding={{ top: 32, bottom: 32, left: 32, right: 32 }}
-      />
-      {!interactive && (
-        <View className="flex-row flex-wrap gap-x-4 px-4">
-          {markers
-            .filter(
-              (marker) =>
-                (marker.id === 'pickup' && !booking.pickupMeetingLabel) ||
-                (marker.id === 'dropoff' && !booking.dropoffMeetingLabel),
-            )
-            .map((marker) => (
-              <Pressable
-                key={marker.id}
-                accessibilityRole="button"
-                className="min-h-11 justify-center"
-                onPress={() => {
-                  const query = encodeURIComponent(`${marker.latitude},${marker.longitude}`);
-                  void Linking.openURL(
-                    `https://www.google.com/maps/search/?api=1&query=${query}`,
-                  ).catch(() => Alert.alert('Không mở được Google Maps.'));
-                }}
-              >
-                <Text className="text-sm font-semibold text-primary">
-                  {marker.id === 'pickup' ? 'Xem ghim đón' : 'Xem ghim trả'}
-                </Text>
-              </Pressable>
-            ))}
-        </View>
-      )}
-    </View>
+    <GoongInteractiveMap
+      height={200}
+      center={markers[0]}
+      markers={markers}
+      polyline={segment}
+      contextPolyline={saved?.route.polyline}
+      routeColor={colors.primary}
+      fitPoints={markers}
+      locationEnabled={false}
+      showMapControls={false}
+      interactive={interactive}
+      fitPadding={{ top: 32, bottom: 32, left: 32, right: 32 }}
+    />
   );
 }

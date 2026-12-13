@@ -1,81 +1,88 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import React from 'react';
+import { Pressable, Text, View, TextInput } from 'react-native';
+import { Minus, Plus } from 'lucide-react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
+import { Icon } from '@/components/ui/icon';
 import { colors } from '@/theme/colors';
-export function PublishCostFields({ wizard: w }: { wizard: ReturnType<typeof usePublishTrip> }) {
-  const [value, setValue] = useState(Number.isFinite(w.costPerKm) ? String(w.costPerKm) : '');
-  const min = w.settings?.minCostPerKm,
-    max = w.settings?.maxCostPerKm;
-  const valid =
-    Number.isFinite(w.costPerKm) &&
+
+const STEP = 500;
+
+export function PublishCostFields({ wizard }: { wizard: ReturnType<typeof usePublishTrip> }) {
+  const { costPerKm, editingTrip, isSubmitting, settings, setCostPerKm } = wizard;
+  const min = settings?.minCostPerKm;
+  const max = settings?.maxCostPerKm;
+  const hasValue = Number.isFinite(costPerKm);
+  const canUse = (value: number) =>
     min !== undefined &&
     max !== undefined &&
-    w.costPerKm >= min &&
-    w.costPerKm <= max;
+    Number.isFinite(value) &&
+    value >= min &&
+    value <= max;
+  const locked = editingTrip || isSubmitting;
+  const options = [
+    { icon: Minus, label: 'Giảm 500 đồng mỗi km', next: costPerKm - STEP },
+    {
+      icon: Plus,
+      label: hasValue ? 'Tăng 500 đồng mỗi km' : 'Chọn mức chia sẻ tối thiểu',
+      next: hasValue ? costPerKm + STEP : (min ?? NaN),
+    },
+  ];
+  const renderStep = ({ icon, label, next }: (typeof options)[number]) => {
+    const disabled = locked || !canUse(next);
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        disabled={disabled}
+        accessibilityState={{ disabled }}
+        onPress={() => setCostPerKm(next)}
+        className={`h-11 w-11 items-center justify-center rounded-full border ${disabled ? 'border-border opacity-50' : 'border-primary'}`}
+      >
+        <Icon icon={icon} size="md" tone={disabled ? 'muted' : 'primary'} />
+      </Pressable>
+    );
+  };
+
   return (
-    <View cssInterop={false} style={styles.card}>
-      <Text cssInterop={false} style={styles.title}>
-        Đơn giá xăng xe san sẻ
-      </Text>
-      <View cssInterop={false} style={styles.row}>
-        <TextInput
-          cssInterop={false}
-          accessibilityLabel="Nhập đơn giá san sẻ mỗi km"
-          placeholder="Nhập đơn giá"
-          placeholderTextColor={colors.textSecondary}
-          keyboardType="number-pad"
-          editable={!w.editingTrip && !w.isSubmitting}
-          value={w.editingTrip ? String(w.costPerKm) : value}
-          onChangeText={(text) => {
-            const next = text.replace(/[^0-9]/g, '');
-            setValue(next);
-            w.setCostPerKm(next ? Number(next) : Number.NaN);
-          }}
-          style={styles.input}
-        />
-        <Text cssInterop={false} style={styles.hint}>
-          đ / km
-        </Text>
+    <View className="gap-3 rounded-2xl border border-border bg-surface p-4">
+      <Text className="text-lg font-bold text-ink">Mức chia sẻ mỗi km</Text>
+      <View className="flex-row items-center gap-2">
+        {!editingTrip && renderStep(options[0])}
+        <View className="min-w-0 flex-1 items-center">
+          <TextInput
+            accessibilityLabel="Nhập đơn giá san sẻ mỗi km"
+            placeholder="Nhập mức"
+            placeholderTextColor={colors.textSecondary}
+            keyboardType="number-pad"
+            editable={!locked}
+            selectTextOnFocus
+            value={hasValue ? costPerKm.toLocaleString('vi-VN') : ''}
+            onChangeText={(text) => {
+              const digits = text.replace(/[^0-9]/g, '');
+              setCostPerKm(digits ? Number(digits) : NaN);
+            }}
+            className="min-h-12 w-full text-center text-3xl font-bold tabular-nums text-primary"
+          />
+          <Text className="text-sm text-muted">đ/km</Text>
+        </View>
+        {!editingTrip && renderStep(options[1])}
       </View>
-      <Text cssInterop={false} style={styles.hint}>
-        {w.editingTrip
-          ? 'Giữ nguyên đơn giá đã đăng.'
-          : min !== undefined && max !== undefined
-            ? `Cho phép: ${min.toLocaleString('vi-VN')} – ${max.toLocaleString('vi-VN')} đ/km`
-            : 'Chưa tải được khoảng đơn giá cho phép.'}
-      </Text>
-      {!valid && (
-        <Text cssInterop={false} style={styles.error}>
-          Nhập đơn giá trong khoảng cho phép để tiếp tục.
+      {min !== undefined && max !== undefined && !editingTrip && (
+        <Text className="self-start rounded-lg bg-surface-muted px-2 py-1 text-sm text-primary">
+          Mức cho phép {min.toLocaleString('vi-VN')} – {max.toLocaleString('vi-VN')} đ/km
         </Text>
       )}
-      <Text cssInterop={false} style={styles.hint}>
-        Chi phí hiển thị khi có đặt chỗ, theo đoạn đường khách đi và số ghế chia sẻ.
+      {!editingTrip && (min === undefined || max === undefined) && (
+        <Text className="text-sm text-muted">Chưa tải được khoảng đơn giá cho phép.</Text>
+      )}
+      {!editingTrip && min !== undefined && max !== undefined && !canUse(costPerKm) && (
+        <Text className="text-sm text-danger">
+          Chọn mức chia sẻ trong khoảng cho phép để tiếp tục.
+        </Text>
+      )}
+      <Text className="text-sm text-muted">
+        Khách đi cùng một đoạn sẽ chia nhau phần chi phí trên đoạn đó.
       </Text>
     </View>
   );
 }
-const styles = StyleSheet.create({
-  card: {
-    padding: 16,
-    gap: 14,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.white,
-  },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  input: {
-    flex: 1,
-    height: 48,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    backgroundColor: colors.surfaceMuted,
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: '700',
-  },
-  title: { color: colors.text, fontSize: 15, fontWeight: '700' },
-  hint: { color: colors.textSecondary, fontSize: 12, lineHeight: 18 },
-  error: { color: colors.danger, fontSize: 12 },
-});

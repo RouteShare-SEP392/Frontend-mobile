@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { Text, View } from 'react-native';
-import { VehicleThumb } from '@/components/common/vehicle-summary';
+import { VehicleCard } from '@/components/common/vehicle-summary';
 import { Avatar } from '@/components/ui/primitives';
 import { BookingChatLink } from '@/features/booking-chat/booking-chat-link';
 import type { BookingApi } from '@/types/booking-api';
@@ -60,32 +60,37 @@ export function PassengerDriverDetails({
   const name = booking?.driverDisplayName || trip?.driver?.fullName;
   const vehicle = [booking?.vehicleLabel, booking?.vehiclePlate].filter(Boolean).join(' · ');
   return (
-    <View className="flex-row items-center gap-3 border-b border-border pb-3">
-      <Avatar
-        name={name || 'Tài xế'}
-        uri={booking?.driverAvatarUrl || trip?.driver?.avatarUrl}
-        size={40}
-        accessibilityLabel="Ảnh đại diện tài xế"
-      />
-      <View className="min-w-0 flex-1 gap-1">
-        <Text className="text-xs text-muted">Tài xế của bạn</Text>
-        {!!name && <Text className="font-semibold text-ink">{name}</Text>}
-        <Text className="text-sm text-muted">
-          {vehicle || (loading ? 'Đang tải thông tin xe…' : 'Chưa tải được thông tin xe.')}
-        </Text>
+    <View className="gap-2 border-b border-border pb-3">
+      <View className="flex-row items-center gap-3">
+        <Avatar
+          name={name || 'Tài xế'}
+          uri={booking?.driverAvatarUrl || trip?.driver?.avatarUrl}
+          size={40}
+          accessibilityLabel="Ảnh đại diện tài xế"
+        />
+        <View className="min-w-0 flex-1 gap-1">
+          <Text className="text-xs text-muted">Tài xế của bạn</Text>
+          {!!name && <Text className="font-semibold text-ink">{name}</Text>}
+        </View>
+        <BookingChatLink
+          bookingId={bookingId}
+          label={name ? `Nhắn tin với ${name}` : 'Nhắn tin với tài xế'}
+          iconOnly
+        />
       </View>
-      <VehicleThumb
-        photoUrl={trip?.vehicle?.photoUrl}
-        type={trip?.vehicle?.vehicleType}
-        width={52}
-        height={36}
-        label={booking?.vehicleLabel || undefined}
-      />
-      <BookingChatLink
-        bookingId={bookingId}
-        label={name ? `Nhắn tin với ${name}` : 'Nhắn tin với tài xế'}
-        iconOnly
-      />
+      {vehicle || trip?.vehicle ? (
+        <VehicleCard
+          compact
+          label={booking?.vehicleLabel}
+          details={booking?.vehiclePlate}
+          type={trip?.vehicle?.vehicleType}
+          photoUrl={trip?.vehicle?.photoUrl}
+        />
+      ) : (
+        <Text className="text-sm text-muted">
+          {loading ? 'Đang tải thông tin xe…' : 'Chưa tải được thông tin xe.'}
+        </Text>
+      )}
     </View>
   );
 }

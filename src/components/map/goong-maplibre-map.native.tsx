@@ -202,6 +202,7 @@ function GoongMapLibreMapInner({
     [contextPolyline],
   );
 
+  const pickerGesture = useRef(false);
   const cameraPadding = useMemo(
     () => ({
       top: fitPadding?.top ?? DEFAULT_FIT_PADDING.top,
@@ -289,6 +290,10 @@ function GoongMapLibreMapInner({
       action !== cameraActionVersion.current
     )
       return;
+    if (cameraMode === 'picker' && onLocateUser) {
+      onLocateUser(position);
+      return;
+    }
     followingRef.current = true;
     followZoom.current = null;
     zoomTarget.current = null;
@@ -339,6 +344,7 @@ function GoongMapLibreMapInner({
     if (
       !mapReady ||
       cameraMode !== 'picker' ||
+      pickerGesture.current ||
       !onCameraIdle ||
       !mapRef.current ||
       viewport.width <= 0
@@ -416,7 +422,11 @@ function GoongMapLibreMapInner({
               setFollowingUser(false);
               onFollowingUserChange?.(false);
             }
-            if (!followingRef.current) onCameraMove?.();
+            if (!followingRef.current && event.nativeEvent.userInteraction) {
+              pickerGesture.current = true;
+              cameraVersion.current++;
+              onCameraMove?.();
+            }
           }}
           onRegionIsChanging={async (event) => {
             notifyUserZoom(event.nativeEvent.zoom, event.nativeEvent.userInteraction);
@@ -439,6 +449,7 @@ function GoongMapLibreMapInner({
             }
           }}
           onRegionDidChange={async (event) => {
+            pickerGesture.current = false;
             setMarkerZoom(event.nativeEvent.zoom);
             notifyUserZoom(event.nativeEvent.zoom, event.nativeEvent.userInteraction);
             gestureStartZoom.current = null;

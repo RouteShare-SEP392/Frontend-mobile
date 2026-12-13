@@ -16,6 +16,8 @@ export interface RecurringTemplate {
   destinationAddress?: string | null;
 }
 export interface RecurringStopDraft {
+  allowsPickup?: boolean | null;
+  allowsDropoff?: boolean | null;
   stopName: string;
   stopAddress: string;
   latitude: number;
@@ -23,6 +25,7 @@ export interface RecurringStopDraft {
   plannedDepartureTime?: string | null;
 }
 export interface RecurringTripDraft {
+  bookingPointPolicy?: 'PUBLISHED_STOPS_V1' | 'ALONG_ROUTE_V1' | null;
   vehicleId: string;
   departureTime: string;
   totalSeatsOffered: number;
@@ -114,6 +117,7 @@ export const RECURRING_TEMPLATE_DRAFT = gql`
         totalSeatsOffered
         costPerKm
         luggageAllowed
+        bookingPointPolicy
         isInstantBooking
         driverNotes
         origin {
@@ -129,6 +133,8 @@ export const RECURRING_TEMPLATE_DRAFT = gql`
           longitude
         }
         waypoints {
+          allowsPickup
+          allowsDropoff
           stopName
           stopAddress
           latitude

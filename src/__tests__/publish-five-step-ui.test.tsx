@@ -40,8 +40,8 @@ it('lets the driver type a price and explains the allowed range', async () => {
   const ui = await render(
     <PublishCostFields wizard={{ ...base, costPerKm: Number.NaN } as never} />,
   );
-  expect(ui.getByPlaceholderText('Nhập đơn giá')).toHaveProp('value', '');
-  expect(ui.getByText('Cho phép: 800 – 2.500 đ/km')).toBeTruthy();
+  expect(ui.getByPlaceholderText('Nhập mức')).toHaveProp('value', '');
+  expect(ui.getByText('Mức cho phép 800 – 2.500 đ/km')).toBeTruthy();
   expect(ui.queryByText('14.400 đ')).toBeNull();
   await fireEvent.changeText(ui.getByLabelText('Nhập đơn giá san sẻ mỗi km'), '1350');
   expect(base.setCostPerKm).toHaveBeenLastCalledWith(1350);
@@ -67,6 +67,6 @@ it.each([Number.NaN, 799])(
     );
     await fireEvent.press(ui.getByLabelText('Tiếp tục đến xác nhận đăng'));
     expect(base.setCurrentStep).not.toHaveBeenCalled();
-    expect(ui.getByText('Nhập đơn giá trong khoảng cho phép để tiếp tục.')).toBeTruthy();
+    expect(ui.getByText('Chọn mức chia sẻ trong khoảng cho phép để tiếp tục.')).toBeTruthy();
   },
 );

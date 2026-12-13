@@ -84,23 +84,18 @@ it('resolves only the explicitly confirmed live coordinate and keeps the existin
   expect(mockReverse).toHaveBeenCalledTimes(1);
 });
 
-it('does not resolve or select the camera center when panning or zooming', async () => {
-  const { result } = await renderHook(() => useGoongMapPicker(a));
-  await act(async () => result.current.onCameraMove());
-  await act(async () => result.current.onCameraIdle({ center: b, zoom: 14 }));
-  await act(async () => jest.advanceTimersByTime(500));
-  expect(mockReverse).not.toHaveBeenCalled();
-  expect(result.current.pin).toBeNull();
-  expect(result.current.resolving).toBe(false);
-});
-
-it('keeps the selected point and its pending address lookup while the camera moves', async () => {
+it('cancels pending lookups while dragging and resolves the settled center once', async () => {
   mockReverse.mockResolvedValue({ data: { reverseGeocode: b } });
   const { result } = await renderHook(() => useGoongMapPicker(a));
-  await act(async () => result.current.selectPoint(b));
+  await act(async () => result.current.selectPoint(a));
   await act(async () => result.current.onCameraMove());
-  await act(async () => result.current.onCameraIdle({ center: a, zoom: 16 }));
+  await act(async () => jest.advanceTimersByTime(500));
+  expect(mockReverse).not.toHaveBeenCalled();
+  expect(result.current.moving).toBe(true);
+  await act(async () => result.current.onCameraIdle({ center: b, zoom: 16 }));
+  await act(async () => result.current.onCameraIdle({ center: b, zoom: 16 }));
   await act(async () => jest.advanceTimersByTime(350));
-  expect(result.current.pin).toEqual(b);
   expect(mockReverse).toHaveBeenCalledTimes(1);
+  expect(result.current.pin).toEqual(b);
+  expect(result.current.moving).toBe(false);
 });

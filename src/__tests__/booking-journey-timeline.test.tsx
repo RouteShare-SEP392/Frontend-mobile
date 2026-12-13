@@ -54,6 +54,8 @@ it('shows only the server route distance even when both endpoints are offset', a
     plannedPickupTime: '2026-11-25T18:00:00Z',
     plannedDropoffTime: '2026-11-25T18:11:00Z',
     segmentDistanceMeters: 3450,
+    pickupWalk: { meters: 650, seconds: 481 },
+    dropoffWalk: { meters: 770, seconds: 600 },
     requestedPickupLatitude: 10,
     requestedPickupLongitude: 106,
     pickupLatitude: 10.0045,
@@ -72,7 +74,9 @@ it('shows only the server route distance even when both endpoints are offset', a
   expect(view.getByText('26 Th11 2026')).toBeTruthy();
   expect(view.getByText('Địa chỉ A')).toBeTruthy();
   expect(view.getByText('Địa chỉ B')).toBeTruthy();
-  expect(view.getAllByText(/theo đường thẳng/)).toHaveLength(2);
+  expect(view.getByText('650 m · đi bộ ~9 phút')).toBeTruthy();
+  expect(view.getByText('770 m · đi bộ ~10 phút')).toBeTruthy();
+  expect(view.queryByText(/theo đường thẳng/)).toBeNull();
 });
 
 it('shows one compact rest stop directly inside the ride interval', async () => {

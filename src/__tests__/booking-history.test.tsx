@@ -72,12 +72,12 @@ it('expands the saved estimate inline without changing the total or inferring mi
 it('shows real money, saved map and actual journey while keeping the appointment distinct', async () => {
   mockMap.mockClear();
   const ui = await render(<BookingHistorySummary booking={booking} />);
-  expect(ui.getByText('12.345,67 đ')).toBeTruthy();
+  expect(ui.getByText('12.346 đ')).toBeTruthy();
   expect(ui.getByText('Chưa xác nhận thu')).toBeTruthy();
   await fireEvent.press(ui.getByLabelText(/Xem chi tiết thanh toán/));
   expect(ui.getByText('15.000 đ')).toBeTruthy();
   expect(ui.getByText('Tổng tiền đã chốt')).toBeTruthy();
-  expect(ui.getAllByText('12.345,67 đ')).toHaveLength(3);
+  expect(ui.getAllByText('12.346 đ')).toHaveLength(3);
   expect(ui.getByText('Còn phải trả')).toBeTruthy();
   expect(ui.getByText('Chưa ghi nhận phương thức')).toBeTruthy();
   expect(ui.queryByText(/Giảm giá/)).toBeNull();
@@ -125,7 +125,7 @@ it('keeps canceled debts and reported absence separate from successful rides', a
     />,
   );
   expect(ui.getByText(/chưa phải kết luận lỗi/)).toBeTruthy();
-  expect(ui.getByText('12.345,67 đ')).toBeTruthy();
+  expect(ui.getByText('12.346 đ')).toBeTruthy();
   expect(ui.queryByText('Hoàn thành')).toBeNull();
   expect(ui.queryByText(/(?:Sớm hơn|Đúng|Muộn hơn) giờ dự kiến/)).toBeNull();
 });
@@ -137,7 +137,7 @@ it('keeps driver passenger details compact and receipt controls accessible after
       historical
     />,
   );
-  expect(ui.queryByText('12.345,67 đ')).toBeNull();
+  expect(ui.queryByText('12.346 đ')).toBeNull();
   expect(mockPayment).not.toHaveBeenCalled();
   await fireEvent.press(ui.getByLabelText('Chi tiết khách Khách B'));
   expect(ui.getByText(/đã đón 08:10/)).toBeTruthy();

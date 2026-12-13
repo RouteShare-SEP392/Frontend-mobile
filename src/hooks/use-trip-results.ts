@@ -104,6 +104,7 @@ export function useTripResults() {
 
       return {
         id: trip.id,
+        bookingPointPolicy: trip.bookingPointPolicy,
         fareEstimate:
           match.estimatedTotalAmount != null
             ? {
@@ -143,6 +144,8 @@ export function useTripResults() {
         pickupPoint: match.nearestPickupLabel || origin?.label,
         dropoffPoint: destination?.label,
         availableSeats: match.availableSeatsOnSegment,
+        pickupWalk: match.pickupWalk,
+        dropoffWalk: match.dropoffWalk,
         dropoffAccessDistanceKm: match.nearestDropoffDistanceKm,
         match: adaptBookingMatch(match),
         totalDistanceKm: trip.totalDistanceKm,

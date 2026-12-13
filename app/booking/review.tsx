@@ -174,9 +174,9 @@ export default function BookingReviewScreen() {
                 <Text className="text-xs text-muted">
                   Còn {r.preview.availableSeatsOnSegment} chỗ trên chặng
                 </Text>
-                {typeof approval === 'boolean' && (
+                {approval === true && (
                   <Text className="text-xs font-semibold text-ink">
-                    {approval ? 'Tự động xác nhận nếu đủ điều kiện' : 'Chờ tài xế duyệt'}
+                    Tự động xác nhận nếu đủ điều kiện
                   </Text>
                 )}
               </View>

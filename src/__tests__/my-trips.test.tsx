@@ -39,6 +39,12 @@ const booking = (id: string, status: 'CONFIRMED' | 'CANCELLED') => ({
   cancellationExplanation: null,
   collectionState: 'UNFINALIZED',
   receiptConfirmedAt: null,
+  receiptMethod: null,
+  walletHeldVnd: null,
+  walletReleasedVnd: null,
+  walletOriginalHoldVnd: null,
+  farePlatformFeePercent: null,
+  walletDriverCreditVnd: null,
   exemptionReason: null,
   supportsDropoffSettlement: true,
   seatsBooked: 1,
@@ -48,6 +54,8 @@ const booking = (id: string, status: 'CONFIRMED' | 'CANCELLED') => ({
   plannedPickupTime: tomorrow,
   plannedDropoffTime: tomorrow,
   pickupLabel: 'A',
+  pickupMeetingLabel: null,
+  dropoffMeetingLabel: null,
   dropoffLabel: 'B',
   pickupLatitude: 10,
   pickupLongitude: 106,
@@ -55,11 +63,14 @@ const booking = (id: string, status: 'CONFIRMED' | 'CANCELLED') => ({
   dropoffLongitude: 106.1,
   expiresAt: null,
   requestedAt: tomorrow,
+  confirmedAt: null,
   rejectionReasonCode: null,
   driverRejectionExplanation: null,
   passengerDisplayName: 'Khách',
   driverDisplayName: 'Quốc Huy',
   driverAvatarUrl: null,
+  vehiclePhotoUrl: null,
+  estimatedFareDetails: null,
   vehicleLabel: 'Honda City',
   vehiclePlate: '51A-12345',
   vehicleType: 'CAR_4_SEATS',
@@ -110,7 +121,7 @@ test('keeps ended bookings accessible on the separate history screen', async () 
       <TripHistoryScreen />
     </MockedProvider>,
   );
-  expect(await view.findByLabelText('Đã hủy')).toBeTruthy();
+  expect(await view.findByText('Đặt lại →')).toBeTruthy();
   expect(view.queryByText('Yêu cầu đã được hủy.')).toBeNull();
   expect(view.getByText('Lịch sử chuyến đi')).toBeTruthy();
   const initialSearch = useTripSearchStore.getState();

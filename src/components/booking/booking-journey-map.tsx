@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
+import Svg, { Line } from 'react-native-svg';
 import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
 import type { GoongMapMarker } from '@/components/map/goong-map.types';
 import type { BookingPreviewApi } from '@/types/booking-api';
@@ -138,6 +139,15 @@ export function BookingJourneyMap({
     }
     return points;
   }, [trip.stops, preview]);
+  const accessLines = useMemo(
+    () =>
+      [preview.pickupWalk, preview.dropoffWalk].flatMap((walk) => {
+        if (!walk?.polyline) return [];
+        const line = decodePolyline(walk.polyline);
+        return line.length >= 2 ? [line] : [];
+      }),
+    [preview.pickupWalk, preview.dropoffWalk],
+  );
   const bounds = useMemo(
     () =>
       overview
@@ -150,19 +160,8 @@ export function BookingJourneyMap({
           ],
     [overview, saved.route.polyline, markers, segment],
   );
-  const accessLines = useMemo(() => {
-    const pairs = [
-      ['requested-pickup', 'pickup'],
-      ['dropoff', 'requested-dropoff'],
-    ];
-    return pairs.flatMap(([from, to]) => {
-      const start = markers.find((marker) => marker.id === from);
-      const end = markers.find((marker) => marker.id === to);
-      return start && end ? [[start, end]] : [];
-    });
-  }, [markers]);
+  const fitPoints = useMemo(() => [...bounds, ...accessLines.flat()], [bounds, accessLines]);
   const selected = markers.find((marker) => marker.id === selectedId);
-  const hasSeparatePickup = markers.some((marker) => marker.id === 'requested-pickup');
   return (
     <View className="bg-surface rounded-3xl overflow-hidden mb-4 border border-border">
       <View className="px-4 flex-row items-center justify-between">
@@ -182,19 +181,51 @@ export function BookingJourneyMap({
         polyline={segment}
         contextPolyline={saved.route.polyline}
         accessLines={accessLines}
-        fitPoints={bounds}
+        fitPoints={fitPoints}
         markers={markers}
         onMarkerPress={(marker) => setSelectedId(marker.id ?? null)}
         controlsTopInset={0}
         fitPadding={{ top: 40, bottom: 40, left: 50, right: 50 }}
       />
-      {markers.some((marker) => marker.id?.startsWith('requested-')) && (
-        <Text className="px-4 py-3 text-sm text-muted">
-          {hasSeparatePickup
-            ? 'Tài xế đón bạn tại ghim xanh trên tuyến. Chấm xám là địa chỉ bạn chọn.'
-            : 'Chấm xám là đích bạn chọn. Tài xế trả bạn tại ghim đỏ trên tuyến.'}
-          {' Đường nét đứt nối các điểm theo đường thẳng.'}
-        </Text>
+      {(segment.length > 1 || accessLines.length > 0) && (
+        <View className="gap-1.5 px-4 py-2.5">
+          {segment.length > 1 && (
+            <View className="flex-row items-start gap-2">
+              <Svg width={26} height={16} style={{ flexShrink: 0 }} accessible={false}>
+                <Line
+                  x1={1}
+                  y1={8}
+                  x2={25}
+                  y2={8}
+                  stroke={colors.primary}
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                />
+              </Svg>
+              <Text className="min-w-0 flex-1 text-xs leading-5 text-muted">
+                Chặng bạn đi cùng tài xế từ điểm đón đến điểm trả
+              </Text>
+            </View>
+          )}
+          {accessLines.length > 0 && (
+            <View className="flex-row items-start gap-2">
+              <Svg width={26} height={16} style={{ flexShrink: 0 }} accessible={false}>
+                <Line
+                  x1={1}
+                  y1={8}
+                  x2={25}
+                  y2={8}
+                  stroke={colors.textSecondary}
+                  strokeWidth={3}
+                  strokeDasharray={[4, 3]}
+                />
+              </Svg>
+              <Text className="min-w-0 flex-1 text-xs leading-5 text-muted">
+                Đoạn đường bạn phải tự di chuyển
+              </Text>
+            </View>
+          )}
+        </View>
       )}
       {selected && (
         <View className="px-4 py-3 flex-row items-start">

@@ -2,7 +2,10 @@ import type { TripResult } from '@/types/trip-result';
 
 export type ResultsFilter = 'best' | 'closest' | 'soonest';
 
-type Sortable = Pick<TripResult, 'id' | 'isBestMatch' | 'departureAt'> & {
+type Sortable = Pick<
+  TripResult,
+  'id' | 'isBestMatch' | 'departureAt' | 'pickupWalk' | 'dropoffWalk' | 'dropoffAccessDistanceKm'
+> & {
   nearestPickup: Pick<TripResult['nearestPickup'], 'distanceKm'>;
 };
 
@@ -11,6 +14,9 @@ export function sortTripResults<T extends Sortable>(
   filter: ResultsFilter,
   requestedAt: Date,
 ): T[] {
+  const pickupDistance = (t: T) => t.pickupWalk?.meters ?? t.nearestPickup.distanceKm * 1000;
+  const total = (t: T) =>
+    pickupDistance(t) + (t.dropoffWalk?.meters ?? (t.dropoffAccessDistanceKm ?? 0) * 1000);
   const target = requestedAt.getTime();
   return results
     .map((trip) => {
@@ -22,10 +28,15 @@ export function sortTripResults<T extends Sortable>(
         const tier = Number(!!b.trip.isBestMatch) - Number(!!a.trip.isBestMatch);
         if (tier) return tier;
       } else if (filter === 'closest') {
-        const distance = a.trip.nearestPickup.distanceKm - b.trip.nearestPickup.distanceKm;
+        const distance = pickupDistance(a.trip) - pickupDistance(b.trip);
         if (distance) return distance;
       }
-      return a.offset - b.offset || a.pickup - b.pickup || a.trip.id.localeCompare(b.trip.id);
+      return (
+        a.offset - b.offset ||
+        (filter === 'best' ? total(a.trip) - total(b.trip) : 0) ||
+        a.pickup - b.pickup ||
+        a.trip.id.localeCompare(b.trip.id)
+      );
     })
     .map(({ trip }) => trip);
 }

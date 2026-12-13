@@ -21,7 +21,10 @@ export function EstimatedFare({
   bookingDetail = false,
 }: {
   payable?: string | null;
-  details?: Pick<EstimatedFareDetails, 'baseAmount' | 'platformFee' | 'discountAmount'> | null;
+  details?: Pick<
+    EstimatedFareDetails,
+    'baseAmount' | 'platformFee' | 'platformFeePercent' | 'discountAmount'
+  > | null;
   seats?: number | null;
   discountPercent?: number | null;
   compact?: boolean;
@@ -37,6 +40,11 @@ export function EstimatedFare({
     return <FareLine label={label} value={total} strong />;
   }
 
+  const feePercent = details?.platformFeePercent?.trim();
+  const feeLabel =
+    feePercent && Number.isFinite(Number(feePercent))
+      ? `Phí nền tảng (${Number(feePercent).toLocaleString('vi-VN')}%)`
+      : 'Phí nền tảng';
   const discount = Number(details?.discountAmount);
   return (
     <View className="mb-3 overflow-hidden rounded-2xl border border-primary-border bg-primary-soft">
@@ -82,7 +90,7 @@ export function EstimatedFare({
                 label="Phần chia chi phí"
                 value={estimatedComponentLabel(details.baseAmount)}
               />
-              <FareLine label="Phí nền tảng" value={estimatedComponentLabel(details.platformFee)} />
+              <FareLine label={feeLabel} value={estimatedComponentLabel(details.platformFee)} />
             </>
           ) : (
             <Text className="py-2 text-sm text-muted">Đặt chỗ này chưa có bảng chi tiết giá.</Text>

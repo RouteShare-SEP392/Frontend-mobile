@@ -1,3 +1,4 @@
+import { pickupWithoutSharedCity, withoutRepeatedCity } from '@/lib/booking-address-display';
 import { WalletHistory } from '@/components/payment/wallet-history';
 import { Button } from '@/components/ui/button';
 import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
@@ -112,8 +113,11 @@ export function ConfirmedPassengerItem({
           </View>
           {statusLine ? <Text style={styles.caption}>{statusLine}</Text> : null}
           <Text style={styles.address} numberOfLines={2}>
-            {booking.pickupMeetingLabel || 'Điểm đón trên tuyến'} →{' '}
-            {booking.dropoffMeetingLabel || 'Điểm trả trên tuyến'}
+            {pickupWithoutSharedCity(
+              booking.pickupMeetingLabel || 'Điểm đón trên tuyến',
+              booking.dropoffMeetingLabel,
+            )}{' '}
+            → {withoutRepeatedCity(booking.dropoffMeetingLabel || 'Điểm trả trên tuyến')}
           </Text>
         </Pressable>
         {showReport && reportable ? (
@@ -186,13 +190,16 @@ export function ConfirmedPassengerItem({
       <View style={styles.journey}>
         <Point
           label="Đón"
-          address={booking.pickupMeetingLabel || 'Điểm đón trên tuyến'}
+          address={pickupWithoutSharedCity(
+            booking.pickupMeetingLabel || 'Điểm đón trên tuyến',
+            booking.dropoffMeetingLabel,
+          )}
           at={booking.plannedPickupTime}
           accent={colors.info}
         />
         <Point
           label="Trả"
-          address={booking.dropoffMeetingLabel || 'Điểm trả trên tuyến'}
+          address={withoutRepeatedCity(booking.dropoffMeetingLabel || 'Điểm trả trên tuyến')}
           at={booking.plannedDropoffTime}
           accent={colors.info}
           last
@@ -243,8 +250,15 @@ const styles = StyleSheet.create({
   headingEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   details: { gap: 6, marginTop: 8 },
   name: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text, lineHeight: 21 },
-  passenger: { flex: 1, minWidth: 0, gap: 6 },
-  passengerName: { flex: 0 },
+  passenger: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+  },
+  passengerName: { flexShrink: 1 },
   passengerBadges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   seats: {
     fontSize: 12,

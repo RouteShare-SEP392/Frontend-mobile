@@ -1,3 +1,4 @@
+import { walkingLabel } from '@/lib/walking';
 import React, { useState } from 'react';
 import { Alert, Linking, Pressable, Text, View, type ViewStyle } from 'react-native';
 import { CarFront, ChevronDown, ChevronRight, Info } from 'lucide-react-native';
@@ -162,7 +163,7 @@ function AccessDirections({
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}, ${distance} theo đường thẳng, mở Google Maps`}
+        accessibilityLabel={`${label}, ${distance}, mở Google Maps`}
         className="min-h-11 flex-row items-center gap-2 rounded-xl bg-surface-muted px-3 py-2"
         onPress={() => {
           const origin = encodeURIComponent(from.join(','));
@@ -173,7 +174,7 @@ function AccessDirections({
         }}
       >
         <Text className="min-w-0 flex-1 text-sm text-muted">
-          <Text className="font-semibold text-ink">{distance}</Text> theo đường thẳng
+          <Text className="font-semibold text-ink">{distance}</Text>
         </Text>
         <Icon icon={ChevronRight} size="sm" tone="primary" />
       </Pressable>
@@ -327,7 +328,7 @@ export function BookingJourneyTimeline({
         <AccessDirections
           from={[preview.requestedPickupLatitude, preview.requestedPickupLongitude]}
           to={[preview.pickupLatitude, preview.pickupLongitude]}
-          distance={pickupAccess}
+          distance={walkingLabel(preview.pickupWalk, pickupAccess)}
           label="Chỉ đường tới điểm đón"
         />
       )}
@@ -409,7 +410,7 @@ export function BookingJourneyTimeline({
         <AccessDirections
           from={[preview.dropoffLatitude, preview.dropoffLongitude]}
           to={[preview.requestedDropoffLatitude, preview.requestedDropoffLongitude]}
-          distance={dropoffAccess}
+          distance={walkingLabel(preview.dropoffWalk, dropoffAccess)}
           label="Chỉ đường từ điểm trả đến đích"
         />
       )}

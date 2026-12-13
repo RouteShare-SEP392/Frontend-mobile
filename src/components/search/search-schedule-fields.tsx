@@ -3,6 +3,7 @@ import { View, Text, Pressable, Switch } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { Calendar } from '@/components/ui/solid-icons';
 import { ALL_DAYS } from '@/lib/format-days';
+import { TimePickerTrigger } from '@/components/home/time-picker-modal';
 import { DayChip } from './day-chip';
 import { colors } from '@/theme/colors';
 import { Icon } from '@/components/ui/icon';
@@ -52,14 +53,7 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
               {isRecurring ? `Từ ${shortDateLabel}` : shortDateLabel}
             </Text>
           </Pressable>
-          <Pressable
-            onPress={onPressTime}
-            className="py-1"
-            accessibilityRole="button"
-            accessibilityLabel={`Giờ đón: ${time}`}
-          >
-            <Text className="text-[15px] font-bold text-ink">{time}</Text>
-          </Pressable>
+          <TimePickerTrigger value={time} label={`Giờ đón: ${time}`} onPress={onPressTime} />
         </View>
         <View className="ml-auto flex-row items-center">
           <Text className="text-sm text-muted mr-2">Định kỳ</Text>

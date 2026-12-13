@@ -137,22 +137,21 @@ it('submits selected waypoint departures, omits derived arrival and preserves au
   await act(async () => result.current.handleSubmitTrip());
   expect(mockMutation).toHaveBeenCalledTimes(1);
   const input = mockMutation.mock.calls[0][0].variables.input;
+  expect(input.bookingPointPolicy).toBe('PUBLISHED_STOPS_V1');
+  expect(input.waypoints[0]).toMatchObject({ allowsPickup: true, allowsDropoff: true });
   expect(input.isInstantBooking).toBe(true);
   expect(input.costPerKm).toBe(1350);
   expect(input.waypoints[0]).toMatchObject({ plannedDepartureTime: chosen });
   expect(input.waypoints[0].plannedArrivalTime).toBeUndefined();
   expect(result.current.submissionSuccess).toBe(true);
 });
-it('requires an explicit price for a new trip and clears it for a fresh draft', async () => {
+it('defaults fresh drafts to the configured minimum and allows an explicit rate', async () => {
   const { result } = await ready(undefined, Number.NaN);
-  expect(result.current.costPerKm).toBeNaN();
-  await act(async () => result.current.handleSubmitTrip());
-  expect(mockMutation).not.toHaveBeenCalled();
-  expect(result.current.submissionError).toContain('Đơn giá');
-
+  expect(result.current.costPerKm).toBe(800);
   await act(async () => result.current.setCostPerKm(1350));
+  expect(result.current.costPerKm).toBe(1350);
   await act(async () => result.current.clearDraft());
-  expect(result.current.costPerKm).toBeNaN();
+  expect(result.current.costPerKm).toBe(800);
 });
 it('blocks invalid selected time and keeps it in the draft', async () => {
   const { result } = await ready();
@@ -337,6 +336,8 @@ it('saves a past-today recurring time on a future occurrence while preserving re
   await act(async () => result.current.handleSubmitTrip());
   expect(mockMutation).toHaveBeenCalledTimes(1);
   const trip = mockMutation.mock.calls[0][0].variables.input.trip;
+  expect(trip.bookingPointPolicy).toBe('PUBLISHED_STOPS_V1');
+  expect(trip.waypoints[0]).toMatchObject({ allowsPickup: true, allowsDropoff: true });
   expect(Date.parse(trip.departureTime)).toBeGreaterThan(Date.now());
   expect(Date.parse(trip.waypoints[0].plannedDepartureTime) - Date.parse(trip.departureTime)).toBe(
     30 * 60000,
@@ -354,7 +355,15 @@ it('reviews recurring weekdays without editing them at step five and sends sched
   mockParams = { recurring: '1' };
   const { result } = await ready();
   const screen = await render(<PublishScheduleStep wizard={result.current} />);
-  expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+  const actions = screen.getAllByRole('checkbox');
+  expect(actions.map((item) => item.props.accessibilityLabel)).toEqual([
+    'Đón khách tại Nghỉ',
+    'Trả khách tại Nghỉ',
+  ]);
+  await fireEvent.press(actions[1]);
+  expect(result.current.meetingStops[result.current.waypoints[0].id].dropoff).toBe(false);
+  await fireEvent.press(screen.getByText('Dọc lộ trình'));
+  expect(result.current.bookingPointPolicy).toBe('ALONG_ROUTE_V1');
   await fireEvent.press(screen.getByLabelText('Sửa lịch chạy'));
   expect(result.current.currentStep).toBe(2);
 });
@@ -472,4 +481,15 @@ it('allows correcting a definitive rejection returned when replaying an uncertai
   expect(result.current.templateSaveUncertain).toBe(false);
   expect(result.current.baseline.isConfirmed).toBe(false);
   expect(result.current.currentStep).toBe(2);
+});
+
+it('tracks stop count until an explicit policy choice and clears overrides on reset', async () => {
+  const { result } = await ready();
+  expect(result.current.bookingPointPolicy).toBe('PUBLISHED_STOPS_V1');
+  await act(async () => result.current.removeWaypoint(result.current.waypoints[0].id));
+  expect(result.current.bookingPointPolicy).toBe('ALONG_ROUTE_V1');
+  await act(async () => result.current.setBookingPointPolicy('PUBLISHED_STOPS_V1'));
+  expect(result.current.bookingPointPolicy).toBe('PUBLISHED_STOPS_V1');
+  await act(async () => result.current.clearDraft());
+  expect(result.current.bookingPointPolicy).toBe('ALONG_ROUTE_V1');
 });

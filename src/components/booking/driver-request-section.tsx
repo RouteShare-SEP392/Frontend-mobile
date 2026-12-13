@@ -1,4 +1,5 @@
-import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
+import { pickupWithoutSharedCity, withoutRepeatedCity } from '@/lib/booking-address-display';
+import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, Modal, ScrollView, Text, TextInput, Pressable, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -135,24 +136,49 @@ export function DriverRequestSection({
             {booking.passengerDisplayName || 'Hành khách'} · {booking.seatsBooked} chỗ
             {booking.recurringEnrollment?.status === 'APPROVED' ? ' · Khách định kỳ' : ''}
           </Text>
-          <Text
-            className="text-ink mt-1 leading-5"
-            numberOfLines={detailsId === booking.id ? undefined : 2}
-          >
-            {booking.pickupMeetingLabel || 'Điểm đón trên tuyến'} →{' '}
-            {booking.dropoffMeetingLabel || 'Điểm trả trên tuyến'}
-          </Text>
-          <Text className="text-muted text-xs mt-1">
-            Đón {formatVietnamDisplayTimestamp(booking.plannedPickupTime)}
-          </Text>
+          {[
+            {
+              label: 'Đón',
+              place:
+                booking.pickupMeetingLabel &&
+                pickupWithoutSharedCity(booking.pickupMeetingLabel, booking.dropoffMeetingLabel),
+              time: booking.plannedPickupTime,
+            },
+            {
+              label: 'Trả',
+              place:
+                booking.dropoffMeetingLabel && withoutRepeatedCity(booking.dropoffMeetingLabel),
+              time: booking.plannedDropoffTime,
+            },
+          ].map(({ label, place, time }) => (
+            <Text
+              key={label}
+              className="mt-1 text-sm text-ink"
+              numberOfLines={detailsId === booking.id ? undefined : 2}
+            >
+              <Text className="font-semibold">
+                {label}{' '}
+                {(detailsId === booking.id
+                  ? formatVietnamDisplayTimestamp(time)
+                  : formatVietnamTimeHm(time)) ?? '—'}
+              </Text>
+              {place
+                ? ` · ${
+                    detailsId === booking.id
+                      ? place
+                      : place
+                          .split(',')
+                          .slice(0, 2)
+                          .map((part) => part.trim())
+                          .filter(Boolean)
+                          .join(', ')
+                  }`
+                : ''}
+            </Text>
+          ))}
           <BookingEstimatedFare amount={booking.estimatedTotalAmount} seats={booking.seatsBooked} />
           {detailsId === booking.id && (
-            <View className="mt-2">
-              <Text className="text-muted text-xs">
-                Trả {formatVietnamDisplayTimestamp(booking.plannedDropoffTime)}
-              </Text>
-              <Text className="text-muted text-xs mt-1">Mã đặt chỗ · {booking.bookingCode}</Text>
-            </View>
+            <Text className="mt-2 text-xs text-muted">Mã đặt chỗ · {booking.bookingCode}</Text>
           )}
           {now === null || now >= Date.parse(booking.expiresAt || booking.plannedPickupTime) ? (
             <Text className="text-warning-text mt-3">

@@ -155,7 +155,7 @@ it('keeps the searched seat count and presents passenger ETA without a second se
     );
     expect(view.queryByText('Phí nền tảng')).toBeNull();
     expect(view.getByText('Hành lý: Vali vừa')).toBeTruthy();
-    expect(view.getByText('Chờ tài xế duyệt')).toBeTruthy();
+    expect(view.queryByText('Chờ tài xế duyệt')).toBeNull();
   } finally {
     mockSearchStore.setState({ seatsNeeded: 1 });
   }

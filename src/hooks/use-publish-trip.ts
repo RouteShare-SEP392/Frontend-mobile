@@ -99,9 +99,9 @@ export function usePublishTrip(
   const [requestedLuggage, setLuggageAllowed] = useState<
     'NO_LUGGAGE' | 'SMALL' | 'MEDIUM' | 'LARGE'
   >('MEDIUM');
-  const [bookingPointPolicy, setBookingPointPolicy] = useState<
+  const [policyOverride, setBookingPointPolicy] = useState<
     'PUBLISHED_STOPS_V1' | 'ALONG_ROUTE_V1'
-  >('PUBLISHED_STOPS_V1');
+  >();
   const [meetingStops, setMeetingStops] = useState<
     Record<string, { pickup?: boolean; dropoff?: boolean }>
   >({});
@@ -113,7 +113,7 @@ export function usePublishTrip(
   const routeVersion = useRef(0);
 
   // Step 3: Pricing & Route Computation
-  const [costPerKm, setCostPerKm] = useState<number>(Number.NaN);
+  const [selectedRate, setCostPerKm] = useState<number>();
   const [isRouteCurrent, setRouteCurrent] = useState(false);
   const [routeBusy, setRouteBusy] = useState(false);
   const [routeData, setRouteData] = useState<PublishRouteData | null>(null);
@@ -123,6 +123,8 @@ export function usePublishTrip(
   }, []);
   const waypointDraft = usePublishWaypoints(invalidateRoute);
   const { waypoints } = waypointDraft;
+  const bookingPointPolicy =
+    policyOverride ?? (waypoints.length ? 'PUBLISHED_STOPS_V1' : 'ALONG_ROUTE_V1');
   useEffect(
     () => () => {
       routeVersion.current += 1;
@@ -187,6 +189,11 @@ export function usePublishTrip(
   });
   const settings = settingsQuery.data?.appSettings;
   const settingsReady = Boolean(settings && !settingsQuery.error);
+  const costPerKm =
+    selectedRate ??
+    (!editingTrip && !editingRecurringTemplate && settingsReady
+      ? (settings?.minCostPerKm ?? Number.NaN)
+      : Number.NaN);
   const departureIso = combineVietnamDateTime(departureDate, departureTimeStr);
   const [calendarNow] = useState(Date.now);
   const publicationDeparture = () =>
@@ -289,6 +296,15 @@ export function usePublishTrip(
         setSeatsOffered(trip.totalSeatsOffered);
         setLuggageAllowed(trip.luggageAllowed ?? 'MEDIUM');
         setIsInstantBooking(trip.isInstantBooking);
+        setBookingPointPolicy(trip.bookingPointPolicy ?? 'ALONG_ROUTE_V1');
+        setMeetingStops(
+          Object.fromEntries(
+            trip.waypoints.map((stop, index) => [
+              'template-' + index,
+              { pickup: stop.allowsPickup ?? true, dropoff: stop.allowsDropoff ?? true },
+            ]),
+          ),
+        );
         setCostPerKm(trip.costPerKm);
         setDriverNotes(trip.driverNotes ?? '');
         setRecurringWeekdays(template.weekdays);
@@ -552,6 +568,8 @@ export function usePublishTrip(
     origin,
     destination,
     waypoints,
+    bookingPointPolicy,
+    meetingStops,
     baselineId,
     costPerKm,
     seatsOffered,
@@ -668,7 +686,7 @@ export function usePublishTrip(
         totalSeatsOffered: seatsOffered,
         luggageAllowed: luggageAllowed,
         isInstantBooking,
-        ...(!editingTrip && !recurring ? { bookingPointPolicy } : {}),
+        ...(!editingTrip ? { bookingPointPolicy } : {}),
         driverNotes: driverNotes.trim() || undefined,
         origin: {
           stopName: origin.label.split(',')[0],
@@ -683,10 +701,10 @@ export function usePublishTrip(
           longitude: destination.longitude,
         },
         waypoints: waypoints.map((p) => ({
-          ...(!editingTrip && !recurring && bookingPointPolicy === 'PUBLISHED_STOPS_V1'
+          ...(!editingTrip && bookingPointPolicy === 'PUBLISHED_STOPS_V1'
             ? {
-                allowsPickup: !!meetingStops[p.id]?.pickup,
-                allowsDropoff: !!meetingStops[p.id]?.dropoff,
+                allowsPickup: meetingStops[p.id]?.pickup ?? true,
+                allowsDropoff: meetingStops[p.id]?.dropoff ?? true,
               }
             : {}),
           stopName: p.location.label.split(',')[0],
@@ -805,7 +823,9 @@ export function usePublishTrip(
     setSubmissionError(null);
     setOrigin(null);
     setDestination(null);
-    setCostPerKm(Number.NaN);
+    setCostPerKm(undefined);
+    setBookingPointPolicy(undefined);
+    setMeetingStops({});
     waypointDraft.resetWaypoints();
     setCurrentStep(1);
   };
