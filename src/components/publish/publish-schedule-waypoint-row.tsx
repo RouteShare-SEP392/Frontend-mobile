@@ -1,3 +1,4 @@
+import { TimePickerModal } from '@/components/home/time-picker-modal';
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
@@ -42,6 +43,7 @@ export function PublishScheduleWaypointRow({
   disabled,
   onDepartureChange,
 }: Props) {
+  const [timeOpen, setTimeOpen] = useState(false);
   const source = valueIso ?? departureIso;
   const [draft, setDraft] = useState(() => ({
     source,
@@ -88,7 +90,15 @@ export function PublishScheduleWaypointRow({
           cssInterop={false}
           style={[inputStyles.timeBox, message && inputStyles.invalid, disabled && styles.disabled]}
         >
-          <Icon icon={Clock} size="md" tone={message ? 'danger' : 'primary'} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Mở đồng hồ điểm dừng ${index + 1}`}
+            disabled={disabled}
+            onPress={() => setTimeOpen(true)}
+            className="min-h-11 min-w-11 items-center justify-center"
+          >
+            <Icon icon={Clock} size="md" tone={message ? 'danger' : 'primary'} />
+          </Pressable>
           <BottomSheetTextInput
             accessibilityLabel={`Giờ xuất phát từ điểm dừng ${index + 1}`}
             accessibilityHint="Nhập giờ và phút, ví dụ 19:00"
@@ -147,6 +157,15 @@ export function PublishScheduleWaypointRow({
           {immediate ? '✓ Rời ngay khi đến' : 'Rời ngay khi đến'}
         </Text>
       </Pressable>
+      <TimePickerModal
+        visible={timeOpen}
+        value={time || stopDepartureFields(arrivalIso).time}
+        onConfirm={(nextTime) => {
+          change(nextTime, date);
+          setTimeOpen(false);
+        }}
+        onClose={() => setTimeOpen(false)}
+      />
       {message && (
         <Text cssInterop={false} accessibilityRole="alert" style={styles.error}>
           {message}

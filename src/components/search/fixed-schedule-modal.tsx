@@ -1,9 +1,9 @@
+import { TimePickerTrigger } from '@/components/home/time-picker-modal';
 import React from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { Check, X } from 'lucide-react-native';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
-import { Clock } from '@/components/ui/solid-icons';
 import { ALL_DAYS } from '@/lib/format-days';
 import { colors } from '@/theme/colors';
 
@@ -66,15 +66,9 @@ export function FixedScheduleModal({
           <Text className="text-[10px] uppercase font-bold text-muted tracking-wider mb-1.5">
             Giờ khởi hành
           </Text>
-          <Pressable
-            onPress={onOpenTimePicker}
-            accessibilityRole="button"
-            accessibilityLabel="Chọn giờ khởi hành"
-            className="flex-row items-center bg-surface-muted border border-border rounded-2xl px-3.5 py-3 mb-4 min-h-11"
-          >
-            <Icon icon={Clock} size="sm" tone="primary" />
-            <Text className="text-sm font-bold text-ink ml-2">{time}</Text>
-          </Pressable>
+          <View className="mb-4">
+            <TimePickerTrigger value={time} label="Chọn giờ khởi hành" onPress={onOpenTimePicker} />
+          </View>
 
           <Text className="text-[10px] uppercase font-bold text-muted tracking-wider mb-1.5">
             Ngày lặp lại

@@ -1,11 +1,10 @@
 import { formatVietnamDisplayDate, calendarDayKey } from '@/lib/trip-calendar';
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { ChevronDown } from 'lucide-react-native';
-import { Calendar, Clock } from '@/components/ui/solid-icons';
+import { Calendar } from '@/components/ui/solid-icons';
 import { Icon } from '@/components/ui/icon';
 import { DatePickerModal } from '@/components/home/date-picker-modal';
-import { TimePickerModal } from '@/components/home/time-picker-modal';
+import { TimePickerModal, TimePickerTrigger } from '@/components/home/time-picker-modal';
 import { colors } from '@/theme/colors';
 interface Props {
   date: Date;
@@ -47,19 +46,12 @@ export function PublishDepartureFields({
             <Text cssInterop={false}>{formatVietnamDisplayDate(calendarDayKey(date))}</Text>
           </Pressable>
         )}
-        <Pressable
-          cssInterop={false}
+        <TimePickerTrigger
           disabled={disabled}
-          accessibilityLabel="Chọn giờ khởi hành"
+          label="Chọn giờ khởi hành"
+          value={time}
           onPress={() => setTimeOpen(true)}
-          style={[styles.control, recurring && styles.timeControl]}
-        >
-          <Icon icon={Clock} size="md" tone="primary" />
-          <Text cssInterop={false} style={styles.time}>
-            {time}
-          </Text>
-          {recurring && <Icon icon={ChevronDown} size="xs" tone="muted" />}
-        </Pressable>
+        />
       </View>
       {!recurring && (
         <DatePickerModal
@@ -97,8 +89,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   title: { fontSize: 14, color: colors.text, fontWeight: '600' },
-  time: { fontSize: 15, color: colors.text, fontWeight: '600' },
-  timeControl: { flex: 0, minWidth: 112, paddingHorizontal: 12, gap: 8 },
   card: { padding: 12, gap: 10, borderRadius: 12, backgroundColor: colors.surfaceMuted },
   row: { flexDirection: 'row', gap: 10 },
   control: {
