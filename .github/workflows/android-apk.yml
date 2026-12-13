@@ -18,8 +18,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: android-test
+    permissions:
+      contents: write
     outputs:
-      artifact_url: ${{ steps.upload.outputs.artifact-url }}
+      release_url: ${{ steps.publish.outputs.release_url }}
     env:
       EXPO_PUBLIC_GRAPHQL_ENDPOINT: ${{ inputs.graphql_endpoint || vars.EXPO_PUBLIC_GRAPHQL_ENDPOINT }}
       EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_CLIENT_ID }}
@@ -106,13 +108,24 @@ jobs:
               fi
             done
           done
-      - uses: actions/upload-artifact@v4
-        id: upload
-        with:
-          name: routeshare-android-${{ github.sha }}
-          path: artifacts/*.apk
-          retention-days: 3
-          if-no-files-found: error
+      - name: Publish signed APK to GitHub Releases
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="android-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          apk="artifacts/routeshare-${GITHUB_SHA::12}.apk"
+          test -s "$apk"
+          release_url=$(gh release create "$tag" "$apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease --latest=false \
+            --title "RouteShare Android test · ${GITHUB_SHA::12}" \
+            --notes "Signed Android test APK from workflow run ${GITHUB_RUN_ID}, attempt ${GITHUB_RUN_ATTEMPT}.")
+          printf 'release_url=%s\n' "$release_url" >> "$GITHUB_OUTPUT"
+          printf '[Download the signed APK](%s)\n' "$release_url" >> "$GITHUB_STEP_SUMMARY"
 
   notify:
     needs: apk
@@ -120,7 +133,7 @@ jobs:
     environment: android-test
     permissions: {}
     env:
-      APK_URL: ${{ needs.apk.outputs.artifact_url }}
+      APK_URL: ${{ needs.apk.outputs.release_url }}
       SMTP_HOST: ${{ vars.APK_SMTP_HOST }}
       SMTP_USERNAME: ${{ secrets.APK_SMTP_USERNAME }}
       SMTP_PASSWORD: ${{ secrets.APK_SMTP_PASSWORD }}
@@ -154,7 +167,7 @@ jobs:
               f"APK RouteShare đã được ký và sẵn sàng để tải.\n\n"
               f"Tải APK: {os.environ['APK_URL']}\n\n"
               "Đăng nhập GitHub bằng tài khoản có quyền vào repo, "
-              "rồi giải nén tệp ZIP để lấy APK."
+              "rồi tải tệp .apk trong mục Assets."
           )
           with smtplib.SMTP_SSL(os.environ["SMTP_HOST"], 465,
                                 context=ssl.create_default_context(), timeout=30) as smtp:
