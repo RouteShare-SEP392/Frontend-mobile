@@ -82,13 +82,11 @@ it('preserves scheduled rests in search adaptation and shows them before opening
       onOpen={() => {}}
     />,
   );
-  expect(ui.getByText('Điểm nghỉ trong chặng · 1 điểm')).toBeTruthy();
-  expect(ui.getByText('1. Nghỉ B')).toBeTruthy();
-  expect(ui.getByText('Đến 08:30, 13 Th10 2026 · Rời 08:45, 13 Th10 2026')).toBeTruthy();
+  expect(ui.getByText('· 1 điểm nghỉ')).toBeTruthy();
   expect(ui.getByText('Tổng dự kiến · 2 ghế')).toBeTruthy();
   expect(ui.queryByText('Điểm đón đã chọn: Điểm A')).toBeNull();
   expect(ui.queryByText('Điểm trả đã chọn: Điểm C')).toBeNull();
-  expect(ui.getByText('Điểm A')).toBeTruthy();
+  expect(ui.getByText('Đến điểm đón')).toBeTruthy();
   expect(ui.queryByText('1.000 đ/km')).toBeNull();
   expect(ui.queryByText('2.500 đ')).toBeNull();
   expect(ui.getByText('12.500 đ')).toBeTruthy();

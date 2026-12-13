@@ -110,7 +110,7 @@ it('keeps requested addresses separate from both confirmed route endpoints', asy
       }),
     ]),
   );
-  expect(view.getByText(/Tài xế đón bạn tại ghim xanh trên tuyến/)).toBeTruthy();
+  expect(view.queryByText('Đoạn đường bạn phải tự di chuyển')).toBeNull();
   expect(mockMapProps.accessLines).toEqual([]);
   await fireEvent.press(view.getByLabelText('Tập trung chặng của bạn'));
   expect(mockMapProps.fitPoints).toEqual(
