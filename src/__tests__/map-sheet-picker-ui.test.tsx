@@ -155,12 +155,12 @@ it('shows the reference route and blocks a waypoint pin outside its corridor', a
   await fireEvent(screen.getByTestId('map-sheet-layout'), 'layout', {
     nativeEvent: { layout: { width: 390, height: 720 } },
   });
-  expect(screen.queryByText('Trong vùng cho phép')).toBeNull();
   await fireEvent.press(screen.getByText('Chạm bản đồ'));
   await act(async () => {
     await jest.advanceTimersByTimeAsync(500);
   });
   expect(screen.getByText(/Ngoài vùng cho phép/)).toBeTruthy();
+  expect(screen.queryByText('Trong vùng cho phép')).toBeNull();
   expect(screen.getByRole('button', { name: 'Xác nhận điểm nghỉ' })).toBeDisabled();
   jest.useRealTimers();
 });
