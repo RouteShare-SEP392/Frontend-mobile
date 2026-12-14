@@ -66,6 +66,16 @@ describe('signUpSchema', () => {
     expect(
       signUpSchema.safeParse({ ...base, password: 'short', confirmPassword: 'short' }).success,
     ).toBe(false);
+    expect(
+      signUpSchema.safeParse({ ...base, password: 'Pass123', confirmPassword: 'Pass123' }).success,
+    ).toBe(false);
+  });
+
+  it('accepts an exact 8-character password lower boundary', () => {
+    expect(
+      signUpSchema.safeParse({ ...base, password: 'Pass1234', confirmPassword: 'Pass1234' })
+        .success,
+    ).toBe(true);
   });
 
   it('rejects mismatched passwords', () => {
