@@ -10,6 +10,8 @@ export const ACTIVE_TRIP_FIELDS = gql`
       discountAmount
       platformFee
       driverEarnings
+      driverNetAfterFeesVnd
+      pickupSurchargeVnd
       bookingId
       passengerName
       totalAmount

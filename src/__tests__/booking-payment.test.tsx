@@ -110,3 +110,24 @@ it('preserves confirmed receipt success when a secondary summary refresh fails',
   });
   expect(r.result.current.error).toBeNull();
 });
+
+it('distinguishes driver net proceeds including pickup surcharge from customer cash collection', async () => {
+  const fare = {
+    ...booking,
+    totalAmount: '24000',
+    driverEarnings: '21980',
+    driverNetAfterFeesVnd: '22000',
+    pickupSurchargeVnd: 2000,
+  };
+  const ui = await render(<BookingPaymentCard booking={fare} isOwnerDriver />);
+  expect(ui.getByText('Chưa thu')).toBeTruthy();
+  expect(ui.getByText('22.000 đ')).toBeTruthy();
+  expect(ui.queryByText('21.980 đ')).toBeNull();
+  expect(ui.getByText('−2.000 đ')).toBeTruthy();
+  expect(ui.getByText(/Gồm phụ phí đón khách 2.000 đ/)).toBeTruthy();
+  await ui.rerender(
+    <BookingPaymentCard booking={{ ...fare, collectionState: 'RECEIVED' }} isOwnerDriver />,
+  );
+  expect(ui.getByText('Đã thu')).toBeTruthy();
+  expect(ui.queryByText('Chưa thu')).toBeNull();
+});

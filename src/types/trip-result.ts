@@ -8,6 +8,7 @@ export interface NearestPickup {
 export type EstimatedFareDetails = {
   distanceMeters?: number | null;
   costPerKm?: string | null;
+  pickupSurchargeVnd?: number | null;
   platformFeePercent?: string | null;
   baseAmount: string;
   platformFee: string;

@@ -34,7 +34,13 @@ export interface ActiveTripView {
   uncollectedBookings?:
     | (Pick<
         import('./booking-api').BookingApi,
-        'baseAmount' | 'discountPercent' | 'discountAmount' | 'platformFee' | 'driverEarnings'
+        | 'baseAmount'
+        | 'discountPercent'
+        | 'discountAmount'
+        | 'platformFee'
+        | 'driverEarnings'
+        | 'driverNetAfterFeesVnd'
+        | 'pickupSurchargeVnd'
       > & { bookingId: string; passengerName: string; totalAmount: string })[]
     | null;
   nextMilestoneId?: string | null;

@@ -23,6 +23,7 @@ function bookingInput(
     ...(walletQuoteReference ? { walletQuoteReference } : {}),
     tripId: preview.tripId,
     acceptedPickupTime: preview.plannedPickupTime,
+    acceptedPickupSurchargeVnd: preview.estimatedFareDetails?.pickupSurchargeVnd || undefined,
     acceptedRepeatPassengerDiscountPercent: preview.repeatPassengerDiscountPercent || undefined,
     pickup: { latitude: preview.pickupLatitude, longitude: preview.pickupLongitude },
     pickupLabel: preview.pickupLabel,
@@ -154,6 +155,7 @@ export function useBookingReview() {
     setSearchPassage({ pickupTripLegId, pickupFraction, dropoffTripLegId, dropoffFraction });
   };
   const acceptedPickupTime = preview?.plannedPickupTime;
+  const acceptedSurcharge = preview?.estimatedFareDetails?.pickupSurchargeVnd;
   const acceptedDiscount = preview?.repeatPassengerDiscountPercent || undefined;
   const walletQuote = preview?.walletQuote;
   const walletSelected = walletSelection !== undefined;
@@ -171,9 +173,19 @@ export function useBookingReview() {
         seats,
         acceptedPickupTime,
         acceptedDiscount,
+        acceptedSurcharge,
         walletSelection,
       ]),
-    [tripId, pickup, dropoff, seats, acceptedPickupTime, acceptedDiscount, walletSelection],
+    [
+      tripId,
+      pickup,
+      dropoff,
+      seats,
+      acceptedPickupTime,
+      acceptedDiscount,
+      acceptedSurcharge,
+      walletSelection,
+    ],
   );
 
   const submit = async () => {

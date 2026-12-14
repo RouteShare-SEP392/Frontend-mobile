@@ -16,6 +16,7 @@ export const BOOKING_FIELDS = gql`
     walletReleasedVnd
     walletOriginalHoldVnd
     farePlatformFeePercent
+    pickupSurchargeVnd
     walletDriverCreditVnd
     exemptionReason
     supportsDropoffSettlement
@@ -26,6 +27,7 @@ export const BOOKING_FIELDS = gql`
     seatsBooked
     estimatedTotalAmount
     estimatedFareDetails {
+      pickupSurchargeVnd
       baseAmount
       platformFee
       platformFeePercent
@@ -35,6 +37,8 @@ export const BOOKING_FIELDS = gql`
     discountPercent
     discountAmount
     platformFee
+    estimatedDriverNetVnd
+    driverNetAfterFeesVnd
     driverEarnings
     plannedPickupTime
     originalAcceptedPickupTime
@@ -127,6 +131,7 @@ export const BOOKING_PREVIEW_QUERY = gql`
       estimatedTotalAmount
       originalEstimatedTotalAmount
       estimatedFareDetails {
+        pickupSurchargeVnd
         distanceMeters
         costPerKm
         platformFeePercent
@@ -147,6 +152,7 @@ export const BOOKING_QUERY = gql`
       bookedDistanceMeters
       originalFareAmount
       estimatedFareDetails {
+        pickupSurchargeVnd
         baseAmount
         platformFee
         discountAmount
