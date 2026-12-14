@@ -81,3 +81,23 @@ it('does not apply a pending place result after route confirmation was revoked',
   });
   expect(w.addWaypoint).not.toHaveBeenCalled();
 });
+
+it('opens the original location for waypoint review before changing the draft', async () => {
+  const w = {
+    ...bindings(),
+    baseline: {
+      baseline: { baselineRouteId: 'route-a' },
+      refreshPolicy: jest.fn().mockResolvedValue(true),
+    },
+  };
+  mockResolve.mockResolvedValueOnce(place);
+  const { result } = await renderHook(() => usePublishLocationPicker(w as never));
+  await act(async () => result.current.addWaypointLocation());
+  await act(async () => result.current.selectLocation(place, place.placeId));
+  expect(result.current.isMapOpen).toBe(true);
+  expect(result.current.initialLocation).toEqual(place);
+  expect(w.addWaypoint).not.toHaveBeenCalled();
+  const suggested = { ...place, latitude: 10.001, label: 'Điểm đề xuất' };
+  await act(async () => result.current.confirmMapLocation(suggested));
+  expect(w.addWaypoint).toHaveBeenCalledWith(suggested);
+});

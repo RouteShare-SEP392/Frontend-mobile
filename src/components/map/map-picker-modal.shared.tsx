@@ -110,10 +110,8 @@ export function PickerContent({
         ]
       : REST_SHEET_RATIOS;
   const sheetRef = useRef<BottomSheet>(null);
-  const { picker, livePoint, area, nearest, inRange, validateConfirmation } = useWaypointMapPicker(
-    routeContext,
-    initialLocation,
-  );
+  const { picker, livePoint, area, nearest, suggestion, inRange, validateConfirmation } =
+    useWaypointMapPicker(routeContext, initialLocation);
   const coordinatePoint = picker.pin;
   const { fitRoute, locateMe } = picker;
   useEffect(() => {
@@ -136,19 +134,21 @@ export function PickerContent({
       sheetRef={sheetRef}
       ratios={restRatios}
       onContainerHeightChange={setContainerHeight}
-      renderMapOverlay={({ anchor }) => (
-        <CenterPin
-          {...anchor}
-          moving={picker.moving}
-          color={
-            pinColor ??
-            (title.includes('đến') || title.includes('trả') ? colors.danger : colors.primary)
-          }
-          onShift={() => {
-            if (picker.pin) picker.recenter(picker.pin);
-          }}
-        />
-      )}
+      renderMapOverlay={({ anchor }) =>
+        suggestion ? null : (
+          <CenterPin
+            {...anchor}
+            moving={picker.moving}
+            color={
+              pinColor ??
+              (title.includes('đến') || title.includes('trả') ? colors.danger : colors.primary)
+            }
+            onShift={() => {
+              if (picker.pin) picker.recenter(picker.pin);
+            }}
+          />
+        )
+      }
       topInset={inset.top + 72}
       renderMap={(frame) => (
         <GoongInteractiveMap
@@ -156,7 +156,28 @@ export function PickerContent({
           controlsTopInset={inset.top + 52}
           polyline={restRoute ?? routeContext?.points}
           showMapControls={!restRoute}
-          markers={routeContext?.markers ?? []}
+          markers={[
+            ...(routeContext?.markers ?? []),
+            ...(suggestion && livePoint
+              ? [
+                  {
+                    latitude: livePoint.latitude,
+                    longitude: livePoint.longitude,
+                    id: 'original-waypoint',
+                    color: colors.textSecondary,
+                    variant: 'pin' as const,
+                    title: 'Ghim gốc',
+                  },
+                  {
+                    ...suggestion.point,
+                    id: 'suggested-waypoint',
+                    color: colors.info,
+                    variant: 'pin' as const,
+                    title: 'Điểm đề xuất',
+                  },
+                ]
+              : []),
+          ]}
           onCameraMove={picker.onCameraMove}
           onCameraIdle={picker.onCameraIdle}
           allowedArea={area}
@@ -261,7 +282,7 @@ export function PickerContent({
         {routeContext && picker.pin && (
           <View cssInterop={false}>
             <Text cssInterop={false} style={[styles.title, { color: pinColor }]}>
-              {inRange ? 'Trong vùng cho phép' : 'Ngoài vùng cho phép'}
+              {suggestion ? 'Ghim gốc' : inRange ? 'Trong vùng cho phép' : 'Ngoài vùng cho phép'}
             </Text>
             <Text cssInterop={false} style={styles.hint}>
               {nearest
@@ -271,6 +292,32 @@ export function PickerContent({
             <Text cssInterop={false} style={styles.hint}>
               Vùng tô màu là giới hạn chọn điểm nghỉ. Bạn tự kiểm tra nơi dừng đỗ an toàn.
             </Text>
+          </View>
+        )}
+        {suggestion && (
+          <View cssInterop={false} style={styles.panel}>
+            <Text cssInterop={false} style={styles.title}>
+              Điểm đề xuất trên đường
+            </Text>
+            <Text cssInterop={false} style={styles.hint}>
+              Ghim xanh dương nằm trên tuyến xe đã chọn, cách ghim gốc khoảng{' '}
+              {Math.round(suggestion.distanceMeters)} m. Bạn có thể chọn điểm này hoặc kéo bản đồ để
+              chỉnh ghim. Hãy kiểm tra nơi dừng đỗ trước khi xác nhận.
+            </Text>
+            <Pressable
+              cssInterop={false}
+              accessibilityRole="button"
+              disabled={Boolean(routeBusy) || !getGoongMaptilesKey()}
+              style={[styles.confirm, (routeBusy || !getGoongMaptilesKey()) && styles.disabled]}
+              onPress={async () => {
+                const location = await picker.resolveForConfirmation(suggestion.point);
+                if (location) confirm(location);
+              }}
+            >
+              <Text cssInterop={false} style={styles.confirmText}>
+                Dùng điểm đề xuất
+              </Text>
+            </Pressable>
           </View>
         )}
         {routeContext && !area && (
