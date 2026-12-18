@@ -18,7 +18,8 @@ import {
   driverPinStyle,
   restDotSize,
 } from '@/lib/route-marker-presentation';
-import { MOTORBIKE_SEAT, MOTORBIKE_SILHOUETTE } from './motorbike-marker-shape';
+import { motorbikeMarkerSvg } from './motorbike-marker-shape';
+import { MOTORBIKE_MARKER_PALETTE } from './top-down-motorbike';
 import { colors, mapColors } from '@/theme/colors';
 
 const EMPTY_POINTS: NonNullable<GoongMapProps['polyline']> = [];
@@ -280,7 +281,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
         (marker.variant === 'navigation' || marker.variant === 'vehicle') &&
         marker.vehicleType === 'MOTORBIKE'
       ) {
-        element.innerHTML = `<svg width="44" height="44" viewBox="0 0 24 38"><path d="${MOTORBIKE_SILHOUETTE}" fill="${mapColors.vehicle}" stroke="${mapColors.vehicleOutline}" stroke-width="1.6" stroke-linejoin="round"/><path d="${MOTORBIKE_SEAT}" fill="${mapColors.vehicleOutline}"/></svg>`;
+        element.innerHTML = motorbikeMarkerSvg(MOTORBIKE_MARKER_PALETTE, 44);
         Object.assign(element.style, {
           backgroundColor: 'transparent',
           border: '0',

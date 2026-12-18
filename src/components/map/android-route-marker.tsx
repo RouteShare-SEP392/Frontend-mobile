@@ -12,7 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, mapColors } from '@/theme/colors';
 import { TopDownCar } from './top-down-car';
-import { MOTORBIKE_SEAT, MOTORBIKE_SILHOUETTE } from './motorbike-marker-shape';
+import { TopDownMotorbike } from './top-down-motorbike';
 import type { GoongMapMarker } from './goong-map.types';
 interface Props {
   variant?: GoongMapMarker['variant'];
@@ -64,21 +64,7 @@ export function AndroidRouteMarker({
         accessibilityLabel={title ?? 'Vị trí xe cập nhật gần nhất'}
       >
         {vehicleType === 'MOTORBIKE' ? (
-          <View
-            testID="live-motorbike-marker"
-            style={{ transform: [{ rotate: `${rotation}deg` }] }}
-          >
-            <Svg width={44} height={44} viewBox="0 0 24 38">
-              <Path
-                d={MOTORBIKE_SILHOUETTE}
-                fill={mapColors.vehicle}
-                stroke={mapColors.vehicleOutline}
-                strokeWidth={1.6}
-                strokeLinejoin="round"
-              />
-              <Path d={MOTORBIKE_SEAT} fill={mapColors.vehicleOutline} />
-            </Svg>
-          </View>
+          <TopDownMotorbike testID="live-motorbike-marker" rotation={rotation} />
         ) : (
           <TopDownCar rotation={rotation} />
         )}

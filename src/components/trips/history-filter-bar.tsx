@@ -40,8 +40,10 @@ function FilterChip({
     >
       {glyph && <UberGlyph name={glyph} size={18} tone={selected ? 'primary' : 'muted'} />}
       <Text
+        numberOfLines={1}
+        textBreakStrategy="simple"
         className={
-          'text-center text-sm leading-5 ' +
+          'shrink text-center text-sm leading-5 ' +
           (selected ? 'font-semibold text-primary' : 'font-semibold text-ink')
         }
       >
