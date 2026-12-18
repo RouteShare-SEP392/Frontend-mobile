@@ -4,6 +4,8 @@ import { useGoongMapPicker } from './use-goong-map-picker';
 import { nearestRoutePoint, parseAllowedArea, isPointInAllowedArea } from '@/lib/route-proximity';
 import type { WaypointRouteContext, GoongCoordinate } from '@/components/map/goong-map.types';
 import type { MapLocation } from '@/constants/map-locations';
+const ROAD_SUGGESTION_MIN_METERS = 30;
+
 export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: MapLocation) {
   const picker = useGoongMapPicker(
     initial ??
@@ -13,6 +15,7 @@ export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: M
             label: 'Chọn điểm nghỉ trên tuyến',
           }
         : undefined),
+    context ? initial : undefined,
   );
   const livePoint = picker.pin;
   const raw = context?.allowedAreaGeoJson,
@@ -32,6 +35,17 @@ export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: M
     }
   }, [points, livePoint]);
   const inRange = !context || Boolean(area && livePoint && isPointInAllowedArea(livePoint, area));
+  const suggestion =
+    context &&
+    area &&
+    nearest &&
+    !picker.moving &&
+    !picker.resolving &&
+    nearest.distanceMeters >= ROAD_SUGGESTION_MIN_METERS &&
+    nearest.distanceMeters <= context.maxWaypointDistanceMeters &&
+    isPointInAllowedArea(nearest.point, area)
+      ? nearest
+      : null;
   const validateConfirmation = useCallback(
     (point: GoongCoordinate) => {
       if (context && (!area || !isPointInAllowedArea(point, area))) {
@@ -46,6 +60,7 @@ export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: M
     livePoint,
     area,
     nearest,
+    suggestion,
     inRange,
     onCameraIdle: picker.onCameraIdle,
     validateConfirmation,

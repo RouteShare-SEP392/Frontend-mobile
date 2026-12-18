@@ -1,3 +1,5 @@
+import { FareLine } from '@/components/fare-breakdown/fare-card';
+import { moneyLabel } from '@/lib/fare-breakdown';
 import { pickupWithoutSharedCity, withoutRepeatedCity } from '@/lib/booking-address-display';
 import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -177,6 +179,19 @@ export function DriverRequestSection({
             </Text>
           ))}
           <BookingEstimatedFare amount={booking.estimatedTotalAmount} seats={booking.seatsBooked} />
+          {booking.estimatedDriverNetVnd != null && (
+            <FareLine
+              label="Dự kiến nhận sau phí"
+              value={moneyLabel(booking.estimatedDriverNetVnd)}
+              strong
+            />
+          )}
+          {(booking.estimatedFareDetails?.pickupSurchargeVnd ?? 0) > 0 && (
+            <Text className="text-xs text-muted">
+              Gồm phụ phí đón khách{' '}
+              {moneyLabel(String(booking.estimatedFareDetails?.pickupSurchargeVnd))}
+            </Text>
+          )}
           {detailsId === booking.id && (
             <Text className="mt-2 text-xs text-muted">Mã đặt chỗ · {booking.bookingCode}</Text>
           )}

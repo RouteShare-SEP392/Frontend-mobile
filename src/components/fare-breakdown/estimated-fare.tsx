@@ -23,7 +23,7 @@ export function EstimatedFare({
   payable?: string | null;
   details?: Pick<
     EstimatedFareDetails,
-    'baseAmount' | 'platformFee' | 'platformFeePercent' | 'discountAmount'
+    'baseAmount' | 'platformFee' | 'platformFeePercent' | 'discountAmount' | 'pickupSurchargeVnd'
   > | null;
   seats?: number | null;
   discountPercent?: number | null;
@@ -77,6 +77,11 @@ export function EstimatedFare({
           <Icon icon={expanded ? ChevronUp : ChevronDown} size="sm" tone="muted" />
         </Pressable>
       </View>
+      {!expanded && (details?.pickupSurchargeVnd ?? 0) > 0 && (
+        <Text className="px-4 pb-3 text-xs text-muted">
+          Đã gồm phụ phí đón khách {moneyLabel(String(details?.pickupSurchargeVnd))}
+        </Text>
+      )}
       {showNote && (
         <Text className="border-t border-primary-border px-4 py-3 text-sm text-muted">
           Giá dự kiến dựa trên chặng đi và số ghế đã chọn. Chi phí thực tế được chốt khi trả khách.
@@ -101,6 +106,13 @@ export function EstimatedFare({
                 discountPercent ? `Ưu đãi khách quen (${discountPercent}%)` : 'Ưu đãi khách quen'
               }
               value={`−${estimatedComponentLabel(details.discountAmount)}`}
+            />
+          )}
+          {(details?.pickupSurchargeVnd ?? 0) > 0 && (
+            <FareLine
+              label="Phụ phí đón khách"
+              value={'+' + moneyLabel(String(details?.pickupSurchargeVnd))}
+              valueTone="deduction"
             />
           )}
         </View>

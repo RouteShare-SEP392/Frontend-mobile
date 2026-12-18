@@ -19,6 +19,7 @@ type Target = 'origin' | 'destination' | 'new-waypoint' | { waypointId: string }
 export function usePublishLocationPicker(bindings: Bindings) {
   const [target, setTarget] = useState<Target | null>(null);
   const [isMapOpen, setMapOpen] = useState(false);
+  const [candidate, setCandidate] = useState<GeoAddress>();
   const version = useRef(0);
   const currentBindings = useRef(bindings);
   useLayoutEffect(() => {
@@ -31,6 +32,7 @@ export function usePublishLocationPicker(bindings: Bindings) {
     version.current++;
     clearSuggestions();
     setTarget(null);
+    setCandidate(undefined);
     setMapOpen(false);
   }, [clearSuggestions]);
   const start = useCallback(
@@ -38,6 +40,7 @@ export function usePublishLocationPicker(bindings: Bindings) {
       version.current++;
       activeBaseline.current = currentBindings.current.baseline?.baseline?.baselineRouteId;
       clearSuggestions();
+      setCandidate(undefined);
       setTarget(value);
     },
     [clearSuggestions],
@@ -75,6 +78,12 @@ export function usePublishLocationPicker(bindings: Bindings) {
           latest.baseline?.baseline?.baselineRouteId !== activeBaseline.current)
       )
         return;
+      if (placeId && selected !== 'origin' && selected !== 'destination' && latest.baseline) {
+        if (!(await latest.baseline.refreshPolicy()) || request !== version.current) return;
+        setCandidate(result);
+        setMapOpen(true);
+        return;
+      }
       if (selected === 'origin') latest.setOrigin(result);
       else if (selected === 'destination') latest.setDestination(result);
       else if (selected === 'new-waypoint') {
@@ -112,10 +121,12 @@ export function usePublishLocationPicker(bindings: Bindings) {
   }, [clearSuggestions, target]);
   const closeMap = useCallback(() => {
     version.current++;
+    setCandidate(undefined);
     setMapOpen(false);
   }, []);
   const confirmMapLocation = useCallback(
     async (location: GeoAddress) => {
+      setCandidate(undefined);
       setMapOpen(false);
       await selectLocation(location);
     },
@@ -154,7 +165,7 @@ export function usePublishLocationPicker(bindings: Bindings) {
         : target === 'destination'
           ? 'Chọn điểm đến'
           : 'Chọn điểm dừng nghỉ',
-    initialLocation,
+    initialLocation: candidate ?? initialLocation,
     query: search.query,
     setQuery: search.setQuery,
     loading: search.loading || search.resolvingId !== null,

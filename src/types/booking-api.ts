@@ -19,6 +19,8 @@ export interface BookingApi {
   discountPercent?: string | null;
   discountAmount?: string | null;
   platformFee?: string | null;
+  estimatedDriverNetVnd?: string | null;
+  driverNetAfterFeesVnd?: string | null;
   driverEarnings?: string | null;
   collectionState?: 'UNFINALIZED' | 'UNCONFIRMED' | 'RECEIVED' | 'NOT_REQUIRED' | null;
   receiptConfirmedAt?: string | null;
@@ -36,9 +38,10 @@ export interface BookingApi {
   cancellationExplanation?: string | null;
   seatsBooked: number;
   estimatedTotalAmount: string | null;
+  pickupSurchargeVnd?: number | null;
   estimatedFareDetails?: Pick<
     import('@/types/trip-result').EstimatedFareDetails,
-    'baseAmount' | 'platformFee' | 'platformFeePercent' | 'discountAmount'
+    'baseAmount' | 'platformFee' | 'platformFeePercent' | 'discountAmount' | 'pickupSurchargeVnd'
   > | null;
   plannedPickupTime: string;
   originalAcceptedPickupTime?: string | null;

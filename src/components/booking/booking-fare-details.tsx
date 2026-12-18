@@ -88,6 +88,13 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
               )}
             </>
           )}
+          {(estimate?.pickupSurchargeVnd ?? 0) > 0 && (
+            <FareLine
+              label="Phụ phí đón khách"
+              value={'+' + moneyLabel(String(estimate?.pickupSurchargeVnd))}
+              valueTone="deduction"
+            />
+          )}
           <FareLine
             label="Tạm tính lúc đặt"
             value={moneyLabel(booking.estimatedTotalAmount)}
@@ -124,6 +131,13 @@ export function BookingFareDetails({ booking }: { booking: BookingApi }) {
             valueTone="credit"
           />
         </>
+      )}
+      {fare.finalized && (booking.pickupSurchargeVnd ?? 0) > 0 && (
+        <FareLine
+          label="Phụ phí đón khách"
+          value={'+' + moneyLabel(String(booking.pickupSurchargeVnd))}
+          valueTone="deduction"
+        />
       )}
       <FareLine
         label={fare.finalized ? 'Tổng tiền đã chốt' : 'Tổng dự kiến'}

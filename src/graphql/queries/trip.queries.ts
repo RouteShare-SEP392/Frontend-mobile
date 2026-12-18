@@ -113,6 +113,7 @@ export const SEARCH_TRIPS_QUERY = gql`
       originalEstimatedTotalAmount
       estimatedTotalAmount
       estimatedFareDetails {
+        pickupSurchargeVnd
         distanceMeters
         costPerKm
         platformFeePercent

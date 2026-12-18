@@ -6,15 +6,17 @@ import type { MapLocation } from '@/constants/map-locations';
 import { HCMC_REGION } from '@/constants/map-locations';
 import type { GoongCameraRequest, GoongCameraState } from '@/components/map/goong-map.types';
 
-export function useGoongMapPicker(initial?: MapLocation) {
+export function useGoongMapPicker(initial?: MapLocation, initialPin?: MapLocation) {
   const [center] = useState(
     () => initial ?? { latitude: HCMC_REGION.latitude, longitude: HCMC_REGION.longitude },
   );
-  const [pin, setPin] = useState<MapLocation | null>(null);
+  const [pin, setPin] = useState<MapLocation | null>(initialPin ?? null);
   const [resolving, setResolving] = useState(false);
   const [moving, setMoving] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
-  const [cameraRequest, setCameraRequest] = useState<GoongCameraRequest | undefined>();
+  const [cameraRequest, setCameraRequest] = useState<GoongCameraRequest | undefined>(() =>
+    initialPin ? { id: 1, center: initialPin, zoom: 15 } : undefined,
+  );
   const version = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
