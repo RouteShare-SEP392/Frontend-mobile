@@ -4,6 +4,7 @@ import { colors } from '@/theme/colors';
 import { ChevronRight, Luggage, Footprints, Car, Bike } from 'lucide-react-native';
 import { BadgeCheck, Clock, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
+import { walkingMinutes } from '@/lib/walking';
 import { formatKm } from '@/lib/cost-estimate';
 import { EstimatedFare } from '@/components/fare-breakdown/estimated-fare';
 import { moneyLabel } from '@/lib/fare-breakdown';
@@ -49,6 +50,8 @@ export const TripResultCard = React.memo(function TripResultCard({
       : '—';
   const access = accessText(trip.pickupWalk?.meters, nearestPickup.distanceKm);
   const exit = accessText(trip.dropoffWalk?.meters, trip.dropoffAccessDistanceKm);
+  const accessMinutes = walkingMinutes(trip.pickupWalk);
+  const exitMinutes = walkingMinutes(trip.dropoffWalk);
   const Vehicle = trip.vehicleType === 'MOTORBIKE' ? Bike : Car;
   const departure = new Date(trip.departureAt);
   const dayLabel = formatShortDay(departure);
@@ -76,7 +79,7 @@ export const TripResultCard = React.memo(function TripResultCard({
         trip.isBestMatch ? 'border-primary-border' : 'border-border'
       }`}
       accessibilityRole="button"
-      accessibilityLabel={`${trip.isBestMatch ? 'Phù hợp nhất. ' : ''}Chuyến của ${trip.driver.name}, khởi hành ${trip.departureTime} ${dayLabel}, ${mode}, đến điểm đón ${access}, đi xe ${ride}, từ điểm trả ${exit}${fareLabel}`}
+      accessibilityLabel={`${trip.isBestMatch ? 'Phù hợp nhất. ' : ''}Chuyến của ${trip.driver.name}, đón ${trip.departureTime} ${dayLabel}, ${mode}, đến điểm đón ${access}${accessMinutes ? ' khoảng ' + accessMinutes + ' phút' : ''}, đi xe ${ride}${dropoffTime ? ', trả ' + dropoffTime : ''}, từ điểm trả ${exit}${exitMinutes ? ' khoảng ' + exitMinutes + ' phút' : ''}${fareLabel}`}
     >
       {/* Driver */}
       <View className="flex-row items-center">
@@ -153,14 +156,14 @@ export const TripResultCard = React.memo(function TripResultCard({
             <Text className="text-xs text-muted">· {trip.scheduledRestStops.length} điểm dừng</Text>
           )}
         </View>
-        <View className="flex-row flex-wrap items-center gap-2">
+        <View className="flex-row flex-wrap items-start gap-2">
           {(
             [
-              ['Đến điểm đón', access, Footprints],
-              ['Đi xe', ride, Vehicle],
-              ['Đến đích', exit, Footprints],
+              ['Đến điểm đón', access, Footprints, accessMinutes],
+              ['Đi xe', ride, Vehicle, null],
+              ['Đến đích', exit, Footprints, exitMinutes],
             ] as const
-          ).map(([label, value, SegmentIcon], index) => (
+          ).map(([label, value, SegmentIcon, minutes], index) => (
             <View key={label} style={{ flexGrow: 1, flexBasis: 80, gap: 3 }}>
               <Text className="text-xs text-muted">{label}</Text>
               <View className="flex-row items-center gap-1">
@@ -178,11 +181,12 @@ export const TripResultCard = React.memo(function TripResultCard({
                   {value}
                 </Text>
               </View>
+              {minutes != null && <Text className="text-xs text-muted">~{minutes} phút</Text>}
             </View>
           ))}
         </View>
         {(trip.pickupWalk || trip.dropoffWalk) && (
-          <Text className="text-xs text-muted">Quãng đi bộ ước tính theo đường xe máy</Text>
+          <Text className="text-xs text-muted">Thời gian đi bộ ước tính theo tuyến đường bộ</Text>
         )}
         {luggageLabel && (
           <View className="flex-row items-center gap-2">

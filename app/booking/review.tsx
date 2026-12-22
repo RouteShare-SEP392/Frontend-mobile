@@ -81,6 +81,14 @@ export default function BookingReviewScreen() {
             vehicleType={r.trip.vehicle?.vehicleType}
           />
         )}
+        {r.changedFields ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            className="mb-3 rounded-xl bg-amber-50 p-3 text-amber-900"
+          >
+            Vui lòng kiểm tra lại {r.changedFields} đã thay đổi so với lúc tìm chuyến.
+          </Text>
+        ) : null}
         {r.preview && r.trip && (
           <>
             {alternatives.length > 0 && (
