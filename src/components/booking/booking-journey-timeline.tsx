@@ -319,7 +319,7 @@ export function BookingJourneyTimeline({
           Giờ đón trên là giờ hẹn khi bạn xác nhận đặt chỗ. Giờ xe tới thực tế được cập nhật riêng
           khi chuyến bắt đầu.
           {duration > 0
-            ? ` Dự kiến ${duration} phút${rests.length ? ', gồm thời gian nghỉ' : ''}.`
+            ? ` Dự kiến ${duration} phút${rests.length ? ', gồm thời gian dừng' : ''}.`
             : ''}
         </Text>
       )}
@@ -366,7 +366,7 @@ export function BookingJourneyTimeline({
             className="min-h-11 flex-row items-center gap-2"
           >
             <Icon icon={showRests ? ChevronDown : ChevronRight} size="sm" tone="muted" />
-            <Text className="flex-1 text-sm text-muted">{rests.length} điểm nghỉ</Text>
+            <Text className="flex-1 text-sm text-muted">{rests.length} điểm dừng</Text>
           </Pressable>
         )}
         {(rests.length === 1 || showRests) &&

@@ -19,7 +19,7 @@ export const JOURNEY_LABELS: Record<JourneyAction, string> = {
   BOARD: 'Xác nhận mã đón',
   ABSENCE: 'Chưa gặp khách',
   ALIGHT: 'Xác nhận trả khách',
-  ARRIVE_REST: 'Bắt đầu nghỉ',
+  ARRIVE_REST: 'Bắt đầu dừng',
   DEPART_REST: 'Tiếp tục hành trình',
   COMPLETE: 'Kết thúc chuyến',
 };

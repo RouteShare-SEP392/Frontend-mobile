@@ -41,7 +41,7 @@ export function TripItinerary({
       )}
       {ordered.length === 0 && (
         <Text cssInterop={false} style={styles.hint}>
-          Không có điểm nghỉ đã lên lịch trên chặng này.
+          Không có điểm dừng đã lên lịch trên chặng này.
         </Text>
       )}
       <View cssInterop={false}>
@@ -88,7 +88,7 @@ export function TripItinerary({
                 {rest && (
                   <Text cssInterop={false} style={styles.hint}>
                     Rời: {time(stop.plannedDepartureTime)}
-                    {minutes !== null ? ` · nghỉ ${minutes} phút` : ''}
+                    {minutes !== null ? ` · dừng ${minutes} phút` : ''}
                   </Text>
                 )}
               </View>

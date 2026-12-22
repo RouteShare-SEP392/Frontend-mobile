@@ -7,7 +7,7 @@ import type { ActiveMilestone } from '@/types/active-trip';
 const stopLabels: Record<string, string> = {
   PICKUP: 'Điểm đón',
   DROPOFF: 'Điểm trả',
-  REST: 'Điểm nghỉ',
+  REST: 'Điểm dừng',
   DESTINATION: 'Điểm đến',
 };
 const stopMarkers = { PICKUP: 'pickup', DROPOFF: 'destination', REST: 'rest-pin' } as const;

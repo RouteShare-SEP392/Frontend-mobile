@@ -184,7 +184,7 @@ function TemplateList() {
                       time: t.localTime,
                     },
                     ...(t.restStopNames ?? []).map((name) => ({
-                      label: 'Điểm nghỉ',
+                      label: 'Điểm dừng',
                       name,
                       address: null,
                       time: null,
@@ -212,10 +212,10 @@ function TemplateList() {
                         <RouteConnector
                           continues={label !== 'Điểm đến'}
                           fullRoute
-                          rest={label === 'Điểm nghỉ'}
+                          rest={label === 'Điểm dừng'}
                         />
                         <View className={label !== 'Điểm đến' ? 'flex-1 pb-3' : 'flex-1'}>
-                          {label === 'Điểm nghỉ' ? (
+                          {label === 'Điểm dừng' ? (
                             <View className="flex-row items-center gap-1.5 rounded-lg bg-amber-50 px-2 py-1">
                               <Coffee size={12} color={colors.warningStrong} />
                               <Text className="flex-1 text-xs font-semibold text-amber-900">

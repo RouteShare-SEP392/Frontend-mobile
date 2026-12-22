@@ -253,7 +253,7 @@ export function ActiveTripSheet({
                     : m.type === 'DROPOFF'
                       ? 'Trả'
                       : m.type === 'REST'
-                        ? 'Nghỉ'
+                        ? 'Điểm dừng'
                         : 'Đến'}{' '}
                   · {m.label}
                 </Text>

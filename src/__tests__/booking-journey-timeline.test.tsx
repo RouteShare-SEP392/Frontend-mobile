@@ -34,7 +34,7 @@ it('shows saved rest arrival and departure without adding wait time to the saved
   );
   expect(view.getByText('Đi cùng tài xế')).toBeTruthy();
   expect(view.getByText('23:45–23:55 · Trong chặng')).toBeTruthy();
-  expect(view.queryByRole('button', { name: '1 điểm nghỉ' })).toBeNull();
+  expect(view.queryByRole('button', { name: '1 điểm dừng' })).toBeNull();
   expect(view.queryByText(/Ngoài chặng/)).toBeNull();
   expect(view.getByText('Xuống xe · 00:30')).toBeTruthy();
   expect(view.getByText('02 Th1 2030')).toBeTruthy();
@@ -42,7 +42,7 @@ it('shows saved rest arrival and departure without adding wait time to the saved
   const info = view.getByRole('button', { name: 'Chú thích lịch trình' });
   await fireEvent.press(info);
   expect(view.getByText(/Giờ đón trên là giờ hẹn/)).toBeTruthy();
-  expect(view.getByText(/Dự kiến 60 phút, gồm thời gian nghỉ/)).toBeTruthy();
+  expect(view.getByText(/Dự kiến 60 phút, gồm thời gian dừng/)).toBeTruthy();
   await fireEvent.press(info);
   expect(view.queryByText(/Giờ đón trên là giờ hẹn/)).toBeNull();
 });
@@ -105,7 +105,7 @@ it('shows one compact rest stop directly inside the ride interval', async () => 
     />,
   );
   expect(view.getByText('07:43 · Chợ Bà Chiểu')).toBeTruthy();
-  expect(view.queryByRole('button', { name: '1 điểm nghỉ' })).toBeNull();
+  expect(view.queryByRole('button', { name: '1 điểm dừng' })).toBeNull();
 });
 it('collapses two rest points until the passenger opens them', async () => {
   const preview = {
@@ -118,7 +118,7 @@ it('collapses two rest points until the passenger opens them', async () => {
     id: String(index),
     sequenceOrder: index + 1,
     stopType: 'INTERMEDIATE_STOP',
-    stopName: `Điểm nghỉ ${index + 1}`,
+    stopName: `Điểm dừng ${index + 1}`,
     stopAddress: '',
     latitude: 10,
     longitude: 106,
@@ -126,10 +126,10 @@ it('collapses two rest points until the passenger opens them', async () => {
     plannedDepartureTime: `2030-01-01T${time}:00+07:00`,
   }));
   const view = await render(<BookingJourneyTimeline preview={preview} stops={stops} />);
-  expect(view.queryByText('06:15 · Điểm nghỉ 1')).toBeNull();
-  await fireEvent.press(view.getByRole('button', { name: '2 điểm nghỉ' }));
-  expect(view.getByText('06:15 · Điểm nghỉ 1')).toBeTruthy();
-  expect(view.getByText('06:30 · Điểm nghỉ 2')).toBeTruthy();
+  expect(view.queryByText('06:15 · Điểm dừng 1')).toBeNull();
+  await fireEvent.press(view.getByRole('button', { name: '2 điểm dừng' }));
+  expect(view.getByText('06:15 · Điểm dừng 1')).toBeTruthy();
+  expect(view.getByText('06:30 · Điểm dừng 2')).toBeTruthy();
 });
 
 it('separates the requested address from the on-route meeting point', async () => {
