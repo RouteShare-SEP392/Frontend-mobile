@@ -202,3 +202,22 @@ it('clears the search flow before opening the created booking above Home', async
     mockSearchStore.setState(previousSearch);
   }
 });
+
+it('compares updated fares and times against the selected search result', async () => {
+  mockSearchStore.setState({ seatsNeeded: 1 });
+  Object.assign(mockRouteParams, { searchedPickup: '2030-01-01T01:10:00Z', searchedFare: '11000' });
+  const view = await render(<BookingReviewScreen />);
+  expect(view.getByText(/giờ đón.*tổng dự kiến đã thay đổi/)).toBeTruthy();
+});
+
+it('blocks a preview for another passage even when requested coordinates match', async () => {
+  Object.assign(mockRouteParams, {
+    pickupTripLegId: 'a',
+    dropoffTripLegId: 'b',
+    pickupFraction: '0',
+    dropoffFraction: '1',
+  });
+  const view = await render(<BookingReviewScreen />);
+  expect(view.getByText('Tìm lại chuyến')).toBeTruthy();
+  expect(view.queryByText(/Còn 3 chỗ/)).toBeNull();
+});

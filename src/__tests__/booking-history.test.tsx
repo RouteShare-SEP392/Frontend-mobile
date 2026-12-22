@@ -87,7 +87,9 @@ it('shows real money, saved map and actual journey while keeping the appointment
   expect(ui.queryByText('Còn phải trả')).toBeNull();
   expect(mockMap).toHaveBeenCalled();
   expect(ui.getAllByText('RS123')).toHaveLength(1);
-  expect(ui.getByText(/Hẹn đón:.*08:00/)).toBeTruthy();
+  expect(ui.getByText('08:00')).toBeTruthy();
+  expect(ui.getByText(/Hẹn đón/)).toBeTruthy();
+  expect(ui.getByText('09:00')).toBeTruthy();
   expect(ui.getByText(/Đã đón:.*08:10/)).toBeTruthy();
   expect(ui.getByText(/Đã xuống xe:.*09:05/)).toBeTruthy();
   expect(ui.getByText(/Muộn hơn giờ dự kiến/)).toBeTruthy();

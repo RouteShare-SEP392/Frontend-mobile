@@ -56,6 +56,9 @@ export function useBookingReview() {
     dropoffLat?: string;
     dropoffLng?: string;
     seats?: string;
+    searchedPickup?: string;
+    searchedDropoff?: string;
+    searchedFare?: string;
     pickupTripLegId?: string;
     pickupFraction?: string;
     dropoffTripLegId?: string;
@@ -128,9 +131,18 @@ export function useBookingReview() {
     }, [refetch]),
   );
   const result = data?.bookingPreview;
+  const wrongPassage =
+    !loading &&
+    result &&
+    searchPassage &&
+    (result.pickupTripLegId !== searchPassage.pickupTripLegId ||
+      result.dropoffTripLegId !== searchPassage.dropoffTripLegId ||
+      Number(result.pickupFraction) !== Number(searchPassage.pickupFraction) ||
+      Number(result.dropoffFraction) !== Number(searchPassage.dropoffFraction));
   const preview =
     !loading &&
     !error &&
+    !wrongPassage &&
     result &&
     result.tripId === tripId &&
     result.pickupLabel === pickup.label &&
@@ -142,6 +154,19 @@ export function useBookingReview() {
     result.seatsBooked === seats
       ? result
       : null;
+  const timeChanged =
+    preview &&
+    ((params.searchedPickup &&
+      Date.parse(params.searchedPickup) !== Date.parse(preview.plannedPickupTime)) ||
+      (params.searchedDropoff &&
+        Date.parse(params.searchedDropoff) !== Date.parse(preview.plannedDropoffTime)));
+  const fareChanged =
+    preview &&
+    params.searchedFare &&
+    Number(params.searchedFare) !== Number(preview.estimatedTotalAmount);
+  const changedFields = [timeChanged && 'giờ đón/trả', fareChanged && 'tổng dự kiến']
+    .filter(Boolean)
+    .join(' và ');
   const trip = tripData?.tripDetail;
   const selectStopOption = ({
     pickupTripLegId,
@@ -265,7 +290,8 @@ export function useBookingReview() {
     submitting,
     unknownOutcome,
     loading,
-    error,
+    changedFields,
+    error: error || (wrongPassage ? new Error('Chặng đã chọn không còn khớp.') : undefined),
     refetch,
     submit,
     tripLoading,

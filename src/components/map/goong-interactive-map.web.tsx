@@ -18,6 +18,9 @@ import {
   ORIGIN_DOT,
   driverPinStyle,
   restDotSize,
+  STOP_LABEL_ZOOM,
+  STOP_FOCUS_ZOOM,
+  stopMapName,
   routeWidth,
 } from '@/lib/route-marker-presentation';
 import { motorbikeMarkerSvg } from './motorbike-marker-shape';
@@ -29,7 +32,7 @@ function paintStop(el: HTMLElement, zoom: number, selected: boolean) {
   const size = selected ? 20 : restDotSize(zoom);
   el.style.display = zoom <= 11 ? 'none' : 'flex';
   const name = el.querySelector('small');
-  if (name) name.style.display = zoom >= 16 && !selected ? 'block' : 'none';
+  if (name) name.style.display = zoom >= STOP_LABEL_ZOOM && !selected ? 'block' : 'none';
   const dot = el.firstElementChild as HTMLElement;
   Object.assign(dot.style, {
     display: 'grid',
@@ -37,8 +40,8 @@ function paintStop(el: HTMLElement, zoom: number, selected: boolean) {
     width: size + 'px',
     height: size + 'px',
     borderRadius: '50%',
-    border: '1px solid ' + (selected ? colors.white : colors.primary),
-    background: selected ? colors.warning : colors.white,
+    border: '1px solid ' + colors.white,
+    background: colors.warning,
     fontSize: selected ? '12px' : '0px',
   });
 }
@@ -297,7 +300,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
           event.stopPropagation();
           map.easeTo({
             center: [marker.longitude, marker.latitude],
-            zoom: Math.min(latest.current.maxZoom ?? 19, Math.max(map.getZoom(), 17)),
+            zoom: Math.min(latest.current.maxZoom ?? 19, Math.max(map.getZoom(), STOP_FOCUS_ZOOM)),
           });
           element.parentElement?.querySelectorAll<HTMLElement>('[data-selected]').forEach((el) => {
             delete el.dataset.selected;
@@ -306,7 +309,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
           });
           element.dataset.selected = 'true';
           paintStop(element, map.getZoom(), true);
-          if (!latest.current.onMarkerPress) {
+          if (!(marker.customStopDetails && latest.current.onMarkerPress)) {
             const info = document.createElement('aside');
             info.textContent = ['Điểm dừng ' + (marker.label ?? ''), marker.title, marker.detail]
               .filter(Boolean)
@@ -397,7 +400,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
         element.appendChild(dot);
         if (marker.title) {
           const name = document.createElement('small');
-          name.textContent = marker.title.split(',')[0];
+          name.textContent = stopMapName(marker.title);
           Object.assign(name.style, {
             position: 'absolute',
             left: '32px',

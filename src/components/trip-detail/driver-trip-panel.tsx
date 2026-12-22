@@ -4,7 +4,7 @@ import { Text, View, Pressable } from 'react-native';
 import { DriverTripOperations } from '@/components/booking/driver-trip-operations';
 import type { ScheduledTripStop } from '@/lib/stored-trip-itinerary';
 import { formatVndRate } from '@/lib/cost-estimate';
-import { tripDateWeekdayLabel } from '@/lib/trip-calendar';
+import { formatVietnamTimeHm, tripDateWeekdayLabel } from '@/lib/trip-calendar';
 import { TripItinerary } from './trip-itinerary';
 import { TripSection } from './trip-section';
 import { Badge, type BadgeTone } from '@/components/ui/primitives';
@@ -63,15 +63,11 @@ export function DriverTripPanel({ trip, statusLabel }: Props) {
     <>
       <View className="bg-surface rounded-[20px] p-4 mb-3 border border-border">
         <View className="flex-row items-center justify-between gap-3">
-          <View className="flex-row items-baseline gap-2 flex-1">
+          <View className="flex-row flex-wrap items-baseline gap-2 flex-1">
             <Text className="font-bold text-ink text-2xl">
-              {new Date(trip.departureTime).toLocaleTimeString('vi-VN', {
-                timeZone: 'Asia/Ho_Chi_Minh',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
+              {formatVietnamTimeHm(trip.departureTime)}
             </Text>
-            <Text className="text-ink text-[15px] font-bold">
+            <Text className="shrink text-ink text-[15px] font-bold">
               {tripDateWeekdayLabel(trip.departureTime)}
             </Text>
           </View>

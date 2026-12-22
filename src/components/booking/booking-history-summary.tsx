@@ -1,11 +1,10 @@
-import { pickupWithoutSharedCity, withoutRepeatedCity } from '@/lib/booking-address-display';
 import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
 import React from 'react';
 import { Text, View } from 'react-native';
 import type { BookingApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
 import { BookingStatus } from '@/types';
-import { RouteEndpoints } from '@/components/common/route-endpoints';
+import { ItineraryTimeline } from '@/components/common/itinerary-timeline';
 import { BookingStatusBadge } from '@/components/trips/booking-status-badge';
 import { EndedReasonNote } from '@/components/trips/ended-reason-note';
 import { bookingStatusParts } from '@/lib/booking-status-copy';
@@ -112,35 +111,38 @@ export function BookingHistorySummary({
             <Text className="text-sm font-semibold text-ink">Hành trình</Text>
             {metrics ? <Text className="shrink text-sm text-muted">{metrics}</Text> : null}
           </View>
-          <RouteEndpoints
-            timeline
-            origin={pickupWithoutSharedCity(
-              pickupMeetingLabel || requestedPickup || 'Điểm đón trên tuyến',
-              dropoffMeetingLabel || requestedDropoff,
-            )}
-            destination={withoutRepeatedCity(
-              dropoffMeetingLabel || requestedDropoff || 'Điểm trả trên tuyến',
-            )}
-            originHint={[
-              timeHint('Hẹn đón', booking.plannedPickupTime),
-              timeHint('Đã đón', booking.boardedAt),
-            ]
-              .filter(Boolean)
-              .join('\n')}
-            destinationHint={[
-              timeHint('Dự kiến', booking.plannedDropoffTime),
-              timeHint('Đã xuống xe', booking.alightedAt),
-              dropoffTimeLabel(booking.plannedDropoffTime, booking.alightedAt),
-            ]
-              .filter(Boolean)
-              .join('\n')}
-            stops={rests.map((stop) => ({
-              label: stop.stopName || stop.stopAddress,
-              hint: `Dự kiến: đến ${formatVietnamTimeHm(stop.plannedArrivalTime) ?? '—'} · rời ${formatVietnamTimeHm(stop.plannedDepartureTime) ?? '—'}`,
-            }))}
-            maxStops={rests.length}
-            numberOfLines={0}
-            hintNumberOfLines={0}
+          <ItineraryTimeline
+            passenger
+            points={[
+              {
+                label: pickupMeetingLabel || requestedPickup || 'Điểm đón trên tuyến',
+                departureIso: booking.plannedPickupTime,
+                hint: [
+                  booking.plannedPickupTime ? 'Hẹn đón' : null,
+                  timeHint('Đã đón', booking.boardedAt),
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              },
+              ...rests.map((stop) => ({
+                label: stop.stopAddress?.startsWith(stop.stopName)
+                  ? stop.stopAddress
+                  : [stop.stopName, stop.stopAddress].filter(Boolean).join(', '),
+                arrivalIso: stop.plannedArrivalTime,
+                departureIso: stop.plannedDepartureTime,
+              })),
+              {
+                label: dropoffMeetingLabel || requestedDropoff || 'Điểm trả trên tuyến',
+                arrivalIso: booking.plannedDropoffTime,
+                hint: [
+                  booking.plannedDropoffTime ? 'Dự kiến' : null,
+                  timeHint('Đã xuống xe', booking.alightedAt),
+                  dropoffTimeLabel(booking.plannedDropoffTime, booking.alightedAt),
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              },
+            ]}
           />
         </View>
       </View>

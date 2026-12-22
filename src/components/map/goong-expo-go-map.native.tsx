@@ -1,9 +1,15 @@
-import { routeWidth, routeMarkerPresentation } from '@/lib/route-marker-presentation';
+import {
+  STOP_LABEL_ZOOM,
+  STOP_FOCUS_ZOOM,
+  stopMapName,
+  routeWidth,
+  routeMarkerPresentation,
+} from '@/lib/route-marker-presentation';
 import { restMapOverlay } from '@/lib/rest-map-overlay';
 import { AndroidRouteMarker } from './android-route-marker';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, View, ViewStyle } from 'react-native';
+import { Platform, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import MapView, {
   MapPressEvent,
   Marker,
@@ -24,6 +30,7 @@ interface Props {
   markers?: GoongMapMarker[];
   polyline?: { latitude: number; longitude: number }[];
   interactive?: boolean;
+  onMarkerPress?: GoongMapProps['onMarkerPress'];
   onMapPress?: (latitude: number, longitude: number) => void;
   style?: ViewStyle;
 }
@@ -51,6 +58,7 @@ export function GoongExpoGoMap({
   contextPolyline = EMPTY_POINTS,
   accessLines: sourceLines,
   interactive = true,
+  onMarkerPress,
   onMapPress,
   style,
 }: Props) {
@@ -167,6 +175,31 @@ export function GoongExpoGoMap({
           </>
         )}
 
+        {markerZoom >= STOP_LABEL_ZOOM &&
+          markers.map((marker, index) =>
+            marker.variant === 'rest-dot' && marker.title && selected !== index ? (
+              <Marker
+                key={'name-' + (marker.id ?? index)}
+                coordinate={marker}
+                anchor={{ x: 0.5, y: 1 }}
+                tappable={false}
+              >
+                <Text
+                  numberOfLines={2}
+                  style={{
+                    maxWidth: 155,
+                    paddingBottom: 10,
+                    color: colors.text,
+                    fontWeight: '600',
+                    textShadowColor: colors.white,
+                    textShadowRadius: 3,
+                  }}
+                >
+                  {stopMapName(marker.title)}
+                </Text>
+              </Marker>
+            ) : null,
+          )}
         {markers.map((marker, index) =>
           marker.variant === 'rest-dot' && markerZoom <= 11 ? null : (
             <Marker
@@ -174,11 +207,18 @@ export function GoongExpoGoMap({
               coordinate={{ latitude: marker.latitude, longitude: marker.longitude }}
               title={marker.title}
               description={marker.detail}
-              onPress={() => {
+              onPress={(event) => {
+                event.stopPropagation();
+                onMarkerPress?.(marker);
                 setSelected(index);
                 if (interactive && marker.variant === 'rest-dot')
                   mapRef.current?.animateToRegion(
-                    regionFromCenter(marker, Math.max(markerZoom, 17)),
+                    {
+                      latitude: marker.latitude,
+                      longitude: marker.longitude,
+                      latitudeDelta: 360 / 2 ** Math.max(markerZoom, STOP_FOCUS_ZOOM),
+                      longitudeDelta: 360 / 2 ** Math.max(markerZoom, STOP_FOCUS_ZOOM),
+                    },
                     350,
                   );
               }}

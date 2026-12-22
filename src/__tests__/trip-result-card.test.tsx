@@ -26,6 +26,7 @@ it('shows the passenger interval, distinct access sources and the saved policy e
     'Xe máy · Còn 2 chỗ',
     'Theo điểm dừng',
     '350 m',
+    '~5 phút',
     '4,2 km',
     'Đường thẳng 500 m',
   ])

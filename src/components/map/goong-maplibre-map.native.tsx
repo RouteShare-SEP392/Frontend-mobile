@@ -1,4 +1,7 @@
 import {
+  STOP_LABEL_ZOOM,
+  STOP_FOCUS_ZOOM,
+  stopMapName,
   routeWidth,
   driverPinStyle,
   routeMarkerPresentation,
@@ -160,7 +163,7 @@ function GoongMapLibreMapInner({
               {
                 type: 'Feature' as const,
                 geometry: { type: 'Point' as const, coordinates: [m.longitude, m.latitude] },
-                properties: { name: m.title.split(',')[0].trim() },
+                properties: { name: stopMapName(m.title) },
               },
             ]
           : [],
@@ -634,7 +637,7 @@ function GoongMapLibreMapInner({
               <Layer
                 id="stop-labels"
                 type="symbol"
-                minzoom={16}
+                minzoom={STOP_LABEL_ZOOM}
                 layout={{
                   'text-field': ['get', 'name'],
                   'text-size': 13,
@@ -678,7 +681,7 @@ function GoongMapLibreMapInner({
                     if (interactive && cameraMode === 'route' && marker.variant === 'rest-dot') {
                       cameraRef.current?.easeTo({
                         center: [marker.longitude, marker.latitude],
-                        zoom: Math.min(Math.max(markerZoom, 17), effectiveMaxZoom),
+                        zoom: Math.min(Math.max(markerZoom, STOP_FOCUS_ZOOM), effectiveMaxZoom),
                         padding: cameraPadding,
                         duration: 350,
                       });
@@ -733,37 +736,40 @@ function GoongMapLibreMapInner({
                 </Marker>
               ),
             )}
-          {mapReady && activeRest && markerZoom > 11 && !onMarkerPress && (
-            <Marker
-              id="rest-info"
-              anchor="bottom"
-              lngLat={[activeRest.longitude, activeRest.latitude]}
-              onPress={() => setSelectedRest(null)}
-            >
-              <View style={{ paddingBottom: 52 }}>
-                <View
-                  style={{
-                    width: 205,
-                    padding: 10,
-                    borderRadius: 12,
-                    backgroundColor: colors.white,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                  }}
-                >
-                  <Text style={{ fontWeight: '700', color: colors.primary }}>
-                    Điểm dừng {activeRest.label}
-                  </Text>
-                  {activeRest.title ? <Text numberOfLines={2}>{activeRest.title}</Text> : null}
-                  {activeRest.detail ? (
-                    <Text numberOfLines={2} style={{ color: colors.textSecondary }}>
-                      {activeRest.detail}
+          {mapReady &&
+            activeRest &&
+            markerZoom > 11 &&
+            !(activeRest.customStopDetails && onMarkerPress) && (
+              <Marker
+                id="rest-info"
+                anchor="bottom"
+                lngLat={[activeRest.longitude, activeRest.latitude]}
+                onPress={() => setSelectedRest(null)}
+              >
+                <View style={{ paddingBottom: 52 }}>
+                  <View
+                    style={{
+                      width: 205,
+                      padding: 10,
+                      borderRadius: 12,
+                      backgroundColor: colors.white,
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                    }}
+                  >
+                    <Text style={{ fontWeight: '700', color: colors.primary }}>
+                      Điểm dừng {activeRest.label}
                     </Text>
-                  ) : null}
+                    {activeRest.title ? <Text numberOfLines={2}>{activeRest.title}</Text> : null}
+                    {activeRest.detail ? (
+                      <Text numberOfLines={2} style={{ color: colors.textSecondary }}>
+                        {activeRest.detail}
+                      </Text>
+                    ) : null}
+                  </View>
                 </View>
-              </View>
-            </Marker>
-          )}
+              </Marker>
+            )}
           {mapReady && Platform.OS === 'android' && gps.position && (
             <Marker id="user-position" lngLat={[gps.position.longitude, gps.position.latitude]}>
               <AndroidRouteMarker role="user" />

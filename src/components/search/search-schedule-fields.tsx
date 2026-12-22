@@ -40,31 +40,29 @@ export const SearchScheduleFields = React.memo(function SearchScheduleFields({
 
   return (
     <View className="bg-surface rounded-2xl border border-neutral-200 px-4 py-3 mt-3">
-      <View className="flex-row flex-wrap items-center justify-between gap-x-2">
-        <View className="max-w-full flex-row flex-wrap items-center gap-x-2">
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        <Pressable
+          onPress={onPressDate}
+          className="max-w-full min-h-11 flex-row items-center gap-2"
+          accessibilityRole="button"
+          accessibilityLabel={`${isRecurring ? 'Ngày bắt đầu' : 'Ngày đi'}: ${dateLabel}`}
+        >
           <Icon icon={Calendar} size="md" tone="primary" />
-          <Pressable
-            onPress={onPressDate}
-            className="max-w-full py-1"
-            accessibilityRole="button"
-            accessibilityLabel={`${isRecurring ? 'Ngày bắt đầu' : 'Ngày đi'}: ${dateLabel}`}
-          >
-            <Text className="text-[15px] font-bold text-ink">
-              {isRecurring ? `Từ ${shortDateLabel}` : shortDateLabel}
-            </Text>
-          </Pressable>
-          <TimePickerTrigger value={time} label={`Giờ đón: ${time}`} onPress={onPressTime} />
-        </View>
-        <View className="ml-auto flex-row items-center">
-          <Text className="text-sm text-muted mr-2">Định kỳ</Text>
-          <Switch
-            value={isRecurring}
-            onValueChange={onToggleRecurring}
-            trackColor={{ false: colors.border, true: colors.primary }}
-            thumbColor={colors.white}
-            accessibilityLabel="Đi định kỳ"
-          />
-        </View>
+          <Text className="shrink text-[15px] font-bold text-ink">
+            {isRecurring ? `Từ ${shortDateLabel}` : shortDateLabel}
+          </Text>
+        </Pressable>
+        <TimePickerTrigger value={time} label={`Giờ đón: ${time}`} onPress={onPressTime} />
+      </View>
+      <View className="mt-2 pt-2 border-t border-neutral-200 min-h-11 flex-row items-center justify-between">
+        <Text className="shrink text-sm text-ink mr-2">Định kỳ</Text>
+        <Switch
+          value={isRecurring}
+          onValueChange={onToggleRecurring}
+          trackColor={{ false: colors.border, true: colors.primary }}
+          thumbColor={colors.white}
+          accessibilityLabel="Đi định kỳ"
+        />
       </View>
 
       {isRecurring && (

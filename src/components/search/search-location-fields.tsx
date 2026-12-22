@@ -21,6 +21,7 @@ interface Props {
   onSwap: () => void;
 }
 interface FieldProps {
+  driver: boolean;
   label: string;
   value?: string;
   destination?: boolean;
@@ -30,6 +31,7 @@ interface FieldProps {
   onPress: () => void;
 }
 function LocationField({
+  driver,
   label,
   value,
   destination,
@@ -80,7 +82,7 @@ function LocationField({
           <Text
             cssInterop={false}
             style={[styles.value, !value && styles.placeholder]}
-            numberOfLines={1}
+            numberOfLines={driver ? 1 : 2}
           >
             {value || label}
           </Text>
@@ -108,6 +110,7 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
           </View>
         )}
         <LocationField
+          driver={driver}
           label={originLabel}
           value={p.origin?.label}
           editing={p.editingTarget === 'origin'}
@@ -117,6 +120,7 @@ export const SearchLocationFields = React.memo(function SearchLocationFields(p: 
         />
         {!driver && <View cssInterop={false} style={styles.divider} />}
         <LocationField
+          driver={driver}
           label="Điểm đến"
           value={p.destination?.label}
           destination
@@ -156,8 +160,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     width: 24,
-    top: 34,
-    bottom: 34,
+    top: '50%',
+    marginTop: -16,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 2,

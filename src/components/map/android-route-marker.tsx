@@ -55,14 +55,15 @@ export function AndroidRouteMarker({
         }}
       >
         <View
+          accessibilityLabel={rest ? title : undefined}
           style={{
             alignItems: 'center',
             justifyContent: 'center',
             width: size,
             height: size,
             borderRadius: size / 2,
-            backgroundColor: rest ? (selected ? colors.warning : colors.white) : color,
-            borderColor: rest && !selected ? colors.primary : colors.white,
+            backgroundColor: rest ? colors.warning : color,
+            borderColor: colors.white,
             borderWidth: 1,
           }}
         >

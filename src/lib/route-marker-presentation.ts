@@ -40,6 +40,14 @@ export function driverPinStyle(variant: GoongMapMarker['variant']) {
 export function routeWidth(zoom: number) {
   return Math.max(4, Math.min(8, 4 + ((zoom - 11) * 4) / 7));
 }
+export const STOP_LABEL_ZOOM = 16;
+export const STOP_FOCUS_ZOOM = 17;
+export function stopMapName(title: string) {
+  return title
+    .replace(/^Điểm dừng:\s*/i, '')
+    .split(',')[0]
+    .trim();
+}
 export function restDotSize(zoom: number) {
   return zoom <= 11 ? 0 : Math.round(routeWidth(zoom) * 1.35);
 }

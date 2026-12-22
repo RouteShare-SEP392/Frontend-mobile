@@ -20,6 +20,7 @@ const b = {
   sequenceOrder: 1,
   stopType: 'INTERMEDIATE_STOP',
   stopName: 'Nghỉ B',
+  stopAddress: 'Nghỉ B',
   plannedArrivalTime: '2026-10-13T01:30:00Z',
   plannedDepartureTime: '2026-10-13T01:45:00Z',
 };
@@ -29,14 +30,50 @@ const c = {
   sequenceOrder: 2,
   stopType: 'DESTINATION',
   stopName: 'Điểm C',
+  stopAddress: 'Điểm C',
   plannedArrivalTime: '2026-10-13T02:30:00Z',
 };
 it('shows the saved stop arrival, departure and wait without adding it to final ETA again', async () => {
   const ui = await render(<TripItinerary stops={[c, b, a]} />);
   expect(ui.getByText('Nghỉ B')).toBeTruthy();
-  expect(ui.getByText('Đến dự kiến: 08:30, 13 Th10 2026')).toBeTruthy();
-  expect(ui.getByText('Rời: 08:45, 13 Th10 2026 · dừng 15 phút')).toBeTruthy();
-  expect(ui.getByText('Đến dự kiến: 09:30, 13 Th10 2026')).toBeTruthy();
+  expect(ui.getByText('08:30')).toBeTruthy();
+  expect(ui.getByText('Dừng 15 phút · Rời 08:45')).toBeTruthy();
+  expect(ui.getByText('09:30')).toBeTruthy();
+});
+it('shows one time on immediate departure and marks a Vietnam day change', async () => {
+  const ui = await render(
+    <TripItinerary
+      stops={[
+        { ...a, stopAddress: 'Điểm A, Hồ Chí Minh', plannedDepartureTime: '2026-10-12T16:59:00Z' },
+        { ...b, stopAddress: 'Nghỉ B, Hồ Chí Minh', plannedDepartureTime: b.plannedArrivalTime },
+        { ...c, stopAddress: 'Điểm C, Hồ Chí Minh' },
+      ]}
+    />,
+  );
+  expect(ui.getAllByText('08:30')).toHaveLength(1);
+  expect(ui.queryByText(/Dừng 0 phút/)).toBeNull();
+  expect(ui.getAllByText('Hồ Chí Minh')).toHaveLength(2);
+  expect(ui.getAllByText('13 Th10 2026')).toHaveLength(1);
+});
+it('keeps full endpoint addresses without a name and preserves stop street numbers', async () => {
+  const ui = await render(
+    <TripItinerary
+      stops={[
+        { ...a, stopName: '', stopAddress: '47/60 Trường Lưu, Long Trường, Hồ Chí Minh' },
+        {
+          ...b,
+          stopName: 'Cầu Võ Khế - 1732-1734 Nguyễn Duy Trinh',
+          stopAddress: 'Long Phước, Hồ Chí Minh',
+        },
+        { ...c, stopName: 'Nhà Văn hóa Sinh viên TP.HCM', stopAddress: 'Đông Hòa, Hồ Chí Minh' },
+      ]}
+    />,
+  );
+  expect(ui.getByText('47/60 Trường Lưu')).toBeTruthy();
+  expect(ui.getByText('Long Trường, Hồ Chí Minh')).toBeTruthy();
+  expect(ui.getByText('Cầu Võ Khế')).toBeTruthy();
+  expect(ui.getByText('1732-1734 Nguyễn Duy Trinh, Long Phước')).toBeTruthy();
+  expect(ui.getByText('Đông Hòa, Hồ Chí Minh')).toBeTruthy();
 });
 it('preserves scheduled rests in search adaptation and shows them before opening detail', async () => {
   const [trip] = adaptSearchMatches([

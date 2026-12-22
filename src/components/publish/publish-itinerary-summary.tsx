@@ -1,10 +1,9 @@
-import { itineraryLabels } from '@/lib/booking-address-display';
-import { RouteMarker } from '@/components/common/route-marker';
+import { ItineraryTimeline } from '@/components/common/itinerary-timeline';
 import { VehicleCard } from '@/components/common/vehicle-summary';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
-import { formatVietnamTimeHm, formatVietnamDisplayDate } from '@/lib/trip-calendar';
+import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 
 import { colors } from '@/theme/colors';
 export function PublishItinerarySummary({
@@ -55,7 +54,6 @@ export function PublishItineraryCard({
   distanceKm?: number;
   embedded?: boolean;
 }) {
-  const labels = itineraryLabels(points.map((p) => p?.label ?? ''));
   const date = formatVietnamDisplayDate(stops[0]?.departureIso);
   return (
     <View cssInterop={false} style={[styles.card, embedded && { padding: 0, borderWidth: 0 }]}>
@@ -63,46 +61,13 @@ export function PublishItineraryCard({
         <Text style={styles.title}>Lịch trình dự kiến</Text>
         <Text style={styles.date}>{date}</Text>
       </View>
-      <View>
-        {points.map((_, i) => {
-          const stop = stops[i];
-          const last = i === points.length - 1;
-          const iso = i === 0 ? stop?.departureIso : stop?.arrivalIso;
-          const day = formatVietnamDisplayDate(iso);
-          const wait =
-            stop && i > 0 && !last && !waypointErrors?.[i - 1]
-              ? Math.round((Date.parse(stop.departureIso) - Date.parse(stop.arrivalIso)) / 60000)
-              : 0;
-          const nextDay = wait > 0 && formatVietnamDisplayDate(stop.departureIso) !== day;
-          const label = labels[i];
-          return (
-            <View key={i} style={[styles.row, !last && styles.spacedRow]}>
-              <Text style={styles.time}>{formatVietnamTimeHm(iso)}</Text>
-              <View style={{ width: 24, alignItems: 'center' }}>
-                {!last && <View style={styles.connector} />}
-                <RouteMarker kind={i === 0 ? 'origin' : last ? 'destination' : 'rest'} index={i} />
-              </View>
-              <View style={styles.flex}>
-                <Text style={styles.label}>{label}</Text>
-                {i > 0 && day && day !== formatVietnamDisplayDate(stops[i - 1]?.departureIso) && (
-                  <Text style={styles.date}>{day}</Text>
-                )}
-                {wait > 0 && (
-                  <Text style={styles.hint}>
-                    Dừng {wait} phút · Rời {formatVietnamTimeHm(stop.departureIso)}
-                    {nextDay ? ', ' + formatVietnamDisplayDate(stop.departureIso) : ''}
-                  </Text>
-                )}
-                {i > 0 && !last && waypointErrors?.[i - 1] && (
-                  <Text cssInterop={false} accessibilityRole="alert" style={styles.error}>
-                    {waypointErrors[i - 1]}
-                  </Text>
-                )}
-              </View>
-            </View>
-          );
-        })}
-      </View>
+      <ItineraryTimeline
+        points={points.map((point, i) => ({
+          ...stops[i],
+          label: point?.label ?? '',
+          error: i > 0 && i < points.length - 1 ? waypointErrors?.[i - 1] : undefined,
+        }))}
+      />
       <VehicleCard
         photoRight
         type={vehicleType}
@@ -138,17 +103,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  row: { flexDirection: 'row', gap: 10, position: 'relative' },
-  spacedRow: { marginBottom: 16 },
-  connector: {
-    position: 'absolute',
-    left: 11.5,
-    top: 12,
-    bottom: -28,
-    width: 1,
-    backgroundColor: colors.primaryBorder,
-  },
-  flex: { flex: 1, gap: 4 },
   header: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -157,10 +111,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   date: { color: colors.textSecondary, fontSize: 13 },
-  time: { fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'], color: colors.primary },
 
   title: { color: colors.text, fontSize: 16, fontWeight: '700' },
-  label: { color: colors.text, fontSize: 14, lineHeight: 21, fontWeight: '600' },
-  error: { color: colors.danger, fontSize: 12 },
   hint: { color: colors.textSecondary, fontSize: 12 },
 });

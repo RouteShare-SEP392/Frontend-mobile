@@ -110,3 +110,19 @@ it('renders the same ridden motorbike parts on Android and web', () => {
   expect(svg).toContain(`fill="${MOTORBIKE_MARKER_PALETTE.helmet}"`);
   expect(svg).toContain('stroke-linecap="round"');
 });
+it('keeps stops amber and reveals the sequence on selection', async () => {
+  const marker = (
+    <AndroidRouteMarker
+      role="waypoint"
+      variant="rest-dot"
+      label="2"
+      title="Chợ Gò Công"
+      mapZoom={14}
+    />
+  );
+  const view = await render(marker);
+  expect(view.getByLabelText('Chợ Gò Công')).toHaveStyle({ backgroundColor: colors.warning });
+  expect(view.queryByText('2')).toBeNull();
+  await view.rerender(React.cloneElement(marker, { selected: true }));
+  expect(view.getByText('2')).toBeTruthy();
+});
