@@ -111,3 +111,9 @@ it('keeps place names and distinct cities while shortening shared city aliases',
     'B, Long Bình',
   ]);
 });
+
+it('collapses consecutive duplicate place names', () => {
+  expect(
+    itineraryLabels(['Bến Thành, Bến Thành, Hồ Chí Minh', 'Dinh Độc Lập, Bến Thành, TP.HCM']),
+  ).toEqual(['Bến Thành', 'Dinh Độc Lập, Bến Thành']);
+});

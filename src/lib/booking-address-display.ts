@@ -22,7 +22,12 @@ function localityKey(value: string) {
 
 export function itineraryLabels(labels: string[]) {
   const rows = labels.map((original) => {
-    const label = original.trim().replace(/,\s*(việt nam|vietnam)$/iu, '');
+    const label = original
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part, i, parts) => part && part.toLowerCase() !== parts[i - 1]?.toLowerCase())
+      .join(', ')
+      .replace(/,\s*(việt nam|vietnam)$/iu, '');
     const split = label.lastIndexOf(',');
     const name = label.slice(0, split).trim();
     if (split <= 0 || !name) return { label };
