@@ -1,8 +1,8 @@
 import { itineraryLabels } from '@/lib/booking-address-display';
 import { RouteMarker } from '@/components/common/route-marker';
-import { VehicleThumb } from '@/components/common/vehicle-summary';
+import { VehicleCard } from '@/components/common/vehicle-summary';
 import React from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { formatVietnamTimeHm, formatVietnamDisplayDate } from '@/lib/trip-calendar';
 
@@ -25,7 +25,6 @@ export function PublishItinerarySummary({
       vehicleType={w.selectedVehicle?.vehicleType}
       seats={w.seatsOffered}
       luggage={w.luggageAllowed}
-      distanceKm={w.routeData?.distanceKm}
       embedded={embedded}
     />
   );
@@ -58,7 +57,6 @@ export function PublishItineraryCard({
 }) {
   const labels = itineraryLabels(points.map((p) => p?.label ?? ''));
   const date = formatVietnamDisplayDate(stops[0]?.departureIso);
-  const [failed, setFailed] = React.useState<string>();
   return (
     <View cssInterop={false} style={[styles.card, embedded && { padding: 0, borderWidth: 0 }]}>
       <View style={styles.header}>
@@ -105,14 +103,16 @@ export function PublishItineraryCard({
           );
         })}
       </View>
-      <View style={styles.vehicleDetails}>
-        <VehicleThumb type={vehicleType} width={54} height={48} bare />
-        <View style={styles.flex}>
-          <Text style={styles.label}>{vehicle}</Text>
-          <Text style={styles.hint}>{plate}</Text>
-          {!embedded && (
+      <VehicleCard
+        photoRight
+        type={vehicleType}
+        photoUrl={photoUrl}
+        label={vehicle}
+        details={plate}
+        trailing={
+          !embedded && (
             <Text cssInterop={false} style={styles.hint}>
-              {seats} ghế trống ·{' '}
+              {seats} ghế ·{' '}
               {
                 {
                   NO_LUGGAGE: 'Không hành lý',
@@ -120,21 +120,12 @@ export function PublishItineraryCard({
                   MEDIUM: 'Vali vừa',
                   LARGE: 'Vali lớn',
                 }[luggage]
-              }{' '}
+              }
               {distanceKm != null && ` · ${distanceKm.toFixed(1)} km`}
             </Text>
-          )}
-        </View>
-        {photoUrl && failed !== photoUrl && (
-          <Image
-            source={{ uri: photoUrl }}
-            accessibilityLabel={'Ảnh xe ' + vehicle}
-            onError={() => setFailed(photoUrl)}
-            style={{ width: '26%', aspectRatio: 1.35, borderRadius: 10 }}
-            resizeMode="cover"
-          />
-        )}
-      </View>
+          )
+        }
+      />
     </View>
   );
 }
@@ -167,14 +158,7 @@ const styles = StyleSheet.create({
   },
   date: { color: colors.textSecondary, fontSize: 13 },
   time: { fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'], color: colors.primary },
-  vehicleDetails: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: 12,
-    gap: 10,
-  },
+
   title: { color: colors.text, fontSize: 16, fontWeight: '700' },
   label: { color: colors.text, fontSize: 14, lineHeight: 21, fontWeight: '600' },
   error: { color: colors.danger, fontSize: 12 },

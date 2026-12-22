@@ -25,6 +25,7 @@ export function VehicleThumb({
   label,
   bare = false,
   fillHeight = false,
+  resizeMode = 'cover',
 }: {
   type?: string | null;
   photoUrl?: string | null;
@@ -34,12 +35,17 @@ export function VehicleThumb({
   label?: string;
   bare?: boolean;
   fillHeight?: boolean;
+  resizeMode?: 'contain' | 'cover';
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const showPhoto = Boolean(photoUrl && failed !== photoUrl);
   return (
     <View
-      style={{ width: width ?? '100%', height: fillHeight ? '100%' : height }}
+      style={
+        fillHeight && resizeMode === 'contain'
+          ? StyleSheet.absoluteFill
+          : { width: width ?? '100%', height: fillHeight ? '100%' : height }
+      }
       className={`items-center justify-center overflow-hidden ${fillHeight ? '' : 'rounded-xl'} ${bare ? '' : 'bg-surface-muted'}`}
     >
       {showPhoto && photoUrl ? (
@@ -47,7 +53,7 @@ export function VehicleThumb({
           source={{ uri: photoUrl }}
           accessibilityLabel={label ? `Ảnh xe ${label}` : 'Ảnh xe'}
           style={{ width: '100%', height: '100%' }}
-          resizeMode="cover"
+          resizeMode={resizeMode}
           onError={() => setFailed(photoUrl)}
         />
       ) : (
@@ -66,6 +72,7 @@ export function VehicleCard({
   label,
   photoUrl,
   details,
+  photoRight = false,
   compact = false,
   trailing,
 }: {
@@ -73,6 +80,7 @@ export function VehicleCard({
   label?: string | null;
   photoUrl?: string | null;
   details?: string | null;
+  photoRight?: boolean;
   compact?: boolean;
   trailing?: React.ReactNode;
 }) {
@@ -86,7 +94,7 @@ export function VehicleCard({
       style={[
         styles.vehicleRow,
         small && styles.compact,
-        { minHeight: photoHeight, paddingLeft: photoWidth + 12 },
+        photoRight ? styles.previewRow : { minHeight: photoHeight, paddingLeft: photoWidth + 12 },
       ]}
     >
       <View
@@ -99,7 +107,11 @@ export function VehicleCard({
             <LinearGradient id="vehicleBackground" x1="0%" y1="0%" x2="100%" y2="100%">
               <Stop offset="0%" stopColor={colors.primary} stopOpacity={0} />
               <Stop offset="55%" stopColor={colors.primary} stopOpacity={0.04} />
-              <Stop offset="100%" stopColor={colors.primary} stopOpacity={0.16} />
+              <Stop
+                offset="100%"
+                stopColor={colors.primary}
+                stopOpacity={photoRight ? 0.07 : 0.16}
+              />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#vehicleBackground)" />
@@ -108,7 +120,11 @@ export function VehicleCard({
       <View
         pointerEvents="none"
         accessible={false}
-        style={[styles.scenery, small && { width: '51%' }]}
+        style={[
+          styles.scenery,
+          small && { width: '51%' },
+          photoRight && { right: '24%', width: '50%' },
+        ]}
       >
         <Svg width="100%" height="100%" viewBox="0 0 184 76" preserveAspectRatio="none">
           <Path
@@ -119,7 +135,7 @@ export function VehicleCard({
           <Path
             d="M67 55V38H79V26H93V41H102V18H119V31H132V55Z"
             fill={colors.primary}
-            fillOpacity={0.11}
+            fillOpacity={photoRight ? 0.18 : 0.11}
           />
           <Path
             d="M83 31h6m-6 6h6m18-13h7m-7 6h7m-7 6h7m9 1h5"
@@ -129,49 +145,78 @@ export function VehicleCard({
           <Path d="M15 76Q58 44 94 49T148 32L184 16V76Z" fill={colors.primary} fillOpacity={0.06} />
           <Path d="M46 76Q71 55 103 59T154 48L184 25V76Z" fill={colors.primary} fillOpacity={0.1} />
           <Path
-            d="M48 80C78 46 155 78 143 47S169 29 191 6"
+            d={
+              photoRight
+                ? 'M32 81C55 48 113 79 119 55S156 58 184 54'
+                : 'M48 80C78 46 155 78 143 47S169 29 191 6'
+            }
             stroke={colors.white}
             strokeWidth={10}
             fill="none"
           />
           <Path
-            d="M48 80C78 46 155 78 143 47S169 29 191 6"
+            d={
+              photoRight
+                ? 'M32 81C55 48 113 79 119 55S156 58 184 54'
+                : 'M48 80C78 46 155 78 143 47S169 29 191 6'
+            }
             stroke={colors.primary}
             strokeOpacity={0.45}
             strokeWidth={1.6}
             strokeDasharray="4 5"
             fill="none"
           />
-          <Circle cx={138} cy={54} r={10} fill={colors.white} />
-          <Path
-            d="M132 54l2-4h7l3 4v4h-12z"
-            fill={colors.primary}
-            stroke={colors.primary}
-            strokeWidth={1.5}
-            strokeLinejoin="round"
-          />
-          <Path d="M135 51h5l1.5 2.5h-8z" fill={colors.primarySoft} />
-          <Circle cx={134.5} cy={58.5} r={1.5} fill={colors.primary} />
-          <Circle cx={141.5} cy={58.5} r={1.5} fill={colors.primary} />
+          {!photoRight && (
+            <>
+              <Circle cx={138} cy={54} r={10} fill={colors.white} />
+              <Path
+                d="M132 54l2-4h7l3 4v4h-12z"
+                fill={colors.primary}
+                stroke={colors.primary}
+                strokeWidth={1.5}
+                strokeLinejoin="round"
+              />
+              <Path d="M135 51h5l1.5 2.5h-8z" fill={colors.primarySoft} />
+              <Circle cx={134.5} cy={58.5} r={1.5} fill={colors.primary} />
+              <Circle cx={141.5} cy={58.5} r={1.5} fill={colors.primary} />
+            </>
+          )}
         </Svg>
       </View>
 
-      <View style={[styles.photo, { width: photoWidth }]}>
+      {photoRight && (
+        <View pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}>
+          <Svg width="100%" height="100%">
+            <Defs>
+              <LinearGradient id="photoBlend" x1="0%" y1="0%" x2="100%" y2="0%">
+                <Stop offset="49%" stopColor={colors.white} stopOpacity={0} />
+                <Stop offset="58%" stopColor={colors.white} stopOpacity={0.35} />
+                <Stop offset="65%" stopColor={colors.white} stopOpacity={1} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#photoBlend)" />
+          </Svg>
+        </View>
+      )}
+      <View style={photoRight ? styles.previewPhoto : [styles.photo, { width: photoWidth }]}>
         <VehicleThumb
           type={type}
           photoUrl={photoUrl}
-          height={photoHeight}
+          resizeMode={photoRight ? 'contain' : 'cover'}
+          height={photoRight ? 72 : photoHeight}
           label={name}
           bare
           fillHeight
         />
       </View>
-      <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 3, paddingVertical: photoRight ? 6 : 0 }}>
         <Text style={{ fontSize: compact ? 13 : 14, fontWeight: '600', color: colors.text }}>
           {name}
         </Text>
         {!!details && details !== name && (
-          <Text style={{ fontSize: 12, color: colors.textSecondary }}>{details}</Text>
+          <Text style={{ fontSize: 12, color: photoRight ? colors.text : colors.textSecondary }}>
+            {details}
+          </Text>
         )}
         {trailing}
       </View>
@@ -190,6 +235,17 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
   },
+  previewRow: {
+    flexDirection: 'row-reverse',
+    minHeight: 80,
+    paddingVertical: 0,
+    paddingLeft: 14,
+    paddingRight: 0,
+    gap: 6,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.primaryBorder,
+  },
+  previewPhoto: { width: '36%', alignSelf: 'stretch', backgroundColor: colors.white },
   photo: {
     position: 'absolute',
     left: 0,
