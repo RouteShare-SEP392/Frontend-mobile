@@ -1,3 +1,4 @@
+import { itineraryLabels } from '@/lib/booking-address-display';
 import { RouteMarker } from '@/components/common/route-marker';
 import { VehicleThumb } from '@/components/common/vehicle-summary';
 import React from 'react';
@@ -55,19 +56,7 @@ export function PublishItineraryCard({
   distanceKm?: number;
   embedded?: boolean;
 }) {
-  const labels = points.map((p) => p?.label.trim() ?? '');
-  const city = labels[0]?.split(',').at(-1)?.trim();
-  const cityKey = (value: string) =>
-    value
-      .toLocaleLowerCase('vi')
-      .replace(/^(thành phố|tỉnh|tp\.?)\s*/, '')
-      .replace(/[. ]/g, '')
-      .replace(/^hcm$/, 'hồchíminh');
-  const common =
-    city &&
-    labels.every(
-      (label) => label.includes(',') && cityKey(label.split(',').at(-1)!.trim()) === cityKey(city),
-    );
+  const labels = itineraryLabels(points.map((p) => p?.label ?? ''));
   const date = formatVietnamDisplayDate(stops[0]?.departureIso);
   const [failed, setFailed] = React.useState<string>();
   return (
@@ -87,7 +76,7 @@ export function PublishItineraryCard({
               ? Math.round((Date.parse(stop.departureIso) - Date.parse(stop.arrivalIso)) / 60000)
               : 0;
           const nextDay = wait > 0 && formatVietnamDisplayDate(stop.departureIso) !== day;
-          const label = common ? labels[i].slice(0, labels[i].lastIndexOf(',')).trim() : labels[i];
+          const label = labels[i];
           return (
             <View key={i} style={[styles.row, !last && styles.spacedRow]}>
               <Text style={styles.time}>{formatVietnamTimeHm(iso)}</Text>

@@ -1,3 +1,4 @@
+import { itineraryLabels } from '@/lib/booking-address-display';
 import { PublishItineraryCard } from '@/components/publish/publish-itinerary-summary';
 import React, { useState } from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
@@ -96,4 +97,17 @@ it('shows immediate stops once, wait departures and midnight changes', async () 
   expect(view.queryByText(/Dừng 0 phút|Hồ Chí Minh/)).toBeNull();
   expect(view.getByText(/Dừng 15 phút · Rời 00:05, 18 Th10 2026/)).toBeTruthy();
   expect(view.getByLabelText('Ảnh xe Vios')).toBeTruthy();
+});
+
+it('keeps place names and distinct cities while shortening shared city aliases', () => {
+  expect(
+    itineraryLabels(['A, Long Bình, TP.HCM', 'B', 'C, Hồ Chí Minh, Việt Nam', 'D, HCMC']),
+  ).toEqual(['A, Long Bình', 'B', 'C', 'D']);
+  expect(
+    itineraryLabels(['Nhà Văn hóa Sinh viên TP.HCM, Đông Hòa, Hồ Chí Minh', 'B, Hà Nội']),
+  ).toEqual(['Nhà Văn hóa Sinh viên TP.HCM, Đông Hòa', 'B, Hà Nội']);
+  expect(itineraryLabels(['A, Long Bình', 'B, Long Bình'])).toEqual([
+    'A, Long Bình',
+    'B, Long Bình',
+  ]);
 });

@@ -1,10 +1,8 @@
 import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import { recurringCalendar } from '@/lib/recurring-calendar';
-import { RouteMarker } from '@/components/common/route-marker';
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, Switch, StyleSheet } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
-import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { PublishItinerarySummary } from './publish-itinerary-summary';
 import { PublishSubmitFooter } from './publish-submit-footer';
 import { colors } from '@/theme/colors';
@@ -45,28 +43,8 @@ export function PublishScheduleStep({
             </Text>
           </Pressable>
         </View>
-        <View cssInterop={false} style={styles.route}>
-          <View cssInterop={false} style={styles.connector} />
-          {[w.origin, w.destination].map((point, i) => (
-            <View cssInterop={false} key={i} style={styles.routeRow}>
-              <RouteMarker kind={i === 0 ? 'origin' : 'destination'} />
-              <Text
-                cssInterop={false}
-                accessibilityLabel={`${i === 0 ? 'Xuất phát' : 'Điểm đến'}: ${point?.label ?? ''}`}
-                style={styles.place}
-              >
-                {point?.label}
-              </Text>
-            </View>
-          ))}
-        </View>
         <Text cssInterop={false} style={styles.meta}>
-          {w.recurring
-            ? w.departureTimeStr
-            : w.departureIso
-              ? formatVietnamTimestamp(w.departureIso)
-              : 'Chưa chọn giờ'}{' '}
-          · {w.seatsOffered} ghế · {w.routeData?.distanceKm.toFixed(1)} km
+          {w.seatsOffered} ghế · {w.routeData?.distanceKm.toFixed(1)} km
         </Text>
       </View>
       {w.recurring && (
@@ -172,18 +150,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 11, letterSpacing: 0.8, fontWeight: '700', color: colors.primary },
   edit: { minHeight: 44, minWidth: 64, justifyContent: 'center', alignItems: 'flex-end' },
   link: { color: colors.primary, fontSize: 12, fontWeight: '600' },
-  route: { gap: 12, position: 'relative' },
-  connector: {
-    position: 'absolute',
-    left: 11.5,
-    top: 12,
-    bottom: 12,
-    width: 1,
-    backgroundColor: colors.primaryBorder,
-  },
-  routeRow: { minHeight: 24, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  place: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text },
-  meta: { marginLeft: 34, fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+  meta: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
   repeatCard: { padding: 12, borderRadius: 18, backgroundColor: colors.white, gap: 12 },
   card: { borderRadius: 18, backgroundColor: colors.white, paddingHorizontal: 16 },
   policy: {
