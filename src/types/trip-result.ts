@@ -30,6 +30,7 @@ export type TripResult = TripSearchResult & {
   /** ISO datetime of this departure (date + time — never time alone). */
   departureAt: string;
   nearestPickup: NearestPickup;
+  requestedPickupLabel?: string;
   dropoffAccessDistanceKm?: number;
   pickupWalk?: import('@/lib/walking').Walk | null;
   dropoffWalk?: import('@/lib/walking').Walk | null;

@@ -137,6 +137,7 @@ export function useTripResults() {
         timeFlexibility: trip.isInstantBooking ? 'Đặt ngay' : 'Xác nhận nhanh',
         routeDeviation: 'Theo lộ trình',
         pickupPoint: match.nearestPickupLabel || origin?.label,
+        requestedPickupLabel: origin.label,
         dropoffPoint: destination?.label,
         availableSeats: match.availableSeatsOnSegment,
         pickupWalk: match.pickupWalk,
@@ -148,7 +149,7 @@ export function useTripResults() {
         vehicleType,
         luggageAllowed: trip.luggageAllowed ?? undefined,
         nearestPickup: {
-          label: match.nearestPickupLabel || origin?.label,
+          label: match.nearestPickupLabel || 'Điểm đón trên tuyến',
           time: formatHHMM(new Date(match.plannedPickupTime)),
           distanceKm: match.nearestPickupDistanceKm,
         },

@@ -79,7 +79,7 @@ export const TripResultCard = React.memo(function TripResultCard({
         trip.isBestMatch ? 'border-primary-border' : 'border-border'
       }`}
       accessibilityRole="button"
-      accessibilityLabel={`${trip.isBestMatch ? 'Phù hợp nhất. ' : ''}Chuyến của ${trip.driver.name}, đón ${trip.departureTime} ${dayLabel}, ${mode}, đến điểm đón ${access}${accessMinutes ? ' khoảng ' + accessMinutes + ' phút' : ''}, đi xe ${ride}${dropoffTime ? ', trả ' + dropoffTime : ''}, từ điểm trả ${exit}${exitMinutes ? ' khoảng ' + exitMinutes + ' phút' : ''}${fareLabel}`}
+      accessibilityLabel={`${trip.isBestMatch ? 'Phù hợp nhất. ' : ''}Chuyến của ${trip.driver.name}, đón ${trip.departureTime} ${dayLabel}, ${mode}${nearestPickup.label ? ', đón tại ' + nearestPickup.label : ''}, đến điểm đón ${access}${accessMinutes ? ' khoảng ' + accessMinutes + ' phút' : ''}, đi xe ${ride}${dropoffTime ? ', trả ' + dropoffTime : ''}, từ điểm trả ${exit}${exitMinutes ? ' khoảng ' + exitMinutes + ' phút' : ''}${fareLabel}`}
     >
       {/* Driver */}
       <View className="flex-row items-center">
@@ -156,6 +156,14 @@ export const TripResultCard = React.memo(function TripResultCard({
             <Text className="text-xs text-muted">· {trip.scheduledRestStops.length} điểm dừng</Text>
           )}
         </View>
+        {nearestPickup.label && (
+          <View className="gap-0.5">
+            {trip.requestedPickupLabel && (
+              <Text className="text-xs text-muted">Bạn chọn: {trip.requestedPickupLabel}</Text>
+            )}
+            <Text className="text-sm font-semibold text-ink">Đón tại: {nearestPickup.label}</Text>
+          </View>
+        )}
         <View className="flex-row flex-wrap items-start gap-2">
           {(
             [
