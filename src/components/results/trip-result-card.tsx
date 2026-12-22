@@ -150,7 +150,7 @@ export const TripResultCard = React.memo(function TripResultCard({
         <View className="flex-row items-center flex-wrap gap-2">
           <Text className="text-xs font-semibold text-brand-700">{mode}</Text>
           {!!trip.scheduledRestStops?.length && (
-            <Text className="text-xs text-muted">· {trip.scheduledRestStops.length} điểm nghỉ</Text>
+            <Text className="text-xs text-muted">· {trip.scheduledRestStops.length} điểm dừng</Text>
           )}
         </View>
         <View className="flex-row flex-wrap items-center gap-2">

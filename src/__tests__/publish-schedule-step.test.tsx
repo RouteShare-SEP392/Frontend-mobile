@@ -1,3 +1,5 @@
+import { itineraryLabels } from '@/lib/booking-address-display';
+import { PublishItineraryCard } from '@/components/publish/publish-itinerary-summary';
 import React, { useState } from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { PublishScheduleWaypointRow } from '@/components/publish/publish-schedule-waypoint-row';
@@ -15,7 +17,7 @@ function setup(value?: string) {
     return (
       <PublishScheduleWaypointRow
         id="one"
-        label="Điểm nghỉ"
+        label="Điểm dừng"
         index={0}
         arrivalIso={arrivalTime}
         departureIso={departure ?? arrivalTime}
@@ -54,6 +56,7 @@ it('reports invalid input and accepts a departure within the allowed window', as
 it('allows choosing the next date when the window crosses midnight', async () => {
   const { Row, onChange } = setup();
   const view = await render(<Row arrivalTime="2026-12-31T16:50:00Z" />);
+  await fireEvent.press(view.getByText('Chọn giờ rời'));
   await fireEvent.changeText(view.getByLabelText('Giờ xuất phát từ điểm dừng 1'), '0010');
   expect(view.getByRole('alert')).toBeTruthy();
   await fireEvent.press(view.getByLabelText('Ngày xuất phát 01 Th1 2027'));
@@ -73,4 +76,44 @@ it('allows correcting the date after a route change shifts the entire window to 
   await fireEvent.press(view.getByLabelText('Ngày xuất phát 18 Th10 2026'));
   expect(onChange).toHaveBeenLastCalledWith('one', '2026-10-18T12:00:00.000Z');
   expect(view.queryByRole('alert')).toBeNull();
+});
+
+it('shows immediate stops once, wait departures and midnight changes', async () => {
+  const stops = ['16:10', '16:30', '16:50', '17:20'].map((time, i) => {
+    const arrivalIso = '2026-10-17T' + time + ':00Z';
+    return { arrivalIso, departureIso: i === 2 ? '2026-10-17T17:05:00Z' : arrivalIso };
+  });
+  const view = await render(
+    <PublishItineraryCard
+      points={['A', 'B', 'C', 'D'].map((label) => ({ label: label + ', Hồ Chí Minh' }))}
+      stops={stops}
+      vehicle="Vios"
+      seats={3}
+      luggage="SMALL"
+      photoUrl="https://example.test/v.jpg"
+    />,
+  );
+  expect(view.getAllByText('23:30')).toHaveLength(1);
+  expect(view.queryByText(/Dừng 0 phút|Hồ Chí Minh/)).toBeNull();
+  expect(view.getByText(/Dừng 15 phút · Rời 00:05, 18 Th10 2026/)).toBeTruthy();
+  expect(view.getByLabelText('Ảnh xe Vios')).toBeTruthy();
+});
+
+it('keeps place names and distinct cities while shortening shared city aliases', () => {
+  expect(
+    itineraryLabels(['A, Long Bình, TP.HCM', 'B', 'C, Hồ Chí Minh, Việt Nam', 'D, HCMC']),
+  ).toEqual(['A, Long Bình', 'B', 'C', 'D']);
+  expect(
+    itineraryLabels(['Nhà Văn hóa Sinh viên TP.HCM, Đông Hòa, Hồ Chí Minh', 'B, Hà Nội']),
+  ).toEqual(['Nhà Văn hóa Sinh viên TP.HCM, Đông Hòa', 'B, Hà Nội']);
+  expect(itineraryLabels(['A, Long Bình', 'B, Long Bình'])).toEqual([
+    'A, Long Bình',
+    'B, Long Bình',
+  ]);
+});
+
+it('collapses consecutive duplicate place names', () => {
+  expect(
+    itineraryLabels(['Bến Thành, Bến Thành, Hồ Chí Minh', 'Dinh Độc Lập, Bến Thành, TP.HCM']),
+  ).toEqual(['Bến Thành', 'Dinh Độc Lập, Bến Thành']);
 });

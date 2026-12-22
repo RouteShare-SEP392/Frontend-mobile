@@ -36,7 +36,7 @@ it('renders a loaded vehicle and permits proceeding without exceeding seat capac
   const w = wizard({ seatsOffered: 3 });
   const screen = await render(<VehicleStep wizard={w} onAddVehicle={jest.fn()} />);
   expect(screen.getByText('Toyota Vios')).toBeTruthy();
-  expect(screen.getByText('DEMO · 4 chỗ')).toBeTruthy();
+  expect(screen.getByText('DEMO · 5 chỗ ngồi')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Tăng số ghế'));
   expect(w.setSeatsOffered).toHaveBeenCalledWith(4);
   const footer = await render(<VehicleStepFooter wizard={w} />);

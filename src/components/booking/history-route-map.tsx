@@ -45,13 +45,14 @@ export function HistoryRouteMap({
         booking.plannedPickupTime,
         booking.plannedDropoffTime,
         booking,
-      ).map((stop) => ({
+      ).map((stop, i) => ({
         id: stop.id,
         latitude: Number(stop.latitude),
         longitude: Number(stop.longitude),
         role: 'waypoint' as const,
         variant: 'rest-dot' as const,
-        label: '',
+        label: String(i + 1),
+        detail: stop.stopName && stop.stopAddress !== stop.stopName ? stop.stopAddress : undefined,
         color: colors.warning,
         title: stop.stopName || stop.stopAddress,
       })),

@@ -12,6 +12,7 @@ export interface GoongMapMarker {
     | 'driver-pickup'
     | 'driver-dropoff'
     | 'driver-mixed-stop';
+  hideRestConnector?: boolean;
   compact?: boolean;
   bearing?: number;
   vehicleType?: VehicleType | null;
@@ -87,6 +88,7 @@ export interface GoongMapProps {
 }
 
 export interface WaypointRouteContext {
+  displayPoints?: GoongCoordinate[];
   pinLabel?: string;
   baselineRouteId: string;
   points: GoongCoordinate[];

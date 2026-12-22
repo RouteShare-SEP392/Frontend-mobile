@@ -22,7 +22,7 @@ jest.mock('@/components/search/location-suggestion-list', () => ({
 jest.setTimeout(20000);
 it('edits the departure inline in the waypoint editing step', async () => {
   const wizard = {
-    waypoints: [{ id: 'one', location: { label: 'Điểm nghỉ B' } }],
+    waypoints: [{ id: 'one', location: { label: 'Điểm dừng B' } }],
     schedule: {
       stops: [{}, { arrivalIso: '2026-10-20T01:30:00Z', departureIso: '2026-10-20T01:45:00Z' }],
       waypointErrors: [],
@@ -38,6 +38,7 @@ it('edits the departure inline in the waypoint editing step', async () => {
   };
   const screen = await render(<PublishWaypointEditor wizard={wizard as never} />);
   expect(screen.getByText(/Đến dự kiến/)).toBeTruthy();
+  await fireEvent.press(screen.getByText('Chọn giờ rời'));
   await fireEvent.changeText(screen.getByLabelText('Giờ xuất phát từ điểm dừng 1'), '0845');
   expect(wizard.setWaypointDeparture).toHaveBeenCalledWith('one', '2026-10-20T01:45:00.000Z');
 });

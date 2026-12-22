@@ -36,7 +36,7 @@ export function RouteEndpoints({
   hintNumberOfLines?: number;
   /** Rest stops in route order, drawn between the two endpoints on the same connector. */
   stops?: { label: string; hint?: string | null }[];
-  /** Rest stops shown before collapsing the rest into "+N điểm nghỉ khác". */
+  /** Rest stops shown before collapsing the rest into "+N điểm dừng khác". */
   maxStops?: number;
 }) {
   const hasTimeCol = Boolean(originTime || destinationTime);
@@ -53,7 +53,7 @@ export function RouteEndpoints({
   const rows: Row[] = [
     { kind: 'start', label: origin, hint: originHint, time: originTime },
     ...shown.map((stop, i): Row => ({ kind: 'rest', ...stop, index: i + 1 })),
-    ...(hidden > 0 ? [{ kind: 'more', label: `+${hidden} điểm nghỉ khác` } as Row] : []),
+    ...(hidden > 0 ? [{ kind: 'more', label: `+${hidden} điểm dừng khác` } as Row] : []),
     {
       kind: 'end',
       label: destination,
@@ -148,7 +148,7 @@ export function RouteEndpoints({
               cssInterop={false}
               accessibilityLabel={
                 kind === 'rest'
-                  ? `Điểm nghỉ ${restIndex}: ${label}`
+                  ? `Điểm dừng ${restIndex}: ${label}`
                   : hint
                     ? `${label}, ${hint}`
                     : (label ?? undefined)

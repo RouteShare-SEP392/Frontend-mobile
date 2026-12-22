@@ -154,7 +154,7 @@ export function PickerContent({
         <GoongInteractiveMap
           center={picker.center}
           controlsTopInset={inset.top + 52}
-          polyline={restRoute ?? routeContext?.points}
+          polyline={restRoute ?? routeContext?.displayPoints ?? routeContext?.points}
           showMapControls={!restRoute}
           markers={[
             ...(routeContext?.markers ?? []),
@@ -181,7 +181,9 @@ export function PickerContent({
           onCameraMove={picker.onCameraMove}
           onCameraIdle={picker.onCameraIdle}
           allowedArea={area}
-          proximityLine={livePoint && nearest ? [livePoint, nearest.point] : undefined}
+          proximityLine={
+            !routeContext && livePoint && nearest ? [livePoint, nearest.point] : undefined
+          }
           onMapPress={(latitude, longitude) => {
             picker.recenter({ latitude, longitude });
             picker.selectPoint({ latitude, longitude });
@@ -279,7 +281,7 @@ export function PickerContent({
             {coordinatePoint.latitude.toFixed(6)}, {coordinatePoint.longitude.toFixed(6)}
           </Text>
         )}
-        {routeContext && picker.pin && (
+        {routeContext && routeContext.maxWaypointDistanceMeters !== 0 && picker.pin && (
           <View cssInterop={false}>
             <Text cssInterop={false} style={[styles.title, { color: pinColor }]}>
               {suggestion ? 'Ghim gốc' : inRange ? 'Trong vùng cho phép' : 'Ngoài vùng cho phép'}
@@ -290,7 +292,7 @@ export function PickerContent({
                 : 'Chạm bản đồ để kiểm tra vị trí.'}
             </Text>
             <Text cssInterop={false} style={styles.hint}>
-              Vùng tô màu là giới hạn chọn điểm nghỉ. Bạn tự kiểm tra nơi dừng đỗ an toàn.
+              Vùng tô màu là giới hạn chọn điểm dừng. Bạn tự kiểm tra nơi dừng đỗ an toàn.
             </Text>
           </View>
         )}
@@ -320,9 +322,9 @@ export function PickerContent({
             </Pressable>
           </View>
         )}
-        {routeContext && !area && (
+        {routeContext && routeContext.maxWaypointDistanceMeters !== 0 && !area && (
           <Text cssInterop={false} style={styles.error}>
-            Không tải được vùng chọn điểm nghỉ. Vui lòng xác nhận lại tuyến.
+            Không tải được vùng chọn điểm dừng. Vui lòng xác nhận lại tuyến.
           </Text>
         )}
         {routeError && (
@@ -341,7 +343,7 @@ export function PickerContent({
               cssInterop={false}
               disabled={Boolean(disabled)}
               accessibilityRole="button"
-              accessibilityLabel={routeContext || restRoute ? 'Xác nhận điểm nghỉ' : undefined}
+              accessibilityLabel={routeContext || restRoute ? 'Xác nhận điểm dừng' : undefined}
               style={[styles.confirm, disabled && styles.disabled]}
               onPress={() => {
                 if (disabled) return;
@@ -350,7 +352,7 @@ export function PickerContent({
             >
               <Text cssInterop={false} style={styles.confirmText}>
                 {routeContext || restRoute
-                  ? 'Xác nhận điểm nghỉ'
+                  ? 'Xác nhận điểm dừng'
                   : title.includes('đến') || title.includes('trả')
                     ? 'Xác nhận điểm đến'
                     : 'Xác nhận điểm đón'}

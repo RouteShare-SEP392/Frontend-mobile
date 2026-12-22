@@ -1,9 +1,11 @@
+import { itineraryLabels } from '@/lib/booking-address-display';
 import { RouteMarker } from '@/components/common/route-marker';
-import { VehicleCard } from '@/components/common/vehicle-summary';
+import { VehicleThumb } from '@/components/common/vehicle-summary';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
-import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
+import { formatVietnamTimeHm, formatVietnamDisplayDate } from '@/lib/trip-calendar';
+
 import { colors } from '@/theme/colors';
 export function PublishItinerarySummary({
   wizard: w,
@@ -54,36 +56,43 @@ export function PublishItineraryCard({
   distanceKm?: number;
   embedded?: boolean;
 }) {
+  const labels = itineraryLabels(points.map((p) => p?.label ?? ''));
+  const date = formatVietnamDisplayDate(stops[0]?.departureIso);
+  const [failed, setFailed] = React.useState<string>();
   return (
     <View cssInterop={false} style={[styles.card, embedded && { padding: 0, borderWidth: 0 }]}>
-      <Text cssInterop={false} style={styles.title}>
-        Lịch trình dự kiến
-      </Text>
-      <View cssInterop={false}>
-        {points.map((point, i) => {
+      <View style={styles.header}>
+        <Text style={styles.title}>Lịch trình dự kiến</Text>
+        <Text style={styles.date}>{date}</Text>
+      </View>
+      <View>
+        {points.map((_, i) => {
           const stop = stops[i];
           const last = i === points.length - 1;
+          const iso = i === 0 ? stop?.departureIso : stop?.arrivalIso;
+          const day = formatVietnamDisplayDate(iso);
+          const wait =
+            stop && i > 0 && !last && !waypointErrors?.[i - 1]
+              ? Math.round((Date.parse(stop.departureIso) - Date.parse(stop.arrivalIso)) / 60000)
+              : 0;
+          const nextDay = wait > 0 && formatVietnamDisplayDate(stop.departureIso) !== day;
+          const label = labels[i];
           return (
-            <View cssInterop={false} key={i} style={[styles.row, !last && styles.spacedRow]}>
-              {!last && <View cssInterop={false} style={styles.connector} />}
-              <RouteMarker kind={i === 0 ? 'origin' : last ? 'destination' : 'rest'} index={i} />
-              <View cssInterop={false} style={styles.flex}>
-                <Text cssInterop={false} style={styles.label}>
-                  {point?.label}
-                </Text>
-                {stop && (
-                  <Text cssInterop={false} style={styles.hint}>
-                    {i === 0 ? 'Xuất phát' : 'Đến'}:{' '}
-                    {formatVietnamTimestamp(i === 0 ? stop.departureIso : stop.arrivalIso)}
-                  </Text>
+            <View key={i} style={[styles.row, !last && styles.spacedRow]}>
+              <Text style={styles.time}>{formatVietnamTimeHm(iso)}</Text>
+              <View style={{ width: 24, alignItems: 'center' }}>
+                {!last && <View style={styles.connector} />}
+                <RouteMarker kind={i === 0 ? 'origin' : last ? 'destination' : 'rest'} index={i} />
+              </View>
+              <View style={styles.flex}>
+                <Text style={styles.label}>{label}</Text>
+                {i > 0 && day && day !== formatVietnamDisplayDate(stops[i - 1]?.departureIso) && (
+                  <Text style={styles.date}>{day}</Text>
                 )}
-                {stop && i > 0 && !last && !waypointErrors?.[i - 1] && (
-                  <Text cssInterop={false} style={styles.hint}>
-                    Rời: {formatVietnamTimestamp(stop.departureIso)} · nghỉ{' '}
-                    {Math.round(
-                      (Date.parse(stop.departureIso) - Date.parse(stop.arrivalIso)) / 60000,
-                    )}{' '}
-                    phút
+                {wait > 0 && (
+                  <Text style={styles.hint}>
+                    Dừng {wait} phút · Rời {formatVietnamTimeHm(stop.departureIso)}
+                    {nextDay ? ', ' + formatVietnamDisplayDate(stop.departureIso) : ''}
                   </Text>
                 )}
                 {i > 0 && !last && waypointErrors?.[i - 1] && (
@@ -96,24 +105,34 @@ export function PublishItineraryCard({
           );
         })}
       </View>
-      <Text cssInterop={false} style={styles.hint}>
-        Đã bao gồm thời gian nghỉ, thời gian thực tế có thể bị thay đổi.
-      </Text>
-      <View cssInterop={false} style={styles.vehicleDetails}>
-        <VehicleCard type={vehicleType} photoUrl={photoUrl} label={vehicle} details={plate} />
-        {!embedded && (
-          <Text cssInterop={false} style={styles.hint}>
-            {seats} ghế trống ·{' '}
-            {
+      <View style={styles.vehicleDetails}>
+        <VehicleThumb type={vehicleType} width={54} height={48} bare />
+        <View style={styles.flex}>
+          <Text style={styles.label}>{vehicle}</Text>
+          <Text style={styles.hint}>{plate}</Text>
+          {!embedded && (
+            <Text cssInterop={false} style={styles.hint}>
+              {seats} ghế trống ·{' '}
               {
-                NO_LUGGAGE: 'Không hành lý',
-                SMALL: 'Balo nhỏ',
-                MEDIUM: 'Vali vừa',
-                LARGE: 'Vali lớn',
-              }[luggage]
-            }{' '}
-            {distanceKm != null && ` · ${distanceKm.toFixed(1)} km`}
-          </Text>
+                {
+                  NO_LUGGAGE: 'Không hành lý',
+                  SMALL: 'Balo nhỏ',
+                  MEDIUM: 'Vali vừa',
+                  LARGE: 'Vali lớn',
+                }[luggage]
+              }{' '}
+              {distanceKm != null && ` · ${distanceKm.toFixed(1)} km`}
+            </Text>
+          )}
+        </View>
+        {photoUrl && failed !== photoUrl && (
+          <Image
+            source={{ uri: photoUrl }}
+            accessibilityLabel={'Ảnh xe ' + vehicle}
+            onError={() => setFailed(photoUrl)}
+            style={{ width: '26%', aspectRatio: 1.35, borderRadius: 10 }}
+            resizeMode="cover"
+          />
         )}
       </View>
     </View>
@@ -129,21 +148,35 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   row: { flexDirection: 'row', gap: 10, position: 'relative' },
-  spacedRow: { paddingBottom: 18 },
+  spacedRow: { marginBottom: 16 },
   connector: {
     position: 'absolute',
     left: 11.5,
     top: 12,
-    bottom: -12,
+    bottom: -28,
     width: 1,
     backgroundColor: colors.primaryBorder,
   },
   flex: { flex: 1, gap: 4 },
+  header: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 6,
+    alignItems: 'center',
+  },
+  date: { color: colors.textSecondary, fontSize: 13 },
+  time: { fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'], color: colors.primary },
   vehicleDetails: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: 12,
     gap: 10,
   },
   title: { color: colors.text, fontSize: 16, fontWeight: '700' },
-  label: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  label: { color: colors.text, fontSize: 14, lineHeight: 21, fontWeight: '600' },
   error: { color: colors.danger, fontSize: 12 },
   hint: { color: colors.textSecondary, fontSize: 12 },
 });

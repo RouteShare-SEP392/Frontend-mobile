@@ -55,6 +55,8 @@ export function PublishScheduleWaypointRow({
   const date = fields.date || stopDepartureFields(arrivalIso).date;
   const window = stopDepartureWindow(arrivalIso, maxStopWaitMinutes);
   const immediate = valueIso === undefined;
+  const [editing, setEditing] = useState(false);
+  const expanded = editing || !immediate || !!error;
   const candidate = valueIso;
   const candidateMs = candidate ? Date.parse(candidate) : NaN;
   const inputError = immediate
@@ -73,99 +75,118 @@ export function PublishScheduleWaypointRow({
     onDepartureChange(id, iso);
   };
   return (
-    <View cssInterop={false} style={styles.card}>
+    <View
+      cssInterop={false}
+      style={[styles.card, hideLabel && { paddingHorizontal: 12, paddingVertical: 6, gap: 4 }]}
+    >
       {!hideLabel && (
         <Text cssInterop={false} style={styles.label}>
           {index + 1}. {label}
         </Text>
       )}
-      <Text cssInterop={false} style={styles.hint}>
-        Đến dự kiến: {formatVietnamTimestamp(arrivalIso)}
-      </Text>
-      <Text cssInterop={false} style={styles.label}>
-        Giờ xuất phát từ điểm dừng
-      </Text>
-      <View cssInterop={false} style={inputStyles.fields}>
-        <View
-          cssInterop={false}
-          style={[inputStyles.timeBox, message && inputStyles.invalid, disabled && styles.disabled]}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Mở đồng hồ điểm dừng ${index + 1}`}
-            disabled={disabled}
-            onPress={() => setTimeOpen(true)}
-            className="min-h-11 min-w-11 items-center justify-center"
-          >
-            <Icon icon={Clock} size="md" tone={message ? 'danger' : 'primary'} />
-          </Pressable>
-          <BottomSheetTextInput
-            accessibilityLabel={`Giờ xuất phát từ điểm dừng ${index + 1}`}
-            accessibilityHint="Nhập giờ và phút, ví dụ 19:00"
-            value={time}
-            placeholder="HH:mm"
-            placeholderTextColor={colors.textSubtle}
-            keyboardType="number-pad"
-            maxLength={5}
-            editable={!disabled}
-            selectTextOnFocus
-            onChangeText={(text) => change(formatStopTimeInput(text), date)}
-            style={inputStyles.time}
-          />
-        </View>
-        <Text cssInterop={false} style={inputStyles.date}>
-          {formatStopDate(date)}
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+        <Icon icon={Clock} size="sm" tone="primary" />
+        <Text cssInterop={false} style={styles.hint}>
+          Đến dự kiến: <Text style={styles.label}>{formatVietnamTimestamp(arrivalIso)}</Text>
         </Text>
       </View>
-      {(window.dates.length > 1 || !window.dates.includes(date)) && (
-        <View cssInterop={false} style={inputStyles.dates}>
-          {window.dates.map((day) => (
-            <Pressable
-              key={day}
-              cssInterop={false}
-              accessibilityRole="button"
-              accessibilityLabel={`Ngày xuất phát ${formatStopDate(day)}`}
-              accessibilityState={{ selected: day === date, disabled }}
-              disabled={disabled}
-              onPress={() => change(time, day)}
-              style={[inputStyles.day, day === date && inputStyles.selectedDay]}
-            >
-              <Text cssInterop={false} style={inputStyles.dayText}>
-                {formatStopDate(day)}
-              </Text>
-            </Pressable>
-          ))}
+      {!expanded ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+          }}
+        >
+          <Text style={styles.hint}>Rời ngay khi đến</Text>
+          <Pressable
+            accessibilityRole="button"
+            disabled={disabled}
+            onPress={() => setEditing(true)}
+            style={{ minHeight: 44, justifyContent: 'center' }}
+          >
+            <Text style={inputStyles.dayText}>Chọn giờ rời</Text>
+          </Pressable>
         </View>
+      ) : (
+        <>
+          <Text cssInterop={false} style={styles.label}>
+            Giờ rời điểm dừng
+          </Text>
+          <View cssInterop={false} style={inputStyles.fields}>
+            <View
+              cssInterop={false}
+              style={[
+                inputStyles.timeBox,
+                message && inputStyles.invalid,
+                disabled && styles.disabled,
+              ]}
+            >
+              <Icon icon={Clock} size="md" tone={message ? 'danger' : 'primary'} />
+              <BottomSheetTextInput
+                accessibilityLabel={`Giờ xuất phát từ điểm dừng ${index + 1}`}
+                accessibilityHint="Nhập giờ và phút, ví dụ 19:00"
+                value={time}
+                placeholder="HH:mm"
+                placeholderTextColor={colors.textSubtle}
+                keyboardType="number-pad"
+                maxLength={5}
+                editable={!disabled}
+                selectTextOnFocus
+                onChangeText={(text) => change(formatStopTimeInput(text), date)}
+                style={inputStyles.time}
+              />
+            </View>
+            <Text cssInterop={false} style={inputStyles.date}>
+              {formatStopDate(date)}
+            </Text>
+          </View>
+          {(window.dates.length > 1 || !window.dates.includes(date)) && (
+            <View cssInterop={false} style={inputStyles.dates}>
+              {window.dates.map((day) => (
+                <Pressable
+                  key={day}
+                  cssInterop={false}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Ngày xuất phát ${formatStopDate(day)}`}
+                  accessibilityState={{ selected: day === date, disabled }}
+                  disabled={disabled}
+                  onPress={() => change(time, day)}
+                  style={[inputStyles.day, day === date && inputStyles.selectedDay]}
+                >
+                  <Text cssInterop={false} style={inputStyles.dayText}>
+                    {formatStopDate(day)}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          <Text cssInterop={false} style={styles.hint}>
+            Giờ rời hợp lệ:{' '}
+            {window.dates.length === 1 ? window.minLabel.slice(0, 5) : window.minLabel} –{' '}
+            {window.dates.length === 1 ? window.maxLabel.slice(0, 5) : window.maxLabel}
+          </Text>
+          <Pressable
+            cssInterop={false}
+            accessibilityRole="button"
+            disabled={disabled}
+            accessibilityLabel={`Rời ngay khi đến điểm dừng ${index + 1}`}
+            accessibilityState={{ selected: immediate, disabled }}
+            onPress={() => {
+              const fields = stopDepartureFields(arrivalIso);
+              setDraft({ source: arrivalIso, ...fields });
+              setEditing(false);
+              onDepartureChange(id, undefined);
+            }}
+            style={inputStyles.immediate}
+          >
+            <Text cssInterop={false} style={inputStyles.dayText}>
+              {immediate ? '✓ Rời ngay khi đến' : 'Rời ngay khi đến'}
+            </Text>
+          </Pressable>
+        </>
       )}
-      <Text cssInterop={false} style={styles.hint}>
-        Có thể xuất phát từ {window.minLabel} đến {window.maxLabel}
-      </Text>
-      <Pressable
-        cssInterop={false}
-        accessibilityRole="button"
-        disabled={disabled}
-        accessibilityLabel={`Rời ngay khi đến điểm dừng ${index + 1}`}
-        accessibilityState={{ selected: immediate, disabled }}
-        onPress={() => {
-          const fields = stopDepartureFields(arrivalIso);
-          setDraft({ source: arrivalIso, ...fields });
-          onDepartureChange(id, undefined);
-        }}
-        style={inputStyles.immediate}
-      >
-        <Text cssInterop={false} style={inputStyles.dayText}>
-          {immediate ? '✓ Rời ngay khi đến' : 'Rời ngay khi đến'}
-        </Text>
-      </Pressable>
-      <TimePickerModal
-        visible={timeOpen}
-        value={time || stopDepartureFields(arrivalIso).time}
-        onConfirm={(nextTime) => {
-          change(nextTime, date);
-          setTimeOpen(false);
-        }}
-        onClose={() => setTimeOpen(false)}
-      />
       {message && (
         <Text cssInterop={false} accessibilityRole="alert" style={styles.error}>
           {message}

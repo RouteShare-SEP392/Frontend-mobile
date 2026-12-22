@@ -19,7 +19,7 @@ it('draws rest stops between the pickup and the destination, in route order', as
   expect(labels.indexOf('FPT University')).toBeLessThan(labels.indexOf('Trạm dừng A'));
   expect(labels.indexOf('Trạm dừng A')).toBeLessThan(labels.indexOf('Trạm dừng B'));
   expect(labels.indexOf('Trạm dừng B')).toBeLessThan(labels.indexOf('Chợ Bến Thành'));
-  expect(view.getByLabelText('Điểm nghỉ 1: Trạm dừng A')).toBeTruthy();
+  expect(view.getByLabelText('Điểm dừng 1: Trạm dừng A')).toBeTruthy();
 });
 
 it('collapses extra rest stops into one line so the card stays short', async () => {
@@ -33,9 +33,9 @@ it('collapses extra rest stops into one line so the card stays short', async () 
   expect(view.getByText('R1')).toBeTruthy();
   expect(view.getByText('R2')).toBeTruthy();
   expect(view.queryByText('R3')).toBeNull();
-  expect(view.getByText('+2 điểm nghỉ khác')).toBeTruthy();
+  expect(view.getByText('+2 điểm dừng khác')).toBeTruthy();
   const labels = order(view);
-  expect(labels.indexOf('+2 điểm nghỉ khác')).toBeLessThan(labels.indexOf('Z'));
+  expect(labels.indexOf('+2 điểm dừng khác')).toBeLessThan(labels.indexOf('Z'));
 });
 
 it('renders just the two endpoints when there are no rest stops', async () => {

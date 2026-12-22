@@ -66,8 +66,11 @@ export function storedTripMap(trip: {
       distanceMeters: Number(trip.totalDistanceKm) * 1000,
       durationSeconds: Number(trip.totalDurationMinutes) * 60,
     },
-    waypointMarkers: restStopsOnSegment(stops).map((s) => ({
+    waypointMarkers: restStopsOnSegment(stops).map((s, i) => ({
+      title: s.stopName || s.stopAddress,
+      detail: s.stopName && s.stopAddress !== s.stopName ? s.stopAddress : undefined,
       ...location(s)!,
+      label: String(i + 1),
       id: s.id,
       variant: 'rest-dot' as const,
       role: 'waypoint' as const,

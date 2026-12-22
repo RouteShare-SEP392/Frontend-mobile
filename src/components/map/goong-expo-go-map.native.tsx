@@ -1,5 +1,7 @@
+import { routeWidth, routeMarkerPresentation } from '@/lib/route-marker-presentation';
+import { restMapOverlay } from '@/lib/rest-map-overlay';
 import { AndroidRouteMarker } from './android-route-marker';
-import { routeMarkerPresentation } from '@/lib/route-marker-presentation';
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View, ViewStyle } from 'react-native';
 import MapView, {
@@ -44,15 +46,25 @@ export function GoongExpoGoMap({
   height,
   center,
   zoom = 12,
-  markers = EMPTY_MARKERS,
+  markers: sourceMarkers = EMPTY_MARKERS,
   polyline = EMPTY_POINTS,
   contextPolyline = EMPTY_POINTS,
-  accessLines,
+  accessLines: sourceLines,
   interactive = true,
   onMapPress,
   style,
 }: Props) {
+  const { markers, accessLines } = React.useMemo(
+    () =>
+      restMapOverlay(
+        sourceMarkers,
+        contextPolyline.length > 1 ? contextPolyline : polyline,
+        sourceLines,
+      ),
+    [sourceMarkers, polyline, contextPolyline, sourceLines],
+  );
   const mapRef = useRef<MapView>(null);
+  const [selected, setSelected] = useState<number | null>(null);
   const [markerZoom, setMarkerZoom] = useState(zoom);
   const [mapReady, setMapReady] = useState(false);
 
@@ -104,7 +116,10 @@ export function GoongExpoGoMap({
         provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
         style={StyleSheet.absoluteFill as object}
         initialRegion={regionFromCenter(center, zoom)}
-        onPress={handlePress}
+        onPress={(e) => {
+          setSelected(null);
+          handlePress(e);
+        }}
         onRegionChangeComplete={(region) => setMarkerZoom(Math.log2(360 / region.longitudeDelta))}
         onMapReady={() => setMapReady(true)}
         loadingEnabled
@@ -133,40 +148,62 @@ export function GoongExpoGoMap({
           />
         ))}
         {polyline.length > 1 && (
-          <Polyline
-            coordinates={polyline}
-            strokeColor={mapColors.route}
-            strokeWidth={5}
-            lineCap="round"
-            lineJoin="round"
-          />
+          <>
+            <Polyline
+              coordinates={polyline}
+              strokeColor={colors.primary}
+              strokeWidth={routeWidth(markerZoom) + 1}
+              lineCap="round"
+              lineJoin="round"
+              zIndex={4}
+            />
+            <Polyline
+              coordinates={polyline}
+              strokeColor={mapColors.route}
+              strokeWidth={routeWidth(markerZoom)}
+              lineCap="round"
+              lineJoin="round"
+            />
+          </>
         )}
 
-        {markers.map((marker, index) => (
-          <Marker
-            key={`${marker.latitude}-${marker.longitude}-${index}`}
-            coordinate={{ latitude: marker.latitude, longitude: marker.longitude }}
-            title={marker.title}
-            pinColor={marker.color}
-            anchor={{
-              x: 0.5,
-              y:
-                !marker.role && !marker.variant
-                  ? 1
-                  : routeMarkerPresentation(marker).anchor === 'bottom'
+        {markers.map((marker, index) =>
+          marker.variant === 'rest-dot' && markerZoom <= 11 ? null : (
+            <Marker
+              key={`${marker.latitude}-${marker.longitude}-${index}`}
+              coordinate={{ latitude: marker.latitude, longitude: marker.longitude }}
+              title={marker.title}
+              description={marker.detail}
+              onPress={() => {
+                setSelected(index);
+                if (interactive && marker.variant === 'rest-dot')
+                  mapRef.current?.animateToRegion(
+                    regionFromCenter(marker, Math.max(markerZoom, 17)),
+                    350,
+                  );
+              }}
+              pinColor={marker.color}
+              anchor={{
+                x: 0.5,
+                y:
+                  !marker.role && !marker.variant
                     ? 1
-                    : 0.5,
-            }}
-          >
-            {(marker.role || marker.variant) && (
-              <AndroidRouteMarker
-                {...marker}
-                mapZoom={markerZoom}
-                role={marker.role ?? 'waypoint'}
-              />
-            )}
-          </Marker>
-        ))}
+                    : routeMarkerPresentation(marker).anchor === 'bottom'
+                      ? 1
+                      : 0.5,
+              }}
+            >
+              {(marker.role || marker.variant) && (
+                <AndroidRouteMarker
+                  {...marker}
+                  selected={selected === index && marker.variant === 'rest-dot'}
+                  mapZoom={markerZoom}
+                  role={marker.role ?? 'waypoint'}
+                />
+              )}
+            </Marker>
+          ),
+        )}
       </MapView>
     </View>
   );

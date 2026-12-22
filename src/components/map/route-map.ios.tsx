@@ -1,3 +1,4 @@
+import { routeWidth } from '@/lib/route-marker-presentation';
 import { RouteMarker } from '@/components/common/route-marker';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -105,6 +106,7 @@ function NativeRouteMapView({
   polyline,
   interactive,
 }: NativeRouteMapViewProps) {
+  const [markerZoom, setMarkerZoom] = useState(13);
   const { ready, hint, markReady } = useMapLocationAvailability(true);
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -112,6 +114,7 @@ function NativeRouteMapView({
         ref={mapRef}
         style={StyleSheet.absoluteFill as object}
         initialRegion={region}
+        onRegionChangeComplete={(r) => setMarkerZoom(Math.log2(360 / r.longitudeDelta))}
         {...MAP_VIEW_BASE_PROPS}
         showsUserLocation={ready}
         showsCompass={interactive}
@@ -123,14 +126,24 @@ function NativeRouteMapView({
       >
         <MapboxTileLayer />
         <VietnamTerritoryMarkers />
-        <Polyline
-          coordinates={polyline}
-          strokeColor={mapColors.pickup}
-          strokeWidth={5}
-          lineCap="round"
-          lineJoin="round"
-          zIndex={5}
-        />
+        <>
+          <Polyline
+            coordinates={polyline}
+            strokeColor={colors.primary}
+            strokeWidth={routeWidth(markerZoom) + 1}
+            lineCap="round"
+            lineJoin="round"
+            zIndex={4}
+          />
+          <Polyline
+            coordinates={polyline}
+            strokeColor={mapColors.route}
+            strokeWidth={routeWidth(markerZoom)}
+            lineCap="round"
+            lineJoin="round"
+            zIndex={5}
+          />
+        </>
         <Marker
           coordinate={{ latitude: origin.latitude, longitude: origin.longitude }}
           title={origin.label}
@@ -306,7 +319,7 @@ function RouteMapInner({
           interactive={interactive}
           showMapControls={showMapControls}
           fitPadding={goongFitPadding}
-          maxZoom={interactive ? 17 : 15}
+          maxZoom={interactive ? 19 : 15}
           isEstimatedRoute={isEstimated}
           mapVariant={mapVariant}
         />

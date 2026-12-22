@@ -124,7 +124,7 @@ export function AssistantPublicationPreview({
       <GestureHandlerRootView style={{ flex: 1 }}>
         {pickingStop ? (
           <PickerContent
-            title="Chọn điểm nghỉ"
+            title="Chọn điểm dừng"
             restRoute={route.polyline}
             routeContext={restContext}
             routeBusy={baselineBusy || !restContext}
@@ -170,6 +170,9 @@ export function AssistantPublicationPreview({
                     id: String(index),
                     label: String(index + 1),
                     role: 'waypoint' as const,
+                    variant: 'rest-dot' as const,
+                    hideRestConnector: true,
+                    title: point.label,
                     color: colors.warning,
                   }))}
                   route={route}
@@ -254,7 +257,7 @@ export function AssistantPublicationPreview({
                     );
                   }}
                 >
-                  Thêm điểm nghỉ
+                  Thêm điểm dừng
                 </Button>
                 <Button loading={busy} disabled={busyAddingStop} onPress={() => void confirm()}>
                   {busy ? 'Đang xác nhận và lưu chuyến…' : 'Xác nhận đăng chuyến'}

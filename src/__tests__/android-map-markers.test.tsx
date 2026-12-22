@@ -25,12 +25,10 @@ it('renders publishing origin and the separate blue user dot', async () => {
 });
 
 it('shows numbered rest stop pins without address captions', async () => {
-  const view = await render(
-    <AndroidRouteMarker role="waypoint" label="1" title="Điểm dừng nghỉ 1" />,
-  );
+  const view = await render(<AndroidRouteMarker role="waypoint" label="1" title="Điểm dừng 1" />);
   expect(view.getByText('1')).toBeTruthy();
-  expect(view.queryByText('Điểm dừng nghỉ 1')).toBeNull();
-  expect(view.getByLabelText('Điểm dừng nghỉ 1')).toBeTruthy();
+  expect(view.queryByText('Điểm dừng 1')).toBeNull();
+  expect(view.getByLabelText('Điểm dừng 1')).toBeTruthy();
 });
 
 it('renders semantic vehicle and user identities without endpoint letters', async () => {

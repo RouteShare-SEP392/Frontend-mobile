@@ -35,7 +35,7 @@ it('shows the saved stop arrival, departure and wait without adding it to final 
   const ui = await render(<TripItinerary stops={[c, b, a]} />);
   expect(ui.getByText('Nghỉ B')).toBeTruthy();
   expect(ui.getByText('Đến dự kiến: 08:30, 13 Th10 2026')).toBeTruthy();
-  expect(ui.getByText('Rời: 08:45, 13 Th10 2026 · nghỉ 15 phút')).toBeTruthy();
+  expect(ui.getByText('Rời: 08:45, 13 Th10 2026 · dừng 15 phút')).toBeTruthy();
   expect(ui.getByText('Đến dự kiến: 09:30, 13 Th10 2026')).toBeTruthy();
 });
 it('preserves scheduled rests in search adaptation and shows them before opening detail', async () => {
@@ -82,7 +82,7 @@ it('preserves scheduled rests in search adaptation and shows them before opening
       onOpen={() => {}}
     />,
   );
-  expect(ui.getByText('· 1 điểm nghỉ')).toBeTruthy();
+  expect(ui.getByText('· 1 điểm dừng')).toBeTruthy();
   expect(ui.getByText('Tổng dự kiến · 2 ghế')).toBeTruthy();
   expect(ui.queryByText('Điểm đón đã chọn: Điểm A')).toBeNull();
   expect(ui.queryByText('Điểm trả đã chọn: Điểm C')).toBeNull();

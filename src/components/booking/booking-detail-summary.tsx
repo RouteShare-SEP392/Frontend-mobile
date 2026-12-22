@@ -222,7 +222,7 @@ export function BookingDetailSummary({
             key={stop.id}
             at={stop.plannedArrivalTime}
             startDay={pickupDay}
-            title="Điểm nghỉ"
+            title="Điểm dừng"
             address={stop.stopName || stop.stopAddress}
             detail={
               Date.parse(stop.plannedArrivalTime) === Date.parse(stop.plannedDepartureTime)
@@ -242,7 +242,7 @@ export function BookingDetailSummary({
             onPress={() => setShowRests((shown) => !shown)}
           >
             <Text className="font-semibold text-primary">
-              {showRests ? 'Thu gọn điểm nghỉ' : `Xem thêm ${rests.length - 2} điểm nghỉ`}
+              {showRests ? 'Thu gọn điểm dừng' : `Xem thêm ${rests.length - 2} điểm dừng`}
             </Text>
           </Pressable>
         )}
@@ -255,7 +255,7 @@ export function BookingDetailSummary({
           markerKind="destination"
           last
         />
-        <Text style={styles.note}>Thời gian dự kiến đã tính các điểm nghỉ trong lịch trình.</Text>
+        <Text style={styles.note}>Thời gian dự kiến đã tính các điểm dừng trong lịch trình.</Text>
       </View>
 
       <BookingDriverCard

@@ -403,7 +403,7 @@ export function useAiAssistant(owner: string) {
   async function submit(turn: Turn) {
     const label =
       'publicationStop' in turn
-        ? 'Đang cập nhật tuyến qua điểm nghỉ…'
+        ? 'Đang cập nhật tuyến qua điểm dừng…'
         : 'choiceId' in turn
           ? 'Đang kiểm tra địa điểm…'
           : 'action' in turn

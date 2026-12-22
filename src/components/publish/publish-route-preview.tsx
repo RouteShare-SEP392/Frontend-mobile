@@ -1,3 +1,4 @@
+import { formatVietnamTimestamp } from '@/lib/publish-trip-schedule';
 import { MAP_SHEET_RATIOS } from '@/lib/map-viewport';
 import { parseAllowedArea } from '@/lib/route-proximity';
 import React, { useMemo, useEffect, useRef, useState } from 'react';
@@ -42,7 +43,12 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
       return undefined;
     }
   }, [pricing, rawArea]);
-  const data = w.routeData ?? w.baseline.baseline?.route;
+  // Never pair a new waypoint list with geometry from the previous preview.
+  const data = w.baseline.isConfirmed
+    ? w.isRouteCurrent
+      ? w.routeData
+      : null
+    : w.baseline.baseline?.route;
   const markers = useMemo(
     () =>
       w.waypoints.map((p, i) => ({
@@ -50,9 +56,16 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
         ...p.location,
         color: colors.warning,
         role: 'waypoint' as const,
+        variant: 'rest-dot' as const,
+        hideRestConnector: true,
+        title: p.location.label,
+        detail:
+          w.isRouteCurrent && w.schedule.stops[i + 1] && !w.schedule.waypointErrors[i]
+            ? stopTime(w.schedule.stops[i + 1])
+            : undefined,
         label: String(i + 1),
       })),
-    [w.waypoints],
+    [w.waypoints, w.isRouteCurrent, w.schedule.stops, w.schedule.waypointErrors],
   );
   const route = useMemo(
     () =>
@@ -62,10 +75,10 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
             distanceMeters: data.distanceMeters,
             durationSeconds: data.durationSeconds,
           }
-        : undefined,
+        : { polyline: [], distanceMeters: 0, durationSeconds: 0 },
     [data],
   );
-  if (!w.origin || !w.destination || !route) return null;
+  if (!w.origin || !w.destination) return null;
   const costValid =
     Number.isFinite(w.costPerKm) &&
     w.settings &&
@@ -118,15 +131,19 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
             keyboardShouldPersistTaps="handled"
           >
             <Text cssInterop={false} style={styles.title}>
-              {pricing ? 'Kiểm tra lộ trình & chốt đơn giá' : 'Lộ trình & điểm nghỉ'}
+              {pricing ? 'Kiểm tra lộ trình & chốt đơn giá' : 'Lộ trình & điểm dừng'}
             </Text>
-            <Text cssInterop={false} style={styles.hint}>
-              {data?.distanceKm.toFixed(1)} km · {data?.durationMinutes} phút di chuyển
-            </Text>
+            {data && (
+              <Text cssInterop={false} style={styles.hint}>
+                {data.distanceKm.toFixed(1)} km · {data.durationMinutes} phút di chuyển
+              </Text>
+            )}
             {!w.baseline.isConfirmed && (
               <Text cssInterop={false} style={styles.hint}>
-                Xác nhận tuyến A → B này trước khi thêm điểm nghỉ. Điểm nghỉ cách tuyến tối đa{' '}
-                {(w.baseline.baseline?.maxWaypointDistanceMeters ?? 1000) / 1000} km.
+                Xác nhận tuyến A → B này trước khi thêm điểm dừng.{' '}
+                {w.baseline.baseline?.maxWaypointDistanceMeters === 0
+                  ? 'Điểm dừng không bị giới hạn khoảng cách đến tuyến.'
+                  : `Điểm dừng cách tuyến tối đa ${(w.baseline.baseline?.maxWaypointDistanceMeters ?? 1000) / 1000} km.`}
               </Text>
             )}
             {w.baseline.isConfirmed &&
@@ -193,3 +210,12 @@ const styles = StyleSheet.create({
   disabled: { backgroundColor: colors.borderStrong },
   buttonText: { color: colors.white, fontWeight: '700' },
 });
+
+function stopTime(stop: { arrivalIso: string; departureIso: string }) {
+  const minutes = Math.round((Date.parse(stop.departureIso) - Date.parse(stop.arrivalIso)) / 60000);
+  return (
+    'Đến ' +
+    formatVietnamTimestamp(stop.arrivalIso) +
+    (minutes > 0 ? ' · Dừng ' + minutes + ' phút' : '')
+  );
+}

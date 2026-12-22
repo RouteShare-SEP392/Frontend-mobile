@@ -261,7 +261,7 @@ it('disables the screen submit button when a selected departure is invalid', asy
   expect(screen.getByLabelText('Đăng chuyến đi')).toBeDisabled();
   expect(screen.getByText('Lịch trình dự kiến')).toBeTruthy();
   expect(
-    screen.getByText('Lịch trình chưa hợp lệ. Kiểm tra giờ và điểm nghỉ ở trên.'),
+    screen.getByText('Lịch trình chưa hợp lệ. Kiểm tra giờ và điểm dừng ở trên.'),
   ).toBeTruthy();
 });
 
@@ -355,15 +355,8 @@ it('reviews recurring weekdays without editing them at step five and sends sched
   mockParams = { recurring: '1' };
   const { result } = await ready();
   const screen = await render(<PublishScheduleStep wizard={result.current} />);
-  const actions = screen.getAllByRole('checkbox');
-  expect(actions.map((item) => item.props.accessibilityLabel)).toEqual([
-    'Đón khách tại Nghỉ',
-    'Trả khách tại Nghỉ',
-  ]);
-  await fireEvent.press(actions[1]);
-  expect(result.current.meetingStops[result.current.waypoints[0].id].dropoff).toBe(false);
-  await fireEvent.press(screen.getByText('Dọc lộ trình'));
-  expect(result.current.bookingPointPolicy).toBe('ALONG_ROUTE_V1');
+  expect(screen.queryByText('Dọc lộ trình')).toBeNull();
+  expect(result.current.bookingPointPolicy).toBe('PUBLISHED_STOPS_V1');
   await fireEvent.press(screen.getByLabelText('Sửa lịch chạy'));
   expect(result.current.currentStep).toBe(2);
 });
@@ -483,13 +476,11 @@ it('allows correcting a definitive rejection returned when replaying an uncertai
   expect(result.current.currentStep).toBe(2);
 });
 
-it('tracks stop count until an explicit policy choice and clears overrides on reset', async () => {
+it('tracks stop count and clears the draft on reset', async () => {
   const { result } = await ready();
   expect(result.current.bookingPointPolicy).toBe('PUBLISHED_STOPS_V1');
   await act(async () => result.current.removeWaypoint(result.current.waypoints[0].id));
   expect(result.current.bookingPointPolicy).toBe('ALONG_ROUTE_V1');
-  await act(async () => result.current.setBookingPointPolicy('PUBLISHED_STOPS_V1'));
-  expect(result.current.bookingPointPolicy).toBe('PUBLISHED_STOPS_V1');
   await act(async () => result.current.clearDraft());
   expect(result.current.bookingPointPolicy).toBe('ALONG_ROUTE_V1');
 });

@@ -22,7 +22,7 @@ export function ActiveTripNextStop({
   const labels: Record<string, string> = {
     PICKUP: 'Đón khách',
     DROPOFF: 'Trả khách',
-    REST: 'Nghỉ',
+    REST: 'Điểm dừng',
     DESTINATION: 'Điểm đến',
   };
   const phone = next.passengerPhone?.replace(/[\s().-]/g, '');

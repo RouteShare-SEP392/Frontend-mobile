@@ -155,7 +155,7 @@ export function DriverTripHistoryDetail({
             stops={waypointMarkers.map(({ label, id }) => {
               const stop = trip.stops.find((item) => item.id === id);
               return {
-                label: stop?.stopName || stop?.stopAddress || 'Điểm nghỉ ' + label,
+                label: stop?.stopName || stop?.stopAddress || 'Điểm dừng ' + label,
                 hint: formatVietnamTimeHm(stop?.plannedArrivalTime),
               };
             })}

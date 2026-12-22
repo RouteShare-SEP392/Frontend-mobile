@@ -7,10 +7,11 @@ export function usePublishWaypoints(invalidateRoute: () => void) {
   const current = useRef(waypoints);
   const nextId = useRef(0);
   const addWaypoint = useCallback(
-    (location: GeoAddress) => {
+    (location: GeoAddress, index = current.current.length) => {
       if (current.current.length >= MAX_PUBLISH_WAYPOINTS) return;
       const value = { id: `waypoint-${++nextId.current}`, location };
-      current.current = [...current.current, value];
+      current.current = [...current.current];
+      current.current.splice(index, 0, value);
       setWaypoints(current.current);
       invalidateRoute();
     },
@@ -18,10 +19,12 @@ export function usePublishWaypoints(invalidateRoute: () => void) {
   );
   const updateWaypoint = useCallback(
     (id: string, location: GeoAddress) => {
-      if (!current.current.some((p) => p.id === id)) return;
+      const previous = current.current.find((p) => p.id === id)?.location;
+      if (!previous) return;
       current.current = current.current.map((p) => (p.id === id ? { ...p, location } : p));
       setWaypoints(current.current);
-      invalidateRoute();
+      if (previous.latitude !== location.latitude || previous.longitude !== location.longitude)
+        invalidateRoute();
     },
     [invalidateRoute],
   );

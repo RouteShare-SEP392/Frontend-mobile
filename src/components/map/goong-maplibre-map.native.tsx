@@ -1,4 +1,9 @@
-import { driverPinStyle, routeMarkerPresentation } from '@/lib/route-marker-presentation';
+import {
+  routeWidth,
+  driverPinStyle,
+  routeMarkerPresentation,
+} from '@/lib/route-marker-presentation';
+import { restMapOverlay } from '@/lib/rest-map-overlay';
 import { UserAccuracyLayer } from './user-accuracy-layer.native';
 import { RouteCorridorLayer } from './route-corridor-layer.native';
 import {
@@ -39,7 +44,7 @@ const EMPTY_POINTS: NonNullable<Props['polyline']> = [];
 const EMPTY_MARKERS: NonNullable<Props['markers']> = [];
 
 const ROUTE_PREVIEW_MAX_ZOOM = 15;
-const ROUTE_FULL_MAX_ZOOM = 17;
+const ROUTE_FULL_MAX_ZOOM = 19;
 
 function computeBounds(
   points: { latitude: number; longitude: number }[],
@@ -58,10 +63,10 @@ function GoongMapLibreMapInner({
   showMapControls = true,
   center,
   zoom = 12,
-  markers = EMPTY_MARKERS,
+  markers: sourceMarkers = EMPTY_MARKERS,
   polyline = EMPTY_POINTS,
   contextPolyline = EMPTY_POINTS,
-  accessLines,
+  accessLines: sourceLines,
   routeColor,
   fitPoints,
   onMarkerPress,
@@ -122,13 +127,48 @@ function GoongMapLibreMapInner({
     };
   }, []);
   const isPreview = mapVariant === 'preview';
+  const { markers, accessLines } = React.useMemo(
+    () =>
+      restMapOverlay(
+        sourceMarkers,
+        contextPolyline.length > 1 ? contextPolyline : polyline,
+        sourceLines,
+      ),
+    [sourceMarkers, polyline, contextPolyline, sourceLines],
+  );
   const styleVariant = cameraMode === 'picker' || mapStyleDetail === 'full' ? 'full' : 'preview';
-  const effectiveMaxZoom = maxZoom ?? (isPreview ? ROUTE_PREVIEW_MAX_ZOOM : ROUTE_FULL_MAX_ZOOM);
+  const hasRest = markers.some((m) => m.variant === 'rest-dot');
+  const effectiveMaxZoom =
+    maxZoom ??
+    (isPreview && !hasRest && polyline.length < 2 ? ROUTE_PREVIEW_MAX_ZOOM : ROUTE_FULL_MAX_ZOOM);
   const cameraRef = useRef<CameraRef>(null);
   const mapRef = useRef<MapRef>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const cameraVersion = useRef(0);
-  const [markerZoom, setMarkerZoom] = useState(14);
+  const [markerZoom, setMarkerZoom] = useState(zoom);
+  const restPressedAt = useRef(0);
+  const [selectedRest, setSelectedRest] = useState<string | null>(null);
+  const activeRest = markers.find(
+    (m) => m.variant === 'rest-dot' && (m.id ?? m.label) === selectedRest,
+  );
+  const stopNames = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: markers.flatMap((m) =>
+        m.variant === 'rest-dot' && m.title && m !== activeRest
+          ? [
+              {
+                type: 'Feature' as const,
+                geometry: { type: 'Point' as const, coordinates: [m.longitude, m.latitude] },
+                properties: { name: m.title.split(',')[0].trim() },
+              },
+            ]
+          : [],
+      ),
+    }),
+    [markers, activeRest],
+  );
+  const width = routeWidth(markerZoom);
   const [markerMapBearing, setMarkerMapBearing] = useState(0);
   const cameraRequestId = useRef<number | undefined>(undefined);
   const [retryVersion, setRetryVersion] = useState(0);
@@ -383,6 +423,9 @@ function GoongMapLibreMapInner({
   };
 
   const handlePress = (event: NativeSyntheticEvent<{ lngLat: [number, number] }>) => {
+    // Android also delivers the marker tap to the underlying map.
+    if (Date.now() - restPressedAt.current < 300) return;
+    setSelectedRest(null);
     if (!interactive || !onMapPress) return;
     const [longitude, latitude] = event.nativeEvent.lngLat;
     onMapPress(latitude, longitude);
@@ -413,6 +456,7 @@ function GoongMapLibreMapInner({
             );
           }}
           onRegionWillChange={(event) => {
+            if (event.nativeEvent.userInteraction) setSelectedRest(null);
             gestureStartZoom.current =
               onUserZoom && event.nativeEvent.userInteraction ? event.nativeEvent.zoom : null;
             if (event.nativeEvent.userInteraction) {
@@ -429,6 +473,7 @@ function GoongMapLibreMapInner({
             }
           }}
           onRegionIsChanging={async (event) => {
+            if (hasRest || routeFeature) setMarkerZoom(Math.round(event.nativeEvent.zoom * 4) / 4);
             notifyUserZoom(event.nativeEvent.zoom, event.nativeEvent.userInteraction);
             if (
               !onPickerPositionChange ||
@@ -451,6 +496,7 @@ function GoongMapLibreMapInner({
           onRegionDidChange={async (event) => {
             pickerGesture.current = false;
             setMarkerZoom(event.nativeEvent.zoom);
+            if (event.nativeEvent.zoom <= 11) setSelectedRest(null);
             notifyUserZoom(event.nativeEvent.zoom, event.nativeEvent.userInteraction);
             gestureStartZoom.current = null;
             setMarkerMapBearing(event.nativeEvent.bearing);
@@ -550,14 +596,29 @@ function GoongMapLibreMapInner({
           {mapReady && routeFeature && (
             <GeoJSONSource id="route" data={routeFeature}>
               <Layer
-                id="route-line"
+                id="route-outline"
                 afterId={contextFeature ? 'route-context-line' : undefined}
                 type="line"
                 paint={{
                   'line-color': isEstimatedRoute
                     ? mapColors.routeEstimated
+                    : routeColor
+                      ? colors.text
+                      : colors.primary,
+                  'line-width': width + 1,
+                  'line-opacity': isEstimatedRoute ? 0.45 : 0.85,
+                }}
+                layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+              />
+              <Layer
+                id="route-line"
+                afterId="route-outline"
+                type="line"
+                paint={{
+                  'line-color': isEstimatedRoute
+                    ? mapColors.routeEstimated
                     : (routeColor ?? mapColors.route),
-                  'line-width': isEstimatedRoute ? 4 : 5,
+                  'line-width': width,
                   'line-opacity': isEstimatedRoute ? 0.75 : 0.9,
                 }}
                 layout={{
@@ -568,65 +629,141 @@ function GoongMapLibreMapInner({
             </GeoJSONSource>
           )}
 
+          {mapReady && stopNames.features.length > 0 && (
+            <GeoJSONSource id="stop-names" data={stopNames}>
+              <Layer
+                id="stop-labels"
+                type="symbol"
+                minzoom={16}
+                layout={{
+                  'text-field': ['get', 'name'],
+                  'text-size': 13,
+                  'text-max-width': 12,
+                  'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
+                  'text-radial-offset': 1,
+                  'text-padding': 5,
+                  'text-justify': 'auto',
+                }}
+                paint={{
+                  'text-color': colors.text,
+                  'text-halo-color': colors.white,
+                  'text-halo-width': 2,
+                }}
+              />
+            </GeoJSONSource>
+          )}
           {mapReady && <UserAccuracyLayer markers={markers} />}
           {mapReady &&
-            markers.map((marker, index) => (
-              <Marker
-                key={marker.id ?? marker.role ?? `marker-${index}`}
-                id={marker.id ?? marker.role ?? `marker-${index}`}
-                lngLat={[marker.longitude, marker.latitude]}
-                style={
-                  marker.variant
-                    ? {
-                        zIndex:
-                          marker.variant === 'user'
-                            ? 40
-                            : marker.variant === 'vehicle' || marker.variant === 'navigation'
-                              ? 30
-                              : driverPinStyle(marker.variant)
-                                ? 22
-                                : 20,
-                      }
-                    : undefined
-                }
-                onPress={() => onMarkerPress?.(marker)}
-                anchor={routeMarkerPresentation(marker).anchor}
-              >
-                {marker.variant ||
-                marker.role === 'origin' ||
-                (Platform.OS === 'android' && marker.role) ? (
-                  <AndroidRouteMarker
-                    role={marker.role ?? 'waypoint'}
-                    variant={marker.variant}
-                    compact={marker.compact}
-                    bearing={marker.bearing}
-                    vehicleType={marker.vehicleType}
-                    mapBearing={markerMapBearing}
-                    mapZoom={markerZoom}
-                    title={marker.title}
-                    label={marker.label}
-                    color={marker.color}
-                    icon={marker.icon}
-                  />
-                ) : (
-                  <View
-                    accessible
-                    accessibilityLabel={marker.title}
-                    style={[
-                      styles.marker,
-                      { backgroundColor: marker.color, borderRadius: marker.label ? 3 : 8 },
-                      marker.label && marker.label.length <= 3
-                        ? { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' }
-                        : undefined,
-                    ]}
-                  >
-                    {marker.label && marker.label.length <= 3 && (
-                      <Text style={{ color: colors.white, fontWeight: '700' }}>{marker.label}</Text>
-                    )}
-                  </View>
-                )}
-              </Marker>
-            ))}
+            markers.map((marker, index) =>
+              marker.variant === 'rest-dot' && markerZoom <= 11 ? null : (
+                <Marker
+                  key={marker.id ?? marker.role ?? `marker-${index}`}
+                  id={marker.id ?? marker.role ?? `marker-${index}`}
+                  lngLat={[marker.longitude, marker.latitude]}
+                  style={
+                    marker.variant
+                      ? {
+                          zIndex:
+                            marker.variant === 'user'
+                              ? 40
+                              : marker.variant === 'vehicle' || marker.variant === 'navigation'
+                                ? 30
+                                : driverPinStyle(marker.variant)
+                                  ? 22
+                                  : 20,
+                        }
+                      : undefined
+                  }
+                  onPress={() => {
+                    if (interactive && cameraMode === 'route' && marker.variant === 'rest-dot') {
+                      cameraRef.current?.easeTo({
+                        center: [marker.longitude, marker.latitude],
+                        zoom: Math.min(Math.max(markerZoom, 17), effectiveMaxZoom),
+                        padding: cameraPadding,
+                        duration: 350,
+                      });
+                      restPressedAt.current = Date.now();
+                      setSelectedRest(marker.id ?? marker.label ?? null);
+                    }
+                    onMarkerPress?.(marker);
+                  }}
+                  anchor={routeMarkerPresentation(marker).anchor}
+                >
+                  {marker.variant ||
+                  marker.role === 'origin' ||
+                  (Platform.OS === 'android' && marker.role) ? (
+                    <AndroidRouteMarker
+                      role={marker.role ?? 'waypoint'}
+                      variant={marker.variant}
+                      compact={marker.compact}
+                      bearing={marker.bearing}
+                      vehicleType={marker.vehicleType}
+                      mapBearing={markerMapBearing}
+                      selected={marker === activeRest}
+                      mapZoom={markerZoom}
+                      title={marker.title}
+                      label={marker.label}
+                      color={marker.color}
+                      icon={marker.icon}
+                    />
+                  ) : (
+                    <View
+                      accessible
+                      accessibilityLabel={marker.title}
+                      style={[
+                        styles.marker,
+                        { backgroundColor: marker.color, borderRadius: marker.label ? 3 : 8 },
+                        marker.label && marker.label.length <= 3
+                          ? {
+                              width: 26,
+                              height: 26,
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }
+                          : undefined,
+                      ]}
+                    >
+                      {marker.label && marker.label.length <= 3 && (
+                        <Text style={{ color: colors.white, fontWeight: '700' }}>
+                          {marker.label}
+                        </Text>
+                      )}
+                    </View>
+                  )}
+                </Marker>
+              ),
+            )}
+          {mapReady && activeRest && markerZoom > 11 && !onMarkerPress && (
+            <Marker
+              id="rest-info"
+              anchor="bottom"
+              lngLat={[activeRest.longitude, activeRest.latitude]}
+              onPress={() => setSelectedRest(null)}
+            >
+              <View style={{ paddingBottom: 52 }}>
+                <View
+                  style={{
+                    width: 205,
+                    padding: 10,
+                    borderRadius: 12,
+                    backgroundColor: colors.white,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                  }}
+                >
+                  <Text style={{ fontWeight: '700', color: colors.primary }}>
+                    Điểm dừng {activeRest.label}
+                  </Text>
+                  {activeRest.title ? <Text numberOfLines={2}>{activeRest.title}</Text> : null}
+                  {activeRest.detail ? (
+                    <Text numberOfLines={2} style={{ color: colors.textSecondary }}>
+                      {activeRest.detail}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+            </Marker>
+          )}
           {mapReady && Platform.OS === 'android' && gps.position && (
             <Marker id="user-position" lngLat={[gps.position.longitude, gps.position.latitude]}>
               <AndroidRouteMarker role="user" />

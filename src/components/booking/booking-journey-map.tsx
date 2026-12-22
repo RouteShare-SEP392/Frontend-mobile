@@ -69,7 +69,7 @@ export function BookingJourneyMap({
           .filter(Boolean)
           .join(' · '),
       },
-      ...displayed.map((s) => {
+      ...displayed.map((s, i) => {
         const restIndex = rests.findIndex((rest) => rest.id === s.id);
         return {
           id: s.id,
@@ -78,8 +78,9 @@ export function BookingJourneyMap({
           color: restIndex >= 0 ? colors.warning : colors.textSecondary,
           role: 'waypoint' as const,
           variant: 'rest-dot' as const,
+          label: String(i + 1),
           compact: true,
-          title: 'Nghỉ: ' + (s.stopName || s.stopAddress),
+          title: 'Điểm dừng: ' + (s.stopName || s.stopAddress),
           detail:
             'Đến ' +
             formatVietnamTimestamp(s.plannedArrivalTime) +
@@ -250,7 +251,8 @@ export function BookingJourneyMap({
       )}
       {saved.route.polyline.length < 2 && (
         <Text className="text-xs text-muted px-4 py-3">
-          Chưa có đường vẽ toàn tuyến tài xế. Các điểm đón, trả và nghỉ vẫn hiển thị trên bản đồ.
+          Chưa có đường vẽ toàn tuyến tài xế. Các điểm đón, trả và điểm dừng vẫn hiển thị trên bản
+          đồ.
         </Text>
       )}
     </View>

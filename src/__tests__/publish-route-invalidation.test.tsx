@@ -155,3 +155,51 @@ it('drops an old baseline response after endpoints are changed', async () => {
   expect(result.current.routeData).toBeNull();
   expect(result.current.currentStep).toBe(2);
 });
+
+it('routes via the new stop and ignores a late response after the stop moves', async () => {
+  const { result } = await ready();
+  let resolve!: (value: unknown) => void;
+  mockPreview.mockReturnValueOnce(
+    new Promise((r) => {
+      resolve = r;
+    }),
+  );
+  const stop = { label: 'C', latitude: 10.85, longitude: 106.75 };
+  await act(async () => {
+    result.current.addWaypoint(stop);
+  });
+  expect(mockPreview.mock.calls[0][0].variables.input.waypoints).toEqual([
+    { latitude: 10.85, longitude: 106.75 },
+  ]);
+  const moved = { ...stop, latitude: 10.851 };
+  const via = (p: typeof stop) => ({
+    data: {
+      previewTripRoute: {
+        ...route,
+        points: [origin, p, destination],
+        legs: [
+          { ...route.legs[0], points: [origin, p] },
+          { ...route.legs[0], sequenceOrder: 1, points: [p, destination] },
+        ],
+      },
+    },
+  });
+  mockPreview.mockResolvedValueOnce(via(moved));
+  const id = result.current.waypoints[0].id;
+  await act(async () => {
+    result.current.updateWaypoint(id, moved);
+  });
+  await act(async () => {
+    resolve(via(stop));
+  });
+  expect(result.current.routeData?.points).toEqual([origin, moved, destination]);
+  expect(result.current.isRouteCurrent).toBe(true);
+  await act(async () => {
+    result.current.updateWaypoint(id, { ...moved, label: 'C2' });
+  });
+  expect(result.current.isRouteCurrent).toBe(true);
+  await act(async () => {
+    result.current.removeWaypoint(id);
+  });
+  expect(result.current.routeData?.points).toEqual([origin, destination]);
+});

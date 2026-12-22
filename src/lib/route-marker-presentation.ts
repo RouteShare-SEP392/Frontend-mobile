@@ -37,8 +37,11 @@ export function driverPinStyle(variant: GoongMapMarker['variant']) {
       return undefined;
   }
 }
+export function routeWidth(zoom: number) {
+  return Math.max(4, Math.min(8, 4 + ((zoom - 11) * 4) / 7));
+}
 export function restDotSize(zoom: number) {
-  return Math.max(6, Math.min(12, Math.round(zoom - 5)));
+  return zoom <= 11 ? 0 : Math.round(routeWidth(zoom) * 1.35);
 }
 
 export function routeMarkerPresentation(

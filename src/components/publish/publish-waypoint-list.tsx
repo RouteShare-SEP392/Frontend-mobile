@@ -1,3 +1,4 @@
+import { RouteMarker } from '@/components/common/route-marker';
 import React, { useCallback } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Plus, ArrowUp, ArrowDown } from 'lucide-react-native';
@@ -7,6 +8,7 @@ import type { PublishWaypointDraft } from '@/types/publish-trip';
 import { colors } from '@/theme/colors';
 interface Props {
   waypoints: PublishWaypointDraft[];
+  calculating?: boolean;
   renderDetails?: (point: PublishWaypointDraft, index: number) => React.ReactNode;
   disabled?: boolean;
   onAdd: () => void;
@@ -28,13 +30,14 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove, disable
     <View cssInterop={false} style={styles.row}>
       <Pressable
         cssInterop={false}
-        accessibilityLabel={`Sửa điểm dừng nghỉ ${index + 1}`}
+        accessibilityLabel={`Sửa điểm dừng ${index + 1}`}
         disabled={disabled}
         onPress={edit}
         style={styles.address}
       >
-        <Text cssInterop={false} style={styles.label}>
-          {index + 1}. {waypoint.location.label}
+        <RouteMarker kind="rest" index={index + 1} compact />
+        <Text cssInterop={false} style={styles.place}>
+          {waypoint.location.label}
         </Text>
       </Pressable>
       <Pressable
@@ -57,7 +60,7 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove, disable
       </Pressable>
       <Pressable
         cssInterop={false}
-        accessibilityLabel={`Xóa điểm dừng nghỉ ${index + 1}`}
+        accessibilityLabel={`Xóa điểm dừng ${index + 1}`}
         disabled={disabled}
         onPress={remove}
         style={styles.icon}
@@ -74,15 +77,18 @@ export function PublishWaypointList({
   onRemove,
   onMove,
   disabled,
+  calculating,
   renderDetails,
 }: Props) {
   return (
     <View cssInterop={false} style={styles.root}>
       <Text cssInterop={false} style={styles.title}>
-        Điểm dừng nghỉ (tùy chọn)
+        Điểm dừng
       </Text>
       <Text cssInterop={false} style={styles.hint}>
-        Nơi bạn dự định ghé/nghỉ; không giới hạn điểm đón, trả khách.
+        {waypoints.length
+          ? 'Khách chỉ được đón, trả tại các điểm trong lịch trình.'
+          : 'Điểm mới được tự xếp theo lộ trình.'}
       </Text>
       {waypoints.map((waypoint, index) => (
         <View cssInterop={false} key={waypoint.id} style={styles.stopCard}>
@@ -100,10 +106,10 @@ export function PublishWaypointList({
       ))}
       <Pressable
         cssInterop={false}
-        disabled={disabled || waypoints.length >= 5}
-        accessibilityLabel="Thêm điểm dừng nghỉ"
+        disabled={disabled || calculating || waypoints.length >= 5}
+        accessibilityLabel="Thêm điểm dừng"
         onPress={onAdd}
-        style={[styles.add, (disabled || waypoints.length >= 5) && styles.disabled]}
+        style={[styles.add, (disabled || calculating || waypoints.length >= 5) && styles.disabled]}
       >
         <Icon icon={Plus} size="md" tone="primary" />
         <Text cssInterop={false} style={styles.label}>
@@ -114,8 +120,14 @@ export function PublishWaypointList({
   );
 }
 const styles = StyleSheet.create({
-  root: { gap: 12 },
-  stopCard: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
+  root: { gap: 8 },
+  stopCard: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
   title: { fontWeight: '700', color: colors.text },
   hint: { fontSize: 12, color: colors.textSecondary },
   row: {
@@ -124,7 +136,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 12,
   },
-  address: { flex: 1, minHeight: 44, justifyContent: 'center', padding: 8 },
+  place: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text },
+  address: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flex: 1,
+    minHeight: 48,
+    padding: 8,
+  },
   label: { fontSize: 12, color: colors.primary },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.35 },
