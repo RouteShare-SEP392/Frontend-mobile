@@ -71,6 +71,7 @@
 
 ## Maps and location
 
+- Shared mobile itinerary timelines retain full endpoint addresses, shorten repeated locality details only at intermediate stops, and align times to the right. Show departure and wait only for positive waits.
 - Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Origin dots use the shared dark-green center and pale-green ring; passenger pickup pins remain green; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Driver maps use red-headed pushpins for passenger dropoffs and solid red teardrop pins for trip destinations. Keep GPS/navigation distinct and anchor circles at center, pins at tip.
 
 

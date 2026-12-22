@@ -16,7 +16,6 @@ import {
   ChevronUp,
   ChevronRight,
   Clock,
-  Coffee,
   Users,
   Ellipsis,
   Pencil,
@@ -27,7 +26,7 @@ import { Icon } from '@/components/ui/icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { CircleAlert, CircleCheck } from '@/components/ui/solid-icons';
 import { DriverEnrollmentList } from '@/components/recurring/driver-enrollment-list';
-import { RouteConnector } from '@/components/recurring/route-connector';
+import { ItineraryTimeline } from '@/components/common/itinerary-timeline';
 import { RecurringScheduleEditor } from '@/components/publish/recurring-schedule-editor';
 import React, { useCallback, useState } from 'react';
 
@@ -176,63 +175,38 @@ function TemplateList() {
             >
               <View className="flex-1 gap-3">
                 <View>
-                  {[
-                    {
-                      label: 'Xuất phát',
-                      name: t.originName,
-                      address: t.originAddress,
-                      time: t.localTime,
-                    },
-                    ...(t.restStopNames ?? []).map((name) => ({
-                      label: 'Điểm dừng',
-                      name,
-                      address: null,
-                      time: null,
-                    })),
-                    {
-                      label: 'Điểm đến',
-                      name: t.destinationName,
-                      address: t.destinationAddress,
-                      time: estimatedArrival(t),
-                    },
-                  ].map(({ label, name, address, time }, index) => {
-                    const hint = stopArea({ stopName: name, stopAddress: address ?? undefined });
-                    return (
-                      <View key={index} className="flex-row items-start gap-2">
-                        <View className="w-14">
-                          {time && (
-                            <>
-                              <Text className="font-bold text-ink">{time}</Text>
-                              {label === 'Điểm đến' && (
-                                <Text className="text-xs text-muted">Dự kiến</Text>
-                              )}
-                            </>
-                          )}
-                        </View>
-                        <RouteConnector
-                          continues={label !== 'Điểm đến'}
-                          fullRoute
-                          rest={label === 'Điểm dừng'}
-                        />
-                        <View className={label !== 'Điểm đến' ? 'flex-1 pb-3' : 'flex-1'}>
-                          {label === 'Điểm dừng' ? (
-                            <View className="flex-row items-center gap-1.5 rounded-lg bg-amber-50 px-2 py-1">
-                              <Coffee size={12} color={colors.warningStrong} />
-                              <Text className="flex-1 text-xs font-semibold text-amber-900">
-                                {name}
-                              </Text>
-                            </View>
-                          ) : (
-                            <>
-                              <Text className="text-xs text-muted">{label}</Text>
-                              <Text className="font-semibold text-ink">{name}</Text>
-                              {hint && <Text className="mt-0.5 text-sm text-muted">{hint}</Text>}
-                            </>
-                          )}
-                        </View>
-                      </View>
-                    );
-                  })}
+                  <ItineraryTimeline
+                    points={[
+                      {
+                        label: 'Xuất phát',
+                        name: t.originName,
+                        address: t.originAddress,
+                        time: t.localTime,
+                      },
+                      ...(t.restStopNames ?? []).map((name) => ({
+                        label: 'Điểm dừng',
+                        name,
+                        address: null,
+                        time: null,
+                      })),
+                      {
+                        label: 'Điểm đến',
+                        name: t.destinationName,
+                        address: t.destinationAddress,
+                        time: estimatedArrival(t),
+                      },
+                    ].map(({ name, address, time, label }) => ({
+                      label: [
+                        name,
+                        stopArea({ stopName: name, stopAddress: address ?? undefined }) ||
+                          (!name ? address : null),
+                      ]
+                        .filter(Boolean)
+                        .join(', '),
+                      time: time?.slice(0, 5),
+                      hint: label === 'Điểm đến' && time ? 'Dự kiến' + time.slice(5) : null,
+                    }))}
+                  />
                 </View>
                 <RecurringWeekdayChips weekdays={t.weekdays} />
               </View>

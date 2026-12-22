@@ -94,7 +94,8 @@ it('shows immediate stops once, wait departures and midnight changes', async () 
     />,
   );
   expect(view.getAllByText('23:30')).toHaveLength(1);
-  expect(view.queryByText(/Dừng 0 phút|Hồ Chí Minh/)).toBeNull();
+  expect(view.queryByText(/Dừng 0 phút/)).toBeNull();
+  expect(view.getAllByText('Hồ Chí Minh')).toHaveLength(2);
   expect(view.getByText(/Dừng 15 phút · Rời 00:05, 18 Th10 2026/)).toBeTruthy();
   const photo = view.getByLabelText('Ảnh xe Vios');
   expect(photo.props.resizeMode).toBe('contain');

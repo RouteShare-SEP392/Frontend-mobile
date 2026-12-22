@@ -45,6 +45,7 @@ Trip-search results sort the same eligible list: “Phù hợp nhất” ranks t
 
 ### Publication entry and mode selection
 
+- Shared mobile itinerary timelines retain full endpoint addresses, shorten repeated locality details only at intermediate stops, and align times to the right. Show departure and wait only for positive waits.
 - Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Origin dots use the shared dark-green center and pale-green ring; passenger pickup pins remain green; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Driver maps use a small green pin with a white center for pickup, a small red-headed pushpin with a dark gray needle for passenger dropoff, and a standard solid red pin for the trip destination. Numbered amber circles identify scheduled rests. Keep GPS/navigation distinct and anchor circles at center, pins at tip. Passenger live-trip map (17/11/2026): always shows a car icon for the vehicle (`vehicle` marker, rotated to heading — not the navigation arrow), their pickup as a green pin ("Điểm đón của bạn") for the whole ride including after BOARD, and their dropoff/destination as a red pin ("Điểm đến của bạn"); the passenger's own GPS dot disappears after BOARD. The driver's map shows the navigation marker and removes each resolved pickup.
 
 

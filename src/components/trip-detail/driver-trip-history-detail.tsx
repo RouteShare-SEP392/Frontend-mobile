@@ -5,7 +5,7 @@ import { ConfirmedPassengerItem } from '@/components/booking/driver-booking-item
 import { useQuery } from '@apollo/client/react';
 import { BOOKING_QUERY } from '@/graphql/queries/booking.queries';
 import type { BookingApi } from '@/types/booking-api';
-import { RouteEndpoints } from '@/components/common/route-endpoints';
+import { TripItinerary } from './trip-itinerary';
 import { EndedReasonNote } from '@/components/trips/ended-reason-note';
 import { publishedTripStatusParts } from '@/lib/booking-status-copy';
 import { RouteMap } from '@/components/map/route-map';
@@ -17,7 +17,7 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import type { PublishedTripDetail } from '@/hooks/use-published-trip-detail';
 import { TRIP_STATUS_LABELS } from '@/hooks/use-published-trip-detail';
 import { storedTripMap } from '@/lib/stored-trip-itinerary';
-import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
+import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 
 export function DriverTripHistoryDetail({
   trip,
@@ -54,9 +54,6 @@ export function DriverTripHistoryDetail({
   ]
     .filter(Boolean)
     .join(' · ');
-
-  const originTime = formatVietnamTimeHm(trip.actualStartedAt ?? trip.departureTime);
-  const destinationTime = formatVietnamTimeHm(trip.actualCompletedAt ?? trip.estimatedArrivalTime);
 
   return (
     <Screen
@@ -138,29 +135,15 @@ export function DriverTripHistoryDetail({
               <Text className="shrink text-right text-sm text-muted">{metrics}</Text>
             ) : null}
           </View>
-          <RouteEndpoints
-            timeline
-            origin={origin?.label || 'Chưa có điểm xuất phát'}
-            destination={destination?.label || 'Chưa có điểm đến'}
-            originHint={
-              originTime
-                ? (trip.actualStartedAt ? 'Đã xuất phát: ' : 'Dự kiến: ') + originTime
-                : null
-            }
-            destinationHint={
-              destinationTime
-                ? (trip.actualCompletedAt ? 'Kết thúc: ' : 'Dự kiến: ') + destinationTime
-                : null
-            }
-            stops={waypointMarkers.map(({ label, id }) => {
-              const stop = trip.stops.find((item) => item.id === id);
-              return {
-                label: stop?.stopName || stop?.stopAddress || 'Điểm dừng ' + label,
-                hint: formatVietnamTimeHm(stop?.plannedArrivalTime),
-              };
-            })}
-            maxStops={waypointMarkers.length}
-            numberOfLines={0}
+          <TripItinerary
+            embedded
+            stops={trip.stops}
+            history={{
+              start: trip.actualStartedAt,
+              end: trip.actualCompletedAt,
+              departure: trip.departureTime,
+              arrival: trip.estimatedArrivalTime,
+            }}
           />
         </View>
       </View>
