@@ -259,4 +259,4 @@
 - Use “điểm dừng” consistently for planned intermediate stops in Vietnamese UI and server messages. Preserve user-entered place names.
 
 - Mobile trip publishing inserts each new intermediate stop on the nearest leg of the current polyline using local projection and one preview with whole-route caching while preserving existing stop order, IDs and departure choices. Manual reordering takes precedence. Show compact stop labels from zoom 16.
-- Publication previews show prominent local times beside stop names, dates at day changes, departures only for waits and the vehicle photo on the right.
+- Publication previews show prominent local times beside stop names, dates at day changes, departures only for waits and a shared illustrated vehicle card with one uncropped image in a full-height right panel blended into the pale green background. Use a type icon only when the photo is unavailable.

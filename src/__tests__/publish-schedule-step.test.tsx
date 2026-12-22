@@ -96,7 +96,10 @@ it('shows immediate stops once, wait departures and midnight changes', async () 
   expect(view.getAllByText('23:30')).toHaveLength(1);
   expect(view.queryByText(/Dừng 0 phút|Hồ Chí Minh/)).toBeNull();
   expect(view.getByText(/Dừng 15 phút · Rời 00:05, 18 Th10 2026/)).toBeTruthy();
-  expect(view.getByLabelText('Ảnh xe Vios')).toBeTruthy();
+  const photo = view.getByLabelText('Ảnh xe Vios');
+  expect(photo.props.resizeMode).toBe('contain');
+  await fireEvent(photo, 'error');
+  expect(view.queryByLabelText('Ảnh xe Vios')).toBeNull();
 });
 
 it('keeps place names and distinct cities while shortening shared city aliases', () => {
