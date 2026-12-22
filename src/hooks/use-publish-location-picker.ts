@@ -164,7 +164,7 @@ export function usePublishLocationPicker(bindings: Bindings) {
         ? 'Chọn điểm xuất phát'
         : target === 'destination'
           ? 'Chọn điểm đến'
-          : 'Chọn điểm dừng nghỉ',
+          : 'Chọn điểm dừng',
     initialLocation: candidate ?? initialLocation,
     query: search.query,
     setQuery: search.setQuery,

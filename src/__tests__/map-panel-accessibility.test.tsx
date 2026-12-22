@@ -41,18 +41,18 @@ jest.mock('@gorhom/bottom-sheet', () => {
 it('uses measured container height and ignores transient zero layouts without hiding the panel', async () => {
   const screen = await render(
     <MapSheetLayout renderMap={() => null}>
-      <Text>Xác nhận điểm nghỉ</Text>
+      <Text>Xác nhận điểm dừng</Text>
     </MapSheetLayout>,
   );
-  expect(screen.queryByText('Xác nhận điểm nghỉ')).toBeNull();
+  expect(screen.queryByText('Xác nhận điểm dừng')).toBeNull();
   const root = screen.getByTestId('map-sheet-layout');
   await fireEvent(root, 'layout', { nativeEvent: { layout: { width: 0, height: 0 } } });
-  expect(screen.queryByText('Xác nhận điểm nghỉ')).toBeNull();
+  expect(screen.queryByText('Xác nhận điểm dừng')).toBeNull();
   await fireEvent(root, 'layout', { nativeEvent: { layout: { width: 360, height: 720 } } });
   expect(mockContainerLayout.value.height).toBe(720);
   await fireEvent(root, 'layout', { nativeEvent: { layout: { width: 0, height: 0 } } });
   expect(mockContainerLayout.value.height).toBe(720);
-  expect(screen.getByText('Xác nhận điểm nghỉ')).toBeTruthy();
+  expect(screen.getByText('Xác nhận điểm dừng')).toBeTruthy();
 });
 it('keeps the expanded map strip clear of the floating header', async () => {
   const frames: MapSheetFrame[] = [];
@@ -95,7 +95,7 @@ it('keeps the native driver panel visible across map updates and expands with it
       ratios={[0.34, 0.65, 0.9]}
       renderMap={() => <Text>{label}</Text>}
     >
-      <Text>Bắt đầu nghỉ</Text>
+      <Text>Bắt đầu dừng</Text>
     </MapSheetLayout>
   );
   const screen = await render(renderPanel('Map đang tải'));
@@ -106,7 +106,7 @@ it('keeps the native driver panel visible across map updates and expands with it
     594,
   );
   await screen.rerender(renderPanel('Map đã tải xong'));
-  expect(screen.getByText('Bắt đầu nghỉ')).toBeTruthy();
+  expect(screen.getByText('Bắt đầu dừng')).toBeTruthy();
   expect(StyleSheet.flatten(screen.getByTestId('native-map-panel').props.style).top).toBeCloseTo(
     594,
   );

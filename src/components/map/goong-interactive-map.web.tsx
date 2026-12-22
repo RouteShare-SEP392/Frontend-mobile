@@ -1,3 +1,4 @@
+import { restMapOverlay } from '@/lib/rest-map-overlay';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import goongjs, {
@@ -17,30 +18,57 @@ import {
   ORIGIN_DOT,
   driverPinStyle,
   restDotSize,
+  routeWidth,
 } from '@/lib/route-marker-presentation';
 import { motorbikeMarkerSvg } from './motorbike-marker-shape';
 import { MOTORBIKE_MARKER_PALETTE } from './top-down-motorbike';
 import { colors, mapColors } from '@/theme/colors';
 
 const EMPTY_POINTS: NonNullable<GoongMapProps['polyline']> = [];
+function paintStop(el: HTMLElement, zoom: number, selected: boolean) {
+  const size = selected ? 20 : restDotSize(zoom);
+  el.style.display = zoom <= 11 ? 'none' : 'flex';
+  const name = el.querySelector('small');
+  if (name) name.style.display = zoom >= 16 && !selected ? 'block' : 'none';
+  const dot = el.firstElementChild as HTMLElement;
+  Object.assign(dot.style, {
+    display: 'grid',
+    placeItems: 'center',
+    width: size + 'px',
+    height: size + 'px',
+    borderRadius: '50%',
+    border: '1px solid ' + (selected ? colors.white : colors.primary),
+    background: selected ? colors.warning : colors.white,
+    fontSize: selected ? '12px' : '0px',
+  });
+}
 const EMPTY_MARKERS: NonNullable<GoongMapProps['markers']> = [];
 export function GoongInteractiveMap(props: GoongMapProps) {
   const {
     height,
     center,
     zoom = 12,
-    markers = EMPTY_MARKERS,
+    markers: sourceMarkers = EMPTY_MARKERS,
     polyline = EMPTY_POINTS,
     contextPolyline = EMPTY_POINTS,
-    accessLines,
+    accessLines: sourceLines,
     routeColor = colors.primary,
     fitPoints,
     fitPadding,
-    maxZoom = 17,
+    maxZoom = 19,
     cameraRequest,
     cameraMode = 'route',
     style,
   } = props;
+  const { markers, accessLines } = React.useMemo(
+    () =>
+      restMapOverlay(
+        sourceMarkers,
+        contextPolyline.length > 1 ? contextPolyline : polyline,
+        sourceLines,
+      ),
+    [sourceMarkers, polyline, contextPolyline, sourceLines],
+  );
   const nodeRef = useRef<React.ComponentRef<typeof View>>(null);
   const mapRef = useRef<Map | null>(null);
   const latest = useRef(props);
@@ -94,8 +122,17 @@ export function GoongInteractiveMap(props: GoongMapProps) {
       }
     };
     const onError = () => setError('Không tải được bản đồ. Vui lòng kiểm tra kết nối và thử lại.');
-    const onPress = (event: MapMouseEvent) =>
+    const clearStop = () => {
+      node.querySelectorAll<HTMLElement>('[data-selected]').forEach((el) => {
+        delete el.dataset.selected;
+        el.querySelector('aside')?.remove();
+        paintStop(el, map.getZoom(), false);
+      });
+    };
+    const onPress = (event: MapMouseEvent) => {
+      clearStop();
       latest.current.onMapPress?.(event.lngLat.lat, event.lngLat.lng);
+    };
     const onMove = (event: { originalEvent?: unknown }) => {
       if (event.originalEvent) latest.current.onCameraMove?.();
     };
@@ -119,12 +156,15 @@ export function GoongInteractiveMap(props: GoongMapProps) {
     map.on('click', onPress);
     map.on('movestart', onMove);
     const resizeRestDots = () => {
-      const size = `${restDotSize(map.getZoom())}px`;
-      node.querySelectorAll<HTMLElement>('[data-rest-dot]').forEach((element) => {
-        Object.assign(element.style, { width: size, height: size });
-      });
+      if (map.getLayer('route-line')) {
+        map.setPaintProperty('route-line', 'line-width', routeWidth(map.getZoom()));
+        map.setPaintProperty('route-outline', 'line-width', routeWidth(map.getZoom()) + 1);
+      }
+      node
+        .querySelectorAll<HTMLElement>('[data-rest-dot]')
+        .forEach((el) => paintStop(el, map.getZoom(), el.dataset.selected === 'true'));
     };
-    map.on('zoomend', resizeRestDots);
+    map.on('zoom', resizeRestDots);
     map.on('zoomstart', onZoomStart);
     map.on('moveend', onIdle);
     if (map.loaded()) onLoad();
@@ -133,7 +173,7 @@ export function GoongInteractiveMap(props: GoongMapProps) {
       map.off('error', onError);
       map.off('click', onPress);
       map.off('movestart', onMove);
-      map.off('zoomend', resizeRestDots);
+      map.off('zoom', resizeRestDots);
       map.off('zoomstart', onZoomStart);
       map.off('moveend', onIdle);
       markerRefs.current.forEach((marker) => marker.remove());
@@ -213,15 +253,23 @@ export function GoongInteractiveMap(props: GoongMapProps) {
       } else {
         map.addSource('route', { type: 'geojson', data });
         map.addLayer({
+          id: 'route-outline',
+          type: 'line',
+          source: 'route',
+          paint: { 'line-color': colors.primary, 'line-width': routeWidth(map.getZoom()) + 1 },
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+        });
+        map.addLayer({
           id: 'route-line',
           type: 'line',
           source: 'route',
-          paint: { 'line-color': routeColor, 'line-width': 5 },
+          paint: { 'line-color': routeColor, 'line-width': routeWidth(map.getZoom()) },
           layout: { 'line-cap': 'round', 'line-join': 'round' },
         });
       }
     } else {
       if (map.getLayer('route-line')) map.removeLayer('route-line');
+      if (map.getLayer('route-outline')) map.removeLayer('route-outline');
       if (map.getSource('route')) map.removeSource('route');
     }
     markerRefs.current.forEach((marker) => marker.remove());
@@ -240,11 +288,47 @@ export function GoongInteractiveMap(props: GoongMapProps) {
       element.setAttribute('role', 'button');
       element.setAttribute('aria-label', marker.title ?? 'Điểm trên tuyến');
       element.tabIndex = 0;
-      element.onclick = () => latest.current.onMarkerPress?.(marker);
+      element.onclick = (event) => {
+        if (
+          marker.variant === 'rest-dot' &&
+          latest.current.interactive !== false &&
+          (latest.current.cameraMode ?? 'route') === 'route'
+        ) {
+          event.stopPropagation();
+          map.easeTo({
+            center: [marker.longitude, marker.latitude],
+            zoom: Math.min(latest.current.maxZoom ?? 19, Math.max(map.getZoom(), 17)),
+          });
+          element.parentElement?.querySelectorAll<HTMLElement>('[data-selected]').forEach((el) => {
+            delete el.dataset.selected;
+            el.querySelector('aside')?.remove();
+            paintStop(el, map.getZoom(), false);
+          });
+          element.dataset.selected = 'true';
+          paintStop(element, map.getZoom(), true);
+          if (!latest.current.onMarkerPress) {
+            const info = document.createElement('aside');
+            info.textContent = ['Điểm dừng ' + (marker.label ?? ''), marker.title, marker.detail]
+              .filter(Boolean)
+              .join(' · ');
+            Object.assign(info.style, {
+              position: 'absolute',
+              width: '190px',
+              bottom: '72px',
+              background: 'white',
+              padding: '10px',
+              borderRadius: '10px',
+              color: colors.primary,
+            });
+            element.appendChild(info);
+          }
+        }
+        latest.current.onMarkerPress?.(marker);
+      };
       element.onkeydown = (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          latest.current.onMarkerPress?.(marker);
+          element.click();
         }
       };
       Object.assign(element.style, {
@@ -307,13 +391,33 @@ export function GoongInteractiveMap(props: GoongMapProps) {
           boxSizing: 'border-box',
         });
       } else if (marker.variant === 'rest-dot') {
-        const updateSize = () => {
-          const size = `${restDotSize(map.getZoom())}px`;
-          Object.assign(element.style, { width: size, height: size });
-        };
-        Object.assign(element.style, { backgroundColor: marker.color, boxSizing: 'border-box' });
-        updateSize();
+        element.textContent = '';
+        const dot = document.createElement('span');
+        dot.textContent = marker.label ?? '';
+        element.appendChild(dot);
+        if (marker.title) {
+          const name = document.createElement('small');
+          name.textContent = marker.title.split(',')[0];
+          Object.assign(name.style, {
+            position: 'absolute',
+            left: '32px',
+            width: '140px',
+            fontSize: '13px',
+            fontWeight: '600',
+            color: colors.text,
+            textShadow: '0 0 3px white,0 0 3px white',
+            pointerEvents: 'none',
+          });
+          element.appendChild(name);
+        }
+        Object.assign(element.style, {
+          width: '40px',
+          height: '40px',
+          background: 'transparent',
+          border: 'none',
+        });
         element.dataset.restDot = 'true';
+        paintStop(element, map.getZoom(), false);
       } else if (
         marker.variant === 'itinerary' &&
         marker.role === 'waypoint' &&

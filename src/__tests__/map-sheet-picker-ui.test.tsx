@@ -117,35 +117,38 @@ it('cancels without sending the pin to the caller', async () => {
   expect(onConfirm).not.toHaveBeenCalled();
 });
 
-it('shows the reference route and blocks a waypoint pin outside its corridor', async () => {
+it.each([1000, 0])('applies the waypoint distance policy at %i meters', async (limit) => {
   jest.useFakeTimers({ advanceTimers: true });
   mockReverse.mockResolvedValue({ data: { reverseGeocode: { label: 'Ngoài tuyến' } } });
   const routeContext = {
     baselineRouteId: 'id',
-    maxWaypointDistanceMeters: 1000,
-    allowedAreaGeoJson: JSON.stringify({
-      type: 'Feature',
-      properties: {},
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [106.6, 10.79],
-            [106.9, 10.79],
-            [106.9, 10.81],
-            [106.6, 10.81],
-            [106.6, 10.79],
-          ],
-        ],
-      },
-    }),
+    maxWaypointDistanceMeters: limit,
+    allowedAreaGeoJson:
+      limit === 0
+        ? ''
+        : JSON.stringify({
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [106.6, 10.79],
+                  [106.9, 10.79],
+                  [106.9, 10.81],
+                  [106.6, 10.81],
+                  [106.6, 10.79],
+                ],
+              ],
+            },
+          }),
     points: [a, { latitude: 10.8, longitude: 106.8 }],
     markers: [],
   };
   const screen = await render(
     <MapPickerModal
       visible
-      title="Chọn điểm nghỉ"
+      title="Chọn điểm dừng"
       initialLocation={a}
       routeContext={routeContext}
       onClose={() => {}}
@@ -159,8 +162,13 @@ it('shows the reference route and blocks a waypoint pin outside its corridor', a
   await act(async () => {
     await jest.advanceTimersByTimeAsync(500);
   });
-  expect(screen.getByText(/Ngoài vùng cho phép/)).toBeTruthy();
-  expect(screen.queryByText('Trong vùng cho phép')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Xác nhận điểm nghỉ' })).toBeDisabled();
+  const confirm = screen.getByRole('button', { name: 'Xác nhận điểm dừng' });
+  if (limit === 0) {
+    expect(screen.queryByText('Ngoài vùng cho phép')).toBeNull();
+    expect(confirm).toBeEnabled();
+  } else {
+    expect(screen.getByText(/Ngoài vùng cho phép/)).toBeTruthy();
+    expect(confirm).toBeDisabled();
+  }
   jest.useRealTimers();
 });

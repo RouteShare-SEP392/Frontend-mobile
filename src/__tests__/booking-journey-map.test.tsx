@@ -79,7 +79,7 @@ it('shows both saved routes together with plain passenger pins, rest stops and n
   await act(async () => {
     mockMapProps.onMarkerPress?.(mockMapProps.markers![1]);
   });
-  expect(view.getByText('Nghỉ: Nghỉ')).toBeTruthy();
+  expect(view.getByText('Điểm dừng: Nghỉ')).toBeTruthy();
   expect(view.getByText(/Đến .*08:10.*Rời .*08:20/)).toBeTruthy();
 });
 

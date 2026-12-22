@@ -55,7 +55,7 @@ export function buildActiveTripMarkers(
         : g.items
             .map(
               (m) =>
-                `${m.type === 'PICKUP' ? 'Đón' : m.type === 'DROPOFF' ? 'Trả' : m.type === 'DESTINATION' ? 'Kết thúc chuyến ·' : 'Điểm nghỉ ·'} ${m.passengerName ?? m.label}`,
+                `${m.type === 'PICKUP' ? 'Đón' : m.type === 'DROPOFF' ? 'Trả' : m.type === 'DESTINATION' ? 'Kết thúc chuyến ·' : 'Điểm dừng ·'} ${m.passengerName ?? m.label}`,
             )
             .join(' · '),
     };

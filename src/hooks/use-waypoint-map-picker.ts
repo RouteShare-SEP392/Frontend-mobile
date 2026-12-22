@@ -12,14 +12,15 @@ export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: M
       (context
         ? {
             ...context.points[Math.floor(context.points.length / 2)],
-            label: 'Chọn điểm nghỉ trên tuyến',
+            label: 'Chọn điểm dừng',
           }
         : undefined),
     context ? initial : undefined,
   );
   const livePoint = picker.pin;
-  const raw = context?.allowedAreaGeoJson,
-    points = context?.points;
+  const restricted = Boolean(context && context.maxWaypointDistanceMeters !== 0);
+  const raw = restricted ? context?.allowedAreaGeoJson : undefined;
+  const points = restricted ? context?.points : undefined;
   const area = useMemo(() => {
     try {
       return raw ? parseAllowedArea(raw) : undefined;
@@ -34,7 +35,8 @@ export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: M
       return null;
     }
   }, [points, livePoint]);
-  const inRange = !context || Boolean(area && livePoint && isPointInAllowedArea(livePoint, area));
+  const inRange =
+    !restricted || Boolean(area && livePoint && isPointInAllowedArea(livePoint, area));
   const suggestion =
     context &&
     area &&
@@ -48,12 +50,12 @@ export function useWaypointMapPicker(context?: WaypointRouteContext, initial?: M
       : null;
   const validateConfirmation = useCallback(
     (point: GoongCoordinate) => {
-      if (context && (!area || !isPointInAllowedArea(point, area))) {
+      if (restricted && (!area || !isPointInAllowedArea(point, area))) {
         return false;
       }
       return true;
     },
-    [context, area],
+    [restricted, area],
   );
   return {
     picker,

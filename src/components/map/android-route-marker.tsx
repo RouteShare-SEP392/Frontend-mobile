@@ -8,7 +8,7 @@ import {
 } from '@/lib/route-marker-presentation';
 import { RouteMarker } from '@/components/common/route-marker';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, mapColors } from '@/theme/colors';
 import { TopDownCar } from './top-down-car';
@@ -17,6 +17,7 @@ import type { GoongMapMarker } from './goong-map.types';
 interface Props {
   variant?: GoongMapMarker['variant'];
   vehicleType?: GoongMapMarker['vehicleType'];
+  selected?: boolean;
   compact?: boolean;
   bearing?: number;
   mapBearing?: number;
@@ -35,23 +36,52 @@ export function AndroidRouteMarker({
   variant,
   vehicleType,
   bearing,
+  selected = false,
   compact,
   mapBearing = 0,
   mapZoom = 14,
 }: Props) {
   if (variant === 'rest-dot' || variant === 'requested-dot') {
-    const size = variant === 'requested-dot' ? 12 : restDotSize(mapZoom);
+    const rest = variant === 'rest-dot';
+    const size = !rest ? 12 : selected ? 20 : restDotSize(mapZoom);
+    if (!size) return null;
     return (
       <View
         style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: color ?? colors.warning,
-          borderColor: colors.white,
-          borderWidth: 1,
+          width: rest ? 40 : size,
+          height: rest ? 40 : size,
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
-      />
+      >
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            backgroundColor: rest ? (selected ? colors.warning : colors.white) : color,
+            borderColor: rest && !selected ? colors.primary : colors.white,
+            borderWidth: 1,
+          }}
+        >
+          {selected && markerLabel ? (
+            <Text
+              allowFontScaling={false}
+              style={{
+                fontSize: Math.round(size * 0.6),
+                lineHeight: size - 2,
+                includeFontPadding: false,
+                fontWeight: '700',
+                color: colors.white,
+              }}
+            >
+              {markerLabel}
+            </Text>
+          ) : null}
+        </View>
+      </View>
     );
   }
   if (variant === 'navigation' || variant === 'vehicle') {
@@ -120,7 +150,7 @@ export function AndroidRouteMarker({
           ? 'Điểm xuất phát'
           : role === 'destination'
             ? 'Điểm đến'
-            : `Điểm nghỉ ${markerLabel ?? ''}`)
+            : `Điểm dừng ${markerLabel ?? ''}`)
       }
     >
       <RouteMarker
