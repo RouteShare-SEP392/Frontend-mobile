@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { usePublishLocationPicker } from '../hooks/use-publish-location-picker';
-const place = { placeId: 'place', label: 'Điểm nghỉ', latitude: 10, longitude: 106 };
+const place = { placeId: 'place', label: 'Điểm dừng', latitude: 10, longitude: 106 };
 const mockResolve = jest.fn();
 jest.mock('../hooks/use-place-search', () => ({
   MIN_PLACE_QUERY_LENGTH: 3,

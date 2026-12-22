@@ -35,6 +35,7 @@ export function PublishWaypointEditor({
             ),
             baselineRouteId: w.baseline.baseline.baselineRouteId,
             points: w.baseline.baseline.route.points,
+            displayPoints: w.isRouteCurrent ? w.routeData?.points : [],
             allowedAreaGeoJson: w.baseline.baseline.allowedAreaGeoJson,
             maxWaypointDistanceMeters: w.baseline.baseline.maxWaypointDistanceMeters,
             markers: [
@@ -55,18 +56,30 @@ export function PublishWaypointEditor({
                 ...p.location,
                 id: p.id,
                 role: 'waypoint' as const,
+                variant: 'rest-dot' as const,
+                hideRestConnector: true,
+                title: p.location.label,
                 color: colors.warning,
                 label: String(i + 1),
               })),
             ],
           }
         : undefined,
-    [w.baseline.baseline, w.origin, w.destination, w.waypoints, editingId],
+    [
+      w.isRouteCurrent,
+      w.routeData,
+      w.baseline.baseline,
+      w.origin,
+      w.destination,
+      w.waypoints,
+      editingId,
+    ],
   );
   return (
     <View cssInterop={false} style={styles.root}>
       <PublishWaypointList
         waypoints={w.waypoints}
+        calculating={w.previewLoading}
         onAdd={loc.addWaypointLocation}
         onEdit={loc.editWaypoint}
         onRemove={w.removeWaypoint}
@@ -105,7 +118,7 @@ export function PublishWaypointEditor({
       )}
       {!w.isRouteCurrent && !w.previewLoading && w.baseline.isConfirmed && (
         <Pressable cssInterop={false} onPress={w.recomputeRoute}>
-          <Text cssInterop={false}>Thử lại tuyến qua điểm nghỉ</Text>
+          <Text cssInterop={false}>Thử lại tuyến qua điểm dừng</Text>
         </Pressable>
       )}
       <Modal
@@ -117,7 +130,7 @@ export function PublishWaypointEditor({
         {loc.isMapOpen && context ? (
           <GestureHandlerRootView style={styles.root}>
             <PickerContent
-              title="Chọn điểm nghỉ gần tuyến"
+              title="Chọn điểm dừng gần tuyến"
               initialLocation={loc.initialLocation ?? undefined}
               routeContext={context}
               routeBusy={!w.canAddWaypoints || w.baseline.busy}
@@ -142,8 +155,8 @@ export function PublishWaypointEditor({
               autoFocus
               value={loc.query}
               onChangeText={loc.setQuery}
-              placeholder="Tìm địa chỉ điểm nghỉ gần tuyến"
-              accessibilityLabel="Tìm địa chỉ điểm nghỉ"
+              placeholder="Tìm địa chỉ điểm dừng gần tuyến"
+              accessibilityLabel="Tìm địa chỉ điểm dừng"
               style={styles.input}
             />
             {w.settingsError && (

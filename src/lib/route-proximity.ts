@@ -83,7 +83,7 @@ export function parseAllowedArea(raw: string): Feature<Polygon | MultiPolygon> {
     !Array.isArray(value.geometry.coordinates) ||
     !value.geometry.coordinates.length
   )
-    throw new Error('Không thể tải vùng chọn điểm nghỉ.');
+    throw new Error('Không thể tải vùng chọn điểm dừng.');
   const polygons =
     value.geometry.type === 'Polygon' ? [value.geometry.coordinates] : value.geometry.coordinates;
   for (const polygon of polygons) {
@@ -142,4 +142,21 @@ export function isPointInAllowedArea(
     const holes = polygon.slice(1).map(ringState);
     return !holes.includes('inside');
   });
+}
+
+/** Leg i ends at stop i (or the destination). Prefer the first pass on ties. */
+export function waypointInsertionIndex(
+  point: GoongCoordinate,
+  legs: readonly { points: readonly GoongCoordinate[] }[],
+) {
+  let index = 0;
+  let closest = Infinity;
+  legs.forEach((leg, i) => {
+    const { distanceMeters } = nearestRoutePoint(point, leg.points);
+    if (distanceMeters < closest) {
+      index = i;
+      closest = distanceMeters;
+    }
+  });
+  return index;
 }

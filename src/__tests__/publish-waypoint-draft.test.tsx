@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { usePublishWaypoints } from '../hooks/use-publish-waypoints';
-const location = { label: 'Điểm nghỉ', latitude: 10, longitude: 106 };
+const location = { label: 'Điểm dừng', latitude: 10, longitude: 106 };
 it('caps waypoints and keeps selected times attached to stable ids on reorder', async () => {
   const invalidate = jest.fn();
   const { result } = await renderHook(() => usePublishWaypoints(invalidate));

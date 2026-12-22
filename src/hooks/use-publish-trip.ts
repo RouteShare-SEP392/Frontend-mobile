@@ -20,7 +20,12 @@ import {
 } from '@/lib/publish-trip-errors';
 import { usePublishBaseline } from './use-publish-baseline';
 import { usePublishWallet } from '@/hooks/use-publish-wallet';
-import { nearestRoutePoint, parseAllowedArea, isPointInAllowedArea } from '@/lib/route-proximity';
+import {
+  waypointInsertionIndex,
+  nearestRoutePoint,
+  parseAllowedArea,
+  isPointInAllowedArea,
+} from '@/lib/route-proximity';
 import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import { useMutation, useLazyQuery, useQuery } from '@apollo/client/react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -99,12 +104,6 @@ export function usePublishTrip(
   const [requestedLuggage, setLuggageAllowed] = useState<
     'NO_LUGGAGE' | 'SMALL' | 'MEDIUM' | 'LARGE'
   >('MEDIUM');
-  const [policyOverride, setBookingPointPolicy] = useState<
-    'PUBLISHED_STOPS_V1' | 'ALONG_ROUTE_V1'
-  >();
-  const [meetingStops, setMeetingStops] = useState<
-    Record<string, { pickup?: boolean; dropoff?: boolean }>
-  >({});
   const [isInstantBooking, setIsInstantBooking] = useState<boolean>(false);
 
   // Step 2: Route Points
@@ -123,8 +122,9 @@ export function usePublishTrip(
   }, []);
   const waypointDraft = usePublishWaypoints(invalidateRoute);
   const { waypoints } = waypointDraft;
-  const bookingPointPolicy =
-    policyOverride ?? (waypoints.length ? 'PUBLISHED_STOPS_V1' : 'ALONG_ROUTE_V1');
+  const bookingPointPolicy: 'PUBLISHED_STOPS_V1' | 'ALONG_ROUTE_V1' = waypoints.length
+    ? 'PUBLISHED_STOPS_V1'
+    : 'ALONG_ROUTE_V1';
   useEffect(
     () => () => {
       routeVersion.current += 1;
@@ -296,15 +296,6 @@ export function usePublishTrip(
         setSeatsOffered(trip.totalSeatsOffered);
         setLuggageAllowed(trip.luggageAllowed ?? 'MEDIUM');
         setIsInstantBooking(trip.isInstantBooking);
-        setBookingPointPolicy(trip.bookingPointPolicy ?? 'ALONG_ROUTE_V1');
-        setMeetingStops(
-          Object.fromEntries(
-            trip.waypoints.map((stop, index) => [
-              'template-' + index,
-              { pickup: stop.allowsPickup ?? true, dropoff: stop.allowsDropoff ?? true },
-            ]),
-          ),
-        );
         setCostPerKm(trip.costPerKm);
         setDriverNotes(trip.driverNotes ?? '');
         setRecurringWeekdays(template.weekdays);
@@ -383,27 +374,35 @@ export function usePublishTrip(
   );
   const validateWaypoint = (location: GeoAddress): boolean => {
     if (submitInFlight.current || !canAddWaypoints || !baseline.baseline) {
-      setSubmissionError('Vui lòng xác nhận tuyến trước khi thêm điểm nghỉ.');
+      setSubmissionError('Vui lòng xác nhận tuyến trước khi thêm điểm dừng.');
       return false;
+    }
+    if (baseline.baseline.maxWaypointDistanceMeters === 0) {
+      setSubmissionError(null);
+      return true;
     }
     try {
       const { distanceMeters } = nearestRoutePoint(location, baseline.baseline.route.points);
       if (!isPointInAllowedArea(location, parseAllowedArea(baseline.baseline.allowedAreaGeoJson))) {
         setSubmissionError(
-          `Điểm nghỉ cách tuyến khoảng ${Math.ceil(distanceMeters)} m, tối đa ${baseline.baseline.maxWaypointDistanceMeters} m. Vui lòng chọn lại.`,
+          `Điểm dừng cách tuyến khoảng ${Math.ceil(distanceMeters)} m, tối đa ${baseline.baseline.maxWaypointDistanceMeters} m. Vui lòng chọn lại.`,
         );
         return false;
       }
       setSubmissionError(null);
       return true;
     } catch {
-      setSubmissionError('Không thể kiểm tra vị trí điểm nghỉ. Vui lòng xác nhận lại tuyến.');
+      setSubmissionError('Không thể kiểm tra vị trí điểm dừng. Vui lòng xác nhận lại tuyến.');
       return false;
     }
   };
   const addWaypoint = (location: GeoAddress) => {
     if (!validateWaypoint(location)) return false;
-    waypointDraft.addWaypoint(location);
+    const index =
+      isRouteCurrent && waypoints.length > 0 && routeData?.legs.length === waypoints.length + 1
+        ? waypointInsertionIndex(location, routeData.legs)
+        : waypoints.length;
+    waypointDraft.addWaypoint(location, index);
     return true;
   };
   const updateWaypoint = (id: string, location: GeoAddress) => {
@@ -498,8 +497,16 @@ export function usePublishTrip(
         },
       });
       if (version !== routeVersion.current) return;
-      if (res.data?.previewTripRoute?.legs.length !== waypoints.length + 1) throw new Error();
-      setRouteData(res.data.previewTripRoute);
+      const preview = res.data?.previewTripRoute;
+      if (
+        !preview ||
+        preview.legs.length !== waypoints.length + 1 ||
+        !(preview.points?.length >= 2) ||
+        preview.legs.some((leg) => !(leg.points?.length >= 2))
+      )
+        throw new Error();
+      if (!Number.isFinite(preview.distanceMeters)) throw new Error();
+      setRouteData(preview);
       setRouteCurrent(true);
       setSubmissionError(null);
     } catch (error) {
@@ -569,7 +576,6 @@ export function usePublishTrip(
     destination,
     waypoints,
     bookingPointPolicy,
-    meetingStops,
     baselineId,
     costPerKm,
     seatsOffered,
@@ -703,8 +709,8 @@ export function usePublishTrip(
         waypoints: waypoints.map((p) => ({
           ...(!editingTrip && bookingPointPolicy === 'PUBLISHED_STOPS_V1'
             ? {
-                allowsPickup: meetingStops[p.id]?.pickup ?? true,
-                allowsDropoff: meetingStops[p.id]?.dropoff ?? true,
+                allowsPickup: true,
+                allowsDropoff: true,
               }
             : {}),
           stopName: p.location.label.split(',')[0],
@@ -824,8 +830,6 @@ export function usePublishTrip(
     setOrigin(null);
     setDestination(null);
     setCostPerKm(undefined);
-    setBookingPointPolicy(undefined);
-    setMeetingStops({});
     waypointDraft.resetWaypoints();
     setCurrentStep(1);
   };
@@ -857,12 +861,9 @@ export function usePublishTrip(
     setLuggageAllowed,
     isInstantBooking,
     bookingPointPolicy,
-    setBookingPointPolicy,
-    meetingStops,
-    setMeetingStops,
     setIsInstantBooking: editingTrip ? () => {} : setIsInstantBooking,
     // Step 2
-    ...waypointDraft,
+    waypoints,
     removeWaypoint: (id: string) => {
       if (!submitInFlight.current && !submissionSuccess) waypointDraft.removeWaypoint(id);
     },

@@ -26,7 +26,7 @@ export function tripRouteError(error: unknown): { message: string; baselineInval
   }
   // Chỉ hiển thị lỗi nghiệp vụ có mẫu tiếng Việt cố định; không forward SQL/stack/English.
   return {
-    message: 'Không thể cập nhật tuyến qua điểm nghỉ. Vui lòng kiểm tra vị trí hoặc thử lại.',
+    message: 'Không thể cập nhật tuyến qua điểm dừng. Vui lòng kiểm tra vị trí hoặc thử lại.',
     baselineInvalid: false,
   };
 }
@@ -45,7 +45,7 @@ const publishBusinessMessages = new Set([
   'Lịch đã thay đổi. Vui lòng xem trước lại.',
   'Mã yêu cầu đã được dùng cho một thay đổi mẫu lịch khác.',
   'Bạn không có quyền truy cập lịch định kỳ này.',
-  'Giới hạn điểm nghỉ đã thay đổi. Vui lòng chỉnh mẫu và xác nhận lại tuyến gốc.',
+  'Giới hạn điểm dừng đã thay đổi. Vui lòng chỉnh mẫu và xác nhận lại tuyến gốc.',
   'Tài xế hoặc phương tiện đã có chuyến khác; cần khoảng đệm 30 phút giữa các chuyến.',
   'Phương tiện xe máy chỉ cho phép mang theo tối đa balo nhỏ.',
   'Chỉ được đăng chuyến từ hôm nay đến hết 7 ngày tiếp theo.',

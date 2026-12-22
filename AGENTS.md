@@ -247,8 +247,16 @@
 
 - Rank eligible meeting pairs within a trip by combined Goong bike access distance. Show both paths as references, with walking time estimated at 75 m/min. Never use vehicle duration or estimated walking time to deny booking. Label straight-line fallback explicitly and preserve confirmed endpoints.
 
-- New trips default to along-route meeting points without intermediate stops and published stops only with intermediate stops. Drivers may override either default. Search uses the saved policy, with unchanged interval cost sharing.
+- New trip and template submissions derive meeting policy from intermediate stops. Without stops use along-route matching. Otherwise allow both pickup and dropoff at every intermediate stop, pickup at origin and dropoff at destination. Preserve published trips. Search uses the saved policy, with unchanged interval cost sharing.
 
 - Pickup surcharge is a server-configured whole-VND amount per booking with verified boarding. Show and snapshot it at booking; credit it in full to the driver after fees and discounts.
 
 - For published rest stops, show a suggested point on the original routed baseline alongside the original pin. Only apply the suggested position when the driver confirms.
+- A waypoint distance of 0 disables the rest-stop corridor.
+
+- Maps use rounded outlined routes (4–8 logical pixels plus casing), hide intermediate dots through zoom 11 and show white 7–11 pixel dots with dark borders above it. Only selected stops are numbered and amber on maps. Align only the display center within 10 m of the route, otherwise draw a dashed connector. Preserve saved coordinates.
+
+- Use “điểm dừng” consistently for planned intermediate stops in Vietnamese UI and server messages. Preserve user-entered place names.
+
+- Mobile trip publishing inserts each new intermediate stop on the nearest leg of the current polyline using local projection and one preview with whole-route caching while preserving existing stop order, IDs and departure choices. Manual reordering takes precedence. Show compact stop labels from zoom 16.
+- Publication previews show prominent local times beside stop names, dates at day changes, departures only for waits and the vehicle photo on the right.

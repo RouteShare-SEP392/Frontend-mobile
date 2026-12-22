@@ -6,7 +6,7 @@ import { colors } from '@/theme/colors';
 const labels = [
   'Xe & ghế',
   'Điểm đi & giờ đi',
-  'Tuyến & điểm nghỉ',
+  'Tuyến & điểm dừng',
   'Lộ trình & chi phí',
   'Xác nhận đăng',
 ];

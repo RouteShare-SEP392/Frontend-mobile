@@ -105,103 +105,6 @@ export function PublishScheduleStep({
           )}
         </View>
       )}
-      {!w.editingTrip && (
-        <View cssInterop={false} style={[styles.card, { paddingVertical: 14, gap: 8 }]}>
-          <Text cssInterop={false} style={styles.title}>
-            Đón và trả khách
-          </Text>
-          {(
-            [
-              ['ALONG_ROUTE_V1', 'Dọc lộ trình', 'Khách có thể lên, xuống xe dọc đường bạn đi.'],
-              [
-                'PUBLISHED_STOPS_V1',
-                'Theo điểm dừng',
-                w.waypoints.length
-                  ? 'Đón tại điểm xuất phát, trả tại điểm đến. Bạn có thể bật đón hoặc trả ở từng điểm dừng bên dưới.'
-                  : 'Chỉ đón tại điểm xuất phát và trả tại điểm đến.',
-              ],
-            ] as const
-          ).map(([policy, label, hint]) => {
-            const checked = w.bookingPointPolicy === policy;
-            return (
-              <Pressable
-                key={policy}
-                accessibilityRole="radio"
-                accessibilityState={{ checked }}
-                disabled={w.isSubmitting}
-                style={[
-                  styles.policy,
-                  checked && { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-                ]}
-                onPress={() => w.setBookingPointPolicy(policy)}
-              >
-                <View
-                  style={[
-                    styles.radio,
-                    { borderColor: checked ? colors.primary : colors.textSecondary },
-                  ]}
-                >
-                  {checked && (
-                    <View
-                      style={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: 5,
-                        backgroundColor: colors.primary,
-                      }}
-                    />
-                  )}
-                </View>
-                <View style={{ flex: 1, gap: 3 }}>
-                  <Text style={[styles.title, checked && { color: colors.primary }]}>{label}</Text>
-                  <Text style={styles.hint}>{hint}</Text>
-                </View>
-              </Pressable>
-            );
-          })}
-          {w.bookingPointPolicy === 'PUBLISHED_STOPS_V1' &&
-            w.waypoints.map((point) => (
-              <View key={point.id} cssInterop={false} style={styles.option}>
-                <Text cssInterop={false} style={[styles.hint, styles.flex]}>
-                  {point.location.label}
-                </Text>
-                {(['pickup', 'dropoff'] as const).map((kind) => {
-                  const action = kind === 'pickup' ? 'Đón' : 'Trả';
-                  const checked = w.meetingStops[point.id]?.[kind] ?? true;
-                  return (
-                    <Pressable
-                      key={kind}
-                      accessibilityRole="checkbox"
-                      accessibilityLabel={`${action} khách tại ${point.location.label}`}
-                      accessibilityState={{ checked }}
-                      disabled={w.isSubmitting}
-                      style={{
-                        minHeight: 44,
-                        minWidth: 48,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        paddingHorizontal: 6,
-                        borderRadius: 10,
-                        backgroundColor: checked ? colors.primarySoft : colors.canvas,
-                      }}
-                      onPress={() =>
-                        w.setMeetingStops((previous) => ({
-                          ...previous,
-                          [point.id]: { ...previous[point.id], [kind]: !checked },
-                        }))
-                      }
-                    >
-                      <Text cssInterop={false} style={styles.title}>
-                        {checked ? '✓ ' : ''}
-                        {action}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ))}
-        </View>
-      )}
       <View cssInterop={false} style={styles.card}>
         <View cssInterop={false} style={styles.option}>
           <View cssInterop={false} style={styles.flex}>
@@ -250,7 +153,7 @@ export function PublishScheduleStep({
       </View>
       {!w.schedule.isValid && (
         <Text cssInterop={false} accessibilityRole="alert" style={styles.error}>
-          Lịch trình chưa hợp lệ. Kiểm tra giờ và điểm nghỉ ở trên.
+          Lịch trình chưa hợp lệ. Kiểm tra giờ và điểm dừng ở trên.
         </Text>
       )}
       {w.settingsError && (

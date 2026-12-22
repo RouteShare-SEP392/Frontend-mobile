@@ -1411,7 +1411,7 @@ separate from the passenger /trip-detail.
 
 
 ## Route-bound rest-stop selection - 12/10/2026
-- Confirm the original A-B route and departure time before adding up to 5 rests. Measure every point against that original route; default 1000 m, BE configuration 100-5000 m. Show the BE corridor with immediate color/distance feedback; BE revalidates.
+- Confirm the original A-B route and departure time before adding up to 5 rests. Measure every point against that original route; default 1000 m, BE configuration 0 or 100–5,000 m. A value of 0 allows points outside the original route corridor and hides corridor feedback. Positive values show immediate color and distance feedback and are revalidated by the backend.
 - Use the actual route through rests for ETA. Select departure during stop editing, with a default 30-minute wait limit. Preserve chosen times and flag invalid values. No itinerary additions after creation. Automatic/AI suggestions and booking are deferred.
 - JWT-owned baseline, one active draft/user, TTL 24h. Endpoint changes/expiry require reconfirmation while retaining the draft. Do not call routing/SQL on pan, price edits, or time edits. Refresh policy when opening the picker and every 30s while foreground.
 - At this point the phase was uncommitted; commit only after user review and explicit authorization. Do not automatically push/merge/migrate Azure. Stop agent-started servers/Metro after use and preserve user processes.
@@ -1729,8 +1729,14 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 
 - Rank eligible meeting pairs within a trip by combined Goong bike access distance. Show both paths as references, with walking time estimated at 75 m/min. Never use vehicle duration or estimated walking time to deny booking. Label straight-line fallback explicitly and preserve confirmed endpoints.
 
-- New trips default to along-route meeting points without intermediate stops and published stops only with intermediate stops. Drivers may override either default. Search uses the saved policy, with unchanged interval cost sharing.
+- New trip and template submissions derive meeting policy from intermediate stops. Without stops use along-route matching. Otherwise allow both pickup and dropoff at every intermediate stop, pickup at origin and dropoff at destination. Preserve published trips. Search uses the saved policy, with unchanged interval cost sharing.
 
 - Each booking with verified boarding incurs the snapshotted pickup surcharge once, regardless of seats or shared pickup points. The server setting `booking_pickup_surcharge_vnd` defaults to 2,000 VND. Show it before confirmation and on the receipt, include it in wallet holds, and credit it in full to the driver. Admins configure the amount under pricing and fees. Driver booking views distinguish the estimated post-fee proceeds, finalized net after platform fees, and confirmed receipt status. Add it after the platform fee and trip discount. Do not charge bookings canceled before boarding or reported absent.
 
 - Rest-stop picking suggests the nearest position on the confirmed routed baseline when the original pin is at least 30 m away and within the configured waypoint search distance. Show the original pin and the suggestion together. Drivers can adjust the pin or explicitly confirm the proposed point. The Backend revalidates the corridor and routes through the confirmed coordinate. A route projection cannot establish legal or safe stopping.
+- Maps use rounded outlined routes (4–8 logical pixels plus casing), hide intermediate dots through zoom 11 and show white 7–11 pixel dots with dark borders above it. Only selected stops are numbered and amber on maps. Align only the display center within 10 m of the route, otherwise draw a dashed connector. Preserve saved coordinates.
+
+- Use “điểm dừng” consistently for planned intermediate stops in Vietnamese UI and server messages. Preserve user-entered place names.
+
+- Mobile trip publishing inserts each new intermediate stop on the nearest leg of the current polyline using local projection and one preview with whole-route caching while preserving existing stop order, IDs and departure choices. Manual reordering takes precedence. Show compact stop labels from zoom 16.
+- Publication previews show prominent local times beside stop names, dates at day changes, departures only for waits and the vehicle photo on the right.

@@ -12,7 +12,13 @@ const mockPreview = jest.fn(async ({ variables }: any) => {
     data: {
       previewTripRoute: {
         points,
-        distanceMeters: 10000,
+        distanceMeters: points
+          .slice(1)
+          .reduce(
+            (total: number, p: any, i: number) =>
+              total + Math.abs(p.latitude - points[i].latitude) * 10000,
+            0,
+          ),
         distanceKm: 10,
         durationSeconds: 1800 * (points.length - 1),
         durationMinutes: 30 * (points.length - 1),
@@ -228,4 +234,42 @@ it('rejects a nonfinite price instead of sending it to createTrip', async () => 
   });
   expect(mockMutation).not.toHaveBeenCalled();
   expect(result.current.submissionError).toContain('Đơn giá');
+});
+
+it('inserts by local projection, keeps departures attached and respects manual order', async () => {
+  const { result } = await setup();
+  await act(async () => {
+    await result.current.computeAndGoToStep3();
+  });
+  await act(async () => {
+    await result.current.confirmBaselineAndGoToStep3();
+  });
+  const add = async (latitude: number) =>
+    act(async () => {
+      result.current.addWaypoint({ ...point, latitude, longitude: 96 + latitude });
+    });
+  await add(10.8);
+  const id = result.current.waypoints[0].id;
+  const departure = '2027-01-01T00:00:00Z';
+  await act(async () => {
+    result.current.setWaypointDeparture(id, departure);
+  });
+  await add(10.2);
+  expect(result.current.waypoints[1]).toMatchObject({ id, departureIso: departure });
+  expect(result.current.routeData?.points.map((p) => p.latitude)).toEqual([10, 10.2, 10.8, 11]);
+  expect(mockPreview).toHaveBeenCalledTimes(2);
+  await act(async () => {
+    result.current.moveWaypoint(id, -1);
+  });
+  expect(result.current.routeData?.points.map((p) => p.latitude)).toEqual([10, 10.8, 10.2, 11]);
+  await add(10.9);
+  expect(result.current.waypoints.map((p) => p.location.latitude)).toEqual([10.8, 10.2, 10.9]);
+  await add(10.95);
+  expect(mockPreview).toHaveBeenCalledTimes(5);
+  await add(10.85);
+  expect(mockPreview).toHaveBeenCalledTimes(6);
+  expect(result.current.routeData?.points.map((p) => p.latitude)).toEqual([
+    10, 10.8, 10.2, 10.85, 10.9, 10.95, 11,
+  ]);
+  expect(result.current.waypoints[0]).toMatchObject({ id, departureIso: departure });
 });

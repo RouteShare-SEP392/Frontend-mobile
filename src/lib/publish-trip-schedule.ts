@@ -21,7 +21,7 @@ export function getStopDepartureBounds(arrivalIso: string, limit: number) {
 }
 /**
  * Preview cục bộ khi sửa giờ, không gọi lại Directions nếu tuyến không đổi.
- * Tính từ giờ rời mốc trước để cộng đủ thời gian nghỉ vào ETA tiếp theo.
+ * Tính từ giờ rời mốc trước để cộng đủ thời gian dừng vào ETA tiếp theo.
  * BE tính lại khi đăng; preview FE không phải nguồn dữ liệu tin cậy để lưu.
  */
 export function computePublishSchedule(

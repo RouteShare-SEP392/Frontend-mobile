@@ -167,7 +167,7 @@ function VehicleCard({
   onSelect: () => void;
 }) {
   const name = `${v.make} ${v.model}`.trim();
-  const seats = `${maxSharedSeats(v)} chỗ`;
+  const seats = `${v.seatCapacity} chỗ ngồi`;
   return (
     <Pressable
       cssInterop={false}
@@ -217,12 +217,9 @@ function SeatStepper({ wizard: w, max }: { wizard: Wizard; max: number }) {
             {seats}
             <Text cssInterop={false} style={styles.seatMax}>
               {' '}
-              / {max} ghế tối đa
+              / {max} ghế có thể chia sẻ
             </Text>
           </Text>
-          {/* <Text cssInterop={false} style={styles.meta}>
-            Không bao gồm ghế tài xế
-          </Text> */}
         </View>
         <StepButton
           icon={Minus}
