@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { UberTileIcon } from '@/components/ui/uber-tile-icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
@@ -12,6 +13,7 @@ import { NotificationDetail } from '@/components/notifications/notification-deta
 import { colors } from '@/theme/colors';
 
 export default function NotificationsScreen() {
+  const router = useRouter();
   const inbox = useNotificationInbox();
   const [previewOpened, setPreviewOpened] = useState<ReadonlySet<string>>(() => new Set());
   const previewIds = __DEV__ ? inbox.page?.items.slice(0, 3).map(({ id }) => id) : undefined;
@@ -21,13 +23,15 @@ export default function NotificationsScreen() {
       <ScreenHeader
         title="Thông báo"
         right={
-          <View
-            className="mr-2"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
+          <Pressable
+            onPress={() => router.dismissTo('/(tabs)')}
+            accessibilityRole="button"
+            accessibilityLabel="Về trang chủ"
+            hitSlop={6}
+            className="mr-2 h-11 w-11 items-center justify-center"
           >
             <RouteShareLogo size={32} />
-          </View>
+          </Pressable>
         }
       />
       {inbox.error && (

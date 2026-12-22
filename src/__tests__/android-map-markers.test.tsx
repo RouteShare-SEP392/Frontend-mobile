@@ -97,3 +97,18 @@ it('anchors shared circles at their centers and pickup/dropoff pins at their tip
     }).anchor,
   ).toBe('bottom');
 });
+
+it('renders the same ridden motorbike parts on Android and web', () => {
+  const { motorbikeMarkerParts, motorbikeMarkerSvg } = jest.requireActual(
+    '@/components/map/motorbike-marker-shape',
+  ) as typeof import('@/components/map/motorbike-marker-shape');
+  const { MOTORBIKE_MARKER_PALETTE } = jest.requireActual(
+    '@/components/map/top-down-motorbike',
+  ) as typeof import('@/components/map/top-down-motorbike');
+  const parts = motorbikeMarkerParts(MOTORBIKE_MARKER_PALETTE);
+  const svg = motorbikeMarkerSvg(MOTORBIKE_MARKER_PALETTE, 44);
+  expect(svg).toMatch(/^<svg width="44" height="44" viewBox="0 0 28 44">/);
+  expect(svg.match(/<(rect|ellipse|circle|path) /g)).toHaveLength(parts.length);
+  expect(svg).toContain(`fill="${MOTORBIKE_MARKER_PALETTE.helmet}"`);
+  expect(svg).toContain('stroke-linecap="round"');
+});

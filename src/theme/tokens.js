@@ -118,6 +118,9 @@ const map = {
   rest: palette.amber[600],
   vehicle: palette.white,
   'vehicle-outline': palette.neutral[900],
+  'motorbike-frame': palette.brand[900], // wheels and handlebar of the live motorbike marker
+  'motorbike-rider': palette.brand[700],
+  'motorbike-helmet': palette.brand[500],
   land: '#E8EFE9',
   road: palette.white,
   'origin-pin': '#059669',

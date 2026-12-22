@@ -8,8 +8,9 @@ import {
 } from '@/graphql/queries/notification.queries';
 
 const mockPush = jest.fn();
+const mockDismissTo = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, back: jest.fn() }),
+  useRouter: () => ({ push: mockPush, back: jest.fn(), dismissTo: mockDismissTo }),
   useFocusEffect: jest.fn(),
 }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -106,4 +107,23 @@ it('opens the authorized support case from its result notification', async () =>
     pathname: '/support-cases',
     params: { id: 'support-case' },
   });
+});
+
+it('returns to Home from the header logo', async () => {
+  const ui = await render(
+    <MockedProvider
+      mocks={[
+        {
+          request: { query: MY_NOTIFICATIONS_QUERY, variables: { first: 20 } },
+          result: {
+            data: { myNotifications: { items: [], hasNextPage: false, endCursor: null } },
+          },
+        },
+      ]}
+    >
+      <NotificationsScreen />
+    </MockedProvider>,
+  );
+  await fireEvent.press(ui.getByLabelText('Về trang chủ'));
+  expect(mockDismissTo).toHaveBeenCalledWith('/(tabs)');
 });
