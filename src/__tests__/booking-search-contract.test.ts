@@ -38,4 +38,18 @@ describe('booking search contract', () => {
   it('rejects malformed route coordinates', () => {
     expect(() => adaptBookingMatch({ ...match, pickupLatitude: 100 })).toThrow();
   });
+
+  it.each([
+    ['MOTORBIKE', ['MOTORBIKE']],
+    ['CAR', ['CAR_4_SEATS', 'CAR_7_SEATS']],
+  ] as const)('sends %s to the server before results are limited', (filter, vehicleTypes) => {
+    const input = bookingSearchInput(
+      { latitude: 10, longitude: 106 },
+      { latitude: 11, longitude: 107 },
+      '2030-01-01T00:00:00Z',
+      1,
+      filter,
+    );
+    expect(input.vehicleTypes).toEqual(vehicleTypes);
+  });
 });

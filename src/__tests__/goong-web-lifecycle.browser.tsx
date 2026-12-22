@@ -42,6 +42,7 @@ jest.mock('@goongmaps/goong-js', () => ({
   },
 }));
 jest.mock('@goongmaps/goong-js/dist/goong-js.css', () => ({}));
+jest.mock('@/components/map/top-down-motorbike', () => ({ TopDownMotorbike: () => null }));
 jest.mock('@/constants/map-tiles', () => ({
   getGoongMaptilesKey: () => mockKey,
   getGoongStyleUrl: () => 'test-style',

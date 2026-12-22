@@ -20,12 +20,6 @@ const VEHICLE_FILTER_LABEL: Record<VehicleFilter, string | null> = {
   MOTORBIKE: 'Xe máy',
 };
 
-function matchesVehicle(trip: TripResult, filter: VehicleFilter): boolean {
-  if (filter === 'ALL') return true;
-  if (filter === 'MOTORBIKE') return trip.vehicleType === 'MOTORBIKE';
-  return !!trip.vehicleType?.startsWith('CAR');
-}
-
 function formatHHMM(date: Date): string {
   const h = String(date.getHours()).padStart(2, '0');
   const m = String(date.getMinutes()).padStart(2, '0');
@@ -77,9 +71,10 @@ export function useTripResults() {
             { latitude: destination?.latitude, longitude: destination?.longitude },
             requestedIso ?? new Date(0).toISOString(),
             Number(seatsNeeded) || 1,
+            vehicleFilter,
           )
         : undefined,
-    [origin, destination, requestedIso, seatsNeeded],
+    [origin, destination, requestedIso, seatsNeeded, vehicleFilter],
   );
 
   const { data, loading, error, refetch } = useQuery<{
@@ -142,6 +137,7 @@ export function useTripResults() {
         timeFlexibility: trip.isInstantBooking ? 'Đặt ngay' : 'Xác nhận nhanh',
         routeDeviation: 'Theo lộ trình',
         pickupPoint: match.nearestPickupLabel || origin?.label,
+        requestedPickupLabel: origin.label,
         dropoffPoint: destination?.label,
         availableSeats: match.availableSeatsOnSegment,
         pickupWalk: match.pickupWalk,
@@ -153,7 +149,7 @@ export function useTripResults() {
         vehicleType,
         luggageAllowed: trip.luggageAllowed ?? undefined,
         nearestPickup: {
-          label: match.nearestPickupLabel || origin?.label,
+          label: match.nearestPickupLabel || 'Điểm đón trên tuyến',
           time: formatHHMM(new Date(match.plannedPickupTime)),
           distanceKm: match.nearestPickupDistanceKm,
         },
@@ -162,13 +158,8 @@ export function useTripResults() {
   }, [data, destination, origin, validDate, seatsNeeded]);
 
   const sortedResults = useMemo(
-    () =>
-      sortTripResults(
-        results.filter((t) => matchesVehicle(t, vehicleFilter)),
-        filter,
-        requestedAt,
-      ),
-    [results, vehicleFilter, filter, requestedAt],
+    () => sortTripResults(results, filter, requestedAt),
+    [results, filter, requestedAt],
   );
 
   const openTrip = useCallback(
