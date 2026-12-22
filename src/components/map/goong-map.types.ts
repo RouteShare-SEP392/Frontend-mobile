@@ -12,6 +12,7 @@ export interface GoongMapMarker {
     | 'driver-pickup'
     | 'driver-dropoff'
     | 'driver-mixed-stop';
+  customStopDetails?: boolean;
   hideRestConnector?: boolean;
   compact?: boolean;
   bearing?: number;

@@ -72,7 +72,7 @@
 ## Maps and location
 
 - Shared mobile itinerary timelines retain full endpoint addresses, shorten repeated locality details only at intermediate stops, and align times to the right. Show departure and wait only for positive waits.
-- Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Origin dots use the shared dark-green center and pale-green ring; passenger pickup pins remain green; dropoffs/destinations use red pins; rests use numbered amber circles when sequence is known. Driver maps use red-headed pushpins for passenger dropoffs and solid red teardrop pins for trip destinations. Keep GPS/navigation distinct and anchor circles at center, pins at tip.
+- Journey endpoint/rest markers reuse the shared mobile RouteMarker in maps, endpoint fields, summary cards and saved timelines. Origin dots use the shared dark-green center and pale-green ring; passenger pickup pins remain green; dropoffs/destinations use red pins; timelines use numbered amber circles for stops with known sequence. Driver maps use red-headed pushpins for passenger dropoffs and solid red teardrop pins for trip destinations. Keep GPS/navigation distinct and anchor circles at center, pins at tip.
 
 
 - Use Goong in search/publishing, without silent provider fallback. EXPO_PUBLIC_GOONG_MAPTILES_KEY is client-side; GOONG_API_KEY stays on BE. Map/network failures need Vietnamese feedback and retry.
@@ -246,7 +246,7 @@
 
 - New publication drafts default to the server minimum sharing rate per km. Preserve manually entered and saved rates.
 
-- Rank eligible meeting pairs within a trip by combined Goong bike access distance. Show both paths as references, with walking time estimated at 75 m/min. Never use vehicle duration or estimated walking time to deny booking. Label straight-line fallback explicitly and preserve confirmed endpoints.
+- Rank retained seat-qualified pairs within a trip by combined Goong bike access distance. Keep geographic ordering for ties or when all scores are unavailable. Mobile best-match sorting prioritizes the geographic proximity tier, then pickup time deviation, then total access distance. Show both paths as references, with walking time estimated at 75 m/min. Never use vehicle duration or estimated walking time to deny booking. Label straight-line fallback explicitly and preserve confirmed endpoints.
 
 - New trip and template submissions derive meeting policy from intermediate stops. Without stops use along-route matching. Otherwise allow both pickup and dropoff at every intermediate stop, pickup at origin and dropoff at destination. Preserve published trips. Search uses the saved policy, with unchanged interval cost sharing.
 
@@ -255,7 +255,7 @@
 - For published rest stops, show a suggested point on the original routed baseline alongside the original pin. Only apply the suggested position when the driver confirms.
 - A waypoint distance of 0 disables the rest-stop corridor.
 
-- Maps use rounded outlined routes (4–8 logical pixels plus casing), hide intermediate dots through zoom 11 and show white 7–11 pixel dots with dark borders above it. Only selected stops are numbered and amber on maps. Align only the display center within 10 m of the route, otherwise draw a dashed connector. Preserve saved coordinates.
+- Maps use rounded outlined routes (4–8 logical pixels plus casing), hide intermediate dots through zoom 11 and show amber 7–11 pixel dots with thin white borders above it. Show compact names from zoom 16. Tapping a stop on interactive route maps focuses it at zoom 17 or closer within camera limits and reveals its number and available details. Align only the display center within 10 m of the route, otherwise draw a dashed connector. Preserve saved coordinates.
 
 - Use “điểm dừng” consistently for planned intermediate stops in Vietnamese UI and server messages. Preserve user-entered place names.
 

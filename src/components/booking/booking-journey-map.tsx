@@ -80,6 +80,7 @@ export function BookingJourneyMap({
           variant: 'rest-dot' as const,
           label: String(i + 1),
           compact: true,
+          customStopDetails: true,
           title: 'Điểm dừng: ' + (s.stopName || s.stopAddress),
           detail:
             'Đến ' +
