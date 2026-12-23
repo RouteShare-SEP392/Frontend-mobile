@@ -165,9 +165,9 @@ export const TripResultCard = React.memo(function TripResultCard({
             {trip.requestedPickupLabel && (
               <Text className="text-xs text-muted">Bạn chọn: {trip.requestedPickupLabel}</Text>
             )}
-            <Text className="text-sm font-semibold text-ink">Đón tại {nearestPickup.label}</Text>
+            <Text className="text-sm font-semibold text-ink">Đón tại: {nearestPickup.label}</Text>
             {trip.meetingDropoff && (
-              <Text className="text-sm font-semibold text-ink">Trả tại {trip.meetingDropoff}</Text>
+              <Text className="text-sm font-semibold text-ink">Trả tại: {trip.meetingDropoff}</Text>
             )}
           </View>
         )}
