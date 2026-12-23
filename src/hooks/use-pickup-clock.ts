@@ -13,7 +13,7 @@ export function usePickupClock() {
         timer = setInterval(refresh, 15000);
       }
     };
-    sync(AppState.currentState);
+    sync(AppState.currentState ?? 'active');
     const listener = AppState.addEventListener('change', sync);
     return () => {
       clearInterval(timer);
