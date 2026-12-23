@@ -4,6 +4,8 @@ import { fireEvent, render } from '@testing-library/react-native';
 import TripSearchResultsScreen from '../../app/trip-search-results';
 let mockAnimateOnMount: boolean | undefined;
 let mockHasResults = false;
+let mockExpanded = false;
+const mockReset = jest.fn();
 let mockPickupTrip: unknown;
 
 jest.mock('@/components/map/map-sheet-layout', () => {
@@ -79,6 +81,8 @@ jest.mock('@/hooks/use-trip-results', () => ({
   useTripResults: () => ({
     results: mockPickupTrip ? [mockPickupTrip] : mockHasResults ? [{ id: 'trip-1' }] : [],
     origin: { latitude: 10, longitude: 106, label: 'Điểm D' },
+    expanded: mockExpanded,
+    resetSearch: mockReset,
     filter: 'all',
     setFilter: jest.fn(),
     requestedLabel: '01:30 · T3, 24 Th11 2026',
@@ -124,6 +128,19 @@ it('describes backend-matched trips and shows the sorting controls', async () =>
     expect(screen.queryByText(/Đây là các chuyến gần nhất/)).toBeNull();
     expect(screen.getByText('Bộ sắp xếp')).toBeTruthy();
   } finally {
+    mockHasResults = false;
+  }
+});
+
+it('allows restoring defaults with expanded results visible', async () => {
+  mockHasResults = true;
+  mockExpanded = true;
+  try {
+    const view = await render(<TripSearchResultsScreen />);
+    await fireEvent.press(view.getByText(/Trở về phạm vi mặc định/));
+    expect(mockReset).toHaveBeenCalledTimes(1);
+  } finally {
+    mockExpanded = false;
     mockHasResults = false;
   }
 });
