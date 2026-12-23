@@ -129,6 +129,10 @@ export function DriverJourneyActions({
     setError(null);
     setInput('');
     setWalletEstimate(undefined);
+    if ((action === 'ARRIVE_REST' || action === 'DEPART_REST') && next?.zeroWait === true) {
+      void run(action);
+      return;
+    }
     setDialog(action);
   };
   return (
@@ -179,7 +183,9 @@ export function DriverJourneyActions({
           <Text
             className={`font-bold ${action === 'ABSENCE' ? 'text-warning-text' : 'text-on-primary'}`}
           >
-            {JOURNEY_LABELS[action]}
+            {(action === 'ARRIVE_REST' || action === 'DEPART_REST') && next?.zeroWait === true
+              ? 'Xác nhận qua điểm'
+              : JOURNEY_LABELS[action]}
           </Text>
         </Pressable>
       ))}
