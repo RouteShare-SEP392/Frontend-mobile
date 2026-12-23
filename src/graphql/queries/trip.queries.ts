@@ -145,6 +145,8 @@ export const SEARCH_TRIPS_QUERY = gql`
         seconds
       }
       nearestDropoffDistanceKm
+      hasStopChoices
+      nearestDropoffLabel
       nearestPickupLabel
       trip {
         id

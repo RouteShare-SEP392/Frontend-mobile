@@ -77,7 +77,10 @@ export const BOOKING_PREVIEW_QUERY = gql`
       pickupStopId
       dropoffStopId
       pickupStopArrivalTime
+      meetingStopSuggestionLimit
       stopOptions {
+        pickupAccessSeconds
+        dropoffAccessSeconds
         pickupStopId
         dropoffStopId
         pickupTripLegId
@@ -256,4 +259,27 @@ export const MY_UPCOMING_BOOKINGS_QUERY = gql`
     }
   }
   ${BOOKING_FIELDS}
+`;
+
+export const BOOKING_STOP_CHOICES = gql`
+  query BookingStopChoices($input: BookingPreviewInput!) {
+    bookingStopChoices(input: $input) {
+      meetingStopSuggestionLimit
+      stopOptions {
+        pickupAccessSeconds
+        dropoffAccessSeconds
+        pickupStopId
+        dropoffStopId
+        pickupTripLegId
+        dropoffTripLegId
+        pickupFraction
+        dropoffFraction
+        pickupMeetingLabel
+        dropoffMeetingLabel
+        plannedPickupTime
+        plannedDropoffTime
+        availableSeatsOnSegment
+      }
+    }
+  }
 `;

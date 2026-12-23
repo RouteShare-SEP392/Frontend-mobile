@@ -1,3 +1,4 @@
+import { shareStopReview } from '@/lib/stop-review-session';
 import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { pickupReadiness } from '@/lib/walking';
 import { usePickupClock } from './use-pickup-clock';
@@ -72,6 +73,10 @@ export function useBookingReview() {
     dropoffLat?: string;
     dropoffLng?: string;
     seats?: string;
+    stopSession?: string;
+    publishedStops?: string;
+    requestedAt?: string;
+    expandedSearch?: string;
     searchedPickup?: string;
     searchedDropoff?: string;
     searchedFare?: string;
@@ -128,9 +133,12 @@ export function useBookingReview() {
       dropoff: { latitude: dropoff.latitude, longitude: dropoff.longitude },
       dropoffLabel: dropoff.label,
       seatsBooked: seats,
+      ...(params.requestedAt
+        ? { requestedAt: params.requestedAt, expandedSearch: params.expandedSearch === 'true' }
+        : {}),
       ...(searchPassage ? { searchPassage } : {}),
     }),
-    [tripId, pickup, dropoff, seats, searchPassage],
+    [tripId, pickup, dropoff, seats, searchPassage, params.requestedAt, params.expandedSearch],
   );
   const { data, loading, error, refetch } = useQuery<{ bookingPreview: BookingPreviewApi }>(
     BOOKING_PREVIEW_QUERY,
@@ -175,6 +183,19 @@ export function useBookingReview() {
     result.seatsBooked === seats
       ? result
       : null;
+  const changedStop = useRef(false);
+  useEffect(() => {
+    if (
+      changedStop.current &&
+      preview &&
+      params.stopSession &&
+      user?.id &&
+      draftOwner.current === user.id
+    ) {
+      shareStopReview(params.stopSession, preview);
+      changedStop.current = false;
+    }
+  }, [params.stopSession, preview, user?.id]);
   const timeChanged =
     preview &&
     ((params.searchedPickup &&
@@ -198,6 +219,7 @@ export function useBookingReview() {
     if (submittingRef.current || retryInput.current) return;
     setWalletSelection(undefined);
     requestKey.current = null;
+    changedStop.current = true;
     setSearchPassage({ pickupTripLegId, pickupFraction, dropoffTripLegId, dropoffFraction });
   };
   const now = usePickupClock();
@@ -340,6 +362,8 @@ export function useBookingReview() {
     router,
     selectStopOption,
     readiness,
+    recoveryInput:
+      params.publishedStops === '1' && error && !unknownOutcome ? previewInput : undefined,
     hasSearchPassage: Boolean(searchPassage),
     changeSelection: () =>
       params.source === 'segment' ? router.back() : router.navigate('/search'),

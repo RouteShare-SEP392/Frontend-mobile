@@ -1,3 +1,6 @@
+import { useRecoveryChoices } from '@/hooks/use-result-stop-picker';
+import type { BookingStopOption } from '@/types/booking-api';
+import { MeetingStopPicker } from '@/components/booking/meeting-stop-picker';
 import { useState } from 'react';
 import { ScrollView, Text, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -102,34 +105,25 @@ export default function BookingReviewScreen() {
         {r.preview && r.trip && (
           <>
             {alternatives.length > 0 && (
-              <View className="mb-3 rounded-2xl border border-border bg-surface px-4">
+              <View className="mb-3">
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityState={{ expanded: showStops }}
-                  onPress={() => setShowStops(!showStops)}
-                  className="min-h-11 justify-center"
+                  disabled={r.submitting || r.unknownOutcome}
+                  className="rounded-xl border border-border bg-surface min-h-12 px-4 justify-center"
+                  onPress={() => setShowStops(true)}
                 >
-                  <Text className="font-semibold text-primary">
-                    {showStops ? 'Ẩn điểm hẹn khác' : 'Chọn điểm hẹn khác'}
-                  </Text>
+                  <Text className="font-semibold text-primary">Đổi điểm đón hoặc trả</Text>
                 </Pressable>
-                {showStops &&
-                  alternatives.map((option) => (
-                    <Pressable
-                      key={option.pickupStopId + ':' + option.dropoffStopId}
-                      accessibilityRole="button"
-                      disabled={r.submitting || r.unknownOutcome}
-                      className="min-h-11 border-t border-border py-3"
-                      onPress={() => {
-                        r.selectStopOption(option);
-                        setShowStops(false);
-                      }}
-                    >
-                      <Text className="text-ink">Đón tại {option.pickupMeetingLabel}</Text>
-                      <Text className="text-ink">Trả tại {option.dropoffMeetingLabel}</Text>
-                      <Text className="text-muted">{option.availableSeatsOnSegment} chỗ</Text>
-                    </Pressable>
-                  ))}
+                {showStops && (
+                  <MeetingStopPicker
+                    preview={r.preview}
+                    onClose={() => setShowStops(false)}
+                    onApply={(option) => {
+                      setShowStops(false);
+                      r.selectStopOption(option);
+                    }}
+                  />
+                )}
               </View>
             )}
             <BookingJourneyMap trip={r.trip} preview={r.preview} />
@@ -159,6 +153,9 @@ export default function BookingReviewScreen() {
             >
               <Text className="font-bold text-danger">Thử lại</Text>
             </Pressable>
+            {r.recoveryInput && (
+              <RecoverStops input={r.recoveryInput} onApply={r.selectStopOption} />
+            )}
             {(unavailable || r.hasSearchPassage) && (
               <Pressable onPress={r.changeSelection} className="min-h-11 justify-center">
                 <Text className="font-semibold text-primary">Tìm lại chuyến</Text>
@@ -243,5 +240,38 @@ export default function BookingReviewScreen() {
         </Pressable>
       </View>
     </SafeAreaView>
+  );
+}
+
+function RecoverStops({
+  input,
+  onApply,
+}: {
+  input: object;
+  onApply: (option: BookingStopOption) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const choices = useRecoveryChoices(input);
+  if (!choices?.stopOptions?.length) return null;
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-11 justify-center"
+        onPress={() => setOpen(true)}
+      >
+        <Text className="font-semibold text-primary">Chọn điểm hẹn khác</Text>
+      </Pressable>
+      {open && (
+        <MeetingStopPicker
+          preview={choices}
+          onApply={(option) => {
+            setOpen(false);
+            onApply(option);
+          }}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
   );
 }

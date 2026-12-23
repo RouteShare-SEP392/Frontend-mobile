@@ -91,6 +91,7 @@ jest.mock('@/hooks/use-trip-results', () => ({
     error: null,
     refetch: jest.fn(),
     editSearch: jest.fn(),
+    stops: { picker: undefined, request: jest.fn() },
     openTrip: jest.fn(),
     requestedAt: new Date(),
   }),

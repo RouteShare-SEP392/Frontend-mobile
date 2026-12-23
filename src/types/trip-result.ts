@@ -17,6 +17,8 @@ export type EstimatedFareDetails = {
 };
 
 export type TripResult = TripSearchResult & {
+  hasStopChoices?: boolean;
+  meetingDropoff?: string;
   fareEstimate?: {
     payable: string;
     details?: EstimatedFareDetails | null;
