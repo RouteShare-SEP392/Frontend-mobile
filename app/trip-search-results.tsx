@@ -10,6 +10,7 @@ import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import type { MapPadding } from '@/lib/map-viewport';
 import { SearchSummaryBar } from '@/components/results/search-summary-bar';
 import { ResultsFilterPills } from '@/components/results/results-filter-pills';
+import { usePickupClock } from '@/hooks/use-pickup-clock';
 import { TripResultCard } from '@/components/results/trip-result-card';
 import { useTripResults } from '@/hooks/use-trip-results';
 import { useTripSearchStore } from '@/stores/use-search-store';
@@ -82,6 +83,7 @@ const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
 export default function TripSearchResultsScreen() {
   const insets = useSafeAreaInsets();
   const r = useTripResults();
+  const now = usePickupClock();
   const hasResults = r.results.length > 0;
 
   const sheetRef = useRef<BottomSheet>(null);
@@ -129,7 +131,7 @@ export default function TripSearchResultsScreen() {
   const renderItem = useCallback(
     ({ item }: { item: TripResult }) => (
       <View>
-        <TripResultCard trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
+        <TripResultCard now={now} trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
         {item.match && (
           <Button
             variant="outline"
@@ -143,7 +145,7 @@ export default function TripSearchResultsScreen() {
         )}
       </View>
     ),
-    [pickupTripId, r.openTrip, r.requestedAt],
+    [pickupTripId, r.openTrip, r.requestedAt, now],
   );
 
   return (
