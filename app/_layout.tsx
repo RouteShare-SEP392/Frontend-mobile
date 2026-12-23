@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 // eslint-disable-next-line no-restricted-imports -- Root ApolloProvider setup
 import { ApolloProvider } from '@apollo/client/react';
 import { apolloClient } from '@/graphql/apollo-client';
+import { BookingRecovery } from '@/components/booking/booking-recovery';
 import { AuthProvider, useAuth } from '@/context/auth.context';
 import { View, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
@@ -28,7 +29,7 @@ if (Platform.OS === 'android') {
  * Handles protected route navigation based on native authentication state
  */
 function NavigationGuard() {
-  const { isLoading, isAuthenticated } = useAuth();
+  const { isLoading, isAuthenticated, user } = useAuth();
   const [splashDone, setSplashDone] = useState(false);
   const segments = useSegments();
   const router = useRouter();
@@ -93,37 +94,40 @@ function NavigationGuard() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="map-embed" options={{ animation: 'none' }} />
-      <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
-      <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-      {/* Search flow opened from Home — full screen, no tab bar. */}
-      <Stack.Screen name="search" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="publish" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="assistant" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="trip-search-results" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="trip-detail" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="booking-status" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="booking/[id]" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="booking-chat" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="booking/review" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="booking/segment" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="fare-breakdown" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="published-trip-detail" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="trip-history" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="my-reviews" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="support-cases" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="conduct-history" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="driver-onboarding" />
-      <Stack.Screen name="driver-document" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="add-vehicle" />
-      <Stack.Screen name="profile-detail" />
-      <Stack.Screen name="verify-phone" />
-      <Stack.Screen name="prototype" />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="map-embed" options={{ animation: 'none' }} />
+        <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+        <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+        {/* Search flow opened from Home — full screen, no tab bar. */}
+        <Stack.Screen name="search" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="publish" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="assistant" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="trip-search-results" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="trip-detail" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="booking-status" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="booking/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="booking-chat" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="booking/review" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="booking/segment" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="fare-breakdown" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="published-trip-detail" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="trip-history" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="my-reviews" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="support-cases" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="conduct-history" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="driver-onboarding" />
+        <Stack.Screen name="driver-document" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="add-vehicle" />
+        <Stack.Screen name="profile-detail" />
+        <Stack.Screen name="verify-phone" />
+        <Stack.Screen name="prototype" />
+      </Stack>
+      {isAuthenticated && user?.id && <BookingRecovery key={user.id} owner={user.id} />}
+    </>
   );
 }
 
