@@ -206,7 +206,7 @@ export default function TripSearchResultsScreen() {
           <RefreshControl
             refreshing={Boolean(r.loading) && r.results.length > 0}
             onRefresh={async () => {
-              await r.refetch();
+              await r.refetch().catch(() => undefined);
             }}
             colors={[colors.primary]}
             tintColor={colors.primary}
@@ -223,7 +223,7 @@ export default function TripSearchResultsScreen() {
                   ? 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.'
                   : 'Không thể tải danh sách chuyến. Vui lòng thử lại.'
               }
-              onRetry={() => void r.refetch()}
+              onRetry={() => void r.refetch().catch(() => undefined)}
             />
           ) : (
             <EmptyState
@@ -245,11 +245,20 @@ export default function TripSearchResultsScreen() {
                 </View>
               }
               body={
-                r.vehicleFilterLabel
-                  ? 'Thử chọn loại xe “Tất cả” hoặc đổi giờ đón.'
-                  : 'Thử đổi giờ hoặc điểm đón để tìm thêm chuyến.'
+                r.expanded
+                  ? 'Đã tìm trong phạm vi mở rộng. Hãy thử ngày khác hoặc đổi loại xe.'
+                  : r.vehicleFilterLabel
+                    ? 'Thử chọn loại xe “Tất cả” hoặc đổi giờ đón.'
+                    : 'Thử đổi giờ hoặc điểm đón để tìm thêm chuyến.'
               }
-              action={<Button onPress={r.editSearch}>Đổi tìm kiếm</Button>}
+              action={
+                <View className="gap-2">
+                  {!r.expanded && <Button onPress={r.expandSearch}>Tìm trong 5 km · ±6 giờ</Button>}
+                  <Button variant="outline" onPress={r.editSearch}>
+                    Đổi tìm kiếm
+                  </Button>
+                </View>
+              }
             />
           )
         }

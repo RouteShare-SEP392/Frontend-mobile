@@ -61,6 +61,7 @@ export function bookingSearchInput(
   departureTime: string,
   seatsNeeded: number,
   vehicleFilter: VehicleFilter = 'ALL',
+  expanded = false,
 ) {
   if (
     !validPoint(origin.latitude, origin.longitude) ||
@@ -76,6 +77,7 @@ export function bookingSearchInput(
     destination,
     departureTime,
     seatsNeeded,
+    ...(expanded ? { timeWindowMinutes: 360, maxPickupRadiusKm: 5, maxDropoffRadiusKm: 5 } : {}),
     ...(vehicleFilter === 'ALL' ? {} : { vehicleTypes: SEARCH_VEHICLE_TYPES[vehicleFilter] }),
   };
 }
