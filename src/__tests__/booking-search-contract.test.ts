@@ -39,3 +39,12 @@ describe('booking search contract', () => {
     expect(() => adaptBookingMatch({ ...match, pickupLatitude: 100 })).toThrow();
   });
 });
+
+it('sends both car classes or only motorbikes and omits vehicle constraints for all', () => {
+  const point = { latitude: 10, longitude: 106 };
+  const input = (filter: 'CAR' | 'ALL' | 'MOTORBIKE') =>
+    bookingSearchInput(point, { ...point, latitude: 11 }, '2030-01-01T01:00:00Z', 1, filter);
+  expect(input('ALL')).not.toHaveProperty('vehicleTypes');
+  expect(input('CAR').vehicleTypes).toEqual(['CAR_4_SEATS', 'CAR_7_SEATS']);
+  expect(input('MOTORBIKE').vehicleTypes).toEqual(['MOTORBIKE']);
+});
