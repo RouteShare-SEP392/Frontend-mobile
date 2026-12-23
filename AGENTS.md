@@ -246,7 +246,8 @@
 
 - New publication drafts default to the server minimum sharing rate per km. Preserve manually entered and saved rates.
 
-- Rank retained seat-qualified pairs within a trip by combined Goong bike access distance. Keep geographic ordering for ties or when all scores are unavailable. Mobile best-match sorting prioritizes the geographic proximity tier, then pickup time deviation, then total access distance. Show both paths as references, with walking time estimated at 75 m/min. Never use vehicle duration or estimated walking time to deny booking. Label straight-line fallback explicitly and preserve confirmed endpoints.
+- Filter vehicle classes and offered seats in SQL before the bounded search scan. Preserve ordered, radius- and time-qualified alternatives through interval capacity and priority checks. Schedule one pair per trip per round. Choose each trip's shortest fully measured combined Goong bike access, keeping geographic order for ties or unavailable routes.
+- Rank trips by both-end proximity tier, absolute pickup-time deviation, then complete access distance before applying the admin result limit. Use geographic fallback after measured routes within the same tier and deviation. Mobile mirrors this order. Preserve confirmed endpoints, label straight-line fallback and estimate walking at 75 m/min; never deny booking based on estimated access time.
 
 - New trip and template submissions derive meeting policy from intermediate stops. Without stops use along-route matching. Otherwise allow both pickup and dropoff at every intermediate stop, pickup at origin and dropoff at destination. Preserve published trips. Search uses the saved policy, with unchanged interval cost sharing.
 

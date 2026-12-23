@@ -47,3 +47,29 @@ it('breaks equivalent matches by both access legs and closest by pickup alone', 
   expect(sortTripResults([a, b], 'best', requested)).toEqual([b, a]);
   expect(sortTripResults([b, a], 'closest', requested)).toEqual([a, b]);
 });
+
+it('keeps tier and pickup offset first, then favors measured access over a straight-line shortcut', () => {
+  const fallback = {
+    ...best,
+    id: 'fallback',
+    nearestPickup: { distanceKm: 0.01 },
+    dropoffAccessDistanceKm: 0.02,
+  };
+  const routed = {
+    ...fallback,
+    id: 'routed',
+    pickupWalk: { meters: 300, seconds: 240 },
+    dropoffWalk: { meters: 600, seconds: 480 },
+  };
+  const earlier = { ...fallback, id: 'earlier', departureAt: requested.toISOString() };
+  const atStops = {
+    ...fallback,
+    id: 'atStops',
+    nearestPickup: { distanceKm: 0 },
+    dropoffAccessDistanceKm: 0,
+  };
+  expect(
+    sortTripResults([fallback, routed, earlier, atStops, nearestTime], 'best', requested),
+  ).toEqual([earlier, atStops, routed, fallback, nearestTime]);
+  expect(sortTripResults([fallback, routed], 'closest', requested)).toEqual([routed, fallback]);
+});
