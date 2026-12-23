@@ -4,6 +4,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { CalendarClock } from '@/components/ui/solid-icons';
 import { RouteMap } from '@/components/map/route-map';
+import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
+import type { GoongMapMarker } from '@/components/map/goong-map.types';
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import type { MapPadding } from '@/lib/map-viewport';
 import { SearchSummaryBar } from '@/components/results/search-summary-bar';
@@ -31,14 +33,32 @@ const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
   height,
   onUserZoom,
   routeErrorTopInset,
+  pickupMarkers,
 }: {
   height: number;
   fitPadding: MapPadding;
   onUserZoom: () => void;
   routeErrorTopInset: number;
+  pickupMarkers?: GoongMapMarker[];
 }) {
   const origin = useTripSearchStore((state) => state.origin);
   const destination = useTripSearchStore((state) => state.destination);
+
+  if (pickupMarkers?.length) {
+    return (
+      <GoongInteractiveMap
+        height={height}
+        center={pickupMarkers[0]}
+        markers={pickupMarkers}
+        fitPoints={pickupMarkers}
+        fitPadding={fitPadding}
+        showMapControls={false}
+        onUserZoom={onUserZoom}
+        mapStyleDetail="full"
+        mapVariant="preview"
+      />
+    );
+  }
 
   return (
     <RouteMap
@@ -66,6 +86,36 @@ export default function TripSearchResultsScreen() {
 
   const sheetRef = useRef<BottomSheet>(null);
   const [sheetIndex, setSheetIndex] = useState(1);
+  const [pickupTripId, setPickupTripId] = useState<string>();
+  const pickupTrip = r.results.find((trip) => trip.id === pickupTripId);
+  const pickupMarkers = React.useMemo<GoongMapMarker[] | undefined>(() => {
+    if (!pickupTrip?.match) return undefined;
+    const markers: GoongMapMarker[] = [
+      {
+        id: 'matched-pickup',
+        latitude: pickupTrip.match.pickupLatitude,
+        longitude: pickupTrip.match.pickupLongitude,
+        title: 'Đón tại: ' + pickupTrip.nearestPickup.label,
+        color: colors.primary,
+        role: 'origin',
+        variant: 'pin',
+        compact: true,
+      },
+    ];
+    if (r.origin && pickupTrip.nearestPickup.distanceKm >= 0.005) {
+      markers.push({
+        id: 'requested-pickup',
+        latitude: r.origin.latitude,
+        longitude: r.origin.longitude,
+        title: 'Bạn chọn: ' + r.origin.label,
+        color: colors.textSecondary,
+        role: 'waypoint',
+        variant: 'requested-dot',
+        compact: true,
+      });
+    }
+    return markers;
+  }, [pickupTrip, r.origin]);
   const collapsePending = useRef(false);
   const handleSheetChange = useCallback((index: number) => {
     collapsePending.current = false;
@@ -78,9 +128,22 @@ export default function TripSearchResultsScreen() {
   }, [sheetIndex]);
   const renderItem = useCallback(
     ({ item }: { item: TripResult }) => (
-      <TripResultCard trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
+      <View>
+        <TripResultCard trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
+        {item.match && (
+          <Button
+            variant="outline"
+            className="mb-3"
+            onPress={() => {
+              setPickupTripId(pickupTripId === item.id ? undefined : item.id);
+            }}
+          >
+            {pickupTripId === item.id ? 'Về bản đồ tìm kiếm' : 'Xem điểm đón trên bản đồ'}
+          </Button>
+        )}
+      </View>
     ),
-    [r.openTrip, r.requestedAt],
+    [pickupTripId, r.openTrip, r.requestedAt],
   );
 
   return (
@@ -96,6 +159,7 @@ export default function TripSearchResultsScreen() {
           height={frame.height}
           onUserZoom={collapseForZoom}
           routeErrorTopInset={insets.top + OVERLAY_HEIGHT}
+          pickupMarkers={pickupMarkers}
         />
       )}
       overlay={

@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Native mocks load primitives inside factories. */
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import TripSearchResultsScreen from '../../app/trip-search-results';
 let mockAnimateOnMount: boolean | undefined;
 let mockHasResults = false;
+let mockPickupTrip: unknown;
 
 jest.mock('@/components/map/map-sheet-layout', () => {
   const React = require('react');
@@ -12,9 +13,14 @@ jest.mock('@/components/map/map-sheet-layout', () => {
     MapSheetLayout: ({
       children,
       animateOnMount,
+      renderMap,
     }: {
       children: React.ReactNode;
       animateOnMount?: boolean;
+      renderMap: (frame: {
+        height: number;
+        padding: { top: number; bottom: number; left: number; right: number };
+      }) => React.ReactNode;
     }) => {
       mockAnimateOnMount = animateOnMount;
       for (const child of React.Children.toArray(children)) {
@@ -22,21 +28,42 @@ jest.mock('@/components/map/map-sheet-layout', () => {
           throw new Error('Raw text must not be a direct BottomSheet child');
         }
       }
-      return <View>{children}</View>;
+      return (
+        <View>
+          {renderMap({ height: 400, padding: { top: 0, bottom: 0, left: 0, right: 0 } })}
+          {children}
+        </View>
+      );
     },
   };
 });
 jest.mock('@/components/map/route-map', () => ({ RouteMap: () => null }));
+jest.mock('@/components/map/goong-interactive-map', () => {
+  const { Text } = require('react-native');
+  return {
+    GoongInteractiveMap: ({
+      markers,
+    }: {
+      markers: { id: string; latitude: number; longitude: number }[];
+    }) => (
+      <Text>
+        {JSON.stringify(markers.map(({ id, latitude, longitude }) => [id, latitude, longitude]))}
+      </Text>
+    ),
+  };
+});
 jest.mock('@gorhom/bottom-sheet', () => ({
   __esModule: true,
   default: () => null,
   BottomSheetFlatList: ({
     data,
     ListEmptyComponent,
+    renderItem,
   }: {
     data: unknown[];
     ListEmptyComponent: React.ReactNode;
-  }) => (data.length ? null : ListEmptyComponent),
+    renderItem: (props: { item: unknown }) => React.ReactNode;
+  }) => (data.length ? renderItem({ item: data[0] }) : ListEmptyComponent),
 }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: require('react-native').View,
@@ -50,7 +77,8 @@ jest.mock('@/components/results/results-filter-pills', () => {
 jest.mock('@/components/results/trip-result-card', () => ({ TripResultCard: () => null }));
 jest.mock('@/hooks/use-trip-results', () => ({
   useTripResults: () => ({
-    results: mockHasResults ? [{ id: 'trip-1' }] : [],
+    results: mockPickupTrip ? [mockPickupTrip] : mockHasResults ? [{ id: 'trip-1' }] : [],
+    origin: { latitude: 10, longitude: 106, label: 'Điểm D' },
     filter: 'all',
     setFilter: jest.fn(),
     requestedLabel: '01:30 · T3, 24 Th11 2026',
@@ -69,6 +97,23 @@ it('shows the edit action without sorting or nearby-trip claims when empty', asy
   expect(screen.queryByText(/chuyến gần nhất/)).toBeNull();
   expect(screen.queryByText('Bộ sắp xếp')).toBeNull();
   expect(mockAnimateOnMount).toBe(true);
+});
+
+it('pins the matched pickup separately from the passenger request', async () => {
+  mockPickupTrip = {
+    id: 'trip-1',
+    nearestPickup: { label: 'Bến A', distanceKm: 0.45 },
+    match: { pickupLatitude: 10.004, pickupLongitude: 106 },
+  };
+  try {
+    const screen = await render(<TripSearchResultsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem điểm đón trên bản đồ' }));
+    expect(
+      screen.getByText('[["matched-pickup",10.004,106],["requested-pickup",10,106]]'),
+    ).toBeTruthy();
+  } finally {
+    mockPickupTrip = undefined;
+  }
 });
 
 it('describes backend-matched trips and shows the sorting controls', async () => {

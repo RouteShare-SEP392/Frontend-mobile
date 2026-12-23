@@ -1,5 +1,10 @@
 import type { VehicleFilter } from '@/stores/use-search-store';
 
+const SEARCH_VEHICLE_TYPES = {
+  CAR: ['CAR_4_SEATS', 'CAR_7_SEATS'],
+  MOTORBIKE: ['MOTORBIKE'],
+} as const;
+
 export interface BookingPoint {
   latitude: number;
   longitude: number;
@@ -55,7 +60,7 @@ export function bookingSearchInput(
   destination: BookingPoint,
   departureTime: string,
   seatsNeeded: number,
-  vehicle: VehicleFilter = 'ALL',
+  vehicleFilter: VehicleFilter = 'ALL',
 ) {
   if (
     !validPoint(origin.latitude, origin.longitude) ||
@@ -66,12 +71,11 @@ export function bookingSearchInput(
     seatsNeeded > 4
   )
     throw new Error('Điểm tìm chuyến hoặc thời gian không hợp lệ.');
-  const vehicleTypes = vehicle === 'CAR' ? ['CAR_4_SEATS', 'CAR_7_SEATS'] : ['MOTORBIKE'];
   return {
     origin,
     destination,
     departureTime,
     seatsNeeded,
-    ...(vehicle === 'ALL' ? {} : { vehicleTypes }),
+    ...(vehicleFilter === 'ALL' ? {} : { vehicleTypes: SEARCH_VEHICLE_TYPES[vehicleFilter] }),
   };
 }

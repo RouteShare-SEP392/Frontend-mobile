@@ -1335,7 +1335,7 @@ Search fields: "Điểm đón", "Điểm đến", "Ngày đi" / "Giờ", and the
 (when enabled: weekdays, default Monday-Friday, and end date, default 4 weeks), passenger count
 (max 4), and a "Loại xe" segmented control ("Tất cả" / "Ô tô" / "Xe máy"; Ô tô covers
 4- and 7-seat cars). Choosing "Xe máy" caps passengers at 1. The vehicle type is
-applied client-side to results via `trip.vehicle.vehicleType` and appended to the
+sent to the backend and applied before limiting candidates. It is appended to the
 results summary (e.g. "07:30 · T7, 26/09 · 1 người · Xe máy"); the empty state names
 the chosen type. No route map preview on the form. Recurring search no longer auto-creates a fixed
 schedule; the star header button saves the route to "Lịch cố định" with an
