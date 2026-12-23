@@ -15,6 +15,16 @@ import { BookingWalletPayment } from '@/components/payment/booking-wallet-paymen
 
 export default function BookingReviewScreen() {
   const r = useBookingReview();
+  const reason = r.error?.message ?? '';
+  const unavailable = reason.includes('Không còn đủ ghế')
+    ? 'Chặng này không còn đủ ghế.'
+    : reason.includes('Đã qua thời gian đón')
+      ? 'Đã qua giờ đón.'
+      : reason.includes('đang mở đặt chỗ')
+        ? 'Chuyến này không còn nhận đặt chỗ.'
+        : reason.includes('không còn khớp')
+          ? 'Điểm hẹn đã thay đổi.'
+          : null;
   const [showStops, setShowStops] = useState(false);
   const alternatives =
     r.preview?.stopOptions?.filter(
@@ -142,14 +152,14 @@ export default function BookingReviewScreen() {
         )}
         {r.error && (
           <View className="p-4 bg-danger-soft rounded-2xl mb-4 border border-danger/40">
-            <Text className="text-danger">Chưa tải được giá mới nhất</Text>
+            <Text className="text-danger">{unavailable ?? 'Chưa tải được giá mới nhất'}</Text>
             <Pressable
               onPress={() => void r.refetch().catch(() => undefined)}
               className="min-h-11 justify-center"
             >
               <Text className="font-bold text-danger">Thử lại</Text>
             </Pressable>
-            {r.hasSearchPassage && (
+            {(unavailable || r.hasSearchPassage) && (
               <Pressable onPress={r.changeSelection} className="min-h-11 justify-center">
                 <Text className="font-semibold text-primary">Tìm lại chuyến</Text>
               </Pressable>
@@ -182,6 +192,9 @@ export default function BookingReviewScreen() {
                 <Text className="text-xs text-muted">
                   Còn {r.preview.availableSeatsOnSegment} chỗ trên chặng
                 </Text>
+                {!r.unknownOutcome && r.readiness?.message && (
+                  <Text className="font-semibold text-danger">{r.readiness.message}</Text>
+                )}
                 {approval === true && (
                   <Text className="text-xs font-semibold text-ink">
                     Tự động xác nhận nếu đủ điều kiện
@@ -191,18 +204,24 @@ export default function BookingReviewScreen() {
             </View>
           </>
         )}
+        {r.readiness?.expired && !r.unknownOutcome && (
+          <Pressable className="min-h-11 justify-center" onPress={r.changeSelection}>
+            <Text className="font-bold text-primary">Tìm chuyến khác</Text>
+          </Pressable>
+        )}
         <Pressable
           disabled={
             r.submitting ||
             (!r.unknownOutcome &&
-              (!r.preview ||
+              (r.readiness?.expired ||
+                !r.preview ||
                 !r.trip ||
                 !!r.tripError ||
                 r.walletQuoteChanged ||
                 r.walletShortfall > 0n))
           }
           onPress={() => void r.submit()}
-          className={`min-h-12 rounded-2xl items-center justify-center ${r.preview && r.trip && !r.tripError && !r.submitting ? 'bg-brand-700' : 'bg-neutral-300'}`}
+          className={`min-h-12 rounded-2xl items-center justify-center ${(r.unknownOutcome || (r.preview && !r.readiness?.expired && r.trip && !r.tripError)) && !r.submitting ? 'bg-brand-700' : 'bg-neutral-300'}`}
           accessibilityRole="button"
           accessibilityLabel={
             r.unknownOutcome
