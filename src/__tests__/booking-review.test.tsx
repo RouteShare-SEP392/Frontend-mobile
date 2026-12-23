@@ -188,6 +188,7 @@ it('clears the search flow before opening the created booking above Home', async
     expect(mockCreate).toHaveBeenCalledWith({
       variables: {
         input: expect.objectContaining({
+          acceptedEstimatedTotalVnd: 12000,
           acceptedPickupTime: '2030-01-01T01:00:00Z',
           acceptedRepeatPassengerDiscountPercent: 20,
         }),
@@ -220,4 +221,58 @@ it('blocks a preview for another passage even when requested coordinates match',
   const view = await render(<BookingReviewScreen />);
   expect(view.getByText('Tìm lại chuyến')).toBeTruthy();
   expect(view.queryByText(/Còn 3 chỗ/)).toBeNull();
+});
+
+it('preserves the exact submitted quote and request id on unknown outcome even after pickup', async () => {
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2030-01-01T00:59:00Z'));
+  mockCreate.mockClear();
+  mockCreate
+    .mockRejectedValueOnce(new Error('network'))
+    .mockResolvedValueOnce({ data: { createBooking: { id: 'recovered' } } });
+  try {
+    const view = await render(<BookingReviewScreen />);
+    await fireEvent.press(view.getByLabelText('Gửi yêu cầu đặt chỗ'));
+    clock.mockReturnValue(Date.parse('2030-01-01T01:01:00Z'));
+    await fireEvent.press(await view.findByLabelText('Kiểm tra lại'));
+    expect(mockCreate).toHaveBeenCalledTimes(2);
+    expect(mockCreate.mock.calls[1][0].variables.input).toEqual(
+      mockCreate.mock.calls[0][0].variables.input,
+    );
+  } finally {
+    clock.mockRestore();
+  }
+});
+it('disables a fresh booking at the exact pickup deadline', async () => {
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2030-01-01T01:00:00Z'));
+  mockCreate.mockClear();
+  try {
+    const view = await render(<BookingReviewScreen />);
+    expect(view.getByText('Tìm chuyến khác')).toBeTruthy();
+    await fireEvent.press(view.getByLabelText('Gửi yêu cầu đặt chỗ'));
+    expect(mockCreate).not.toHaveBeenCalled();
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+it('sends one mutation for two taps while the first request is in flight', async () => {
+  let finish!: (result: unknown) => void;
+  mockCreate.mockClear();
+  mockCreate.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const view = await render(<BookingReviewScreen />);
+  const button = view.getByLabelText('Gửi yêu cầu đặt chỗ');
+  await fireEvent.press(button);
+  await fireEvent.press(button);
+  expect(mockCreate).toHaveBeenCalledTimes(1);
+  finish({ data: { createBooking: { id: 'one-request' } } });
+  await waitFor(() =>
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/booking/[id]',
+      params: { id: 'one-request' },
+    }),
+  );
 });

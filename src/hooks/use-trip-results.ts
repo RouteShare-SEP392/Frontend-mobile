@@ -41,6 +41,7 @@ export function useTripResults() {
   const seatsNeeded = useTripSearchStore((state) => state.seatsNeeded);
   const vehicleFilter = useTripSearchStore((state) => state.vehicleFilter);
 
+  const [expanded, setExpanded] = useState(false);
   const [filter, setFilter] = useState<ResultsFilter>('best');
   // Let the map paint first before firing trip search (reduces jank on mount).
   const [networkReady, setNetworkReady] = useState(false);
@@ -72,9 +73,10 @@ export function useTripResults() {
             requestedIso ?? new Date(0).toISOString(),
             Number(seatsNeeded) || 1,
             vehicleFilter,
+            expanded,
           )
         : undefined,
-    [origin, destination, requestedIso, seatsNeeded, vehicleFilter],
+    [origin, destination, requestedIso, seatsNeeded, vehicleFilter, expanded],
   );
 
   const { data, loading, error, refetch } = useQuery<{
@@ -197,7 +199,9 @@ export function useTripResults() {
   const editSearch = useCallback(() => router.back(), [router]);
 
   return {
-    loading,
+    expanded,
+    expandSearch: () => setExpanded(true),
+    loading: loading || !networkReady,
     error:
       !origin || !destination
         ? new Error('Vui lòng chọn điểm đón và điểm đến.')

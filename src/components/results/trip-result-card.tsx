@@ -4,7 +4,7 @@ import { colors } from '@/theme/colors';
 import { ChevronRight, Luggage, Footprints, Car, Bike } from 'lucide-react-native';
 import { BadgeCheck, Clock, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
-import { walkingMinutes } from '@/lib/walking';
+import { walkingMinutes, pickupReadiness } from '@/lib/walking';
 import { formatKm } from '@/lib/cost-estimate';
 import { EstimatedFare } from '@/components/fare-breakdown/estimated-fare';
 import { moneyLabel } from '@/lib/fare-breakdown';
@@ -19,6 +19,7 @@ interface Props {
   trip: TripResult;
   /** The date/time the passenger searched for — a different day is highlighted. */
   requestedAt: Date;
+  now?: number;
   onOpen: (tripId: string) => void;
 }
 
@@ -33,8 +34,10 @@ function accessText(meters?: number, km?: number) {
 export const TripResultCard = React.memo(function TripResultCard({
   trip,
   requestedAt,
+  now = Date.now(),
   onOpen,
 }: Props) {
+  const readiness = pickupReadiness(trip.departureAt, now, trip.pickupWalk);
   const handleOpen = useCallback(() => onOpen(trip.id), [onOpen, trip.id]);
   const { nearestPickup } = trip;
   const avatarUrl = trip.driver.avatarUrl;
@@ -74,6 +77,7 @@ export const TripResultCard = React.memo(function TripResultCard({
 
   return (
     <Pressable
+      disabled={readiness.expired}
       onPress={handleOpen}
       className={`mb-3.5 rounded-2xl border bg-surface p-4 active:bg-surface-muted ${
         trip.isBestMatch ? 'border-primary-border' : 'border-border'
@@ -193,6 +197,9 @@ export const TripResultCard = React.memo(function TripResultCard({
             </View>
           ))}
         </View>
+        {readiness.message && (
+          <Text className="text-sm font-semibold text-danger">{readiness.message}</Text>
+        )}
         {(trip.pickupWalk || trip.dropoffWalk) && (
           <Text className="text-xs text-muted">Thời gian đi bộ ước tính theo tuyến đường bộ</Text>
         )}

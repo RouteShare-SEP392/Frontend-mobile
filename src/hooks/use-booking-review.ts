@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { pickupReadiness } from '@/lib/walking';
+import { usePickupClock } from './use-pickup-clock';
 import { Alert } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery } from '@apollo/client/react';
@@ -22,6 +24,7 @@ function bookingInput(
     clientRequestId,
     ...(walletQuoteReference ? { walletQuoteReference } : {}),
     tripId: preview.tripId,
+    acceptedEstimatedTotalVnd: Number(preview.estimatedTotalAmount),
     acceptedPickupTime: preview.plannedPickupTime,
     acceptedPickupSurchargeVnd: preview.estimatedFareDetails?.pickupSurchargeVnd || undefined,
     acceptedRepeatPassengerDiscountPercent: preview.repeatPassengerDiscountPercent || undefined,
@@ -118,7 +121,12 @@ export function useBookingReview() {
   );
   const { data, loading, error, refetch } = useQuery<{ bookingPreview: BookingPreviewApi }>(
     BOOKING_PREVIEW_QUERY,
-    { variables: { input: previewInput }, skip: !validTrip, fetchPolicy: 'network-only' },
+    {
+      variables: { input: previewInput },
+      skip: !validTrip,
+      notifyOnNetworkStatusChange: true,
+      fetchPolicy: 'network-only',
+    },
   );
   const [create] = useMutation<{ createBooking: BookingApi }>(CREATE_BOOKING_MUTATION);
   const [walletSelection, setWalletSelection] = useState<string>();
@@ -179,6 +187,11 @@ export function useBookingReview() {
     requestKey.current = null;
     setSearchPassage({ pickupTripLegId, pickupFraction, dropoffTripLegId, dropoffFraction });
   };
+  const now = usePickupClock();
+  const readiness = preview
+    ? pickupReadiness(preview.plannedPickupTime, now, preview.pickupWalk)
+    : null;
+  const acceptedTotal = preview?.estimatedTotalAmount;
   const acceptedPickupTime = preview?.plannedPickupTime;
   const acceptedSurcharge = preview?.estimatedFareDetails?.pickupSurchargeVnd;
   const acceptedDiscount = preview?.repeatPassengerDiscountPercent || undefined;
@@ -196,6 +209,8 @@ export function useBookingReview() {
         pickup,
         dropoff,
         seats,
+        acceptedTotal,
+        searchPassage,
         acceptedPickupTime,
         acceptedDiscount,
         acceptedSurcharge,
@@ -206,6 +221,8 @@ export function useBookingReview() {
       pickup,
       dropoff,
       seats,
+      acceptedTotal,
+      searchPassage,
       acceptedPickupTime,
       acceptedDiscount,
       acceptedSurcharge,
@@ -216,6 +233,10 @@ export function useBookingReview() {
   const submit = async () => {
     if (submittingRef.current || (!preview && !retryInput.current)) return;
     if (!retryInput.current && preview) {
+      if (Date.parse(preview.plannedPickupTime) <= Date.now()) {
+        Alert.alert('Đã qua giờ đón', 'Vui lòng tìm chuyến khác.');
+        return;
+      }
       const key = requestKeyForDraft(requestKey.current, signature, Crypto.randomUUID);
       requestKey.current = key;
       if (walletQuoteChanged || walletShortfall > 0n) return;
@@ -239,11 +260,15 @@ export function useBookingReview() {
     } catch (cause) {
       if (
         CombinedGraphQLErrors.is(cause) &&
-        cause.errors.some((item) => item.message.startsWith('Ưu đãi đã thay đổi.'))
+        cause.errors.some((item) =>
+          /^(Ưu đãi|Tổng dự kiến|Phụ phí.*) đã thay đổi/.test(item.message),
+        )
       ) {
         retryInput.current = null;
         setUnknownOutcome(false);
-        Alert.alert('Ưu đãi đã thay đổi', 'Vui lòng kiểm tra giá mới và xác nhận lại.');
+        requestKey.current = null;
+        setWalletSelection(undefined);
+        Alert.alert('Giá đã thay đổi', 'Vui lòng kiểm tra giá mới và xác nhận lại.');
         void refetch().catch(() => undefined);
       } else if (
         CombinedGraphQLErrors.is(cause) &&
@@ -266,6 +291,7 @@ export function useBookingReview() {
   return {
     router,
     selectStopOption,
+    readiness,
     hasSearchPassage: Boolean(searchPassage),
     changeSelection: () =>
       params.source === 'segment' ? router.back() : router.navigate('/search'),

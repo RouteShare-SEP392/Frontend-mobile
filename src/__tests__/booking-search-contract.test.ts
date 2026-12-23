@@ -53,3 +53,15 @@ describe('booking search contract', () => {
     expect(input.vehicleTypes).toEqual(vehicleTypes);
   });
 });
+
+it('widens only on request and keeps endpoints, seats and vehicle', () => {
+  const a = { latitude: 10, longitude: 106 },
+    b = { latitude: 11, longitude: 107 };
+  const base = bookingSearchInput(a, b, '2030-01-01T01:00:00Z', 2, 'CAR');
+  expect(bookingSearchInput(a, b, base.departureTime, 2, 'CAR', true)).toEqual({
+    ...base,
+    timeWindowMinutes: 360,
+    maxPickupRadiusKm: 5,
+    maxDropoffRadiusKm: 5,
+  });
+});
