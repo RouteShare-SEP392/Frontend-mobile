@@ -1193,7 +1193,7 @@ Ref: system_settings.updated_by > users.id
 
 ## 7. HIGH-VELOCITY PAIR-PROGRAMMING RULES
 
-1. **Direct Inline Execution**: Execute edits directly in the chat session for instant feedback; do not spawn subagents for normal interactive tasks.
+1. **Superpowers workflow**. Follow the [working agreement](./AGENTS.md#working-agreement). New features and business rule, database, API or architecture changes require user approval of the spec and then the plan before coding. Execute inline and verify results. Diagnose complex bugs before fixing them. Minor UI, wording and simple fixes may proceed directly.
 2. **Lean Testing**: Only run heavy test suites for major workflow completions or core engine refactors; do not spam test suites against remote RDS for simple tweaks.
 3. **Zero-Trust Security**: No unwhitelisted inputs (\`ValidationPipe\`), zero credential leaks in logs or git, 100% Vietnamese UI and error messages.
 
@@ -1728,7 +1728,8 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 
 - Group related changes for each delivery phase on one feature branch per affected repository. Add focused commits to that branch and use one pull request into main for the phase.
 
-- Rank retained seat-qualified pairs within a trip by combined Goong bike access distance. Keep geographic ordering for ties or when all scores are unavailable. Mobile best-match sorting prioritizes the geographic proximity tier, then pickup time deviation, then total access distance. Show both paths as references, with walking time estimated at 75 m/min. Never use vehicle duration or estimated walking time to deny booking. Label straight-line fallback explicitly and preserve confirmed endpoints.
+- Filter vehicle classes and offered seats in SQL before the bounded search scan. Preserve ordered, radius- and time-qualified alternatives through interval capacity and priority checks. Schedule one pair per trip per round. Choose each trip's shortest fully measured combined Goong bike access, keeping geographic order for ties or unavailable routes.
+- Rank trips by both-end proximity tier, absolute pickup-time deviation, then complete access distance before applying the admin result limit. Use geographic fallback after measured routes within the same tier and deviation. Mobile mirrors this order. Preserve confirmed endpoints, label straight-line fallback and estimate walking at 75 m/min; never deny booking based on estimated access time.
 
 - New trip and template submissions derive meeting policy from intermediate stops. Without stops use along-route matching. Otherwise allow both pickup and dropoff at every intermediate stop, pickup at origin and dropoff at destination. Preserve published trips. Search uses the saved policy, with unchanged interval cost sharing.
 

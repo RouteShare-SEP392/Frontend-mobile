@@ -14,9 +14,13 @@ export function sortTripResults<T extends Sortable>(
   filter: ResultsFilter,
   requestedAt: Date,
 ): T[] {
-  const pickupDistance = (t: T) => t.pickupWalk?.meters ?? t.nearestPickup.distanceKm * 1000;
+  // Keep a missing route distinct from a measured short approach.
+  const access = (meters: number | undefined, km: number | undefined) =>
+    meters ?? (km != null && km < 0.005 ? 0 : Infinity);
+  const pickupDistance = (t: T) => access(t.pickupWalk?.meters, t.nearestPickup.distanceKm);
   const total = (t: T) =>
-    pickupDistance(t) + (t.dropoffWalk?.meters ?? (t.dropoffAccessDistanceKm ?? 0) * 1000);
+    pickupDistance(t) + access(t.dropoffWalk?.meters, t.dropoffAccessDistanceKm);
+  const direct = (t: T) => t.nearestPickup.distanceKm + (t.dropoffAccessDistanceKm ?? Infinity);
   const target = requestedAt.getTime();
   return results
     .map((trip) => {
@@ -28,12 +32,16 @@ export function sortTripResults<T extends Sortable>(
         const tier = Number(!!b.trip.isBestMatch) - Number(!!a.trip.isBestMatch);
         if (tier) return tier;
       } else if (filter === 'closest') {
-        const distance = pickupDistance(a.trip) - pickupDistance(b.trip);
+        const distance =
+          pickupDistance(a.trip) - pickupDistance(b.trip) ||
+          a.trip.nearestPickup.distanceKm - b.trip.nearestPickup.distanceKm;
         if (distance) return distance;
       }
       return (
         a.offset - b.offset ||
-        (filter === 'best' ? total(a.trip) - total(b.trip) : 0) ||
+        (filter === 'best'
+          ? total(a.trip) - total(b.trip) || direct(a.trip) - direct(b.trip)
+          : 0) ||
         a.pickup - b.pickup ||
         a.trip.id.localeCompare(b.trip.id)
       );

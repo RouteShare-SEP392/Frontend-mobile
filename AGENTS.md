@@ -31,7 +31,10 @@
 
 - Runtime UI and services must not fabricate trips, bookings, messages, personal places/contacts, balances, fares, upload URLs or successful provider actions. Use real API/user-entered data or explicit unavailable/empty states. Retain local frequent-route presets; fresh passenger searches start with blank endpoints. Unit-test doubles belong only to tests. SOS currently offers dialer assistance only; no simulated SMS, recording or admin alert. Unconfigured storage rejects upload/read requests instead of returning mock URLs.
 
-- Work inline; do not spawn subagents for normal interactive tasks. Read only the files and context relevant to the request.
+- For new features and changes to business rules, databases, APIs or architecture, use Superpowers `brainstorming` to clarify requirements and edge cases. Write the spec in `docs/superpowers/specs/` and obtain user approval. Then use `writing-plans` to write the implementation plan in `docs/superpowers/plans/` and obtain user approval before coding.
+- Execute approved plans inline with `executing-plans`. Use `test-driven-development` for business logic and regressions and `verification-before-completion` before claiming success. Do not spawn subagents or commit specs, plans or code without explicit user authorization.
+- Use `systematic-debugging` before fixing complex bugs. Minor UI tweaks, copy edits and simple fixes may proceed directly when outside the scope requiring a spec and plan.
+- Read only the files and context relevant to the request.
 - Use YAGNI, DRY, and KISS. Explain meaningful benefits, costs, alternatives, and delivery risks; consider the March 2027 deadline and the 4-5 person team.
 - Preserve unrelated work. Use feat/* branches for planned features and natural English Conventional Commit messages. Split commits by verifiable feature, including its focused tests; do not bundle fare finalization, receipt collection, early dropoff and breakdown into one feature commit. Explain dependencies/merge order.
 - Prepare and test changes for user review. Design/plan approval does not authorize commits. Commit, push, merge, amend, or squash only when explicitly authorized for that work.
@@ -246,7 +249,8 @@
 
 - New publication drafts default to the server minimum sharing rate per km. Preserve manually entered and saved rates.
 
-- Rank retained seat-qualified pairs within a trip by combined Goong bike access distance. Keep geographic ordering for ties or when all scores are unavailable. Mobile best-match sorting prioritizes the geographic proximity tier, then pickup time deviation, then total access distance. Show both paths as references, with walking time estimated at 75 m/min. Never use vehicle duration or estimated walking time to deny booking. Label straight-line fallback explicitly and preserve confirmed endpoints.
+- Filter vehicle classes and offered seats in SQL before the bounded search scan. Preserve ordered, radius- and time-qualified alternatives through interval capacity and priority checks. Schedule one pair per trip per round. Choose each trip's shortest fully measured combined Goong bike access, keeping geographic order for ties or unavailable routes.
+- Rank trips by both-end proximity tier, absolute pickup-time deviation, then complete access distance before applying the admin result limit. Use geographic fallback after measured routes within the same tier and deviation. Mobile mirrors this order. Preserve confirmed endpoints, label straight-line fallback and estimate walking at 75 m/min; never deny booking based on estimated access time.
 
 - New trip and template submissions derive meeting policy from intermediate stops. Without stops use along-route matching. Otherwise allow both pickup and dropoff at every intermediate stop, pickup at origin and dropoff at destination. Preserve published trips. Search uses the saved policy, with unchanged interval cost sharing.
 
