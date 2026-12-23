@@ -1,7 +1,10 @@
 import { bookingRests } from '@/lib/booking-rests';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'expo-router';
-import { useQuery } from '@apollo/client/react';
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import { AppState } from 'react-native';
+import { searchSession } from '@/lib/search-session';
+import { useAuth } from '@/context/auth.context';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useApolloClient } from '@apollo/client/react';
 import { useTripSearchStore, type VehicleFilter } from '@/stores/use-search-store';
 import { TripResult } from '@/types/trip-result';
 import { formatShortDay, toLocalDateTime } from '@/lib/format-date';
@@ -79,13 +82,60 @@ export function useTripResults() {
     [origin, destination, requestedIso, seatsNeeded, vehicleFilter, expanded],
   );
 
-  const { data, loading, error, refetch } = useQuery<{
-    searchTrips: ({ trip: any } & BookingMatch & Record<string, any>)[];
-  }>(SEARCH_TRIPS_QUERY, {
-    variables: { input: searchInput },
-    skip: !networkReady || !validDate || !searchInput,
-    fetchPolicy: 'network-only',
-  });
+  const client = useApolloClient();
+  const { user } = useAuth();
+  type Page = { searchTrips: ({ trip: any } & BookingMatch & Record<string, any>)[] };
+  const key =
+    networkReady && validDate && searchInput && user?.id
+      ? JSON.stringify([user.id, searchInput])
+      : null;
+  const active = useRef<ReturnType<typeof searchSession<Page>> | null>(null);
+  const [page, setPage] = useState<{
+    key: string;
+    data?: Page;
+    error?: Error;
+    loading: boolean;
+    stale: boolean;
+  }>();
+  useEffect(() => {
+    if (!key || !searchInput) return;
+    const session = searchSession<Page>(
+      async () => {
+        const response = await client.query<Page>({
+          query: SEARCH_TRIPS_QUERY,
+          variables: { input: searchInput },
+          fetchPolicy: 'no-cache',
+          context: { queryDeduplication: false },
+        });
+        if (!response.data) throw new Error('Không tải được chuyến.');
+        return response.data;
+      },
+      (page) => page.searchTrips.map((row) => row.trip.id),
+      (state) => setPage({ key, ...state }),
+    );
+    active.current = session;
+    return () => {
+      session.dispose();
+      active.current = null;
+    };
+  }, [key, client, searchInput]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!key || !searchInput || !client) return;
+      const refresh = () => void active.current?.refresh(Date.now());
+      if (!AppState.currentState || AppState.currentState === 'active') refresh();
+      const sub = AppState.addEventListener('change', (state) => {
+        if (state === 'active') refresh();
+      });
+      return () => sub.remove();
+    }, [key, client, searchInput]),
+  );
+  const refetch = useCallback(
+    () => active.current?.refresh(Date.now(), true) ?? Promise.resolve(),
+    [],
+  );
+  const current = page?.key === key ? page : undefined;
+  const { data, error, stale, loading } = current ?? { loading: !!key };
 
   const results: TripResult[] = useMemo(() => {
     if (!validDate || !origin || !destination || !data?.searchTrips) return [];
@@ -200,6 +250,8 @@ export function useTripResults() {
 
   return {
     expanded,
+    stale,
+    resetSearch: () => setExpanded(false),
     expandSearch: () => setExpanded(true),
     loading: loading || !networkReady,
     error:

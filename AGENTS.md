@@ -267,3 +267,5 @@
 - Publication previews show prominent local times beside stop names, dates at day changes, departures only for waits and a shared illustrated vehicle card with one uncropped image in a full-height right panel blended into the pale green background. Use a type icon only when the photo is unavailable.
 
 - Pickup access warnings are advisory. A new passenger booking must honor the submitted whole-VND estimate or require a fresh preview. Preserve exact retries and legacy clients.
+
+- Recover uncertain passenger bookings by authenticated owner and client request UUID only. Never resubmit automatically. Refresh search results on focus or foreground after 60 seconds or a definitive availability rejection. Do not poll.

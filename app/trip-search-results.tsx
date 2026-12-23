@@ -118,6 +118,7 @@ export default function TripSearchResultsScreen() {
     }
     return markers;
   }, [pickupTrip, r.origin]);
+  if (!r.loading && !pickupTrip && pickupTripId) setPickupTripId(undefined);
   const collapsePending = useRef(false);
   const handleSheetChange = useCallback((index: number) => {
     collapsePending.current = false;
@@ -177,6 +178,24 @@ export default function TripSearchResultsScreen() {
         </SafeAreaView>
       }
     >
+      {r.expanded && (
+        <Pressable
+          className="min-h-11 px-5 justify-center"
+          accessibilityRole="button"
+          onPress={r.resetSearch}
+        >
+          <Text className="text-sm font-semibold text-primary">
+            5 km · ±6 giờ · Trở về phạm vi mặc định
+          </Text>
+        </Pressable>
+      )}
+      {r.stale && hasResults && (
+        <Pressable className="min-h-11 px-5 justify-center" onPress={() => void r.refetch()}>
+          <Text className="text-sm text-danger">
+            {r.loading ? 'Đang cập nhật kết quả…' : 'Kết quả có thể đã cũ · Thử lại'}
+          </Text>
+        </Pressable>
+      )}
       {hasResults && <ResultsFilterPills value={r.filter} onChange={r.setFilter} />}
       <View className="flex-row items-center px-5 pb-2">
         {hasResults && (

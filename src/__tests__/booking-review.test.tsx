@@ -3,6 +3,11 @@ import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import BookingReviewScreen from '../../app/booking/review';
 import { useTripSearchStore as mockSearchStore } from '@/stores/use-search-store';
 
+jest.mock('@/context/auth.context', () => ({ useAuth: () => ({ user: { id: 'alice' } }) }));
+const mockPersist = jest.fn().mockResolvedValue(undefined);
+jest.mock('@/lib/pending-booking-requests', () => ({
+  requests: { add: (...args: unknown[]) => mockPersist(...args), remove: async () => {} },
+}));
 const mockCreate = jest.fn();
 let mockInstantBooking = false;
 let mockLuggage: string | undefined;
@@ -275,4 +280,12 @@ it('sends one mutation for two taps while the first request is in flight', async
       params: { id: 'one-request' },
     }),
   );
+});
+
+it('does not dispatch if protected persistence fails', async () => {
+  mockCreate.mockClear();
+  mockPersist.mockRejectedValueOnce(new Error('full'));
+  const view = await render(<BookingReviewScreen />);
+  await fireEvent.press(view.getByLabelText('Gửi yêu cầu đặt chỗ'));
+  expect(mockCreate).not.toHaveBeenCalled();
 });

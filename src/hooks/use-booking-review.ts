@@ -1,6 +1,9 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { pickupReadiness } from '@/lib/walking';
 import { usePickupClock } from './use-pickup-clock';
+import { requests } from '@/lib/pending-booking-requests';
+import { invalidateTrip } from '@/lib/search-session';
+import { useAuth } from '@/context/auth.context';
 import { Alert } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery } from '@apollo/client/react';
@@ -49,6 +52,16 @@ function routePoint(label?: string, lat?: string, lng?: string): MapLocation {
 }
 
 export function useBookingReview() {
+  const { user } = useAuth();
+  const account = useRef(user?.id);
+  const draftOwner = useRef(user?.id);
+  useEffect(() => {
+    account.current = user?.id;
+    return () => {
+      account.current = undefined;
+    };
+  }, [user?.id]);
+
   const params = useLocalSearchParams<{
     tripId?: string;
     source?: string;
@@ -231,6 +244,8 @@ export function useBookingReview() {
   );
 
   const submit = async () => {
+    const owner = user?.id;
+    if (!owner || owner !== account.current || owner !== draftOwner.current) return;
     if (submittingRef.current || (!preview && !retryInput.current)) return;
     if (!retryInput.current && preview) {
       if (Date.parse(preview.plannedPickupTime) <= Date.now()) {
@@ -244,9 +259,25 @@ export function useBookingReview() {
     }
     const input = retryInput.current;
     if (!input) return;
+
     submittingRef.current = true;
     setSubmitting(true);
     try {
+      try {
+        await requests.add(owner, input.clientRequestId);
+      } catch {
+        if (unknownOutcome) {
+          Alert.alert('Chưa kiểm tra được yêu cầu', 'Vui lòng thử lại khi có thể lưu mã yêu cầu.');
+          return;
+        }
+        retryInput.current = null;
+        Alert.alert(
+          'Chưa gửi yêu cầu',
+          'Không lưu được mã yêu cầu trên thiết bị. Vui lòng thử lại.',
+        );
+        return;
+      }
+      if (account.current !== owner) return;
       const result = await create({
         variables: {
           input,
@@ -255,9 +286,20 @@ export function useBookingReview() {
       const id = result.data?.createBooking.id;
       if (!id) throw new Error('missing booking');
       retryInput.current = null;
+      if (account.current !== owner) return;
       router.dismissTo('/(tabs)');
       router.push({ pathname: '/booking/[id]', params: { id } });
+      void requests.remove(owner, input.clientRequestId).catch(() => undefined);
     } catch (cause) {
+      if (account.current !== owner) return;
+      if (
+        CombinedGraphQLErrors.is(cause) &&
+        cause.errors.some((e) =>
+          /Không còn đủ ghế|Đã qua thời gian đón|đang mở đặt chỗ/.test(e.message),
+        )
+      )
+        invalidateTrip(input.tripId);
+
       if (
         CombinedGraphQLErrors.is(cause) &&
         cause.errors.some((item) =>
@@ -265,6 +307,7 @@ export function useBookingReview() {
         )
       ) {
         retryInput.current = null;
+        void requests.remove(owner, input.clientRequestId).catch(() => undefined);
         setUnknownOutcome(false);
         requestKey.current = null;
         setWalletSelection(undefined);
@@ -272,9 +315,14 @@ export function useBookingReview() {
         void refetch().catch(() => undefined);
       } else if (
         CombinedGraphQLErrors.is(cause) &&
-        cause.errors.every((item) => item.extensions?.code !== 'INTERNAL_SERVER_ERROR')
+        cause.errors.length > 0 &&
+        cause.errors.every((item) =>
+          [400, 403, 404, 409, 422].includes(Number(item.extensions?.status)),
+        ) &&
+        !unknownOutcome
       ) {
         retryInput.current = null;
+        void requests.remove(owner, input.clientRequestId).catch(() => undefined);
         setUnknownOutcome(false);
         Alert.alert('Chưa gửi được yêu cầu', cause.errors[0]?.message);
         void refetch().catch(() => undefined);
