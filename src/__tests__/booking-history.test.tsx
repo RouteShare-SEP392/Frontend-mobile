@@ -148,3 +148,24 @@ it('keeps driver passenger details compact and receipt controls accessible after
     expect.objectContaining({ booking: expect.objectContaining({ id: 'b' }), isOwnerDriver: true }),
   );
 });
+
+it('collapses only intermediate stops in the booked interval', async () => {
+  const stops = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+    const stamp = new Date(Date.parse(booking.plannedPickupTime) + i * 600000).toISOString();
+    return {
+      id: String(i),
+      sequenceOrder: i,
+      stopType: 'INTERMEDIATE_STOP',
+      stopName: 'Trạm ' + i,
+      stopAddress: '',
+      plannedArrivalTime: stamp,
+      plannedDepartureTime: stamp,
+    };
+  });
+  const ui = await render(<BookingHistorySummary booking={booking} trip={{ stops } as never} />);
+  expect(ui.queryAllByText(/^Trạm /)).toHaveLength(2);
+  await fireEvent.press(ui.getByText('Xem thêm 3 điểm dừng'));
+  expect(ui.queryAllByText(/^Trạm /)).toHaveLength(5);
+  expect(ui.queryByText('Trạm 0')).toBeNull();
+  expect(ui.queryByText('Trạm 6')).toBeNull();
+});

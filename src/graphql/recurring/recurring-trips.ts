@@ -9,6 +9,15 @@ export interface RecurringTemplate {
   version: number;
   weekdays: number[];
   localTime: string;
+  schedulePoints?:
+    | {
+        sequenceOrder: number;
+        stopName: string;
+        stopAddress?: string | null;
+        plannedArrivalTime?: string | null;
+        plannedDepartureTime?: string | null;
+      }[]
+    | null;
   restStopNames?: string[] | null;
   originName: string;
   destinationName: string;
@@ -98,6 +107,13 @@ export const RECURRING_TEMPLATES = gql`
       pendingEnrollmentCount
       estimatedDurationMinutes
       restStopNames
+      schedulePoints {
+        sequenceOrder
+        stopName
+        stopAddress
+        plannedArrivalTime
+        plannedDepartureTime
+      }
       originAddress
       destinationAddress
       ...RecurringTemplateFields

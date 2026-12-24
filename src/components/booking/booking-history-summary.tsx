@@ -43,6 +43,7 @@ export function BookingHistorySummary({
     trip?.stops ?? [],
     booking.plannedPickupTime,
     booking.plannedDropoffTime,
+    booking,
   );
   const savedVehicleType = vehicleTypeLabel(trip?.vehicle?.vehicleType)
     ? trip?.vehicle?.vehicleType
@@ -112,6 +113,7 @@ export function BookingHistorySummary({
             {metrics ? <Text className="shrink text-sm text-muted">{metrics}</Text> : null}
           </View>
           <ItineraryTimeline
+            collapsible
             passenger
             points={[
               {

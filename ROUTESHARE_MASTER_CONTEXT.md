@@ -1754,3 +1754,5 @@ Metro's Goong proxy uses a bounded in-memory asset cache (32 MiB / 256 entries, 
 ## Passenger search map
 
 Focus one dated trip and ordered passage at a time. A row previews the map while Xem chặng opens booking for that pair. Keep the recommendation independent of focus. Show the saved driver route in grey, passenger segment in green and available access paths dashed. Reuse search paths and batch interval cuts by stored leg IDs and fractions. Load full geometry only for the focused trip, check its revision and retain markers when geometry is unavailable. No Directions fallback.
+
+- Recurring templates and both history timelines show two intermediate stops initially, with independent expansion and both endpoints visible. Use saved timestamps and relative days for templates.

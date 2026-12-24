@@ -1,8 +1,9 @@
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Pressable, Text, StyleSheet } from 'react-native';
 import { RouteMarker } from './route-marker';
 import { itineraryLabels } from '@/lib/booking-address-display';
-import { formatVietnamTimeHm, formatVietnamDisplayDate } from '@/lib/trip-calendar';
+import { vietnamDayKey, formatVietnamTimeHm, formatVietnamDisplayDate } from '@/lib/trip-calendar';
 import { colors } from '@/theme/colors';
 
 type Point = {
@@ -16,15 +17,31 @@ type Point = {
 export function ItineraryTimeline({
   points,
   passenger = false,
+  collapsible = false,
+  recurring = false,
 }: {
   points: Point[];
   passenger?: boolean;
+  collapsible?: boolean;
+  recurring?: boolean;
 }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const ToggleIcon = expanded ? ChevronUp : ChevronDown;
+  const limit = 2;
+  const hidden = collapsible ? points.length - 2 - limit : 0;
+  const first = points[0]?.departureIso;
+  function displayDay(iso?: string | null) {
+    if (!recurring) return formatVietnamDisplayDate(iso);
+    if (!iso || !first) return '';
+    const offset = (Date.parse(vietnamDayKey(iso)) - Date.parse(vietnamDayKey(first))) / 86400000;
+    return Number.isFinite(offset) ? '+' + offset + ' ngày' : '';
+  }
   const labels = itineraryLabels(points.map((p) => p.label));
   return (
     <View>
       {points.map((p, i) => {
         const last = i === points.length - 1;
+        if (hidden > 0 && !expanded && i > limit && !last) return null;
         const full = p.label.trim();
         const address = i === 0 || last ? full : labels[i];
         // Split only on address separators, keeping hyphenated street numbers intact.
@@ -33,16 +50,14 @@ export function ItineraryTimeline({
         const detail = separator ? address.slice(separator.index + separator[0].length) : '';
         const stamp = i === 0 ? p.departureIso : p.arrivalIso;
         const time = p.time ?? formatVietnamTimeHm(stamp);
-        const day = formatVietnamDisplayDate(stamp);
-        const previous = points[i - 1];
-        const previousDay = formatVietnamDisplayDate(
-          previous?.departureIso || previous?.arrivalIso,
-        );
+        const day = displayDay(stamp);
+        const previous = points[last && hidden > 0 && !expanded ? limit : i - 1];
+        const previousDay = displayDay(previous?.departureIso || previous?.arrivalIso);
         const wait =
           i > 0 && !last && !p.error && p.departureIso && p.arrivalIso
             ? Math.round((Date.parse(p.departureIso) - Date.parse(p.arrivalIso)) / 60000)
             : 0;
-        const departureDay = formatVietnamDisplayDate(p.departureIso);
+        const departureDay = displayDay(p.departureIso);
         return (
           <View key={i} style={[styles.row, !last && styles.spacedRow]}>
             <View style={{ width: 24, alignItems: 'center' }}>
@@ -67,6 +82,19 @@ export function ItineraryTimeline({
                   {departureDay !== day ? ', ' + departureDay : ''}
                 </Text>
               )}
+              {hidden > 0 && i === (expanded ? points.length - 2 : limit) && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded }}
+                  style={styles.toggle}
+                  onPress={() => setExpanded((value) => !value)}
+                >
+                  <Text style={styles.toggleText}>
+                    {expanded ? 'Thu gọn' : 'Xem thêm ' + hidden + ' điểm dừng'}
+                  </Text>
+                  <ToggleIcon size={16} color={colors.primary} />
+                </Pressable>
+              )}
               {p.hint ? <Text style={styles.hint}>{p.hint}</Text> : null}
               {p.error ? (
                 <Text accessibilityRole="alert" style={styles.error}>
@@ -81,6 +109,14 @@ export function ItineraryTimeline({
   );
 }
 const styles = StyleSheet.create({
+  toggle: {
+    minHeight: 44,
+    flexDirection: 'row',
+    gap: 4,
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+  },
+  toggleText: { fontSize: 14, color: colors.primary, fontWeight: '600' },
   row: { flexDirection: 'row', gap: 10, position: 'relative' },
   spacedRow: { marginBottom: 18 },
   connector: {
