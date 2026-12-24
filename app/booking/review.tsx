@@ -2,7 +2,12 @@ import { useRecoveryChoices } from '@/hooks/use-result-stop-picker';
 import type { BookingStopOption } from '@/types/booking-api';
 import { MeetingStopPicker } from '@/components/booking/meeting-stop-picker';
 import { useState } from 'react';
-import { ScrollView, Text, Pressable, View } from 'react-native';
+import { moneyLabel } from '@/lib/fare-breakdown';
+import {
+  PaymentMethodIcon,
+  PAYMENT_METHOD_LABEL,
+} from '@/components/fare-breakdown/payment-method-icon';
+import { Modal, ScrollView, Text, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoadingState } from '@/components/ui/states';
 import { BookingJourneyMap } from '@/components/booking/booking-journey-map';
@@ -12,12 +17,15 @@ import { useBookingReview } from '@/hooks/use-booking-review';
 import { BookingDriverCard } from '@/components/booking/booking-driver-card';
 import { EstimatedFare } from '@/components/fare-breakdown/estimated-fare';
 import { luggageAllowedLabel } from '@/lib/luggage-label';
-import { ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft, ChevronDown } from 'lucide-react-native';
 import { colors } from '@/theme/colors';
 import { BookingWalletPayment } from '@/components/payment/booking-wallet-payment';
 
 export default function BookingReviewScreen() {
   const r = useBookingReview();
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const method = r.walletSelected ? 'WALLET' : 'CASH';
+  const methodLabel = r.walletQuoteChanged ? 'Chọn lại phương thức' : PAYMENT_METHOD_LABEL[method];
   const reason = r.error?.message ?? '';
   const unavailable = reason.includes('Không còn đủ ghế')
     ? 'Chặng này không còn đủ ghế.'
@@ -36,6 +44,15 @@ export default function BookingReviewScreen() {
         option.dropoffStopId !== r.preview?.dropoffStopId,
     ) ?? [];
   const approval = r.trip?.isInstantBooking;
+  const blocked =
+    r.submitting ||
+    (!r.unknownOutcome &&
+      (!!r.readiness?.expired ||
+        !r.preview ||
+        !r.trip ||
+        !!r.tripError ||
+        r.walletQuoteChanged ||
+        r.walletShortfall > 0n));
   if (!r.validTrip)
     return (
       <SafeAreaView className="flex-1 bg-canvas items-center justify-center">
@@ -60,7 +77,7 @@ export default function BookingReviewScreen() {
         >
           <ChevronLeft size={24} color={colors.primary} />
         </Pressable>
-        <Text className="text-lg font-bold text-ink ml-3">Xác nhận chặng đi</Text>
+        <Text className="text-lg font-bold text-ink ml-3">Chi tiết hành trình</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
         <View className="bg-surface rounded-2xl px-4 py-3 mb-4 border border-border flex-row items-center justify-between">
@@ -139,7 +156,6 @@ export default function BookingReviewScreen() {
             <EstimatedFare
               payable={r.preview.estimatedTotalAmount}
               details={r.preview.estimatedFareDetails}
-              seats={r.seats}
               discountPercent={r.preview.repeatPassengerDiscountPercent}
             />
           </View>
@@ -163,15 +179,6 @@ export default function BookingReviewScreen() {
             )}
           </View>
         )}
-        <BookingWalletPayment
-          quote={r.walletQuote}
-          selected={r.walletSelected}
-          changed={r.walletQuoteChanged}
-          shortfall={r.walletShortfall}
-          disabled={r.submitting || r.unknownOutcome}
-          onSelect={r.selectWallet}
-          onOpenWallet={r.openWallet}
-        />
         {r.trip?.recurringTemplateId && r.preview && (
           <RequestRecurringEnrollment
             key={r.trip.id}
@@ -181,7 +188,7 @@ export default function BookingReviewScreen() {
           />
         )}
       </ScrollView>
-      <View className="gap-3 border-t border-border bg-surface px-4 pb-2 pt-3">
+      <View className="gap-1 border-t border-border bg-surface px-4 pb-2 pt-2">
         {r.preview && (
           <>
             <View className="gap-2">
@@ -206,26 +213,86 @@ export default function BookingReviewScreen() {
             <Text className="font-bold text-primary">Tìm chuyến khác</Text>
           </Pressable>
         )}
+        {r.preview && !r.unknownOutcome && (
+          <>
+            <View className="flex-row flex-wrap items-center justify-between gap-x-3">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={'Phương thức thanh toán: ' + methodLabel}
+                disabled={r.submitting}
+                onPress={() => setPaymentOpen(true)}
+                className="min-h-12 flex-row items-center gap-2 shrink"
+              >
+                <PaymentMethodIcon method={method} />
+                <Text className="font-semibold text-ink shrink">{methodLabel}</Text>
+                <ChevronDown color={colors.primary} size={18} />
+              </Pressable>
+              <Text className="text-xl font-bold text-primary">
+                {moneyLabel(r.preview.estimatedTotalAmount)}
+              </Text>
+            </View>
+            {r.walletQuoteChanged ? (
+              <Text className="text-danger">
+                Báo giá ví đã thay đổi. Vui lòng chọn lại phương thức.
+              </Text>
+            ) : (
+              r.walletSelected &&
+              r.walletQuote && (
+                <Text className={r.walletShortfall > 0n ? 'text-danger' : 'text-muted'}>
+                  {r.walletShortfall > 0n
+                    ? 'Ví không đủ số dư. Chọn phương thức để mở ví.'
+                    : 'Tạm giữ khi đặt chỗ: ' +
+                      moneyLabel(r.walletQuote.maximumVnd).replace(/ đ$/, ' xu')}
+                </Text>
+              )
+            )}
+            {paymentOpen && (
+              <Modal transparent animationType="slide" onRequestClose={() => setPaymentOpen(false)}>
+                <View className="flex-1 justify-end bg-ink/40">
+                  <Pressable
+                    className="flex-1"
+                    accessibilityRole="button"
+                    accessibilityLabel="Đóng phương thức thanh toán"
+                    onPress={() => setPaymentOpen(false)}
+                  />
+                  <SafeAreaView edges={['bottom']} className="max-h-[85%] bg-surface rounded-t-3xl">
+                    <ScrollView contentContainerStyle={{ padding: 16 }}>
+                      <BookingWalletPayment
+                        quote={r.walletQuote}
+                        selected={r.walletSelected}
+                        changed={r.walletQuoteChanged}
+                        shortfall={r.walletShortfall}
+                        disabled={r.submitting}
+                        onSelect={(selected) => {
+                          r.selectWallet(selected);
+                          if (!selected) setPaymentOpen(false);
+                        }}
+                        onOpenWallet={() => {
+                          setPaymentOpen(false);
+                          r.openWallet();
+                        }}
+                      />
+                      <Pressable
+                        accessibilityRole="button"
+                        className="min-h-12 justify-center items-center"
+                        onPress={() => setPaymentOpen(false)}
+                      >
+                        <Text className="font-bold text-primary">Xong</Text>
+                      </Pressable>
+                    </ScrollView>
+                  </SafeAreaView>
+                </View>
+              </Modal>
+            )}
+          </>
+        )}
         <Pressable
-          disabled={
-            r.submitting ||
-            (!r.unknownOutcome &&
-              (r.readiness?.expired ||
-                !r.preview ||
-                !r.trip ||
-                !!r.tripError ||
-                r.walletQuoteChanged ||
-                r.walletShortfall > 0n))
-          }
+          disabled={blocked}
           onPress={() => void r.submit()}
-          className={`min-h-12 rounded-2xl items-center justify-center ${(r.unknownOutcome || (r.preview && !r.readiness?.expired && r.trip && !r.tripError)) && !r.submitting ? 'bg-brand-700' : 'bg-neutral-300'}`}
+          className={`min-h-12 rounded-2xl items-center justify-center ${!blocked ? 'bg-brand-700' : 'bg-neutral-300'}`}
           accessibilityRole="button"
           accessibilityLabel={
-            r.unknownOutcome
-              ? 'Kiểm tra lại'
-              : approval
-                ? `Đặt ${r.seats} chỗ`
-                : 'Gửi yêu cầu đặt chỗ'
+            r.unknownOutcome ? 'Kiểm tra lại' : approval ? 'Đặt chỗ' : 'Gửi yêu cầu đặt chỗ'
           }
         >
           <Text className="text-on-primary font-bold text-center">
@@ -234,8 +301,8 @@ export default function BookingReviewScreen() {
               : r.unknownOutcome
                 ? 'Kiểm tra lại'
                 : approval
-                  ? `Xác nhận điểm hẹn và đặt ${r.seats} chỗ`
-                  : 'Xác nhận điểm hẹn và gửi yêu cầu'}
+                  ? 'Đặt chỗ'
+                  : 'Gửi yêu cầu đặt chỗ'}
           </Text>
         </Pressable>
       </View>
@@ -251,8 +318,21 @@ function RecoverStops({
   onApply: (option: BookingStopOption) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const choices = useRecoveryChoices(input);
-  if (!choices?.stopOptions?.length) return null;
+  const recovery = useRecoveryChoices(input);
+  const choices = recovery.data?.bookingStopChoices;
+  if (recovery.loading) return <Text className="text-muted">Đang tìm điểm hẹn khác…</Text>;
+  if (recovery.error)
+    return (
+      <Pressable
+        className="min-h-11 justify-center"
+        accessibilityRole="button"
+        onPress={() => void recovery.refetch().catch(() => undefined)}
+      >
+        <Text className="text-primary">Thử tải lại điểm hẹn</Text>
+      </Pressable>
+    );
+  if (!choices?.stopOptions?.length)
+    return <Text className="text-muted">Không còn điểm hẹn phù hợp.</Text>;
   return (
     <>
       <Pressable

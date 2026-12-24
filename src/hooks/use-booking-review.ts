@@ -66,6 +66,7 @@ export function useBookingReview() {
   const params = useLocalSearchParams<{
     tripId?: string;
     source?: string;
+    viewOption?: string;
     pickupLabel?: string;
     pickupLat?: string;
     pickupLng?: string;
@@ -186,7 +187,7 @@ export function useBookingReview() {
   const changedStop = useRef(false);
   useEffect(() => {
     if (
-      changedStop.current &&
+      (changedStop.current || params.viewOption === '1') &&
       preview &&
       params.stopSession &&
       user?.id &&
@@ -195,7 +196,7 @@ export function useBookingReview() {
       shareStopReview(params.stopSession, preview);
       changedStop.current = false;
     }
-  }, [params.stopSession, preview, user?.id]);
+  }, [params.stopSession, params.viewOption, preview, user?.id]);
   const timeChanged =
     preview &&
     ((params.searchedPickup &&
@@ -361,7 +362,11 @@ export function useBookingReview() {
   return {
     router,
     selectStopOption,
-    readiness,
+    viewOption: params.viewOption === '1',
+    readiness:
+      readiness && readiness.lateMinutes > 0
+        ? { ...readiness, message: 'Có thể trễ ' + readiness.lateMinutes + ' phút' }
+        : readiness,
     recoveryInput:
       params.publishedStops === '1' && error && !unknownOutcome ? previewInput : undefined,
     hasSearchPassage: Boolean(searchPassage),
