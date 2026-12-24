@@ -1,6 +1,13 @@
 import { MeetingStopPicker } from '@/components/booking/meeting-stop-picker';
 import React, { useCallback, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, RefreshControl } from 'react-native';
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  RefreshControl,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { CalendarClock } from '@/components/ui/solid-icons';
@@ -12,6 +19,7 @@ import type { MapPadding } from '@/lib/map-viewport';
 import { SearchSummaryBar } from '@/components/results/search-summary-bar';
 import { ResultsFilterPills } from '@/components/results/results-filter-pills';
 import { usePickupClock } from '@/hooks/use-pickup-clock';
+import { TripOptionGroup } from '@/components/results/trip-option-row';
 import { TripResultCard } from '@/components/results/trip-result-card';
 import { useTripResults } from '@/hooks/use-trip-results';
 import { useTripSearchStore } from '@/stores/use-search-store';
@@ -84,6 +92,15 @@ const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
 export default function TripSearchResultsScreen() {
   const insets = useSafeAreaInsets();
   const r = useTripResults();
+  const { height, fontScale } = useWindowDimensions();
+  const ratios = React.useMemo(
+    () => [
+      0.14,
+      0.5,
+      Math.max(0.55, Math.min(0.9, 1 - (insets.top + 32 + 80 * fontScale) / height)),
+    ],
+    [height, fontScale, insets.top],
+  );
   const now = usePickupClock();
   const hasResults = r.results.length > 0;
 
@@ -130,11 +147,23 @@ export default function TripSearchResultsScreen() {
     collapsePending.current = true;
     sheetRef.current.snapToIndex(0);
   }, [sheetIndex]);
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
+  const single = r.results.length === 1;
   const renderItem = useCallback(
     ({ item }: { item: TripResult }) => (
       <View>
-        <TripResultCard now={now} trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
-        {item.hasStopChoices && item.match && (
+        {item.options ? (
+          <TripOptionGroup
+            trip={item}
+            expanded={opened[item.id] ?? single}
+            toggle={() => setOpened((old) => ({ ...old, [item.id]: !(old[item.id] ?? single) }))}
+            now={now}
+            onOpen={r.openTrip}
+          />
+        ) : (
+          <TripResultCard now={now} trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
+        )}
+        {(item.options ? item.hasMoreStopChoices : item.hasStopChoices) && item.match && (
           <>
             <Pressable
               accessibilityRole="button"
@@ -145,7 +174,7 @@ export default function TripSearchResultsScreen() {
               <Text className="font-semibold text-primary">
                 {r.stops.picker?.tripId === item.id && r.stops.picker.busy
                   ? 'Đang tải điểm hẹn…'
-                  : 'Đổi điểm đón hoặc trả'}
+                  : 'Xem tất cả điểm hợp lệ'}
               </Text>
             </Pressable>
             {r.stops.picker?.tripId === item.id &&
@@ -157,7 +186,7 @@ export default function TripSearchResultsScreen() {
               )}
           </>
         )}
-        {item.match && (
+        {!item.options && item.match && (
           <Button
             variant="outline"
             className="mb-3"
@@ -170,21 +199,27 @@ export default function TripSearchResultsScreen() {
         )}
       </View>
     ),
-    [r.stops, pickupTripId, r.openTrip, r.requestedAt, now],
+    [single, opened, r.stops, pickupTripId, r.openTrip, r.requestedAt, now],
   );
 
   return (
     <>
       {r.stops.picker?.preview && (
         <MeetingStopPicker
+          initiallyExpanded
           preview={r.stops.picker.preview}
           busy={r.stops.picker.busy}
           error={r.stops.picker.error}
           onClose={r.stops.close}
-          onApply={r.stops.apply}
+          onApply={async (option) => {
+            const id = r.stops.picker?.tripId;
+            const preview = await r.stops.apply(option);
+            if (id && preview) r.openTrip(id, preview);
+          }}
         />
       )}
       <MapSheetLayout
+        ratios={ratios}
         animateOnMount
         fitToInitialIndex
         sheetRef={sheetRef}
@@ -250,6 +285,13 @@ export default function TripSearchResultsScreen() {
           </Pressable>
         </View>
         <BottomSheetFlatList
+          ListFooterComponent={
+            r.results.some((t) => t.options) ? (
+              <Text className="text-xs text-muted pb-3">
+                Thời gian tự di chuyển ước tính theo tuyến đường bộ.
+              </Text>
+            ) : null
+          }
           data={r.results}
           keyExtractor={keyExtractor}
           renderItem={renderItem}

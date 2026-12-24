@@ -1,3 +1,4 @@
+import { WalkingIcon } from '@/components/common/walking-icon';
 import { walkingLabel } from '@/lib/walking';
 import React, { useState } from 'react';
 import { Alert, Linking, Pressable, Text, View, type ViewStyle } from 'react-native';
@@ -69,22 +70,6 @@ function JourneyRail({ walk = false, style }: { walk?: boolean; style: ViewStyle
         </Svg>
       )}
     </View>
-  );
-}
-
-function WalkingIcon() {
-  return (
-    <Svg width={19} height={19} viewBox="0 0 24 24">
-      <Circle cx={13} cy={4} r={2} fill={colors.textSecondary} />
-      <Path
-        d="M9 21l2-6m5 6-2-5-3-3 1-5m-6 5 3-3 3-2 3 4 3 1"
-        fill="none"
-        stroke={colors.textSecondary}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
   );
 }
 
@@ -414,11 +399,13 @@ export function BookingJourneyTimeline({
           label="Chỉ đường từ điểm trả đến đích"
         />
       )}
-      <Endpoint
-        label={compactPlace(preview.dropoffLabel)}
-        origin={false}
-        connects={!!dropoffAccess}
-      />
+      {(dropoffAccess || !preview.dropoffMeetingLabel) && (
+        <Endpoint
+          label={compactPlace(preview.dropoffLabel)}
+          origin={false}
+          connects={!!dropoffAccess}
+        />
+      )}
     </View>
   );
 }

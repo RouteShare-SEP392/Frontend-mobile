@@ -13,8 +13,16 @@ export function walkingMinutes(walk?: Walk | null) {
 export function walkingLabel(walk: Walk | null | undefined, fallback: string) {
   if (!walk) return fallback + ' theo đường thẳng';
   const minutes = walkingMinutes(walk);
-  if (!minutes) return walk.meters.toLocaleString('vi-VN') + ' m';
-  return walk.meters.toLocaleString('vi-VN') + ' m · đi bộ ~' + minutes + ' phút';
+  const distance =
+    walk.meters < 1000
+      ? walk.meters + ' m'
+      : (walk.meters / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' km';
+  if (!minutes) return distance;
+  const label =
+    minutes < 60
+      ? minutes + ' phút'
+      : Math.floor(minutes / 60) + ' giờ' + (minutes % 60 ? ' ' + (minutes % 60) + ' phút' : '');
+  return distance + ' · đi bộ ~' + label;
 }
 
 export function pickupReadiness(at: string, now: number, walk?: Walk | null) {

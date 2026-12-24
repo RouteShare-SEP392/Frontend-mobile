@@ -17,6 +17,10 @@ export type EstimatedFareDetails = {
 };
 
 export type TripResult = TripSearchResult & {
+  options?: TripResult[];
+  hasMoreStopChoices?: boolean;
+  suggestionRank?: number;
+  missingOption?: boolean;
   hasStopChoices?: boolean;
   meetingDropoff?: string;
   fareEstimate?: {

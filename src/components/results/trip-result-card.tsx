@@ -1,7 +1,8 @@
+import { WalkingIcon } from '@/components/common/walking-icon';
 import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
 import { colors } from '@/theme/colors';
-import { ChevronRight, Luggage, Footprints, Car, Bike } from 'lucide-react-native';
+import { ChevronRight, Luggage, Car, Bike } from 'lucide-react-native';
 import { BadgeCheck, Clock, Star } from '@/components/ui/solid-icons';
 import { TripResult } from '@/types/trip-result';
 import { walkingMinutes, pickupReadiness } from '@/lib/walking';
@@ -174,9 +175,9 @@ export const TripResultCard = React.memo(function TripResultCard({
         <View className="flex-row flex-wrap items-start gap-2">
           {(
             [
-              ['Đến điểm đón', access, Footprints, accessMinutes],
+              ['Đến điểm đón', access, WalkingIcon, accessMinutes],
               ['Đi xe', ride, Vehicle, null],
-              ['Đến đích', exit, Footprints, exitMinutes],
+              ['Đến đích', exit, WalkingIcon, exitMinutes],
             ] as const
           ).map(([label, value, SegmentIcon, minutes], index) => (
             <View key={label} style={{ flexGrow: 1, flexBasis: 80, gap: 3 }}>
