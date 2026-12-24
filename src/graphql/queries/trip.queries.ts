@@ -230,11 +230,14 @@ export const SEARCH_TRIPS_QUERY = gql`
       availableSeatsOnSegment
       isBestMatch
       nearestPickupDistanceKm
+      segmentPolyline
       pickupWalk {
+        polyline
         meters
         seconds
       }
       dropoffWalk {
+        polyline
         meters
         seconds
       }
@@ -273,11 +276,14 @@ export const SEARCH_TRIPS_QUERY = gql`
         availableSeatsOnSegment
         isBestMatch
         nearestPickupDistanceKm
+        segmentPolyline
         pickupWalk {
+          polyline
           meters
           seconds
         }
         dropoffWalk {
+          polyline
           meters
           seconds
         }
@@ -288,6 +294,7 @@ export const SEARCH_TRIPS_QUERY = gql`
       }
       trip {
         id
+        revision
         recurringTemplateId
         departureTime
         estimatedArrivalTime
@@ -335,6 +342,18 @@ export const SEARCH_TRIPS_QUERY = gql`
           totalEstimatedFare
         }
       }
+    }
+  }
+`;
+
+export const OPTION_ROUTE_QUERY = gql`
+  query OptionRoute($id: ID!) {
+    tripDetail(id: $id) {
+      id
+      revision
+      routePolyline
+      totalDistanceKm
+      totalDurationMinutes
     }
   }
 `;

@@ -1,3 +1,5 @@
+import { OptionRouteMap } from '@/components/results/option-route-map';
+import type { TripResult } from '@/types/trip-result';
 import React from 'react';
 import { render, act, fireEvent } from '@testing-library/react-native';
 import { BookingJourneyMap } from '@/components/booking/booking-journey-map';
@@ -5,6 +7,10 @@ import { colors } from '@/theme/colors';
 import type { GoongMapProps } from '@/components/map/goong-map.types';
 import type { BookingPreviewApi } from '@/types/booking-api';
 import type { TripDetail } from '@/types/trip-detail';
+jest.mock('@apollo/client/react', () => ({
+  useQuery: () => ({ data: { tripDetail: { ...mockDetail } } }),
+}));
+let mockDetail: Partial<TripDetail> = {};
 
 let mockMapProps: GoongMapProps;
 jest.mock('@/components/map/goong-interactive-map', () => ({
@@ -165,4 +171,40 @@ it('fits both access paths including intermediate bends', async () => {
     [11, 11.005, 11.01],
   ]);
   expect(mockMapProps.fitPoints).toContainEqual({ latitude: 9.995, longitude: 106.001 });
+});
+
+it('switches map passages without drawing stale or invented geometry', async () => {
+  mockDetail = { ...trip, id: 'a', revision: 2 };
+  const option = {
+    id: 'a',
+    routeRevision: 2,
+    routeStops: trip.stops,
+    match: preview,
+    nearestPickup: { label: 'A' },
+  } as unknown as TripResult;
+  const props = {
+    origin: { latitude: 10, longitude: 106, label: 'A' },
+    destination: { latitude: 11, longitude: 107, label: 'B' },
+    height: 600,
+    fitPadding: { bottom: 130, top: 100 },
+    onUserZoom: jest.fn(),
+  };
+  const ui = await render(<OptionRouteMap option={option} {...props} />);
+  expect(mockMapProps.contextPolyline?.length).toBeGreaterThan(1);
+  expect(mockMapProps.polyline?.length).toBeGreaterThan(1);
+  await ui.rerender(
+    <OptionRouteMap
+      {...props}
+      option={{
+        ...option,
+        id: 'b',
+        match: { ...preview, segmentPolyline: null, pickupLatitude: 10.3 },
+      }}
+    />,
+  );
+  expect(mockMapProps.contextPolyline).toEqual([]);
+  expect(mockMapProps.polyline).toEqual([]);
+  expect(mockMapProps.markers?.[0].latitude).toBe(10.3);
+  await ui.rerender(<OptionRouteMap {...props} option={{ ...option, routeRevision: 3 }} />);
+  expect(mockMapProps.contextPolyline).toEqual([]);
 });

@@ -17,6 +17,8 @@ export type EstimatedFareDetails = {
 };
 
 export type TripResult = TripSearchResult & {
+  routeRevision?: number;
+  routeStops?: import('@/types/trip-detail').TripDetailStop[];
   options?: TripResult[];
   hasMoreStopChoices?: boolean;
   suggestionRank?: number;

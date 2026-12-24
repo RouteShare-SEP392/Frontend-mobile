@@ -11,6 +11,7 @@ export interface BookingPoint {
 }
 
 export interface BookingMatch {
+  segmentPolyline?: string | null;
   pickupWalk?: import('@/lib/walking').Walk | null;
   dropoffWalk?: import('@/lib/walking').Walk | null;
   pickupTripLegId: string;

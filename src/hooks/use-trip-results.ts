@@ -116,7 +116,7 @@ export function useTripResults() {
           if (
             legacyClient.current === client ||
             !(err instanceof Error) ||
-            !/Cannot query field "(suggestedOptions|meetingStopSuggestionLimit|hasMoreStopChoices)"/.test(
+            !/Cannot query field "(segmentPolyline|suggestedOptions|meetingStopSuggestionLimit|hasMoreStopChoices)"/.test(
               err.message,
             )
           )
@@ -170,6 +170,8 @@ export function useTripResults() {
 
       return {
         id: trip.id,
+        routeRevision: trip.revision,
+        routeStops: trip.stops,
         hasStopChoices: match.hasStopChoices,
         meetingDropoff: match.nearestDropoffLabel,
         bookingPointPolicy: trip.bookingPointPolicy,
@@ -339,6 +341,7 @@ export function useTripResults() {
   const editSearch = useCallback(() => router.back(), [router]);
 
   return {
+    searchKey: key,
     expanded,
     stale,
     resetSearch: () => setExpanded(false),
