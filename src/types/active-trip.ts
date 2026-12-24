@@ -23,6 +23,7 @@ export interface ActiveMilestone {
   passengerPhone?: string | null;
   passengerAvatarUrl?: string | null;
   arrivedAt?: string | null;
+  zeroWait?: boolean | null;
   restArrivedAt?: string | null;
   restDepartureAt?: string | null;
   bookingId?: string | null;

@@ -1,3 +1,4 @@
+import { MeetingStopPicker } from '@/components/booking/meeting-stop-picker';
 import React, { useCallback, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, RefreshControl } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -133,6 +134,29 @@ export default function TripSearchResultsScreen() {
     ({ item }: { item: TripResult }) => (
       <View>
         <TripResultCard now={now} trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
+        {item.hasStopChoices && item.match && (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              disabled={r.stops.picker?.busy}
+              className="min-h-11 items-center justify-center mb-2 rounded-xl bg-emerald-50 px-3 py-2"
+              onPress={() => item.match && r.stops.request(item.id, item.match)}
+            >
+              <Text className="font-semibold text-primary">
+                {r.stops.picker?.tripId === item.id && r.stops.picker.busy
+                  ? 'Đang tải điểm hẹn…'
+                  : 'Đổi điểm đón hoặc trả'}
+              </Text>
+            </Pressable>
+            {r.stops.picker?.tripId === item.id &&
+              !r.stops.picker.preview &&
+              !!r.stops.picker.error && (
+                <Text accessibilityRole="alert" className="mb-2 text-danger">
+                  {r.stops.picker.error}
+                </Text>
+              )}
+          </>
+        )}
         {item.match && (
           <Button
             variant="outline"
@@ -146,143 +170,156 @@ export default function TripSearchResultsScreen() {
         )}
       </View>
     ),
-    [pickupTripId, r.openTrip, r.requestedAt, now],
+    [r.stops, pickupTripId, r.openTrip, r.requestedAt, now],
   );
 
   return (
-    <MapSheetLayout
-      animateOnMount
-      fitToInitialIndex
-      sheetRef={sheetRef}
-      onIndexChange={handleSheetChange}
-      topInset={insets.top + OVERLAY_HEIGHT + 24}
-      renderMap={(frame) => (
-        <SearchResultsRouteMap
-          fitPadding={frame.padding}
-          height={frame.height}
-          onUserZoom={collapseForZoom}
-          routeErrorTopInset={insets.top + OVERLAY_HEIGHT}
-          pickupMarkers={pickupMarkers}
+    <>
+      {r.stops.picker?.preview && (
+        <MeetingStopPicker
+          preview={r.stops.picker.preview}
+          busy={r.stops.picker.busy}
+          error={r.stops.picker.error}
+          onClose={r.stops.close}
+          onApply={r.stops.apply}
         />
       )}
-      overlay={
-        <SafeAreaView edges={['top']} style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          <SearchSummaryBar
-            routeLabel={r.routeLabel}
-            originLabel={r.origin?.label}
-            destinationLabel={r.destination?.label}
-            whenLabel={r.whenLabel}
-            onBack={r.editSearch}
-            onEdit={r.editSearch}
+      <MapSheetLayout
+        animateOnMount
+        fitToInitialIndex
+        sheetRef={sheetRef}
+        onIndexChange={handleSheetChange}
+        topInset={insets.top + OVERLAY_HEIGHT + 24}
+        renderMap={(frame) => (
+          <SearchResultsRouteMap
+            fitPadding={frame.padding}
+            height={frame.height}
+            onUserZoom={collapseForZoom}
+            routeErrorTopInset={insets.top + OVERLAY_HEIGHT}
+            pickupMarkers={pickupMarkers}
           />
-        </SafeAreaView>
-      }
-    >
-      {r.expanded && (
-        <Pressable
-          className="min-h-11 px-5 justify-center"
-          accessibilityRole="button"
-          onPress={r.resetSearch}
-        >
-          <Text className="text-sm font-semibold text-primary">
-            5 km · ±6 giờ · Trở về phạm vi mặc định
-          </Text>
-        </Pressable>
-      )}
-      {r.stale && hasResults && (
-        <Pressable className="min-h-11 px-5 justify-center" onPress={() => void r.refetch()}>
-          <Text className="text-sm text-danger">
-            {r.loading ? 'Đang cập nhật kết quả…' : 'Kết quả có thể đã cũ · Thử lại'}
-          </Text>
-        </Pressable>
-      )}
-      {hasResults && <ResultsFilterPills value={r.filter} onChange={r.setFilter} />}
-      <View className="flex-row items-center px-5 pb-2">
-        {hasResults && (
-          <Text className="flex-1 text-xs text-muted">
-            Tìm thấy <Text className="font-bold text-ink">{r.results.length} chuyến</Text>
-            {' gần giờ bạn chọn'}
-          </Text>
         )}
-        <Pressable
-          onPress={() => sheetRef.current?.snapToIndex(sheetIndex === 2 ? 1 : 2)}
-          hitSlop={8}
-          accessibilityRole="button"
-          className="ml-auto"
-        >
-          <Text className="text-xs font-bold text-primary">
-            {sheetIndex === 2 ? 'Thu gọn ▼' : 'Mở rộng ▲'}
-          </Text>
-        </Pressable>
-      </View>
-      <BottomSheetFlatList
-        data={r.results}
-        keyExtractor={keyExtractor}
-        renderItem={renderItem}
-        contentContainerStyle={[styles.listContent, { paddingBottom: 24 + insets.bottom }]}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={Boolean(r.loading) && r.results.length > 0}
-            onRefresh={async () => {
-              await r.refetch().catch(() => undefined);
-            }}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
-          />
-        }
-        ListEmptyComponent={
-          r.loading ? (
-            <LoadingState message="Đang tìm các chuyến đi phù hợp..." />
-          ) : r.error ? (
-            <ErrorState
-              title="Không thể tìm chuyến"
-              message={
-                r.error.message.includes('Network')
-                  ? 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.'
-                  : 'Không thể tải danh sách chuyến. Vui lòng thử lại.'
-              }
-              onRetry={() => void r.refetch().catch(() => undefined)}
+        overlay={
+          <SafeAreaView edges={['top']} style={StyleSheet.absoluteFill} pointerEvents="box-none">
+            <SearchSummaryBar
+              routeLabel={r.routeLabel}
+              originLabel={r.origin?.label}
+              destinationLabel={r.destination?.label}
+              whenLabel={r.whenLabel}
+              onBack={r.editSearch}
+              onEdit={r.editSearch}
             />
-          ) : (
-            <EmptyState
-              art="car-empty"
-              artSurface={false}
-              artSize={80}
-              compact
-              title={
-                r.vehicleFilterLabel
-                  ? `Không có chuyến ${r.vehicleFilterLabel.toLowerCase()} phù hợp`
-                  : 'Không có chuyến phù hợp'
-              }
-              detail={
-                <View className="my-2 max-w-full flex-row items-center gap-1.5 rounded-xl bg-primary-soft px-3 py-2">
-                  <Icon icon={CalendarClock} size="sm" tone="primary" />
-                  <Text className="shrink text-center text-sm font-bold text-primary">
-                    {r.requestedLabel}
-                  </Text>
-                </View>
-              }
-              body={
-                r.expanded
-                  ? 'Đã tìm trong phạm vi mở rộng. Hãy thử ngày khác hoặc đổi loại xe.'
-                  : r.vehicleFilterLabel
-                    ? 'Thử chọn loại xe “Tất cả” hoặc đổi giờ đón.'
-                    : 'Thử đổi giờ hoặc điểm đón để tìm thêm chuyến.'
-              }
-              action={
-                <View className="gap-2">
-                  {!r.expanded && <Button onPress={r.expandSearch}>Tìm trong 5 km · ±6 giờ</Button>}
-                  <Button variant="outline" onPress={r.editSearch}>
-                    Đổi tìm kiếm
-                  </Button>
-                </View>
-              }
-            />
-          )
+          </SafeAreaView>
         }
-      />
-    </MapSheetLayout>
+      >
+        {r.expanded && (
+          <Pressable
+            className="min-h-11 px-5 justify-center"
+            accessibilityRole="button"
+            onPress={r.resetSearch}
+          >
+            <Text className="text-sm font-semibold text-primary">
+              5 km · ±6 giờ · Trở về phạm vi mặc định
+            </Text>
+          </Pressable>
+        )}
+        {r.stale && hasResults && (
+          <Pressable className="min-h-11 px-5 justify-center" onPress={() => void r.refetch()}>
+            <Text className="text-sm text-danger">
+              {r.loading ? 'Đang cập nhật kết quả…' : 'Kết quả có thể đã cũ · Thử lại'}
+            </Text>
+          </Pressable>
+        )}
+        {hasResults && <ResultsFilterPills value={r.filter} onChange={r.setFilter} />}
+        <View className="flex-row items-center px-5 pb-2">
+          {hasResults && (
+            <Text className="flex-1 text-xs text-muted">
+              Tìm thấy <Text className="font-bold text-ink">{r.results.length} chuyến</Text>
+              {' gần giờ bạn chọn'}
+            </Text>
+          )}
+          <Pressable
+            onPress={() => sheetRef.current?.snapToIndex(sheetIndex === 2 ? 1 : 2)}
+            hitSlop={8}
+            accessibilityRole="button"
+            className="ml-auto"
+          >
+            <Text className="text-xs font-bold text-primary">
+              {sheetIndex === 2 ? 'Thu gọn ▼' : 'Mở rộng ▲'}
+            </Text>
+          </Pressable>
+        </View>
+        <BottomSheetFlatList
+          data={r.results}
+          keyExtractor={keyExtractor}
+          renderItem={renderItem}
+          contentContainerStyle={[styles.listContent, { paddingBottom: 24 + insets.bottom }]}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={Boolean(r.loading) && r.results.length > 0}
+              onRefresh={async () => {
+                await r.refetch().catch(() => undefined);
+              }}
+              colors={[colors.primary]}
+              tintColor={colors.primary}
+            />
+          }
+          ListEmptyComponent={
+            r.loading ? (
+              <LoadingState message="Đang tìm các chuyến đi phù hợp..." />
+            ) : r.error ? (
+              <ErrorState
+                title="Không thể tìm chuyến"
+                message={
+                  r.error.message.includes('Network')
+                    ? 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.'
+                    : 'Không thể tải danh sách chuyến. Vui lòng thử lại.'
+                }
+                onRetry={() => void r.refetch().catch(() => undefined)}
+              />
+            ) : (
+              <EmptyState
+                art="car-empty"
+                artSurface={false}
+                artSize={80}
+                compact
+                title={
+                  r.vehicleFilterLabel
+                    ? `Không có chuyến ${r.vehicleFilterLabel.toLowerCase()} phù hợp`
+                    : 'Không có chuyến phù hợp'
+                }
+                detail={
+                  <View className="my-2 max-w-full flex-row items-center gap-1.5 rounded-xl bg-primary-soft px-3 py-2">
+                    <Icon icon={CalendarClock} size="sm" tone="primary" />
+                    <Text className="shrink text-center text-sm font-bold text-primary">
+                      {r.requestedLabel}
+                    </Text>
+                  </View>
+                }
+                body={
+                  r.expanded
+                    ? 'Đã tìm trong phạm vi mở rộng. Hãy thử ngày khác hoặc đổi loại xe.'
+                    : r.vehicleFilterLabel
+                      ? 'Thử chọn loại xe “Tất cả” hoặc đổi giờ đón.'
+                      : 'Thử đổi giờ hoặc điểm đón để tìm thêm chuyến.'
+                }
+                action={
+                  <View className="gap-2">
+                    {!r.expanded && (
+                      <Button onPress={r.expandSearch}>Tìm trong 5 km · ±6 giờ</Button>
+                    )}
+                    <Button variant="outline" onPress={r.editSearch}>
+                      Đổi tìm kiếm
+                    </Button>
+                  </View>
+                }
+              />
+            )
+          }
+        />
+      </MapSheetLayout>
+    </>
   );
 }
 

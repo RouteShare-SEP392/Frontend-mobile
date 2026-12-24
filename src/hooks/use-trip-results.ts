@@ -1,3 +1,4 @@
+import { useResultStopPicker } from './use-result-stop-picker';
 import { bookingRests } from '@/lib/booking-rests';
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { AppState } from 'react-native';
@@ -137,9 +138,29 @@ export function useTripResults() {
   const current = page?.key === key ? page : undefined;
   const { data, error, stale, loading } = current ?? { loading: !!key };
 
+  const stops = useResultStopPicker(key, searchInput, origin?.label, destination?.label);
+  const matches = useMemo(
+    () =>
+      data?.searchTrips.map((row) => {
+        const preview = stops.choices[row.trip.id];
+        return !preview
+          ? row
+          : {
+              ...row,
+              ...preview,
+              nearestPickupLabel: preview.pickupMeetingLabel,
+              nearestDropoffLabel: preview.dropoffMeetingLabel,
+              nearestPickupDistanceKm:
+                preview.pickupWalk?.meters != null ? preview.pickupWalk.meters / 1000 : undefined,
+              nearestDropoffDistanceKm:
+                preview.dropoffWalk?.meters != null ? preview.dropoffWalk.meters / 1000 : undefined,
+            };
+      }),
+    [data, stops.choices],
+  );
   const results: TripResult[] = useMemo(() => {
-    if (!validDate || !origin || !destination || !data?.searchTrips) return [];
-    return data.searchTrips.map((match: any) => {
+    if (!validDate || !origin || !destination || !matches) return [];
+    return matches.map((match: any) => {
       const trip = match.trip;
       const departureDateObj = new Date(match.plannedPickupTime);
       const departureTimeStr = formatHHMM(departureDateObj);
@@ -151,6 +172,8 @@ export function useTripResults() {
 
       return {
         id: trip.id,
+        hasStopChoices: match.hasStopChoices,
+        meetingDropoff: match.nearestDropoffLabel,
         bookingPointPolicy: trip.bookingPointPolicy,
         fareEstimate:
           match.estimatedTotalAmount != null
@@ -207,7 +230,7 @@ export function useTripResults() {
         },
       };
     });
-  }, [data, destination, origin, validDate, seatsNeeded]);
+  }, [matches, destination, origin, validDate, seatsNeeded]);
 
   const sortedResults = useMemo(
     () => sortTripResults(results, filter, requestedAt),
@@ -217,9 +240,7 @@ export function useTripResults() {
   const openTrip = useCallback(
     (tripId: string) => {
       if (!origin || !destination || !searchInput) return;
-      const match = data?.searchTrips?.find(
-        (result: { trip: { id: string } }) => result.trip.id === tripId,
-      );
+      const match = matches?.find((result: { trip: { id: string } }) => result.trip.id === tripId);
       router.push({
         pathname: '/booking/review',
         params: {
@@ -232,6 +253,10 @@ export function useTripResults() {
           dropoffLat: String(destination.latitude),
           dropoffLng: String(destination.longitude),
           seats: String(searchInput.seatsNeeded),
+          stopSession: match?.hasStopChoices ? stops.session : undefined,
+          publishedStops: match?.trip.bookingPointPolicy === 'PUBLISHED_STOPS_V1' ? '1' : undefined,
+          requestedAt: searchInput.departureTime,
+          expandedSearch: String(!!searchInput.timeWindowMinutes),
           searchedPickup: match?.plannedPickupTime,
           searchedDropoff: match?.plannedDropoffTime,
           searchedFare: match?.estimatedTotalAmount ?? undefined,
@@ -242,7 +267,7 @@ export function useTripResults() {
         },
       });
     },
-    [router, origin, destination, searchInput, data],
+    [router, origin, destination, searchInput, matches, stops.session],
   );
 
   // The search form is the previous screen — editing the search just goes back.
@@ -271,6 +296,7 @@ export function useTripResults() {
     requestedLabel,
     filter,
     setFilter,
+    stops,
     results: sortedResults,
     refetch,
     openTrip,

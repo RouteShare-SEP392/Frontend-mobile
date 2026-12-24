@@ -166,6 +166,9 @@ export const TripResultCard = React.memo(function TripResultCard({
               <Text className="text-xs text-muted">Bạn chọn: {trip.requestedPickupLabel}</Text>
             )}
             <Text className="text-sm font-semibold text-ink">Đón tại: {nearestPickup.label}</Text>
+            {trip.meetingDropoff && (
+              <Text className="text-sm font-semibold text-ink">Trả tại: {trip.meetingDropoff}</Text>
+            )}
           </View>
         )}
         <View className="flex-row flex-wrap items-start gap-2">

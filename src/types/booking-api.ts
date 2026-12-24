@@ -70,6 +70,8 @@ export interface BookingApi {
 }
 
 export interface BookingStopOption {
+  pickupAccessSeconds?: number | null;
+  dropoffAccessSeconds?: number | null;
   pickupStopId: string;
   dropoffStopId: string;
   pickupTripLegId: string;
@@ -84,6 +86,7 @@ export interface BookingStopOption {
 }
 
 export interface BookingPreviewApi {
+  meetingStopSuggestionLimit?: number | null;
   pickupWalk?: import('@/lib/walking').Walk | null;
   dropoffWalk?: import('@/lib/walking').Walk | null;
   pickupStopId?: string | null;

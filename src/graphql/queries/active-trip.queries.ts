@@ -58,6 +58,7 @@ export const ACTIVE_TRIP_FIELDS = gql`
       passengerAvatarUrl
       bookingId
       arrivedAt
+      zeroWait
       restArrivedAt
       restDepartureAt
     }
