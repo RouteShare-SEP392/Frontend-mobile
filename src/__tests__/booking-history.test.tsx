@@ -41,10 +41,10 @@ const booking = {
   dropoffLabel: 'Điểm B',
 } as BookingApi;
 
-it('expands the saved estimate inline without changing the total or inferring missing fees', async () => {
+it('shows the saved estimate expanded by default without changing the total or inferring missing fees', async () => {
   const pendingFare: BookingApi = { ...booking, status: 'CONFIRMED', fareStatus: 'UNFINALIZED' };
   const ui = await render(<BookingFareDetails booking={pendingFare} />);
-  await fireEvent.press(ui.getByRole('button', { name: /Tổng tiền dự kiến/, expanded: false }));
+  expect(ui.getByRole('button', { name: /Tổng tiền dự kiến/, expanded: true })).toBeTruthy();
   expect(ui.getByText('Đặt chỗ này chưa có bảng chi tiết giá.')).toBeTruthy();
   expect(ui.queryByText('Phí nền tảng')).toBeNull();
 

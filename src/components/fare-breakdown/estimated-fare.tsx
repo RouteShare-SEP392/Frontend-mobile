@@ -30,7 +30,7 @@ export function EstimatedFare({
   compact?: boolean;
   bookingDetail?: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [showNote, setShowNote] = useState(false);
   const total = moneyLabel(payable);
   const title = bookingDetail ? 'Tổng tiền dự kiến' : 'Tổng dự kiến';
@@ -47,7 +47,7 @@ export function EstimatedFare({
       : 'Phí nền tảng';
   const discount = Number(details?.discountAmount);
   return (
-    <View className="mb-3 overflow-hidden rounded-2xl border border-primary-border bg-primary-soft">
+    <View className="mb-3 overflow-hidden rounded-2xl border border-primary bg-surface">
       <View className="flex-row items-center px-4">
         {!bookingDetail && (
           <View className="min-w-0 flex-1 flex-row items-center">
