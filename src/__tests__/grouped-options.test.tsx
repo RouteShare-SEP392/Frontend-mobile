@@ -24,6 +24,7 @@ const row = (id: string, min: number) =>
   }) as any;
 it('expands one group and opens the exact late option without booking', async () => {
   const options = [row('A', 55), row('C', 49)],
+    preview = jest.fn(),
     open = jest.fn();
   function Group() {
     const [expanded, set] = React.useState(false);
@@ -33,6 +34,7 @@ it('expands one group and opens the exact late option without booking', async ()
         expanded={expanded}
         toggle={() => set(!expanded)}
         now={Date.parse(at(44))}
+        onPreview={preview}
         onOpen={open}
       />
     );
@@ -41,6 +43,9 @@ it('expands one group and opens the exact late option without booking', async ()
   expect(v.queryByText(/Có thể trễ/)).toBeNull();
   await fireEvent.press(v.getByText('Xem thêm 1 phương án'));
   await fireEvent.press(v.getByText('Có thể trễ 3 phút'));
+  expect(preview).toHaveBeenCalledWith(options[1]);
+  expect(open).not.toHaveBeenCalled();
+  await fireEvent.press(v.getAllByText('Kiểm tra giá ›')[1]);
   expect(open).toHaveBeenCalledWith('t', options[1]);
 });
 it('keeps a fresh fare for a selected pair and never substitutes another one', () => {

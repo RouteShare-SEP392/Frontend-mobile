@@ -40,12 +40,16 @@ function TripOptionRow({
   o,
   now,
   onOpen,
+  onPreview,
+  focusedKey,
   recommended,
   day,
 }: {
   o: TripResult;
   now: number;
   onOpen: Open;
+  onPreview?: (option: TripResult) => void;
+  focusedKey?: string;
   recommended: boolean;
   day: string;
 }) {
@@ -71,80 +75,104 @@ function TripOptionRow({
       name: 'Từ điểm trả đến đích',
     },
   ].filter((l) => l.seconds !== 0);
+  const focused = focusedKey === optionKey(o);
   return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={t.state === 'expired'}
-      onPress={() => onOpen(o.id, o)}
-      className="border-t border-border py-3 gap-2 active:opacity-70"
-    >
-      <View className="flex-row flex-wrap items-center justify-between gap-1">
-        <Text className="text-xl font-bold text-ink">
-          {t.displayMinutes != null ? duration(t.displayMinutes * 60) : 'Chưa rõ tổng thời gian'}
-        </Text>
-        <Text className="font-bold text-primary">
-          {o.fareEstimate ? moneyLabel(o.fareEstimate.payable) : 'Chưa có giá'}
-        </Text>
-      </View>
-      <View className="flex-row items-center flex-wrap gap-2">
-        {t.total != null && !risk && (
-          <Text className="font-semibold text-ink shrink">
-            {clock(new Date(t.displayStart!).toISOString())} →{' '}
-            {clock(new Date(t.displayEnd!).toISOString())}
+    <View className="border-t border-border">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: focused }}
+        accessibilityHint="Xem lộ trình trên bản đồ"
+        disabled={t.state === 'expired'}
+        onPress={() => onPreview?.(o)}
+        className="pt-3 gap-2 active:opacity-70"
+      >
+        <View className="flex-row flex-wrap items-center justify-between gap-1">
+          <Text
+            className={focused ? 'text-xl font-bold text-primary' : 'text-xl font-bold text-ink'}
+          >
+            {t.displayMinutes != null ? duration(t.displayMinutes * 60) : 'Chưa rõ tổng thời gian'}
           </Text>
-        )}
-        {recommended && (
-          <Text className="text-xs font-semibold text-primary rounded-lg bg-emerald-50 px-2 py-1">
-            Đề xuất
-          </Text>
-        )}
-      </View>
-      {t.warning && (
-        <View className="flex-row gap-2 rounded-lg bg-amber-50 p-2 items-center">
-          <TriangleAlert size={16} color={colors.warningStrong} />
-          <Text accessibilityLiveRegion="polite" className="flex-1 font-semibold text-amber-900">
-            {t.warning}
+          <Text className="font-bold text-primary">
+            {o.fareEstimate ? moneyLabel(o.fareEstimate.payable) : 'Chưa có giá'}
           </Text>
         </View>
-      )}
-      <View className="flex-row flex-wrap gap-2 items-center">
-        {legs.map(({ seconds, Icon, meters, name }, i) => (
-          <View key={name} className="flex-row items-center gap-1">
-            {i > 0 && <ChevronRight size={14} color={colors.textSecondary} />}
-            <Icon size={17} color={green} />
-            <Text
-              accessibilityLabel={name + ' ' + (seconds == null ? 'chưa rõ' : duration(seconds))}
-              className="text-xs text-ink"
-            >
-              {meters != null ? distance(meters) + ' · ' : ''}
-              {seconds == null ? 'Chưa rõ' : duration(seconds)}
+        <View className="flex-row items-center flex-wrap gap-2">
+          {t.total != null && !risk && (
+            <Text className="font-semibold text-ink shrink">
+              {clock(new Date(t.displayStart!).toISOString())} →{' '}
+              {clock(new Date(t.displayEnd!).toISOString())}
+            </Text>
+          )}
+          {recommended && (
+            <Text className="text-xs font-semibold text-primary rounded-lg bg-emerald-50 px-2 py-1">
+              Đề xuất
+            </Text>
+          )}
+        </View>
+        {t.warning && (
+          <View className="flex-row gap-2 rounded-lg bg-amber-50 p-2 items-center">
+            <TriangleAlert size={16} color={colors.warningStrong} />
+            <Text accessibilityLiveRegion="polite" className="flex-1 font-semibold text-amber-900">
+              {t.warning}
+            </Text>
+          </View>
+        )}
+        <View className="flex-row flex-wrap gap-2 items-center">
+          {legs.map(({ seconds, Icon, meters, name }, i) => (
+            <View key={name} className="flex-row items-center gap-1">
+              {i > 0 && <ChevronRight size={14} color={colors.textSecondary} />}
+              <Icon size={17} color={green} />
+              <Text
+                accessibilityLabel={name + ' ' + (seconds == null ? 'chưa rõ' : duration(seconds))}
+                className="text-xs text-ink"
+              >
+                {meters != null ? distance(meters) + ' · ' : ''}
+                {seconds == null ? 'Chưa rõ' : duration(seconds)}
+              </Text>
+            </View>
+          ))}
+        </View>
+        {[
+          [m.plannedPickupTime, 'Đón', o.nearestPickup.label],
+          [m.plannedDropoffTime, 'Trả', o.meetingDropoff || 'Điểm trả trên tuyến'],
+        ].map(([iso, label, place], i) => (
+          <View key={label} className="flex-row gap-2 items-start">
+            <Text style={{ color: i ? colors.dangerStrong : green }} className="font-bold">
+              {formatVietnamTimeHm(iso)}
+            </Text>
+            <Text className="flex-1 text-ink">
+              <Text className="text-muted">{label} · </Text>
+              {place}
+              {vietnamDayKey(iso) !== day ? ' · ' + formatVietnamDisplayDate(iso) : ''}
             </Text>
           </View>
         ))}
-      </View>
-      {[
-        [m.plannedPickupTime, 'Đón', o.nearestPickup.label],
-        [m.plannedDropoffTime, 'Trả', o.meetingDropoff || 'Điểm trả trên tuyến'],
-      ].map(([iso, label, place], i) => (
-        <View key={label} className="flex-row gap-2 items-start">
-          <Text style={{ color: i ? colors.dangerStrong : green }} className="font-bold">
-            {formatVietnamTimeHm(iso)}
-          </Text>
-          <Text className="flex-1 text-ink">
-            <Text className="text-muted">{label} · </Text>
-            {place}
-            {vietnamDayKey(iso) !== day ? ' · ' + formatVietnamDisplayDate(iso) : ''}
-          </Text>
-        </View>
-      ))}
-      <View className="flex-row items-center justify-between">
+      </Pressable>
+      <View className="flex-row flex-wrap items-center justify-between">
         <Text className="text-xs text-muted">Còn {o.availableSeats} chỗ</Text>
-        <Text className="text-primary text-sm font-semibold">
-          {t.state === 'expired' ? '' : o.fareEstimate ? 'Xem chặng ›' : 'Kiểm tra giá ›'}
-        </Text>
+        {t.state !== 'expired' && (
+          <Pressable
+            accessibilityRole="button"
+            className="min-h-11 justify-center px-2"
+            onPress={() => onOpen(o.id, o)}
+          >
+            <Text className="text-primary text-sm font-semibold">
+              {o.fareEstimate ? 'Xem chặng ›' : 'Kiểm tra giá ›'}
+            </Text>
+          </Pressable>
+        )}
       </View>
-    </Pressable>
+    </View>
   );
+}
+export const optionKey = (o: TripResult) => o.id + passageKey(o.match!);
+export function recommendedOption(rows: TripResult[], now: number) {
+  return [...rows]
+    .sort((a, b) => (a.suggestionRank ?? 0) - (b.suggestionRank ?? 0))
+    .find((o) => {
+      const t = timing(o, now);
+      return o.suggestionRank !== Infinity && t.state === 'ready' && t.total != null;
+    });
 }
 export function TripOptionGroup({
   trip,
@@ -152,22 +180,22 @@ export function TripOptionGroup({
   toggle,
   now,
   onOpen,
+  onPreview,
+  focusedKey,
 }: {
   trip: TripResult;
   expanded: boolean;
   toggle: () => void;
   now: number;
   onOpen: Open;
+  onPreview?: (option: TripResult) => void;
+  focusedKey?: string;
 }) {
   const rows = trip.options!,
     day = vietnamDayKey(rows[0].match!.plannedPickupTime);
   const rating = displayRating(trip.driver.rating, trip.driver.reviewCount);
-  const best = [...rows]
-    .sort((a, b) => (a.suggestionRank ?? 0) - (b.suggestionRank ?? 0))
-    .find((o) => {
-      const t = timing(o, now);
-      return o.suggestionRank !== Infinity && t.state === 'ready' && t.total != null;
-    });
+  const best = recommendedOption(rows, now);
+
   return (
     <View className="px-4 pt-3 bg-surface rounded-2xl border border-border mb-2">
       <Text className="font-bold text-ink text-base">
@@ -195,6 +223,8 @@ export function TripOptionGroup({
           day={day}
           now={now}
           onOpen={onOpen}
+          onPreview={onPreview}
+          focusedKey={focusedKey}
           recommended={o === best}
         />
       ))}
