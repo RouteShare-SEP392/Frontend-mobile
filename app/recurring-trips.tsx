@@ -1,6 +1,4 @@
 import { formatVietnamDisplayDate } from '@/lib/trip-calendar';
-import { stopArea } from '@/lib/stop-label';
-import { RecurringWeekdayChips } from '@/components/recurring/recurring-weekday-chips';
 import {
   Modal,
   View,
@@ -26,7 +24,7 @@ import { Icon } from '@/components/ui/icon';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { CircleAlert, CircleCheck } from '@/components/ui/solid-icons';
 import { DriverEnrollmentList } from '@/components/recurring/driver-enrollment-list';
-import { ItineraryTimeline } from '@/components/common/itinerary-timeline';
+import { TemplateItinerary, weekdaySummary } from '@/components/recurring/template-itinerary';
 import { RecurringScheduleEditor } from '@/components/publish/recurring-schedule-editor';
 import React, { useCallback, useState } from 'react';
 
@@ -90,19 +88,6 @@ export default function RecurringTripsScreen() {
     </RecurringPage>
   );
 }
-function estimatedArrival(template: RecurringTemplate) {
-  const duration = template.estimatedDurationMinutes;
-  if (duration == null || !Number.isFinite(duration) || duration <= 0) return null;
-  const [hours, minutes] = template.localTime.split(':').map(Number);
-  const arrival = hours * 60 + minutes + Math.round(duration);
-  if (!Number.isFinite(arrival)) return null;
-  const time = [Math.floor(arrival / 60) % 24, arrival % 60]
-    .map((part) => String(part).padStart(2, '0'))
-    .join(':');
-  const daysLater = Math.floor(arrival / 1440);
-  return daysLater ? `${time} (+${daysLater} ngày)` : time;
-}
-
 function TemplateList() {
   const [approvedId, setApprovedId] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -153,7 +138,10 @@ function TemplateList() {
               <Text
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${t.publicationMode === 'AUTOMATIC' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}
               >
-                {t.publicationMode === 'AUTOMATIC' ? 'Tự động' : 'Thủ Công'}
+                {t.publicationMode === 'AUTOMATIC' ? 'Tự động' : 'Thủ công'}
+              </Text>
+              <Text className="flex-1 text-sm font-semibold text-muted">
+                {weekdaySummary(t.weekdays)}
               </Text>
               <Pressable
                 accessibilityRole="button"
@@ -165,6 +153,9 @@ function TemplateList() {
                 <Ellipsis size={22} color={colors.primary} />
               </Pressable>
             </View>
+            <View className="mt-3">
+              <TemplateItinerary template={t} />
+            </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Xem đợt tiếp theo: ${t.originName} đến ${t.destinationName}`}
@@ -173,86 +164,56 @@ function TemplateList() {
                 router.push({ pathname: '/recurring-trips', params: { templateId: t.id } })
               }
             >
-              <View className="flex-1 gap-3">
-                <View>
-                  <ItineraryTimeline
-                    points={[
-                      {
-                        label: 'Xuất phát',
-                        name: t.originName,
-                        address: t.originAddress,
-                        time: t.localTime,
-                      },
-                      ...(t.restStopNames ?? []).map((name) => ({
-                        label: 'Điểm dừng',
-                        name,
-                        address: null,
-                        time: null,
-                      })),
-                      {
-                        label: 'Điểm đến',
-                        name: t.destinationName,
-                        address: t.destinationAddress,
-                        time: estimatedArrival(t),
-                      },
-                    ].map(({ name, address, time, label }) => ({
-                      label: [
-                        name,
-                        stopArea({ stopName: name, stopAddress: address ?? undefined }) ||
-                          (!name ? address : null),
-                      ]
-                        .filter(Boolean)
-                        .join(', '),
-                      time: time?.slice(0, 5),
-                      hint: label === 'Điểm đến' && time ? 'Dự kiến' + time.slice(5) : null,
-                    }))}
-                  />
-                </View>
-                <RecurringWeekdayChips weekdays={t.weekdays} />
-              </View>
+              <Text className="flex-1 font-semibold text-brand-700">Xem đợt tiếp theo</Text>
               <ChevronRight size={18} color={colors.primary} />
             </Pressable>
-            <View className="mt-3 flex-row items-center gap-2 border-t border-gray-100 pt-2">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: approvedId === t.id }}
-                className="min-h-11 flex-1 flex-row items-center gap-2"
-                onPress={() => setApprovedId(approvedId === t.id ? null : t.id)}
-              >
-                {t.approvedEnrollmentCount != null && (
-                  <Text
-                    accessibilityLabel={`${t.approvedEnrollmentCount} khách đã duyệt`}
-                    className="font-bold text-brand-700"
-                  >
-                    {t.approvedEnrollmentCount}
-                  </Text>
-                )}
-                <Users size={17} color={colors.primary} />
-                <Text className="flex-1 font-semibold text-brand-700">Khách định kỳ</Text>
-                {approvedId === t.id ? (
-                  <ChevronUp size={16} color={colors.primary} />
-                ) : (
-                  <ChevronDown size={16} color={colors.primary} />
-                )}
-              </Pressable>
-              {t.pendingEnrollmentCount != null && (
+            {t.approvedEnrollmentCount === 0 && t.pendingEnrollmentCount === 0 ? (
+              <Text className="border-t border-gray-100 pt-3 text-sm text-muted">
+                Chưa có khách định kỳ
+              </Text>
+            ) : (
+              <View className="mt-3 flex-row items-center gap-2 border-t border-gray-100 pt-2">
                 <Pressable
                   accessibilityRole="button"
-                  disabled={!t.pendingEnrollmentCount}
-                  className="min-h-11 justify-center"
-                  onPress={() => {
-                    setApprovedId(null);
-                    setPendingId(t.id);
-                  }}
+                  accessibilityState={{ expanded: approvedId === t.id }}
+                  className="min-h-11 flex-1 flex-row items-center gap-2"
+                  onPress={() => setApprovedId(approvedId === t.id ? null : t.id)}
                 >
-                  <Text
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${t.pendingEnrollmentCount ? 'bg-amber-100 text-amber-900' : 'text-muted'}`}
-                  >
-                    {t.pendingEnrollmentCount} chờ duyệt
-                  </Text>
+                  {t.approvedEnrollmentCount != null && (
+                    <Text
+                      accessibilityLabel={`${t.approvedEnrollmentCount} khách đã duyệt`}
+                      className="font-bold text-brand-700"
+                    >
+                      {t.approvedEnrollmentCount}
+                    </Text>
+                  )}
+                  <Users size={17} color={colors.primary} />
+                  <Text className="flex-1 font-semibold text-brand-700">Khách định kỳ</Text>
+                  {approvedId === t.id ? (
+                    <ChevronUp size={16} color={colors.primary} />
+                  ) : (
+                    <ChevronDown size={16} color={colors.primary} />
+                  )}
                 </Pressable>
-              )}
-            </View>
+                {t.pendingEnrollmentCount != null && (
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={!t.pendingEnrollmentCount}
+                    className="min-h-11 justify-center"
+                    onPress={() => {
+                      setApprovedId(null);
+                      setPendingId(t.id);
+                    }}
+                  >
+                    <Text
+                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${t.pendingEnrollmentCount ? 'bg-amber-100 text-amber-900' : 'text-muted'}`}
+                    >
+                      {t.pendingEnrollmentCount} chờ duyệt
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
             {approvedId === t.id && (
               <DriverEnrollmentList
                 templateId={t.id}

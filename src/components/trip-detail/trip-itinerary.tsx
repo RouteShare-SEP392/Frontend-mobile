@@ -44,6 +44,7 @@ export function TripItinerary({
         </Text>
       )}
       <ItineraryTimeline
+        collapsible={!!history}
         points={ordered.map((stop) => {
           const area = addressWithoutStopName(stop.stopName, stop.stopAddress);
           const origin = stop.stopType === 'ORIGIN',

@@ -39,7 +39,12 @@ jest.mock('@/components/map/map-sheet-layout', () => {
     },
   };
 });
-jest.mock('@/components/map/route-map', () => ({ RouteMap: () => null }));
+jest.mock('@apollo/client/react', () => ({ useQuery: () => ({ data: undefined }) }));
+jest.mock('@/components/map/route-map', () => ({
+  RouteMap: () => {
+    throw Error('Unexpected Directions lookup');
+  },
+}));
 jest.mock('@/components/map/goong-interactive-map', () => {
   const { Text } = require('react-native');
   return {
@@ -80,6 +85,7 @@ jest.mock('@/components/results/trip-result-card', () => ({ TripResultCard: () =
 jest.mock('@/hooks/use-trip-results', () => ({
   useTripResults: () => ({
     results: mockPickupTrip ? [mockPickupTrip] : mockHasResults ? [{ id: 'trip-1' }] : [],
+    destination: { latitude: 10.1, longitude: 106, label: 'End' },
     origin: { latitude: 10, longitude: 106, label: 'Điểm D' },
     expanded: mockExpanded,
     resetSearch: mockReset,
@@ -108,13 +114,20 @@ it('pins the matched pickup separately from the passenger request', async () => 
   mockPickupTrip = {
     id: 'trip-1',
     nearestPickup: { label: 'Bến A', distanceKm: 0.45 },
-    match: { pickupLatitude: 10.004, pickupLongitude: 106 },
+    match: {
+      plannedPickupTime: '2030-01-01T01:00:00Z',
+      plannedDropoffTime: '2030-01-01T02:00:00Z',
+      dropoffLatitude: 10.1,
+      dropoffLongitude: 106,
+      pickupLatitude: 10.004,
+      pickupLongitude: 106,
+    },
   };
   try {
     const screen = await render(<TripSearchResultsScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Xem điểm đón trên bản đồ' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem chặng trên bản đồ' }));
     expect(
-      screen.getByText('[["matched-pickup",10.004,106],["requested-pickup",10,106]]'),
+      screen.getByText('[["pickup",10.004,106],["dropoff",10.1,106],["requested-pickup",10,106]]'),
     ).toBeTruthy();
   } finally {
     mockPickupTrip = undefined;

@@ -1,3 +1,4 @@
+import { haversineDistanceMeters } from '@/lib/geo';
 import { useResultStopPicker } from './use-result-stop-picker';
 import { bookingRests } from '@/lib/booking-rests';
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
@@ -10,8 +11,9 @@ import { useTripSearchStore, type VehicleFilter } from '@/stores/use-search-stor
 import { TripResult } from '@/types/trip-result';
 import { formatShortDay, toLocalDateTime } from '@/lib/format-date';
 import { combineVietnamDateTime } from '@/lib/publish-trip-schedule';
-import { isWithinTripHorizon } from '@/lib/trip-calendar';
-import { SEARCH_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
+import { isWithinTripHorizon, formatVietnamTimeHm } from '@/lib/trip-calendar';
+import { mergeOptions, passageKey } from '@/lib/grouped-options';
+import { LEGACY_SEARCH_TRIPS_QUERY, SEARCH_TRIPS_QUERY } from '@/graphql/queries/trip.queries';
 import { adaptBookingMatch, bookingSearchInput, BookingMatch } from '@/lib/booking-api-adapter';
 import { sortTripResults, type ResultsFilter } from '@/lib/trip-result-sort';
 import { vehicleTypeLabel } from '@/components/common/vehicle-summary';
@@ -25,9 +27,7 @@ const VEHICLE_FILTER_LABEL: Record<VehicleFilter, string | null> = {
 };
 
 function formatHHMM(date: Date): string {
-  const h = String(date.getHours()).padStart(2, '0');
-  const m = String(date.getMinutes()).padStart(2, '0');
-  return `${h}:${m}`;
+  return formatVietnamTimeHm(date.toISOString()) ?? '';
 }
 
 function getInitials(name: string): string {
@@ -84,6 +84,7 @@ export function useTripResults() {
   );
 
   const client = useApolloClient();
+  const legacyClient = useRef<typeof client | null>(null);
   const { user } = useAuth();
   type Page = { searchTrips: ({ trip: any } & BookingMatch & Record<string, any>)[] };
   const key =
@@ -102,11 +103,26 @@ export function useTripResults() {
     if (!key || !searchInput) return;
     const session = searchSession<Page>(
       async () => {
-        const response = await client.query<Page>({
-          query: SEARCH_TRIPS_QUERY,
-          variables: { input: searchInput },
-          fetchPolicy: 'no-cache',
-          context: { queryDeduplication: false },
+        const load = (query: typeof SEARCH_TRIPS_QUERY) =>
+          client.query<Page>({
+            query,
+            variables: { input: searchInput },
+            fetchPolicy: 'no-cache',
+            context: { queryDeduplication: false },
+          });
+        const response = await load(
+          legacyClient.current === client ? LEGACY_SEARCH_TRIPS_QUERY : SEARCH_TRIPS_QUERY,
+        ).catch((err: unknown) => {
+          if (
+            legacyClient.current === client ||
+            !(err instanceof Error) ||
+            !/Cannot query field "(segmentPolyline|suggestedOptions|meetingStopSuggestionLimit|hasMoreStopChoices)"/.test(
+              err.message,
+            )
+          )
+            throw err;
+          legacyClient.current = client;
+          return load(LEGACY_SEARCH_TRIPS_QUERY);
         });
         if (!response.data) throw new Error('Không tải được chuyến.');
         return response.data;
@@ -138,29 +154,11 @@ export function useTripResults() {
   const current = page?.key === key ? page : undefined;
   const { data, error, stale, loading } = current ?? { loading: !!key };
 
-  const stops = useResultStopPicker(key, searchInput, origin?.label, destination?.label);
-  const matches = useMemo(
-    () =>
-      data?.searchTrips.map((row) => {
-        const preview = stops.choices[row.trip.id];
-        return !preview
-          ? row
-          : {
-              ...row,
-              ...preview,
-              nearestPickupLabel: preview.pickupMeetingLabel,
-              nearestDropoffLabel: preview.dropoffMeetingLabel,
-              nearestPickupDistanceKm:
-                preview.pickupWalk?.meters != null ? preview.pickupWalk.meters / 1000 : undefined,
-              nearestDropoffDistanceKm:
-                preview.dropoffWalk?.meters != null ? preview.dropoffWalk.meters / 1000 : undefined,
-            };
-      }),
-    [data, stops.choices],
-  );
+  const stops = useResultStopPicker(key, searchInput, origin?.label, destination?.label, data);
+  const matches = data?.searchTrips;
   const results: TripResult[] = useMemo(() => {
     if (!validDate || !origin || !destination || !matches) return [];
-    return matches.map((match: any) => {
+    function adapt(match: any): TripResult {
       const trip = match.trip;
       const departureDateObj = new Date(match.plannedPickupTime);
       const departureTimeStr = formatHHMM(departureDateObj);
@@ -172,6 +170,8 @@ export function useTripResults() {
 
       return {
         id: trip.id,
+        routeRevision: trip.revision,
+        routeStops: trip.stops,
         hasStopChoices: match.hasStopChoices,
         meetingDropoff: match.nearestDropoffLabel,
         bookingPointPolicy: trip.bookingPointPolicy,
@@ -182,8 +182,8 @@ export function useTripResults() {
                 details: match.estimatedFareDetails,
                 discountPercent: match.repeatPassengerDiscountPercent ?? 0,
                 seats: Number(seatsNeeded) || 1,
-                pickup: origin.label,
-                dropoff: destination.label,
+                pickup: origin!.label,
+                dropoff: destination!.label,
               }
             : undefined,
         recurringTemplateId: trip.recurringTemplateId,
@@ -212,8 +212,8 @@ export function useTripResults() {
         timeFlexibility: trip.isInstantBooking ? 'Đặt ngay' : 'Xác nhận nhanh',
         routeDeviation: 'Theo lộ trình',
         pickupPoint: match.nearestPickupLabel || origin?.label,
-        requestedPickupLabel: origin.label,
-        dropoffPoint: destination?.label,
+        requestedPickupLabel: origin!.label,
+        dropoffPoint: destination!.label,
         availableSeats: match.availableSeatsOnSegment,
         pickupWalk: match.pickupWalk,
         dropoffWalk: match.dropoffWalk,
@@ -229,8 +229,65 @@ export function useTripResults() {
           distanceKm: match.nearestPickupDistanceKm,
         },
       };
+    }
+    return matches.map((row) => {
+      const saved = stops.choices[row.trip.id];
+      const selected = saved?.preview;
+      const raw: BookingMatch[] = row.suggestedOptions ?? [];
+      if (!raw.length) {
+        if (selected && saved.page === data)
+          return adapt({
+            ...row,
+            ...selected,
+            nearestPickupLabel: selected.pickupMeetingLabel,
+            nearestDropoffLabel: selected.dropoffMeetingLabel,
+          });
+        return adapt(row);
+      }
+      const limit = row.meetingStopSuggestionLimit ?? raw.length;
+      const { rows, missing } = mergeOptions(raw, selected, limit);
+      const options = rows.map((option) => adapt({ ...option, trip: row.trip }));
+      const fresh = selected && saved.page === data;
+      if (fresh) {
+        const chosen = adapt({
+          ...selected,
+          trip: row.trip,
+          nearestPickupLabel: selected.pickupMeetingLabel,
+          nearestDropoffLabel: selected.dropoffMeetingLabel,
+          nearestPickupDistanceKm:
+            haversineDistanceMeters(origin, {
+              label: '',
+              latitude: selected.pickupLatitude,
+              longitude: selected.pickupLongitude,
+            }) / 1000,
+          nearestDropoffDistanceKm:
+            haversineDistanceMeters(destination, {
+              label: '',
+              latitude: selected.dropoffLatitude,
+              longitude: selected.dropoffLongitude,
+            }) / 1000,
+        });
+        const idx = rows.findIndex(
+          (x) =>
+            (x as { pickupStopId?: string }).pickupStopId === selected.pickupStopId ||
+            passageKey(x) === passageKey(selected),
+        );
+        if (idx >= 0) options.splice(idx, 1);
+        options.unshift(chosen);
+        options.splice(limit);
+      }
+      const ranks = new Map(raw.map((item, index) => [passageKey(item), index]));
+      for (const option of options)
+        option.suggestionRank = ranks.get(passageKey(option.match!)) ?? Infinity;
+      return {
+        ...options[0],
+        options,
+        hasStopChoices: row.hasStopChoices,
+        hasMoreStopChoices: row.hasMoreStopChoices || missing,
+        missingOption: missing && !fresh,
+      };
     });
-  }, [matches, destination, origin, validDate, seatsNeeded]);
+  }, [matches, destination, origin, validDate, seatsNeeded, stops.choices, data]);
 
   const sortedResults = useMemo(
     () => sortTripResults(results, filter, requestedAt),
@@ -238,14 +295,23 @@ export function useTripResults() {
   );
 
   const openTrip = useCallback(
-    (tripId: string) => {
+    (tripId: string, option?: TripResult | import('@/types/booking-api').BookingPreviewApi) => {
       if (!origin || !destination || !searchInput) return;
-      const match = matches?.find((result: { trip: { id: string } }) => result.trip.id === tripId);
+      const original = matches?.find(
+        (result: { trip: { id: string } }) => result.trip.id === tripId,
+      );
+      const match =
+        option && 'tripId' in option
+          ? option
+          : option?.match
+            ? { ...option.match, estimatedTotalAmount: option.fareEstimate?.payable }
+            : original;
       router.push({
         pathname: '/booking/review',
         params: {
           tripId,
           source: 'search',
+          viewOption: option ? '1' : undefined,
           pickupLabel: origin.label,
           pickupLat: String(origin.latitude),
           pickupLng: String(origin.longitude),
@@ -253,8 +319,9 @@ export function useTripResults() {
           dropoffLat: String(destination.latitude),
           dropoffLng: String(destination.longitude),
           seats: String(searchInput.seatsNeeded),
-          stopSession: match?.hasStopChoices ? stops.session : undefined,
-          publishedStops: match?.trip.bookingPointPolicy === 'PUBLISHED_STOPS_V1' ? '1' : undefined,
+          stopSession: original?.hasStopChoices ? stops.session : undefined,
+          publishedStops:
+            original?.trip.bookingPointPolicy === 'PUBLISHED_STOPS_V1' ? '1' : undefined,
           requestedAt: searchInput.departureTime,
           expandedSearch: String(!!searchInput.timeWindowMinutes),
           searchedPickup: match?.plannedPickupTime,
@@ -274,6 +341,7 @@ export function useTripResults() {
   const editSearch = useCallback(() => router.back(), [router]);
 
   return {
+    searchKey: key,
     expanded,
     stale,
     resetSearch: () => setExpanded(false),

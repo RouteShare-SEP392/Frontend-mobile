@@ -1,20 +1,29 @@
 import { MeetingStopPicker } from '@/components/booking/meeting-stop-picker';
 import React, { useCallback, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, RefreshControl } from 'react-native';
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  RefreshControl,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { CalendarClock } from '@/components/ui/solid-icons';
-import { RouteMap } from '@/components/map/route-map';
 import { GoongInteractiveMap } from '@/components/map/goong-interactive-map';
-import type { GoongMapMarker } from '@/components/map/goong-map.types';
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
-import type { MapPadding } from '@/lib/map-viewport';
 import { SearchSummaryBar } from '@/components/results/search-summary-bar';
 import { ResultsFilterPills } from '@/components/results/results-filter-pills';
 import { usePickupClock } from '@/hooks/use-pickup-clock';
+import { OptionRouteMap } from '@/components/results/option-route-map';
+import {
+  optionKey,
+  recommendedOption,
+  TripOptionGroup,
+} from '@/components/results/trip-option-row';
 import { TripResultCard } from '@/components/results/trip-result-card';
 import { useTripResults } from '@/hooks/use-trip-results';
-import { useTripSearchStore } from '@/stores/use-search-store';
 import { TripResult } from '@/types/trip-result';
 import { colors } from '@/theme/colors';
 import { Icon } from '@/components/ui/icon';
@@ -29,97 +38,42 @@ function keyExtractor(trip: TripResult) {
   return trip.id;
 }
 
-/** Isolated from list/filter state so MapLibre is not re-rendered on every results update. */
-const SearchResultsRouteMap = React.memo(function SearchResultsRouteMap({
-  fitPadding,
-  height,
-  onUserZoom,
-  routeErrorTopInset,
-  pickupMarkers,
-}: {
-  height: number;
-  fitPadding: MapPadding;
-  onUserZoom: () => void;
-  routeErrorTopInset: number;
-  pickupMarkers?: GoongMapMarker[];
-}) {
-  const origin = useTripSearchStore((state) => state.origin);
-  const destination = useTripSearchStore((state) => state.destination);
-
-  if (pickupMarkers?.length) {
-    return (
-      <GoongInteractiveMap
-        height={height}
-        center={pickupMarkers[0]}
-        markers={pickupMarkers}
-        fitPoints={pickupMarkers}
-        fitPadding={fitPadding}
-        showMapControls={false}
-        onUserZoom={onUserZoom}
-        mapStyleDetail="full"
-        mapVariant="preview"
-      />
-    );
-  }
-
-  return (
-    <RouteMap
-      key={`${origin?.latitude},${origin?.longitude}:${destination?.latitude},${destination?.longitude}`}
-      height={height}
-      origin={origin ?? undefined}
-      destination={destination ?? undefined}
-      showDetailTags={false}
-      showMapControls={false}
-      allowFullscreen={false}
-      fitPadding={fitPadding}
-      onUserZoom={onUserZoom}
-      routeErrorTopInset={routeErrorTopInset}
-      androidFrameRateLimit={60}
-      mapStyleDetail="full"
-      mapVariant="preview"
-    />
-  );
-});
-
 export default function TripSearchResultsScreen() {
   const insets = useSafeAreaInsets();
   const r = useTripResults();
+  const { height, fontScale } = useWindowDimensions();
+  const ratios = React.useMemo(
+    () => [
+      0.14,
+      0.5,
+      Math.max(0.55, Math.min(0.9, 1 - (insets.top + 32 + 80 * fontScale) / height)),
+    ],
+    [height, fontScale, insets.top],
+  );
   const now = usePickupClock();
   const hasResults = r.results.length > 0;
 
   const sheetRef = useRef<BottomSheet>(null);
   const [sheetIndex, setSheetIndex] = useState(1);
-  const [pickupTripId, setPickupTripId] = useState<string>();
-  const pickupTrip = r.results.find((trip) => trip.id === pickupTripId);
-  const pickupMarkers = React.useMemo<GoongMapMarker[] | undefined>(() => {
-    if (!pickupTrip?.match) return undefined;
-    const markers: GoongMapMarker[] = [
-      {
-        id: 'matched-pickup',
-        latitude: pickupTrip.match.pickupLatitude,
-        longitude: pickupTrip.match.pickupLongitude,
-        title: 'Đón tại: ' + pickupTrip.nearestPickup.label,
-        color: colors.primary,
-        role: 'origin',
-        variant: 'pin',
-        compact: true,
-      },
-    ];
-    if (r.origin && pickupTrip.nearestPickup.distanceKm >= 0.005) {
-      markers.push({
-        id: 'requested-pickup',
-        latitude: r.origin.latitude,
-        longitude: r.origin.longitude,
-        title: 'Bạn chọn: ' + r.origin.label,
-        color: colors.textSecondary,
-        role: 'waypoint',
-        variant: 'requested-dot',
-        compact: true,
-      });
-    }
-    return markers;
-  }, [pickupTrip, r.origin]);
-  if (!r.loading && !pickupTrip && pickupTripId) setPickupTripId(undefined);
+
+  const [focus, setFocus] = useState<string>();
+  const criteria = JSON.stringify([r.searchKey, r.filter]);
+  const candidates = React.useMemo(
+    () => r.results.flatMap((t) => t.options ?? [t]).filter((o) => o.match),
+    [r.results],
+  );
+  const first = r.results[0];
+  const recommended = first?.options && recommendedOption(first.options, now);
+  const focused =
+    candidates.find((o) => criteria + optionKey(o) === focus) ?? recommended ?? candidates[0];
+  const focusedKey = focused ? optionKey(focused) : undefined;
+  const previewOption = useCallback(
+    (option: TripResult) => {
+      setFocus(criteria + optionKey(option));
+      sheetRef.current?.snapToIndex(0);
+    },
+    [criteria],
+  );
   const collapsePending = useRef(false);
   const handleSheetChange = useCallback((index: number) => {
     collapsePending.current = false;
@@ -130,11 +84,25 @@ export default function TripSearchResultsScreen() {
     collapsePending.current = true;
     sheetRef.current.snapToIndex(0);
   }, [sheetIndex]);
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
+  const single = r.results.length === 1;
   const renderItem = useCallback(
     ({ item }: { item: TripResult }) => (
       <View>
-        <TripResultCard now={now} trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
-        {item.hasStopChoices && item.match && (
+        {item.options ? (
+          <TripOptionGroup
+            trip={item}
+            expanded={opened[item.id] ?? single}
+            toggle={() => setOpened((old) => ({ ...old, [item.id]: !(old[item.id] ?? single) }))}
+            now={now}
+            onPreview={previewOption}
+            focusedKey={focusedKey}
+            onOpen={r.openTrip}
+          />
+        ) : (
+          <TripResultCard now={now} trip={item} requestedAt={r.requestedAt} onOpen={r.openTrip} />
+        )}
+        {(item.options ? item.hasMoreStopChoices : item.hasStopChoices) && item.match && (
           <>
             <Pressable
               accessibilityRole="button"
@@ -145,7 +113,7 @@ export default function TripSearchResultsScreen() {
               <Text className="font-semibold text-primary">
                 {r.stops.picker?.tripId === item.id && r.stops.picker.busy
                   ? 'Đang tải điểm hẹn…'
-                  : 'Đổi điểm đón hoặc trả'}
+                  : 'Xem tất cả điểm hợp lệ'}
               </Text>
             </Pressable>
             {r.stops.picker?.tripId === item.id &&
@@ -157,48 +125,60 @@ export default function TripSearchResultsScreen() {
               )}
           </>
         )}
-        {item.match && (
-          <Button
-            variant="outline"
-            className="mb-3"
-            onPress={() => {
-              setPickupTripId(pickupTripId === item.id ? undefined : item.id);
-            }}
-          >
-            {pickupTripId === item.id ? 'Về bản đồ tìm kiếm' : 'Xem điểm đón trên bản đồ'}
+        {!item.options && item.match && (
+          <Button variant="outline" className="mb-3" onPress={() => previewOption(item)}>
+            Xem chặng trên bản đồ
           </Button>
         )}
       </View>
     ),
-    [r.stops, pickupTripId, r.openTrip, r.requestedAt, now],
+    [single, opened, r.stops, focusedKey, previewOption, r.openTrip, r.requestedAt, now],
   );
 
   return (
     <>
       {r.stops.picker?.preview && (
         <MeetingStopPicker
+          initiallyExpanded
           preview={r.stops.picker.preview}
           busy={r.stops.picker.busy}
           error={r.stops.picker.error}
           onClose={r.stops.close}
-          onApply={r.stops.apply}
+          onApply={async (option) => {
+            const id = r.stops.picker?.tripId;
+            const preview = await r.stops.apply(option);
+            if (id && preview) r.openTrip(id, preview);
+          }}
         />
       )}
       <MapSheetLayout
+        ratios={ratios}
         animateOnMount
-        fitToInitialIndex
         sheetRef={sheetRef}
         onIndexChange={handleSheetChange}
         topInset={insets.top + OVERLAY_HEIGHT + 24}
-        renderMap={(frame) => (
-          <SearchResultsRouteMap
-            fitPadding={frame.padding}
-            height={frame.height}
-            onUserZoom={collapseForZoom}
-            routeErrorTopInset={insets.top + OVERLAY_HEIGHT}
-            pickupMarkers={pickupMarkers}
-          />
-        )}
+        renderMap={(frame) =>
+          focused && r.origin && r.destination ? (
+            <OptionRouteMap
+              option={focused}
+              origin={r.origin}
+              destination={r.destination}
+              height={frame.height}
+              fitPadding={frame.padding}
+              onUserZoom={collapseForZoom}
+            />
+          ) : r.origin ? (
+            <GoongInteractiveMap
+              height={frame.height}
+              center={r.origin}
+              markers={[]}
+              showMapControls={false}
+              mapVariant="preview"
+            />
+          ) : (
+            <View />
+          )
+        }
         overlay={
           <SafeAreaView edges={['top']} style={StyleSheet.absoluteFill} pointerEvents="box-none">
             <SearchSummaryBar
@@ -250,6 +230,13 @@ export default function TripSearchResultsScreen() {
           </Pressable>
         </View>
         <BottomSheetFlatList
+          ListFooterComponent={
+            r.results.some((t) => t.options) ? (
+              <Text className="text-xs text-muted pb-3">
+                Thời gian tự di chuyển ước tính theo tuyến đường bộ.
+              </Text>
+            ) : undefined
+          }
           data={r.results}
           keyExtractor={keyExtractor}
           renderItem={renderItem}

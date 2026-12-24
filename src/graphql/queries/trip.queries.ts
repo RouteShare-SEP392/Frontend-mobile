@@ -107,7 +107,7 @@ export const TRIP_DETAIL_QUERY = gql`
   }
 `;
 
-export const SEARCH_TRIPS_QUERY = gql`
+export const LEGACY_SEARCH_TRIPS_QUERY = gql`
   query SearchTrips($input: SearchTripsInput!) {
     searchTrips: searchTripsForPassenger(input: $input) {
       originalEstimatedTotalAmount
@@ -197,6 +197,163 @@ export const SEARCH_TRIPS_QUERY = gql`
           totalEstimatedFare
         }
       }
+    }
+  }
+`;
+
+export const SEARCH_TRIPS_QUERY = gql`
+  query GroupedSearchTrips($input: SearchTripsInput!) {
+    searchTrips: searchTripsForPassenger(input: $input) {
+      originalEstimatedTotalAmount
+      estimatedTotalAmount
+      estimatedFareDetails {
+        pickupSurchargeVnd
+        distanceMeters
+        costPerKm
+        platformFeePercent
+        baseAmount
+        platformFee
+        discountAmount
+        roundingAdjustment
+      }
+      repeatPassengerDiscountPercent
+      pickupTripLegId
+      pickupFraction
+      pickupLatitude
+      pickupLongitude
+      plannedPickupTime
+      dropoffTripLegId
+      dropoffFraction
+      dropoffLatitude
+      dropoffLongitude
+      plannedDropoffTime
+      availableSeatsOnSegment
+      isBestMatch
+      nearestPickupDistanceKm
+      segmentPolyline
+      pickupWalk {
+        polyline
+        meters
+        seconds
+      }
+      dropoffWalk {
+        polyline
+        meters
+        seconds
+      }
+      nearestDropoffDistanceKm
+      hasStopChoices
+      nearestDropoffLabel
+      nearestPickupLabel
+      meetingStopSuggestionLimit
+      hasMoreStopChoices
+      suggestedOptions {
+        pickupStopId
+        dropoffStopId
+        originalEstimatedTotalAmount
+        estimatedTotalAmount
+        estimatedFareDetails {
+          pickupSurchargeVnd
+          distanceMeters
+          costPerKm
+          platformFeePercent
+          baseAmount
+          platformFee
+          discountAmount
+          roundingAdjustment
+        }
+        repeatPassengerDiscountPercent
+        pickupTripLegId
+        pickupFraction
+        pickupLatitude
+        pickupLongitude
+        plannedPickupTime
+        dropoffTripLegId
+        dropoffFraction
+        dropoffLatitude
+        dropoffLongitude
+        plannedDropoffTime
+        availableSeatsOnSegment
+        isBestMatch
+        nearestPickupDistanceKm
+        segmentPolyline
+        pickupWalk {
+          polyline
+          meters
+          seconds
+        }
+        dropoffWalk {
+          polyline
+          meters
+          seconds
+        }
+        nearestDropoffDistanceKm
+        hasStopChoices
+        nearestDropoffLabel
+        nearestPickupLabel
+      }
+      trip {
+        id
+        revision
+        recurringTemplateId
+        departureTime
+        estimatedArrivalTime
+        totalSeatsOffered
+        availableSeats
+        luggageAllowed
+        isInstantBooking
+        bookingPointPolicy
+        totalDistanceKm
+        totalDurationMinutes
+        status
+        driverNotes
+        driver {
+          id
+          fullName
+          avatarUrl
+          ratingAsDriver
+          reviewCountAsDriver
+          totalRidesAsDriver
+          phone
+        }
+        vehicle {
+          id
+          make
+          vehicleType
+          model
+          color
+          plateNumber
+          photoUrl
+        }
+        stops {
+          id
+          sequenceOrder
+          stopName
+          stopAddress
+          stopType
+          latitude
+          longitude
+          plannedArrivalTime
+          plannedDepartureTime
+        }
+        pricing {
+          id
+          baseCostPerKm
+          totalEstimatedFare
+        }
+      }
+    }
+  }
+`;
+
+export const OPTION_ROUTE_QUERY = gql`
+  query OptionRoute($id: ID!) {
+    tripDetail(id: $id) {
+      id
+      revision
+      routePolyline
+      totalDistanceKm
+      totalDurationMinutes
     }
   }
 `;

@@ -8,6 +8,7 @@ import { suggestions, stopTime, accessLabel } from '@/lib/meeting-stop-options';
 import type { BookingPreviewApi, BookingStopOption } from '@/types/booking-api';
 
 export function MeetingStopPicker({
+  initiallyExpanded = false,
   preview,
   onApply,
   onClose,
@@ -20,6 +21,7 @@ export function MeetingStopPicker({
   >;
   onApply: (option: BookingStopOption) => void;
   onClose: () => void;
+  initiallyExpanded?: boolean;
   busy?: boolean;
   error?: string;
 }) {
@@ -28,7 +30,10 @@ export function MeetingStopPicker({
   const [pickup, setPickup] = useState(preview.pickupStopId ?? undefined);
   const [dropoff, setDropoff] = useState(preview.dropoffStopId ?? undefined);
   const [first, setFirst] = useState<'pickup' | 'dropoff'>();
-  const [expanded, setExpanded] = useState({ pickup: false, dropoff: false });
+  const [expanded, setExpanded] = useState({
+    pickup: initiallyExpanded,
+    dropoff: initiallyExpanded,
+  });
   const pair = options.find((o) => o.pickupStopId === pickup && o.dropoffStopId === dropoff);
   function section(side: 'pickup' | 'dropoff') {
     const isPickup = side === 'pickup';
@@ -86,7 +91,7 @@ export function MeetingStopPicker({
                 <Text className="text-primary font-semibold">
                   {stopTime(isPickup ? option.plannedPickupTime : option.plannedDropoffTime, now)}
                 </Text>
-                {id === ids[0] && !late && (
+                {isPickup && option.pickupAccessSeconds != null && id === ids[0] && !late && (
                   <Text className="text-xs font-semibold text-primary">Đề xuất</Text>
                 )}
               </View>

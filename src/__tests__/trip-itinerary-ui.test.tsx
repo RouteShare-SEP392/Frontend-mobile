@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import { TripItinerary } from '@/components/trip-detail/trip-itinerary';
 import { TripResultCard } from '@/components/results/trip-result-card';
 import { adaptSearchMatches } from '@/lib/trip-search-adapter';
@@ -128,3 +128,26 @@ it('preserves scheduled rests in search adaptation and shows them before opening
   expect(ui.queryByText('2.500 đ')).toBeNull();
   expect(ui.getByText('12.500 đ')).toBeTruthy();
 });
+
+it.each([0, 1, 2, 3, 5])(
+  'limits history to two of %i stops without hiding endpoints',
+  async (n) => {
+    const stops = Array.from({ length: n }, (_, i) => ({
+      ...b,
+      id: String(i),
+      sequenceOrder: i + 1,
+      stopName: 'Mốc ' + (i + 1),
+      stopAddress: '',
+    }));
+    const ui = await render(
+      <TripItinerary history={{}} stops={[a, ...stops, { ...c, sequenceOrder: n + 1 }]} />,
+    );
+    expect(ui.getByText('Điểm C')).toBeTruthy();
+    expect(ui.queryAllByText(/^Mốc /)).toHaveLength(Math.min(n, 2));
+    if (n <= 2) return expect(ui.queryByText(/Xem thêm/)).toBeNull();
+    await fireEvent.press(ui.getByText('Xem thêm ' + (n - 2) + ' điểm dừng'));
+    expect(ui.queryAllByText(/^Mốc /)).toHaveLength(n);
+    await fireEvent.press(ui.getByText('Thu gọn'));
+    expect(ui.queryAllByText(/^Mốc /)).toHaveLength(2);
+  },
+);

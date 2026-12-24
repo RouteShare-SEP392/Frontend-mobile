@@ -41,10 +41,10 @@ const booking = {
   dropoffLabel: 'Điểm B',
 } as BookingApi;
 
-it('expands the saved estimate inline without changing the total or inferring missing fees', async () => {
+it('shows the saved estimate expanded by default without changing the total or inferring missing fees', async () => {
   const pendingFare: BookingApi = { ...booking, status: 'CONFIRMED', fareStatus: 'UNFINALIZED' };
   const ui = await render(<BookingFareDetails booking={pendingFare} />);
-  await fireEvent.press(ui.getByRole('button', { name: /Tổng tiền dự kiến/, expanded: false }));
+  expect(ui.getByRole('button', { name: /Tổng tiền dự kiến/, expanded: true })).toBeTruthy();
   expect(ui.getByText('Đặt chỗ này chưa có bảng chi tiết giá.')).toBeTruthy();
   expect(ui.queryByText('Phí nền tảng')).toBeNull();
 
@@ -147,4 +147,25 @@ it('keeps driver passenger details compact and receipt controls accessible after
   expect(mockPayment).toHaveBeenCalledWith(
     expect.objectContaining({ booking: expect.objectContaining({ id: 'b' }), isOwnerDriver: true }),
   );
+});
+
+it('collapses only intermediate stops in the booked interval', async () => {
+  const stops = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+    const stamp = new Date(Date.parse(booking.plannedPickupTime) + i * 600000).toISOString();
+    return {
+      id: String(i),
+      sequenceOrder: i,
+      stopType: 'INTERMEDIATE_STOP',
+      stopName: 'Trạm ' + i,
+      stopAddress: '',
+      plannedArrivalTime: stamp,
+      plannedDepartureTime: stamp,
+    };
+  });
+  const ui = await render(<BookingHistorySummary booking={booking} trip={{ stops } as never} />);
+  expect(ui.queryAllByText(/^Trạm /)).toHaveLength(2);
+  await fireEvent.press(ui.getByText('Xem thêm 3 điểm dừng'));
+  expect(ui.queryAllByText(/^Trạm /)).toHaveLength(5);
+  expect(ui.queryByText('Trạm 0')).toBeNull();
+  expect(ui.queryByText('Trạm 6')).toBeNull();
 });

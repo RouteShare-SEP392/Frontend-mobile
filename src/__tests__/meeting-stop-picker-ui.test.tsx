@@ -43,3 +43,18 @@ it('requires explicit replacement of an incompatible end and keeps the selected 
   await fireEvent.press(screen.getByText('Áp dụng và xem giá'));
   expect(apply).toHaveBeenCalledWith(option('D', 'F'));
 });
+
+it('shows the fourth stop immediately when opened from all options', async () => {
+  const v = await render(
+    <MeetingStopPicker
+      initiallyExpanded
+      preview={{
+        meetingStopSuggestionLimit: 3,
+        stopOptions: ['A', 'B', 'C', 'D'].map((id) => option(id, 'E')),
+      }}
+      onApply={jest.fn()}
+      onClose={jest.fn()}
+    />,
+  );
+  expect(v.getByText('Đón D')).toBeTruthy();
+});
