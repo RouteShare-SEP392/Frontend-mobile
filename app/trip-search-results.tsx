@@ -235,7 +235,7 @@ export default function TripSearchResultsScreen() {
               <Text className="text-xs text-muted pb-3">
                 Thời gian tự di chuyển ước tính theo tuyến đường bộ.
               </Text>
-            ) : null
+            ) : undefined
           }
           data={r.results}
           keyExtractor={keyExtractor}
