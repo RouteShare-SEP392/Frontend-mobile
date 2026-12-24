@@ -31,7 +31,7 @@ function LegendLine({
           strokeDasharray={dashed ? '4 3' : undefined}
         />
       </Svg>
-      <Text className="text-xs text-ink" style={{ paddingRight: 3 }}>
+      <Text className="text-xs text-ink" style={{ paddingRight: 4 }}>
         {label}
       </Text>
     </View>

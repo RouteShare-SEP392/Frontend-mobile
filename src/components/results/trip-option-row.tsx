@@ -77,7 +77,14 @@ function TripOptionRow({
   ].filter((l) => l.seconds !== 0);
   const focused = focusedKey === optionKey(o);
   return (
-    <View className="border-t border-border">
+    <View className="relative border-t border-border bg-transparent">
+      {focused && (
+        <View
+          pointerEvents="none"
+          className="absolute rounded-full bg-primary"
+          style={{ left: -10, top: 12, bottom: 12, width: 3 }}
+        />
+      )}
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: focused }}
