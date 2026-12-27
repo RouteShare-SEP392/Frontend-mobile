@@ -73,8 +73,8 @@ export const JOURNEY_MUTATIONS = {
     }
   `,
   ALIGHT: gql`
-    mutation AlightBooking($bookingId: ID!) {
-      alightBooking(bookingId: $bookingId)
+    mutation AlightBooking($bookingId: ID!, $expectedCash: String) {
+      alightBooking(bookingId: $bookingId, expectedCash: $expectedCash)
     }
   `,
   ABSENCE: gql`

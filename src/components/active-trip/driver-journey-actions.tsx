@@ -19,6 +19,13 @@ import { driverActions, JOURNEY_LABELS, type JourneyAction } from '@/lib/journey
 import { journeyError } from '@/lib/journey-errors';
 import { JOURNEY_MUTATIONS } from '@/graphql/mutations/journey.mutations';
 
+const DROPOFF_PREVIEW = gql`
+  query DriverDropoffPreview($bookingId: ID!) {
+    dropoffCashDue(bookingId: $bookingId)
+    bookingWalletDropoffCredit(bookingId: $bookingId)
+  }
+`;
+
 const WALLET_DROPOFF_CREDIT = gql`
   query BookingWalletDropoffCredit($bookingId: ID!) {
     bookingWalletDropoffCredit(bookingId: $bookingId)
@@ -55,24 +62,38 @@ export function DriverJourneyActions({
   const [walletEstimate, setWalletEstimate] = useState<{
     bookingId: string;
     credit: string | null;
+    cash: string | null;
   }>();
-  const walletCredit =
-    walletEstimate && walletEstimate.bookingId === next?.bookingId ? walletEstimate.credit : null;
+  const quote = walletEstimate?.bookingId === next?.bookingId ? walletEstimate : undefined;
+  const collectCash = quote?.cash != null && Number(quote.cash) > 0;
+  const walletCredit = quote?.credit;
+  const selectedBooking = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     let current = true;
     const bookingId = next?.bookingId;
+    if (dialog === 'ALIGHT' && selectedBooking.current !== bookingId) {
+      setDialog(null);
+      return;
+    }
     if (dialog === 'ALIGHT' && bookingId) {
       void client
-        .query<{ bookingWalletDropoffCredit: string | null }>({
-          query: WALLET_DROPOFF_CREDIT,
+        .query<{ bookingWalletDropoffCredit: string | null; dropoffCashDue: string | null }>({
+          query: DROPOFF_PREVIEW,
           variables: { bookingId },
           fetchPolicy: 'no-cache',
         })
         .then(({ data }) => {
-          if (current)
-            setWalletEstimate({ bookingId, credit: data?.bookingWalletDropoffCredit ?? null });
+          if (!current) return;
+          if (data?.dropoffCashDue === undefined) throw new Error();
+          setWalletEstimate({
+            bookingId,
+            credit: data.bookingWalletDropoffCredit,
+            cash: data.dropoffCashDue,
+          });
         })
-        .catch(() => undefined);
+        .catch(() => {
+          if (current) setError('Không tải được số tiền. Vui lòng đóng và mở lại.');
+        });
     }
     return () => {
       current = false;
@@ -93,11 +114,12 @@ export function DriverJourneyActions({
             tripId: view.tripId,
             stopId: next.id,
             code: input,
+            expectedCash: action === 'ALIGHT' ? quote?.cash : undefined,
             explanation: input.trim() || undefined,
           },
         });
       if (!mounted.current) return;
-      if (action === 'ALIGHT' && next.bookingId) {
+      if (action === 'ALIGHT' && next.bookingId && !collectCash) {
         void client
           .query<{ bookingWalletDropoffCredit: string | null }>({
             query: WALLET_DROPOFF_CREDIT,
@@ -117,6 +139,7 @@ export function DriverJourneyActions({
       if (action !== 'COMPLETE') await onRefresh();
     } catch (e) {
       if (mounted.current) {
+        if (action === 'ALIGHT') setWalletEstimate(undefined);
         setError(journeyError(e));
         void onRefresh().catch(() => {});
       }
@@ -128,6 +151,7 @@ export function DriverJourneyActions({
   const open = (action: JourneyAction) => {
     setError(null);
     setInput('');
+    selectedBooking.current = next?.bookingId;
     setWalletEstimate(undefined);
     if ((action === 'ARRIVE_REST' || action === 'DEPART_REST') && next?.zeroWait === true) {
       void run(action);
@@ -215,7 +239,21 @@ export function DriverJourneyActions({
               {next?.passengerName ?? next?.label}
               {next?.seats ? ` · ${next.seats} chỗ` : ''}
             </Text>
-            {dialog === 'ALIGHT' && walletCredit != null && (
+            {dialog === 'ALIGHT' && (
+              <View className="mt-3 gap-2 rounded-2xl bg-primary-soft p-4">
+                <Text className="text-ink">{next?.label}</Text>
+                {!quote && !error && <ActivityIndicator />}
+                {collectCash && (
+                  <>
+                    <Text className="text-primary">Cần thu tiền mặt</Text>
+                    <Text className="text-2xl font-bold text-primary">
+                      {Number(quote?.cash).toLocaleString('vi-VN')} ₫
+                    </Text>
+                  </>
+                )}
+              </View>
+            )}
+            {dialog === 'ALIGHT' && !collectCash && walletCredit != null && (
               <Text className="font-semibold text-primary mt-3">
                 Dự kiến vào ví tài xế: {BigInt(walletCredit).toLocaleString('vi-VN')} xu
               </Text>
@@ -274,6 +312,7 @@ export function DriverJourneyActions({
                 busy ||
                 !dialog ||
                 !actions.includes(dialog) ||
+                (dialog === 'ALIGHT' && !quote) ||
                 (dialog === 'BOARD' && input.length !== 4)
               }
               onPress={() => {
@@ -284,7 +323,11 @@ export function DriverJourneyActions({
               {busy ? (
                 <ActivityIndicator color="white" />
               ) : (
-                <Text className="text-on-primary font-bold">Xác nhận</Text>
+                <Text className="text-on-primary text-center font-bold">
+                  {dialog === 'ALIGHT' && collectCash
+                    ? 'Xác nhận đã trả khách và thu tiền'
+                    : 'Xác nhận'}
+                </Text>
               )}
             </Pressable>
             <Pressable
