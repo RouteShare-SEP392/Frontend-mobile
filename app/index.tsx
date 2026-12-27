@@ -5,7 +5,7 @@ import { LoadingState } from '@/components/ui/states';
 import { useAuth } from '@/context/auth.context';
 
 export default function Index() {
-  const { isLoading, isAuthenticated } = useAuth();
+  const { isLoading, isAuthenticated, user } = useAuth();
 
   if (isLoading) {
     return (
@@ -16,7 +16,7 @@ export default function Index() {
   }
 
   if (isAuthenticated) {
-    return <Redirect href="/(tabs)" />;
+    return <Redirect href={user?.status === 'SUSPENDED' ? '/account-locked' : '/(tabs)'} />;
   }
 
   return <Redirect href="/(auth)/sign-in" />;

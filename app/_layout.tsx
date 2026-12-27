@@ -13,6 +13,7 @@ import { AuthProvider, useAuth } from '@/context/auth.context';
 import { View, Platform } from 'react-native';
 import { RouteShareLogo } from '@/components/icons/routeshare-logo';
 import { LoadingState } from '@/components/ui/states';
+import { canOpenWhileLocked } from '@/lib/account-lock';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import * as WebBrowser from 'expo-web-browser';
 import { preloadGoongMapStyle } from '@/utils/goong-style-cache';
@@ -33,6 +34,7 @@ function NavigationGuard() {
   const [splashDone, setSplashDone] = useState(false);
   const segments = useSegments();
   const router = useRouter();
+  const isLocked = isAuthenticated && user?.status === 'SUSPENDED';
   const isMapEmbed = segments[0] === 'map-embed';
   // Dev-only mock-data UI prototype (app/prototype) is browsable without signing in.
   const isPrototype = __DEV__ && segments[0] === 'prototype';
@@ -69,10 +71,12 @@ function NavigationGuard() {
 
     if (!isAuthenticated && !inAuthGroup) {
       router.replace('/(auth)/sign-in');
-    } else if (isAuthenticated && inAuthGroup) {
+    } else if (isLocked) {
+      if (!canOpenWhileLocked(segments[0])) router.replace('/account-locked');
+    } else if (isAuthenticated && (inAuthGroup || segments[0] === 'account-locked')) {
       router.replace('/(tabs)');
     }
-  }, [showLoading, isAuthenticated, isMapEmbed, isPrototype, segments, router]);
+  }, [showLoading, isAuthenticated, isLocked, isMapEmbed, isPrototype, segments, router]);
 
   if (isMapEmbed) {
     return (
@@ -117,6 +121,7 @@ function NavigationGuard() {
         <Stack.Screen name="published-trip-detail" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="trip-history" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="my-reviews" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="account-locked" options={{ gestureEnabled: false }} />
         <Stack.Screen name="support-cases" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="conduct-history" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="driver-onboarding" />
@@ -126,7 +131,9 @@ function NavigationGuard() {
         <Stack.Screen name="verify-phone" />
         <Stack.Screen name="prototype" />
       </Stack>
-      {isAuthenticated && user?.id && <BookingRecovery key={user.id} owner={user.id} />}
+      {isAuthenticated && !isLocked && user?.id && (
+        <BookingRecovery key={user.id} owner={user.id} />
+      )}
     </>
   );
 }
