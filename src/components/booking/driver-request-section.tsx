@@ -3,6 +3,7 @@ import { moneyLabel } from '@/lib/fare-breakdown';
 import { pickupWithoutSharedCity, withoutRepeatedCity } from '@/lib/booking-address-display';
 import { formatVietnamDisplayTimestamp, formatVietnamTimeHm } from '@/lib/trip-calendar';
 import React, { useCallback, useEffect, useState } from 'react';
+import { ACCOUNT_LOCK_PENDING_MESSAGE, isAccountLockPending } from '@/lib/publish-trip-errors';
 import { Alert, AppState, Modal, ScrollView, Text, TextInput, Pressable, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useMutation, useQuery } from '@apollo/client/react';
@@ -86,10 +87,12 @@ export function DriverRequestSection({
     try {
       await confirm({ variables: { id: booking.id } });
       await refreshAll();
-    } catch {
+    } catch (error) {
       Alert.alert(
         'Không thể duyệt',
-        'Yêu cầu có thể đã hết hạn hoặc chặng không còn đủ ghế. Danh sách sẽ được tải lại.',
+        isAccountLockPending(error)
+          ? ACCOUNT_LOCK_PENDING_MESSAGE
+          : 'Yêu cầu có thể đã hết hạn hoặc chặng không còn đủ ghế. Danh sách sẽ được tải lại.',
       );
       void refetch();
     } finally {

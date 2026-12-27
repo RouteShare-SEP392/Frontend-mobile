@@ -1,4 +1,10 @@
-import { publishTripError, tripRouteError } from '@/lib/publish-trip-errors';
+import {
+  ACCOUNT_LOCK_PENDING_MESSAGE,
+  isAccountLockPending,
+  isDefinitiveTripRejection,
+  publishTripError,
+  tripRouteError,
+} from '@/lib/publish-trip-errors';
 it('requests route confirmation again for an expired/replaced reference', () => {
   expect(
     tripRouteError({
@@ -14,6 +20,20 @@ it.each(['errors', 'graphQLErrors'])('preserves a safe suspension rejection from
     message,
     baselineInvalid: false,
   });
+});
+
+it.each([
+  'Bạn đã hết điểm tuân thủ tài xế và chưa thể đăng chuyến mới. Xem Lịch sử vi phạm.',
+  'Tài khoản đang chờ khoá nên không thể tạo chuyến, nhận khách hoặc đặt chỗ mới.',
+])('tells a penalized driver the real reason: %s', (message) => {
+  const error = { errors: [{ message }] };
+  expect(publishTripError(error).message).toBe(message);
+  expect(isDefinitiveTripRejection(error)).toBe(true);
+});
+
+it('separates a pending lock from other refused passenger requests', () => {
+  expect(isAccountLockPending({ errors: [{ message: ACCOUNT_LOCK_PENDING_MESSAGE }] })).toBe(true);
+  expect(isAccountLockPending(new Error('Không đủ ghế'))).toBe(false);
 });
 
 it('masks internal details even when they follow a business error prefix', () => {
