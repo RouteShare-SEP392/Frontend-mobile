@@ -9,6 +9,8 @@ import { ACTIVE_TRIP_QUERY } from '@/graphql/queries/active-trip.queries';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
+import { DRIVER_KYC_REFETCH_QUERIES } from '@/hooks/use-driver-kyc';
+import { isDocumentReviewNotice } from '@/lib/document-review-notice';
 import { FARE_UPDATED_NOTIFICATION_TITLE } from '@/lib/fare-breakdown';
 import { resolveBookingNotificationTarget } from '@/lib/notification-navigation';
 import { useApolloClient, useMutation } from '@apollo/client/react';
@@ -121,6 +123,10 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
           });
           return;
         }
+        if (isDocumentReviewNotice(data?.notificationType)) {
+          router.push('/driver-onboarding');
+          return;
+        }
         if (typeof data?.supportCaseId === 'string') {
           router.push({ pathname: '/support-cases', params: { id: data.supportCaseId } });
           return;
@@ -212,6 +218,8 @@ export function usePushNotifications({ listen = true }: { listen?: boolean } = {
             query.queryName === 'MyNotifications' ||
             (typeof data?.supportCaseId === 'string' &&
               ['MySupportCases', 'MySupportCase'].includes(query.queryName ?? '')) ||
+            (isDocumentReviewNotice(data?.notificationType) &&
+              DRIVER_KYC_REFETCH_QUERIES.includes(query.queryName ?? '')) ||
             (recurringChanged &&
               [
                 'RecurringSchedule',

@@ -1,4 +1,5 @@
 import { notificationBody, notificationDate, notificationTime } from '@/lib/notification-inbox';
+import { isDocumentReviewNotice } from '@/lib/document-review-notice';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, ArrowUpRight } from 'lucide-react-native';
@@ -78,6 +79,7 @@ export function NotificationDetail({
             )}
           </ScrollView>
           {(item?.notificationType?.startsWith('wallet.') ||
+            isDocumentReviewNotice(item?.notificationType) ||
             item?.supportCaseId ||
             item?.bookingId ||
             item?.tripId ||
@@ -96,15 +98,17 @@ export function NotificationDetail({
                   : item?.notificationType === 'conduct.passenger' ||
                       item?.notificationType === 'conduct.driver'
                     ? 'Xem lịch sử vi phạm'
-                    : item?.supportCaseId
-                      ? 'Xem yêu cầu'
-                      : item?.recurringEnrollmentId
-                        ? 'Xem đăng ký định kỳ'
-                        : item?.recurringManagementId || item?.recurringTemplateId
-                          ? 'Xem lịch mới nhất'
-                          : item?.bookingId
-                            ? 'Xem đặt chỗ'
-                            : 'Xem chuyến đi'}
+                    : isDocumentReviewNotice(item?.notificationType)
+                      ? 'Xem hồ sơ tài xế'
+                      : item?.supportCaseId
+                        ? 'Xem yêu cầu'
+                        : item?.recurringEnrollmentId
+                          ? 'Xem đăng ký định kỳ'
+                          : item?.recurringManagementId || item?.recurringTemplateId
+                            ? 'Xem lịch mới nhất'
+                            : item?.bookingId
+                              ? 'Xem đặt chỗ'
+                              : 'Xem chuyến đi'}
               </Text>
               <Icon icon={ArrowUpRight} size="md" tone="on-primary" />
             </Pressable>

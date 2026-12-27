@@ -44,3 +44,25 @@ it('guards concurrent load-more taps and keeps a retry when a page fails', async
   await act(async () => result.current.loadMore());
   expect(mockFetchMore).toHaveBeenCalledTimes(2);
 });
+
+it.each(['driver.document.rejected', 'vehicle.document.approved'])(
+  'opens the driver papers from a %s notice',
+  async (notificationType) => {
+    mockMark.mockResolvedValue({ data: {} });
+    const { result } = await renderHook(() => useNotificationInbox());
+    await act(async () =>
+      result.current.open({
+        id: 'notice',
+        notificationType,
+        bookingId: null,
+        tripId: null,
+        title: 'Giấy tờ',
+        body: 'Lý do',
+        createdAt: '2026-12-27T01:00:00Z',
+        readAt: '2026-12-27T01:00:00Z',
+      }),
+    );
+    await act(async () => result.current.openSubject());
+    expect(mockPush).toHaveBeenCalledWith('/driver-onboarding');
+  },
+);
