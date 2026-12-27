@@ -1,9 +1,10 @@
 import { gql } from '@apollo/client';
 import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
 import { useCallback } from 'react';
+import { useAuth } from '@/context/auth.context';
 
 const WALLET = gql`
-  query WalletOverview {
+  query WalletOverview($withProfile: Boolean!) {
     appSettings {
       walletMinPublicationBalanceVnd
     }
@@ -13,7 +14,7 @@ const WALLET = gql`
       withdrawnVnd
       depositedVnd
     }
-    myDriverProfile {
+    myDriverProfile @include(if: $withProfile) {
       verificationStatus
       verifications {
         type
@@ -84,11 +85,13 @@ type BankDetails = {
 
 export function useWalletOverview() {
   const client = useApolloClient();
+  // A locked account can read its wallet but not its driver profile.
+  const locked = useAuth().user?.status === 'SUSPENDED';
   const walletQuery = useQuery<{
     appSettings: { walletMinPublicationBalanceVnd: number };
     myDriverWallet: Balance | null;
-    myDriverProfile: Profile | null;
-  }>(WALLET, { fetchPolicy: 'no-cache' });
+    myDriverProfile?: Profile | null;
+  }>(WALLET, { variables: { withProfile: !locked }, fetchPolicy: 'no-cache' });
   const wallet = walletQuery.data?.myDriverWallet;
   const [open, opening] = useMutation<{ openDriverWallet: Balance }>(OPEN, {
     fetchPolicy: 'no-cache',
@@ -97,7 +100,7 @@ export function useWalletOverview() {
   const refreshWallet = useCallback(async () => {
     await Promise.all([refetchWallet(), client.refetchQueries({ include: ['WalletHistory'] })]);
   }, [client, refetchWallet]);
-  return { walletQuery, wallet, open, opening, refreshWallet };
+  return { walletQuery, wallet, locked, open, opening, refreshWallet };
 }
 
 export function useWalletBankAccounts() {

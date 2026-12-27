@@ -5,6 +5,7 @@ import { CombinedGraphQLErrors, CombinedProtocolErrors } from '@apollo/client/er
 import { tap } from 'rxjs';
 import { authStorage } from '@/lib/storage';
 import { ENV } from '@/config/env';
+import { isAccountLockedError, reportAccountLocked } from '@/lib/account-lock';
 import { getSignInRejectionMessage } from '@/lib/sign-in-errors';
 import { sessionBoundary } from './session-boundary';
 import { isTabGatewayError, tabGatewayRetryLink } from './tab-gateway-retry';
@@ -89,6 +90,10 @@ const errorLink = new ErrorLink(({ error, operation }) => {
   const opName = operation?.operationName || 'UnnamedOperation';
 
   if (opName === 'SignIn' && getSignInRejectionMessage(error)) return;
+  if (isAccountLockedError(error)) {
+    reportAccountLocked();
+    return;
+  }
   if (isTabGatewayError(error, operation)) {
     // The screen owns retry UI. Keep the status in the console without blocking navigation.
     console.info(`[Network / Link Error] [${opName}]: HTTP ${error.statusCode} after retry`);

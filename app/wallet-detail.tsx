@@ -40,7 +40,7 @@ export default function WalletDetailScreen() {
   const router = useRouter();
   const { fromPublish } = useLocalSearchParams<{ fromPublish?: string }>();
   const { user } = useAuth();
-  const { walletQuery, wallet, open, opening, refreshWallet } = useWalletOverview();
+  const { walletQuery, wallet, locked, open, opening, refreshWallet } = useWalletOverview();
   const profile = walletQuery.data?.myDriverProfile;
   const profileApproved = profile?.verificationStatus === 'APPROVED';
   const identityApproved = Boolean(
@@ -112,7 +112,7 @@ export default function WalletDetailScreen() {
                     <WalletCoin size={24} />
                   </View>
                 </View>
-                {publicationMinimum != null ? (
+                {publicationMinimum != null && !locked ? (
                   <View className="mt-1 flex-row flex-wrap items-center gap-x-1">
                     <Text className="text-sm font-medium" style={{ color: palette.white }}>
                       Tối thiểu để đăng chuyến: {formattedVnd(String(publicationMinimum))}
@@ -180,24 +180,26 @@ export default function WalletDetailScreen() {
                 { key: 'topup', label: 'Nạp tiền' },
                 { key: 'withdraw', label: 'Rút tiền' },
               ] as const
-            ).map(({ key, label }) => (
-              <Pressable
-                key={key}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: action === key }}
-                onPress={() => setAction(action === key ? undefined : key)}
-                className={`min-h-14 min-w-32 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border px-2 py-2 ${key === 'topup' ? (action === key ? 'border-success bg-success-soft' : 'border-success bg-surface') : action === key ? 'border-danger bg-danger-soft' : 'border-danger bg-surface'}`}
-              >
-                <WalletMovementIcon incoming={key === 'topup'} />
-                <Text
-                  className={`shrink font-semibold ${key === 'topup' ? 'text-success' : 'text-danger-strong'}`}
+            )
+              .filter(({ key }) => !locked || key === 'withdraw')
+              .map(({ key, label }) => (
+                <Pressable
+                  key={key}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: action === key }}
+                  onPress={() => setAction(action === key ? undefined : key)}
+                  className={`min-h-14 min-w-32 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border px-2 py-2 ${key === 'topup' ? (action === key ? 'border-success bg-success-soft' : 'border-success bg-surface') : action === key ? 'border-danger bg-danger-soft' : 'border-danger bg-surface'}`}
                 >
-                  {label}
-                </Text>
-              </Pressable>
-            ))}
+                  <WalletMovementIcon incoming={key === 'topup'} />
+                  <Text
+                    className={`shrink font-semibold ${key === 'topup' ? 'text-success' : 'text-danger-strong'}`}
+                  >
+                    {label}
+                  </Text>
+                </Pressable>
+              ))}
           </View>
-          {user?.id && action === 'topup' && (
+          {user?.id && !locked && action === 'topup' && (
             <WalletTopupForm
               key={`wallet-topup:${user.id}`}
               ownerId={user.id}
@@ -208,6 +210,7 @@ export default function WalletDetailScreen() {
             <WalletBankAccounts
               ownerId={user.id}
               availableVnd={balance.availableVnd}
+              canAdd={!locked}
               refreshWallet={refreshWallet}
             />
           )}
@@ -222,6 +225,8 @@ export default function WalletDetailScreen() {
             Thử lại
           </Button>
         </View>
+      ) : locked ? (
+        <Text className="text-ink">Bạn chưa mở ví nên không có số dư để rút.</Text>
       ) : (
         <View className="gap-4 pt-2">
           <View className="overflow-hidden rounded-3xl bg-primary-soft p-5">
@@ -279,10 +284,13 @@ export default function WalletDetailScreen() {
 function WalletBankAccounts({
   ownerId,
   availableVnd,
+  canAdd,
   refreshWallet,
 }: {
   ownerId?: string;
   availableVnd: string;
+  /** Locked accounts withdraw only to accounts verified before the lock. */
+  canAdd: boolean;
   refreshWallet: () => Promise<unknown>;
 }) {
   const { query, add, saving, lookup, looking } = useWalletBankAccounts();
@@ -339,7 +347,7 @@ function WalletBankAccounts({
     <View className="gap-2">
       <View className="flex-row items-center gap-2">
         <Text className="flex-1 text-base font-semibold text-ink">Tài khoản nhận tiền rút ví</Text>
-        {banks.length > 0 && (
+        {canAdd && banks.length > 0 && (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Thêm tài khoản"

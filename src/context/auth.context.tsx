@@ -4,6 +4,7 @@ import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors';
 import { authStorage } from '@/lib/storage';
 import { useApolloClient, useMutation, useLazyQuery } from '@apollo/client/react';
 import { sessionBoundary } from '@/graphql/session-boundary';
+import { subscribeAccountLocked } from '@/lib/account-lock';
 import { clearAiAssistantSession } from '@/hooks/use-ai-assistant';
 import {
   SIGN_IN,
@@ -201,6 +202,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // An admin can lock the account while the app is open.
+  useEffect(
+    () =>
+      subscribeAccountLocked(() =>
+        setUser((current) =>
+          current && current.status !== 'SUSPENDED' ? { ...current, status: 'SUSPENDED' } : current,
+        ),
+      ),
+    [],
+  );
 
   const setSession = async (newToken: string, newUser: User) => {
     clearAiAssistantSession();

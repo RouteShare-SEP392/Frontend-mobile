@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { AuthProvider, useAuth } from '@/context/auth.context';
 import { InMemoryCache, gql } from '@apollo/client';
+import { reportAccountLocked } from '@/lib/account-lock';
 
 const TOKEN = 'routeshare_jwt_token';
 const PROFILE = 'routeshare_user_profile';
@@ -220,4 +221,13 @@ it('removes a partially persisted credential when installing the new session fai
     await hook.result.current.signIn('user', 'password');
   });
   expect(hook.result.current.user?.id).toBe('new');
+});
+
+it('marks the session as locked when the server refuses a locked account', async () => {
+  mockFetchMe.mockResolvedValue({ data: { me: { id: 'cached', status: 'ACTIVE' } } });
+  const hook = await renderHook(() => useAuth(), { wrapper: AuthProvider });
+  expect(hook.result.current.user?.status).toBe('ACTIVE');
+  await act(async () => reportAccountLocked());
+  expect(hook.result.current.user?.status).toBe('SUSPENDED');
+  expect(hook.result.current.token).toBe('cached-token');
 });

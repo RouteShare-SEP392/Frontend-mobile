@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingState } from '@/components/ui/states';
+import { useAuth } from '@/context/auth.context';
 import { formatVietnamDisplayTimestamp } from '@/lib/trip-calendar';
 
 const RECENT_SUBJECTS = gql`
@@ -31,6 +32,7 @@ type Subject = {
 
 export function RecentSupportSubjects() {
   const router = useRouter();
+  const locked = useAuth().user?.status === 'SUSPENDED';
   const [role, setRole] = useState<Role>('PASSENGER');
   const { data, loading, error, refetch } = useQuery<{ myRecentSupportSubjects: Subject[] }>(
     RECENT_SUBJECTS,
@@ -41,6 +43,8 @@ export function RecentSupportSubjects() {
   function open(id: string) {
     if (role === 'PASSENGER')
       router.push({ pathname: '/support-cases', params: { bookingId: id } });
+    // A locked driver cannot open the trip screen, so report the trip directly.
+    else if (locked) router.push({ pathname: '/support-cases', params: { tripId: id } });
     else router.push({ pathname: '/published-trip-detail', params: { id } });
   }
 
@@ -100,9 +104,11 @@ export function RecentSupportSubjects() {
           </Pressable>
         ))
       )}
-      <Button variant="secondary" onPress={() => router.push('/trip-history')}>
-        Xem các chuyến cũ hơn
-      </Button>
+      {locked ? null : (
+        <Button variant="secondary" onPress={() => router.push('/trip-history')}>
+          Xem các chuyến cũ hơn
+        </Button>
+      )}
     </>
   );
 }
