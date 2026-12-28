@@ -193,3 +193,23 @@ it.each(['booking.chat.message', 'enrollment.chat.message'])(
     });
   },
 );
+
+it('opens the driver papers when a document review push is tapped', async () => {
+  await renderHook(() => usePushNotifications());
+  const respond = (Notifications.addNotificationResponseReceivedListener as jest.Mock).mock
+    .lastCall[0];
+  await act(async () =>
+    respond({
+      notification: {
+        request: {
+          identifier: 'document-review',
+          content: {
+            title: 'CCCD bị từ chối',
+            data: { notificationType: 'driver.document.rejected', driverProfileId: 'p' },
+          },
+        },
+      },
+    }),
+  );
+  expect(mockRouter.push).toHaveBeenCalledWith('/driver-onboarding');
+});

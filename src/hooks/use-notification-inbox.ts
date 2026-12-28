@@ -7,6 +7,7 @@ import {
   MY_NOTIFICATIONS_QUERY,
   MARK_NOTIFICATION_READ_MUTATION,
 } from '@/graphql/queries/notification.queries';
+import { isDocumentReviewNotice } from '@/lib/document-review-notice';
 import { appendPage } from '@/lib/booking-pagination';
 import { FARE_UPDATED_NOTIFICATION_TITLE } from '@/lib/fare-breakdown';
 import { resolveBookingNotificationTarget } from '@/lib/notification-navigation';
@@ -106,6 +107,10 @@ export function useNotificationInbox() {
         pathname: '/conduct-history',
         params: { role: item.notificationType === 'conduct.driver' ? 'DRIVER' : 'PASSENGER' },
       });
+      return;
+    }
+    if (isDocumentReviewNotice(item.notificationType)) {
+      router.push('/driver-onboarding');
       return;
     }
     if (item.notificationType === 'enrollment.chat.message' && item.recurringEnrollmentId) {

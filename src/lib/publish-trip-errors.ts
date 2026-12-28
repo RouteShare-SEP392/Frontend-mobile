@@ -31,7 +31,12 @@ export function tripRouteError(error: unknown): { message: string; baselineInval
   };
 }
 
+export const ACCOUNT_LOCK_PENDING_MESSAGE =
+  'Tài khoản đang chờ khoá nên không thể tạo chuyến, nhận khách hoặc đặt chỗ mới.';
+
 const publishBusinessMessages = new Set([
+  ACCOUNT_LOCK_PENDING_MESSAGE,
+  'Bạn đã hết điểm tuân thủ tài xế và chưa thể đăng chuyến mới. Xem Lịch sử vi phạm.',
   'Hồ sơ tài xế chưa được phê duyệt.',
   'Bạn chưa hoàn tất xác thực hồ sơ tài xế (CCCD & GPLX) để thực hiện hành động này.',
   'Bạn cần có ít nhất một phương tiện đã được duyệt (APPROVED) và đang hoạt động để đăng chuyến.',
@@ -92,6 +97,11 @@ export function publishTripError(error: unknown): { message: string; baselineInv
     message: 'Không thể đăng chuyến. Vui lòng kiểm tra kết nối hoặc thử lại sau.',
     baselineInvalid: false,
   };
+}
+
+/** A pending lock also refuses new passengers, which is not an expired request or a full trip. */
+export function isAccountLockPending(error: unknown): boolean {
+  return errorMessages(error).includes(ACCOUNT_LOCK_PENDING_MESSAGE);
 }
 
 /** Internal GraphQL errors may still follow a commit; only recognized business rejections release a pending request. */
