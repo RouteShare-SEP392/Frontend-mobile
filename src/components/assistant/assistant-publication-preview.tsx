@@ -1,3 +1,4 @@
+import { meetingModeLabel } from '@/lib/booking-point-policy';
 import { gql } from '@apollo/client';
 import { skipToken, useQuery } from '@apollo/client/react';
 import { useMemo, useRef, useState } from 'react';
@@ -216,6 +217,11 @@ export function AssistantPublicationPreview({
                       {preview.instantBooking ? 'Duyệt đặt chỗ tự động' : 'Duyệt đặt chỗ thủ công'}
                     </Text>
                   </View>
+                  {preview.bookingPointPolicy && (
+                    <Text className="font-semibold text-primary">
+                      Đón trả · {meetingModeLabel(preview.bookingPointPolicy)}
+                    </Text>
+                  )}
                   {preview.notes && (
                     <View className="border-t border-border pt-2">
                       <Text className="text-sm leading-5 text-muted">{preview.notes}</Text>

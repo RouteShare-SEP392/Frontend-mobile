@@ -39,6 +39,7 @@ const CONVERSATION = gql`
       }
       seats
       costPerKm
+      bookingPointPolicy
       instantBooking
       luggage
       notes
@@ -241,6 +242,7 @@ export type PublicationPreview = {
   vehicle: string;
   seats: number;
   costPerKm: number;
+  bookingPointPolicy?: import('@/lib/booking-point-policy').BookingPointPolicy;
   instantBooking: boolean;
   luggage: 'NO_LUGGAGE' | 'SMALL' | 'MEDIUM' | 'LARGE';
   notes?: string;
