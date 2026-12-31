@@ -34,7 +34,7 @@ export interface RecurringStopDraft {
   plannedDepartureTime?: string | null;
 }
 export interface RecurringTripDraft {
-  bookingPointPolicy?: 'PUBLISHED_STOPS_V1' | 'ALONG_ROUTE_V1' | null;
+  bookingPointPolicy?: import('@/lib/booking-point-policy').BookingPointPolicy | null;
   vehicleId: string;
   departureTime: string;
   totalSeatsOffered: number;

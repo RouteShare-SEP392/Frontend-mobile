@@ -40,6 +40,7 @@ export interface TripDetailPricing {
 }
 
 export interface TripDetail {
+  bookingPointPolicy?: import('@/lib/booking-point-policy').BookingPointPolicy | null;
   recurringTemplateId?: string | null;
   recurringOccurrenceId?: string | null;
   revision: number;

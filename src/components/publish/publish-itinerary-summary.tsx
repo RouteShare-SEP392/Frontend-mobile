@@ -1,3 +1,4 @@
+import { meetingModeLabel } from '@/lib/booking-point-policy';
 import { ItineraryTimeline } from '@/components/common/itinerary-timeline';
 import { VehicleCard } from '@/components/common/vehicle-summary';
 import React from 'react';
@@ -14,18 +15,23 @@ export function PublishItinerarySummary({
   embedded?: boolean;
 }) {
   return (
-    <PublishItineraryCard
-      points={[w.origin, ...w.waypoints.map((p) => p.location), w.destination]}
-      stops={w.schedule.stops}
-      waypointErrors={w.schedule.waypointErrors}
-      vehicle={[w.selectedVehicle?.make, w.selectedVehicle?.model].filter(Boolean).join(' ')}
-      plate={w.selectedVehicle?.plateNumber}
-      photoUrl={w.selectedVehicle?.photoUrl}
-      vehicleType={w.selectedVehicle?.vehicleType}
-      seats={w.seatsOffered}
-      luggage={w.luggageAllowed}
-      embedded={embedded}
-    />
+    <>
+      <Text className="text-primary font-semibold py-2">
+        Đón trả · {meetingModeLabel(w.bookingPointPolicy)}
+      </Text>
+      <PublishItineraryCard
+        points={[w.origin, ...w.waypoints.map((p) => p.location), w.destination]}
+        stops={w.schedule.stops}
+        waypointErrors={w.schedule.waypointErrors}
+        vehicle={[w.selectedVehicle?.make, w.selectedVehicle?.model].filter(Boolean).join(' ')}
+        plate={w.selectedVehicle?.plateNumber}
+        photoUrl={w.selectedVehicle?.photoUrl}
+        vehicleType={w.selectedVehicle?.vehicleType}
+        seats={w.seatsOffered}
+        luggage={w.luggageAllowed}
+        embedded={embedded}
+      />
+    </>
   );
 }
 

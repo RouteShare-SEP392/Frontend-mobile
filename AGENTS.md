@@ -252,7 +252,7 @@
 - Filter vehicle classes and offered seats in SQL before the bounded search scan. Preserve ordered, radius- and time-qualified alternatives through interval capacity and priority checks. Schedule one pair per trip per round. Choose each trip's shortest fully measured combined Goong bike access, keeping geographic order for ties or unavailable routes.
 - Rank trips by both-end proximity tier, absolute pickup-time deviation, then complete access distance before applying the admin result limit. Use geographic fallback after measured routes within the same tier and deviation. Mobile mirrors this order. Preserve confirmed endpoints, label straight-line fallback and estimate walking at 75 m/min; never deny booking based on estimated access time.
 
-- New trip and template submissions derive meeting policy from intermediate stops. Without stops use along-route matching. Otherwise allow both pickup and dropoff at every intermediate stop, pickup at origin and dropoff at destination. Preserve published trips. Search uses the saved policy, with unchanged interval cost sharing.
+- A trip with intermediate rests uses published stops. Without rests, the driver chooses along-route pickup and dropoff (default) or endpoints only. Restore the last no-rest choice when the final draft rest is removed. Freeze policy on publication and keep approval mode independent. Along-route passengers may adjust both suggestions on the saved route. Preserve existing bookings and published policies.
 
 - Pickup surcharge is a server-configured whole-VND amount per booking with verified boarding. Show and snapshot it at booking; credit it in full to the driver after fees and discounts.
 

@@ -48,6 +48,7 @@ export const MY_PUBLISHED_TRIPS_QUERY = gql`
 export const TRIP_DETAIL_QUERY = gql`
   query TripDetail($id: ID!) {
     tripDetail(id: $id) {
+      bookingPointPolicy
       id
       recurringTemplateId
       recurringOccurrenceId

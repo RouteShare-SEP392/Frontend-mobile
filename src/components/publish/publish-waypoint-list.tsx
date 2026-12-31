@@ -9,6 +9,7 @@ import { colors } from '@/theme/colors';
 interface Props {
   waypoints: PublishWaypointDraft[];
   calculating?: boolean;
+  preservePolicy?: boolean;
   renderDetails?: (point: PublishWaypointDraft, index: number) => React.ReactNode;
   disabled?: boolean;
   onAdd: () => void;
@@ -21,7 +22,16 @@ interface RowProps extends Omit<Props, 'waypoints' | 'onAdd'> {
   index: number;
   count: number;
 }
-function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove, disabled }: RowProps) {
+function WaypointRow({
+  waypoint,
+  index,
+  count,
+  onEdit,
+  onRemove,
+  onMove,
+  disabled,
+  preservePolicy,
+}: RowProps) {
   const edit = useCallback(() => onEdit(waypoint.id), [onEdit, waypoint.id]);
   const remove = useCallback(() => onRemove(waypoint.id), [onRemove, waypoint.id]);
   const up = useCallback(() => onMove(waypoint.id, -1), [onMove, waypoint.id]);
@@ -61,9 +71,9 @@ function WaypointRow({ waypoint, index, count, onEdit, onRemove, onMove, disable
       <Pressable
         cssInterop={false}
         accessibilityLabel={`Xóa điểm dừng ${index + 1}`}
-        disabled={disabled}
+        disabled={disabled || (preservePolicy && count === 1)}
         onPress={remove}
-        style={styles.icon}
+        style={[styles.icon, preservePolicy && count === 1 && styles.disabled]}
       >
         <Icon icon={Trash} size="md" tone="danger" />
       </Pressable>
@@ -78,6 +88,7 @@ export function PublishWaypointList({
   onMove,
   disabled,
   calculating,
+  preservePolicy,
   renderDetails,
 }: Props) {
   return (
@@ -86,8 +97,8 @@ export function PublishWaypointList({
         Điểm dừng
       </Text>
       <Text cssInterop={false} style={styles.hint}>
-        {waypoints.length
-          ? 'Khách chỉ được đón, trả tại các điểm trong lịch trình.'
+        {preservePolicy && waypoints.length === 1
+          ? 'Chuyến đã đăng cần giữ ít nhất một điểm nghỉ.'
           : 'Điểm mới được tự xếp theo lộ trình.'}
       </Text>
       {waypoints.map((waypoint, index) => (
@@ -95,6 +106,7 @@ export function PublishWaypointList({
           <WaypointRow
             waypoint={waypoint}
             index={index}
+            preservePolicy={preservePolicy}
             count={waypoints.length}
             disabled={disabled}
             onEdit={onEdit}

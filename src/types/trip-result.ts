@@ -33,7 +33,7 @@ export type TripResult = TripSearchResult & {
     pickup?: string;
     dropoff?: string;
   };
-  bookingPointPolicy?: 'PUBLISHED_STOPS_V1' | 'ALONG_ROUTE_V1' | null;
+  bookingPointPolicy?: import('@/lib/booking-point-policy').BookingPointPolicy | null;
   recurringTemplateId?: string | null;
   /** ISO datetime of this departure (date + time — never time alone). */
   departureAt: string;

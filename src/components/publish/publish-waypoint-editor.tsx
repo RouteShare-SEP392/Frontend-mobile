@@ -78,6 +78,7 @@ export function PublishWaypointEditor({
   return (
     <View cssInterop={false} style={styles.root}>
       <PublishWaypointList
+        preservePolicy={w.editingTrip}
         waypoints={w.waypoints}
         calculating={w.previewLoading}
         onAdd={loc.addWaypointLocation}

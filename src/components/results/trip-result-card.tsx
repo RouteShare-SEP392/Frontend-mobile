@@ -1,3 +1,4 @@
+import { meetingModeLabel } from '@/lib/booking-point-policy';
 import { WalkingIcon } from '@/components/common/walking-icon';
 import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
@@ -44,7 +45,7 @@ export const TripResultCard = React.memo(function TripResultCard({
   const avatarUrl = trip.driver.avatarUrl;
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string>();
   const showAvatar = Boolean(avatarUrl && avatarUrl !== failedAvatarUrl);
-  const mode = trip.bookingPointPolicy === 'PUBLISHED_STOPS_V1' ? 'Theo điểm dừng' : 'Dọc lộ trình';
+  const mode = meetingModeLabel(trip.bookingPointPolicy);
   const rideMeters = trip.fareEstimate?.details?.distanceMeters;
   const ride =
     rideMeters != null

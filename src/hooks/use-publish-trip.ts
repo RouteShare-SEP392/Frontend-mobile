@@ -122,9 +122,10 @@ export function usePublishTrip(
   }, []);
   const waypointDraft = usePublishWaypoints(invalidateRoute);
   const { waypoints } = waypointDraft;
-  const bookingPointPolicy: 'PUBLISHED_STOPS_V1' | 'ALONG_ROUTE_V1' = waypoints.length
-    ? 'PUBLISHED_STOPS_V1'
-    : 'ALONG_ROUTE_V1';
+  const [noRestPolicy, setNoRestPolicy] =
+    useState<import('@/lib/booking-point-policy').NoRestPolicy>('ALONG_ROUTE_V1');
+  const bookingPointPolicy: import('@/lib/booking-point-policy').BookingPointPolicy =
+    waypoints.length ? 'PUBLISHED_STOPS_V1' : noRestPolicy;
   useEffect(
     () => () => {
       routeVersion.current += 1;
@@ -296,6 +297,9 @@ export function usePublishTrip(
         setSeatsOffered(trip.totalSeatsOffered);
         setLuggageAllowed(trip.luggageAllowed ?? 'MEDIUM');
         setIsInstantBooking(trip.isInstantBooking);
+        setNoRestPolicy(
+          trip.bookingPointPolicy === 'ENDPOINTS_ONLY_V1' ? 'ENDPOINTS_ONLY_V1' : 'ALONG_ROUTE_V1',
+        );
         setCostPerKm(trip.costPerKm);
         setDriverNotes(trip.driverNotes ?? '');
         setRecurringWeekdays(template.weekdays);
@@ -343,6 +347,9 @@ export function usePublishTrip(
         setSeatsOffered(trip.totalSeatsOffered);
         setLuggageAllowed(trip.luggageAllowed as typeof requestedLuggage);
         setIsInstantBooking(trip.isInstantBooking);
+        setNoRestPolicy(
+          trip.bookingPointPolicy === 'ENDPOINTS_ONLY_V1' ? 'ENDPOINTS_ONLY_V1' : 'ALONG_ROUTE_V1',
+        );
         setCostPerKm(trip.pricing.baseCostPerKm);
         setDriverNotes(trip.driverNotes ?? '');
         const local = new Date(Date.parse(trip.departureTime) + 7 * 3600000).toISOString();
@@ -370,7 +377,12 @@ export function usePublishTrip(
     .join('|');
   const baselineId = baseline.baseline?.baselineRouteId;
   const canAddWaypoints = Boolean(
-    baseline.isConfirmed && !baseline.busy && settingsReady && !submissionSuccess && !isSubmitting,
+    baseline.isConfirmed &&
+    !baseline.busy &&
+    settingsReady &&
+    !submissionSuccess &&
+    !isSubmitting &&
+    (!editingTrip || waypoints.length > 0),
   );
   const validateWaypoint = (location: GeoAddress): boolean => {
     if (submitInFlight.current || !canAddWaypoints || !baseline.baseline) {
@@ -830,6 +842,7 @@ export function usePublishTrip(
     setOrigin(null);
     setDestination(null);
     setCostPerKm(undefined);
+    setNoRestPolicy('ALONG_ROUTE_V1');
     waypointDraft.resetWaypoints();
     setCurrentStep(1);
   };
@@ -861,11 +874,24 @@ export function usePublishTrip(
     setLuggageAllowed,
     isInstantBooking,
     bookingPointPolicy,
+    setNoRestPolicy: (next: typeof noRestPolicy) => {
+      if (
+        editingTrip ||
+        waypoints.length ||
+        submitInFlight.current ||
+        templateSaveUncertain ||
+        submissionSuccess
+      )
+        return;
+      setSubmissionError(null);
+      setNoRestPolicy(next);
+    },
     setIsInstantBooking: editingTrip ? () => {} : setIsInstantBooking,
     // Step 2
     waypoints,
     removeWaypoint: (id: string) => {
-      if (!submitInFlight.current && !submissionSuccess) waypointDraft.removeWaypoint(id);
+      if (!submitInFlight.current && !submissionSuccess && (!editingTrip || waypoints.length > 1))
+        waypointDraft.removeWaypoint(id);
     },
     moveWaypoint: (id: string, delta: -1 | 1) => {
       if (!submitInFlight.current && !submissionSuccess) waypointDraft.moveWaypoint(id, delta);

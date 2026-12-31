@@ -484,3 +484,22 @@ it('tracks stop count and clears the draft on reset', async () => {
   await act(async () => result.current.clearDraft());
   expect(result.current.bookingPointPolicy).toBe('ALONG_ROUTE_V1');
 });
+
+it('restores full-route selection when the final draft rest is removed', async () => {
+  const { result } = await ready();
+  await act(async () => result.current.removeWaypoint(result.current.waypoints[0].id));
+  expect(result.current.bookingPointPolicy).toBe('ALONG_ROUTE_V1');
+  await act(async () => result.current.setNoRestPolicy('ENDPOINTS_ONLY_V1'));
+  expect(result.current.bookingPointPolicy).toBe('ENDPOINTS_ONLY_V1');
+  await act(async () => {
+    result.current.addWaypoint(stop);
+  });
+  expect(result.current.bookingPointPolicy).toBe('PUBLISHED_STOPS_V1');
+  await waitFor(() => expect(result.current.isRouteCurrent).toBe(true));
+  await act(async () => result.current.removeWaypoint(result.current.waypoints[0].id));
+  expect(result.current.bookingPointPolicy).toBe('ENDPOINTS_ONLY_V1');
+  await act(async () => result.current.handleSubmitTrip());
+  expect(mockMutation.mock.calls[0][0].variables.input.bookingPointPolicy).toBe(
+    'ENDPOINTS_ONLY_V1',
+  );
+});

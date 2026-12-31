@@ -10,6 +10,7 @@ import { RouteMap } from '@/components/map/route-map';
 import { MapSheetLayout } from '@/components/map/map-sheet-layout';
 import type { usePublishTrip } from '@/hooks/use-publish-trip';
 import { PublishStepHeader } from './publish-step-header';
+import { MeetingPolicyOptions } from './meeting-policy-options';
 import { PublishWaypointEditor } from './publish-waypoint-editor';
 import { PublishCostFields } from './publish-cost-fields';
 import { PublishItinerarySummary } from './publish-itinerary-summary';
@@ -153,7 +154,10 @@ export function PublishRoutePreview({ wizard: w }: { wizard: ReturnType<typeof u
                   <PublishCostFields wizard={w} />
                 </>
               ) : (
-                <PublishWaypointEditor wizard={w} />
+                <>
+                  <PublishWaypointEditor wizard={w} />
+                  <MeetingPolicyOptions wizard={w} />
+                </>
               ))}
             {w.submissionError && (
               <Text cssInterop={false} style={styles.error}>
