@@ -45,6 +45,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ tripId: mockTripId, ...mockRouteParams }),
   useRouter: () => mockRouter,
 }));
+jest.mock('@/components/map/map-picker-modal.shared', () => ({ MapPickerModal: () => null }));
 jest.mock('@/components/booking/booking-journey-map', () => ({ BookingJourneyMap: () => null }));
 jest.mock('@/components/map/map-picker-modal', () => ({ MapPickerModal: () => null }));
 jest.mock('@apollo/client/react', () => ({

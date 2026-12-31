@@ -1,3 +1,4 @@
+import { MeetingPointEditor } from '@/components/booking/meeting-point-editor';
 import { useRecoveryChoices } from '@/hooks/use-result-stop-picker';
 import type { BookingStopOption } from '@/types/booking-api';
 import { MeetingStopPicker } from '@/components/booking/meeting-stop-picker';
@@ -121,6 +122,17 @@ export default function BookingReviewScreen() {
         ) : null}
         {r.preview && r.trip && (
           <>
+            {r.trip.bookingPointPolicy === 'ENDPOINTS_ONLY_V1' && (
+              <View className="rounded-2xl bg-primary-soft p-3 mb-3 gap-1">
+                <Text className="font-semibold text-primary">Chỉ đi trọn tuyến</Text>
+                <Text className="text-ink">
+                  Lên xe tại điểm xuất phát và xuống xe tại điểm đến của tài xế.
+                </Text>
+              </View>
+            )}
+            {r.trip.bookingPointPolicy === 'ALONG_ROUTE_V1' && (
+              <MeetingPointEditor review={r} trip={r.trip} preview={r.preview} />
+            )}
             {alternatives.length > 0 && (
               <View className="mb-3">
                 <Pressable
@@ -159,6 +171,15 @@ export default function BookingReviewScreen() {
               discountPercent={r.preview.repeatPassengerDiscountPercent}
             />
           </View>
+        )}
+        {r.editedPoints && r.error && !r.unknownOutcome && (
+          <Pressable
+            accessibilityRole="button"
+            className="min-h-12 justify-center"
+            onPress={() => r.applyMapEdit()}
+          >
+            <Text className="text-primary font-semibold">Dùng lại gợi ý ban đầu</Text>
+          </Pressable>
         )}
         {r.error && (
           <View className="p-4 bg-danger-soft rounded-2xl mb-4 border border-danger/40">

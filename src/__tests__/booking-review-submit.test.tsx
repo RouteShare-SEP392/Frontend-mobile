@@ -19,6 +19,7 @@ jest.mock('@/hooks/use-booking-review', () => ({
     router: { push: mockPush, back: jest.fn(), navigate: jest.fn() },
   }),
 }));
+jest.mock('@/components/map/map-picker-modal.shared', () => ({ MapPickerModal: () => null }));
 jest.mock('@/components/booking/booking-journey-map', () => ({ BookingJourneyMap: () => null }));
 jest.mock('@/components/booking/booking-journey-timeline', () => ({
   BookingJourneyTimeline: () => null,

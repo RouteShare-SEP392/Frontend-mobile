@@ -14,6 +14,12 @@ import { getGoongMaptilesKey } from '@/constants/map-tiles';
 
 export interface MapPickerProps {
   restRoute?: GoongCoordinate[];
+  meeting?: {
+    label: string;
+    marker?: import('./goong-map.types').GoongMapMarker;
+    details?: React.ReactNode;
+    onMove: () => void;
+  };
   visible: boolean;
   routeContext?: WaypointRouteContext;
   routeBusy?: boolean;
@@ -88,6 +94,7 @@ function CenterPin({
 }
 export function PickerContent({
   restRoute,
+  meeting,
   title,
   routeContext,
   routeBusy,
@@ -114,9 +121,16 @@ export function PickerContent({
     useWaypointMapPicker(routeContext, initialLocation);
   const coordinatePoint = picker.pin;
   const { fitRoute, locateMe } = picker;
+  const reviewMarker = meeting?.marker;
+  const reviewLatitude = reviewMarker?.latitude;
+  const reviewLongitude = reviewMarker?.longitude;
   useEffect(() => {
-    if (restRoute) fitRoute(restRoute);
-  }, [fitRoute, restRoute]);
+    if (reviewLatitude != null && reviewLongitude != null) sheetRef.current?.snapToIndex(1);
+  }, [reviewLatitude, reviewLongitude]);
+  const editingMeeting = Boolean(meeting);
+  useEffect(() => {
+    if (restRoute && !editingMeeting) fitRoute(restRoute);
+  }, [fitRoute, restRoute, editingMeeting]);
   const pinColor = routeContext ? (inRange ? colors.primary : colors.danger) : undefined;
   const confirm = (location: MapLocation) => {
     if (validateConfirmation(location)) onConfirm(location);
@@ -135,7 +149,7 @@ export function PickerContent({
       ratios={restRatios}
       onContainerHeightChange={setContainerHeight}
       renderMapOverlay={({ anchor }) =>
-        suggestion ? null : (
+        suggestion || meeting?.marker ? null : (
           <CenterPin
             {...anchor}
             moving={picker.moving}
@@ -158,6 +172,7 @@ export function PickerContent({
           showMapControls={!restRoute}
           markers={[
             ...(routeContext?.markers ?? []),
+            ...(meeting?.marker ? [meeting.marker] : []),
             ...(suggestion && livePoint
               ? [
                   {
@@ -178,13 +193,21 @@ export function PickerContent({
                 ]
               : []),
           ]}
-          onCameraMove={picker.onCameraMove}
+          onCameraMove={
+            meeting
+              ? () => {
+                  meeting.onMove();
+                  picker.onCameraMove();
+                }
+              : picker.onCameraMove
+          }
           onCameraIdle={picker.onCameraIdle}
           allowedArea={area}
           proximityLine={
             !routeContext && livePoint && nearest ? [livePoint, nearest.point] : undefined
           }
           onMapPress={(latitude, longitude) => {
+            meeting?.onMove();
             picker.recenter({ latitude, longitude });
             picker.selectPoint({ latitude, longitude });
             sheetRef.current?.snapToIndex(1);
@@ -197,6 +220,7 @@ export function PickerContent({
           onLocateUser={
             Platform.OS === 'android'
               ? (point) => {
+                  meeting?.onMove();
                   picker.locateAt(point);
                   picker.selectPoint({ latitude: point.latitude, longitude: point.longitude });
                 }
@@ -224,7 +248,10 @@ export function PickerContent({
                 accessibilityRole="button"
                 accessibilityLabel="Về toàn tuyến"
                 style={styles.smallButton}
-                onPress={() => fitRoute(restRoute)}
+                onPress={() => {
+                  meeting?.onMove();
+                  fitRoute(restRoute);
+                }}
               >
                 <Route size={22} color={colors.primary} />
               </Pressable>
@@ -232,7 +259,10 @@ export function PickerContent({
                 accessibilityRole="button"
                 accessibilityLabel="Vị trí hiện tại"
                 style={styles.smallButton}
-                onPress={() => void locateMe(true)}
+                onPress={() => {
+                  meeting?.onMove();
+                  void locateMe(true);
+                }}
               >
                 <LocateFixed size={22} color={colors.primary} />
               </Pressable>
@@ -242,7 +272,10 @@ export function PickerContent({
               <Pressable
                 cssInterop={false}
                 accessibilityLabel="Vị trí hiện tại"
-                onPress={() => void locateMe(true)}
+                onPress={() => {
+                  meeting?.onMove();
+                  void locateMe(true);
+                }}
                 style={styles.smallButton}
               >
                 <Text cssInterop={false}>◎ Vị trí của tôi</Text>
@@ -258,19 +291,26 @@ export function PickerContent({
         keyboardShouldPersistTaps="handled"
       >
         <Text cssInterop={false} style={styles.title}>
-          {picker.moving
-            ? 'Thả để chọn vị trí'
-            : picker.pin?.label ||
-              (picker.resolving ? 'Đang xác định địa chỉ…' : 'Kéo bản đồ để đặt ghim')}
+          {meeting?.marker?.title ??
+            (picker.moving
+              ? 'Thả để chọn vị trí'
+              : picker.pin?.label ||
+                (picker.resolving ? 'Đang xác định địa chỉ…' : 'Kéo bản đồ để đặt ghim'))}
         </Text>
         <Text cssInterop={false} style={styles.hint}>
-          {restRoute && routeBusy && !routeError
-            ? 'Đang tải vùng cho phép…'
-            : picker.resolving
-              ? 'Đang cập nhật điểm hẹn…'
-              : restRoute
-                ? 'Chạm vào vị trí dừng an toàn gần tuyến.'
-                : 'Kéo hoặc thu phóng bản đồ để chỉnh vị trí.'}
+          {meeting
+            ? routeBusy
+              ? 'Đang kiểm tra giờ, ghế và giá…'
+              : meeting.marker
+                ? 'Kéo bản đồ để chọn lại.'
+                : 'Đặt ghim trên đường màu xanh. Xe sẽ giữ nguyên lộ trình.'
+            : restRoute && routeBusy && !routeError
+              ? 'Đang tải vùng cho phép…'
+              : picker.resolving
+                ? 'Đang cập nhật điểm hẹn…'
+                : restRoute
+                  ? 'Chạm vào vị trí dừng an toàn gần tuyến.'
+                  : 'Kéo hoặc thu phóng bản đồ để chỉnh vị trí.'}
         </Text>
         {coordinatePoint && !restRoute && (
           <Text
@@ -327,6 +367,7 @@ export function PickerContent({
             Không tải được vùng chọn điểm dừng. Vui lòng xác nhận lại tuyến.
           </Text>
         )}
+        {meeting?.details}
         {routeError && (
           <Text cssInterop={false} style={styles.error}>
             {routeError}
@@ -343,7 +384,9 @@ export function PickerContent({
               cssInterop={false}
               disabled={Boolean(disabled)}
               accessibilityRole="button"
-              accessibilityLabel={routeContext || restRoute ? 'Xác nhận điểm dừng' : undefined}
+              accessibilityLabel={
+                meeting?.label ?? (routeContext || restRoute ? 'Xác nhận điểm dừng' : undefined)
+              }
               style={[styles.confirm, disabled && styles.disabled]}
               onPress={() => {
                 if (disabled) return;
@@ -351,11 +394,13 @@ export function PickerContent({
               }}
             >
               <Text cssInterop={false} style={styles.confirmText}>
-                {routeContext || restRoute
-                  ? 'Xác nhận điểm dừng'
-                  : title.includes('đến') || title.includes('trả')
-                    ? 'Xác nhận điểm đến'
-                    : 'Xác nhận điểm đón'}
+                {meeting
+                  ? meeting.label
+                  : routeContext || restRoute
+                    ? 'Xác nhận điểm dừng'
+                    : title.includes('đến') || title.includes('trả')
+                      ? 'Xác nhận điểm đến'
+                      : 'Xác nhận điểm đón'}
               </Text>
             </Pressable>
           </>

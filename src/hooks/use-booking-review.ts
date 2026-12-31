@@ -1,3 +1,4 @@
+import { mapEditInput } from '@/lib/meeting-point-edit';
 import { shareStopReview } from '@/lib/stop-review-session';
 import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { pickupReadiness } from '@/lib/walking';
@@ -101,6 +102,8 @@ export function useBookingReview() {
       return undefined;
     return { pickupTripLegId, pickupFraction, dropoffTripLegId, dropoffFraction };
   });
+  const originalPassage = useRef(searchPassage);
+  const [mapEdit, setMapEdit] = useState<ReturnType<typeof mapEditInput>>();
   const submittingRef = useRef(false);
   const requestKey = useRef<RequestKey | null>(null);
   const retryInput = useRef<ReturnType<typeof bookingInput> | null>(null);
@@ -138,8 +141,18 @@ export function useBookingReview() {
         ? { requestedAt: params.requestedAt, expandedSearch: params.expandedSearch === 'true' }
         : {}),
       ...(searchPassage ? { searchPassage } : {}),
+      ...mapEdit,
     }),
-    [tripId, pickup, dropoff, seats, searchPassage, params.requestedAt, params.expandedSearch],
+    [
+      tripId,
+      pickup,
+      dropoff,
+      seats,
+      searchPassage,
+      mapEdit,
+      params.requestedAt,
+      params.expandedSearch,
+    ],
   );
   const { data, loading, error, refetch } = useQuery<{ bookingPreview: BookingPreviewApi }>(
     BOOKING_PREVIEW_QUERY,
@@ -362,6 +375,22 @@ export function useBookingReview() {
   return {
     router,
     selectStopOption,
+    previewInput,
+    editedPoints: !!mapEdit,
+    applyMapEdit: (next?: BookingPreviewApi) => {
+      if (
+        submittingRef.current ||
+        retryInput.current ||
+        account.current !== draftOwner.current ||
+        (next && next.tripId !== tripId)
+      )
+        return;
+      const edit = next ? mapEditInput(next) : undefined;
+      setWalletSelection(undefined);
+      requestKey.current = null;
+      setMapEdit(edit);
+      setSearchPassage(edit?.searchPassage ?? originalPassage.current);
+    },
     viewOption: params.viewOption === '1',
     readiness:
       readiness && readiness.lateMinutes > 0
